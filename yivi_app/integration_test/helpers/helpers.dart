@@ -428,18 +428,17 @@ Future<void> issueCredentials(
 
   await tester.waitUntilDisappeared(issuancePageFinder);
 
-  // In the sheet: "Success", then "Continue sharing" (or "Continue
-  // signing") closes it.
+  // In the sheet: "Success", then "Back to {requestor}" closes it.
   if (inSheet && !declineOffer) {
     final back = find.byKey(const Key("sheet_back_to_request"));
     await tester.waitFor(back);
     expect(
-      find.descendant(of: back, matching: find.textContaining("Continue ")),
+      find.descendant(of: back, matching: find.textContaining("Back to ")),
       findsOneWidget,
     );
     await tester.tapAndSettle(back);
-    // The sheet adding was in: its own, or "Which card"/"Which
-    // combination" it went on from.
+    // The sheet, and the choice page ("Which card"/"Which combination") it
+    // was opened over, which goes with it.
     await tester.waitUntilDisappeared(
       find.byWidgetPredicate(
         (w) =>

@@ -2,6 +2,7 @@ import "package:flutter_test/flutter_test.dart";
 import "package:integration_test/integration_test.dart";
 
 import "../irma_binding.dart";
+import "scenarios/choice_pages.dart";
 import "scenarios/combination_two_kinds_pick_per_card.dart";
 import "scenarios/finish_an_option.dart";
 import "scenarios/identical_cards_merged.dart";
@@ -85,5 +86,18 @@ void main() {
       "signing-complex",
       (tester) => signingComplexTest(tester, irmaBinding),
     );
+    testWidgets(
+      "choice-page-close-add-sheet",
+      (tester) => choicePageCloseAddSheetTest(tester, irmaBinding),
+    );
+    testWidgets(
+      "choice-page-add-card",
+      (tester) => choicePageAddCardTest(tester, irmaBinding),
+    );
+    testWidgets(
+      "one-card-choice-done",
+      (tester) => oneCardChoiceDoneTest(tester, irmaBinding),
+    );
+    testWidgets("party-page", (tester) => partyPageTest(tester, irmaBinding));
   });
 }

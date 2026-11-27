@@ -38,11 +38,8 @@ Future<void> multiCredBundleInSheetTest(
   // One way to fill the row, two cards: the sheet opens on the first.
   await tapSpot(tester, 0);
 
-  // Card 1 of 2.
-  expect(
-    find.text("For is.demo.staging.yivi.app · card 1 of 2"),
-    findsOneWidget,
-  );
+  // Card 1 of 2, at the top of its first step.
+  expect(find.text("Card 1 of 2"), findsOneWidget);
   await tapAddOnDetails(tester);
   await startIssuanceSession(
     irmaBinding,
@@ -62,10 +59,7 @@ Future<void> multiCredBundleInSheetTest(
   await tester.tapAndSettle(next);
 
   // Card 2 of 2.
-  expect(
-    find.text("For is.demo.staging.yivi.app · card 2 of 2"),
-    findsOneWidget,
-  );
+  expect(find.text("Card 2 of 2"), findsOneWidget);
   await tapAddOnDetails(tester);
   await startIssuanceSession(
     irmaBinding,

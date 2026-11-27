@@ -421,8 +421,9 @@ Finder findShareSlot(int i) => find.byWidgetPredicate((w) {
           find.byKey(Key("change_optional_off_$i")).evaluate().isNotEmpty);
 });
 
-/// The open sheet: "Which card do you share?", "Which combination do you
-/// share?", or the add sheet ("Choose what to add" and adding a card).
+/// The open choice: the page "Which card do you share?" or "Which
+/// combination do you share?", or the add sheet ("Choose what to add" and
+/// adding a card), also over such a page.
 Finder findChoiceSheet() => find.byWidgetPredicate(
   (w) =>
       w.key == const Key("which_card_sheet") ||
@@ -456,7 +457,7 @@ Future<void> changeChoice(WidgetTester tester, int i) async {
   expect(link, isNotNull, reason: "a link for choice $i on the change page");
   await _scrollToCentre(tester, link!);
   await tester.tapAndSettle(link);
-  expect(findChoiceSheet(), findsOneWidget);
+  expect(findChoiceSheet(), findsWidgets);
 }
 
 /// Kept for scenarios that unfolded "Add another card" in the old sheet:
@@ -612,12 +613,15 @@ Future<void> pickOwned(WidgetTester tester, String text) async {
   await chooseInSheet(tester);
 }
 
-/// "Choose" (or "Done") in the open sheet, which applies what is picked.
+/// The button of the open choice page, which applies what is picked and
+/// goes back: "Choose", "Done" where several are ticked, or "Done" where
+/// there is nothing to pick.
 Future<void> chooseInSheet(WidgetTester tester) async {
   for (final key in const [
     "which_card_choose",
     "which_card_done",
     "combination_choose",
+    "choice_done",
   ]) {
     final button = find.byKey(Key(key));
     if (button.evaluate().isNotEmpty) {
@@ -635,7 +639,8 @@ Future<void> chooseInSheet(WidgetTester tester) async {
 ///
 /// In tests the website does not open (see [pumpYiviApp]); tests then issue
 /// the card directly, as the website would. That issuance shows in the
-/// sheet (step 3), and "Continue sharing" closes it with the new card
+/// sheet (step 3), and "Back to …" closes it, and the choice page it was
+/// opened over, with the new card
 /// selected; [issueCredentials] does both.
 Future<void> startAdding(WidgetTester tester, String credentialId) async {
   // Two ways can add the same type: the first.
@@ -666,26 +671,33 @@ Future<void> startAdding(WidgetTester tester, String credentialId) async {
   await tapAddOnDetails(tester);
 }
 
-/// Closes the open sheet without changing anything: its close button, or
-/// on the pages of adding a card (which have none) a drag down on its
-/// header.
+/// Leaves the open choice without changing anything, back on the change
+/// page: the add sheet's close button (or, on the pages of adding a card
+/// that have none, a drag down on its header), then the choice page's back
+/// arrow.
 Future<void> closeChoiceSheet(WidgetTester tester) async {
-  final close = find.descendant(
-    of: findChoiceSheet(),
-    matching: find.bySemanticsLabel("Close"),
-  );
-  if (close.hitTestable().evaluate().isNotEmpty) {
-    await tester.tapAndSettle(close.hitTestable().first);
-  } else {
-    final g = await tester.startGesture(
-      tester.getCenter(find.byKey(const Key("glass_sheet_title")).last),
+  final sheet = find.byKey(const Key("add_sheet"));
+  if (sheet.evaluate().isNotEmpty) {
+    final close = find.descendant(
+      of: sheet,
+      matching: find.bySemanticsLabel("Close"),
     );
-    for (var i = 0; i < 10; i++) {
-      await g.moveBy(const Offset(0, 50));
-      await tester.pump(const Duration(milliseconds: 16));
+    if (close.hitTestable().evaluate().isNotEmpty) {
+      await tester.tapAndSettle(close.hitTestable().first);
+    } else {
+      final g = await tester.startGesture(
+        tester.getCenter(find.byKey(const Key("glass_sheet_title")).last),
+      );
+      for (var i = 0; i < 10; i++) {
+        await g.moveBy(const Offset(0, 50));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await g.up();
     }
-    await g.up();
+    await tester.waitUntilDisappeared(sheet);
   }
+  final back = find.byKey(const Key("choice_back"));
+  if (back.evaluate().isNotEmpty) await tester.tapAndSettle(back);
   await tester.waitUntilDisappeared(findChoiceSheet());
 }
 

@@ -225,7 +225,7 @@ Future<void> testDisclosePassportOpensPassportScanner(
   final back = find.byKey(const Key("sheet_back_to_request"));
   await tester.waitFor(back);
   expect(
-    find.descendant(of: back, matching: find.text("Continue sharing")),
+    find.descendant(of: back, matching: find.textContaining("Back to ")),
     findsOneWidget,
   );
   await tester.tapAndSettle(back);
@@ -1072,7 +1072,7 @@ Future<void> testOneCredentialTwoChoices(
 
   // Add a new one: its details in the sheet, then "Add" opens the issuer's
   // website, so the test issues the card the way that website would. The
-  // issuance shows in the sheet; "Continue sharing" closes it with the new card
+  // issuance shows in the sheet; "Back to …" closes it with the new card
   // selected.
   await startAdding(tester, _emailId);
   await issueEmailAddress(tester, irmaBinding, sdJwtBatchSize: 10);
