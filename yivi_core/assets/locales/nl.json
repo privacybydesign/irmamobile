@@ -1395,9 +1395,6 @@
       "text": "Bel om verder te gaan. Je vindt dit terug in Activiteit.",
       "button": "Bel {requestor}"
     },
-    "spot": {
-      "asked": "Gevraagd"
-    },
     "trust": {
       "pill": {
         "yivi": "Geregistreerd bij Yivi",
@@ -1557,7 +1554,6 @@
       "replace_anyway": "Toch vervangen",
       "asks": "{requestor} vraagt",
       "has": "Dit kaartje heeft",
-      "tag_extra": "Komt er ook bij",
       "other_value": "Dit kaartje heeft een andere waarde dan {requestor} vraagt. Je kunt het toevoegen, maar je kunt dit er niet mee delen.",
       "other_value_sign": "Dit kaartje heeft een andere waarde dan {requestor} vraagt. Je kunt het toevoegen, maar je kunt dit er niet mee ondertekenen.",
       "dont_add": "Niet toevoegen",

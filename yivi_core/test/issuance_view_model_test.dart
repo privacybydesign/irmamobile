@@ -100,7 +100,7 @@ final _good = _offered("ideal", [_string("bic", "RABONL2U")]);
 
 void main() {
   group("the offer", () {
-    test("on its own: add, no tags, nothing mismatched", () {
+    test("on its own: add, nothing mismatched", () {
       final s = issuanceOfferOf([_bad], retryOnMismatch: true);
       expect(s.primary, IssuancePrimary.add);
       expect(s.link, isNull);
@@ -109,7 +109,6 @@ void main() {
       expect(s.note, isNull);
       expect(s.requestor, isNull);
       expect(s.issuer?.name, "Issuer");
-      expect(s.perCard.single.tag, isNull);
       expect(s.perCard.single.mismatchedPaths, isEmpty);
     });
 
@@ -133,7 +132,6 @@ void main() {
       expect(s.requestor?.name, "Webshop");
       expect(s.primary, IssuancePrimary.addOther);
       expect(s.link, IssuanceLink.dontAdd);
-      expect(s.perCard.single.tag, OfferTag.notCounted);
       expect(s.perCard.single.mismatchedPaths, {'["bic"]'});
     });
 
@@ -173,7 +171,7 @@ void main() {
       expect(s.primary, IssuancePrimary.addOther);
     });
 
-    test("several cards in a request: asked and comes too", () {
+    test("several cards in a request: each in order, none mismatched", () {
       final s = issuanceOfferOf(
         [_good, _offered("email", const [])],
         forRequest: _request(),
@@ -181,18 +179,23 @@ void main() {
       );
       expect(s.primary, IssuancePrimary.add);
       expect(
-        [for (final c in s.perCard) c.tag],
-        [OfferTag.asked, OfferTag.comesToo],
+        [for (final c in s.perCard) c.card.credentialId],
+        [for (final c in s.cards) c.credentialId],
+      );
+      expect(
+        [for (final c in s.perCard) c.mismatchedPaths],
+        [isEmpty, isEmpty],
       );
     });
 
-    test("one card in a request that counts: no tag", () {
+    test("one card in a request that counts: nothing mismatched", () {
       final s = issuanceOfferOf(
         [_good],
         forRequest: _request(),
         retryOnMismatch: true,
       );
-      expect(s.perCard.single.tag, isNull);
+      expect(s.mismatched, isFalse);
+      expect(s.perCard.single.mismatchedPaths, isEmpty);
     });
   });
 

@@ -35,23 +35,15 @@ enum IssuancePrimary { add, addAnyway, addOther, replaceOther }
 /// the request without adding.
 enum IssuanceLink { dontAdd }
 
-/// The chip of an offered card inside a request.
-///
-/// - [notCounted]: a value is not what the request asks.
-/// - [asked]: with several cards, the one the request asks for.
-/// - [comesToo]: with several cards, one that comes along.
-enum OfferTag { notCounted, asked, comesToo }
-
 /// An offered card with what the screens show about it.
 @immutable
 final class OfferedCard {
   final Credential card;
-  final OfferTag? tag;
 
   /// Claim paths ([claimPathKey]) whose value does not satisfy the request.
   final Set<String> mismatchedPaths;
 
-  const OfferedCard(this.card, {this.tag, this.mismatchedPaths = const {}});
+  const OfferedCard(this.card, {this.mismatchedPaths = const {}});
 }
 
 /// Everything the question whether to add an offer depends on.
@@ -77,7 +69,7 @@ final class IssuanceOfferState {
   /// A card replaces the one of its kind in the app.
   final bool singleton;
 
-  /// The cards in order, each with its chip and mismatched values.
+  /// The cards in order, each with its mismatched values.
   final List<OfferedCard> perCard;
 
   const IssuanceOfferState({
@@ -120,18 +112,6 @@ IssuanceOfferState issuanceOfferOf(
       requestorTrustOf(issuer) == RequestorTrust.unknown;
   final singleton = cards.any((c) => c.isSingleton);
   final retry = mismatched && retryOnMismatch;
-  final used = {for (final d in missing) d.credentialId};
-  OfferTag? tagOf(Credential card) {
-    if (forRequest == null) return null;
-    if (issuanceMismatches([card], missing).isNotEmpty) {
-      return OfferTag.notCounted;
-    }
-    if (cards.length == 1) return null;
-    return used.contains(card.credentialId)
-        ? OfferTag.asked
-        : OfferTag.comesToo;
-  }
-
   return IssuanceOfferState(
     cards: cards,
     issuer: issuer,
@@ -149,7 +129,6 @@ IssuanceOfferState issuanceOfferOf(
       for (final card in cards)
         OfferedCard(
           card,
-          tag: tagOf(card),
           mismatchedPaths: {
             for (final m in mismatches)
               if (m.credentialId == card.credentialId)

@@ -21,6 +21,7 @@ import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
 import "package:yivi_core/src/screens/session/result/card_pile.dart";
 import "package:yivi_core/src/screens/session/session_screen.dart";
 import "package:yivi_core/src/widgets/credential_card/attribute_groups/driving_licence/driving_licence_categories_renderer.dart";
+import "package:yivi_core/src/widgets/surfaces/status_chip.dart";
 
 import "missing_data_fixtures.dart";
 import "support/pump_translated.dart";
@@ -320,8 +321,7 @@ void main() {
     attributes: [_value("phone", "Phone", "0612345678")],
   );
 
-  testWidgets("inside a request: what it asks for is Asked, the rest Comes "
-      "too", (tester) async {
+  testWidgets("no chips inside a request", (tester) async {
     await _pump(
       tester,
       IssuancePermission(
@@ -332,20 +332,12 @@ void main() {
       ),
     );
 
-    expect(
-      find.descendant(
-        of: find.byKey(const Key("issuance_card_0")),
-        matching: find.text("Asked"),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(
-        of: find.byKey(const Key("issuance_card_1")),
-        matching: find.text("Comes too"),
-      ),
-      findsOneWidget,
-    );
+    // Both tiles, and no chip on either: not "Asked", not "Comes too".
+    expect(find.byKey(const Key("issuance_card_0")), findsOneWidget);
+    expect(find.byKey(const Key("issuance_card_1")), findsOneWidget);
+    expect(find.byType(StatusChip), findsNothing);
+    expect(find.text("Asked"), findsNothing);
+    expect(find.text("Comes too"), findsNothing);
   });
 
   testWidgets("one card inside a request: no chip", (tester) async {
@@ -556,8 +548,13 @@ void main() {
     );
 
     expect(find.byType(IssuancePermission), findsOneWidget);
-    // The request's own card is marked as asked.
-    expect(find.text("Asked"), findsOneWidget);
+    // It knows the request it is for.
+    expect(
+      tester
+          .widget<IssuancePermission>(find.byType(IssuancePermission))
+          .forRequest,
+      isNotNull,
+    );
   });
 
   group("SessionRepository.underlyingDisclosure", () {

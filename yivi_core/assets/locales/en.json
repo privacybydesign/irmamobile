@@ -1395,9 +1395,6 @@
       "text": "Call to continue. You'll find this in Activity.",
       "button": "Call {requestor}"
     },
-    "spot": {
-      "asked": "Asked"
-    },
     "trust": {
       "pill": {
         "yivi": "Registered with Yivi",
@@ -1557,7 +1554,6 @@
       "replace_anyway": "Replace anyway",
       "asks": "{requestor} asks",
       "has": "This card has",
-      "tag_extra": "Comes too",
       "other_value": "This card has another value than {requestor} asks for. You can add it, but you can't share this with it.",
       "other_value_sign": "This card has another value than {requestor} asks for. You can add it, but you can't sign this with it.",
       "dont_add": "Don't add",

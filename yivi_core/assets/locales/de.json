@@ -1395,9 +1395,6 @@
       "text": "Ruf an, um weiterzumachen. Du findest das unter Aktivität.",
       "button": "{requestor} anrufen"
     },
-    "spot": {
-      "asked": "Angefragt"
-    },
     "trust": {
       "pill": {
         "yivi": "Bei Yivi registriert",
@@ -1557,7 +1554,6 @@
       "replace_anyway": "Trotzdem ersetzen",
       "asks": "{requestor} fragt",
       "has": "Diese Karte hat",
-      "tag_extra": "Kommt dazu",
       "other_value": "Diese Karte hat einen anderen Wert, als {requestor} fragt. Du kannst sie hinzufügen, aber damit nicht teilen.",
       "other_value_sign": "Diese Karte hat einen anderen Wert, als {requestor} fragt. Du kannst sie hinzufügen, aber damit nicht unterschreiben.",
       "dont_add": "Nicht hinzufügen",

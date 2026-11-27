@@ -1395,9 +1395,6 @@
       "text": "Appelez pour continuer. Vous le retrouverez dans Activité.",
       "button": "Appeler {requestor}"
     },
-    "spot": {
-      "asked": "Demandé"
-    },
     "trust": {
       "pill": {
         "yivi": "Enregistré auprès de Yivi",
@@ -1557,7 +1554,6 @@
       "replace_anyway": "Remplacer quand même",
       "asks": "{requestor} demande",
       "has": "Cette carte contient",
-      "tag_extra": "Vient en plus",
       "other_value": "Cette carte a une autre valeur que celle demandée par {requestor}. Vous pouvez l'ajouter, mais pas partager ceci avec elle.",
       "other_value_sign": "Cette carte a une autre valeur que celle demandée par {requestor}. Vous pouvez l'ajouter, mais pas signer ceci avec elle.",
       "dont_add": "Ne pas ajouter",
