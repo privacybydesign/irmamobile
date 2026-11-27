@@ -1452,8 +1452,7 @@
           "register": "Ask them to register",
           "register_text": "At portal.yivi.app"
         }
-      },
-      "more": "More about this party"
+      }
     },
     "tech": {
       "link": "Technical details",

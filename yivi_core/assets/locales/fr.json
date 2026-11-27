@@ -1452,8 +1452,7 @@
           "register": "Leur demander de s'enregistrer",
           "register_text": "Sur portal.yivi.app"
         }
-      },
-      "more": "En savoir plus sur cette partie"
+      }
     },
     "tech": {
       "link": "Détails techniques",
