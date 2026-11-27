@@ -3,6 +3,7 @@ import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/credential_store.dart";
 import "package:yivi_core/src/screens/add_data/add_data_details_content.dart";
+import "package:yivi_core/src/screens/add_data/details_info.dart";
 import "package:yivi_core/src/widgets/credential_card/credential_type_thumbnail.dart";
 
 import "helpers/credential_factory.dart";
@@ -38,13 +39,18 @@ final _emailFaq = Faq(
 );
 
 void main() {
+  final opened = <DetailsInfoKind>[];
+
   Future<void> pump(
     WidgetTester tester,
     CredentialDescriptor credential, {
     Faq? faq,
+    String? howIntro,
+    bool securesApp = false,
   }) async {
+    opened.clear();
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 1400);
+    tester.view.physicalSize = const Size(390, 1600);
     addTearDown(tester.view.reset);
     await pumpTranslated(
       tester,
@@ -52,7 +58,14 @@ void main() {
         Scaffold(
           body: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
-            child: AddDataDetailsContent(credential: credential, faq: faq),
+            child: AddDataDetailsContent(
+              credential: credential,
+              faq: faq,
+              howIntro: howIntro,
+              securesApp: securesApp,
+              onIssuer: () {},
+              onInfo: opened.add,
+            ),
           ),
         ),
       ),
@@ -64,85 +77,166 @@ void main() {
     "Email address",
     "Email domain name",
   ]);
+  final personal = _type("irma-demo.gemeente.personalData", "Personal data", [
+    "Full name",
+    "Initials",
+    "First names",
+    "Prefix",
+    "Surname",
+    "Gender",
+    "Date of birth",
+  ]);
 
-  testWidgets("the card large above its name, who gives it as a card, what "
-      "you get as a row per field", (tester) async {
+  testWidgets("the title, the issuer under Issuer, then the card with its "
+      "fields; no big picture, no intro", (tester) async {
     await pump(tester, email, faq: _emailFaq);
-    // The hero: the card large, its name centred under it.
-    final card = tester.getRect(find.byType(CredentialTypeThumbnail).first);
-    expect(card.width, 200);
-    final name = tester.getRect(find.byKey(const Key("add_data_details_name")));
-    expect(name.top, greaterThan(card.bottom));
-    expect(name.center.dx, closeTo(card.center.dx, 2));
-    // Who gives it: the issuer as a card under its own label, as the share
-    // screen shows who asks; no "From …" line under the name.
-    expect(find.text("YOU GET THIS FROM"), findsOneWidget);
+    final title = tester.getRect(
+      find.byKey(const Key("add_data_details_name")),
+    );
+    expect(find.text("Add Email address"), findsOneWidget);
+    expect(find.text("ISSUER"), findsOneWidget);
     final issuer = find.byKey(const Key("add_data_details_issuer"));
     expect(
       find.descendant(of: issuer, matching: find.text("Yivi")),
       findsOneWidget,
     );
-    expect(find.text("From Yivi"), findsNothing);
-    expect(tester.getRect(issuer).top, greaterThan(name.bottom));
-    // What you get: only the fields. The card is not repeated as a tile.
-    expect(find.byType(CredentialTypeThumbnail), findsOneWidget);
+    expect(tester.getRect(issuer).top, greaterThan(title.bottom));
+    // Left aligned.
+    expect(tester.getRect(issuer).left, closeTo(title.left - 4, 1));
     expect(find.text("THIS GOES IN YOUR APP"), findsOneWidget);
-    final list = find.byKey(const Key("add_data_checklist"));
+    final block = find.byKey(const Key("add_data_you_get"));
     expect(
-      tester.getRect(list).top,
+      tester.getRect(block).top,
       greaterThan(tester.getRect(issuer).bottom),
     );
-    for (final field in ["Email address", "Email domain name"]) {
-      expect(
-        find.descendant(of: list, matching: find.text(field)),
-        findsOneWidget,
-      );
-    }
-    expect(find.textContaining("Example card"), findsNothing);
-    // The FAQ's own list repeats the attributes: left out.
+    // The card small in the block's head, with its name.
+    final card = tester.getRect(find.byType(CredentialTypeThumbnail));
+    expect(card.width, 40);
+    expect(
+      find.descendant(of: block, matching: find.text("Email address")),
+      findsWidgets,
+    );
+    expect(
+      find.descendant(of: block, matching: find.text("Email domain name")),
+      findsOneWidget,
+    );
+    // An empty bar per field, not read out.
+    expect(find.byKey(const Key("add_data_field_bar")), findsNWidgets(2));
+    // Five or fewer: all of them, no row to open more.
+    expect(find.byKey(const Key("add_data_more_fields")), findsNothing);
+    // What is gone from step 1.
+    expect(find.textContaining("Add your email address"), findsNothing);
+    expect(find.text("GOOD TO KNOW"), findsNothing);
+    expect(find.text("YOU GET THIS FROM"), findsNothing);
     expect(
       find.textContaining("You will add the following data"),
       findsNothing,
     );
   });
 
-  testWidgets("the questions are folded, the question only; a tap opens one", (
+  testWidgets("more than five fields: four, and a row that opens the rest", (
     tester,
   ) async {
-    await pump(tester, email, faq: _emailFaq);
-    expect(find.text("GOOD TO KNOW"), findsOneWidget);
-    expect(find.textContaining("Enter your e-mail address."), findsNothing);
-
-    await tester.tap(find.byKey(const Key("add_data_howto")));
+    await pump(tester, personal);
+    expect(find.text("Full name"), findsOneWidget);
+    expect(find.text("Surname"), findsNothing);
+    final more = find.byKey(const Key("add_data_more_fields"));
+    expect(
+      find.descendant(of: more, matching: find.text("and three other details")),
+      findsOneWidget,
+    );
+    await tester.tap(more);
     await tester.pumpAndSettle();
-    for (final step in ["Enter your e-mail address.", "Click the link."]) {
-      expect(find.textContaining(step), findsOneWidget);
+    for (final f in ["Surname", "Gender", "Date of birth"]) {
+      expect(find.text(f), findsOneWidget);
     }
-    expect(find.text("2"), findsOneWidget);
-    expect(find.textContaining("You now receive a card."), findsOneWidget);
-    // The other question stays folded.
-    double turns(String key) => tester
-        .widget<AnimatedRotation>(
-          find.descendant(
-            of: find.byKey(Key(key)),
-            matching: find.byType(AnimatedRotation),
-          ),
-        )
-        .turns;
-    expect(turns("add_data_howto"), 0.5);
-    expect(turns("add_data_purpose"), 0);
+    expect(
+      find.descendant(of: more, matching: find.text("Show less")),
+      findsOneWidget,
+    );
+    await tester.tap(more);
+    await tester.pumpAndSettle();
+    expect(find.text("Surname"), findsNothing);
   });
 
-  testWidgets("no FAQ: the fallback intro and the attributes only", (
+  testWidgets("a type that names no fields: the store's words in the block", (
     tester,
   ) async {
     await pump(
       tester,
+      _type("pbdf.sidn-pbdf.email", "Email address", const []),
+      faq: _emailFaq,
+    );
+    final block = find.byKey(const Key("add_data_you_get"));
+    expect(
+      find.descendant(
+        of: block,
+        matching: find.textContaining("You will add the following data"),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key("add_data_field_bar")), findsNothing);
+  });
+
+  testWidgets("two rows to the pages behind it; each opens its own", (
+    tester,
+  ) async {
+    await pump(tester, email, faq: _emailFaq);
+    final whatFor = find.byKey(const Key("add_data_details_whatFor"));
+    final how = find.byKey(const Key("add_data_details_how"));
+    expect(
+      find.descendant(
+        of: whatFor,
+        matching: find.text("What can I do with it"),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: how, matching: find.text("How does it work")),
+      findsOneWidget,
+    );
+    expect(
+      tester.getRect(whatFor).top,
+      greaterThan(
+        tester.getRect(find.byKey(const Key("add_data_you_get"))).bottom,
+      ),
+    );
+    await tester.tap(whatFor);
+    await tester.tap(how);
+    expect(opened, [DetailsInfoKind.whatFor, DetailsInfoKind.how]);
+  });
+
+  testWidgets("no FAQ: no rows, no block of them", (tester) async {
+    await pump(
+      tester,
       _type("irma-demo.gemeente.personalData", "Personal data", ["BSN"]),
     );
-    expect(find.text("This card goes into your Yivi app."), findsOneWidget);
     expect(find.text("BSN"), findsOneWidget);
-    expect(find.text("GOOD TO KNOW"), findsNothing);
+    expect(find.byKey(const Key("add_data_details_rows")), findsNothing);
+    expect(find.text("This card goes into your Yivi app."), findsNothing);
+  });
+
+  testWidgets("only a how-to: only its row", (tester) async {
+    await pump(
+      tester,
+      email,
+      faq: Faq(
+        intro: null,
+        purpose: null,
+        content: null,
+        howTo: "1. Enter your address.",
+      ),
+    );
+    expect(find.byKey(const Key("add_data_details_how")), findsOneWidget);
+    expect(find.byKey(const Key("add_data_details_whatFor")), findsNothing);
+  });
+
+  testWidgets("Yivi's own way: its intro makes How does it work", (
+    tester,
+  ) async {
+    await pump(tester, email, howIntro: "You type your address.");
+    expect(find.byKey(const Key("add_data_details_how")), findsOneWidget);
+    expect(find.byKey(const Key("add_data_details_whatFor")), findsNothing);
   });
 
   testWidgets("a document: only its issuer under it, no word of NFC", (
@@ -150,5 +244,69 @@ void main() {
   ) async {
     await pump(tester, _type("pbdf.pbdf.passport", "Passport", ["Photo"]));
     expect(find.textContaining("NFC"), findsNothing);
+  });
+
+  group("the pages behind it", () {
+    Future<void> pumpInfo(
+      WidgetTester tester,
+      DetailsInfo info,
+      DetailsInfoKind kind,
+    ) async {
+      await pumpTranslated(
+        tester,
+        testApp(
+          Scaffold(
+            body: SingleChildScrollView(
+              child: DetailsInfoContent(info: info, kind: kind),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets("What can I do with it: the intro, then the purpose", (
+      tester,
+    ) async {
+      final info = DetailsInfo.of(_emailFaq);
+      await pumpInfo(tester, info, DetailsInfoKind.whatFor);
+      final intro = tester.getRect(
+        find.textContaining("Add your email address"),
+      );
+      final purpose = tester.getRect(
+        find.textContaining("you can show that this address"),
+      );
+      expect(purpose.top, greaterThan(intro.bottom));
+    });
+
+    testWidgets("How does it work: the text before, the numbered steps in a "
+        "block of their own, the text after", (tester) async {
+      final info = DetailsInfo.of(_emailFaq, howIntro: "Yivi sends a code.");
+      expect(info.howBefore, [
+        "Yivi sends a code.",
+        "Complete the following steps.",
+      ]);
+      expect(info.howSteps.map((s) => s.$1), [1, 2, 3]);
+      expect(info.howAfter, ["You now receive a card."]);
+      // Yivi's own intro: the store's intro is not repeated as what it is for.
+      expect(info.whatFor, hasLength(1));
+      await pumpInfo(tester, info, DetailsInfoKind.how);
+      final steps = find.byKey(const Key("details_info_steps"));
+      expect(
+        find.descendant(of: steps, matching: find.text("2")),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: steps,
+          matching: find.textContaining("Click the link."),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester.getRect(find.textContaining("You now receive a card.")).top,
+        greaterThan(tester.getRect(steps).bottom),
+      );
+    });
   });
 }

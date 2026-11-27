@@ -222,17 +222,17 @@
       "staging": "Préproduction (environnement de test)",
       "title": "Ajouter des données",
       "details": {
-        "purpose_question": "Que puis-je faire avec ces données ?",
-        "howto_question": "Comment ça marche ?",
         "get_button": "Suivant",
-        "obtain": "Cette carte arrive dans votre appli Yivi.",
         "you_get": "Ceci arrive dans votre appli",
-        "good_to_know": "Bon à savoir",
         "title_add": "Ajouter {name}",
         "how_email": "Vous saisissez votre adresse e-mail. Yivi vous envoie un code, que vous saisissez ici. Votre adresse e-mail est alors dans votre appli.",
         "how_phone": "Vous saisissez votre numéro de mobile. Yivi vous envoie un code par SMS, que vous saisissez ici. Votre numéro est alors dans votre appli.",
         "how_document": "Vous prenez une photo de votre document, puis vous le tenez contre votre téléphone. C'est ainsi que Yivi lit la puce.",
-        "get_from": "Vous l'obtenez auprès de"
+        "issuer": "Émetteur",
+        "more_fields": "et {count} autres données",
+        "fewer_fields": "Afficher moins",
+        "what_for": "À quoi ça sert",
+        "how": "Comment ça marche"
       },
       "nfc_unsupported": {
         "title": "NFC non pris en charge",

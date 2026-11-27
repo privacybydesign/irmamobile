@@ -562,6 +562,36 @@ void main() {
       offeredCredentials: [personalCard],
     );
 
+    testWidgets("the rows of the details open their pages, back returns; "
+        "the issuer's card opens the issuer's page", (tester) async {
+      await _pump(tester);
+      await tester.tap(
+        find.byKey(const Key("pbdf.gemeente.personalData_tile")),
+      );
+      await tester.pumpAndSettle();
+      for (final (row, page, text) in [
+        ("add_data_details_whatFor", "details_info_page_whatFor", "purpose"),
+        ("add_data_details_how", "details_info_page_how", "howto"),
+      ]) {
+        await tester.tap(find.byKey(Key(row)));
+        await tester.pumpAndSettle();
+        expect(find.byKey(Key(page)), findsOneWidget);
+        expect(find.text(text), findsOneWidget);
+        await tester.tap(find.bySemanticsLabel("Go back").last);
+        await tester.pumpAndSettle();
+        expect(find.byKey(Key(page)), findsNothing);
+        expect(find.byKey(const Key("add_data_you_get")), findsOneWidget);
+      }
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const Key("add_data_details_issuer")),
+          matching: find.byKey(const Key("session_requestor_info")),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key("details_issuer_page")), findsOneWidget);
+    });
+
     testWidgets("a row opens its details as a subpage, the card as the tag", (
       tester,
     ) async {
@@ -579,7 +609,10 @@ void main() {
       // card of a set it is.
       expect(find.text("Personal data"), findsWidgets);
       expect(find.byKey(const Key("add_details_card_of_set")), findsNothing);
-      expect(find.byKey(const Key("add_data_details_hero")), findsOneWidget);
+      // Step 1 is what you get: the title, the issuer, the card's fields.
+      expect(find.text("Add Personal data"), findsWidgets);
+      expect(find.byKey(const Key("add_data_details_issuer")), findsOneWidget);
+      expect(find.byKey(const Key("add_data_you_get")), findsOneWidget);
       // Not during a request: no note about sharing only what is asked.
       expect(find.textContaining("you will only share"), findsNothing);
       // Issued on a website: no note about it on the details (the next
@@ -1209,8 +1242,8 @@ void main() {
     group("sideways", () {
       const side = Size(874, 402);
 
-      testWidgets("details: Add in the bar, after the progress; the card at "
-          "the left, what you get at the right", (tester) async {
+      testWidgets("details: Add in the bar, after the progress; the title and "
+          "the issuer at the left, what you get at the right", (tester) async {
         await _pump(tester, size: side);
         await tester.tap(
           find.byKey(const Key("pbdf.gemeente.personalData_tile")),
@@ -1222,11 +1255,13 @@ void main() {
         expect(go.center.dy, closeTo(back.center.dy, 2));
         expect(go.right, closeTo(side.width - 16, 1));
         expect(find.byType(SheetBottomBar), findsNothing);
-        final hero = tester.getRect(find.byType(CredentialTypeThumbnail).first);
+        final issuer = tester.getRect(
+          find.byKey(const Key("add_data_details_issuer")),
+        );
         final youGet = tester.getRect(
           find.byKey(const Key("add_data_you_get")),
         );
-        expect(hero.right, lessThan(side.width / 2));
+        expect(issuer.right, lessThan(side.width / 2));
         expect(youGet.left, greaterThan(side.width / 2));
         // The progress in the bar too, right before the button.
         final progress = tester.getRect(

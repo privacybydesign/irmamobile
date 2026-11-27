@@ -11,6 +11,7 @@ import "../../../providers/contact_issuance_provider.dart";
 import "../../../providers/irma_repository_provider.dart";
 import "../../../providers/nested_issuance_host_provider.dart";
 import "../../../providers/session_flow_provider.dart";
+import "../../add_data/details_info.dart";
 import "../../embedded_issuance_flows/documents/document_flow.dart";
 import "../models/session_view.dart";
 
@@ -29,6 +30,12 @@ final class DetailsStep extends IssueStep {
 /// The issuer's page over the details, from its issuer card.
 final class DetailsIssuerStep extends IssueStep {
   const DetailsIssuerStep();
+}
+
+/// A page behind the details: "Wat kan ik ermee" or "Hoe werkt het".
+final class DetailsInfoStep extends IssueStep {
+  final DetailsInfoKind kind;
+  const DetailsInfoStep(this.kind);
 }
 
 /// Step 2 for a card from a website: where adding goes, and the way there.
@@ -427,6 +434,13 @@ class IssueFlowController extends Notifier<IssueFlowState>
   void closeDetailsIssuer() =>
       _set(state.copyWith(stack: _below<DetailsIssuerStep>(state.stack)));
 
+  /// A page behind the details ("Wat kan ik ermee", "Hoe werkt het").
+  void openDetailsInfo(DetailsInfoKind kind) =>
+      _set(state.copyWith(stack: [...state.stack, DetailsInfoStep(kind)]));
+
+  void closeDetailsInfo() =>
+      _set(state.copyWith(stack: _below<DetailsInfoStep>(state.stack)));
+
   /// The issuer's details over the offer ([technical]: their technical
   /// details over those).
   void openIssuer({bool technical = false}) => _set(
@@ -479,6 +493,8 @@ class IssueFlowController extends Notifier<IssueFlowState>
         return;
       case DetailsIssuerStep():
         closeDetailsIssuer();
+      case DetailsInfoStep():
+        closeDetailsInfo();
       case IssuerStep(:final technical):
         closeIssuer(technical: technical);
       case PinStep(:final sessionId):

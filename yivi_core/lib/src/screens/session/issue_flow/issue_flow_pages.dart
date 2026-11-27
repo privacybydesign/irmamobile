@@ -25,6 +25,7 @@ import "../../../widgets/surfaces/inset_group.dart";
 import "../../../widgets/surfaces/surface_card.dart";
 import "../../../widgets/text/caps_label.dart";
 import "../../add_data/add_data_details_content.dart";
+import "../../add_data/details_info.dart";
 import "../../add_data/secure_app.dart";
 import "../../embedded_issuance_flows/documents/document_sheet_step.dart";
 import "../../embedded_issuance_flows/widgets/contact_sheet_step.dart";
@@ -89,6 +90,18 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
           issuer: true,
           logoKey: flow.keys.detailsLogoTo,
           onBack: () => flow.closeDetailsIssuer(adding.issuer),
+        ),
+      ),
+    ],
+    // "Wat kan ik ermee" or "Hoe werkt het", from its row on the details.
+    DetailsInfoStep(:final kind) => [
+      KeyedSubtree(
+        key: ValueKey(("details_info", adding!.credentialId, kind)),
+        child: IssueDetailsInfoPage(
+          flow: flow,
+          d: adding,
+          kind: kind,
+          faq: _faqFor(ref, adding.credentialId),
         ),
       ),
     ],
@@ -307,6 +320,7 @@ class IssueDetailsPage extends StatelessWidget {
       part: part,
       onIssuer: () => flow.openDetailsIssuer(d.issuer),
       issuerLogoKey: keys.detailsLogoFrom,
+      onInfo: flow.controller.openDetailsInfo,
     );
     // "Add {name}" names the page; the card's name is its heading, and the
     // bar shows the title only once that has scrolled away.
@@ -364,12 +378,12 @@ class IssueDetailsPage extends StatelessWidget {
               setLine,
               const SizedBox(height: YiviSpace.x12),
             ],
-            part(AddDataDetailsPart.card),
+            part(AddDataDetailsPart.start),
           ],
           end: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: YiviSpace.x12,
-            children: [part(AddDataDetailsPart.rest), ?oneOf],
+            children: [part(AddDataDetailsPart.end), ?oneOf],
           ),
         ),
       );
@@ -384,6 +398,65 @@ class IssueDetailsPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: YiviSpace.x16,
         children: [?setLine, part(AddDataDetailsPart.all), ?oneOf],
+      ),
+    );
+  }
+}
+
+/// A page behind step 1 ("Wat kan ik ermee", "Hoe werkt het"): its
+/// heading and the store's words in white blocks; back to the details.
+class IssueDetailsInfoPage extends StatelessWidget {
+  final IssueSheetFlow flow;
+  final CredentialDescriptor d;
+  final DetailsInfoKind kind;
+  final Faq? faq;
+
+  const IssueDetailsInfoPage({
+    super.key,
+    required this.flow,
+    required this.d,
+    required this.kind,
+    required this.faq,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YiviPalette.of(context);
+    final howIntro = switch (flow.planOf(d).howIntroKey) {
+      final key? => context.tr(key),
+      null => null,
+    };
+    final info = DetailsInfo.of(faq, howIntro: howIntro);
+    final title = DetailsInfo.titleOf(context, kind);
+    final heading = flow.keys.title("details_info");
+    return SheetPage.scroll(
+      key: Key("details_info_page_${kind.name}"),
+      title: SheetTitle(title, reveal: SheetTitleReveal.under(heading)),
+      exits: SheetExits(onBack: flow.controller.closeDetailsInfo),
+      padding: const EdgeInsets.fromLTRB(
+        YiviSpace.x16,
+        0,
+        YiviSpace.x16,
+        YiviSpace.x24,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 4, 4, 18),
+            child: Semantics(
+              header: true,
+              child: Text(
+                title,
+                key: heading,
+                style: palette
+                    .display(24, weight: FontWeight.w700)
+                    .copyWith(height: 30 / 24, color: palette.text),
+              ),
+            ),
+          ),
+          DetailsInfoContent(info: info, kind: kind),
+        ],
       ),
     );
   }

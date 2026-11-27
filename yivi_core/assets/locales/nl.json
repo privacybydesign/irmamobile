@@ -222,17 +222,17 @@
       "staging": "Staging (testomgeving)",
       "title": "Gegevens toevoegen",
       "details": {
-        "purpose_question": "Wat kan ik met deze gegevens?",
-        "howto_question": "Hoe werkt het?",
         "get_button": "Volgende",
-        "obtain": "Dit kaartje komt in je Yivi-app.",
         "you_get": "Dit komt in je app",
-        "good_to_know": "Goed om te weten",
         "title_add": "{name} toevoegen",
         "how_email": "Je vult je e-mailadres in. Yivi stuurt je een code; die typ je hier in. Daarna staat je e-mailadres in je app.",
         "how_phone": "Je vult je mobiele nummer in. Yivi stuurt je een code per sms; die typ je hier in. Daarna staat je nummer in je app.",
         "how_document": "Je maakt een foto van je document en houdt het daarna tegen je telefoon. Zo leest Yivi de chip.",
-        "get_from": "Je haalt dit op bij"
+        "issuer": "Uitgever",
+        "more_fields": "en {count} andere gegevens",
+        "fewer_fields": "Minder tonen",
+        "what_for": "Wat kan ik ermee",
+        "how": "Hoe werkt het"
       },
       "nfc_unsupported": {
         "title": "NFC niet ondersteund",
