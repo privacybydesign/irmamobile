@@ -30,12 +30,16 @@ class ReceivedCardTile extends StatelessWidget {
   /// Rijnstad").
   final String? mismatchedTag;
 
+  /// On the tile's head, to see when it has scrolled away.
+  final Key? headKey;
+
   const ReceivedCardTile({
     super.key,
     required this.card,
     required this.subtitle,
     this.mismatched = const {},
     this.mismatchedTag,
+    this.headKey,
   });
 
   @override
@@ -44,6 +48,7 @@ class ReceivedCardTile extends StatelessWidget {
       art: CredentialCardArt(credential: card, width: CardTile.miniWidth),
       title: card.name,
       subtitle: subtitle,
+      headKey: headKey,
       body: [
         if (card.attributes.isNotEmpty)
           CardAttributeList(
@@ -72,16 +77,19 @@ String? receivedValidUntil(BuildContext context, Credential card) {
 }
 
 /// What comes in the app with [offer]: a tile per card, 12 apart, with how
-/// long it is valid (or who gives it) under its name.
+/// long it is valid (or who gives it) under its name. [firstHeadKey]: on the
+/// first tile's head.
 List<Widget> receivedCardTiles(
   BuildContext context,
-  IssuanceOfferState offer,
-) => [
+  IssuanceOfferState offer, {
+  Key? firstHeadKey,
+}) => [
   for (final (i, o) in offer.perCard.indexed)
     Padding(
       padding: EdgeInsets.only(top: i == 0 ? 0 : 12),
       child: ReceivedCardTile(
         key: Key("issuance_card_$i"),
+        headKey: i == 0 ? firstHeadKey : null,
         card: o.card,
         subtitle: receivedValidUntil(context, o.card) ?? o.card.issuer.name,
         mismatched: o.mismatchedPaths,

@@ -45,6 +45,7 @@ import "package:yivi_core/src/widgets/flight/flight.dart";
 import "package:yivi_core/src/widgets/input/search_input.dart";
 import "package:yivi_core/src/widgets/input/unfocus_on_tap_outside.dart";
 import "package:yivi_core/src/widgets/layout/legacy_material_bridge.dart";
+import "package:yivi_core/src/widgets/sheet/sheet.dart";
 import "package:yivi_core/src/widgets/sheet/sheet_layout.dart";
 
 import "helpers/credential_factory.dart";
@@ -1050,6 +1051,113 @@ void main() {
       await tester.tap(find.byKey(const Key("sheet_stop_confirm")));
       await tester.pumpAndSettle();
       expect(_sheet, findsNothing);
+    });
+
+    group("the card in the bar", () {
+      /// How visible the card in the bar of [page] is; null without one.
+      double? cardInBar(WidgetTester tester, Finder page) {
+        final card = find.descendant(
+          of: page,
+          matching: find.byKey(const Key("sheet_card_title")),
+        );
+        if (card.evaluate().isEmpty) return null;
+        return tester
+            .widget<AnimatedOpacity>(
+              find
+                  .ancestor(of: card, matching: find.byType(AnimatedOpacity))
+                  .first,
+            )
+            .opacity;
+      }
+
+      Finder top(String key) => find.byKey(Key(key));
+
+      testWidgets("step 1: not at rest; once the title has scrolled away", (
+        tester,
+      ) async {
+        await _pump(tester, size: const Size(390, 600));
+        await tester.tap(
+          find.byKey(const Key("pbdf.gemeente.personalData_tile")),
+        );
+        await tester.pumpAndSettle();
+        final page = find.ancestor(
+          of: find.byKey(const Key("add_data_you_get")),
+          matching: find.byType(SheetPage),
+        );
+        expect(cardInBar(tester, page), 0);
+        await tester.drag(
+          find.byKey(const Key("add_data_you_get")),
+          const Offset(0, -150),
+        );
+        await tester.pumpAndSettle();
+        expect(cardInBar(tester, page), 1);
+      });
+
+      testWidgets("a page behind step 1: from the start", (tester) async {
+        await _pump(tester);
+        await tester.tap(
+          find.byKey(const Key("pbdf.gemeente.personalData_tile")),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key("add_data_details_how")));
+        await tester.pumpAndSettle();
+        expect(cardInBar(tester, top("details_info_page_how")), 1);
+      });
+
+      testWidgets("the question whether to add it: once the card's head has "
+          "scrolled away", (tester) async {
+        final (_, nested) = await openWebsite(tester);
+        comeBack(tester);
+        // A card with values, so the question scrolls.
+        nested.add(
+          SessionState(
+            id: _nestedId,
+            protocol: "irma",
+            type: SessionType.issuance,
+            status: SessionStatus.requestPermission,
+            requestor: _party("Your Municipality"),
+            offeredCredentials: [
+              testCredential(
+                type: "pbdf.gemeente.personalData",
+                hash: "issued-personal",
+                name: "Personal data",
+                issuerName: "Your Municipality",
+                attributes: [
+                  for (var i = 0; i < 20; i++) stringAttr("Field $i", "v$i"),
+                ],
+              ),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+        final page = find.ancestor(
+          of: find.byKey(const Key("issuance_card_0")),
+          matching: find.byType(SheetPage),
+        );
+        expect(cardInBar(tester, page), 0);
+        await tester.drag(
+          find.byKey(const Key("issuance_heading")),
+          const Offset(0, -500),
+        );
+        await tester.pumpAndSettle();
+
+        expect(cardInBar(tester, page), 1);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key("sheet_card_title")),
+            matching: find.text("Personal data"),
+          ),
+          findsOneWidget,
+        );
+        // The issuer stays in its row under the bar; the card is in the bar
+        // above it, not on it.
+        final row = find.byKey(const Key("glass_sheet_under_bar"));
+        expect(row, findsOneWidget);
+        expect(
+          tester.getRect(find.byKey(const Key("sheet_card_title"))).bottom,
+          lessThanOrEqualTo(tester.getRect(row).top + 1),
+        );
+      });
     });
 
     group("OpenID4VCI in the sheet", () {

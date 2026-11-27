@@ -680,6 +680,7 @@
       "one": "Je krijgt een kaartje van",
       "many": "Je krijgt {count} kaartjes van"
     },
+    "cards_count": "{count} kaartjes",
     "bar_subtitle": {
       "one": "geeft je een kaartje",
       "many": "geeft je {count} kaartjes"

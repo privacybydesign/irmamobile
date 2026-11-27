@@ -43,6 +43,10 @@ class CardTile extends StatelessWidget {
   /// Lines the subtitle may take; one by default.
   final int subtitleMaxLines;
 
+  /// On the head (the art, the title and the subtitle), to see when it has
+  /// scrolled away.
+  final Key? headKey;
+
   const CardTile({
     super.key,
     required this.art,
@@ -55,6 +59,7 @@ class CardTile extends StatelessWidget {
     this.footer,
     this.titleMaxLines = 1,
     this.subtitleMaxLines = 1,
+    this.headKey,
   });
 
   static const _shape = RoundedRectangleBorder(
@@ -99,6 +104,7 @@ class CardTile extends StatelessWidget {
               spacing: YiviSpace.x12,
               children: [
                 Row(
+                  key: headKey,
                   spacing: YiviSpace.x12,
                   children: [
                     ExcludeSemantics(child: art),

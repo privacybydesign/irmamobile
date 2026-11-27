@@ -677,6 +677,7 @@
       "one": "Vous recevez une carte de",
       "many": "Vous recevez {count} cartes de"
     },
+    "cards_count": "{count} cartes",
     "bar_subtitle": {
       "one": "vous donne une carte",
       "many": "vous donne {count} cartes"

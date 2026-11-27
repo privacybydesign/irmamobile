@@ -15,6 +15,7 @@ import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/credential_card/attribute_groups/attribute_value_formatting.dart";
 import "../../../widgets/credential_card/card_art/card_art_support.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
+import "../../../widgets/credential_card/credential_type_thumbnail.dart";
 import "../../../widgets/credential_card/received_check.dart";
 import "../../../widgets/feedback/spinner.dart";
 import "../../../widgets/sheet/sheet.dart";
@@ -35,6 +36,7 @@ import "../issuance/issue_sheet_progress.dart";
 import "../issuance/issue_website_step.dart";
 import "../issuance/openid4vci_preauth_txcode_screen.dart";
 import "../issuance/received_card_tile.dart";
+import "../issuance/sheet_card_title.dart";
 import "../models/disclosure_plan_view.dart";
 import "../models/issuance_view_model.dart";
 import "../models/session_view.dart";
@@ -261,6 +263,16 @@ SessionView? _openIdStepOf(SessionView? view) {
   };
 }
 
+/// The card [d] in an add sheet's bar.
+Widget _cardTitle(CredentialDescriptor d) => SheetCardTitle(
+  key: ValueKey(("sheet_card_title", d.credentialId)),
+  picture: CredentialTypeThumbnail(
+    descriptor: d,
+    width: SheetCardTitle.pictureWidth,
+  ),
+  name: d.name,
+);
+
 /// A page still waiting for the issuance's next state.
 Widget _loading() => Padding(
   padding: const EdgeInsets.symmetric(vertical: 80),
@@ -324,8 +336,11 @@ class IssueDetailsPage extends StatelessWidget {
     );
     // "Add {name}" names the page; the card's name is its heading, and the
     // bar shows the title only once that has scrolled away.
+    // The card in the bar once the title has scrolled under it.
     final title = SheetTitle(
       context.tr("data.add.details.title_add", {"name": d.name}),
+      widget: _cardTitle(d),
+      centred: true,
       reveal: SheetTitleReveal.under(keys.title("details")),
     );
     // The sheet's first page has no back: its close button is the way out,
@@ -431,7 +446,8 @@ class IssueDetailsInfoPage extends StatelessWidget {
     final heading = flow.keys.title("details_info");
     return SheetPage.scroll(
       key: Key("details_info_page_${kind.name}"),
-      title: SheetTitle(title, reveal: SheetTitleReveal.under(heading)),
+      // The card in the bar from the start.
+      title: SheetTitle(title, widget: _cardTitle(d), centred: true),
       exits: SheetExits(onBack: flow.controller.closeDetailsInfo),
       padding: const EdgeInsets.fromLTRB(
         YiviSpace.x16,
@@ -649,15 +665,37 @@ class IssueOfferPage extends StatelessWidget {
     // The cards: their values in tiles, the mismatch note above them.
     List<Widget> cardsAndValues(IssuanceOfferState content) => [
       const YouGetLabel(),
-      ...receivedCardTiles(context, content),
+      ...receivedCardTiles(
+        context,
+        content,
+        firstHeadKey: keys.title("offered_card"),
+      ),
       ?dontAdd,
     ];
-    // The question is the page's heading; the bar names the page once that
-    // has scrolled away. The issuer sticks under the bar once their card
-    // has.
+    // The question is the page's heading. Once the first card's head has
+    // scrolled under the bar, the card is in the bar: its picture and name,
+    // or with several the first's picture and how many. The issuer sticks
+    // under the bar once their card has.
+    final first = cards.firstOrNull;
     final title = SheetTitle(
       context.tr("issuance.title"),
-      reveal: SheetTitleReveal.under(keys.title("issuance")),
+      widget: first == null
+          ? null
+          : SheetCardTitle(
+              picture: CredentialCardArt(
+                credential: first,
+                width: SheetCardTitle.pictureWidth,
+              ),
+              name: cards.length > 1
+                  ? context.tr("issuance.cards_count", {
+                      "count": "${cards.length}",
+                    })
+                  : first.name,
+            ),
+      centred: true,
+      reveal: first == null
+          ? SheetTitleReveal.under(keys.title("issuance"))
+          : SheetTitleReveal.under(keys.title("offered_card")),
     );
     // Back declines this issuance: on the details again, to try again.
     final exits = SheetExits(onBack: flow.back);

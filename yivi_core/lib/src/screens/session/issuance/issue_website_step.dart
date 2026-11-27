@@ -44,9 +44,6 @@ class IssueWebsiteStep extends StatefulWidget {
   /// Above the way on (the progress of adding a card).
   final Widget? bottom;
 
-  /// In the middle of the bar (who the card is for).
-  final Widget? titleWidget;
-
   /// "Choose something else", once back without the card; null when there
   /// is nothing else.
   final VoidCallback? onOther;
@@ -60,7 +57,6 @@ class IssueWebsiteStep extends StatefulWidget {
     required this.onOpen,
     required this.onBack,
     this.bottom,
-    this.titleWidget,
     this.onOther,
   });
 
@@ -98,7 +94,6 @@ class _IssueWebsiteStepState extends State<IssueWebsiteStep> {
     );
     final title = SheetTitle(
       widget.title,
-      widget: widget.titleWidget,
       centred: true,
       reveal: SheetTitleReveal.under(_headingKey),
     );

@@ -285,11 +285,18 @@ class _SheetPageState extends State<SheetPage> {
           // Until the page has scrolled its heading away, nothing in the
           // title's place (the title still names the page).
           final hideTitle = widget.title.reveal is! _Always && !_past.value;
+          final titleWidget = widget.title.widget;
           return SheetHeader(
             title: title,
-            titleWidget:
-                widget.title.widget ??
-                (hideTitle ? const SizedBox.shrink() : null),
+            // A widget in the title's place shows when the title would: it
+            // fades in once the heading has scrolled away.
+            titleWidget: titleWidget == null
+                ? (hideTitle ? const SizedBox.shrink() : null)
+                : AnimatedOpacity(
+                    opacity: hideTitle ? 0 : 1,
+                    duration: YiviMotion.quick,
+                    child: titleWidget,
+                  ),
             titleWidgetCentred:
                 widget.title.centred || widget.title.widget == null,
             onBack: onBack,
