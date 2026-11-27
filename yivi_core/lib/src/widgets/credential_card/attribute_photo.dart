@@ -86,9 +86,11 @@ class _AttributePhotoState extends State<AttributePhoto> {
   /// sheet) is not allowed; there the view only fades in.
   bool get _canFly => context.findAncestorWidgetOfExactType<Hero>() == null;
 
+  /// The photo full screen, over everything: also over a flow with a
+  /// navigator and bar of its own (sharing).
   void _open() {
     final fly = _canFly;
-    Navigator.of(context).push(
+    Navigator.of(context, rootNavigator: true).push(
       _PhotoRoute(
         builder: (_) => _PhotoViewer(
           image: _image,

@@ -9,6 +9,7 @@ import "package:yivi_core/src/screens/session/disclosure/disclosure_flow.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
 import "package:yivi_core/src/screens/session/models/disclosure_plan_view.dart";
 import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
+import "package:yivi_core/src/widgets/credential_card/attribute_photo.dart";
 
 import "disclosure_fixtures.dart";
 import "support/test_app.dart";
@@ -305,6 +306,63 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(find.descendant(of: bar, matching: find.text("Delen")), findsOne);
+  });
+
+  testWidgets("a photo opens full screen over the flow and its bar", (
+    tester,
+  ) async {
+    const png =
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC";
+    final state = _session(
+      plan([
+        one(
+          slot(passport, [
+            card(
+              passport,
+              const [],
+              hash: "pp-1",
+              raw: [
+                Attribute(
+                  claimPath: const ["photo"],
+                  displayName: "Pasfoto",
+                  value: AttributeValue(
+                    type: AttributeType.base64Image,
+                    base64Image: png,
+                  ),
+                ),
+              ],
+            ),
+          ]),
+        ),
+      ]),
+    );
+    await pumpTestApp(
+      tester,
+      DisclosureFlow(
+        session: state,
+        onDismiss: () {},
+        onClose: () {},
+        onShare: (_, _) {},
+      ),
+      size: const Size(390, 844),
+      locale: const Locale("nl", "NL"),
+      overrides: [
+        sessionStateProvider(_id).overrideWith((ref) => Stream.value(state)),
+        walletCardsProvider.overrideWithValue(const []),
+        sharesOfProvider(_id).overrideWith(
+          (ref) =>
+              (_) => LastShared.never,
+        ),
+      ],
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(AttributePhoto));
+    await tester.pumpAndSettle();
+    final close = find.byKey(const Key("photo_viewer_close"));
+    expect(close, findsOneWidget);
+    // On the app's navigator, not the flow's: over the flow's bar.
+    final root = tester.state<NavigatorState>(find.byType(Navigator).first);
+    expect(ModalRoute.of(tester.element(close))!.navigator, root);
   });
 
   testWidgets("Klaar returns to the overview", (tester) async {

@@ -176,6 +176,7 @@ class Flight {
     void Function(Duration elapsed)? onTick,
     Widget Function(Duration elapsed)? backdrop,
     bool card = true,
+    FlightTarget? clip,
   }) {
     final overlay = Overlay.of(context, rootOverlay: true);
     final overlayBox = overlay.context.findRenderObject() as RenderBox?;
@@ -212,6 +213,7 @@ class Flight {
         onTick: onTick,
         backdrop: backdrop,
         handle: handle,
+        clip: clip,
         onDone: () {
           // Show the places first, then take the copy away two frames later.
           show(hiding);
@@ -274,6 +276,22 @@ class Flight {
   static FlightTarget boxOf(GlobalKey key) =>
       (overlay) => key.currentContext.rectIn(overlay);
 
+  /// The content of the page [key] is on: between its bars (its padding at
+  /// the top and the bottom, where the bars are), the width of the screen.
+  /// A card flying to or from there is seen only inside it, so it passes
+  /// under the bars as the page's content does, not over their buttons.
+  static FlightTarget contentOf(GlobalKey key) => (overlay) {
+    final context = key.currentContext;
+    if (context == null || !overlay.hasSize) return null;
+    final padding = MediaQuery.paddingOf(context);
+    return Rect.fromLTRB(
+      0,
+      padding.top,
+      overlay.size.width,
+      overlay.size.height - padding.bottom,
+    );
+  };
+
   /// Ends every flight at once, e.g. between tests.
   static void reset() {
     for (final e in _entries) {
@@ -326,6 +344,10 @@ class _Flying extends StatefulWidget {
   final Widget Function(Duration elapsed)? backdrop;
   final FlightHandle? handle;
 
+  /// Only inside this box is the copy seen (a page's content, between its
+  /// bars); everywhere when null.
+  final FlightTarget? clip;
+
   const _Flying({
     required this.z,
     required this.from,
@@ -344,6 +366,7 @@ class _Flying extends StatefulWidget {
     this.onTick,
     this.backdrop,
     this.handle,
+    this.clip,
   });
 
   @override
@@ -447,7 +470,10 @@ class _FlyingState extends State<_Flying> with SingleTickerProviderStateMixin {
         final wrap = widget.wrap;
         if (wrap != null) copy = wrap(copy, _clock);
         final backdrop = widget.backdrop;
-        return Stack(
+        final clip = overlay != null && overlay.hasSize
+            ? widget.clip?.call(overlay)
+            : null;
+        final stack = Stack(
           children: [
             if (backdrop != null) Positioned.fill(child: backdrop(_elapsed)),
             Positioned(
@@ -479,6 +505,9 @@ class _FlyingState extends State<_Flying> with SingleTickerProviderStateMixin {
             ),
           ],
         );
+        return clip == null
+            ? stack
+            : ClipRect(clipper: _BoxClipper(clip), child: stack);
       },
     ),
   );
@@ -546,4 +575,17 @@ class _HiddenKeys extends ChangeNotifier implements ValueListenable<Set<Key>> {
     });
     binding.scheduleFrame();
   }
+}
+
+/// Clips to a fixed box ([Flight.start]'s clip).
+class _BoxClipper extends CustomClipper<Rect> {
+  final Rect box;
+
+  const _BoxClipper(this.box);
+
+  @override
+  Rect getClip(Size size) => box;
+
+  @override
+  bool shouldReclip(_BoxClipper old) => old.box != box;
 }

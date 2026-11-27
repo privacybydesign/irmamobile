@@ -176,6 +176,28 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets("with a clip, the copy is seen only inside it", (tester) async {
+    await pump(tester);
+    const box = Rect.fromLTWH(0, 80, 390, 300);
+    Flight.start(
+      page,
+      from: source,
+      to: Flight.boxOf(target),
+      copy: (context, frame) => SizedBox.fromSize(size: frame.size),
+      keys: FlightKey.carry(),
+      duration: const Duration(milliseconds: 620),
+      copyKey: _copy,
+      clip: (_) => box,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    final clip = tester.widget<ClipRect>(
+      find.ancestor(of: find.byKey(_copy), matching: find.byType(ClipRect)),
+    );
+    expect(clip.clipper!.getClip(const Size(390, 844)), box);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets("a place hidden while a new page builds: no error, and the "
       "places already there hear of it after the frame", (tester) async {
     final place = GlobalKey();

@@ -171,6 +171,8 @@ class CardSpots {
           shadow: Flight.shadowCarried,
           radius: const BorderRadius.all(Radius.circular(4)),
           hide: [to, ?leaving[hash]],
+          // Under the page's bars, as its content: not over their buttons.
+          clip: Flight.contentOf(to),
           z: zOf(to),
           copyKey: Key("spot_flight_$hash"),
           copy: (context, frame) => CredentialCardArt(

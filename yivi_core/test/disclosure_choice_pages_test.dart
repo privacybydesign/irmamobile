@@ -10,6 +10,7 @@ import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 import "package:yivi_core/src/screens/session/disclosure/add_picker_page.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_flow.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
+import "package:yivi_core/src/screens/session/disclosure/which_card_page.dart";
 import "package:yivi_core/src/screens/session/issue_flow/issue_sheet.dart";
 import "package:yivi_core/src/screens/session/models/disclosure_plan_view.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
@@ -713,5 +714,24 @@ void main() {
           .first,
     );
     expect(head.width, CardTile.miniWidth);
+  });
+
+  testWidgets("a choice of single values: the radio in the middle of the "
+      "row", (tester) async {
+    await _open(tester, keuze(), "change_pick_1");
+    final row = _row("e-2");
+    expect(tester.widget<PickRow>(row).centred, isTrue);
+    final rowRect = tester.getRect(row);
+    final radio = tester.getRect(
+      find.descendant(of: row, matching: find.byType(Container)).last,
+    );
+    expect(radio.center.dy, closeTo(rowRect.center.dy, 1));
+  });
+
+  testWidgets("cards with several values: the radio stays at the top", (
+    tester,
+  ) async {
+    await _open(tester, drie(), "change_pick_0");
+    expect(tester.widget<PickRow>(_row("dr-1")).centred, isFalse);
   });
 }

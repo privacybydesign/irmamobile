@@ -163,6 +163,11 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
     }
 
     final first = sheet.rows.firstOrNull;
+    // A choice of single values (one e-mail address of several): each row
+    // is one name above one value, and its radio is in the row's middle.
+    final single =
+        sheet.rows.isNotEmpty &&
+        sheet.rows.every((r) => r.group.first.attributes.length == 1);
     final children = <Widget>[
       if (sheet.nothingRow)
         _PickRow(
@@ -201,6 +206,7 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
       for (final r in sheet.rows)
         _PickRow(
           key: Key("which_card_row_${r.group.first.hash}"),
+          centred: single,
           radio: sheet.radios && r.problem == null,
           multiple: sheet.multiple,
           selected: picked(r),
@@ -343,12 +349,17 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
 }
 
 /// A row with a radio (or a tick) at its end, top aligned with the first
-/// line; [muted] greys a row that cannot be picked.
+/// line, or in the middle of the row when [centred]; [muted] greys a row
+/// that cannot be picked.
 class PickRow extends StatelessWidget {
   final bool radio;
   final bool multiple;
   final bool selected;
   final bool muted;
+
+  /// The radio in the middle of the row: a choice of single values, where
+  /// each row is one name above one value.
+  final bool centred;
   final VoidCallback? onTap;
   final Widget child;
 
@@ -358,6 +369,7 @@ class PickRow extends StatelessWidget {
     required this.multiple,
     required this.selected,
     this.muted = false,
+    this.centred = false,
     required this.onTap,
     required this.child,
   });
@@ -368,7 +380,9 @@ class PickRow extends StatelessWidget {
     final row = Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: centred
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.start,
         spacing: 12,
         children: [
           Expanded(
@@ -376,7 +390,7 @@ class PickRow extends StatelessWidget {
           ),
           if (radio)
             Padding(
-              padding: const EdgeInsets.only(top: 2),
+              padding: EdgeInsets.only(top: centred ? 0 : 2),
               child: _Radio(selected: selected, tick: multiple),
             ),
         ],

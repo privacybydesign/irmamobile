@@ -267,6 +267,8 @@ class _AddSheetState extends ConsumerState<AddSheet> {
         shadow: Flight.shadowCarried,
         radius: const BorderRadius.all(Radius.circular(4)),
         hide: [landing.key],
+        // Onto the page under the sheet: under its bars, as its content.
+        clip: Flight.contentOf(landing.key),
         copyKey: const Key("sheet_flight_card"),
         copy: (context, frame) =>
             CredentialCardArt(credential: card, width: frame.size.width),
