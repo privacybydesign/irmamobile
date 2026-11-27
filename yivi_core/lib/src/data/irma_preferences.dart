@@ -25,6 +25,9 @@ class IrmaPreferences {
   }) : screenshotsEnabled = Pref.of(
          p.getBool("preference.screenshots_enabled", defaultValue: false),
        ),
+       cardMovement = Pref.of(
+         p.getBool("preference.card_movement", defaultValue: true),
+       ),
        // Please don't arbitrarily change this value, this could hinder the
        // upgrade flow for users before the pin size >5 was introduced.
        longPin = Pref.of(p.getBool("preference.long_pin", defaultValue: true)),
@@ -166,6 +169,10 @@ class IrmaPreferences {
   ];
 
   final Pref<bool> screenshotsEnabled;
+
+  /// Whether cards move from one place to the next (Settings, "Card
+  /// movement"); off, they stand still ([CardMovement]).
+  final Pref<bool> cardMovement;
 
   /// Whether the PIN has more than five digits.
   final Pref<bool> longPin;

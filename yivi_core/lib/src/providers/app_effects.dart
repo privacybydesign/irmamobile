@@ -6,6 +6,7 @@ import "package:material_ui/material_ui.dart";
 import "../models/enrollment_status.dart";
 import "../models/update_schemes_event.dart";
 import "../platform/privacy_screen.dart";
+import "../widgets/flight/card_movement.dart";
 import "idle_lock.dart";
 import "irma_repository_provider.dart";
 import "preferences_provider.dart";
@@ -39,6 +40,16 @@ final schemeUpdateProvider = Provider<void>((ref) {
     },
   );
   ref.onDispose(listener.dispose);
+});
+
+/// Keeps [CardMovement.off] in step with the "Card movement" setting.
+final cardMovementEffectProvider = Provider<void>((ref) {
+  final subscription = ref
+      .watch(preferencesProvider)
+      .cardMovement
+      .stream
+      .listen((on) => CardMovement.off.value = !on);
+  ref.onDispose(subscription.cancel);
 });
 
 /// The privacy screen (no screenshots, a blurred app switcher) follows the

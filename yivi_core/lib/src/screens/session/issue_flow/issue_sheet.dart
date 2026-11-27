@@ -551,6 +551,7 @@ class IssueSheetFlow extends ConsumerState<IssueFlowScope>
     final style = RequestorTrustStyle.of(context, issuer);
     Flight.start(
       context,
+      card: false,
       from: from,
       to: Flight.boxOf(to),
       keys: const [FlightKey(0, FlightKey.start), FlightKey(1, FlightKey.end)],

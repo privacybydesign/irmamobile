@@ -9,7 +9,6 @@ import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
 import "../../../util/pushed_routes.dart";
-import "../../../widgets/bars/action_bar.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/credential_card/card_art/card_art_support.dart";
@@ -27,6 +26,7 @@ import "../requestor/requestor_trust_sheet.dart";
 import "card_spots.dart";
 import "disclosure_keys.dart";
 import "disclosure_words.dart";
+import "flow_bar.dart";
 
 /// "Eerst toevoegen" (2.1): the required choices that could not be answered
 /// when the request opened ([fixed]), one row each, with what to add; done
@@ -273,7 +273,7 @@ class AddFirstPage extends ConsumerWidget {
                 ...heading,
               ],
             ),
-            action: barContent,
+            action: FlowBar.slot(context, content: barContent, panel: true),
           ),
           content: SessionPanelContent(
             key: DisclosureKeys.addStep,
@@ -288,7 +288,7 @@ class AddFirstPage extends ConsumerWidget {
       appBarTitle: "share.bar.$kind",
       onDismiss: onDismiss,
       scrollsUnderBars: true,
-      bottomNavigationBar: ActionBar(actions: [barContent]),
+      bottomNavigationBar: FlowBar.slot(context, content: barContent),
       startBar: requestorBar,
       body: Builder(
         builder: (context) {

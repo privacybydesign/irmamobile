@@ -11,6 +11,7 @@ import "../../../theme/yivi_palette.dart";
 import "../../../util/adaptive_layout.dart";
 import "../../../util/laid_out_box.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
+import "../../../widgets/flight/card_movement.dart";
 import "../../../widgets/flight/flight.dart";
 import "../../home/widgets/home_tab.dart";
 import "../card_transition/card_slots.dart";
@@ -83,8 +84,7 @@ class IssuanceFlight {
       return false;
     }
 
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    if (reduceMotion) return false;
+    if (CardMovement.stillIn(context)) return false;
 
     // With other cards, the new one joins the list a little later, so they
     // visibly slide down to make room.

@@ -209,6 +209,7 @@ Future<void> showSignedMessageSheet({
     if (source == null) return;
     Flight.start(
       context,
+      card: false,
       from: opening ? source : into,
       to: Flight.boxOf(opening ? into : source),
       keys: const [FlightKey(0, FlightKey.start), FlightKey(1, FlightKey.end)],

@@ -191,7 +191,7 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
               ),
               CredentialCardArt(
                 credential: sharedCardFor(first.group.first, wallet),
-                width: 40,
+                width: CardHead.artWidth,
               ),
             ),
             name: first.group.first.name,
@@ -215,7 +215,7 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
                     widget.spots?.of("choice", r.group.first.hash),
                     CredentialCardArt(
                       credential: sharedCardFor(r.group.first, wallet),
-                      width: 40,
+                      width: CardHead.artWidth,
                     ),
                   ),
                   name: r.group.first.name,

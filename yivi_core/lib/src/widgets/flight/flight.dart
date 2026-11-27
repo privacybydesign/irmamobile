@@ -4,6 +4,7 @@ import "package:flutter/widgets.dart";
 
 import "../../theme/yivi_motion.dart";
 import "../../util/laid_out_box.dart";
+import "card_movement.dart";
 
 /// Where a flying copy is at one moment: a box worked out from where it
 /// started ([from]) and where it lands ([to]), lifted or not, turned, faded.
@@ -146,6 +147,9 @@ class Flight {
   ///
   /// [copy] builds the flying copy at the size of the frame. [z] orders
   /// copies that fly at the same time: higher is on top.
+  ///
+  /// [card]: what flies is a card, and stands still when card movement is
+  /// off ([CardMovement]); a logo or a message still flies.
   static bool start(
     BuildContext context, {
     FlightHandle? handle,
@@ -171,13 +175,18 @@ class Flight {
     Widget Function(Widget copy, Animation<double> clock)? wrap,
     void Function(Duration elapsed)? onTick,
     Widget Function(Duration elapsed)? backdrop,
+    bool card = true,
   }) {
     final overlay = Overlay.of(context, rootOverlay: true);
     final overlayBox = overlay.context.findRenderObject() as RenderBox?;
     final start =
         fromRect ??
         (overlayBox == null ? null : from?.currentContext.rectIn(overlayBox));
-    if (start == null || MediaQuery.disableAnimationsOf(context)) {
+    // A card stands still when the setting says so ([CardMovement]).
+    final still = card
+        ? CardMovement.stillIn(context)
+        : MediaQuery.disableAnimationsOf(context);
+    if (start == null || still) {
       onLanded?.call();
       return false;
     }

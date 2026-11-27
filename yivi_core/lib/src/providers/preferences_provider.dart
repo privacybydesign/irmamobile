@@ -69,6 +69,9 @@ final reportErrorsProvider = prefProvider((p) => p.reportErrors);
 /// Whether screenshots are allowed (Android).
 final screenshotsEnabledProvider = prefProvider((p) => p.screenshotsEnabled);
 
+/// Whether cards move between places (Settings, "Card movement").
+final cardMovementProvider = prefProvider((p) => p.cardMovement);
+
 /// Light, dark or the system's.
 final appearanceProvider = prefProvider((p) => p.appearance);
 

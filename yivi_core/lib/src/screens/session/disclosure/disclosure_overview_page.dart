@@ -14,7 +14,6 @@ import "../../../theme/yivi_tone.dart";
 import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
 import "../../../util/pushed_routes.dart";
-import "../../../widgets/bars/action_bar.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/bars/compact_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
@@ -36,6 +35,7 @@ import "card_spots.dart";
 import "disclosure_keys.dart";
 import "disclosure_value_list.dart";
 import "disclosure_words.dart";
+import "flow_bar.dart";
 import "signed_message.dart";
 
 /// "Het overzicht" (2.2): who asks, one list of what is shared, the pile of
@@ -290,8 +290,7 @@ class _DisclosureOverviewPageState
         ? t("share.nothing.button")
         : t("share.button.share");
     final ready = canShare(plan);
-    final bar = _ShareBar(
-      inBar: !layout.split,
+    final shareBar = _ShareBar(
       reason: risky
           ? t(
               signing
@@ -310,6 +309,8 @@ class _DisclosureOverviewPageState
             }
           : share,
     );
+    // In the flow its bar holds the button; held sideways, the panel's.
+    final bar = FlowBar.slot(context, content: shareBar, panel: layout.split);
 
     if (layout.split) {
       return SessionScaffold(
@@ -769,15 +770,11 @@ class _ShareBar extends StatelessWidget {
   final bool risky;
   final VoidCallback? onPressed;
 
-  /// In a bar across the bottom; otherwise just its content (the panel).
-  final bool inBar;
-
   const _ShareBar({
     required this.reason,
     required this.label,
     required this.risky,
     required this.onPressed,
-    required this.inBar,
   });
 
   @override
@@ -810,6 +807,6 @@ class _ShareBar extends StatelessWidget {
         ),
       ],
     );
-    return inBar ? ActionBar(actions: [content]) : content;
+    return content;
   }
 }

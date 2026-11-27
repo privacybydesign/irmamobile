@@ -146,6 +146,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   onChanged: repo.preferences.screenshotsEnabled.set,
                   value: ref.watch(screenshotsEnabledProvider),
                 ),
+                // Off: cards stay where they are instead of moving from one
+                // place to the next.
+                ToggleTile(
+                  key: const Key("card_movement_toggle"),
+                  labelTranslationKey: "settings.card_movement",
+                  subtitleTranslationKey: "settings.card_movement_explanation",
+                  onChanged: repo.preferences.cardMovement.set,
+                  value: ref.watch(cardMovementProvider),
+                ),
                 if (showDeveloperModeToggle)
                   ToggleTile(
                     key: const Key("dev_mode_toggle"),

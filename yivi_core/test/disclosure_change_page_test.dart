@@ -8,6 +8,7 @@ import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_flow.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
 import "package:yivi_core/src/screens/session/models/disclosure_plan_view.dart";
+import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
 
 import "disclosure_fixtures.dart";
 import "support/test_app.dart";
@@ -254,6 +255,58 @@ void main() {
     expect(find.byKey(DisclosureKeys.overview), findsOneWidget);
   });
 
+  testWidgets("the button stays where it is while the page slides in and "
+      "out; only its words change", (tester) async {
+    final state = _session(drie());
+    await pumpTestApp(
+      tester,
+      DisclosureFlow(
+        session: state,
+        onDismiss: () {},
+        onClose: () {},
+        onShare: (_, _) {},
+      ),
+      size: const Size(390, 844),
+      locale: const Locale("nl", "NL"),
+      overrides: [
+        sessionStateProvider(_id).overrideWith((ref) => Stream.value(state)),
+        walletCardsProvider.overrideWithValue(const []),
+        sharesOfProvider(_id).overrideWith(
+          (ref) =>
+              (_) => LastShared.never,
+        ),
+      ],
+    );
+    await tester.pumpAndSettle();
+    final bar = find.byKey(const Key("flow_bar"));
+    Finder pill() =>
+        find.descendant(of: bar, matching: find.byType(PrimaryPillButton));
+    final rest = tester.getRect(pill().last);
+    expect(find.descendant(of: bar, matching: find.text("Delen")), findsOne);
+
+    await tester.tap(find.byKey(DisclosureKeys.pile));
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      for (final e in pill().evaluate()) {
+        expect(tester.getRect(find.byWidget(e.widget)), rest);
+      }
+    }
+    await tester.pumpAndSettle();
+    expect(_page, findsOneWidget);
+    expect(find.descendant(of: bar, matching: find.text("Klaar")), findsOne);
+    expect(tester.getRect(pill().last), rest);
+
+    await tester.tap(find.byKey(const Key("change_done")));
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      for (final e in pill().evaluate()) {
+        expect(tester.getRect(find.byWidget(e.widget)), rest);
+      }
+    }
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: bar, matching: find.text("Delen")), findsOne);
+  });
+
   testWidgets("Klaar returns to the overview", (tester) async {
     await _pump(tester, _session(drie()));
     await tester.tap(find.byKey(const Key("change_done")));
@@ -289,13 +342,14 @@ void main() {
       await _pump(tester, _session(drie()), size: size);
       final panel = find.byKey(DisclosureKeys.panel);
       expect(panel, findsOneWidget);
-      expect(
-        find.descendant(
-          of: panel,
-          matching: find.byKey(const Key("change_done")),
-        ),
-        findsOneWidget,
-      );
+      // At the bottom of the panel, where its button is: the flow's bar,
+      // which stays there while pages change.
+      final p = tester.getRect(panel);
+      final b = tester.getRect(find.byKey(const Key("change_done")));
+      expect(b.left, greaterThanOrEqualTo(p.left - 1));
+      expect(b.right, lessThanOrEqualTo(p.right + 1));
+      // As the panel's own button: above its bottom inset (16 here).
+      expect(b.bottom, closeTo(p.bottom - 16, 1));
       expect(
         tester.getTopLeft(find.byKey(const Key("change_card_0"))).dx,
         greaterThan(tester.getTopRight(panel).dx),

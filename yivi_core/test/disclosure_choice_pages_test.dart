@@ -12,6 +12,8 @@ import "package:yivi_core/src/screens/session/disclosure/disclosure_flow.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
 import "package:yivi_core/src/screens/session/issue_flow/issue_sheet.dart";
 import "package:yivi_core/src/screens/session/models/disclosure_plan_view.dart";
+import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
+import "package:yivi_core/src/widgets/credential_card/card_tile.dart";
 import "package:yivi_core/src/widgets/flight/flight.dart";
 
 import "disclosure_fixtures.dart";
@@ -514,7 +516,14 @@ void main() {
       await _open(tester, drie(), "change_pick_0", size: size);
       final panel = find.byKey(const Key("choice_panel"));
       expect(panel, findsOneWidget);
-      expect(find.descendant(of: panel, matching: _choose), findsOneWidget);
+      // At the bottom of the panel, where its button is: the flow's bar,
+      // which stays there while pages change.
+      final p = tester.getRect(panel);
+      final b = tester.getRect(_choose);
+      expect(b.left, greaterThanOrEqualTo(p.left - 1));
+      expect(b.right, lessThanOrEqualTo(p.right + 1));
+      // As the panel's own button: above its bottom inset (16 here).
+      expect(b.bottom, closeTo(p.bottom - 16, 1));
       expect(
         tester.getTopLeft(_row("pp-1")).dx,
         greaterThan(tester.getTopRight(panel).dx),
@@ -598,6 +607,19 @@ void main() {
         },
       ),
     ];
+    testWidgets("picking a way: its details slide in, no card flies there", (
+      tester,
+    ) async {
+      await pumpAddStep(tester, afmaken());
+      await _tap(tester, find.text("Kies wat je toevoegt"));
+      await tester.tap(find.byKey(DisclosureKeys.addPickerRow(0)));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(Flight.isFlying, isFalse);
+      await tester.pumpAndSettle();
+      expect(find.byKey(DisclosureKeys.addPicker), findsNothing);
+    });
+
     testWidgets("the page after it has back, to the first", (tester) async {
       await pumpAddStep(tester, afmaken());
       await _tap(tester, find.text("Kies wat je toevoegt"));
@@ -666,5 +688,30 @@ void main() {
       expect(action.key, const Key("sheet_back_to_request"));
       expect(action.label, "Terug naar Webshop");
     });
+  });
+
+  testWidgets("card pictures as big as in the app's other card views", (
+    tester,
+  ) async {
+    await _open(tester, drie(), "change_pick_0");
+    final art = tester.widget<CredentialCardArt>(
+      find
+          .descendant(
+            of: _row("pp-1"),
+            matching: find.byType(CredentialCardArt),
+          )
+          .first,
+    );
+    expect(art.width, CardTile.miniWidth);
+    await _tap(tester, _back);
+    final head = tester.widget<CredentialCardArt>(
+      find
+          .descendant(
+            of: find.byKey(const Key("change_card_0")),
+            matching: find.byType(CredentialCardArt),
+          )
+          .first,
+    );
+    expect(head.width, CardTile.miniWidth);
   });
 }

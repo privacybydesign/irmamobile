@@ -1,5 +1,6 @@
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
+import "package:yivi_core/src/widgets/flight/card_movement.dart";
 import "package:yivi_core/src/widgets/flight/flight.dart";
 
 import "support/pump_translated.dart";
@@ -146,6 +147,33 @@ void main() {
     await tester.pump();
     expect(find.byKey(_copy), findsNothing);
     expect(spotOpacity(tester, target), 1);
+  });
+
+  testWidgets("card movement off: a card does not fly, a logo still does", (
+    tester,
+  ) async {
+    CardMovement.off.value = true;
+    addTearDown(() => CardMovement.off.value = false);
+    await pump(tester);
+    var landed = false;
+    expect(start(tester, onLanded: () => landed = true), isFalse);
+    expect(landed, isTrue);
+    await tester.pump();
+    expect(find.byKey(_copy), findsNothing);
+    final logo = Flight.start(
+      page,
+      from: source,
+      to: Flight.boxOf(target),
+      copy: (context, frame) => SizedBox.fromSize(size: frame.size),
+      keys: FlightKey.carry(),
+      duration: const Duration(milliseconds: 620),
+      copyKey: _copy,
+      card: false,
+    );
+    expect(logo, isTrue);
+    await tester.pump();
+    expect(find.byKey(_copy), findsOneWidget);
+    await tester.pumpAndSettle();
   });
 
   testWidgets("a place hidden while a new page builds: no error, and the "

@@ -11,11 +11,11 @@ import "../../../theme/yivi_space.dart";
 import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
 import "../../../util/text_fit.dart";
-import "../../../widgets/bars/action_bar.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/bars/compact_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
+import "../../../widgets/credential_card/card_tile.dart";
 import "../../../widgets/credential_card/credential_type_thumbnail.dart";
 import "../../../widgets/flight/flight.dart";
 import "../../../widgets/layout/fill_scroll_view.dart";
@@ -27,6 +27,7 @@ import "card_spots.dart";
 import "disclosure_keys.dart";
 import "disclosure_value_list.dart";
 import "disclosure_words.dart";
+import "flow_bar.dart";
 
 /// What the change page asks of the flow: the choice pages it opens and
 /// adding.
@@ -248,7 +249,7 @@ class _DisclosureChangePageState extends ConsumerState<DisclosureChangePage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: titleBlock,
                 ),
-                action: done,
+                action: FlowBar.slot(context, content: done, panel: true),
               ),
               content: SessionPanelContent(
                 key: const Key("change_page"),
@@ -263,7 +264,7 @@ class _DisclosureChangePageState extends ConsumerState<DisclosureChangePage> {
             barTitleVisibility: _titleUnder,
             scrollsUnderBars: true,
             leading: back,
-            bottomNavigationBar: ActionBar(actions: [done]),
+            bottomNavigationBar: FlowBar.slot(context, content: done),
             body: Builder(
               builder: (context) {
                 final insets = BarInsets.of(context);
@@ -355,7 +356,7 @@ class _ChoiceCard extends ConsumerWidget {
                         spots.firstOf("change", card.hash, drawn),
                         CredentialCardArt(
                           credential: sharedCardFor(card, wallet),
-                          width: 40,
+                          width: CardHead.artWidth,
                         ),
                       ),
                       name: card.name,
@@ -476,11 +477,17 @@ class _OptionalCard extends ConsumerWidget {
     final arts = [
       for (final s in option.slots.take(3))
         if (s.candidates.firstWhereOrNull(usable) case final c?)
-          CredentialCardArt(credential: sharedCardFor(c, wallet), width: 40)
+          CredentialCardArt(
+            credential: sharedCardFor(c, wallet),
+            width: CardHead.artWidth,
+          )
         else if (addableFor(s) case final d?)
           Opacity(
             opacity: 0.45,
-            child: CredentialTypeThumbnail(descriptor: d, width: 40),
+            child: CredentialTypeThumbnail(
+              descriptor: d,
+              width: CardHead.artWidth,
+            ),
           ),
     ];
     final several = choice.options.length > 1;
@@ -586,6 +593,10 @@ class SharedCardBlock extends StatelessWidget {
 /// A card's head on the change page and on the choice pages: its picture (40
 /// wide), its type name in bold and the issuer under it.
 class CardHead extends StatelessWidget {
+  /// The card picture's width: as big as in the app's other card views
+  /// (activity, adding a card).
+  static const double artWidth = CardTile.miniWidth;
+
   final Widget art;
   final String name;
   final String issuer;

@@ -2,13 +2,13 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../theme/yivi_palette.dart";
 import "../../../util/i18n.dart";
-import "../../../widgets/bars/action_bar.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/bars/compact_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/layout/fill_scroll_view.dart";
 import "../layout/session_layout.dart";
 import "../layout/session_scaffold.dart";
+import "flow_bar.dart";
 
 /// The button at the bottom of a choice page (2.1): "Kies" applies what is
 /// picked, "Klaar" where several are ticked or nothing can be picked.
@@ -129,7 +129,7 @@ class _ChoicePageFrameState extends State<ChoicePageFrame> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: titleBlock,
             ),
-            action: button,
+            action: FlowBar.slot(context, content: button, panel: true),
           ),
           content: SessionPanelContent(
             key: const Key("choice_page"),
@@ -143,7 +143,7 @@ class _ChoicePageFrameState extends State<ChoicePageFrame> {
       barTitleVisibility: _titleUnder,
       scrollsUnderBars: true,
       leading: back,
-      bottomNavigationBar: ActionBar(actions: [button]),
+      bottomNavigationBar: FlowBar.slot(context, content: button),
       body: Builder(
         builder: (context) {
           final insets = BarInsets.of(context);

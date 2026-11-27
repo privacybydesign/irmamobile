@@ -15,6 +15,7 @@ import "add_picker_page.dart";
 import "card_spots.dart";
 import "disclosure_change_page.dart";
 import "disclosure_overview_page.dart";
+import "flow_bar.dart";
 import "which_card_page.dart";
 import "which_combination_page.dart";
 
@@ -60,9 +61,18 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
 
   final _spots = CardSpots();
 
-  /// The pages pushed over the flow's pages (the requestor's, the choice
-  /// pages), taken away when the request ends.
-  final _routes = PushedRoutes();
+  /// The pages pushed over the flow and its bar (the requestor's), on the
+  /// app's navigator, taken away when the request ends.
+  final _routes = PushedRoutes(root: true);
+
+  /// The flow's own navigator: the add step and the overview, "Kies wat je
+  /// deelt" and the choice pages over them, all under the flow's one bar
+  /// ([FlowBarHost]). It goes with the request, and its pages with it.
+  final _navigator = GlobalKey<NavigatorState>(debugLabel: "disclosure_flow");
+
+  /// Pushes [route] on the flow's own navigator.
+  Future<void> _push(Route<void> route) =>
+      _navigator.currentState?.push(route) ?? Future<void>.value();
 
   /// Changes the page with [change], carrying the cards drawn on [from] to
   /// their places on [to] (2.8).
@@ -97,7 +107,7 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
       ),
     );
     _changeRoute = route;
-    Navigator.of(context).push(route).whenComplete(() {
+    _push(route).whenComplete(() {
       if (_changeRoute == route) _changeRoute = null;
     });
     _carryBetweenPages(boxes, from: "overview", to: "change");
@@ -132,13 +142,8 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
 
   @override
   void dispose() {
-    // The request ended while "Kies wat je deelt" was open: it goes too.
-    final route = _changeRoute;
-    if (route != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (route.isActive) route.navigator?.removeRoute(route);
-      });
-    }
+    // The request ended: the flow's own pages go with its navigator; the
+    // requestor's page, on the app's navigator, is taken away.
     _routes.dispose();
     super.dispose();
   }
@@ -194,7 +199,7 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
       builder: (_) => page(() => _closeChoice(choice, slot: slot)),
     );
     _choiceRoute = route;
-    _routes.push(context, route).whenComplete(() {
+    _push(route).whenComplete(() {
       if (_choiceRoute == route) _choiceRoute = null;
     });
     _carryBetweenPages(boxes, from: "change", to: "choice");
@@ -344,13 +349,29 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
         routes: _routes,
       ),
     };
-    return AnimatedSwitcher(
+    final phases = AnimatedSwitcher(
       duration: YiviMotion.duration(context, const Duration(milliseconds: 380)),
       transitionBuilder: (child, animation) =>
           _SharedAxis(animation: animation, forward: _forward, child: child),
       layoutBuilder: (current, previous) =>
           Stack(children: [...previous, ?current]),
       child: page,
+    );
+    // The phases are the first page of the flow's own navigator; the bar
+    // stays over all of its pages. Back (Android's, a swipe) goes back in
+    // the flow first.
+    return FlowBarHost(
+      builder: (context, observer) => NavigatorPopHandler(
+        onPopWithResult: (_) => _navigator.currentState?.maybePop(),
+        child: Navigator(
+          key: _navigator,
+          observers: [observer],
+          pages: [
+            MaterialPage<void>(key: const ValueKey("flow"), child: phases),
+          ],
+          onDidRemovePage: (_) {},
+        ),
+      ),
     );
   }
 }

@@ -872,6 +872,8 @@
     "title": "Paramètres",
     "report_errors": "Signalement des erreurs et de l'état de l'appli",
     "report_errors_explanation": "En activant le signalement des erreurs et de l'état de l'appli, vous nous aidez à améliorer l'expérience utilisateur.",
+    "card_movement": "Mouvement des cartes",
+    "card_movement_explanation": "Les cartes se déplacent d’un endroit à l’autre, par exemple quand vous les partagez ou les ajoutez. Désactivé, elles apparaissent directement à leur place.",
     "enable_screenshots": "Autoriser les captures d'écran",
     "enable_screenshots_explanation": "Lorsque cette option est activée, des captures et des enregistrements d'écran de Yivi peuvent être réalisés, et l'appli est visible dans le sélecteur d'applications.",
     "enable_screen_recording": "Autoriser l'enregistrement de l'écran",

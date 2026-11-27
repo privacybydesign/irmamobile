@@ -15,6 +15,7 @@ import "../../../util/i18n.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/credential_card/received_check.dart";
+import "../../../widgets/flight/card_movement.dart";
 import "../../../widgets/flight/flight.dart";
 import "../disclosure/signed_message.dart";
 import "../models/disclosure_plan_view.dart";
@@ -537,7 +538,7 @@ class _HandoverState extends State<_Handover>
 
   @override
   Widget build(BuildContext context) {
-    final still = MediaQuery.disableAnimationsOf(context);
+    final still = CardMovement.stillIn(context);
     return SizedBox(
       key: const Key("share_done_handover"),
       width: _Handover.width,

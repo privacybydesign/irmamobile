@@ -59,6 +59,7 @@ class AppState extends ConsumerState<App> {
   Widget build(BuildContext context) {
     // What the app does by itself, outside any screen.
     ref.watch(privacyScreenProvider);
+    ref.watch(cardMovementEffectProvider);
     ref.watch(schemeUpdateProvider);
     ref.watch(nameChangedResetProvider);
     ref.watch(idleLockProvider);

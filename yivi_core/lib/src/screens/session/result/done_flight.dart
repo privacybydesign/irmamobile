@@ -118,6 +118,7 @@ class DoneFlight {
       flying.add(paper);
       Flight.start(
         context,
+        card: false,
         fromRect: message,
         to: Flight.boxOf(paper),
         keys: const [
@@ -149,6 +150,7 @@ class DoneFlight {
       flying.add(logo);
       Flight.start(
         context,
+        card: false,
         fromRect: from,
         to: Flight.boxOf(logo),
         keys: const [

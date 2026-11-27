@@ -5,6 +5,7 @@ import "../../../models/credential.dart";
 import "../../../models/session_state.dart";
 import "../../../util/laid_out_box.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
+import "../../../widgets/flight/card_movement.dart";
 import "../../../widgets/flight/flight.dart";
 import "../models/disclosure_plan_view.dart";
 
@@ -121,7 +122,7 @@ class CardSpots {
     required List<Credential> wallet,
     Duration duration = const Duration(milliseconds: 560),
   }) {
-    if (from.isEmpty || MediaQuery.disableAnimationsOf(context)) return false;
+    if (from.isEmpty || CardMovement.stillIn(context)) return false;
     final keys = {for (final h in from.keys) h: of(page, h)};
     final leaving = {
       if (fromPage != null)

@@ -251,7 +251,7 @@ class _OptionBlock extends StatelessWidget {
                       spots?.of("choice", card.hash),
                       CredentialCardArt(
                         credential: sharedCardFor(card, wallet),
-                        width: 40,
+                        width: CardHead.artWidth,
                       ),
                     ),
                     name: card.name,
@@ -265,7 +265,10 @@ class _OptionBlock extends StatelessWidget {
               CardHead(
                 art: Opacity(
                   opacity: 0.45,
-                  child: CredentialTypeThumbnail(descriptor: d, width: 40),
+                  child: CredentialTypeThumbnail(
+                    descriptor: d,
+                    width: CardHead.artWidth,
+                  ),
                 ),
                 name: d.name,
                 issuer: d.issuer.name,

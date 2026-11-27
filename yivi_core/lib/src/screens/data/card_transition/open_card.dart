@@ -9,6 +9,7 @@ import "../../../providers/search_query_provider.dart";
 import "../../../util/adaptive_layout.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
+import "../../../widgets/flight/card_movement.dart";
 import "../credential_detail/credential_detail_screen.dart";
 import "card_origin.dart";
 import "card_slots.dart";
@@ -131,8 +132,9 @@ void _openWithTransition(
     snapshot: snapshot,
     list: Scrollable.maybeOf(from)?.position,
     measure: (hash) => slots.rectOf(hash, origin.view),
-    // Reduce Motion: the details fade in over the card, nothing moves.
-    still: measured == null || MediaQuery.disableAnimationsOf(from),
+    // Reduce Motion, or card movement off: the details fade in over the
+    // card, nothing moves.
+    still: measured == null || CardMovement.stillIn(from),
     details: (context, transition) => CredentialDetailScreen(
       hash: credential.hash,
       found: found,

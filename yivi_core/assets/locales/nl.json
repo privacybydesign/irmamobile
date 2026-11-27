@@ -875,6 +875,8 @@
     "title": "Instellingen",
     "report_errors": "Foutmeldingen en app status delen",
     "report_errors_explanation": "Door deze informatie te delen help je ons de gebruikservaring te verbeteren.",
+    "card_movement": "Kaartjes bewegen",
+    "card_movement_explanation": "Kaartjes bewegen van de ene plek naar de andere, bijvoorbeeld als je ze deelt of toevoegt. Uit staan ze meteen op hun plek.",
     "enable_screenshots": "Screenshots toestaan",
     "enable_screenshots_explanation": "Als dit is ingeschakeld, kunnen er screenshots en schermopnames van Yivi worden gemaakt, en is de app zichtbaar in de app-switcher.",
     "enable_screen_recording": "Schermopname toestaan",

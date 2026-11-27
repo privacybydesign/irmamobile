@@ -365,10 +365,14 @@ void main() {
       await _pump(tester, _session(gemeente()), size: size);
       final panel = find.byKey(DisclosureKeys.panel);
       expect(panel, findsOneWidget);
-      expect(
-        find.descendant(of: panel, matching: find.byKey(DisclosureKeys.next)),
-        findsOneWidget,
-      );
+      // At the bottom of the panel, where its button is: the flow's bar,
+      // which stays there while pages change.
+      final p = tester.getRect(panel);
+      final b = tester.getRect(find.byKey(DisclosureKeys.next));
+      expect(b.left, greaterThanOrEqualTo(p.left - 1));
+      expect(b.right, lessThanOrEqualTo(p.right + 1));
+      // As the panel's own button: above its bottom inset (16 here).
+      expect(b.bottom, closeTo(p.bottom - 16, 1));
       expect(
         find.descendant(
           of: panel,
