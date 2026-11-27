@@ -27,8 +27,8 @@ enum AddDataDetailsPart { all, card, rest }
 /// What a credential type is, for the sheet: upright the card large and
 /// centred with its name under it (the page's heading; the sheet's bar stays
 /// empty), the intro, who you get it from (the issuer as a card, like the
-/// requestor on the share screen: its logo, name and who vouches for it, ⓘ
-/// to its page), what comes in the app (its fields as a list), and the
+/// requestor on the share screen: its logo, name and who vouches for it; it
+/// opens its page), what comes in the app (its fields as a list), and the
 /// answers to what it is for and how it is added, folded into one group.
 /// The first step of adding a card in a sheet (`IssueSheet`).
 class AddDataDetailsContent extends StatelessWidget {
@@ -48,7 +48,7 @@ class AddDataDetailsContent extends StatelessWidget {
   final String? howIntro;
   final AddDataDetailsPart part;
 
-  /// Opens the issuer's page (its ⓘ); null: the issuer card has no ⓘ.
+  /// Opens the issuer's page (the card is the button); null: it is not.
   final VoidCallback? onIssuer;
 
   /// Where the issuer's logo is: it flies into the issuer's page and back.

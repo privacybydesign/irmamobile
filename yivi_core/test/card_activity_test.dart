@@ -126,7 +126,7 @@ void main() {
   }
 
   testWidgets("who issued the card: its logo with the trust badge, and the "
-      "issuer's trust sheet behind the ⓘ", (tester) async {
+      "issuer's page behind its card", (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 2400);
     addTearDown(tester.view.reset);
@@ -166,7 +166,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key("requestor_trust_sheet")), findsOneWidget);
+    // The issuer's page, pushed over the card's details.
+    expect(find.byKey(const Key("requestor_trust_page")), findsOneWidget);
   });
 
   testWidgets("a card lists its newest five, with a summary", (tester) async {

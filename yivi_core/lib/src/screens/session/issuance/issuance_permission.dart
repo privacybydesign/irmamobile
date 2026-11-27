@@ -5,6 +5,7 @@ import "../../../models/session_state.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
+import "../../../util/pushed_routes.dart";
 import "../../../widgets/bars/action_bar.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/bars/compact_bar.dart";
@@ -82,15 +83,19 @@ class _IssuancePermissionState extends State<IssuancePermission> {
     retryOnMismatch: false,
   );
 
+  /// The issuer's page, while it is open: it goes when the request ends.
+  final _routes = PushedRoutes();
+
   @override
   void dispose() {
     _barTitleVisible.dispose();
+    _routes.dispose();
     super.dispose();
   }
 
   void _openIssuer(TrustedParty issuer) {
     final session = widget.session;
-    showRequestorTrustSheet(
+    pushRequestorTrustPage(
       context: context,
       requestor: issuer,
       issuer: true,
@@ -98,6 +103,7 @@ class _IssuancePermissionState extends State<IssuancePermission> {
       technicalDetails: session == null
           ? null
           : issuanceTechnicalDetailsOf(session, _cards, context.tr),
+      routes: _routes,
     );
   }
 
@@ -173,7 +179,9 @@ class _IssuancePermissionState extends State<IssuancePermission> {
           ? null
           : CompactBarDropIn(
               shown: _barTitleVisible,
+              interactive: true,
               bar: (t) => RequestorCompactBar(
+                onInfo: () => _openIssuer(issuer),
                 requestor: issuer,
                 subtitle: count > 1
                     ? context.tr("issuance.bar_subtitle.many", {
@@ -366,7 +374,7 @@ class _MismatchBox extends StatelessWidget {
 /// Who gives the card, at the top of the question whether to add it: "You
 /// get a card from" (or "{n} cards"), and the issuer as a card under it, as
 /// the share screen's requestor: its logo and badge, its name, who vouches
-/// for it, and an ⓘ ([onTrust], the issuer's page).
+/// for it; the card opens the issuer's page ([onTrust]).
 Widget issuanceHeading(
   BuildContext context, {
   required TrustedParty issuer,

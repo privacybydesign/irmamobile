@@ -1,9 +1,15 @@
 import "package:flutter_test/flutter_test.dart";
+import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/log_entry.dart" show CredentialFormat;
 import "package:yivi_core/src/models/requestor_trust.dart";
 import "package:yivi_core/src/models/session_state.dart";
 import "package:yivi_core/src/screens/session/models/technical_details.dart";
+import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
+import "package:yivi_core/src/screens/session/requestor/requestor_trust_sheet.dart";
+
+import "support/pump_translated.dart";
+import "support/test_app.dart";
 
 TrustedParty _party({
   bool verified = false,
@@ -69,7 +75,208 @@ SelectableCredentialInstance _card(String name, CredentialFormat format) =>
       revocationSupported: false,
     );
 
+/// A page with [party]'s tile and its bar, both opening its page.
+class _Host extends StatelessWidget {
+  final TrustedParty party;
+  final List<TechGroup>? groups;
+
+  const _Host({required this.party, this.groups});
+
+  @override
+  Widget build(BuildContext context) {
+    void open() => pushRequestorTrustPage(
+      context: context,
+      requestor: party,
+      technicalDetails: groups,
+      logoHeroTag: requestorLogoHeroTag(party),
+    );
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            RequestorCompactBar(
+              requestor: party,
+              subtitle: "is asking",
+              onInfo: open,
+            ),
+            const SizedBox(height: 24),
+            RequestorCard.compact(
+              requestor: party,
+              logoHeroTag: requestorLogoHeroTag(party),
+              onInfo: open,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> _pumpHost(
+  WidgetTester tester,
+  TrustedParty party, {
+  List<TechGroup>? groups,
+}) async {
+  await pumpTranslated(tester, testApp(_Host(party: party, groups: groups)));
+  await tester.pumpAndSettle();
+}
+
 void main() {
+  group("the party's tile and page", () {
+    final tile = find.byKey(const Key("session_requestor_info"));
+    final page = find.byKey(const Key("requestor_trust_page"));
+    final bar = find.byKey(const Key("requestor_compact_info"));
+
+    testWidgets("the tile is one button, named for who it is, ending in a "
+        "chevron; a tap anywhere on it opens the page, back returns", (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pumpHost(tester, _party(level: "high"));
+      expect(tile, findsOneWidget);
+      expect(
+        tester.getSemantics(tile),
+        isSemantics(
+          isButton: true,
+          label: "Webshop Noord, Registered with Yivi. What does this mean?",
+        ),
+      );
+      expect(
+        find.descendant(
+          of: tile,
+          matching: find.byKey(const Key("session_requestor_chevron")),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.info_outline_rounded), findsNothing);
+
+      // Near the card's corner, away from the logo and the chevron.
+      await tester.tapAt(tester.getTopLeft(tile) + const Offset(6, 6));
+      await tester.pumpAndSettle();
+      expect(page, findsOneWidget);
+      expect(find.byKey(const Key("trust_sheet_head")), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key("trust_page_back")));
+      await tester.pumpAndSettle();
+      expect(page, findsNothing);
+      expect(tile, findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets("the logo grows from the tile into the page as a hero", (
+      tester,
+    ) async {
+      final party = _party(level: "high");
+      await _pumpHost(tester, party);
+      final logo = find.byWidgetPredicate(
+        (w) => w is Hero && w.tag == requestorLogoHeroTag(party),
+      );
+      await tester.tap(tile);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(
+        find.descendant(of: find.byType(Overlay), matching: logo),
+        findsWidgets,
+      );
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: page, matching: logo), findsOneWidget);
+    });
+
+    testWidgets("the technical details are a further page, back returns to "
+        "the party's page", (tester) async {
+      await _pumpHost(
+        tester,
+        _party(level: "high"),
+        groups: technicalDetailsOf(
+          _session(_party(level: "high")),
+          const [],
+          _t,
+        ),
+      );
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      final row = find.byKey(const Key("trust_sheet_technical_details"));
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key("technical_details_page")), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key("technical_details_back")));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key("technical_details_page")), findsNothing);
+      expect(page, findsOneWidget);
+
+      await tester.tap(find.byKey(const Key("trust_page_back")));
+      await tester.pumpAndSettle();
+      expect(page, findsNothing);
+    });
+
+    testWidgets("the bar has no icon: its logo and name are one button, 44 "
+        "high, that opens the page", (tester) async {
+      await _pumpHost(tester, _party(level: "high"));
+      final compact = find.byKey(const Key("requestor_compact_bar"));
+      for (final icon in [Icons.info_outline_rounded, Icons.chevron_right]) {
+        expect(
+          find.descendant(of: compact, matching: find.byIcon(icon)),
+          findsNothing,
+        );
+      }
+      expect(tester.getSize(bar).height, 44);
+      await tester.tap(bar);
+      await tester.pumpAndSettle();
+      expect(page, findsOneWidget);
+    });
+
+    testWidgets("a party nobody vouches for: its red line, the chevron "
+        "stays grey", (tester) async {
+      await _pumpHost(tester, _party());
+      final chevron = tester.widget<Icon>(
+        find.byKey(const Key("session_requestor_chevron")),
+      );
+      final ink = tester
+          .widget<Text>(find.byKey(const Key("session_requestor_trust")))
+          .style
+          ?.color;
+      expect(chevron.color, isNot(ink));
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key("trust_sheet_dont_share")), findsOneWidget);
+    });
+
+    testWidgets("held sideways: who it is in the panel at the left, the "
+        "facts at the right", (tester) async {
+      await pumpTestApp(
+        tester,
+        _Host(party: _party(level: "high")),
+        size: const Size(844, 390),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      expect(page, findsOneWidget);
+      final head = tester.getRect(find.byKey(const Key("trust_sheet_head")));
+      final facts = tester.getRect(
+        find.text("Yivi checked who they are", skipOffstage: false),
+      );
+      expect(head.center.dx, lessThan(422));
+      expect(facts.left, greaterThan(422));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets("a party whose trust was not evaluated: no chevron, no tap", (
+      tester,
+    ) async {
+      await _pumpHost(tester, _party(level: ""));
+      expect(tile, findsNothing);
+      expect(bar, findsNothing);
+      expect(find.byKey(const Key("session_requestor_chevron")), findsNothing);
+      await tester.tap(find.byKey(const Key("session_requestor_header")));
+      await tester.pumpAndSettle();
+      expect(page, findsNothing);
+    });
+  });
+
   group("requestorTrustOf", () {
     test("before the trust ladder: verified or not", () {
       expect(requestorTrustOf(_party(verified: true)), RequestorTrust.yivi);

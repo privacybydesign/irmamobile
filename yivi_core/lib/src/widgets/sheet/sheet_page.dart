@@ -393,6 +393,8 @@ class _SheetPageState extends State<SheetPage> {
     final line = 1 / MediaQuery.devicePixelRatioOf(context);
     return CompactBarDropIn(
       shown: _underBarShown,
+      // Who gives the card opens their page.
+      interactive: true,
       bar: (t) => Opacity(
         opacity: t,
         child: Transform.translate(

@@ -8,6 +8,7 @@ import "../../../providers/wallet_cards_provider.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
+import "../../../util/pushed_routes.dart";
 import "../../../widgets/bars/action_bar.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
@@ -53,6 +54,10 @@ class AddFirstPage extends ConsumerWidget {
   /// Where each card in the app is drawn, for the flights between pages.
   final CardSpots spots;
 
+  /// The pages pushed over this one (the requestor's), taken away when the
+  /// request ends.
+  final PushedRoutes? routes;
+
   const AddFirstPage({
     super.key,
     required this.session,
@@ -63,6 +68,7 @@ class AddFirstPage extends ConsumerWidget {
     required this.onAdd,
     required this.landingKey,
     required this.spots,
+    this.routes,
   });
 
   @override
@@ -141,12 +147,13 @@ class AddFirstPage extends ConsumerWidget {
         : (session.offeredCredentials ?? const []).isNotEmpty
         ? "share_receive"
         : "share";
-    void openTrust() => showRequestorTrustSheet(
+    void openTrust() => pushRequestorTrustPage(
       context: context,
       requestor: session.requestor,
       logoHeroTag: requestorLogoHeroTag(session.requestor),
       onDontShare: onClose,
       technicalDetails: technicalDetailsOf(session, const [], t),
+      routes: routes,
     );
 
     final barContent = Column(

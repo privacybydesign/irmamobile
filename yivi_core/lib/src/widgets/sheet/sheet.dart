@@ -111,7 +111,7 @@ class SheetMotion {
     close: Duration(milliseconds: 320),
   );
 
-  /// A sheet over the share screen (Welk kaartje deel je?, the trust sheet,
+  /// A sheet over the share screen (Welk kaartje deel je?,
   /// the message): it goes down a beat after it is told to.
   static const share = SheetMotion(
     open: Duration(milliseconds: 380),

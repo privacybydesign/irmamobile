@@ -1,0 +1,28 @@
+import "package:flutter/widgets.dart";
+
+/// Pages a screen pushed over itself, taken away with it: a request that
+/// ends while one of them is open must not leave it on screen.
+class PushedRoutes {
+  final _routes = <Route<dynamic>>{};
+
+  /// Pushes [route] on [context]'s navigator and keeps it until it is gone.
+  Future<T?> push<T>(BuildContext context, Route<T> route) {
+    _routes.add(route);
+    return Navigator.of(
+      context,
+    ).push(route).whenComplete(() => _routes.remove(route));
+  }
+
+  /// Takes the pages still open away, after this frame (the navigator may
+  /// be building).
+  void dispose() {
+    final routes = [..._routes];
+    _routes.clear();
+    if (routes.isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final route in routes) {
+        if (route.isActive) route.navigator?.removeRoute(route);
+      }
+    });
+  }
+}

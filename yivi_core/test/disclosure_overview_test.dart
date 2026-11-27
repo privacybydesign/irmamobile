@@ -52,6 +52,7 @@ Future<_Spy> _pump(
   WidgetTester tester,
   SessionState state, {
   DisclosureSelection? selection,
+  Size size = const Size(390, 844),
 }) async {
   final spy = _Spy();
   await pumpTestApp(
@@ -63,7 +64,7 @@ Future<_Spy> _pump(
       onShare: (c, s) => spy.shares.add((c, s)),
       onChange: spy.changes.add,
     ),
-    size: const Size(390, 844),
+    size: size,
     locale: const Locale("nl", "NL"),
     overrides: [
       sessionStateProvider(_id).overrideWith((ref) => Stream.value(state)),
@@ -275,6 +276,78 @@ void main() {
     testWidgets("none kept: no card", (tester) async {
       await _pump(tester, _session(eenvoudig()));
       expect(find.byKey(DisclosureKeys.keepCard), findsNothing);
+    });
+  });
+
+  group("the requestor's page", () {
+    final page = find.byKey(const Key("requestor_trust_page"));
+
+    testWidgets("the requestor's card opens it as a page; back returns", (
+      tester,
+    ) async {
+      await _pump(tester, _session(drie()));
+      await tester.tap(find.byKey(const Key("session_requestor_info")));
+      await tester.pumpAndSettle();
+      expect(page, findsOneWidget);
+      // A page with a back arrow, no sheet to close.
+      expect(find.byKey(const Key("trust_page_back")), findsOneWidget);
+      expect(find.byKey(const Key("glass_sheet")), findsNothing);
+      await tester.tap(find.byKey(const Key("trust_page_back")));
+      await tester.pumpAndSettle();
+      expect(page, findsNothing);
+      expect(find.text("Je deelt gegevens met"), findsOneWidget);
+    });
+
+    testWidgets("once the card is under the bar, the bar opens it too", (
+      tester,
+    ) async {
+      // A low screen, so the page scrolls.
+      await _pump(tester, _session(drie()), size: const Size(390, 560));
+      final bar = find.byKey(const Key("requestor_compact_info"));
+      expect(bar, findsNothing);
+      await tester.drag(
+        find.byKey(DisclosureKeys.scrollView),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+      expect(bar, findsOneWidget);
+      await tester.tap(bar);
+      await tester.pumpAndSettle();
+      expect(page, findsOneWidget);
+    });
+
+    testWidgets("nobody vouches: Niet delen on the page ends the request", (
+      tester,
+    ) async {
+      var closed = 0;
+      await pumpTestApp(
+        tester,
+        DisclosureOverviewPage(
+          session: _session(eenvoudig(), verified: false),
+          onDismiss: () {},
+          onClose: () => closed++,
+          onShare: (_, _) {},
+        ),
+        size: const Size(390, 844),
+        locale: const Locale("nl", "NL"),
+        overrides: [
+          sessionStateProvider(_id).overrideWith(
+            (ref) => Stream.value(_session(eenvoudig(), verified: false)),
+          ),
+          walletCardsProvider.overrideWithValue(const []),
+          sharesOfProvider(_id).overrideWith(
+            (ref) =>
+                (_) => LastShared.never,
+          ),
+        ],
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key("session_requestor_info")));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key("trust_sheet_dont_share")));
+      await tester.pumpAndSettle();
+      expect(page, findsNothing);
+      expect(closed, 1);
     });
   });
 

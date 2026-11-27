@@ -36,7 +36,16 @@ class CompactBarDropIn extends StatelessWidget {
   final ValueListenable<bool> shown;
   final Widget Function(double t) bar;
 
-  const CompactBarDropIn({super.key, required this.shown, required this.bar});
+  /// The bar takes taps once it is all the way in (a party's bar, which
+  /// opens the party's page); otherwise it never does.
+  final bool interactive;
+
+  const CompactBarDropIn({
+    super.key,
+    required this.shown,
+    required this.bar,
+    this.interactive = false,
+  });
 
   @override
   Widget build(BuildContext context) => ShownTween(
@@ -44,6 +53,7 @@ class CompactBarDropIn extends StatelessWidget {
     builder: (t) => t == 0
         ? const SizedBox.shrink()
         : IgnorePointer(
+            ignoring: !interactive || t < 1,
             child: Transform.translate(
               offset: Offset(0, (1 - t) * -8),
               child: bar(t),
@@ -62,16 +72,12 @@ class CompactBar extends StatelessWidget {
   final InlineSpan subtitle;
   final double opacity;
 
-  /// After the title, at the end of the row (an ⓘ).
-  final Widget? trailing;
-
   const CompactBar({
     super.key,
     required this.leading,
     required this.title,
     required this.subtitle,
     this.opacity = 1,
-    this.trailing,
   });
 
   @override
@@ -107,7 +113,6 @@ class CompactBar extends StatelessWidget {
                 ],
               ),
             ),
-            ?trailing,
           ],
         ),
       ),

@@ -6,6 +6,7 @@ import "../../theme/yivi_edges.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../../util/i18n.dart";
+import "../../util/pushed_routes.dart";
 import "../../widgets/surfaces/icon_square.dart";
 import "layout/session_scaffold.dart";
 import "requestor/requestor_card.dart";
@@ -14,7 +15,7 @@ import "requestor/requestor_trust_sheet.dart";
 /// The pairing code to type on the website: who asks for it (or a shield
 /// when that is not known), what to do, the code in four large boxes, and
 /// a spinner while the website has not confirmed it.
-class PairingRequired extends StatelessWidget {
+class PairingRequired extends StatefulWidget {
   final String pairingCode;
   final TrustedParty? requestor;
   final Function() onDismiss;
@@ -27,8 +28,25 @@ class PairingRequired extends StatelessWidget {
   });
 
   @override
+  State<PairingRequired> createState() => _PairingRequiredState();
+}
+
+class _PairingRequiredState extends State<PairingRequired> {
+  /// The requestor's page, while it is open: it goes with this screen.
+  final _routes = PushedRoutes();
+
+  @override
+  void dispose() {
+    _routes.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
+    final requestor = widget.requestor;
+    final pairingCode = widget.pairingCode;
+    final onDismiss = widget.onDismiss;
     // A requestor without a name is not known: the shield, not an empty
     // card that says it is unchecked.
     final who = (requestor?.name.trim().isNotEmpty ?? false) ? requestor : null;
@@ -52,13 +70,14 @@ class PairingRequired extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (who != null)
-                // Who asks, as on the share screen; ⓘ explains who vouches.
+                // Who asks, as on the share screen; the card opens their page.
                 RequestorCard(
                   requestor: who,
-                  onInfo: () => showRequestorTrustSheet(
+                  onInfo: () => pushRequestorTrustPage(
                     context: context,
                     requestor: who,
                     onDontShare: onDismiss,
+                    routes: _routes,
                   ),
                 )
               else

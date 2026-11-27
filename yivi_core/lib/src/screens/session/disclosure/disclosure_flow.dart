@@ -8,6 +8,7 @@ import "../../../providers/session_state_provider.dart";
 import "../../../providers/session_user_choices_provider.dart";
 import "../../../providers/wallet_cards_provider.dart";
 import "../../../theme/yivi_motion.dart";
+import "../../../util/pushed_routes.dart";
 import "../../../widgets/flight/flight.dart";
 import "../models/disclosure_plan_view.dart";
 import "add_first_page.dart";
@@ -59,6 +60,10 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
   Route<void>? _changeRoute;
 
   final _spots = CardSpots();
+
+  /// The pages pushed over the flow's pages (the requestor's), taken away
+  /// when the request ends.
+  final _routes = PushedRoutes();
 
   /// Changes the page with [change], carrying the cards drawn on [from] to
   /// their places on [to] (2.8).
@@ -135,6 +140,7 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
         if (route.isActive) route.navigator?.removeRoute(route);
       });
     }
+    _routes.dispose();
     super.dispose();
   }
 
@@ -281,6 +287,7 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
         onAdd: _add,
         landingKey: _landingKey,
         spots: _spots,
+        routes: _routes,
       ),
       _Phase.overview => DisclosureOverviewPage(
         key: const ValueKey(_Phase.overview),
@@ -290,6 +297,7 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
         onShare: widget.onShare,
         onChange: _openChange,
         spots: _spots,
+        routes: _routes,
       ),
     };
     return AnimatedSwitcher(

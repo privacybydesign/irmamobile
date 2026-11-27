@@ -26,7 +26,7 @@ final class DetailsStep extends IssueStep {
   const DetailsStep(this.d);
 }
 
-/// The issuer's page over the details, from the ⓘ on its issuer card.
+/// The issuer's page over the details, from its issuer card.
 final class DetailsIssuerStep extends IssueStep {
   const DetailsIssuerStep();
 }

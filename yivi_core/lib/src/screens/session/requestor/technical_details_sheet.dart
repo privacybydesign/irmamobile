@@ -5,23 +5,76 @@ import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/adaptive_layout.dart";
 import "../../../util/i18n.dart";
+import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/feedback/app_toast.dart";
 import "../../../widgets/sheet/sheet.dart";
 import "../../../widgets/surfaces/surface_card.dart";
 import "../../../widgets/text/caps_label.dart";
+import "../layout/session_scaffold.dart";
 import "../models/technical_details.dart";
 
 /// The technical details of a request, for the curious: a subpage of the
-/// requestor's sheet (see [RequestorTrustSheet]), reached from the last row
-/// there; nothing in it is needed to decide.
+/// issuer's page in the add sheet (see [RequestorTrustSheet]), reached from
+/// the last row there; nothing in it is needed to decide.
 class TechnicalDetailsSheet extends StatelessWidget {
   final List<TechGroup> groups;
 
-  /// Back to the requestor's sheet.
+  /// Back to the issuer's page.
   final VoidCallback? onBack;
 
   const TechnicalDetailsSheet({super.key, required this.groups, this.onBack});
+
+  @override
+  Widget build(BuildContext context) => SheetPage.scroll(
+    title: SheetTitle(context.tr("share.tech.title")),
+    exits: SheetExits(onBack: onBack),
+    padding: const EdgeInsets.fromLTRB(
+      YiviSpace.x16,
+      0,
+      YiviSpace.x16,
+      YiviSpace.x24,
+    ),
+    child: _TechnicalDetails(groups: groups),
+  );
+}
+
+/// The technical details as a page of their own, pushed over the party's
+/// page ([RequestorTrustPage]), with a back arrow.
+class TechnicalDetailsPage extends StatelessWidget {
+  final List<TechGroup> groups;
+
+  const TechnicalDetailsPage({super.key, required this.groups});
+
+  @override
+  Widget build(BuildContext context) => SessionScaffold(
+    key: const Key("technical_details_page"),
+    appBarTitle: "share.tech.title",
+    scrollsUnderBars: true,
+    leading: const YiviBackButton(key: Key("technical_details_back")),
+    body: Builder(
+      builder: (context) {
+        final insets = BarInsets.of(context);
+        return SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            YiviSpace.x16 + insets.left,
+            YiviSpace.x8 + insets.top,
+            YiviSpace.x16 + insets.right,
+            YiviSpace.x24 + insets.bottom,
+          ),
+          child: _TechnicalDetails(groups: groups),
+        );
+      },
+    ),
+  );
+}
+
+/// What both forms show: a line saying what this is, the groups (in two
+/// columns on a phone held sideways), and a button that copies them.
+class _TechnicalDetails extends StatelessWidget {
+  final List<TechGroup> groups;
+
+  const _TechnicalDetails({required this.groups});
 
   @override
   Widget build(BuildContext context) {
@@ -50,70 +103,56 @@ class TechnicalDetailsSheet extends StatelessWidget {
         ),
       ),
     ];
-    return SheetPage.scroll(
-      title: SheetTitle(context.tr("share.tech.title")),
-      exits: SheetExits(onBack: onBack),
-      padding: const EdgeInsets.fromLTRB(
-        YiviSpace.x16,
-        0,
-        YiviSpace.x16,
-        YiviSpace.x24,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x8),
-            child: Text(
-              context.tr("share.tech.intro"),
-              style: palette
-                  .body(14)
-                  .copyWith(height: 20 / 14, color: palette.secondaryText),
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x8),
+          child: Text(
+            context.tr("share.tech.intro"),
+            style: palette
+                .body(14)
+                .copyWith(height: 20 / 14, color: palette.secondaryText),
           ),
-          if (useSheetColumns(context))
-            // A phone held sideways: the groups in two columns.
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: YiviSpace.x16,
-              children: [
-                for (final side in [0, 1])
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final (n, g) in groups.indexed)
-                          if (n % 2 == side) ...group(g),
-                      ],
-                    ),
+        ),
+        if (useSheetColumns(context))
+          // A phone held sideways: the groups in two columns.
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: YiviSpace.x16,
+            children: [
+              for (final side in [0, 1])
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (n, g) in groups.indexed)
+                        if (n % 2 == side) ...group(g),
+                    ],
                   ),
-              ],
-            )
-          else
-            for (final g in groups) ...group(g),
-          const SizedBox(height: YiviSpace.x16),
-          Center(
-            child: PillButton(
-              key: const Key("technical_details_copy"),
-              label: context.tr("share.tech.copy"),
-              style: PillStyle.outlined,
-              expand: false,
-              size: PillSize.regular,
-              leading: Icon(
-                Icons.copy_rounded,
-                size: 18,
-                color: palette.heading,
-              ),
-              onPressed: () {
-                Clipboard.setData(
-                  ClipboardData(text: technicalDetailsText(groups)),
-                );
-                showAppToast(context, context.tr("share.tech.copied"));
-              },
-            ),
+                ),
+            ],
+          )
+        else
+          for (final g in groups) ...group(g),
+        const SizedBox(height: YiviSpace.x16),
+        Center(
+          child: PillButton(
+            key: const Key("technical_details_copy"),
+            label: context.tr("share.tech.copy"),
+            style: PillStyle.outlined,
+            expand: false,
+            size: PillSize.regular,
+            leading: Icon(Icons.copy_rounded, size: 18, color: palette.heading),
+            onPressed: () {
+              Clipboard.setData(
+                ClipboardData(text: technicalDetailsText(groups)),
+              );
+              showAppToast(context, context.tr("share.tech.copied"));
+            },
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

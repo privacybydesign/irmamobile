@@ -13,6 +13,7 @@ import "../../../theme/yivi_space.dart";
 import "../../../theme/yivi_tone.dart";
 import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
+import "../../../util/pushed_routes.dart";
 import "../../../widgets/bars/action_bar.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/bars/compact_bar.dart";
@@ -49,7 +50,7 @@ class DisclosureOverviewPage extends ConsumerStatefulWidget {
   final SessionState session;
   final VoidCallback onDismiss;
 
-  /// Ends the session without asking ("Niet delen" in the trust sheet).
+  /// Ends the session without asking ("Niet delen" on the requestor's page).
   final VoidCallback onClose;
 
   /// Shares [choices]; [shared] are the cards that go, for the done screen.
@@ -66,6 +67,10 @@ class DisclosureOverviewPage extends ConsumerStatefulWidget {
   /// Where each card is drawn: the pile's pictures are these places.
   final CardSpots? spots;
 
+  /// The pages pushed over this one (the requestor's), taken away when the
+  /// request ends.
+  final PushedRoutes? routes;
+
   const DisclosureOverviewPage({
     super.key,
     required this.session,
@@ -74,6 +79,7 @@ class DisclosureOverviewPage extends ConsumerStatefulWidget {
     required this.onShare,
     this.onChange,
     this.spots,
+    this.routes,
   });
 
   @override
@@ -140,12 +146,13 @@ class _DisclosureOverviewPageState
     final layout = SessionLayout.of(context);
     if (!layout.split) afterFrame(_checkHeader);
 
-    void openTrust() => showRequestorTrustSheet(
+    void openTrust() => pushRequestorTrustPage(
       context: context,
       requestor: session.requestor,
       logoHeroTag: requestorLogoHeroTag(session.requestor),
       onDontShare: widget.onClose,
       technicalDetails: technicalDetailsOf(session, cards, t),
+      routes: widget.routes,
     );
 
     SessionHeading heading({required double gap}) => SessionHeading(
@@ -340,11 +347,13 @@ class _DisclosureOverviewPageState
       edgeColor: unknown ? palette.errorSurface : null,
       startBar: CompactBarDropIn(
         shown: _scrolledPast,
+        interactive: true,
         bar: (o) => RequestorCompactBar(
           requestor: session.requestor,
           subtitle: t("share.ask.$kind"),
           opacity: o,
           logoKey: _barLogoKey,
+          onInfo: openTrust,
         ),
       ),
       body: TrustWash(

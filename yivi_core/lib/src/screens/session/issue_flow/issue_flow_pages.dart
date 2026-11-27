@@ -93,7 +93,7 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
         ),
       ),
     ],
-    // The issuer's page, from the ⓘ on the details' issuer card.
+    // The issuer's page, from the details' issuer card.
     DetailsIssuerStep() => [
       KeyedSubtree(
         key: ValueKey(("details_issuer", adding!.credentialId)),
@@ -627,6 +627,7 @@ class IssueOfferPage extends StatelessWidget {
                 : (
                     row: RequestorCompactBar(
                       requestor: issuer,
+                      onInfo: () => flow.openIssuerPage(issuer),
                       subtitle: cards.length > 1
                           ? context.tr("issuance.bar_subtitle.many", {
                               "count": "${cards.length}",

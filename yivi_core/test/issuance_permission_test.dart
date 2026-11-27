@@ -281,7 +281,7 @@ void main() {
     expect(bar, findsNothing);
   });
 
-  testWidgets("the issuer's logo is a hero into its trust sheet, as the "
+  testWidgets("the issuer's logo is a hero into its page, as the "
       "requestor's on the share screen", (tester) async {
     await _pump(
       tester,
@@ -298,13 +298,13 @@ void main() {
     await tester.tap(find.byKey(const Key("session_requestor_info")));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    // In flight: the logo goes from the card into the sheet.
+    // In flight: the logo goes from the card into the page.
     expect(
       find.descendant(of: find.byType(Overlay), matching: logo),
       findsWidgets,
     );
     await tester.pumpAndSettle();
-    // In the sheet, and back in the card under it (offstage) to fly back to.
+    // On the page, and back in the card under it (offstage) to fly back to.
     expect(
       find.byWidgetPredicate(
         (w) =>

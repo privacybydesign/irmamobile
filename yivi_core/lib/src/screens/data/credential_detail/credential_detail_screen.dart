@@ -552,16 +552,16 @@ class _Details extends ConsumerWidget {
         heading("wallet.detail.activity", below: 2),
         CardActivitySection(credential: credential),
         // Who issued it, as the share screen shows who asks: the logo with
-        // its trust badge, who vouches for it, and an ⓘ to its trust sheet.
+        // its trust badge and who vouches for it; the card opens its page.
         heading("wallet.detail.issued_by"),
         RequestorCard.compact(
           key: const Key("credential_detail_issuer"),
           requestor: credential.issuer,
-          // The logo grows into the trust sheet and back. Its tag is this
+          // The logo grows into the issuer's page and back. Its tag is this
           // page's own: the details can be on screen twice in a route
           // (turning to the side pane).
           logoHeroTag: (requestorLogoHeroTag(credential.issuer), context),
-          onInfo: () => showRequestorTrustSheet(
+          onInfo: () => pushRequestorTrustPage(
             context: context,
             requestor: credential.issuer,
             issuer: true,

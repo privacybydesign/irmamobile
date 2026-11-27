@@ -4,18 +4,16 @@ import "../../../models/credential.dart";
 import "../../../models/requestor_trust.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
-import "../../../theme/yivi_tone.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/bars/compact_bar.dart";
 import "../../../widgets/buttons/press_scale.dart";
-import "../../../widgets/feedback/dialog.dart";
 import "../../../widgets/flight/flight.dart";
 import "../../../widgets/surfaces/corner_badge.dart";
 import "../../../widgets/surfaces/party_avatar.dart";
 import "../../../widgets/surfaces/surface_card.dart";
 
 /// The colours and words of a [RequestorTrust] tier, in one place: the badge
-/// on the logo, the pill under the name, and the trust sheet.
+/// on the logo, the pill under the name, and the party's page.
 class RequestorTrustStyle {
   final RequestorTrust trust;
 
@@ -111,7 +109,7 @@ Object requestorLogoHeroTag(TrustedParty requestor) =>
 
 /// A requestor's logo with its trust badge on the corner, at [size]. It is
 /// drawn at one size and scaled, so the badge keeps its place at any size
-/// and the logo can fly between the card (52 pt) and the trust sheet (84 pt)
+/// and the logo can fly between the card (52 pt) and the party's page (84 pt)
 /// as one hero ([heroTag]), or into the issuer's page in the issuance sheet, a
 /// subpage and not a route ([flightKey], see [Flight]).
 class RequestorLogo extends StatelessWidget {
@@ -125,8 +123,8 @@ class RequestorLogo extends StatelessWidget {
   /// Where it flies from or to ([FlightSpot]).
   final GlobalKey? flightKey;
 
-  /// The tag of a hero between a card and the trust sheet; also back into
-  /// the card as the sheet is dragged closed by hand. Usually
+  /// The tag of a hero between a card and the party's page; also back into
+  /// the card as a swipe takes the page back by hand. Usually
   /// [requestorLogoHeroTag]; one of its own where the same party can be on
   /// screen twice.
   final Object? heroTag;
@@ -203,29 +201,30 @@ Widget requestorAvatar(TrustedParty requestor, {double size = 46}) =>
 /// The compact form: a white card with the logo (52) and its badge (a green
 /// check when Yivi knows the party, blue when someone else vouches, a red
 /// cross when nobody does), the name, one line saying who vouches in the
-/// badge's colour ("Registered with Yivi", "Not known to Yivi"), and an ⓘ at
-/// the right end that opens the trust sheet ([onInfo]). The card itself is
-/// not a button. An unevaluated party gets no badge, no line and no ⓘ.
+/// badge's colour ("Registered with Yivi", "Not known to Yivi"), and a grey
+/// chevron at the right end. The whole card is one button: it opens the
+/// party's page ([onInfo]). An unevaluated party gets no badge, no line, no
+/// chevron and no tap.
 ///
-/// The centred form (pairing) keeps the pill with ⓘ and the whole card as
-/// the button.
+/// The centred form (pairing): the logo, the name and the pill, with the
+/// chevron after the pill; the whole card is the button too.
 class RequestorCard extends StatelessWidget {
   final TrustedParty requestor;
 
-  /// Opens the trust sheet.
+  /// Opens the party's page.
   final VoidCallback? onInfo;
 
-  /// Where the logo is: it flies into the trust sheet (or the issuer's page)
-  /// and back.
+  /// Where the logo is: it flies into the issuer's page in a sheet and
+  /// back.
   final GlobalKey? logoKey;
 
-  /// The logo is a hero into the trust sheet ([RequestorLogo.heroTag]).
+  /// The logo is a hero into the party's page ([RequestorLogo.heroTag]).
   final Object? logoHeroTag;
 
   /// The share screen's form, under its title and in the landscape panel:
-  /// the logo (52) beside the name and who vouches, with ⓘ, all aligned to
-  /// the left like the title. Without it the centred form of the pairing
-  /// screen.
+  /// the logo (52) beside the name and who vouches, with the chevron, all
+  /// aligned to the left like the title. Without it the centred form of the
+  /// pairing screen.
   final bool compact;
 
   const RequestorCard({super.key, required this.requestor, this.onInfo})
@@ -243,17 +242,52 @@ class RequestorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
     final style = RequestorTrustStyle.of(context, requestor);
-    final risky = style.trust.risky;
     final label = style.label;
     final tap = style.trust == RequestorTrust.unevaluated ? null : onInfo;
-    if (compact) return _compact(context, style, label, tap);
+    final card = compact
+        ? _compact(context, style, label, chevron: tap != null)
+        : _centred(context, style, label, chevron: tap != null);
+    final status = label ?? "";
+    if (tap == null) {
+      return Semantics(
+        container: true,
+        label: [requestor.name, status].where((s) => s.isNotEmpty).join(", "),
+        excludeSemantics: true,
+        child: card,
+      );
+    }
+    return Semantics(
+      button: true,
+      label: context.tr("share.trust.card_semantics", {
+        "name": requestor.name,
+        "status": status,
+      }),
+      excludeSemantics: true,
+      child: PressScale(
+        scale: PressScale.card,
+        child: GestureDetector(
+          key: const Key("session_requestor_info"),
+          behavior: HitTestBehavior.opaque,
+          onTap: tap,
+          child: card,
+        ),
+      ),
+    );
+  }
+
+  Widget _centred(
+    BuildContext context,
+    RequestorTrustStyle style,
+    String? label, {
+    required bool chevron,
+  }) {
+    final palette = YiviPalette.of(context);
     final pillRow = label == null
         ? null
         : Row(
             mainAxisSize: MainAxisSize.min,
-            spacing: YiviSpace.x8,
+            spacing: YiviSpace.x4,
             children: [
               Flexible(
                 child: RequestorTrustPill(
@@ -262,28 +296,14 @@ class RequestorCard extends StatelessWidget {
                   label: label,
                 ),
               ),
-              if (tap != null)
-                ToneDisc(
-                  key: const Key("session_requestor_info"),
-                  icon: Icons.info_outline_rounded,
-                  tone: risky ? YiviTone.danger : YiviTone.info,
-                  size: 32,
-                  iconSize: 18,
-                ),
+              if (chevron) const RequestorChevron(),
             ],
           );
-    final decoration = SurfaceCard.decoration(context);
-
-    final card = DecoratedBox(
+    return DecoratedBox(
       key: const Key("session_requestor_header"),
-      decoration: decoration,
+      decoration: SurfaceCard.decoration(context),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          YiviSpace.x16,
-          YiviSpace.x16,
-          YiviSpace.x16,
-          YiviSpace.x16,
-        ),
+        padding: const EdgeInsets.all(YiviSpace.x16),
         child: Column(
           children: [
             RequestorLogo(
@@ -308,51 +328,24 @@ class RequestorCard extends StatelessWidget {
         ),
       ),
     );
-
-    final status = label ?? "";
-    if (tap == null) {
-      return Semantics(
-        container: true,
-        label: [requestor.name, status].where((s) => s.isNotEmpty).join(", "),
-        excludeSemantics: true,
-        child: card,
-      );
-    }
-    return Semantics(
-      button: true,
-      label: context.tr("share.trust.card_semantics", {
-        "name": requestor.name,
-        "status": status,
-      }),
-      excludeSemantics: true,
-      child: PressScale(
-        scale: PressScale.card,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: tap,
-          child: card,
-        ),
-      ),
-    );
   }
 
   Widget _compact(
     BuildContext context,
     RequestorTrustStyle style,
-    String? label,
-    VoidCallback? tap,
-  ) {
+    String? label, {
+    required bool chevron,
+  }) {
     final palette = YiviPalette.of(context);
     final ink = style.badge ?? palette.secondaryText;
-    final status = label ?? "";
     return DecoratedBox(
       key: const Key("session_requestor_header"),
       decoration: SurfaceCard.decoration(context),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(
+        padding: EdgeInsets.fromLTRB(
           YiviSpace.x16,
           YiviSpace.x12,
-          YiviSpace.x12,
+          chevron ? YiviSpace.x8 : YiviSpace.x12,
           YiviSpace.x12,
         ),
         child: Row(
@@ -366,72 +359,35 @@ class RequestorCard extends StatelessWidget {
               heroTag: logoHeroTag,
             ),
             Expanded(
-              child: Semantics(
-                container: true,
-                label: [
-                  requestor.name,
-                  status,
-                ].where((s) => s.isNotEmpty).join(", "),
-                excludeSemantics: true,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      requestor.name,
-                      key: const Key("session_requestor_name"),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: palette
-                          .display(17, weight: FontWeight.w700)
-                          .copyWith(height: 22 / 17, color: palette.text),
-                    ),
-                    if (label != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: YiviSpace.x4),
-                        child: Text(
-                          label,
-                          key: const Key("session_requestor_trust"),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: palette
-                              .body(14, weight: FontWeight.w600)
-                              .copyWith(height: 19 / 14, color: ink),
-                        ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    requestor.name,
+                    key: const Key("session_requestor_name"),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: palette
+                        .display(17, weight: FontWeight.w700)
+                        .copyWith(height: 22 / 17, color: palette.text),
+                  ),
+                  if (label != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: YiviSpace.x4),
+                      child: Text(
+                        label,
+                        key: const Key("session_requestor_trust"),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: palette
+                            .body(14, weight: FontWeight.w600)
+                            .copyWith(height: 19 / 14, color: ink),
                       ),
-                  ],
-                ),
+                    ),
+                ],
               ),
             ),
-            if (tap != null)
-              Semantics(
-                button: true,
-                label: context.tr("share.trust.card_semantics", {
-                  "name": requestor.name,
-                  "status": status,
-                }),
-                excludeSemantics: true,
-                child: PressScale(
-                  child: GestureDetector(
-                    key: const Key("session_requestor_info"),
-                    behavior: HitTestBehavior.opaque,
-                    onTap: tap,
-                    // A 44 target around the 32 disc.
-                    child: SizedBox.square(
-                      dimension: 44,
-                      child: Center(
-                        child: ToneDisc(
-                          icon: Icons.info_outline_rounded,
-                          tone: style.trust.risky
-                              ? YiviTone.danger
-                              : YiviTone.info,
-                          size: 32,
-                          iconSize: 18,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+            if (chevron) const RequestorChevron(),
           ],
         ),
       ),
@@ -439,10 +395,24 @@ class RequestorCard extends StatelessWidget {
   }
 }
 
+/// The grey chevron at the end of a party's card: the card opens the
+/// party's page. Grey for every party, also one nobody vouches for.
+class RequestorChevron extends StatelessWidget {
+  const RequestorChevron({super.key});
+
+  @override
+  Widget build(BuildContext context) => Icon(
+    Icons.chevron_right,
+    key: const Key("session_requestor_chevron"),
+    color: YiviPalette.of(context).faint,
+  );
+}
+
 /// [RequestorCard] in one line, for the glass bar once the card has
 /// scrolled away, as on the activity and credential detail pages: the logo
 /// with a small check (vouched) or red ! (nobody vouches), the name, and
-/// [subtitle] ("is asking for your data").
+/// [subtitle] ("is asking for your data"). With [onInfo] the logo and name
+/// are one button, 44 high, that opens the party's page; no icon.
 class RequestorCompactBar extends StatelessWidget {
   final TrustedParty requestor;
   final String subtitle;
@@ -451,7 +421,7 @@ class RequestorCompactBar extends StatelessWidget {
   /// Where the logo is, for a flight from it.
   final GlobalKey? logoKey;
 
-  /// An ⓘ at the end that opens who the requestor is; none when null.
+  /// Opens the party's page; the bar is not a button when null.
   final VoidCallback? onInfo;
 
   const RequestorCompactBar({
@@ -466,7 +436,7 @@ class RequestorCompactBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = RequestorTrustStyle.of(context, requestor);
-    return CompactBar(
+    final bar = CompactBar(
       key: const Key("requestor_compact_bar"),
       opacity: opacity,
       leading: ExcludeSemantics(
@@ -494,23 +464,24 @@ class RequestorCompactBar extends StatelessWidget {
       ),
       title: requestor.name,
       subtitle: TextSpan(text: subtitle),
-      trailing: onInfo == null
-          ? null
-          : IconButton(
-              key: const Key("requestor_compact_info"),
-              tooltip: context.tr("share.trust.more"),
-              onPressed: onInfo,
-              style: IconButton.styleFrom(
-                splashFactory: NoSplash.splashFactory,
-              ),
-              icon: Icon(
-                Icons.info_outline_rounded,
-                size: 24,
-                color: style.trust == RequestorTrust.unknown
-                    ? YiviPalette.of(context).errorText
-                    : YiviPalette.of(context).link,
-              ),
-            ),
+    );
+    final tap = style.trust == RequestorTrust.unevaluated ? null : onInfo;
+    if (tap == null) return bar;
+    return Semantics(
+      button: true,
+      label: context.tr("share.trust.card_semantics", {
+        "name": requestor.name,
+        "status": style.label ?? "",
+      }),
+      excludeSemantics: true,
+      child: PressScale(
+        child: GestureDetector(
+          key: const Key("requestor_compact_info"),
+          behavior: HitTestBehavior.opaque,
+          onTap: tap,
+          child: bar,
+        ),
+      ),
     );
   }
 }
@@ -569,7 +540,7 @@ class TrustWash extends StatelessWidget {
 }
 
 /// The one-line pill under the name. A label too long for the line ends in
-/// "…": the trust sheet spells it out.
+/// "…": the party's page spells it out.
 class RequestorTrustPill extends StatelessWidget {
   final RequestorTrustStyle style;
   final String label;
