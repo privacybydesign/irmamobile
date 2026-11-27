@@ -673,12 +673,6 @@
         "what": "Ce que vous obtenez"
       }
     },
-    "island": {
-      "body": "Cette partie demande des données que vous n'avez pas encore ; vous les ajoutez maintenant. Une fois ajoutées, vous revenez à l'écran pour partager vos données.",
-      "body_sign": "Cette partie demande des données que vous n'avez pas encore ; vous les ajoutez maintenant. Une fois ajoutées, vous revenez à l'écran pour signer.",
-      "ok": "Compris",
-      "hint": "Pourquoi vous ajoutez ceci"
-    },
     "heading": {
       "one": "Vous recevez une carte de",
       "many": "Vous recevez {count} cartes de"
@@ -1353,8 +1347,7 @@
     "message_label": "Le message",
     "sheet": {
       "subtitle_one": "{requestor} n'en a besoin que d'une.",
-      "for_requestor": "Pour {requestor}",
-      "for_requestor_set": "Pour {requestor} · carte {n} sur {total}",
+      "card_of_set": "Carte {n} sur {total}",
       "stop_title": "Arrêter d'ajouter {name} ?",
       "stop_text": "Ce que vous avez fait jusqu'ici est perdu et rien n'est ajouté. {requestor} le demande toujours.",
       "stop_confirm": "Arrêter",
@@ -1365,9 +1358,7 @@
       "added_one": "La carte est maintenant dans votre appli. Revenez en arrière pour partager vos données.",
       "added_many": "Les {count} cartes sont maintenant dans votre appli. Revenez en arrière pour partager vos données.",
       "added_one_sign": "La carte est maintenant dans votre appli. Revenez en arrière pour signer le message.",
-      "added_many_sign": "Les {count} cartes sont maintenant dans votre appli. Revenez en arrière pour signer le message.",
-      "continue_share": "Continuer le partage",
-      "continue_sign": "Continuer la signature"
+      "added_many_sign": "Les {count} cartes sont maintenant dans votre appli. Revenez en arrière pour signer le message."
     },
     "done": {
       "title": "Partagé avec {requestor}",

@@ -1,55 +1,15 @@
 import "package:flutter/foundation.dart";
 import "package:material_ui/material_ui.dart";
 
-import "../../../models/credential.dart";
-import "../../../theme/yivi_motion.dart";
-import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
-import "../../../widgets/buttons/press_scale.dart";
 import "../../../widgets/feedback/progress_part.dart";
 import "../../../widgets/sheet/sheet.dart";
-import "../requestor/requestor_card.dart";
 
-/// What a card is added for: the request behind the sheet ("For
-/// {requestor}"), or, with no request behind it, nothing.
-sealed class IssueSheetSubject {
-  const IssueSheetSubject();
-
-  /// For [requestor]'s request; [ofSet] is where the card stands in a set
-  /// the request only accepts together (card 1 of 2).
-  const factory IssueSheetSubject.request(
-    TrustedParty requestor, {
-    ({int n, int total})? ofSet,
-  }) = _ForRequest;
-  const factory IssueSheetSubject.none() = _NoSubject;
-}
-
-class _ForRequest extends IssueSheetSubject {
-  final TrustedParty requestor;
-  final ({int n, int total})? ofSet;
-  const _ForRequest(this.requestor, {this.ofSet});
-
-  /// "For {requestor}", or "For {requestor} · card 1 of 2" in a set.
-  String text(BuildContext context) {
-    final set = ofSet;
-    return context.tr(
-      set == null
-          ? "share.sheet.for_requestor"
-          : "share.sheet.for_requestor_set",
-      {
-        "requestor": requestor.name,
-        if (set != null) "n": "${set.n}",
-        if (set != null) "total": "${set.total}",
-      },
-    );
-  }
-}
-
-class _NoSubject extends IssueSheetSubject {
-  const _NoSubject();
-}
+/// Where a card stands in a way of several cards a request only accepts
+/// together: card [n] of [total].
+typedef CardOfSet = ({int n, int total});
 
 /// Where adding a card stands, right above the way on of each of its pages:
 /// a short part per step ([total]: the details, the steps that prove it,
@@ -184,118 +144,4 @@ class _IssueSheetProgressState extends State<IssueSheetProgress> {
       ),
     );
   }
-}
-
-/// Opens the island ([IssueIsland]) of the sheet around it: what the pill
-/// in the bar does. Put above the sheet's pages by the flow.
-class IssueIslandScope extends InheritedWidget {
-  final VoidCallback open;
-
-  /// Whether the island is open (the pill gives way to it).
-  final bool isOpen;
-
-  const IssueIslandScope({
-    super.key,
-    required this.open,
-    required this.isOpen,
-    required super.child,
-  });
-
-  static IssueIslandScope? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<IssueIslandScope>();
-
-  @override
-  bool updateShouldNotify(IssueIslandScope old) =>
-      old.isOpen != isOpen || old.open != open;
-}
-
-/// "For {requestor}" in the middle of the bar of each page of adding a card
-/// for a request: the requestor's logo (with its badge) and the words in a
-/// light pill. A tap grows it into the island, which says why the card is
-/// added. Nothing when the card is not added for a request.
-class IssueRequestorPill extends StatelessWidget {
-  final IssueSheetSubject subject;
-
-  const IssueRequestorPill({super.key, required this.subject});
-
-  /// The pill for [subject]; none without a request. Keyed by its
-  /// requestor, so it stays put in the bar while the sheet's pages change
-  /// ([SheetPages]).
-  static IssueRequestorPill? maybe(IssueSheetSubject? subject) =>
-      subject is _ForRequest
-      ? IssueRequestorPill(
-          key: ValueKey(("issue_pill", subject.requestor.id)),
-          subject: subject,
-        )
-      : null;
-
-  @override
-  Widget build(BuildContext context) {
-    final subject = this.subject;
-    if (subject is! _ForRequest) return const SizedBox.shrink();
-    final palette = YiviPalette.of(context);
-    final scope = IssueIslandScope.maybeOf(context);
-    final text = subject.text(context);
-    // While the island is open it stands in the pill's place.
-    final pill = AnimatedOpacity(
-      opacity: scope?.isOpen ?? false ? 0 : 1,
-      duration: YiviMotion.quick,
-      child: Center(
-        child: Semantics(
-          key: const Key("issue_sheet_for_requestor"),
-          button: scope != null,
-          label: text,
-          hint: scope == null ? null : context.tr("issuance.island.hint"),
-          excludeSemantics: true,
-          child: PressScale(
-            scale: PressScale.glass,
-            enabled: scope != null,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: scope?.open,
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 34),
-                padding: const EdgeInsetsDirectional.fromSTEB(6, 0, 10, 0),
-                decoration: ShapeDecoration(
-                  color: palette.infoSurface,
-                  shape: const StadiumBorder(),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 7,
-                  children: [
-                    // The logo with its badge (who vouches), as everywhere.
-                    RequestorLogo(
-                      requestor: subject.requestor,
-                      style: RequestorTrustStyle.of(context, subject.requestor),
-                      size: 22,
-                    ),
-                    Flexible(
-                      child: Text(
-                        text,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: palette
-                            .body(14, weight: FontWeight.w600)
-                            .copyWith(color: palette.noteText),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    // Not squeezed: where the bar leaves it no room (a button in the bar
-    // beside it), it gives way.
-    return LayoutBuilder(
-      builder: (context, constraints) =>
-          constraints.maxWidth < _minWidth ? const SizedBox.shrink() : pill,
-    );
-  }
-
-  /// Its logo and a few letters.
-  static const double _minWidth = 120;
 }

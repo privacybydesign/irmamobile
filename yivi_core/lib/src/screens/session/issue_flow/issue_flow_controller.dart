@@ -95,9 +95,6 @@ final class IssueFlowState {
   /// first ([IssueFlowController.takeSession]).
   final bool standalone;
 
-  /// The island over the sheet: why the card is added, during a request.
-  final bool island;
-
   /// "Add" was tapped on the offer: a second tap does nothing, and the offer
   /// stays as it was until "Success" or the PIN.
   final bool granted;
@@ -113,7 +110,6 @@ final class IssueFlowState {
     this.stack = const [],
     this.direct = false,
     this.standalone = false,
-    this.island = false,
     this.granted = false,
     this.lastOffer,
     this.authOpened = const {},
@@ -176,7 +172,6 @@ final class IssueFlowState {
     List<IssueStep>? stack,
     bool? direct,
     bool? standalone,
-    bool? island,
     bool? granted,
     SessionState? Function()? lastOffer,
     Set<int>? authOpened,
@@ -184,7 +179,6 @@ final class IssueFlowState {
     stack: stack ?? this.stack,
     direct: direct ?? this.direct,
     standalone: standalone ?? this.standalone,
-    island: island ?? this.island,
     granted: granted ?? this.granted,
     lastOffer: lastOffer == null ? this.lastOffer : lastOffer(),
     authOpened: authOpened ?? this.authOpened,
@@ -461,12 +455,6 @@ class IssueFlowController extends Notifier<IssueFlowState>
   /// Back from the document screens to the details.
   void leaveDocument() =>
       _set(state.copyWith(stack: _below<DocumentStepPage>(state.stack)));
-
-  void openIsland() => _set(state.copyWith(island: true));
-
-  void closeIsland() {
-    if (state.island) _set(state.copyWith(island: false));
-  }
 
   /// Back in the sheet: the page on top goes, and what it started ends.
   ///

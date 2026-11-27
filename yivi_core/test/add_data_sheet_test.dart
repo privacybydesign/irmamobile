@@ -575,9 +575,10 @@ void main() {
         find.byKey(const ValueKey(("issue_sheet_progress", 1, 3))),
         findsOneWidget,
       );
-      // The card's name is the bar's title; no tag, no requestor line.
+      // The card's name is the bar's title; no tag, no line saying which
+      // card of a set it is.
       expect(find.text("Personal data"), findsWidgets);
-      expect(find.byKey(const Key("issue_sheet_for_requestor")), findsNothing);
+      expect(find.byKey(const Key("add_details_card_of_set")), findsNothing);
       expect(find.byKey(const Key("add_data_details_hero")), findsOneWidget);
       // Not during a request: no note about sharing only what is asked.
       expect(find.textContaining("you will only share"), findsNothing);
@@ -1330,8 +1331,6 @@ void main() {
       find.byKey(const ValueKey(("issue_sheet_progress", 2, 4))),
       findsOneWidget,
     );
-    // Not for a request: no line saying who it is for.
-    expect(find.byKey(const Key("issue_sheet_for_requestor")), findsNothing);
   });
 
   testWidgets("a link in an e-mail while the sheet waits for the code is "

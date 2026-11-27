@@ -673,12 +673,6 @@
         "what": "What you get"
       }
     },
-    "island": {
-      "body": "This party asks for data you don't have yet; you are adding it now. Once it is added, you come back to the screen to share your data.",
-      "body_sign": "This party asks for data you don't have yet; you are adding it now. Once it is added, you come back to the screen to sign.",
-      "ok": "Got it",
-      "hint": "Why you add this"
-    },
     "heading": {
       "one": "You get a card from",
       "many": "You get {count} cards from"
@@ -1353,8 +1347,7 @@
     "message_label": "The message",
     "sheet": {
       "subtitle_one": "{requestor} needs only one.",
-      "for_requestor": "For {requestor}",
-      "for_requestor_set": "For {requestor} · card {n} of {total}",
+      "card_of_set": "Card {n} of {total}",
       "stop_title": "Stop adding {name}?",
       "stop_text": "What you did so far is lost and nothing is added. {requestor} still asks for it.",
       "stop_confirm": "Stop adding",
@@ -1365,9 +1358,7 @@
       "added_one": "The card is in your app now. Go back to share your data.",
       "added_many": "The {count} cards are in your app now. Go back to share your data.",
       "added_one_sign": "The card is in your app now. Go back to sign the message.",
-      "added_many_sign": "The {count} cards are in your app now. Go back to sign the message.",
-      "continue_share": "Continue sharing",
-      "continue_sign": "Continue signing"
+      "added_many_sign": "The {count} cards are in your app now. Go back to sign the message."
     },
     "done": {
       "title": "Shared with {requestor}",

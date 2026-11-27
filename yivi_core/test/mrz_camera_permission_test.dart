@@ -8,7 +8,6 @@ import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/mrz_camera_feed.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/mrz_scanner.dart";
 import "package:yivi_core/src/screens/scanner/util/camera_access.dart";
-import "package:yivi_core/src/screens/session/issuance/issue_sheet_progress.dart";
 import "package:yivi_core/src/widgets/sheet/sheet.dart";
 
 import "support/pump_translated.dart";
@@ -93,7 +92,6 @@ void main() {
           DocumentSheetStep(
             key: const ValueKey("document"),
             type: DocumentType.passport,
-            subject: const IssueSheetSubject.none(),
             onBack: () {},
           ),
         ],

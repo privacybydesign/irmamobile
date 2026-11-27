@@ -179,15 +179,12 @@ class _AddSheetState extends ConsumerState<AddSheet> {
     return at >= 0 && at + 1 < _queue.length ? _queue[at + 1] : null;
   }
 
-  IssueSheetSubject _subject(CredentialDescriptor d) {
-    final requestor = _request?.requestor;
+  /// Where [d] stands in the way being added, when it has several cards.
+  CardOfSet? _cardOfSet(CredentialDescriptor d) {
     final n = _queue.indexWhere((q) => q.credentialId == d.credentialId);
-    return IssueSheetSubject.request(
-      requestor ?? d.issuer,
-      ofSet: _queue.length > 1 && n >= 0
-          ? (n: n + 1, total: _queue.length)
-          : null,
-    );
+    return _queue.length > 1 && n >= 0
+        ? (n: n + 1, total: _queue.length)
+        : null;
   }
 
   void _beforeAdd(CredentialDescriptor d) {
@@ -215,11 +212,12 @@ class _AddSheetState extends ConsumerState<AddSheet> {
         }),
       );
     }
+    // Back to the request, named after who asks.
     return SheetAction(
       key: const Key("sheet_back_to_request"),
-      label: context.tr(
-        _signing ? "share.sheet.continue_sign" : "share.sheet.continue_share",
-      ),
+      label: context.tr("issuance.success_feedback.back_to", {
+        "requestor": _requestor,
+      }),
       onTap: _finish,
     );
   }
@@ -295,7 +293,7 @@ class _AddSheetState extends ConsumerState<AddSheet> {
       keys: _keys,
       host: IssueSheetHost(
         request: session,
-        subject: _subject,
+        cardOfSet: _cardOfSet,
         stopText: () =>
             context.tr("share.sheet.stop_text", {"requestor": _requestor}),
         beforeAdd: _beforeAdd,

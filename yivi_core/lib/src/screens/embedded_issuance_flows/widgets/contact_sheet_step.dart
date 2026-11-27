@@ -38,7 +38,6 @@ class ContactSheetStep extends ConsumerStatefulWidget {
   final ContactFlow flow;
 
   /// What the progress tag names: the request, or the card being added.
-  final IssueSheetSubject subject;
 
   /// The flow's number of steps; the address is step 2, the code step 3.
   final int total;
@@ -53,7 +52,6 @@ class ContactSheetStep extends ConsumerStatefulWidget {
   const ContactSheetStep({
     super.key,
     required this.flow,
-    required this.subject,
     required this.total,
     this.code = false,
     required this.onBack,
@@ -456,8 +454,6 @@ class _ContactSheetStepState extends ConsumerState<ContactSheetStep> {
                     ? "email_issuance.enter_email.title"
                     : "sms_issuance.enter_phone.title",
               ),
-              widget: IssueRequestorPill.maybe(widget.subject),
-              centred: true,
               reveal: SheetTitleReveal.under(_headingKey),
             ),
             // Left by dragging its header down: no close button.
@@ -482,8 +478,6 @@ class _ContactSheetStepState extends ConsumerState<ContactSheetStep> {
                     ? "email_issuance.enter_email.title"
                     : "sms_issuance.enter_phone.title",
               ),
-              widget: IssueRequestorPill.maybe(widget.subject),
-              centred: true,
               reveal: SheetTitleReveal.under(_headingKey),
             ),
             // Left by dragging its header down: no close button.

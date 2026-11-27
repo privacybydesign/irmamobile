@@ -10,6 +10,7 @@ import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 import "package:yivi_core/src/screens/session/disclosure/add_picker_page.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_flow.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
+import "package:yivi_core/src/screens/session/issue_flow/issue_sheet.dart";
 import "package:yivi_core/src/screens/session/models/disclosure_plan_view.dart";
 import "package:yivi_core/src/widgets/flight/flight.dart";
 
@@ -524,4 +525,146 @@ void main() {
       expect(find.text("5012345678"), findsOneWidget);
     });
   }
+
+  group("the first page of an add sheet has no back", () {
+    /// Whether the sheet on top shows a back arrow.
+    bool sheetBack(WidgetTester tester) => find
+        .descendant(
+          of: find.byKey(const Key("glass_sheet")),
+          matching: find.byKey(const Key("irma_app_bar_leading")),
+        )
+        .hitTestable()
+        .evaluate()
+        .isNotEmpty;
+
+    Future<void> pumpAddStep(WidgetTester tester, DisclosurePlan plan) async {
+      final state = _session(plan);
+      await pumpTestApp(
+        tester,
+        DisclosureFlow(
+          session: state,
+          onDismiss: () {},
+          onClose: () {},
+          onShare: (_, _) {},
+        ),
+        size: const Size(390, 844),
+        locale: const Locale("nl", "NL"),
+        overrides: [
+          sessionStateProvider(_id).overrideWith((ref) => Stream.value(state)),
+          walletCardsProvider.overrideWithValue(const []),
+          sharesOfProvider(_id).overrideWith(
+            (ref) =>
+                (_) => LastShared.never,
+          ),
+        ],
+      );
+      await tester.pumpAndSettle();
+    }
+
+    final ways = <(String, Future<void> Function(WidgetTester))>[
+      (
+        "the add step, one way",
+        (tester) async {
+          await pumpAddStep(tester, ontbreekt());
+          await _tap(tester, find.bySemanticsLabel("E-mailadres toevoegen"));
+        },
+      ),
+      (
+        "the add step, several ways",
+        (tester) async {
+          await pumpAddStep(tester, afmaken());
+          await _tap(tester, find.text("Kies wat je toevoegt"));
+        },
+      ),
+      (
+        "a choice page, one way",
+        (tester) async {
+          await _open(tester, eenvoudig(), "change_pick_0");
+          await _tap(tester, find.byKey(const Key("which_card_add")));
+        },
+      ),
+      (
+        "a choice page, several ways",
+        (tester) async {
+          await _open(tester, drie(), "change_pick_0");
+          await _tap(tester, find.text("Ander kaartje toevoegen"));
+        },
+      ),
+      (
+        "an incomplete combination",
+        (tester) async {
+          await _open(tester, opties(), "change_combination_0");
+          await _tap(tester, find.byKey(const Key("combination_add_2")));
+        },
+      ),
+    ];
+    testWidgets("the page after it has back, to the first", (tester) async {
+      await pumpAddStep(tester, afmaken());
+      await _tap(tester, find.text("Kies wat je toevoegt"));
+      await _tap(tester, find.byKey(DisclosureKeys.addPickerRow(0)));
+      expect(find.byKey(DisclosureKeys.addPicker), findsNothing);
+      expect(sheetBack(tester), isTrue);
+    });
+
+    for (final (name, open) in ways) {
+      testWidgets(name, (tester) async {
+        await open(tester);
+        expect(find.byType(AddSheet), findsOneWidget);
+        expect(sheetBack(tester), isFalse);
+        // Its close button is the way out.
+        expect(find.bySemanticsLabel("Sluiten"), findsWidgets);
+      });
+    }
+  });
+
+  group("the add sheet's frame", () {
+    Future<void> pumpAddStep(WidgetTester tester, DisclosurePlan plan) async {
+      final state = _session(plan);
+      await pumpTestApp(
+        tester,
+        DisclosureFlow(
+          session: state,
+          onDismiss: () {},
+          onClose: () {},
+          onShare: (_, _) {},
+        ),
+        size: const Size(390, 844),
+        locale: const Locale("nl", "NL"),
+        overrides: [
+          sessionStateProvider(_id).overrideWith((ref) => Stream.value(state)),
+          walletCardsProvider.overrideWithValue(const []),
+          sharesOfProvider(_id).overrideWith(
+            (ref) =>
+                (_) => LastShared.never,
+          ),
+        ],
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets("no Voor {partij} pill; a way of two cards says which card "
+        "on its first step", (tester) async {
+      await pumpAddStep(tester, optiesleeg());
+      await _tap(tester, find.text("Kies wat je toevoegt"));
+      await _tap(tester, find.byKey(DisclosureKeys.addPickerRow(1)));
+      expect(find.text("Kaartje 1 van 2"), findsOneWidget);
+      expect(find.textContaining("Voor Webshop"), findsNothing);
+    });
+
+    testWidgets("a card on its own: no such line", (tester) async {
+      await pumpAddStep(tester, ontbreekt());
+      await _tap(tester, find.bySemanticsLabel("E-mailadres toevoegen"));
+      expect(find.byKey(const Key("add_details_card_of_set")), findsNothing);
+      expect(find.textContaining("Voor Webshop"), findsNothing);
+    });
+
+    testWidgets("Gelukt inside a request: Terug naar {partij}", (tester) async {
+      await pumpAddStep(tester, ontbreekt());
+      await _tap(tester, find.bySemanticsLabel("E-mailadres toevoegen"));
+      final host = tester.widget<IssueSheet>(find.byType(IssueSheet)).host;
+      final action = host.successAction(const []);
+      expect(action.key, const Key("sheet_back_to_request"));
+      expect(action.label, "Terug naar Webshop");
+    });
+  });
 }

@@ -56,23 +56,9 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
   final adding = s.adding;
   final nested = s.sessionId;
   // A session taken without a type picked first has no steps before its
-  // issuance: no progress, and the requestor as the subject.
+  // issuance: no progress.
   if (adding == null && !(s.standalone && s.hasSession)) return const [];
-  final IssueSheetSubject? subject;
-  final int total;
-  if (adding != null) {
-    subject = flow.host.subject(adding);
-    total = flow.stepsOf(adding);
-  } else {
-    // "For …" names who asks for the card: only a request behind the
-    // sheet does (a disclosure the card is added during), never the issuer
-    // of a session scanned on its own.
-    final request = flow.host.request;
-    subject = request == null
-        ? const IssueSheetSubject.none()
-        : IssueSheetSubject.request(request.requestor);
-    total = 0;
-  }
+  final total = adding == null ? 0 : flow.stepsOf(adding);
   final offer = s.lastOffer;
   final offered = offer?.offeredCredentials;
   final issuer = offered == null || offered.isEmpty
@@ -86,7 +72,7 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
         child: IssueDetailsPage(
           flow: flow,
           d: d,
-          subject: subject!,
+          cardOfSet: flow.host.cardOfSet?.call(d),
           total: total,
           faq: _faqFor(ref, d.credentialId),
           direct: s.direct,
@@ -118,7 +104,6 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
           onOpen: () => flow.openWebsite(adding),
           onBack: flow.leaveWebsite,
           bottom: IssueSheetProgress(step: 2, total: total),
-          titleWidget: IssueRequestorPill.maybe(subject),
           onOther: flow.host.hasOtherChoices ? flow.chooseOther : null,
         ),
       ),
@@ -128,7 +113,6 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
         key: ValueKey(("prove", contact)),
         child: ContactSheetStep(
           flow: contact,
-          subject: subject!,
           total: total,
           onBack: flow.controller.leaveContact,
         ),
@@ -139,7 +123,6 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
           key: ValueKey(("code", contact)),
           child: ContactSheetStep(
             flow: contact,
-            subject: subject,
             total: total,
             code: true,
             onBack: flow.controller.leaveContact,
@@ -153,7 +136,6 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
         // document's screens change below them.
         child: DocumentSheetStep(
           type: type,
-          subject: subject!,
           onBack: flow.controller.leaveDocument,
         ),
       ),
@@ -161,7 +143,7 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
     IssueSessionStep(:final sessionId) => [
       KeyedSubtree(
         key: ValueKey(("issue", sessionId)),
-        child: _issuancePage(flow, sessionId, subject, total),
+        child: _issuancePage(flow, sessionId, total),
       ),
     ],
     // The issuer's details, from the trust label on the question (back
@@ -197,7 +179,6 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
         key: ValueKey(("pin", sessionId)),
         child: IssuePinPage(
           sessionId: sessionId,
-          subject: subject,
           total: total,
           onCancel: flow.controller.dismissSession,
         ),
@@ -208,7 +189,7 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
     SuccessStep(:final cards) => [
       KeyedSubtree(
         key: ValueKey(("done", nested)),
-        child: IssueSuccessPage(flow: flow, cards: cards, subject: subject),
+        child: IssueSuccessPage(flow: flow, cards: cards),
       ),
     ],
   };
@@ -228,12 +209,7 @@ Faq? _faqFor(WidgetRef ref, String credentialId) {
 
 /// Step 3: the issuance that came back (the offer, or OpenID4VCI's own
 /// step before it), then "Success".
-Widget _issuancePage(
-  IssueSheetFlow flow,
-  int sessionId,
-  IssueSheetSubject? subject,
-  int total,
-) {
+Widget _issuancePage(IssueSheetFlow flow, int sessionId, int total) {
   final ref = flow.ref;
   final view = ref.watch(sessionFlowProvider(sessionId));
   if (_openIdStepOf(view) case final step?) {
@@ -247,7 +223,6 @@ Widget _issuancePage(
   return IssueOfferPage(
     flow: flow,
     sessionId: sessionId,
-    subject: subject,
     total: total,
     view: view,
     awaiting: ref.watch(sessionAwaitingInteractionProvider(sessionId)),
@@ -284,9 +259,12 @@ Widget _loading() => Padding(
 class IssueDetailsPage extends StatelessWidget {
   final IssueSheetFlow flow;
   final CredentialDescriptor d;
-  final IssueSheetSubject subject;
   final int total;
   final Faq? faq;
+
+  /// Where this card stands in a way of several ("Kaartje 1 van 2"), shown
+  /// at the top; null for a card on its own.
+  final CardOfSet? cardOfSet;
 
   /// The sheet opened on these details: they are its first page, with its
   /// close button as the way out instead of back.
@@ -296,10 +274,10 @@ class IssueDetailsPage extends StatelessWidget {
     super.key,
     required this.flow,
     required this.d,
-    required this.subject,
     required this.total,
     required this.faq,
     required this.direct,
+    this.cardOfSet,
   });
 
   @override
@@ -334,8 +312,6 @@ class IssueDetailsPage extends StatelessWidget {
     // bar shows the title only once that has scrolled away.
     final title = SheetTitle(
       context.tr("data.add.details.title_add", {"name": d.name}),
-      widget: IssueRequestorPill.maybe(subject),
-      centred: true,
       reveal: SheetTitleReveal.under(keys.title("details")),
     );
     // The sheet's first page has no back: its close button is the way out,
@@ -356,6 +332,23 @@ class IssueDetailsPage extends StatelessWidget {
     final oneOf = choices.isEmpty
         ? null
         : AllowedValuesSection(requestor: requestor!, attributes: choices);
+    // A way of several cards: which one this is ("Kaartje 1 van 2").
+    final set = cardOfSet;
+    final setLine = set == null
+        ? null
+        : Padding(
+            padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x4),
+            child: Text(
+              context.tr("share.sheet.card_of_set", {
+                "n": "${set.n}",
+                "total": "${set.total}",
+              }),
+              key: const Key("add_details_card_of_set"),
+              style: YiviPalette.of(context)
+                  .body(14, weight: FontWeight.w600)
+                  .copyWith(color: YiviPalette.of(context).secondaryText),
+            ),
+          );
     // A phone held sideways: the card, its name and the intro at the left,
     // what you get at the right; the way on is in the bar.
     if (useSheetColumns(context)) {
@@ -366,7 +359,13 @@ class IssueDetailsPage extends StatelessWidget {
         bottomInBar: true,
         bottom: bottom,
         child: SheetSplit(
-          start: [part(AddDataDetailsPart.card)],
+          start: [
+            if (setLine != null) ...[
+              setLine,
+              const SizedBox(height: YiviSpace.x12),
+            ],
+            part(AddDataDetailsPart.card),
+          ],
           end: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: YiviSpace.x12,
@@ -384,7 +383,7 @@ class IssueDetailsPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: YiviSpace.x16,
-        children: [part(AddDataDetailsPart.all), ?oneOf],
+        children: [?setLine, part(AddDataDetailsPart.all), ?oneOf],
       ),
     );
   }
@@ -457,7 +456,6 @@ class AllowedValuesSection extends StatelessWidget {
 class IssueOfferPage extends StatelessWidget {
   final IssueSheetFlow flow;
   final int sessionId;
-  final IssueSheetSubject? subject;
   final int total;
 
   /// What the session shows now.
@@ -473,7 +471,6 @@ class IssueOfferPage extends StatelessWidget {
     super.key,
     required this.flow,
     required this.sessionId,
-    required this.subject,
     required this.total,
     required this.view,
     required this.awaiting,
@@ -584,11 +581,9 @@ class IssueOfferPage extends StatelessWidget {
     ];
     // The question is the page's heading; the bar names the page once that
     // has scrolled away. The issuer sticks under the bar once their card
-    // has (the "For" pill stays in the bar).
+    // has.
     final title = SheetTitle(
       context.tr("issuance.title"),
-      widget: IssueRequestorPill.maybe(subject),
-      centred: true,
       reveal: SheetTitleReveal.under(keys.title("issuance")),
     );
     // Back declines this issuance: on the details again, to try again.
@@ -714,7 +709,6 @@ class IssueOpenIdPage extends ConsumerWidget {
 /// pad without the logo, under the sheet's bar and the progress.
 class IssuePinPage extends StatelessWidget {
   final int sessionId;
-  final IssueSheetSubject? subject;
 
   /// The flow's number of steps; the PIN is part of the last (adding it).
   /// 0: an issuance without steps before it, and no progress.
@@ -724,7 +718,6 @@ class IssuePinPage extends StatelessWidget {
   const IssuePinPage({
     super.key,
     required this.sessionId,
-    required this.subject,
     required this.total,
     required this.onCancel,
   });
@@ -735,11 +728,7 @@ class IssuePinPage extends StatelessWidget {
     // It keeps clear of the home indicator itself (YiviPinScreen), so the
     // link under the keypad sits as low as on the full-screen PIN.
     return SheetPage.fill(
-      title: SheetTitle(
-        context.tr("issuance.title"),
-        widget: IssueRequestorPill.maybe(subject),
-        centred: true,
-      ),
+      title: SheetTitle(context.tr("issuance.title")),
       // Left by dragging its header down: no close button.
       exits: SheetExits(onBack: onCancel, close: SheetClose.none),
       padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
@@ -757,14 +746,8 @@ class IssuePinPage extends StatelessWidget {
 class IssueSuccessPage extends StatelessWidget {
   final IssueSheetFlow flow;
   final List<Credential> cards;
-  final IssueSheetSubject? subject;
 
-  const IssueSuccessPage({
-    super.key,
-    required this.flow,
-    required this.cards,
-    required this.subject,
-  });
+  const IssueSuccessPage({super.key, required this.flow, required this.cards});
 
   /// The added card's width on "Success".
   static const double _receivedWidth = 298;
@@ -776,11 +759,7 @@ class IssueSuccessPage extends StatelessWidget {
     final keys = flow.keys;
     final offer = cards.isEmpty ? null : host.successOffer?.call(cards);
     if (offer != null) {
-      return _SuccessOfferPage(
-        card: cards.first,
-        offer: offer,
-        subject: subject,
-      );
+      return _SuccessOfferPage(card: cards.first, offer: offer);
     }
     final action = host.successAction(cards);
     final link = host.successLink?.call(cards);
@@ -836,8 +815,6 @@ class IssueSuccessPage extends StatelessWidget {
     );
     final title = SheetTitle(
       context.tr("issuance.success_feedback.header"),
-      widget: IssueRequestorPill.maybe(subject),
-      centred: true,
       reveal: SheetTitleReveal.under(keys.title("done")),
     );
     // A phone held sideways: "Success", the words and the way on at the
@@ -898,13 +875,8 @@ class IssueSuccessPage extends StatelessWidget {
 class _SuccessOfferPage extends StatelessWidget {
   final Credential card;
   final IssueSuccessOffer offer;
-  final IssueSheetSubject? subject;
 
-  const _SuccessOfferPage({
-    required this.card,
-    required this.offer,
-    required this.subject,
-  });
+  const _SuccessOfferPage({required this.card, required this.offer});
 
   @override
   Widget build(BuildContext context) {
@@ -921,11 +893,7 @@ class _SuccessOfferPage extends StatelessWidget {
     );
     return SheetPage.scroll(
       key: const Key("sheet_success_offer"),
-      title: SheetTitle(
-        context.tr("issuance.success_feedback.header"),
-        widget: IssueRequestorPill.maybe(subject),
-        centred: true,
-      ),
+      title: SheetTitle(context.tr("issuance.success_feedback.header")),
       exits: SheetExits(close: SheetClose.none),
       padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
       bottom: buttons,

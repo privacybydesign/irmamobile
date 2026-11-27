@@ -12,8 +12,8 @@ final sessionStateProvider = StreamProvider.family<SessionState, int>((
 });
 
 /// The request a nested issuance [sessionId] is for: the disclosure session
-/// waiting underneath it, or null. Gives the issuance permission its "For
-/// {requestor} · step n of m" and the values that request needs.
+/// waiting underneath it, or null. Gives the issuance permission the values
+/// that request needs.
 final underlyingDisclosureProvider = StreamProvider.family<SessionState?, int>(
   (ref, sessionId) =>
       ref.watch(sessionRepositoryProvider).underlyingDisclosure(sessionId),

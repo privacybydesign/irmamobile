@@ -676,12 +676,6 @@
         "what": "Was du bekommst"
       }
     },
-    "island": {
-      "body": "Diese Partei fragt nach Daten, die du noch nicht hast; die fügst du jetzt hinzu. Danach kommst du zurück zum Bildschirm, um deine Daten zu teilen.",
-      "body_sign": "Diese Partei fragt nach Daten, die du noch nicht hast; die fügst du jetzt hinzu. Danach kommst du zurück zum Bildschirm, um zu unterschreiben.",
-      "ok": "Verstanden",
-      "hint": "Warum du das hinzufügst"
-    },
     "heading": {
       "one": "Du bekommst eine Karte von",
       "many": "Du bekommst {count} Karten von"
@@ -1353,8 +1347,7 @@
     "message_label": "Die Nachricht",
     "sheet": {
       "subtitle_one": "{requestor} braucht nur eine.",
-      "for_requestor": "Für {requestor}",
-      "for_requestor_set": "Für {requestor} · Karte {n} von {total}",
+      "card_of_set": "Karte {n} von {total}",
       "stop_title": "Hinzufügen von {name} abbrechen?",
       "stop_text": "Was du bisher getan hast, geht verloren, und es wird nichts hinzugefügt. {requestor} fragt weiterhin danach.",
       "stop_confirm": "Abbrechen",
@@ -1365,9 +1358,7 @@
       "added_one": "Die Karte ist jetzt in deiner App. Geh zurück, um deine Daten zu teilen.",
       "added_many": "Die {count} Karten sind jetzt in deiner App. Geh zurück, um deine Daten zu teilen.",
       "added_one_sign": "Die Karte ist jetzt in deiner App. Geh zurück, um die Nachricht zu unterschreiben.",
-      "added_many_sign": "Die {count} Karten sind jetzt in deiner App. Geh zurück, um die Nachricht zu unterschreiben.",
-      "continue_share": "Weiter mit Teilen",
-      "continue_sign": "Weiter mit Unterschreiben"
+      "added_many_sign": "Die {count} Karten sind jetzt in deiner App. Geh zurück, um die Nachricht zu unterschreiben."
     },
     "done": {
       "title": "Geteilt mit {requestor}",

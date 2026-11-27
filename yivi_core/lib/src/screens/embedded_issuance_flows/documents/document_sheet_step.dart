@@ -28,7 +28,6 @@ class DocumentSheetStep extends ConsumerStatefulWidget {
   final DocumentType type;
 
   /// What the progress tag names: the request, or the card being added.
-  final IssueSheetSubject subject;
 
   /// Back from the instruction, to the details.
   final VoidCallback onBack;
@@ -36,7 +35,6 @@ class DocumentSheetStep extends ConsumerStatefulWidget {
   const DocumentSheetStep({
     super.key,
     required this.type,
-    required this.subject,
     required this.onBack,
   });
 
@@ -160,8 +158,6 @@ class _DocumentSheetStepState extends ConsumerState<DocumentSheetStep>
       // that has scrolled away.
       title: SheetTitle(
         context.tr(flow.titleKey),
-        widget: IssueRequestorPill.maybe(widget.subject),
-        centred: true,
         reveal: SheetTitleReveal.afterScroll(60),
       ),
       // Left by dragging its header down: no close button.

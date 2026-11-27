@@ -1,6 +1,5 @@
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
-import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/screens/session/issuance/issue_sheet_progress.dart";
 import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
 import "package:yivi_core/src/widgets/sheet/sheet_actions.dart";
@@ -12,14 +11,6 @@ Widget _wrap(Widget child) => testApp(
   Scaffold(
     body: Padding(padding: const EdgeInsets.all(16), child: child),
   ),
-);
-
-final _shop = TrustedParty(
-  id: "webshop",
-  name: "Webshop Noord",
-  url: null,
-  parent: null,
-  verified: true,
 );
 
 void main() {
@@ -146,34 +137,6 @@ void main() {
         findsOneWidget,
       );
       expect(find.bySemanticsLabel("Step 2 of 4"), findsOneWidget);
-      // Who it is for is the pill in the bar, not here.
-      expect(find.text("For Webshop Noord"), findsNothing);
-    });
-
-    testWidgets("the pill says who it is for and opens the island", (
-      tester,
-    ) async {
-      var opened = 0;
-      await pumpTranslated(
-        tester,
-        _wrap(
-          IssueIslandScope(
-            open: () => opened++,
-            isOpen: false,
-            child: IssueRequestorPill(
-              subject: IssueSheetSubject.request(_shop),
-            ),
-          ),
-        ),
-      );
-      expect(find.text("For Webshop Noord"), findsOneWidget);
-      await tester.tap(find.text("For Webshop Noord"));
-      expect(opened, 1);
-    });
-
-    testWidgets("no pill without a request", (tester) async {
-      expect(IssueRequestorPill.maybe(const IssueSheetSubject.none()), isNull);
-      expect(IssueRequestorPill.maybe(null), isNull);
     });
   });
 }

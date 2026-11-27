@@ -18,7 +18,6 @@ import "../../embedded_issuance_flows/documents/document_flow.dart";
 import "../../error/session_error_screen.dart";
 import "../../error/tx_code_lockout_screen.dart";
 import "../../need_help/support_party.dart";
-import "../issuance/issue_island.dart";
 import "../issuance/issue_sheet_progress.dart";
 import "../models/disclosure_plan_view.dart";
 import "../models/issuance_view_model.dart";
@@ -67,8 +66,9 @@ final class IssueSheetHost {
   /// The request the card is added for, or null when there is none.
   final SessionState? request;
 
-  /// The tag of the progress while a card is added.
-  final IssueSheetSubject Function(CredentialDescriptor d) subject;
+  /// Where [CredentialDescriptor] d stands in a way of several cards the
+  /// request only accepts together ("Kaartje 1 van 2"); null on its own.
+  final CardOfSet? Function(CredentialDescriptor d)? cardOfSet;
 
   /// The text of "Stop adding {name}?".
   final String Function() stopText;
@@ -109,7 +109,7 @@ final class IssueSheetHost {
   final BuildContext Function()? routeContext;
 
   const IssueSheetHost({
-    required this.subject,
+    this.cardOfSet,
     required this.stopText,
     required this.successAction,
     required this.successText,
@@ -124,7 +124,7 @@ final class IssueSheetHost {
   });
 
   /// A sheet that adds a card on its own (Add data, the scanner over the
-  /// lock screen): no request under it, the card as the subject, and
+  /// lock screen): no request under it, and
   /// "Done" on "Success" calls [onDone].
   factory IssueSheetHost.standalone(
     BuildContext context, {
@@ -135,7 +135,6 @@ final class IssueSheetHost {
     VoidCallback? onSessionEnded,
     BuildContext Function()? routeContext,
   }) => IssueSheetHost(
-    subject: (_) => const IssueSheetSubject.none(),
     stopText: () => context.tr("data.add.stop_text"),
     successText: (cards) => context.tr(
       cards.length > 1
@@ -581,51 +580,23 @@ class IssueSheetFlow extends ConsumerState<IssueFlowScope>
     }
     final closing = controller.closing;
     final s = now;
-    // The island over the sheet: why the card is added, during a request.
-    // Not over the sheet's root page or once the card is in.
-    final request = host.request;
-    final island =
-        s.island &&
-        request != null &&
-        s.adding != null &&
-        s.added == null &&
-        !closing;
     return SheetConfirmDismiss(
       ask: s.started,
       confirm: confirmStop,
       // On a phone held upright the close button stays at the top right on
       // every page of adding. Sideways the way on is in the bar, in the
-      // close button's place, with the progress after "For …".
+      // close button's place, with the progress.
       child: SheetKeepsClose(
         child: Builder(
-          builder: (_) => IssueIslandScope(
-            open: controller.openIsland,
-            isOpen: island,
-            child: Stack(
-              // The pages get the sheet's own constraints: a short page
-              // still makes a low sheet.
-              fit: StackFit.passthrough,
-              children: [
-                SheetPages(
-                  onBack: back,
-                  pages: closing && _shownPages != null
-                      ? _shownPages!
-                      : _shownPages = [
-                          if (root != null && (!s.direct || s.adding == null))
-                            KeyedSubtree(key: ValueKey(rootKey), child: root),
-                          ...issueFlowPages(this),
-                        ],
-                ),
-                if (island)
-                  Positioned.fill(
-                    child: IssueIsland(
-                      requestor: request.requestor,
-                      signing: request.type == SessionType.signature,
-                      onClose: controller.closeIsland,
-                    ),
-                  ),
-              ],
-            ),
+          builder: (_) => SheetPages(
+            onBack: back,
+            pages: closing && _shownPages != null
+                ? _shownPages!
+                : _shownPages = [
+                    if (root != null && (!s.direct || s.adding == null))
+                      KeyedSubtree(key: ValueKey(rootKey), child: root),
+                    ...issueFlowPages(this),
+                  ],
           ),
         ),
       ),

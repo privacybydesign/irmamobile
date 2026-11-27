@@ -676,12 +676,6 @@
         "what": "Wat je krijgt"
       }
     },
-    "island": {
-      "body": "Deze partij vraagt om gegevens die je nog niet hebt; die ben je nu aan het toevoegen. Na het toevoegen kom je weer terug bij het scherm om je gegevens te delen.",
-      "body_sign": "Deze partij vraagt om gegevens die je nog niet hebt; die ben je nu aan het toevoegen. Na het toevoegen kom je weer terug bij het scherm om te ondertekenen.",
-      "ok": "Begrepen",
-      "hint": "Waarom je dit toevoegt"
-    },
     "heading": {
       "one": "Je krijgt een kaartje van",
       "many": "Je krijgt {count} kaartjes van"
@@ -1353,8 +1347,7 @@
     "message_label": "Het bericht",
     "sheet": {
       "subtitle_one": "{requestor} heeft er maar één nodig.",
-      "for_requestor": "Voor {requestor}",
-      "for_requestor_set": "Voor {requestor} · kaartje {n} van {total}",
+      "card_of_set": "Kaartje {n} van {total}",
       "stop_title": "Stoppen met {name} toevoegen?",
       "stop_text": "Wat je tot nu toe deed gaat verloren en er wordt niets toegevoegd. {requestor} vraagt er nog steeds om.",
       "stop_confirm": "Stoppen",
@@ -1365,9 +1358,7 @@
       "added_one": "Het kaartje staat nu in je app. Ga terug om je gegevens te delen.",
       "added_many": "De {count} kaartjes staan nu in je app. Ga terug om je gegevens te delen.",
       "added_one_sign": "Het kaartje staat nu in je app. Ga terug om het bericht te ondertekenen.",
-      "added_many_sign": "De {count} kaartjes staan nu in je app. Ga terug om het bericht te ondertekenen.",
-      "continue_share": "Verder met delen",
-      "continue_sign": "Verder met ondertekenen"
+      "added_many_sign": "De {count} kaartjes staan nu in je app. Ga terug om het bericht te ondertekenen."
     },
     "done": {
       "title": "Gedeeld met {requestor}",
