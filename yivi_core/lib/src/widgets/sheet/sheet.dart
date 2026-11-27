@@ -111,27 +111,14 @@ class SheetMotion {
     close: Duration(milliseconds: 320),
   );
 
-  /// A sheet over the share screen (Welk kaartje deel je?,
-  /// the message): it goes down a beat after it is told to.
+  /// A sheet over the share screen (the message, choosing what to add): it
+  /// goes down a beat after it is told to.
   static const share = SheetMotion(
     open: Duration(milliseconds: 380),
     close: Duration(milliseconds: 320),
     openCurve: YiviMotion.ease,
     closeCurve: YiviMotion.leave,
     closeDelay: Duration(milliseconds: 120),
-  );
-
-  /// A sheet over the share screen with something carried over its edge (a
-  /// card, a logo, see [FlightPath]): it comes up under the copy as it is
-  /// carried over, nearly there as the copy comes down onto its place; it
-  /// goes down once the copy has risen clear of it.
-  static const carried = SheetMotion(
-    open: Duration(milliseconds: 380),
-    close: Duration(milliseconds: 320),
-    openCurve: YiviMotion.ease,
-    closeCurve: YiviMotion.leave,
-    openDelay: Duration(milliseconds: 150),
-    closeDelay: Duration(milliseconds: 150),
   );
 
   /// The sheet a card is added in.
@@ -160,31 +147,6 @@ void _delayClose(BuildContext context, Duration delay) {
   if (route is _SheetRoute) {
     route.motion = route.motion.copyWith(closeDelay: delay);
   }
-}
-
-/// The box of [key], in a sheet, in [overlay]'s coordinates as it will be
-/// once the sheet is all the way up: where it is now, without the sheet's
-/// slide in. For a flight that waits there while the sheet comes in under
-/// it.
-Rect? _settledBox(GlobalKey key, RenderBox overlay) {
-  final box = key.currentContext?.findRenderObject();
-  if (box is! RenderBox || !box.hasSize || !overlay.attached) return null;
-  // The route's slide is the outermost translation above the box.
-  RenderFractionalTranslation? slide;
-  for (var node = box.parent; node != null; node = node.parent) {
-    if (node == overlay) break;
-    if (node is RenderFractionalTranslation) slide = node;
-  }
-  final Offset at;
-  if (slide == null) {
-    at = box.localToGlobal(Offset.zero, ancestor: overlay);
-  } else {
-    final page = slide.child!;
-    at =
-        slide.localToGlobal(Offset.zero, ancestor: overlay) +
-        box.localToGlobal(Offset.zero, ancestor: page);
-  }
-  return at & box.size;
 }
 
 /// The dim over the page under a sheet: the phone's sheet and every form
@@ -1186,9 +1148,4 @@ final class Sheet {
   /// The way on goes in the bar: on a tablet's form sheet, and where a
   /// sheet has columns (a phone held sideways), also outside a sheet.
   static bool actionInBar(BuildContext context) => _actionInBar(context);
-
-  /// Where the box of [key] will be once the sheet has settled, in
-  /// [overlay]'s coordinates.
-  static Rect? settledBox(GlobalKey key, RenderBox overlay) =>
-      _settledBox(key, overlay);
 }

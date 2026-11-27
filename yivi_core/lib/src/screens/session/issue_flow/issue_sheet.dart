@@ -222,23 +222,13 @@ void closeIssueSheet(
 ///
 /// The sheet's own [root] page (under the key [rootKey]) comes first, then
 /// the flow's pages ([issueFlowPages]). Opened on one card, the flow's
-/// first page takes the root's place. [below]: pages under the root, each
-/// with a key of its own (the sheet adding was started from, as "Welk
-/// kaartje deel je?"); without a [root] the flow's pages go straight on
-/// them.
+/// first page takes the root's place.
 class IssueSheet extends StatelessWidget {
   final IssueFlowConfig config;
   final IssueSheetHost host;
   final IssueSheetKeys keys;
   final String rootKey;
   final Widget? root;
-  final List<Widget> below;
-
-  /// Called on back in the sheet, before it goes back.
-  final VoidCallback? onBack;
-
-  /// See [SheetPages.rootShift].
-  final double? rootShift;
 
   const IssueSheet({
     super.key,
@@ -247,9 +237,6 @@ class IssueSheet extends StatelessWidget {
     required this.keys,
     required this.rootKey,
     required this.root,
-    this.below = const [],
-    this.onBack,
-    this.rootShift,
   });
 
   @override
@@ -257,13 +244,7 @@ class IssueSheet extends StatelessWidget {
     config: config,
     host: host,
     keys: keys,
-    builder: (context, flow) => flow._sheet(
-      rootKey: rootKey,
-      root: root,
-      below: below,
-      onBack: onBack,
-      rootShift: rootShift,
-    ),
+    builder: (context, flow) => flow._sheet(rootKey: rootKey, root: root),
   );
 }
 
@@ -591,13 +572,7 @@ class IssueSheetFlow extends ConsumerState<IssueFlowScope>
   /// gone, instead of going back to an earlier one on the way out.
   List<Widget>? _shownPages;
 
-  Widget _sheet({
-    required String rootKey,
-    required Widget? root,
-    required List<Widget> below,
-    required VoidCallback? onBack,
-    required double? rootShift,
-  }) {
+  Widget _sheet({required String rootKey, required Widget? root}) {
     // Popped, however (its close button, a drag, a tap outside, Done): the
     // sheet keeps its pages while it goes.
     final route = ModalRoute.of(context);
@@ -632,15 +607,10 @@ class IssueSheetFlow extends ConsumerState<IssueFlowScope>
               fit: StackFit.passthrough,
               children: [
                 SheetPages(
-                  onBack: () {
-                    onBack?.call();
-                    back();
-                  },
-                  rootShift: rootShift,
+                  onBack: back,
                   pages: closing && _shownPages != null
                       ? _shownPages!
                       : _shownPages = [
-                          ...below,
                           if (root != null && (!s.direct || s.adding == null))
                             KeyedSubtree(key: ValueKey(rootKey), child: root),
                           ...issueFlowPages(this),

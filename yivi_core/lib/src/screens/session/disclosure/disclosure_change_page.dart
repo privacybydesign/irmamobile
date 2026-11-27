@@ -28,7 +28,8 @@ import "disclosure_keys.dart";
 import "disclosure_value_list.dart";
 import "disclosure_words.dart";
 
-/// What the change page asks of the flow: the sheets it opens and adding.
+/// What the change page asks of the flow: the choice pages it opens and
+/// adding.
 class ChangeActions {
   /// "Welk kaartje deel je?" for small choice [choice].
   final void Function(int choice) pickCard;
@@ -51,8 +52,8 @@ class ChangeActions {
 }
 
 /// "Kies wat je deelt" (2.3, 2.4): per choice one white card with what is
-/// shared now, card by card, and the links that open the sheets. It never
-/// holds a choice itself. "Klaar" (and back) returns to the overview.
+/// shared now, card by card, and the links that open the choice pages. It
+/// never holds a choice itself. "Klaar" (and back) returns to the overview.
 class DisclosureChangePage extends ConsumerStatefulWidget {
   final SessionState session;
   final ChangeActions actions;
@@ -582,7 +583,7 @@ class SharedCardBlock extends StatelessWidget {
   );
 }
 
-/// A card's head on the change page and in the sheets: its picture (40
+/// A card's head on the change page and on the choice pages: its picture (40
 /// wide), its type name in bold and the issuer under it.
 class CardHead extends StatelessWidget {
   final Widget art;
@@ -633,7 +634,7 @@ class CardHead extends StatelessWidget {
   }
 }
 
-/// A link on the change page and in the sheets: plain blue text, left
+/// A link on the change page and on the choice pages: plain blue text, left
 /// aligned, 44 high; a chevron when it takes you somewhere, a plus or minus
 /// disc in front when it adds or stops sharing (2.3, chevron rule).
 class ChangeLinkRow extends StatelessWidget {

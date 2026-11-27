@@ -26,8 +26,9 @@ import "disclosure_words.dart";
 /// Adds cards for choice [choice] of request [sessionId] in one sheet (2.5.3,
 /// 2.5.4): straight on [way] when there is one way, else first "Kies wat je
 /// toevoegt" with [ways]. A way of several cards adds them one after the
-/// other ("kaartje 1 van 2"). The added card flies to [landing] as the sheet
-/// goes.
+/// other ("kaartje 1 van 2"). The added card flies to [landing] (or where
+/// [landingOf] says) as the sheet goes. [onAdded]: a card was added; the
+/// sheet closes after it.
 Future<void> showAddSheet({
   required BuildContext context,
   required int sessionId,
@@ -35,7 +36,9 @@ Future<void> showAddSheet({
   required List<AddWay> ways,
   AddWay? way,
   GlobalKey? landing,
+  AddedLanding? Function(Credential card)? landingOf,
   GlobalKey? liftFrom,
+  VoidCallback? onAdded,
 }) => showSheet<void>(
   context: context,
   motion: way != null ? SheetMotion.issue : SheetMotion.share,
@@ -46,9 +49,15 @@ Future<void> showAddSheet({
     ways: ways,
     way: way,
     landing: landing,
+    landingOf: landingOf,
     liftFrom: liftFrom,
+    onAdded: onAdded,
   ),
 );
+
+/// Where an added card lands: the place hidden until it does ([key]), and
+/// where it is ([to]).
+typedef AddedLanding = ({GlobalKey key, FlightTarget to});
 
 class AddSheet extends ConsumerStatefulWidget {
   final int sessionId;
@@ -57,13 +66,12 @@ class AddSheet extends ConsumerStatefulWidget {
   final AddWay? way;
   final GlobalKey? landing;
 
-  /// The sheet's first page, when adding starts from a sheet ("Welk kaartje
-  /// deel je?"): it is built with how to start adding, and adding goes on
-  /// in this same sheet, over it ("Kies wat je toevoegt" first when there
-  /// is more than one way). Without it the sheet opens on [way], or on the
-  /// choice between [ways].
-  final Widget Function(BuildContext context, void Function(List<AddWay>) add)?
-  base;
+  /// Instead of [landing]: where the added card lands, found once it is
+  /// added (its place on a page that drew it only then).
+  final AddedLanding? Function(Credential card)? landingOf;
+
+  /// A card was added (also one with another value than asked).
+  final VoidCallback? onAdded;
 
   /// The picture the sheet opened from (a row of the add step): it rises
   /// into the first page's picture.
@@ -77,7 +85,8 @@ class AddSheet extends ConsumerStatefulWidget {
     this.way,
     this.landing,
     this.liftFrom,
-    this.base,
+    this.landingOf,
+    this.onAdded,
   });
 
   @override
@@ -92,25 +101,7 @@ class _AddSheetState extends ConsumerState<AddSheet> {
   final _keys = IssueSheetKeys();
   final _title = GlobalKey(debugLabel: "add_picker_title");
 
-  /// The ways to choose from: [AddSheet.ways], or those [_startAdding] got.
-  late List<AddWay> _ways = widget.ways;
-
-  /// Over [AddSheet.base]: "Kies wat je toevoegt" is open.
-  bool _picking = false;
-
-  /// From [AddSheet.base]: on to adding, over it in this sheet; straight to
-  /// the card when there is one way.
-  void _startAdding(List<AddWay> ways) {
-    if (ways.isEmpty) return;
-    setState(() {
-      _ways = ways;
-      _picking = ways.length > 1;
-    });
-    if (ways.length == 1) _pick(ways.single);
-  }
-
-  /// Back from "Kies wat je toevoegt" to [AddSheet.base].
-  void _closePicker() => setState(() => _picking = false);
+  List<AddWay> get _ways => widget.ways;
 
   /// The cards of the way being added, in order.
   late List<CredentialDescriptor> _queue = widget.way == null
@@ -256,6 +247,7 @@ class _AddSheetState extends ConsumerState<AddSheet> {
   /// A card added with another value than is asked: the sheet closes at
   /// once and the add step shows what is in the app (2.1).
   bool _onSucceeded(List<Credential> cards) {
+    widget.onAdded?.call();
     final missing = missingDescriptors(_request?.disclosurePlan);
     if (issuanceMismatches(cards, missing).isEmpty) return false;
     closeIssueSheet(context, ref, _config);
@@ -265,19 +257,23 @@ class _AddSheetState extends ConsumerState<AddSheet> {
   /// "Verder met delen": the new card flies to its row as the sheet goes.
   Future<void> _finish() async {
     final cards = ref.read(issueFlowProvider(_config)).added ?? const [];
-    final landing = widget.landing;
-    if (landing != null && cards.isNotEmpty) {
-      final card = cards.last;
+    final card = cards.lastOrNull;
+    final key = widget.landing;
+    final landing = card == null
+        ? null
+        : widget.landingOf?.call(card) ??
+              (key == null ? null : (key: key, to: Flight.boxOf(key)));
+    if (card != null && landing != null) {
       final flew = Flight.start(
         context,
         from: _keys.added(cards)[cards.length - 1],
-        to: Flight.boxOf(landing),
+        to: landing.to,
         keys: FlightKey.carry(lift: 0.2, hold: 0.8, startTurn: -0.035),
         duration: const Duration(milliseconds: 950),
         lift: Flight.liftCarried,
         shadow: Flight.shadowCarried,
         radius: const BorderRadius.all(Radius.circular(4)),
-        hide: [landing],
+        hide: [landing.key],
         copyKey: const Key("sheet_flight_card"),
         copy: (context, frame) =>
             CredentialCardArt(credential: card, width: frame.size.width),
@@ -316,25 +312,9 @@ class _AddSheetState extends ConsumerState<AddSheet> {
         hasOtherChoices: _ways.length > 1,
       ),
       rootKey: "pick",
-      root: widget.base != null
-          ? (_picking ? _picker(session) : null)
-          : flow.direct && flow.adding != null
+      root: flow.direct && flow.adding != null
           ? const SizedBox.shrink()
           : _picker(session),
-      below: [
-        if (widget.base case final base?)
-          KeyedSubtree(
-            key: const ValueKey("base"),
-            child: base(context, _startAdding),
-          ),
-      ],
-      // Back on "Kies wat je toevoegt" over the base: to the base.
-      onBack: () {
-        if (_picking && ref.read(issueFlowProvider(_config)).stack.isEmpty) {
-          _closePicker();
-        }
-      },
-      rootShift: 0.28,
     );
   }
 
@@ -348,14 +328,8 @@ class _AddSheetState extends ConsumerState<AddSheet> {
     final title = t("share.addpicker.title");
     return SheetPage.scroll(
       title: SheetTitle(title, reveal: SheetTitleReveal.under(_title)),
-      // Over the sheet adding started from: back to it.
-      exits: widget.base == null
-          ? const SheetExits()
-          : SheetExits(onBack: _closePicker),
-      // As high as its rows when it opens the sheet; over the sheet adding
-      // started from it keeps that sheet's height (a sheet never gets
-      // lower and then higher again on the way in).
-      fit: widget.base == null,
+      // As high as its rows when it opens the sheet.
+      fit: true,
       padding: const EdgeInsets.fromLTRB(
         YiviSpace.x16,
         0,

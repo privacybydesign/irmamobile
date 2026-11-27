@@ -6,7 +6,6 @@ import "../../../models/session_state.dart";
 import "../../../util/laid_out_box.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/flight/flight.dart";
-import "../../../widgets/sheet/sheet.dart";
 import "../models/disclosure_plan_view.dart";
 
 /// The places of the disclosure screens where a card's picture is drawn,
@@ -20,7 +19,7 @@ class CardSpots {
   final _turns = <(String, String), double>{};
 
   /// Where the card with [hash] is drawn on [page] ("add", "overview",
-  /// "change", "sheet").
+  /// "change", "choice").
   GlobalKey of(String page, String hash) =>
       _keys[(page, hash)] ??= GlobalKey(debugLabel: "spot_${page}_$hash");
 
@@ -75,6 +74,12 @@ class CardSpots {
     return place.rect.shift(-shift);
   }
 
+  /// Where the place [key] will be once the pages around it stop moving
+  /// ([_settledPlaceOf]): for a flight that lands on a page that slides back
+  /// into view as another goes.
+  static FlightTarget settledBoxOf(GlobalKey key) =>
+      (overlay) => _settledPlaceOf(key, overlay);
+
   /// [keys] in the order they are painted under [root]: the last is on top.
   static List<GlobalKey> _paintOrder(
     Iterable<GlobalKey> keys,
@@ -98,10 +103,8 @@ class CardSpots {
   /// Flies the cards at [from] (boxes by hash, taken before the page
   /// changed) to their places on [page], which are hidden until they land.
   /// Their places on [fromPage] are hidden while they fly, so a card is
-  /// never seen twice (one going down with a sheet). [path]: carried over a
-  /// sheet's edge; into a sheet ([FlightPath.into]) it flies to where its
-  /// place will be once the sheet is up, not after the sheet as it slides;
-  /// [settled]: to where its place will be once the pages stop sliding (a
+  /// never seen twice. [settled]: to where its place will be once the pages
+  /// stop sliding (a
   /// page pushed over another, or popped).
   /// It lands turned as its place is, and the cards lie on top of each
   /// other in the order they are drawn there. Call [boxes] for [fromPage]
@@ -113,7 +116,6 @@ class CardSpots {
     required Map<String, Rect> from,
     required String page,
     String? fromPage,
-    FlightPath? path,
     bool settled = false,
     required SelectableCredentialInstance? Function(String hash) card,
     required List<Credential> wallet,
@@ -125,7 +127,9 @@ class CardSpots {
       if (fromPage != null)
         for (final h in from.keys) h: of(fromPage, h),
     };
-    Flight.hide([...keys.values, ...leaving.values]);
+    // The places it goes to stay empty; the places it leaves are hidden as
+    // its copy takes off, the frame after, so it is never gone for a frame.
+    Flight.hide(keys.values);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!context.mounted) return;
       final overlay =
@@ -152,9 +156,7 @@ class CardSpots {
         Flight.start(
           context,
           fromRect: rect,
-          to: path?.into ?? false
-              ? (overlay) => Sheet.settledBox(to, overlay)
-              : settled
+          to: settled
               ? (overlay) => _settledPlaceOf(to, overlay)
               : (overlay) => _placeOf(to, overlay)?.rect,
           keys: FlightKey.carry(
@@ -163,7 +165,6 @@ class CardSpots {
             startTurn: fromPage == null ? 0 : _turns[(fromPage, hash)] ?? 0,
             endTurn: landing?.turn ?? 0,
           ),
-          path: path,
           duration: duration,
           lift: Flight.liftCarried,
           shadow: Flight.shadowCarried,

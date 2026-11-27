@@ -14,80 +14,52 @@ import "../../../util/i18n.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/credential_card/credential_type_thumbnail.dart";
 import "../../../widgets/flight/flight.dart";
-import "../../../widgets/sheet/sheet.dart";
-import "../../../widgets/sheet/sheet_actions.dart";
-import "../../../widgets/sheet/sheet_heading.dart";
 import "../models/disclosure_plan_view.dart";
-import "add_picker_page.dart";
 import "card_spots.dart";
+import "choice_page.dart";
 import "disclosure_change_page.dart" show CardHead, ChangeLinkRow;
 import "disclosure_value_list.dart";
-import "which_card_sheet.dart" show PickRow;
+import "which_card_page.dart" show PickRow;
 
-/// "Welke combinatie deel je?" (2.5.2) for [choice]: one block per option,
-/// complete ones first, each written out card by card; an option that can
-/// still be completed has "Toevoegen" instead of a radio, which adds its
-/// cards in this same sheet, over it; once added the card lands at
-/// [landing] as the sheet goes. A tap selects; "Kies" applies; closing
+/// "Welke combinatie deel je?" (2.5.2, 2.1 of round 2) for [choice]: a page
+/// of its own over "Kies wat je deelt", one block per option, complete ones
+/// first, each written out card by card. An option that can still be
+/// completed has "Toevoegen" instead of a radio, which adds its cards in a
+/// sheet over the page ([onAdd]). A tap selects; "Kies" applies and goes
+/// back ("Klaar" only goes back when there are not two to pick from); back
 /// discards.
-Future<void> showWhichCombinationSheet({
-  required BuildContext context,
-  required int sessionId,
-  required int choice,
-  GlobalKey? landing,
-  CardSpots? spots,
-  void Function(Map<String, Rect> boxes)? onLeave,
-  bool carried = false,
-}) => showSheet<void>(
-  context: context,
-  // A card carried over its edge: it comes up under the card.
-  motion: carried ? SheetMotion.carried : SheetMotion.share,
-  builder: (_) => AddSheet(
-    sessionId: sessionId,
-    choice: choice,
-    ways: const [],
-    landing: landing,
-    base: (context, add) => WhichCombinationSheetView(
-      key: const Key("which_combination_sheet"),
-      sessionId: sessionId,
-      choice: choice,
-      onAdd: (_, way) => add([?way]),
-      spots: spots,
-      onLeave: onLeave,
-    ),
-  ),
-);
-
-class WhichCombinationSheetView extends ConsumerStatefulWidget {
+class WhichCombinationPage extends ConsumerStatefulWidget {
   final int sessionId;
   final int choice;
-  final void Function(int choice, AddWay? way) onAdd;
 
-  /// Where the cards are drawn: the rows' pictures are the "sheet" places.
+  /// Adds [way] in a sheet over the page.
+  final void Function(AddWay way) onAdd;
+
+  /// Back to "Kies wat je deelt": after "Kies" applied what was picked, or
+  /// by the back arrow without applying.
+  final VoidCallback onDone;
+
+  /// Where the cards are drawn: the pictures of the picked option are the
+  /// "choice" places.
   final CardSpots? spots;
 
-  /// The sheet goes: the boxes of its cards, for the flight back.
-  final void Function(Map<String, Rect> boxes)? onLeave;
-
-  const WhichCombinationSheetView({
+  const WhichCombinationPage({
     super.key,
     required this.sessionId,
     required this.choice,
     required this.onAdd,
+    required this.onDone,
     this.spots,
-    this.onLeave,
   });
 
   @override
-  ConsumerState<WhichCombinationSheetView> createState() =>
-      _WhichCombinationSheetState();
+  ConsumerState<WhichCombinationPage> createState() =>
+      _WhichCombinationPageState();
 }
 
-class _WhichCombinationSheetState
-    extends ConsumerState<WhichCombinationSheetView> {
-  /// The option picked in the sheet; -1: "Niet delen"; null: what is in use.
+class _WhichCombinationPageState extends ConsumerState<WhichCombinationPage> {
+  /// The option picked on the page; -1: "Niet delen"; null: what is in use.
   int? _pick;
-  final _title = GlobalKey(debugLabel: "which_combination_title");
 
   @override
   Widget build(BuildContext context) {
@@ -125,12 +97,9 @@ class _WhichCombinationSheetState
         n.chooseOption(widget.choice, pick);
         if (choice.optional) n.share(widget.choice, on: true);
       }
-      Navigator.of(context).pop();
+      widget.onDone();
     }
 
-    final title = t(
-      signing ? "share.combination.title_sign" : "share.combination.title",
-    );
     final blocks = <Widget>[
       if (sheet.nothingRow)
         _Block(
@@ -159,66 +128,50 @@ class _WhichCombinationSheetState
             selection: selection,
             requestor: requestor,
             wallet: wallet,
-            spots: b.selected ? widget.spots : null,
+            // The cards of the picked option are its places: after "Kies"
+            // they fly from here to theirs on "Kies wat je deelt".
+            spots: pick == b.option ? widget.spots : null,
             onTap: b.complete ? () => setState(() => _pick = b.option) : null,
             onAdd: b.complete
                 ? null
                 : () {
-                    widget.onAdd(
-                      widget.choice,
-                      addWays(
-                        choice,
-                      ).firstWhereOrNull((w) => w.option == b.option),
-                    );
+                    final way = addWays(
+                      choice,
+                    ).firstWhereOrNull((w) => w.option == b.option);
+                    if (way != null) widget.onAdd(way);
                   },
           ),
         ),
     ];
 
-    // Under adding when the sheet goes: its cards stay where they are.
-    final top = SheetPages.maybeOf(context)?.isTop ?? true;
-    return PopScope(
-      onPopInvokedWithResult: (didPop, _) {
-        if (didPop && top) {
-          widget.onLeave?.call(
-            widget.spots?.boxes(context, "sheet") ?? const {},
-          );
-        }
-      },
-      child: SheetPage.scroll(
-        title: SheetTitle(title, reveal: SheetTitleReveal.under(_title)),
-        padding: const EdgeInsets.fromLTRB(
-          YiviSpace.x16,
-          0,
-          YiviSpace.x16,
-          YiviSpace.x24,
-        ),
-        action: sheet.choose
-            ? SheetAction(
-                key: const Key("combination_choose"),
-                label: t("share.pick.choose"),
-                onTap: apply,
-              )
-            : null,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: YiviSpace.x8,
-          children: [
-            SheetHeading(
-              title: title,
-              titleKey: _title,
-              lead: t(
-                choice.optional
-                    ? "share.pick.optional"
-                    : "share.pick.one_needed",
-                {"requestor": requestor},
-              ),
-            ),
-            const SizedBox(height: YiviSpace.x8),
-            ...blocks,
-          ],
-        ),
+    return ChoicePageFrame(
+      titleKey: signing
+          ? "share.combination.title_sign"
+          : "share.combination.title",
+      lead: t(
+        choice.optional ? "share.pick.optional" : "share.pick.one_needed",
+        {"requestor": requestor},
       ),
+      onBack: widget.onDone,
+      // Always a button (2.1): "Kies" with two to pick from, else "Klaar",
+      // which only goes back.
+      button: sheet.choose
+          ? ChoiceButton(
+              key: const Key("combination_choose"),
+              label: t("share.pick.choose"),
+              onTap: apply,
+            )
+          : ChoiceButton(
+              key: const Key("choice_done"),
+              label: t("share.change.done"),
+              onTap: widget.onDone,
+            ),
+      children: [
+        for (final (n, b) in blocks.indexed) ...[
+          if (n > 0) const SizedBox(height: YiviSpace.x8),
+          b,
+        ],
+      ],
     );
   }
 }
@@ -295,7 +248,7 @@ class _OptionBlock extends StatelessWidget {
                 children: [
                   CardHead(
                     art: FlightSpot.maybe(
-                      spots?.of("sheet", card.hash),
+                      spots?.of("choice", card.hash),
                       CredentialCardArt(
                         credential: sharedCardFor(card, wallet),
                         width: 40,

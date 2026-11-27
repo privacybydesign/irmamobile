@@ -9,15 +9,14 @@ import "../../../providers/session_user_choices_provider.dart";
 import "../../../providers/wallet_cards_provider.dart";
 import "../../../theme/yivi_motion.dart";
 import "../../../util/pushed_routes.dart";
-import "../../../widgets/flight/flight.dart";
 import "../models/disclosure_plan_view.dart";
 import "add_first_page.dart";
 import "add_picker_page.dart";
 import "card_spots.dart";
 import "disclosure_change_page.dart";
 import "disclosure_overview_page.dart";
-import "which_card_sheet.dart";
-import "which_combination_sheet.dart";
+import "which_card_page.dart";
+import "which_combination_page.dart";
 
 /// The disclosure (and signature) request of [session], in phases on one
 /// route: first "Eerst toevoegen" when a required choice could not be
@@ -61,8 +60,8 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
 
   final _spots = CardSpots();
 
-  /// The pages pushed over the flow's pages (the requestor's), taken away
-  /// when the request ends.
+  /// The pages pushed over the flow's pages (the requestor's, the choice
+  /// pages), taken away when the request ends.
   final _routes = PushedRoutes();
 
   /// Changes the page with [change], carrying the cards drawn on [from] to
@@ -144,94 +143,139 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
     super.dispose();
   }
 
-  /// A sheet over the change page closed: the cards in it go back to their
-  /// places there ([boxes] taken as it went).
-  void _sheetLeft(Map<String, Rect> boxes) => _spots.carry(
-    context,
-    from: boxes,
-    page: "change",
-    fromPage: "sheet",
-    path: const FlightPath.outOf(),
-    duration: _overEdge,
-    card: (h) => candidateOf(widget.session.disclosurePlan, h),
-    wallet: ref.read(walletCardsProvider),
-  );
+  /// The plan as it is now.
+  DisclosurePlan? get _plan =>
+      ref.read(sessionStateProvider(_id)).value?.disclosurePlan ??
+      widget.session.disclosurePlan;
 
-  /// How long a card carried over a sheet's edge flies: until the sheet
-  /// ([SheetMotion.carried], its wait and its slide) has settled under it.
-  static const _overEdge = Duration(milliseconds: 640);
-
-  /// Opens a sheet over the change page: the cards of [choice] in use fly
-  /// from their heads into it. Whether any does.
-  bool _intoSheet(int choice) {
-    final plan = widget.session.disclosurePlan;
-    if (plan == null) return false;
+  /// The hashes of the cards [choice] shares now; with [slot], only that
+  /// slot's.
+  Set<String> _chosenOf(int choice, {DisclosureSlot? slot}) {
+    final plan = _plan;
+    if (plan == null) return const {};
     final chosen = resolve(
       plan,
       ref.read(disclosureSelectionProvider(_id)),
       sharesOf: ref.read(sharesOfProvider(_id)),
     );
-    final hashes = {
+    return {
       for (final s
           in chosen.optionOf(choice)?.slots ?? const <DisclosureSlot>[])
-        for (final c in chosen.of(s)) c.hash,
+        if (slot == null || s.id == slot.id)
+          for (final c in chosen.of(s)) c.hash,
     };
-    final boxes = {
-      for (final MapEntry(:key, :value)
-          in _spots.boxes(context, "change").entries)
-        if (hashes.contains(key)) key: value,
-    };
-    return _spots.carry(
-      context,
-      from: boxes,
-      page: "sheet",
-      fromPage: "change",
-      path: const FlightPath.into(),
-      duration: _overEdge,
-      card: (h) => candidateOf(plan, h),
-      wallet: ref.read(walletCardsProvider),
-    );
   }
 
-  /// The sheets of the change page (2.5).
+  /// The boxes of the cards of [choice] (of its [slot]) on [page]: only
+  /// those fly, never a card of another choice.
+  Map<String, Rect> _boxesOf(int choice, String page, {DisclosureSlot? slot}) {
+    final hashes = _chosenOf(choice, slot: slot);
+    return {
+      for (final MapEntry(:key, :value) in _spots.boxes(context, page).entries)
+        if (hashes.contains(key)) key: value,
+    };
+  }
+
+  /// "Welk kaartje deel je?" or "Welke combinatie deel je?", while it is
+  /// open over "Kies wat je deelt".
+  Route<void>? _choiceRoute;
+
+  /// Opens the choice page [page] for [choice] over "Kies wat je deelt": it
+  /// slides in as every page does, the cards of that choice flying from
+  /// their places to theirs on it (2.1, 2.8).
+  void _openChoice(
+    int choice,
+    Widget Function(VoidCallback onDone) page, {
+    DisclosureSlot? slot,
+  }) {
+    if (_choiceRoute?.isActive ?? false) return;
+    final boxes = _boxesOf(choice, "change", slot: slot);
+    final route = MaterialPageRoute<void>(
+      builder: (_) => page(() => _closeChoice(choice, slot: slot)),
+    );
+    _choiceRoute = route;
+    _routes.push(context, route).whenComplete(() {
+      if (_choiceRoute == route) _choiceRoute = null;
+    });
+    _carryBetweenPages(boxes, from: "change", to: "choice");
+  }
+
+  /// The button or the back arrow of a choice page: it goes, and the cards
+  /// [choice] shares now fly back to their places on "Kies wat je deelt". A
+  /// swipe takes the page away under the finger, its cards with it.
+  void _closeChoice(int choice, {DisclosureSlot? slot}) {
+    final route = _choiceRoute;
+    if (route == null || !route.isCurrent) return;
+    final boxes = _boxesOf(choice, "choice", slot: slot);
+    route.navigator?.pop();
+    _carryBetweenPages(boxes, from: "choice", to: "change");
+  }
+
+  /// Adds one of [ways] for [choice] in a sheet over its choice page (2.2):
+  /// closed without a card, the page stays as it was; once a card is
+  /// added, the page goes with the sheet, and the card lands on its place
+  /// on "Kies wat je deelt", where it is now the chosen one.
+  Future<void> _addFromChoice(int choice, List<AddWay> ways) async {
+    if (ways.isEmpty) return;
+    final page = _choiceRoute;
+    var added = false;
+    await showAddSheet(
+      context: context,
+      sessionId: _id,
+      choice: choice,
+      ways: ways,
+      way: ways.length == 1 ? ways.single : null,
+      landingOf: (card) {
+        final key = _spots.of("change", card.hash);
+        return (key: key, to: CardSpots.settledBoxOf(key));
+      },
+      onAdded: () => added = true,
+    );
+    if (!added || page == null || !page.isActive) return;
+    if (page.isCurrent) {
+      page.navigator?.pop();
+    } else {
+      page.navigator?.removeRoute(page);
+    }
+  }
+
+  /// The choice pages of the change page (2.1).
   late final _actions = ChangeActions(
-    pickCard: (i) {
-      final carried = _intoSheet(i);
-      showWhichCardSheet(
-        context: context,
+    pickCard: (i) => _openChoice(
+      i,
+      (onDone) => WhichCardPage(
+        key: const Key("which_card_sheet"),
         sessionId: _id,
         choice: i,
-        landing: _landingKey(i),
         spots: _spots,
-        onLeave: _sheetLeft,
-        carried: carried,
-      );
-    },
-    pickSlot: (i, slot) {
-      final carried = _intoSheet(i);
-      showWhichCardSheet(
-        context: context,
+        onDone: onDone,
+        onAdd: (ways) => _addFromChoice(i, ways),
+      ),
+    ),
+    pickSlot: (i, slot) => _openChoice(
+      i,
+      (onDone) => WhichCardPage(
+        key: const Key("which_card_sheet"),
         sessionId: _id,
         choice: i,
         slot: slot,
-        landing: _landingKey(i),
         spots: _spots,
-        onLeave: _sheetLeft,
-        carried: carried,
-      );
-    },
-    pickCombination: (i) {
-      final carried = _intoSheet(i);
-      showWhichCombinationSheet(
-        context: context,
+        onDone: onDone,
+        onAdd: (ways) => _addFromChoice(i, ways),
+      ),
+      slot: slot,
+    ),
+    pickCombination: (i) => _openChoice(
+      i,
+      (onDone) => WhichCombinationPage(
+        key: const Key("which_combination_sheet"),
         sessionId: _id,
         choice: i,
-        landing: _landingKey(i),
         spots: _spots,
-        onLeave: _sheetLeft,
-        carried: carried,
-      );
-    },
+        onDone: onDone,
+        onAdd: (way) => _addFromChoice(i, [way]),
+      ),
+    ),
     add: _add,
   );
 

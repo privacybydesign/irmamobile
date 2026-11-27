@@ -4,7 +4,7 @@ import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 
 /// The big heading at the top of a sheet's page over the share screen
-/// (Welk kaartje deel je?, Het bericht, …), with the one grey line under it
+/// (Het bericht, Kies wat je toevoegt, …), with the one grey line under it
 /// that says why. The bar's own title stays hidden until this has scrolled
 /// under the bar (give [titleKey] to the page's `titleUnder`).
 class SheetHeading extends StatelessWidget {

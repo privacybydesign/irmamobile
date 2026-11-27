@@ -8,84 +8,54 @@ import "../../../providers/session_state_provider.dart";
 import "../../../providers/session_user_choices_provider.dart";
 import "../../../providers/wallet_cards_provider.dart";
 import "../../../theme/yivi_palette.dart";
-import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/flight/flight.dart";
-import "../../../widgets/sheet/sheet.dart";
-import "../../../widgets/sheet/sheet_actions.dart";
-import "../../../widgets/sheet/sheet_heading.dart";
 import "../models/disclosure_plan_view.dart";
-import "add_picker_page.dart";
 import "card_spots.dart";
+import "choice_page.dart";
 import "disclosure_change_page.dart" show CardHead, ChangeLinkRow;
 import "disclosure_value_list.dart";
 import "disclosure_words.dart";
 
-/// "Welk kaartje deel je?" (2.5.1): for small choice [choice], or for [slot]
-/// of the option in use of [choice] (a slot in a big choice, or one that
-/// takes several cards). A tap only selects; "Kies" (or "Klaar" where
-/// several can be ticked) applies it; closing discards it. Another card
-/// ("＋ Ander … toevoegen", one way per kind the sheet can add, also kinds
-/// already in the app) is added in this same sheet, over it; once added it
-/// lands at [landing] as the sheet goes.
-Future<void> showWhichCardSheet({
-  required BuildContext context,
-  required int sessionId,
-  required int choice,
-  DisclosureSlot? slot,
-  GlobalKey? landing,
-  CardSpots? spots,
-  void Function(Map<String, Rect> boxes)? onLeave,
-  bool carried = false,
-}) => showSheet<void>(
-  context: context,
-  // A card carried over its edge: it comes up under the card.
-  motion: carried ? SheetMotion.carried : SheetMotion.share,
-  builder: (_) => AddSheet(
-    sessionId: sessionId,
-    choice: choice,
-    ways: const [],
-    landing: landing,
-    base: (context, add) => WhichCardSheetView(
-      key: const Key("which_card_sheet"),
-      sessionId: sessionId,
-      choice: choice,
-      slot: slot,
-      onAdd: (_, ways) => add(ways),
-      spots: spots,
-      onLeave: onLeave,
-    ),
-  ),
-);
-
-class WhichCardSheetView extends ConsumerStatefulWidget {
+/// "Welk kaartje deel je?" (2.5.1, 2.1 of round 2): a page of its own over
+/// "Kies wat je deelt", for small choice [choice], or for [slot] of the
+/// option in use of [choice] (a slot in a big choice, or one that takes
+/// several cards). A tap only selects; the button at the bottom applies it
+/// and goes back: "Kies", or "Klaar" where several can be ticked or there is
+/// nothing to pick. Back discards what was picked. Another card ("＋ Ander …
+/// toevoegen", one way per kind the page can add, also kinds already in the
+/// app) is added in a sheet over the page ([onAdd]).
+class WhichCardPage extends ConsumerStatefulWidget {
   final int sessionId;
   final int choice;
   final DisclosureSlot? slot;
-  final void Function(int choice, List<AddWay> ways) onAdd;
 
-  /// Where the cards are drawn: the rows' pictures are the "sheet" places.
+  /// Adds one of [ways] in a sheet over the page.
+  final void Function(List<AddWay> ways) onAdd;
+
+  /// Back to "Kies wat je deelt": after the button applied what was picked,
+  /// or by the back arrow without applying.
+  final VoidCallback onDone;
+
+  /// Where the cards are drawn: the rows' pictures are the "choice" places.
   final CardSpots? spots;
 
-  /// The sheet goes: the boxes of its cards, for the flight back.
-  final void Function(Map<String, Rect> boxes)? onLeave;
-
-  const WhichCardSheetView({
+  const WhichCardPage({
     super.key,
     required this.sessionId,
     required this.choice,
     this.slot,
     required this.onAdd,
+    required this.onDone,
     this.spots,
-    this.onLeave,
   });
 
   @override
-  ConsumerState<WhichCardSheetView> createState() => _WhichCardSheetState();
+  ConsumerState<WhichCardPage> createState() => _WhichCardPageState();
 }
 
-/// What is picked in the sheet before "Kies": a row (by its first card's
+/// What is picked on the page before "Kies": a row (by its first card's
 /// hash), "Niet delen" (null), or for several the ticked rows.
 class _Pick {
   final String? hash;
@@ -94,9 +64,8 @@ class _Pick {
   const _Pick({this.hash, this.option, this.ticked = const {}});
 }
 
-class _WhichCardSheetState extends ConsumerState<WhichCardSheetView> {
+class _WhichCardPageState extends ConsumerState<WhichCardPage> {
   _Pick? _pick;
-  final _title = GlobalKey(debugLabel: "which_card_title");
 
   @override
   Widget build(BuildContext context) {
@@ -116,7 +85,7 @@ class _WhichCardSheetState extends ConsumerState<WhichCardSheetView> {
     final requestor = session.requestor.name;
     final signing = session.type == SessionType.signature;
     final choice = plan.choices[widget.choice];
-    // The slot of the sheet, as the plan has it now.
+    // The slot of the page, as the plan has it now.
     final slot = widget.slot == null
         ? null
         : choice.options
@@ -132,7 +101,7 @@ class _WhichCardSheetState extends ConsumerState<WhichCardSheetView> {
             sharesOf: sharesOf,
           );
 
-    // What is picked: the sheet's own pick, else what is in use.
+    // What is picked: the page's own pick, else what is in use.
     final inUse = sheet.rows.where((r) => r.selected).toList();
     final pick =
         _pick ??
@@ -167,7 +136,7 @@ class _WhichCardSheetState extends ConsumerState<WhichCardSheetView> {
         n.chooseCards(row.slot.id, [row.group.first.hash]);
         if (choice.optional) n.share(widget.choice, on: true);
       }
-      Navigator.of(context).pop();
+      widget.onDone();
     }
 
     void tap(SheetRow r) => setState(() {
@@ -190,14 +159,9 @@ class _WhichCardSheetState extends ConsumerState<WhichCardSheetView> {
             const [],
           ),
       ];
-      widget.onAdd(widget.choice, ways);
+      widget.onAdd(ways);
     }
 
-    final title = t(
-      sheet.multiple
-          ? (signing ? "share.pick.title_many_sign" : "share.pick.title_many")
-          : (signing ? "share.pick.title_sign" : "share.pick.title"),
-    );
     final first = sheet.rows.firstOrNull;
     final children = <Widget>[
       if (sheet.nothingRow)
@@ -218,10 +182,12 @@ class _WhichCardSheetState extends ConsumerState<WhichCardSheetView> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
           child: CardHead(
+            // The place of the card picked on the page: after "Kies" it
+            // flies from here to its place on "Kies wat je deelt".
             art: FlightSpot.maybe(
               widget.spots?.of(
-                "sheet",
-                (inUse.firstOrNull ?? first).group.first.hash,
+                "choice",
+                pick.hash ?? (inUse.firstOrNull ?? first).group.first.hash,
               ),
               CredentialCardArt(
                 credential: sharedCardFor(first.group.first, wallet),
@@ -246,7 +212,7 @@ class _WhichCardSheetState extends ConsumerState<WhichCardSheetView> {
               if (!sheet.oneKind) ...[
                 CardHead(
                   art: FlightSpot.maybe(
-                    widget.spots?.of("sheet", r.group.first.hash),
+                    widget.spots?.of("choice", r.group.first.hash),
                     CredentialCardArt(
                       credential: sharedCardFor(r.group.first, wallet),
                       width: 40,
@@ -311,86 +277,67 @@ class _WhichCardSheetState extends ConsumerState<WhichCardSheetView> {
         ),
     ];
 
-    // Under adding when the sheet goes: its cards stay where they are.
-    final top = SheetPages.maybeOf(context)?.isTop ?? true;
-    return PopScope(
-      onPopInvokedWithResult: (didPop, _) {
-        if (didPop && top) {
-          widget.onLeave?.call(
-            widget.spots?.boxes(context, "sheet") ?? const {},
-          );
-        }
-      },
-      child: SheetPage.scroll(
-        title: SheetTitle(title, reveal: SheetTitleReveal.under(_title)),
-        padding: const EdgeInsets.fromLTRB(
-          YiviSpace.x16,
-          0,
-          YiviSpace.x16,
-          YiviSpace.x24,
-        ),
-        action: sheet.radios
-            ? SheetAction(
-                key: Key(
-                  sheet.multiple ? "which_card_done" : "which_card_choose",
-                ),
-                label: t(
-                  sheet.multiple ? "share.change.done" : "share.pick.choose",
-                ),
-                onTap: apply,
-              )
-            : null,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SheetHeading(
-              title: title,
-              titleKey: _title,
-              // A slot that takes several: not "only needs one".
-              lead: sheet.multiple
-                  ? null
-                  : t(
-                      choice.optional
-                          ? "share.pick.optional"
-                          : "share.pick.one_needed",
-                      {"requestor": requestor},
-                    ),
+    return ChoicePageFrame(
+      titleKey: sheet.multiple
+          ? (signing ? "share.pick.title_many_sign" : "share.pick.title_many")
+          : (signing ? "share.pick.title_sign" : "share.pick.title"),
+      // A slot that takes several: not "only needs one".
+      lead: sheet.multiple
+          ? null
+          : t(
+              choice.optional ? "share.pick.optional" : "share.pick.one_needed",
+              {"requestor": requestor},
             ),
-            if (sheet.linked)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
-                child: Text(
-                  t("share.pick.linked"),
-                  key: const Key("which_card_linked"),
-                  style: palette.body(14).copyWith(color: palette.text),
-                ),
+      note: sheet.linked
+          ? Text(
+              t("share.pick.linked"),
+              key: const Key("which_card_linked"),
+              style: palette.body(14).copyWith(color: palette.text),
+            )
+          : null,
+      onBack: widget.onDone,
+      // Always a button (2.1): "Kies" with something to pick, "Klaar" where
+      // several are ticked, and "Klaar" that only goes back when there is
+      // nothing to pick.
+      button: !sheet.radios
+          ? ChoiceButton(
+              key: const Key("choice_done"),
+              label: t("share.change.done"),
+              onTap: widget.onDone,
+            )
+          : ChoiceButton(
+              key: Key(
+                sheet.multiple ? "which_card_done" : "which_card_choose",
               ),
-            const SizedBox(height: YiviSpace.x16),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: palette.surface,
-                borderRadius: BorderRadius.circular(12),
+              label: t(
+                sheet.multiple ? "share.change.done" : "share.pick.choose",
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (n, c) in children.indexed)
-                    n == 0 || c is Padding
-                        ? c
-                        : DecoratedBox(
-                            decoration: BoxDecoration(
-                              border: Border(
-                                top: BorderSide(color: palette.divider),
-                              ),
-                            ),
-                            child: c,
+              onTap: apply,
+            ),
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: palette.surface,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (n, c) in children.indexed)
+                n == 0 || c is Padding
+                    ? c
+                    : DecoratedBox(
+                        decoration: BoxDecoration(
+                          border: Border(
+                            top: BorderSide(color: palette.divider),
                           ),
-                ],
-              ),
-            ),
-          ],
+                        ),
+                        child: c,
+                      ),
+            ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }
