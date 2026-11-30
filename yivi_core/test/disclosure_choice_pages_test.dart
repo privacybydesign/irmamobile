@@ -262,7 +262,7 @@ void main() {
         ),
         findsNothing,
       );
-      await tester.tap(find.bySemanticsLabel("Sluiten").last);
+      await tester.tap(find.bySemanticsLabel("Sluit").last);
       await tester.pumpAndSettle();
       expect(find.byType(AddSheet), findsNothing);
       expect(_sheet, findsOneWidget);
@@ -281,7 +281,7 @@ void main() {
         find.byKey(const Key("which_card_sheet"), skipOffstage: false),
         findsOneWidget,
       );
-      await tester.tap(find.bySemanticsLabel("Sluiten").last);
+      await tester.tap(find.bySemanticsLabel("Sluit").last);
       await tester.pumpAndSettle();
       expect(find.byType(AddSheet), findsNothing);
       expect(
@@ -431,7 +431,7 @@ void main() {
       await _open(tester, opties(), "change_combination_0");
       await _tap(tester, find.byKey(const Key("combination_add_2")));
       expect(find.byType(AddSheet), findsOneWidget);
-      await tester.tap(find.bySemanticsLabel("Sluiten").last);
+      await tester.tap(find.bySemanticsLabel("Sluit").last);
       await tester.pumpAndSettle();
       expect(find.byType(AddSheet), findsNothing);
       expect(find.byKey(const Key("which_combination_sheet")), findsOneWidget);
@@ -635,7 +635,7 @@ void main() {
         expect(find.byType(AddSheet), findsOneWidget);
         expect(sheetBack(tester), isFalse);
         // Its close button is the way out.
-        expect(find.bySemanticsLabel("Sluiten"), findsWidgets);
+        expect(find.bySemanticsLabel("Sluit"), findsWidgets);
       });
     }
   });

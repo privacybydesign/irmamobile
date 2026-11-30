@@ -626,7 +626,7 @@ void main() {
       await pumpPermission(tester);
 
       // The round glass close button of the redesign.
-      final close = tester.getRect(find.bySemanticsLabel("Sluiten"));
+      final close = tester.getRect(find.bySemanticsLabel("Sluit"));
       expect(close.size, const Size(44, 44));
       expect(close.right, _phone.width - 16);
     });

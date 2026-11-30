@@ -60,7 +60,7 @@ void main() {
   testWidgets("another locale loads its own file", (tester) async {
     final seen = <Object>[];
     await pumpTestApp(tester, _Probe(seen), locale: const Locale("nl", "NL"));
-    expect(seen[1], "Annuleren");
+    expect(seen[1], "Annuleer");
   });
 
   testWidgets("overrides apply", (tester) async {

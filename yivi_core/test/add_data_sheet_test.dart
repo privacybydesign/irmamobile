@@ -927,11 +927,11 @@ void main() {
       );
     });
 
-    testWidgets("Success: Add more and Done, nothing waits any more", (
+    testWidgets("Success: Add more and Close, nothing waits any more", (
       tester,
     ) async {
       await toSuccess(tester);
-      expect(find.text("Done"), findsWidgets);
+      expect(find.text("Close"), findsWidgets);
       // "Success" is the page's heading (and names the page in the bar).
       expect(find.text("Success"), findsWidgets);
       expect(

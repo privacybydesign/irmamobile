@@ -385,7 +385,7 @@
     "button_send_to_irma": "Send this message to Yivi",
     "button_show_error": "Show technical details",
     "button_retry": "Try again",
-    "button_back": "Back",
+    "button_back": "Go back",
     "button_reset": "Start all over",
     "details_title": "Error message",
     "report": "If this happens again, please inform the Yivi team.",
@@ -902,7 +902,7 @@
   },
   "ui": {
     "loading": "Loading…",
-    "done": "Done",
+    "done": "Close",
     "previous": "Previous",
     "cancel": "Cancel",
     "confirm": "Confirm",
@@ -1287,7 +1287,7 @@
       "found": "Found: {label}"
     },
     "detail": {
-      "back_to_cards": "Back to all cards",
+      "back_to_cards": "Go back to all cards",
       "details": "Details",
       "activity": "Activity",
       "activity_empty": "No activity for this card yet",
@@ -1303,7 +1303,7 @@
       "never_shared": "Never shared yet",
       "last_time": "last {when}",
       "see_all": "See all ({count})",
-      "back_to_card": "Back to the card",
+      "back_to_card": "Go back to the card",
       "shared_times-0": "Shared {count} times",
       "shared_times-1": "Shared once",
       "shared_times-2": "Shared {count} times",

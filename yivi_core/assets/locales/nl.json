@@ -2,11 +2,11 @@
   "accessibility": {
     "irma_logo": "Yivi Logo",
     "slideshow": "Slide {i} van {n}: {description}",
-    "close": "Sluiten",
+    "close": "Sluit",
     "alert": "Melding",
     "expanded": "Uitgevouwen",
     "collapsed": "Ingeklapt",
-    "remove": "Verwijderen",
+    "remove": "Verwijder",
     "expand_hint": "Klik dubbel om open te vouwen",
     "collapse_hint": "Klik dubbel om dicht te vouwen"
   },
@@ -75,8 +75,8 @@
       "cancel": "Annuleer",
       "filter": "Filter",
       "filter_active": "Filter, {count} actief",
-      "remove_filter": "{filter} weghalen",
-      "add_filter": "{filter} toevoegen",
+      "remove_filter": "Haal {filter} weg",
+      "add_filter": "Voeg {filter} toe",
       "or": "of",
       "group_all": "{group} (alles)",
       "suggest": {
@@ -110,7 +110,7 @@
         "to": "Tot en met",
         "range_wrong": "Van ligt na Tot en met. Draai ze om.",
         "no_results": "Geen resultaten",
-        "clear": "Wissen",
+        "clear": "Wis",
         "all_parties": "Toon alle {count}",
         "not_fitting": "Past niet bij je andere keuzes",
         "removed": "Verwijderd",
@@ -139,7 +139,7 @@
     "dialog": {
       "title": "Weet je zeker?",
       "body": "Weet je zeker dat je je huidige pincode wil aanpassen?",
-      "ok": "Aanpassen",
+      "ok": "Pas aan",
       "cancel": "Annuleer"
     },
     "toast": "Gelukt! De nieuwe pincode is opgeslagen",
@@ -148,7 +148,7 @@
     }
   },
   "choose_pin": {
-    "next": "Volgende",
+    "next": "Ga verder",
     "instruction": {
       "long": "Kies een pincode",
       "short": "Kies een 5-cijferige pincode"
@@ -173,7 +173,7 @@
     "sharable_unlimited": "Onbeperkt",
     "options": {
       "title": "Opties",
-      "reobtain": "Opnieuw ophalen",
+      "reobtain": "Haal opnieuw op",
       "delete": "Verwijder gegevens",
       "confirm_delete": "Weet je zeker dat je deze gegevens wilt verwijderen?",
       "delete_success": "Gelukt! De gegevens zijn verwijderd."
@@ -230,7 +230,7 @@
         "how_document": "Je maakt een foto van je document en houdt het daarna tegen je telefoon. Zo leest Yivi de chip.",
         "issuer": "Uitgever",
         "more_fields": "en {count} andere gegevens",
-        "fewer_fields": "Minder tonen",
+        "fewer_fields": "Toon minder",
         "what_for": "Wat kan ik ermee",
         "how": "Hoe werkt het"
       },
@@ -240,7 +240,7 @@
         "hint": "Vereist NFC, wat dit apparaat niet ondersteunt. Dit kaartje kan niet worden geladen."
       },
       "stop_text": "Wat je tot nu toe hebt ingevuld gaat verloren en er wordt niets toegevoegd.",
-      "add_more": "Meer toevoegen",
+      "add_more": "Voeg meer toe",
       "added_more": "{name} toegevoegd. Nog iets anders toevoegen?",
       "in_your_app": "In je app",
       "website": {
@@ -251,7 +251,7 @@
         "step_back": "Yivi opent vanzelf weer, terug bij dit verzoek",
         "not_done": "Nog niet klaar op de website?",
         "not_done_body": "{issuer} heeft nog niets gestuurd. Ga verder op de website. Als je daar klaar bent, opent Yivi vanzelf weer.",
-        "continue": "Verder op de website",
+        "continue": "Ga verder op de website",
         "other": "Kies iets anders",
         "lead": "{issuer} geeft het kaartje uit op hun website. Die opent in je browser."
       }
@@ -337,7 +337,7 @@
       "privacy_row_title": "Privacyverklaring",
       "privacy_row_text": "Wat Yivi met je gegevens doet, en wat Yivi niet kan zien",
       "agree": "Door op Accepteren en doorgaan te tikken, ga je akkoord met de gebruiksvoorwaarden.",
-      "accept": "Accepteren en doorgaan",
+      "accept": "Accepteer en ga verder",
       "in_short": "In het kort",
       "read_terms": "Lees de volledige voorwaarden op yivi.app",
       "read_privacy": "Lees de volledige privacyverklaring op yivi.app",
@@ -351,8 +351,8 @@
     "error_reports": {
       "title": "Help je Yivi beter maken?",
       "later": "Je kunt dit later wijzigen in Instellingen.",
-      "share": "Meldingen delen",
-      "dont_share": "Niet delen",
+      "share": "Deel meldingen",
+      "dont_share": "Deel niet",
       "details": {
         "point_1_title": "Als er iets misgaat",
         "point_1_text": "De app stuurt een foutmelding, zodat we het kunnen oplossen.",
@@ -368,10 +368,10 @@
       "title_touch_id": "Yivi openen met Touch ID?",
       "title_fingerprint": "Yivi openen met je vingerafdruk?",
       "body": "Sneller dan je pincode intikken. Om gegevens te delen vraagt Yivi nog steeds om je pincode. Je kunt dit later wijzigen in Instellingen.",
-      "use_face_id": "Face ID gebruiken",
-      "use_face": "Gezichtsherkenning gebruiken",
-      "use_touch_id": "Touch ID gebruiken",
-      "use_fingerprint": "Vingerafdruk gebruiken",
+      "use_face_id": "Gebruik Face ID",
+      "use_face": "Gebruik gezichtsherkenning",
+      "use_touch_id": "Gebruik Touch ID",
+      "use_fingerprint": "Gebruik vingerafdruk",
       "not_now": "Niet nu"
     },
     "done": {
@@ -380,15 +380,15 @@
     }
   },
   "error": {
-    "button_send_report": "Technische details naar Yivi sturen",
+    "button_send_report": "Stuur technische details naar Yivi",
     "report_sent": "De technische details zijn naar Yivi gestuurd. Bedankt!",
     "title": "Sorry, er gaat iets fout",
     "blocked_title": "App geblokkeerd",
     "button_ok": "OK",
     "button_send_to_irma": "Stuur deze melding naar Yivi",
     "button_show_error": "Toon technische details",
-    "button_retry": "Opnieuw proberen",
-    "button_back": "Terug",
+    "button_retry": "Probeer opnieuw",
+    "button_back": "Ga terug",
     "button_reset": "Begin opnieuw",
     "details_title": "Foutmelding",
     "report": "Als het fout blijft gaan, laat het dan aan ons weten.",
@@ -443,7 +443,7 @@
       "recent": "Recent",
       "unfinished": "Niet afgerond",
       "quote_error_code": "Noem foutcode {code}, dan weten ze waar ze moeten kijken.",
-      "open_website": "Naar de website van {org}",
+      "open_website": "Ga naar de website van {org}",
       "send_email": "Mail {org}",
       "or_website": "Of ga naar de website van {org}",
       "mail_error_code": "Foutcode",
@@ -747,21 +747,21 @@
     "privacy_policy": "Yivi's privacyregels",
     "privacy_policy_link": "https://www.yivi.app/privacy",
     "app_id": "App-ID {id}",
-    "log_out": "Uitloggen",
+    "log_out": "Log uit",
     "logged_out_toast": "Je bent uitgelogd"
   },
   "pin": {
     "subtitle": "Voer je pincode in",
     "checking": "Pincode controleren…",
-    "unlock": "Ontgrendelen",
+    "unlock": "Ontgrendel",
     "button_forgot": "Pincode vergeten",
-    "biometric_button": "Ontgrendelen met biometrie",
+    "biometric_button": "Ontgrendel met biometrie",
     "biometric_reason": "Ontgrendel de Yivi-app",
     "biometric_confirm_reason": "Bevestig om biometrische ontgrendeling in te schakelen",
     "biometric_prompt": {
       "title": "Ontgrendelen met biometrie?",
       "body": "Gebruik je vingerafdruk of gezicht om de app te ontgrendelen. Voor sessies moet je nog steeds je pincode invoeren.",
-      "enable": "Inschakelen",
+      "enable": "Schakel in",
       "not_now": "Niet nu"
     },
     "wrong": {
@@ -824,7 +824,7 @@
     "explanation_ios": "Je iPhone heeft geen toegangscode. Yivi beschermt je gegevens met de beveiliging van je iPhone en werkt daarom alleen op een iPhone met toegangscode, die ook nodig is voor Face ID en Touch ID.\n\nStel een toegangscode in bij Instellingen, onder Face ID en toegangscode (of Touch ID en toegangscode), en ga daarna terug naar Yivi.",
     "open_settings": "Open instellingen",
     "check_again": "Controleer opnieuw",
-    "continue_anyway_debug": "Toch doorgaan (debugbuild)"
+    "continue_anyway_debug": "Ga toch door (debugbuild)"
   },
   "app_integrity_blocked": {
     "title": "Yivi kan nu niet worden gebruikt",
@@ -869,7 +869,7 @@
       "issuance": "om gegevens van {requestor} toe te voegen",
       "signature": "om te ondertekenen voor {requestor}"
     },
-    "submit": "Bevestigen"
+    "submit": "Bevestig"
   },
   "settings": {
     "title": "Instellingen",
@@ -885,8 +885,8 @@
     "other": "Overig",
     "language": "Taal",
     "use_system_language": "Gebruik systeemtaal",
-    "change_pin": "Pincode veranderen",
-    "link_email": "E-mailadres koppelen",
+    "change_pin": "Verander pincode",
+    "link_email": "Koppel e-mailadres",
     "biometric_unlock": "Ontgrendelen met biometrie",
     "biometric_unlock_explanation": "Gebruik je vingerafdruk of gezicht om de app te ontgrendelen. Voor het ophalen of delen van gegevens heb je nog steeds je pincode nodig.",
     "biometric_immediate": "Automatisch ontgrendelen",
@@ -905,18 +905,18 @@
   },
   "ui": {
     "loading": "Laden…",
-    "done": "Gereed",
+    "done": "Sluit",
     "previous": "Vorige",
-    "cancel": "Annuleren",
-    "confirm": "Bevestigen",
-    "delete": "Verwijderen",
+    "cancel": "Annuleer",
+    "confirm": "Bevestig",
+    "delete": "Verwijder",
     "continue": "Ga verder",
     "retry": "Probeer opnieuw",
     "error": "Er is iets misgegaan",
     "unknown": "Onbekend",
     "go_back": "Ga terug",
-    "add": "Toevoegen",
-    "activate": "Activeren"
+    "add": "Voeg toe",
+    "activate": "Activeer"
   },
   "update": {
     "title": "Update beschikbaar",
@@ -1242,10 +1242,10 @@
       "body": "Laat ons weten wat niet werkt.",
       "hint": "Jouw feedback",
       "privacy": "Je bericht gaat naar ons team, dus voeg geen persoonlijke gegevens toe.",
-      "send": "Versturen",
-      "cancel": "Annuleren",
+      "send": "Verstuur",
+      "cancel": "Annuleer",
       "thanks": "Bedankt, hiermee maken we Yivi beter.",
-      "close": "Sluiten"
+      "close": "Sluit"
     }
   },
   "credential_card": {
@@ -1258,9 +1258,9 @@
   },
   "wallet": {
     "search_placeholder": "Zoek op kaartjes, gegevens of uitgevers",
-    "clear_search": "Zoekopdracht wissen",
+    "clear_search": "Wis zoekopdracht",
     "search_cancel": "Annuleer",
-    "add_data": "Gegevens toevoegen",
+    "add_data": "Voeg gegevens toe",
     "view": {
       "label": "Weergave",
       "stack": "Stapel",
@@ -1276,9 +1276,9 @@
       "done_name": "Geordend op naam",
       "done_newest": "Nieuwste kaartjes bovenaan",
       "done_issuer": "Geordend op uitgever",
-      "undo": "Ongedaan maken",
-      "move_up": "Naar voren",
-      "move_down": "Naar achteren"
+      "undo": "Maak ongedaan",
+      "move_up": "Zet naar voren",
+      "move_down": "Zet naar achteren"
     },
     "no_results": {
       "title": "Geen gegevens gevonden",
@@ -1290,7 +1290,7 @@
       "found": "Gevonden: {label}"
     },
     "detail": {
-      "back_to_cards": "Terug naar alle kaartjes",
+      "back_to_cards": "Ga terug naar alle kaartjes",
       "details": "Gegevens",
       "activity": "Activiteit",
       "activity_empty": "Nog geen activiteit voor dit kaartje",
@@ -1306,7 +1306,7 @@
       "never_shared": "Nog nooit gedeeld",
       "last_time": "het laatst {when}",
       "see_all": "Alles bekijken ({count})",
-      "back_to_card": "Terug naar het kaartje",
+      "back_to_card": "Ga terug naar het kaartje",
       "shared_times-0": "{count} keer gedeeld",
       "shared_times-1": "1 keer gedeeld",
       "shared_times-2": "{count} keer gedeeld",
@@ -1728,8 +1728,8 @@
       "body": "Er wordt niets gedeeld met {name}. Wil je het later doen, scan dan de QR-code of open de link opnieuw.",
       "body_unknown": "Er wordt niets gedeeld. Wil je het later doen, scan dan de QR-code of open de link opnieuw.",
       "body_email": "Er wordt niets toegevoegd. Je kunt de link in de e-mail later opnieuw openen.",
-      "confirm": "Stoppen",
-      "keep": "Doorgaan"
+      "confirm": "Stop",
+      "keep": "Ga door"
     }
   },
   "secure": {
