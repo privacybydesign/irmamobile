@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [8.5.1] - 2026-11-30
 ### Changed
 - "Need help?" no longer shows an organisation's web address below its name, in the recent and search lists and on the contact page: some requestors have addresses that only confuse. The contact page still shows the organisation's support email. The bar of the help pages says "Help" instead of repeating the "Need help?" question above each page's own question
 
@@ -874,7 +876,8 @@ This release only includes iOS changes.
 - Log screen now shows all log items
 - Various bug fixes
 
-[Unreleased]: https://github.com/privacybydesign/irmamobile/compare/v8.5.0...HEAD
+[Unreleased]: https://github.com/privacybydesign/irmamobile/compare/v8.5.1...HEAD
+[8.5.1]: https://github.com/privacybydesign/irmamobile/compare/v8.5.0...v8.5.1
 [8.5.0]: https://github.com/privacybydesign/irmamobile/compare/v8.4.0...v8.5.0
 [8.4.0]: https://github.com/privacybydesign/irmamobile/compare/v8.3.3...v8.4.0
 [8.3.3]: https://github.com/privacybydesign/irmamobile/compare/v8.3.2...v8.3.3
