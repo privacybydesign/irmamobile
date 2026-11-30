@@ -555,6 +555,7 @@
     "logged_out_toast": "Sie wurden abgemeldet"
   },
   "need_help": {
+    "bar_title": "Hilfe",
     "the_organisation": "der Organisation",
     "start": {
       "title": "Wobei brauchen Sie Hilfe?",

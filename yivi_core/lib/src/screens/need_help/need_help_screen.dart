@@ -869,7 +869,7 @@ class _HelpScaffold extends StatelessWidget {
     );
     return Scaffold(
       backgroundColor: theme.backgroundTertiary,
-      appBar: IrmaAppBar(titleTranslationKey: "more_tab.need_help"),
+      appBar: IrmaAppBar(titleTranslationKey: "need_help.bar_title"),
       body: SafeArea(
         child: ListView(
           padding: EdgeInsets.all(theme.defaultSpacing),
