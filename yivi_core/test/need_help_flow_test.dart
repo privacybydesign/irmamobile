@@ -307,8 +307,9 @@ void main() {
         organisation: _kavelwinkel(),
       ),
     );
-    // Only its supplier's site is known, so Yivi stays within reach.
-    expect(find.text("level-level.nl"), findsOneWidget);
+    // Only its supplier's site is known, so Yivi stays within reach. The
+    // site is not shown under the name: a hostname can be confusing.
+    expect(find.text("level-level.nl"), findsNothing);
     expect(_openWebsite, findsOneWidget);
     expect(_mailOrganisation, findsNothing);
     expect(_yiviFallback, findsOneWidget);
@@ -355,7 +356,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text("almere.example"), findsOneWidget);
+    expect(find.text("almere.example"), findsNothing);
     expect(_openWebsite, findsOneWidget);
     expect(_mailOrganisation, findsNothing);
     expect(_yiviFallback, findsNothing);
