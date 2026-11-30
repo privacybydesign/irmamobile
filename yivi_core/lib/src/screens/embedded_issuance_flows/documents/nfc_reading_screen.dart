@@ -138,9 +138,10 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
   /// the wrong credential.
   DocumentType? _wrongDocument;
 
-  /// The read failed while the reader was retrying a lost connection. vcmrtd
-  /// reports such a failure as [DocumentReadingError.unknown], so this is how
-  /// the screen knows the user should put the phone back.
+  /// The read failed while the reader was retrying a lost connection. Since
+  /// v5.1.0 vcmrtd reports a lost tag as [DocumentReadingError.tagLost], but a
+  /// failure while retrying can still come as [DocumentReadingError.unknown],
+  /// so this is how the screen knows the user should put the phone back.
   bool _failedAfterConnectionLoss = false;
 
   /// NFC was switched off during the read. vcmrtd takes that for a chip that
