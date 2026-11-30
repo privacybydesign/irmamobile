@@ -89,11 +89,10 @@ class DisclosureOverviewPage extends ConsumerStatefulWidget {
 
 class _DisclosureOverviewPageState
     extends ConsumerState<DisclosureOverviewPage> {
-  /// The heading, and whether it has scrolled under the bar (the compact
-  /// bar then says who asks).
+  /// The heading, and whether it has scrolled under the bar (the bar then
+  /// shows the page's title).
   final _headerKey = GlobalKey(debugLabel: "share_heading");
   final _scrolledPast = ValueNotifier(false);
-  double _scrolled = 0;
 
   /// What flies into the done screen: the message, the logo (in the tile)
   /// and the cards of the pile.
@@ -111,8 +110,7 @@ class _DisclosureOverviewPageState
 
   void _checkHeader() {
     if (!mounted) return;
-    _scrolledPast.value =
-        headerUnderBar(context, _headerKey, at: 12) ?? _scrolled > 0;
+    _scrolledPast.value = headerUnderBar(context, _headerKey) ?? false;
   }
 
   @override
@@ -350,16 +348,7 @@ class _DisclosureOverviewPageState
       scrollsUnderBars: true,
       bottomNavigationBar: bar,
       edgeColor: unknown ? palette.errorSurface : null,
-      startBar: CompactBarDropIn(
-        shown: _scrolledPast,
-        interactive: true,
-        bar: (o) => RequestorCompactBar(
-          requestor: session.requestor,
-          subtitle: t("share.ask.$kind"),
-          opacity: o,
-          onInfo: openTrust,
-        ),
-      ),
+      barTitleVisibility: _scrolledPast,
       body: TrustWash(
         on: unknown,
         washKey: DisclosureKeys.trustWash,
@@ -368,8 +357,7 @@ class _DisclosureOverviewPageState
           builder: (context) {
             final insets = BarInsets.of(context);
             return NotificationListener<ScrollNotification>(
-              onNotification: (n) {
-                _scrolled = n.metrics.pixels;
+              onNotification: (_) {
                 _checkHeader();
                 return false;
               },

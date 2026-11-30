@@ -309,24 +309,6 @@ void main() {
       );
     });
 
-    testWidgets("once the heading is under the bar, the bar opens it too", (
-      tester,
-    ) async {
-      // A low screen, so the page scrolls.
-      await _pump(tester, _session(drie()), size: const Size(390, 560));
-      final bar = find.byKey(const Key("requestor_compact_info"));
-      expect(bar, findsNothing);
-      await tester.drag(
-        find.byKey(DisclosureKeys.scrollView),
-        const Offset(0, -300),
-      );
-      await tester.pumpAndSettle();
-      expect(bar, findsOneWidget);
-      await tester.tap(bar);
-      await tester.pumpAndSettle();
-      expect(page, findsOneWidget);
-    });
-
     testWidgets("nobody vouches: Niet delen on the page ends the request", (
       tester,
     ) async {
@@ -359,6 +341,67 @@ void main() {
       await tester.pumpAndSettle();
       expect(page, findsNothing);
       expect(closed, 1);
+    });
+  });
+
+  group("the bar title", () {
+    double opacity(WidgetTester tester) => tester
+        .widget<AnimatedOpacity>(find.byKey(const Key("irma_app_bar_title")))
+        .opacity;
+
+    Future<void> scroll(WidgetTester tester) async {
+      await tester.drag(
+        find.byKey(DisclosureKeys.scrollView),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    for (final (name, state, title) in [
+      ("sharing", _session(drie()), "Gegevens delen"),
+      (
+        "signing",
+        _session(eenvoudig(), type: SessionType.signature, message: "Akkoord"),
+        "Ondertekenen",
+      ),
+      (
+        "sharing and receiving",
+        _session(
+          ontvangen(),
+          offered: [
+            walletCard(study, [("Opleiding", "Bachelor")]),
+          ],
+        ),
+        "Delen en ontvangen",
+      ),
+    ]) {
+      testWidgets("$name: once the heading is under it, $title, centred", (
+        tester,
+      ) async {
+        // A low screen, so the page scrolls.
+        await _pump(tester, state, size: const Size(390, 560));
+        expect(opacity(tester), 0);
+        await scroll(tester);
+        expect(opacity(tester), 1);
+        final bar = find.descendant(
+          of: find.byKey(const Key("irma_app_bar_title")),
+          matching: find.text(title),
+        );
+        expect(bar, findsOneWidget);
+        expect(tester.getCenter(bar).dx, closeTo(390 / 2, 1));
+        // No party in the bar, and nothing to tap.
+        expect(find.byKey(const Key("requestor_compact_bar")), findsNothing);
+        expect(find.byKey(const Key("requestor_compact_info")), findsNothing);
+        await tester.tap(bar, warnIfMissed: false);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key("requestor_trust_page")), findsNothing);
+      });
+    }
+
+    testWidgets("held sideways: no bar title", (tester) async {
+      await _pump(tester, _session(drie()), size: const Size(844, 390));
+      expect(find.byKey(const Key("irma_app_bar_title")), findsNothing);
+      expect(find.text("Gegevens delen"), findsNothing);
     });
   });
 
