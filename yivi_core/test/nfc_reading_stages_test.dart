@@ -41,6 +41,16 @@ final _residencePermitMrz = ScannedIdCardMrz(
 /// A state a later vcmrtd could add, which this app does not know.
 class _FutureReaderState extends DocumentReaderState {}
 
+/// The percentage the screen shows for [state]. vcmrtd decides how the steps
+/// divide the ring, so the tests ask it rather than repeat its numbers.
+String _percent(DocumentReaderState state) =>
+    "${(progressForState(state) * 100).round()}%";
+
+final _readingPhoto = DocumentReaderReadingDataGroup(
+  dataGroup: "DG2",
+  progress: 0.4,
+);
+
 /// A reader whose state the test drives, and whose read never finishes.
 class _ScriptedReader extends DocumentReader<PassportData> {
   _ScriptedReader()
@@ -327,14 +337,14 @@ void main() {
       expect(find.text("Don't move"), findsOneWidget);
       expect(find.text("Your passport is being read."), findsOneWidget);
       expect(find.byType(NfcProgressRing), findsOneWidget);
-      expect(find.text("30%"), findsOneWidget);
+      expect(
+        find.text(_percent(DocumentReaderAuthenticating())),
+        findsOneWidget,
+      );
       expect(cancelButton(), findsOneWidget);
 
-      await emit(
-        tester,
-        DocumentReaderReadingDataGroup(dataGroup: "DG2", progress: 0.4),
-      );
-      expect(find.text("60%"), findsOneWidget);
+      await emit(tester, _readingPhoto);
+      expect(find.text(_percent(_readingPhoto)), findsOneWidget);
     }, variant: _androidOnly);
 
     testWidgets("the ring announces its value to assistive technology", (
@@ -346,7 +356,10 @@ void main() {
 
       expect(
         tester.getSemantics(find.byType(NfcProgressRing)),
-        matchesSemantics(label: "Reading passport", value: "80%"),
+        matchesSemantics(
+          label: "Reading passport",
+          value: _percent(DocumentReaderReadingSOD()),
+        ),
       );
     }, variant: _androidOnly);
   });
@@ -355,17 +368,9 @@ void main() {
     testWidgets("reconnecting asks to put the phone back and keeps the "
         "progress of the step it retries", (tester) async {
       await pumpScreen(tester);
-      await emit(
-        tester,
-        DocumentReaderReadingDataGroup(dataGroup: "DG2", progress: 0.4),
-      );
+      await emit(tester, _readingPhoto);
 
-      await emit(
-        tester,
-        DocumentReaderReconnecting(
-          DocumentReaderReadingDataGroup(dataGroup: "DG2", progress: 0.4),
-        ),
-      );
+      await emit(tester, DocumentReaderReconnecting(_readingPhoto));
 
       expect(tester.takeException(), isNull);
       expect(find.text("Connection lost"), findsOneWidget);
@@ -376,7 +381,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text("60%"), findsOneWidget);
+      expect(find.text(_percent(_readingPhoto)), findsOneWidget);
       expect(cancelButton(), findsOneWidget);
     }, variant: _androidOnly);
 
@@ -394,7 +399,7 @@ void main() {
 
       expect(find.text("Connection lost"), findsNothing);
       expect(find.text("Don't move"), findsOneWidget);
-      expect(find.text("40%"), findsOneWidget);
+      expect(find.text(_percent(DocumentReaderReadingCOM())), findsOneWidget);
     }, variant: _androidOnly);
 
     testWidgets("a retry before the phone touched the document is still the "
@@ -524,7 +529,7 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text("Don't move"), findsOneWidget);
-      expect(find.text("80%"), findsOneWidget);
+      expect(find.text(_percent(DocumentReaderReadingSOD())), findsOneWidget);
     }, variant: _androidOnly);
 
     testWidgets("also while reconnecting", (tester) async {
@@ -535,7 +540,10 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text("Connection lost"), findsOneWidget);
-      expect(find.text("30%"), findsOneWidget);
+      expect(
+        find.text(_percent(DocumentReaderAuthenticating())),
+        findsOneWidget,
+      );
     }, variant: _androidOnly);
 
     testWidgets("and on the iOS NFC sheet", (tester) async {
@@ -761,13 +769,11 @@ void main() {
         message(DocumentReaderConnecting()),
         "Place your phone on your passport",
       );
-      expect(message(DocumentReaderAuthenticating()), "Don't move · 30%");
       expect(
-        message(
-          DocumentReaderReadingDataGroup(dataGroup: "DG2", progress: 0.4),
-        ),
-        "Don't move · 60%",
+        message(DocumentReaderAuthenticating()),
+        "Don't move · ${_percent(DocumentReaderAuthenticating())}",
       );
+      expect(message(_readingPhoto), "Don't move · ${_percent(_readingPhoto)}");
       expect(message(DocumentReaderSuccess()), "Your passport has been read");
       expect(message(DocumentReaderCancelled()), "Cancelled");
     }, variant: _iosOnly);
