@@ -555,6 +555,7 @@
     "logged_out_toast": "Vous avez été déconnecté"
   },
   "need_help": {
+    "bar_title": "Aide",
     "the_organisation": "l'organisation",
     "start": {
       "title": "Quel est votre problème ?",
