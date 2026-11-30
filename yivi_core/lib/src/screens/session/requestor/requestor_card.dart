@@ -227,8 +227,15 @@ class RequestorCard extends StatelessWidget {
   /// pairing screen.
   final bool compact;
 
+  /// The share overview's tile above its button: the compact form with one
+  /// running sentence instead of the name and who vouches ("**{name}** mag
+  /// deze gegevens vragen.", or in red "Deze partij is niet bekend bij
+  /// Yivi."). The badge on the logo says who vouches.
+  final bool sentence;
+
   const RequestorCard({super.key, required this.requestor, this.onInfo})
     : compact = false,
+      sentence = false,
       logoKey = null,
       logoHeroTag = null;
 
@@ -238,31 +245,87 @@ class RequestorCard extends StatelessWidget {
     this.onInfo,
     this.logoKey,
     this.logoHeroTag,
-  }) : compact = true;
+  }) : compact = true,
+       sentence = false;
+
+  const RequestorCard.sentence({
+    super.key,
+    required this.requestor,
+    this.onInfo,
+    this.logoKey,
+    this.logoHeroTag,
+  }) : compact = true,
+       sentence = true;
+
+  /// The tile's sentence ([RequestorCard.sentence]) as spans: the name,
+  /// where the language puts it, in bold.
+  static TextSpan sentenceOf(
+    BuildContext context,
+    TrustedParty requestor,
+    TextStyle style,
+  ) {
+    final palette = YiviPalette.of(context);
+    if (requestorTrustOf(requestor).risky) {
+      return TextSpan(
+        text: context.tr("share.trust.tile.unknown"),
+        style: style.copyWith(
+          color: palette.errorText,
+          fontWeight: FontWeight.w600,
+        ),
+      );
+    }
+    const slot = "\u0000";
+    final parts = context
+        .tr("share.trust.tile.may_ask", {"requestor": slot})
+        .split(slot);
+    return TextSpan(
+      style: style,
+      children: [
+        for (final (i, part) in parts.indexed) ...[
+          if (i > 0)
+            TextSpan(
+              text: requestor.name,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          if (part.isNotEmpty) TextSpan(text: part),
+        ],
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final style = RequestorTrustStyle.of(context, requestor);
     final label = style.label;
     final tap = style.trust == RequestorTrust.unevaluated ? null : onInfo;
-    final card = compact
+    final card = sentence
+        ? _sentence(context, style, chevron: tap != null)
+        : compact
         ? _compact(context, style, label, chevron: tap != null)
         : _centred(context, style, label, chevron: tap != null);
     final status = label ?? "";
+    final said = sentence
+        ? sentenceOf(context, requestor, const TextStyle()).toPlainText()
+        : null;
     if (tap == null) {
       return Semantics(
         container: true,
-        label: [requestor.name, status].where((s) => s.isNotEmpty).join(", "),
+        label:
+            said ??
+            [requestor.name, status].where((s) => s.isNotEmpty).join(", "),
         excludeSemantics: true,
         child: card,
       );
     }
     return Semantics(
       button: true,
-      label: context.tr("share.trust.card_semantics", {
-        "name": requestor.name,
-        "status": status,
-      }),
+      label:
+          said ??
+          context.tr("share.trust.card_semantics", {
+            "name": requestor.name,
+            "status": status,
+          }),
+      hint: said == null ? null : context.tr("share.trust.tile.hint"),
       excludeSemantics: true,
       child: PressScale(
         scale: PressScale.card,
@@ -385,6 +448,51 @@ class RequestorCard extends StatelessWidget {
                       ),
                     ),
                 ],
+              ),
+            ),
+            if (chevron) const RequestorChevron(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _sentence(
+    BuildContext context,
+    RequestorTrustStyle style, {
+    required bool chevron,
+  }) {
+    final palette = YiviPalette.of(context);
+    return DecoratedBox(
+      key: const Key("session_requestor_header"),
+      decoration: SurfaceCard.decoration(context),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          YiviSpace.x16,
+          YiviSpace.x12,
+          chevron ? YiviSpace.x8 : YiviSpace.x12,
+          YiviSpace.x12,
+        ),
+        child: Row(
+          spacing: YiviSpace.x12,
+          children: [
+            RequestorLogo(
+              requestor: requestor,
+              style: style,
+              size: 52,
+              flightKey: logoKey,
+              heroTag: logoHeroTag,
+            ),
+            Expanded(
+              child: Text.rich(
+                key: const Key("session_requestor_sentence"),
+                RequestorCard.sentenceOf(
+                  context,
+                  requestor,
+                  palette
+                      .body(15.5)
+                      .copyWith(height: 21 / 15.5, color: palette.text),
+                ),
               ),
             ),
             if (chevron) const RequestorChevron(),

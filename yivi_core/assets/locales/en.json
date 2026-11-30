@@ -1455,6 +1455,11 @@
           "register": "Ask them to register",
           "register_text": "At portal.yivi.app"
         }
+      },
+      "tile": {
+        "may_ask": "{requestor} may ask for this data.",
+        "unknown": "This party is not known by Yivi.",
+        "hint": "What does this mean?"
       }
     },
     "tech": {
@@ -1537,9 +1542,9 @@
       "stop": "Don't share"
     },
     "title": {
-      "share": "You share data with",
-      "sign": "You sign a message for",
-      "share_receive": "You share data with"
+      "share": "Do you want to share this data with {requestor}?",
+      "sign": "Do you want to sign this message for {requestor}?",
+      "share_receive": "Do you want to share this data with {requestor}?"
     },
     "offer": {
       "add": "Add",
@@ -1577,7 +1582,7 @@
       "done_text": "{name} is now in your app. You'll find this in Activity."
     },
     "nothing": {
-      "title": "Do you want to share data with",
+      "title": "Do you want to share data with {requestor}?",
       "lead": "Nothing is required.",
       "lead_sign": "You don't have to add any data.",
       "button": "Continue without sharing"

@@ -23,7 +23,6 @@ import "../../../widgets/flight/flight.dart";
 import "../../../widgets/layout/fill_scroll_view.dart";
 import "../../../widgets/text/caps_label.dart";
 import "../issuance/received_card_tile.dart";
-import "../layout/session_heading.dart";
 import "../layout/session_layout.dart";
 import "../layout/session_scaffold.dart";
 import "../models/disclosure_plan_view.dart";
@@ -38,9 +37,10 @@ import "disclosure_words.dart";
 import "flow_bar.dart";
 import "signed_message.dart";
 
-/// "Het overzicht" (2.2): who asks, one list of what is shared, the pile of
-/// cards it comes from with "Wijzig", a hint at optional data that is not
-/// shared, and one button. It never asks a question: changes are made on
+/// "Het overzicht" (2.2): the question as heading, with who asks in it, one
+/// list of what is shared, the pile of cards it comes from with "Wijzig", a
+/// hint at optional data that is not shared, and at the bottom who asks as a
+/// tile (who may ask this, [RequestorCard.sentence]) above one button. It never asks a question: changes are made on
 /// "Kies wat je deelt" ([onChange]).
 ///
 /// Everything comes from [session] and the user's selection
@@ -89,17 +89,16 @@ class DisclosureOverviewPage extends ConsumerStatefulWidget {
 
 class _DisclosureOverviewPageState
     extends ConsumerState<DisclosureOverviewPage> {
-  /// The requestor card, and whether it has scrolled under the bar (the
-  /// compact bar then says who asks).
-  final _headerKey = GlobalKey(debugLabel: "share_requestor_card");
+  /// The heading, and whether it has scrolled under the bar (the compact
+  /// bar then says who asks).
+  final _headerKey = GlobalKey(debugLabel: "share_heading");
   final _scrolledPast = ValueNotifier(false);
   double _scrolled = 0;
 
-  /// What flies into the done screen: the message, the logo (in its card or
-  /// in the compact bar) and the cards of the pile.
+  /// What flies into the done screen: the message, the logo (in the tile)
+  /// and the cards of the pile.
   final _messageKey = GlobalKey(debugLabel: "share_message");
   final _logoKey = GlobalKey(debugLabel: "share_requestor_logo");
-  final _barLogoKey = GlobalKey(debugLabel: "share_bar_logo");
   late final _spots = widget.spots ?? CardSpots();
 
   GlobalKey _pileKey(String hash) => _spots.of("overview", hash);
@@ -155,23 +154,26 @@ class _DisclosureOverviewPageState
       routes: widget.routes,
     );
 
-    SessionHeading heading({required double gap}) => SessionHeading(
-      title: nothing && !signing
-          ? t("share.nothing.title")
-          : t("share.title.$kind"),
-      titleKey: DisclosureKeys.title,
-      party: session.requestor,
+    final heading = KeyedSubtree(
+      key: _headerKey,
+      child: _Heading(
+        nothing && !signing
+            ? t("share.nothing.title", {"requestor": requestor})
+            : t("share.title.$kind", {"requestor": requestor}),
+      ),
+    );
+    final tile = RequestorCard.sentence(
+      key: DisclosureKeys.tile,
+      requestor: session.requestor,
       onInfo: openTrust,
-      cardKey: _headerKey,
       logoKey: _logoKey,
       logoHeroTag: requestorLogoHeroTag(session.requestor),
-      gap: gap,
     );
 
     final messageText = signing ? session.messageToSign : null;
     final change = widget.onChange;
 
-    // The page under the requestor card (beside it, held sideways).
+    // The page under the heading (beside it, held sideways).
     final list = <Widget>[
       if (messageText != null) ...[
         _Gap.section,
@@ -203,14 +205,13 @@ class _DisclosureOverviewPageState
           ),
         ),
       if (blocks.isNotEmpty) ...[
-        _Gap.section,
-        _SectionLabel(
-          t(
-            signing
-                ? "share.section.with_signature"
-                : "share.section.you_share",
-          ),
-        ),
+        // What is shared needs no label: the heading asks about it. What
+        // goes under a message does.
+        if (signing) ...[
+          _Gap.section,
+          _SectionLabel(t("share.section.with_signature")),
+        ] else
+          const _Gap(18),
         ..._valueCards(blocks, requestor),
       ],
       if (cards.isNotEmpty)
@@ -266,7 +267,7 @@ class _DisclosureOverviewPageState
       DoneFlight.capture(
         context,
         messageKey: _messageKey,
-        logoKey: _scrolledPast.value ? _barLogoKey : _logoKey,
+        logoKey: _logoKey,
         cards: [for (final c in cards.take(4)) (_pileKey(c.hash), c.hash)],
       );
       widget.onShare(answerFor(plan, selection, sharesOf: sharesOf), cards);
@@ -291,6 +292,7 @@ class _DisclosureOverviewPageState
         : t("share.button.share");
     final ready = canShare(plan);
     final shareBar = _ShareBar(
+      tile: tile,
       reason: risky
           ? t(
               signing
@@ -329,7 +331,7 @@ class _DisclosureOverviewPageState
           child: SidewaysLayout(
             panel: SessionPanel(
               key: DisclosureKeys.panel,
-              top: heading(gap: YiviSpace.x16),
+              top: heading,
               action: bar,
             ),
             content: SessionPanelContent(
@@ -355,7 +357,6 @@ class _DisclosureOverviewPageState
           requestor: session.requestor,
           subtitle: t("share.ask.$kind"),
           opacity: o,
-          logoKey: _barLogoKey,
           onInfo: openTrust,
         ),
       ),
@@ -384,7 +385,7 @@ class _DisclosureOverviewPageState
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [heading(gap: 18), ...list],
+                  children: [heading, ...list],
                 ),
               ),
             );
@@ -474,6 +475,28 @@ class _DisclosureOverviewPageState
           ),
         ) ??
         false;
+  }
+}
+
+/// The question, with who asks in it: the page's heading.
+class _Heading extends StatelessWidget {
+  final String text;
+  const _Heading(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YiviPalette.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x4),
+      child: Semantics(
+        header: true,
+        child: Text(
+          text,
+          key: DisclosureKeys.title,
+          style: palette.titleStep.copyWith(color: palette.text),
+        ),
+      ),
+    );
   }
 }
 
@@ -776,15 +799,18 @@ class _KeepCard extends StatelessWidget {
   }
 }
 
-/// The bottom of the overview: for a party nobody vouches for the reason in
-/// red and a sober "Toch delen"; else the red button.
+/// The bottom of the overview: who asks ([tile]); for a party nobody
+/// vouches for the reason in red and a sober "Deel toch"; else the red
+/// button.
 class _ShareBar extends StatelessWidget {
+  final Widget tile;
   final String? reason;
   final String label;
   final bool risky;
   final VoidCallback? onPressed;
 
   const _ShareBar({
+    required this.tile,
     required this.reason,
     required this.label,
     required this.risky,
@@ -799,6 +825,10 @@ class _ShareBar extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: YiviSpace.x8,
       children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: YiviSpace.x4),
+          child: tile,
+        ),
         if (reason case final r?)
           Text(
             r,

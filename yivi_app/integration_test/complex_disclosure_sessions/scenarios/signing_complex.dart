@@ -27,7 +27,10 @@ Future<void> signingComplexTest(
     }
   ''');
   await waitForRequest(tester);
-  expect(find.text("You sign a message for"), findsOneWidget);
+  expect(
+    find.textContaining("Do you want to sign this message for "),
+    findsOneWidget,
+  );
   expect(find.text("THE MESSAGE"), findsOneWidget);
   await openChangePage(tester);
   expect(find.text("Choose what you sign with"), findsWidgets);

@@ -1455,6 +1455,11 @@
           "register": "Bitte sie, sich zu registrieren",
           "register_text": "Auf portal.yivi.app"
         }
+      },
+      "tile": {
+        "may_ask": "{requestor} darf diese Daten anfragen.",
+        "unknown": "Diese Partei ist Yivi nicht bekannt.",
+        "hint": "Was bedeutet das?"
       }
     },
     "tech": {
@@ -1537,9 +1542,9 @@
       "stop": "Nicht teilen"
     },
     "title": {
-      "share": "Du teilst Daten mit",
-      "sign": "Du unterschreibst eine Nachricht für",
-      "share_receive": "Du teilst Daten mit"
+      "share": "Möchtest du diese Daten mit {requestor} teilen?",
+      "sign": "Möchtest du diese Nachricht für {requestor} unterschreiben?",
+      "share_receive": "Möchtest du diese Daten mit {requestor} teilen?"
     },
     "offer": {
       "add": "Hinzufügen",
@@ -1577,7 +1582,7 @@
       "done_text": "{name} ist jetzt in deiner App. Du findest das unter Aktivität."
     },
     "nothing": {
-      "title": "Möchtest du Daten teilen mit",
+      "title": "Möchtest du Daten mit {requestor} teilen?",
       "lead": "Nichts ist erforderlich.",
       "lead_sign": "Du musst keine Daten hinzufügen.",
       "button": "Weiter ohne zu teilen"

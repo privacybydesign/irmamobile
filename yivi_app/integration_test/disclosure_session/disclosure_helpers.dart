@@ -155,8 +155,10 @@ Future<void> evaluateFeedback(
   expect(find.byType(SessionScreen), findsNothing);
 }
 
-/// Checks the requestor card of the share screen: the name, "Registered
-/// with Yivi" or "Not known by Yivi", and the red wash behind the page for a
+/// Checks who asks on the share screen: on the overview the tile above the
+/// button ("{name} may ask for this data." or "This party is not known by
+/// Yivi."), elsewhere the requestor card (the name, "Registered with Yivi"
+/// or "Not known by Yivi"); and the red wash behind the page for a
 /// requestor nobody vouches for. [requestorHeaderFinder] defaults to the
 /// one card on screen.
 Future<void> evaluateRequestorHeader(
@@ -189,6 +191,28 @@ Future<void> evaluateRequestorHeader(
   }
   final header = requestorHeaderFinder ?? find.byType(RequestorCard);
   expect(header, findsOneWidget);
+  final sentence = find.descendant(
+    of: header,
+    matching: find.byKey(const Key("session_requestor_sentence")),
+  );
+  if (sentence.evaluate().isNotEmpty) {
+    expect(
+      tester
+          .widget<RichText>(
+            find.descendant(of: sentence, matching: find.byType(RichText)),
+          )
+          .text
+          .toPlainText(),
+      isVerified
+          ? "$localizedRequestorName may ask for this data."
+          : "This party is not known by Yivi.",
+    );
+    expect(
+      find.byKey(const Key("share_trust_wash")),
+      isVerified ? findsNothing : findsOneWidget,
+    );
+    return;
+  }
   expect(
     tester
         .widget<Text>(

@@ -40,7 +40,10 @@ Future<void> combinedDisclosureIssuanceSessionTest(
 
   // One screen for both: what is shared, and the card that is received.
   await tester.waitFor(find.byType(DisclosureFlow, skipOffstage: false));
-  expect(find.text("You share data with"), findsOneWidget);
+  expect(
+    find.textContaining("Do you want to share this data with "),
+    findsOneWidget,
+  );
   expect(find.text("YOU GET THIS IN RETURN"), findsOneWidget);
   expect(find.text("Demo Login data"), findsWidgets);
   expect(find.text("1234"), findsOneWidget);

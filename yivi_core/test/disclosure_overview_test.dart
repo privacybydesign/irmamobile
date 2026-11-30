@@ -11,6 +11,7 @@ import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_overview_page.dart";
 import "package:yivi_core/src/screens/session/models/disclosure_plan_view.dart";
+import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
 import "package:yivi_core/src/widgets/credential_card/attribute_photo.dart";
 
 import "disclosure_fixtures.dart";
@@ -102,8 +103,12 @@ void main() {
   testWidgets("one list of names and values, no card names", (tester) async {
     await _pump(tester, _session(drie()));
 
-    expect(find.text("Je deelt gegevens met"), findsOneWidget);
-    expect(find.text("DIT DEEL JE"), findsOneWidget);
+    expect(
+      find.text("Wil je deze gegevens delen met Webshop?"),
+      findsOneWidget,
+    );
+    // The heading asks about it: no label above what is shared.
+    expect(find.text("DIT DEEL JE"), findsNothing);
     expect(_inValues("Documentnummer"), findsOneWidget);
     expect(_inValues("NX4R7K2P9"), findsOneWidget);
     expect(_inValues("E-mailadres"), findsOneWidget);
@@ -190,7 +195,7 @@ void main() {
   group("nothing required", () {
     testWidgets("its title and lead, no list, no pile", (tester) async {
       final spy = await _pump(tester, _session(nietsnodig()));
-      expect(find.text("Wil je gegevens delen met"), findsOneWidget);
+      expect(find.text("Wil je gegevens delen met Webshop?"), findsOneWidget);
       expect(find.text("Niets is verplicht."), findsOneWidget);
       expect(find.byKey(DisclosureKeys.values), findsNothing);
       expect(find.byKey(DisclosureKeys.pile), findsNothing);
@@ -227,7 +232,10 @@ void main() {
       tester,
       _session(eenvoudig(), type: SessionType.signature, message: "Akkoord"),
     );
-    expect(find.text("Je ondertekent een bericht voor"), findsOneWidget);
+    expect(
+      find.text("Wil je dit bericht ondertekenen voor Webshop?"),
+      findsOneWidget,
+    );
     expect(find.text("HET BERICHT"), findsOneWidget);
     expect(find.text("DIT ZET JE ERONDER"), findsOneWidget);
     expect(find.text("Onderteken"), findsWidgets);
@@ -295,10 +303,13 @@ void main() {
       await tester.tap(find.byKey(const Key("trust_page_back")));
       await tester.pumpAndSettle();
       expect(page, findsNothing);
-      expect(find.text("Je deelt gegevens met"), findsOneWidget);
+      expect(
+        find.text("Wil je deze gegevens delen met Webshop?"),
+        findsOneWidget,
+      );
     });
 
-    testWidgets("once the card is under the bar, the bar opens it too", (
+    testWidgets("once the heading is under the bar, the bar opens it too", (
       tester,
     ) async {
       // A low screen, so the page scrolls.
@@ -348,6 +359,128 @@ void main() {
       await tester.pumpAndSettle();
       expect(page, findsNothing);
       expect(closed, 1);
+    });
+  });
+
+  group("the tile above the button", () {
+    String sentence(WidgetTester tester) => tester
+        .widget<RichText>(
+          find.descendant(
+            of: find.byKey(const Key("session_requestor_sentence")),
+            matching: find.byType(RichText),
+          ),
+        )
+        .text
+        .toPlainText();
+
+    testWidgets("no party card at the top; the tile says who may ask", (
+      tester,
+    ) async {
+      await _pump(tester, _session(drie()));
+      expect(find.byType(RequestorCard), findsOneWidget);
+      expect(find.byKey(DisclosureKeys.tile), findsOneWidget);
+      expect(sentence(tester), "Webshop mag deze gegevens vragen.");
+      expect(find.text("Geregistreerd bij Yivi"), findsNothing);
+      // Above the button, at the bottom.
+      expect(
+        tester.getRect(find.byKey(DisclosureKeys.tile)).bottom,
+        lessThan(tester.getRect(find.byKey(DisclosureKeys.button)).top),
+      );
+      expect(
+        tester.getRect(find.byKey(DisclosureKeys.tile)).top,
+        greaterThan(tester.getRect(find.byKey(DisclosureKeys.values)).top),
+      );
+      // Only the name is bold.
+      final spans = <TextSpan>[];
+      tester
+          .widget<RichText>(
+            find.descendant(
+              of: find.byKey(const Key("session_requestor_sentence")),
+              matching: find.byType(RichText),
+            ),
+          )
+          .text
+          .visitChildren((s) {
+            if (s is TextSpan && s.text != null) spans.add(s);
+            return true;
+          });
+      expect(
+        [
+          for (final s in spans)
+            if (s.style?.fontWeight == FontWeight.w700) s.text,
+        ],
+        ["Webshop"],
+      );
+    });
+
+    testWidgets("signing: the same sentence", (tester) async {
+      await _pump(
+        tester,
+        _session(eenvoudig(), type: SessionType.signature, message: "Akkoord"),
+      );
+      expect(sentence(tester), "Webshop mag deze gegevens vragen.");
+    });
+
+    testWidgets("unknown: not known, no name", (tester) async {
+      await _pump(tester, _session(eenvoudig(), verified: false));
+      expect(sentence(tester), "Deze partij is niet bekend bij Yivi.");
+    });
+
+    testWidgets("the screen reader reads the sentence, then the hint", (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pump(tester, _session(eenvoudig()));
+      expect(
+        tester.getSemantics(find.byKey(const Key("session_requestor_info"))),
+        matchesSemantics(
+          label: "Webshop mag deze gegevens vragen.",
+          hint: "Wat betekent dit?",
+          isButton: true,
+        ),
+      );
+      handle.dispose();
+    });
+
+    testWidgets("a long name: the heading wraps, never cut", (tester) async {
+      const name = "Stichting Centraal Informatie Systeem";
+      final state = _session(eenvoudig());
+      await _pump(
+        tester,
+        SessionState(
+          id: _id,
+          protocol: "irma",
+          type: SessionType.disclosure,
+          status: SessionStatus.requestPermission,
+          requestor: TrustedParty(
+            id: name,
+            name: name,
+            url: null,
+            parent: null,
+            verified: true,
+          ),
+          disclosurePlan: state.disclosurePlan,
+        ),
+      );
+      final title = tester.widget<Text>(find.byKey(DisclosureKeys.title));
+      expect(title.data, "Wil je deze gegevens delen met $name?");
+      expect(title.maxLines, isNull);
+      expect(title.overflow, isNull);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets("held sideways: heading and tile in the panel", (tester) async {
+      await _pump(tester, _session(drie()), size: const Size(844, 390));
+      final panel = find.byKey(DisclosureKeys.panel);
+      expect(
+        find.descendant(of: panel, matching: find.byKey(DisclosureKeys.title)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: panel, matching: find.byKey(DisclosureKeys.tile)),
+        findsOneWidget,
+      );
+      expect(find.byType(RequestorCard), findsOneWidget);
     });
   });
 

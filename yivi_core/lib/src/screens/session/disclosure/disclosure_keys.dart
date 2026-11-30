@@ -14,6 +14,7 @@ abstract final class DisclosureKeys {
   static const keepCard = Key("share_keep_card");
   static const lead = Key("share_lead");
   static const title = Key("share_title");
+  static const tile = Key("share_requestor_tile");
   static Key offered(int n) => Key("share_offered_card_$n");
 
   // The add step.
