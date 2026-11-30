@@ -688,6 +688,53 @@ void main() {
       expect(find.text("Turn on NFC"), findsOneWidget);
     }, variant: _androidOnly);
 
+    testWidgets("switched off during the read: the NFC-off stage, not the "
+        "error", (tester) async {
+      await pumpScreen(tester);
+      await emit(
+        tester,
+        DocumentReaderReconnecting(DocumentReaderReadingCOM()),
+      );
+
+      nfcStatus = NfcStatus.disabled;
+      await emit(
+        tester,
+        DocumentReaderFailed(
+          error: DocumentReadingError.unknown,
+          logs: "",
+          sensitiveLogs: "",
+        ),
+      );
+
+      expect(find.text("Turn on NFC"), findsOneWidget);
+      expect(find.text("Open NFC settings"), findsOneWidget);
+      expect(find.textContaining("Lift your phone"), findsNothing);
+    }, variant: _androidOnly);
+
+    testWidgets("switched off during the read: carries on once it is back on", (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      nfcStatus = NfcStatus.disabled;
+      await emit(
+        tester,
+        DocumentReaderFailed(
+          error: DocumentReadingError.unknown,
+          logs: "",
+          sensitiveLogs: "",
+        ),
+      );
+      final readsBefore = reader.readCount;
+
+      nfcStatus = NfcStatus.enabled;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+
+      expect(find.text("Turn on NFC"), findsNothing);
+      expect(find.text("Place your phone on your passport"), findsOneWidget);
+      expect(reader.readCount, readsBefore + 1);
+    }, variant: _androidOnly);
+
     testWidgets("returning from the settings with a failing status check "
         "stays", (tester) async {
       await pumpScreen(tester);

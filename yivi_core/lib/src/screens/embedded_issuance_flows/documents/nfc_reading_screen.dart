@@ -143,6 +143,12 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
   /// the screen knows the user should put the phone back.
   bool _failedAfterConnectionLoss = false;
 
+  /// NFC was switched off during the read. vcmrtd takes that for a chip that
+  /// moved away, retries and then fails with an unknown error, so the screen
+  /// checks NFC after a failure, shows the NFC-off stage instead of the error,
+  /// and starts again once NFC is back on.
+  bool _nfcSwitchedOff = false;
+
   /// The progress of the last state vcmrtd could place, kept for a state it
   /// cannot (one a later vcmrtd adds), so the ring does not jump.
   double _lastProgress = 0;
@@ -207,17 +213,35 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
   }
 
   /// Back from the system settings: carry on once NFC is on. The reader keeps
-  /// reporting NFC as unavailable until it is reset.
+  /// reporting NFC as unavailable, or the read that NFC being switched off
+  /// broke as failed, until it is reset.
   Future<void> _recheckNfc() async {
-    if (!mounted) return;
-    if (_readDocumentReaderState() is! DocumentReaderNfcUnavailable) return;
+    if (!mounted || !_waitsForNfc) return;
 
     final status = await ref
         .read(nfcStatusReaderProvider)()
         .catchError((_) => NfcStatus.notSupported);
-    if (!mounted || status != NfcStatus.enabled) return;
+    if (!mounted || !_waitsForNfc || status != NfcStatus.enabled) return;
 
+    setState(() => _nfcSwitchedOff = false);
     _getDocumentReader().reset();
+  }
+
+  bool get _waitsForNfc => switch (_readDocumentReaderState()) {
+    DocumentReaderNfcUnavailable() => true,
+    DocumentReaderFailed() => _nfcSwitchedOff,
+    _ => false,
+  };
+
+  /// After a failed read: was NFC switched off during it? A failing status
+  /// check counts as on, so the screen keeps the error and its retry.
+  Future<void> _checkNfcSwitchedOff() async {
+    final status = await ref
+        .read(nfcStatusReaderProvider)()
+        .catchError((_) => NfcStatus.enabled);
+    if (!mounted || status != NfcStatus.disabled) return;
+    if (_readDocumentReaderState() is! DocumentReaderFailed) return;
+    setState(() => _nfcSwitchedOff = true);
   }
 
   @override
@@ -243,6 +267,7 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
       _preparingIssuance = false;
       _wrongDocument = null;
       _failedAfterConnectionLoss = false;
+      _nfcSwitchedOff = false;
       _lastProgress = 0;
     });
     // Capture the root navigator context up front, outside the try. The Regula
@@ -475,11 +500,16 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
     ref.listen(_readerStateProvider, (previous, next) {
       if (next is DocumentReaderFailed) {
         _failedAfterConnectionLoss = previous is DocumentReaderReconnecting;
+        _checkNfcSwitchedOff();
       }
       if (next is DocumentReaderPending && previous is! DocumentReaderPending) {
         _autoStartScanning();
       }
     });
+
+    if (readerState is DocumentReaderFailed && _nfcSwitchedOff) {
+      return _buildStage(context, .nfcOff, readerState);
+    }
 
     if (_stageFor(readerState) case final stage?) {
       return _buildStage(context, stage, readerState);
