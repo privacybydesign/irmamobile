@@ -99,13 +99,26 @@ class _FlowBarHostState extends State<FlowBarHost> {
     onHeight: (h) => afterFrame(() => _height.value = h),
     child: AnimatedSwitcher(
       duration: YiviMotion.duration(context, const Duration(milliseconds: 200)),
+      // The new button is there at once, whole; the old one lies on top of
+      // it and fades away. So the pill never thins (two half-faded pills
+      // over the page flicker), only its words cross over.
+      transitionBuilder: (child, animation) => AnimatedBuilder(
+        animation: animation,
+        child: child,
+        builder: (context, child) {
+          final leaving =
+              animation.status == AnimationStatus.reverse ||
+              animation.status == AnimationStatus.dismissed;
+          return Opacity(opacity: leaving ? animation.value : 1, child: child);
+        },
+      ),
       // The buttons on one line: what is above them (a reason, the
-      // progress) grows or shrinks above it.
+      // progress) grows or shrinks above it. The old one on top.
       layoutBuilder: (shown, previous) => Stack(
         alignment: Alignment.bottomCenter,
         children: [
-          for (final p in previous) IgnorePointer(child: p),
           ?shown,
+          for (final p in previous) IgnorePointer(child: p),
         ],
       ),
       child: KeyedSubtree(

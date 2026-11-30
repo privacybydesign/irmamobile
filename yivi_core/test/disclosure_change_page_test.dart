@@ -283,6 +283,23 @@ void main() {
     Finder pill() =>
         find.descendant(of: bar, matching: find.byType(PrimaryPillButton));
     final rest = tester.getRect(pill().last);
+    // How opaque the most visible pill is: at least one is whole at every
+    // moment, so the button never thins and flickers.
+    double shown() {
+      var best = 0.0;
+      for (final e in pill().evaluate()) {
+        var o = 1.0;
+        e.visitAncestorElements((a) {
+          final w = a.widget;
+          if (w is Opacity) o *= w.opacity;
+          if (w is FadeTransition) o *= w.opacity.value;
+          return w.key != const Key("flow_bar");
+        });
+        if (o > best) best = o;
+      }
+      return best;
+    }
+
     expect(find.descendant(of: bar, matching: find.text("Deel")), findsOne);
 
     await tester.tap(find.byKey(DisclosureKeys.pile));
@@ -291,6 +308,7 @@ void main() {
       for (final e in pill().evaluate()) {
         expect(tester.getRect(find.byWidget(e.widget)), rest);
       }
+      expect(shown(), 1);
     }
     await tester.pumpAndSettle();
     expect(_page, findsOneWidget);
@@ -306,6 +324,7 @@ void main() {
       for (final e in pill().evaluate()) {
         expect(tester.getRect(find.byWidget(e.widget)), rest);
       }
+      expect(shown(), 1);
     }
     await tester.pumpAndSettle();
     expect(find.descendant(of: bar, matching: find.text("Deel")), findsOne);
