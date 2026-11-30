@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Changed
+- "Need help?" no longer shows an organisation's web address below its name, in the recent and search lists and on the contact page: some requestors have addresses that only confuse. The contact page still shows the organisation's support email. The bar of the help pages says "Help" instead of repeating the "Need help?" question above each page's own question
 
 ## [8.5.0] - 2026-11-24
 ### Added
