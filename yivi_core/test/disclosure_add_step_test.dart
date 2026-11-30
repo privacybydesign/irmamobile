@@ -107,7 +107,7 @@ void main() {
         find.text("Nog één kaartje, dan zie je wat je deelt"),
         findsOneWidget,
       );
-      expect(find.bySemanticsLabel("E-mailadres toevoegen"), findsOneWidget);
+      expect(find.bySemanticsLabel("Voeg E-mailadres toe"), findsOneWidget);
       // The row of a choice that was fine is not there.
       expect(_row(0), findsNothing);
     });
@@ -130,7 +130,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.bySemanticsLabel("Persoonsgegevens toevoegen"),
+        find.bySemanticsLabel("Voeg Persoonsgegevens toe"),
         findsOneWidget,
       );
     });
@@ -140,7 +140,7 @@ void main() {
       expect(find.text("Voeg eerst toe wat nog ontbreekt"), findsOneWidget);
       expect(_inRow(0, "Persoonsgegevens + Adres"), findsOneWidget);
       expect(_inRow(0, "Horen bij elkaar · 1 van 2 in je app"), findsOneWidget);
-      expect(find.text("Adres toevoegen"), findsOneWidget);
+      expect(find.text("Voeg Adres toe"), findsOneWidget);
       expect(
         find.text("Nog één ding, dan zie je wat je deelt"),
         findsOneWidget,
@@ -171,7 +171,7 @@ void main() {
       );
       expect(_inRow(0, "Verlopen. Voeg het opnieuw toe."), findsOneWidget);
       expect(
-        find.bySemanticsLabel("Paspoort opnieuw toevoegen"),
+        find.bySemanticsLabel("Voeg Paspoort opnieuw toe"),
         findsOneWidget,
       );
     });
@@ -188,7 +188,7 @@ void main() {
       await _pump(tester, _session(ingetrokken()));
       expect(_inRow(0, "Ingetrokken. Voeg het opnieuw toe."), findsOneWidget);
       expect(
-        find.bySemanticsLabel("Persoonsgegevens opnieuw toevoegen"),
+        find.bySemanticsLabel("Voeg Persoonsgegevens opnieuw toe"),
         findsOneWidget,
       );
     });
@@ -222,7 +222,7 @@ void main() {
       expect(_inRow(0, "In je app: Woonplaats Utrecht"), findsOneWidget);
       expect(_inRow(0, "Gevraagd: Woonplaats Rijnstad"), findsOneWidget);
       expect(find.byKey(DisclosureKeys.addStepHelp), findsOneWidget);
-      expect(find.bySemanticsLabel("Adres opnieuw ophalen"), findsOneWidget);
+      expect(find.bySemanticsLabel("Haal Adres opnieuw op"), findsOneWidget);
       expect(find.textContaining("telt niet mee"), findsNothing);
     });
 
@@ -259,7 +259,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text("Je deelt niets"), findsOneWidget);
-      await tester.tap(find.text("Sluiten"));
+      await tester.tap(find.text("Sluit"));
       expect(run.closes, hasLength(1));
     });
 
@@ -348,7 +348,7 @@ void main() {
 
     testWidgets("one way: the sheet opens on the card", (tester) async {
       await _pump(tester, _session(ontbreekt()));
-      await tester.tap(find.bySemanticsLabel("E-mailadres toevoegen"));
+      await tester.tap(find.bySemanticsLabel("Voeg E-mailadres toe"));
       await tester.pumpAndSettle();
       expect(find.byKey(DisclosureKeys.addPicker), findsNothing);
       expect(find.byType(AddSheet), findsOneWidget);

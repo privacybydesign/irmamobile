@@ -326,7 +326,7 @@ class _ChoiceCard extends ConsumerWidget {
     final wallet = ref.watch(walletCardsProvider);
     final i = change.choice;
     String kindLink(DisclosureSlot slot) => t("share.change.pick_kind", {
-      "another": anotherOf(context, slotName(slot)),
+      "another": anotherOf(context, slotName(slot), midSentence: true),
       "name": slotName(slot),
     });
 

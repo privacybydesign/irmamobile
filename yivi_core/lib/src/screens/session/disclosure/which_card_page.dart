@@ -269,6 +269,7 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
                       "another": anotherOf(
                         context,
                         slotName(sheet.addable.single),
+                        midSentence: true,
                       ),
                       "name": slotName(sheet.addable.single),
                     })

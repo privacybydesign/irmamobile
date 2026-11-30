@@ -6,7 +6,6 @@ import "../../helpers/eudi_issuance_helpers.dart";
 import "../../helpers/eudi_stack_helpers.dart";
 import "../../helpers/helpers.dart";
 import "../../irma_binding.dart";
-import "../../util.dart";
 import "../mdoc_disclosure_helpers.dart";
 
 /// Test 20: a requested value with several acceptable values on a non-boolean
@@ -59,10 +58,10 @@ Future<void> pidRequestedValueTwoMatchTest(
   expect(findSheetAddRow("eu.europa.ec.eudi.pid.1"), findsNothing);
   expect(find.text("Rotterdam", skipOffstage: false), findsNothing);
 
-  // Both rows lead with the family name ("Doe"), so go by position: oldest
-  // first, the Amsterdam PID. Pick it and choose; the sheet closes.
-  await tester.tapAndSettle(rows.at(0));
-  await chooseInSheet(tester);
+  // Both rows lead with the family name ("Doe"); pick the Amsterdam PID by
+  // its city (irmago's order of cards issued seconds apart is not fixed)
+  // and choose; the page closes.
+  await pickOwned(tester, "Amsterdam");
   await evaluateCredentialCard(
     tester,
     findShareSlot(0),

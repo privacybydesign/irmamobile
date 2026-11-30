@@ -305,7 +305,9 @@ class _DisclosureOverviewPageState
           ? null
           : risky
           ? () async {
-              if (await _confirmShareAnyway(requestor)) share();
+              if (await _confirmShareAnyway(requestor, signing: signing)) {
+                share();
+              }
             }
           : share,
     );
@@ -430,8 +432,12 @@ class _DisclosureOverviewPageState
       list.isNotEmpty && list.first is _Gap ? list.sublist(1) : list;
 
   /// "Delen met een partij die Yivi niet kent?": the safe answer is the big
-  /// button.
-  Future<bool> _confirmShareAnyway(String requestor) async {
+  /// button. When [signing], its buttons say so ("Onderteken niet",
+  /// "Onderteken toch").
+  Future<bool> _confirmShareAnyway(
+    String requestor, {
+    required bool signing,
+  }) async {
     String t(String key) => context.tr(key, {"requestor": requestor});
     return await showDialog<bool>(
           context: context,
@@ -447,12 +453,20 @@ class _DisclosureOverviewPageState
               PrimaryPillButton(
                 key: DisclosureKeys.anywayCancel,
                 size: PillSize.regular,
-                label: t("share.trust.confirm.dont_share"),
+                label: t(
+                  signing
+                      ? "share.trust.confirm.dont_sign"
+                      : "share.trust.confirm.dont_share",
+                ),
                 onPressed: () => Navigator.of(dialogContext).pop(false),
               ),
               PillButton(
                 key: DisclosureKeys.anywayConfirm,
-                label: t("share.trust.risky.share_anyway"),
+                label: t(
+                  signing
+                      ? "share.trust.risky.sign_anyway"
+                      : "share.trust.risky.share_anyway",
+                ),
                 style: PillStyle.danger,
                 onPressed: () => Navigator.of(dialogContext).pop(true),
               ),

@@ -8,8 +8,8 @@ import "support/test_app.dart";
 /// A label that names a card falls back to a generic one when it does not
 /// fit on one line; screen readers hear the full label either way.
 void main() {
-  const full = "Demo E-mailadres toevoegen";
-  const short = "Toevoegen";
+  const full = "Voeg Demo E-mailadres toe";
+  const short = "Voeg toe";
 
   Future<void> pumpAt(WidgetTester tester, double width, Widget child) =>
       pumpTestApp(

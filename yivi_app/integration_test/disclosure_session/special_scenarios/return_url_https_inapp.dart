@@ -50,7 +50,7 @@ Future<void> returnUrlHttpsInAppTest(
   final back = find.byKey(const Key("ok_button"));
   await tester.waitFor(back);
   expect(
-    find.descendant(of: back, matching: find.text("Back to example.com")),
+    find.descendant(of: back, matching: find.text("Go back to example.com")),
     findsOneWidget,
   );
   expect(externalLaunches, isEmpty);

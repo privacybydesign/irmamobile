@@ -303,7 +303,7 @@ void main() {
       );
       await _settle(tester);
       // The website step of adding a card, full screen: where it goes, and
-      // "To {host}" in the bar.
+      // "Go to {host}" in the bar.
       expect(find.byType(IssueWebsiteScreen), findsOneWidget);
       expect(find.byKey(const Key("sheet_website_steps")), findsOneWidget);
       expect(find.text("issuer.example"), findsWidgets);
@@ -479,9 +479,9 @@ void main() {
       await _settle(tester);
 
       expect(find.byType(IssuanceSuccessScreen), findsOneWidget);
-      expect(find.text("Back to Test Verifier"), findsOneWidget);
+      expect(find.text("Go back to Test Verifier"), findsOneWidget);
       expect(h.browser.opened, isEmpty);
-      await tester.tap(find.text("Back to Test Verifier"));
+      await tester.tap(find.text("Go back to Test Verifier"));
       await _settle(tester);
       expect(_request, findsOneWidget);
       expect(h.observer.names, ["/home", "/session"]);

@@ -1407,7 +1407,8 @@
       "confirm": {
         "title": "Partager avec une partie que Yivi ne connaît pas ?",
         "text": "{requestor} reçoit les données de cette page. Vous ne pourrez pas revenir en arrière.",
-        "dont_share": "Ne pas partager"
+        "dont_share": "Ne pas partager",
+        "dont_sign": "Ne pas signer"
       },
       "sheet": {
         "name": "Organisations connues et inconnues",

@@ -1407,7 +1407,8 @@
       "confirm": {
         "title": "Mit einer Partei teilen, die Yivi nicht kennt?",
         "text": "{requestor} bekommt die Daten auf dieser Seite. Du kannst das nicht rückgängig machen.",
-        "dont_share": "Nicht teilen"
+        "dont_share": "Nicht teilen",
+        "dont_sign": "Nicht unterschreiben"
       },
       "sheet": {
         "name": "Bekannte und unbekannte Organisationen",

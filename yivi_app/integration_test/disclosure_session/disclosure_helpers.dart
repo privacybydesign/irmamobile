@@ -28,7 +28,7 @@ final _changeDone = find.byKey(const Key("change_done"));
 /// Whether the change page is open.
 bool onChangePage() => _changePage.evaluate().isNotEmpty;
 
-/// Goes back to the overview: "Done" on the change page, "See what you
+/// Goes back to the overview: "Continue" on the change page, "See what you
 /// share" on a finished add step.
 Future<void> toOverview(WidgetTester tester) async {
   if (onChangePage()) {
@@ -396,7 +396,7 @@ Future<void> tapSpot(WidgetTester tester, int i) async {
   expect(findChoiceSheet(), findsOneWidget);
 }
 
-/// Taps "Next" on the details in the open sheet (step 1 of 3), then "To
+/// Taps "Continue" on the details in the open sheet (step 1 of 3), then "Go to
 /// {host}" on the page that says where adding goes (step 2): the issuer's
 /// website opens while the sheet waits (see [startAdding]).
 Future<void> tapAddOnDetails(WidgetTester tester) async {
@@ -614,7 +614,7 @@ Future<void> pickOwned(WidgetTester tester, String text) async {
 }
 
 /// The button of the open choice page, which applies what is picked and
-/// goes back: "Choose", "Done" where several are ticked, or "Done" where
+/// goes back: "Choose", "Continue" where several are ticked, or "Continue" where
 /// there is nothing to pick.
 Future<void> chooseInSheet(WidgetTester tester) async {
   for (final key in const [
@@ -634,12 +634,12 @@ Future<void> chooseInSheet(WidgetTester tester) async {
 
 /// Adds [credentialId] from the open sheet: "＋ Another …" (adding goes on
 /// in the same sheet, or opens one from the add step), the way in "Choose
-/// what to add" when that comes, then "Next" and the issuer's step on its
+/// what to add" when that comes, then "Continue" and the issuer's step on its
 /// details.
 ///
 /// In tests the website does not open (see [pumpYiviApp]); tests then issue
 /// the card directly, as the website would. That issuance shows in the
-/// sheet (step 3), and "Back to …" closes it, and the choice page it was
+/// sheet (step 3), and "Go back to …" closes it, and the choice page it was
 /// opened over, with the new card
 /// selected; [issueCredentials] does both.
 Future<void> startAdding(WidgetTester tester, String credentialId) async {

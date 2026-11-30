@@ -68,10 +68,15 @@ String problemWord(BuildContext context, CardProblem problem) =>
     });
 
 /// "Ander e-mailadres" / "Andere identiteitskaart": another card of the type
-/// [name], at the start of a link. Dutch guesses de/het from the last word
-/// and falls back to "Ander(e)"; the other languages say "another …" in
-/// their own way.
-String anotherOf(BuildContext context, String name) {
+/// [name], at the start of a link; with [midSentence] in the middle of one,
+/// after its verb ("Kies ander e-mailadres"), so not capitalised in Dutch.
+/// Dutch guesses de/het from the last word and falls back to "Ander(e)";
+/// the other languages say "another …" in their own way.
+String anotherOf(
+  BuildContext context,
+  String name, {
+  bool midSentence = false,
+}) {
   final lang = context.lang;
   final lower = inSentence(name, language: lang);
   switch (lang) {
@@ -82,7 +87,7 @@ String anotherOf(BuildContext context, String name) {
           : _deEndings.any(last.endsWith)
           ? "Andere"
           : "Ander(e)";
-      return "$prefix $lower";
+      return "${midSentence ? prefix.toLowerCase() : prefix} $lower";
     case "de":
       return "Andere Karte „$name“";
     case "fr":

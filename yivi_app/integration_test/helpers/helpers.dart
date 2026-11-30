@@ -433,7 +433,7 @@ Future<void> issueCredentials(
     final back = find.byKey(const Key("sheet_back_to_request"));
     await tester.waitFor(back);
     expect(
-      find.descendant(of: back, matching: find.textContaining("Back to ")),
+      find.descendant(of: back, matching: find.textContaining("Go back to ")),
       findsOneWidget,
     );
     await tester.tapAndSettle(back);
@@ -453,8 +453,12 @@ Future<void> issueCredentials(
 
   if (nested && !declineOffer) {
     await tester.waitFor(find.byType(IssuanceSuccessScreen));
+    // The button names where it goes back to (the text above it may too).
     expect(
-      find.textContaining("Back to "),
+      find.descendant(
+        of: find.byKey(const Key("ok_button")),
+        matching: find.textContaining("Go back to "),
+      ),
       forRequest ? findsOneWidget : findsNothing,
     );
     await tester.tapAndSettle(find.byKey(const Key("ok_button")));

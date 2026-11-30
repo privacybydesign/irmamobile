@@ -195,7 +195,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tester.tap(find.text("Back to Webshop"));
+      await tester.tap(find.text("Go back to Webshop"));
       expect(dismissed, 1);
     });
 
@@ -227,7 +227,7 @@ void main() {
       );
 
       expect(find.byType(IssuanceSuccessScreen), findsOneWidget);
-      expect(find.text("Back to Test Verifier"), findsOneWidget);
+      expect(find.text("Go back to Test Verifier"), findsOneWidget);
     });
   });
 
@@ -491,7 +491,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const Key("ok_button")),
-          matching: find.text("Back to webshop.example"),
+          matching: find.text("Go back to webshop.example"),
         ),
         findsOneWidget,
       );
@@ -505,7 +505,7 @@ void main() {
       var back = 0;
       await pump(tester, shared: [email], onBackToWebsite: () => back++);
 
-      expect(find.text("Back to the website"), findsOneWidget);
+      expect(find.text("Go back to the website"), findsOneWidget);
       await tester.tap(find.byKey(const Key("ok_button")));
       expect(back, 1);
     });
@@ -545,8 +545,9 @@ void main() {
     testWidgets("nothing shared", (tester) async {
       await pump(tester);
 
-      // The title, and the Done button.
-      expect(find.text("Done"), findsNWidgets(2));
+      // The title, and the Close button.
+      expect(find.text("Done"), findsOneWidget);
+      expect(find.text("Close"), findsOneWidget);
       expect(
         find.text(
           "Webshop received no data from you. You can find this in Activity.",

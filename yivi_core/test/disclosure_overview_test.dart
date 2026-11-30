@@ -194,8 +194,8 @@ void main() {
       expect(find.text("Niets is verplicht."), findsOneWidget);
       expect(find.byKey(DisclosureKeys.values), findsNothing);
       expect(find.byKey(DisclosureKeys.pile), findsNothing);
-      expect(find.text("Doorgaan zonder te delen"), findsOneWidget);
-      await tester.tap(find.text("Doorgaan zonder te delen"));
+      expect(find.text("Deel niets"), findsOneWidget);
+      await tester.tap(find.text("Deel niets"));
       expect(spy.shares.single.$1.map((c) => c.option), [-1, -1]);
     });
 
@@ -207,13 +207,13 @@ void main() {
       );
       expect(find.text("sanne@example.nl"), findsOneWidget);
       expect(find.byKey(DisclosureKeys.pile), findsOneWidget);
-      expect(find.text("Delen"), findsOneWidget);
+      expect(find.text("Deel"), findsOneWidget);
     });
   });
 
   testWidgets("Delen sends the answer and the cards", (tester) async {
     final spy = await _pump(tester, _session(eenvoudig()));
-    await tester.tap(find.text("Delen"));
+    await tester.tap(find.text("Deel"));
     final (choices, cards) = spy.shares.single;
     expect(
       choices.single.slots.single.credentials.single.credentialHash,
@@ -230,7 +230,7 @@ void main() {
     expect(find.text("Je ondertekent een bericht voor"), findsOneWidget);
     expect(find.text("HET BERICHT"), findsOneWidget);
     expect(find.text("DIT ZET JE ERONDER"), findsOneWidget);
-    expect(find.text("Ondertekenen"), findsWidgets);
+    expect(find.text("Onderteken"), findsWidgets);
   });
 
   testWidgets("share and receive", (tester) async {
@@ -249,7 +249,7 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text("DIT KRIJG JE TERUG"), findsOneWidget);
-    expect(find.text("Delen en ontvangen"), findsOneWidget);
+    expect(find.text("Deel en ontvang"), findsOneWidget);
   });
 
   group("kept values", () {
@@ -356,14 +356,14 @@ void main() {
       await _pump(tester, _session(nietsnodig(), verified: false));
       expect(find.byKey(DisclosureKeys.trustWash), findsOneWidget);
       expect(find.byKey(DisclosureKeys.reason), findsNothing);
-      expect(find.text("Doorgaan zonder te delen"), findsOneWidget);
+      expect(find.text("Deel niets"), findsOneWidget);
     });
 
     testWidgets("the reason, Toch delen, and the dialog first", (tester) async {
       final spy = await _pump(tester, _session(eenvoudig(), verified: false));
       expect(find.byKey(DisclosureKeys.trustWash), findsOneWidget);
       expect(find.text("Deel alleen als je Webshop vertrouwt"), findsOneWidget);
-      await tester.tap(find.text("Toch delen"));
+      await tester.tap(find.text("Deel toch"));
       await tester.pumpAndSettle();
       expect(spy.shares, isEmpty);
       expect(
@@ -374,7 +374,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(spy.shares, isEmpty);
 
-      await tester.tap(find.text("Toch delen"));
+      await tester.tap(find.text("Deel toch"));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(DisclosureKeys.anywayConfirm));
       await tester.pumpAndSettle();

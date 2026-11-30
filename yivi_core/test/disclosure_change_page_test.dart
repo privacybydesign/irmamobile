@@ -94,15 +94,15 @@ void main() {
 
   testWidgets("the links of small choices", (tester) async {
     await _pump(tester, _session(drie()));
-    expect(_text(tester, "change_pick_0"), "Ander kaartje kiezen");
-    expect(_text(tester, "change_pick_1"), "Ander e-mailadres kiezen");
+    expect(_text(tester, "change_pick_0"), "Kies ander kaartje");
+    expect(_text(tester, "change_pick_1"), "Kies ander e-mailadres");
   });
 
   testWidgets("de/het: Andere toetsinschrijving", (tester) async {
     await _pump(tester, _session(toets()));
     expect(
       _text(tester, "change_pick_slot_0_exam"),
-      "Andere toetsinschrijving kiezen",
+      "Kies andere toetsinschrijving",
     );
     expect(_link("change_pick_slot_0_personal"), findsNothing);
     expect(_link("change_combination_0"), findsNothing);
@@ -117,7 +117,7 @@ void main() {
     tester,
   ) async {
     await _pump(tester, _session(opties()));
-    expect(_text(tester, "change_combination_0"), "Andere combinatie kiezen");
+    expect(_text(tester, "change_combination_0"), "Kies andere combinatie");
     expect(find.byKey(const Key("change_slot_0_passport")), findsOneWidget);
     expect(find.byKey(const Key("change_slot_0_adr")), findsOneWidget);
   });
@@ -144,7 +144,7 @@ void main() {
     ) async {
       await _pump(tester, _session(rijbewijs()));
       expect(find.text("OPTIONEEL"), findsOneWidget);
-      expect(_text(tester, "change_optional_link_1"), "Ook delen");
+      expect(_text(tester, "change_optional_link_1"), "Deel ook");
       await tester.tap(_link("change_optional_link_1"));
       await tester.pumpAndSettle();
       expect(find.text("06 12345678"), findsOneWidget);
@@ -163,7 +163,7 @@ void main() {
       );
       expect(
         _text(tester, "change_optional_link_1"),
-        "Mobiel telefoonnummer toevoegen",
+        "Voeg Mobiel telefoonnummer toe",
       );
       expect(find.text("Nog niet in je app"), findsOneWidget);
     });
@@ -171,7 +171,7 @@ void main() {
     testWidgets("several combinations", (tester) async {
       await _pump(tester, _session(stressopt()));
       expect(find.text("Twee mogelijkheden"), findsOneWidget);
-      expect(_text(tester, "change_optional_link_1"), "Combinatie kiezen");
+      expect(_text(tester, "change_optional_link_1"), "Kies een combinatie");
     });
   });
 
@@ -283,7 +283,7 @@ void main() {
     Finder pill() =>
         find.descendant(of: bar, matching: find.byType(PrimaryPillButton));
     final rest = tester.getRect(pill().last);
-    expect(find.descendant(of: bar, matching: find.text("Delen")), findsOne);
+    expect(find.descendant(of: bar, matching: find.text("Deel")), findsOne);
 
     await tester.tap(find.byKey(DisclosureKeys.pile));
     for (var i = 0; i < 8; i++) {
@@ -294,7 +294,10 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(_page, findsOneWidget);
-    expect(find.descendant(of: bar, matching: find.text("Klaar")), findsOne);
+    expect(
+      find.descendant(of: bar, matching: find.text("Ga verder")),
+      findsOne,
+    );
     expect(tester.getRect(pill().last), rest);
 
     await tester.tap(find.byKey(const Key("change_done")));
@@ -305,7 +308,7 @@ void main() {
       }
     }
     await tester.pumpAndSettle();
-    expect(find.descendant(of: bar, matching: find.text("Delen")), findsOne);
+    expect(find.descendant(of: bar, matching: find.text("Deel")), findsOne);
   });
 
   testWidgets("a photo opens full screen over the flow and its bar", (

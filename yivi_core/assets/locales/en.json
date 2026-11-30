@@ -222,7 +222,7 @@
       "staging": "Staging (test environment)",
       "title": "Adding data",
       "details": {
-        "get_button": "Next",
+        "get_button": "Continue",
         "you_get": "This goes in your app",
         "title_add": "Add {name}",
         "how_email": "You enter your e-mail address. Yivi sends you a code, which you type in here. Then your e-mail address is in your app.",
@@ -245,7 +245,7 @@
       "in_your_app": "In your app",
       "website": {
         "heading": "Continue on the website",
-        "open": "To {host}",
+        "open": "Go to {host}",
         "step_open": "Your browser opens {host}",
         "step_do": "You do there what {issuer} asks",
         "step_back": "Yivi opens again by itself, back at this request",
@@ -632,7 +632,7 @@
       "text": "The data has been successfully added to Yivi",
       "added_one": "{name} has been added to Yivi.",
       "added_many": "These {count} cards have been added to Yivi.",
-      "back_to": "Back to {requestor}",
+      "back_to": "Go back to {requestor}",
       "added_one_back": "The card is now in your app. Go back to {requestor} to continue.",
       "added_many_back": "The {count} cards are now in your app. Go back to {requestor} to continue."
     },
@@ -1368,10 +1368,10 @@
       "title_signature": "Signed for {requestor}",
       "title_none": "Done",
       "text_none": "{requestor} received no data from you. You can find this in Activity.",
-      "button": "Done",
+      "button": "Close",
       "in_activity": "You'll find this in Activity.",
       "next": {
-        "return_head": "Back to {host}",
+        "return_head": "Go back to {host}",
         "back_head": "Go back to the website",
         "back_text": "Tap ◀ with the name of the app you came from, at the top left of your screen."
       },
@@ -1379,7 +1379,7 @@
       "shared_one": "{name} has been shared.",
       "shared_many": "{count} cards have been shared.",
       "other_device": "Continue on your other device.",
-      "back_website": "Back to the website",
+      "back_website": "Go back to the website",
       "signed_text": "You signed this message.",
       "more": "{requestor} has another request.",
       "continue": "Continue"
@@ -1407,7 +1407,8 @@
       "confirm": {
         "title": "Share with a party Yivi doesn't know?",
         "text": "{requestor} gets the data on this page. You can't take this back.",
-        "dont_share": "Don't share"
+        "dont_share": "Don't share",
+        "dont_sign": "Don't sign"
       },
       "sheet": {
         "name": "Known and unknown organisations",
@@ -1643,7 +1644,7 @@
       "title_sign": "Choose what you sign with",
       "lead": "Your data comes from these cards.",
       "lead_sign": "You sign the message with these cards.",
-      "done": "Done",
+      "done": "Continue",
       "pick_card": "Choose another card",
       "pick_kind": "Choose {another}",
       "pick_several": "Choose which you share",

@@ -237,7 +237,7 @@ void main() {
     ) async {
       await _open(tester, drie(), "change_pick_0");
       await _tap(tester, _row("dr-1"));
-      await _tap(tester, find.text("Ander kaartje toevoegen"));
+      await _tap(tester, find.text("Voeg ander kaartje toe"));
       Finder addRow(String kind) => find.byWidgetPredicate(
         (w) =>
             w.key is ValueKey<String> &&
@@ -320,11 +320,11 @@ void main() {
       await _open(tester, eenvoudig(), "change_pick_0");
       expect(_choose, findsNothing);
       expect(
-        find.bySemanticsLabel("Ander e-mailadres toevoegen"),
+        find.bySemanticsLabel("Voeg ander e-mailadres toe"),
         findsOneWidget,
       );
       expect(
-        find.descendant(of: _done, matching: find.text("Klaar")),
+        find.descendant(of: _done, matching: find.text("Ga verder")),
         findsOneWidget,
       );
       await _tap(tester, _done);
@@ -576,7 +576,7 @@ void main() {
         "the add step, one way",
         (tester) async {
           await pumpAddStep(tester, ontbreekt());
-          await _tap(tester, find.bySemanticsLabel("E-mailadres toevoegen"));
+          await _tap(tester, find.bySemanticsLabel("Voeg E-mailadres toe"));
         },
       ),
       (
@@ -597,7 +597,7 @@ void main() {
         "a choice page, several ways",
         (tester) async {
           await _open(tester, drie(), "change_pick_0");
-          await _tap(tester, find.text("Ander kaartje toevoegen"));
+          await _tap(tester, find.text("Voeg ander kaartje toe"));
         },
       ),
       (
@@ -676,18 +676,18 @@ void main() {
 
     testWidgets("a card on its own: no such line", (tester) async {
       await pumpAddStep(tester, ontbreekt());
-      await _tap(tester, find.bySemanticsLabel("E-mailadres toevoegen"));
+      await _tap(tester, find.bySemanticsLabel("Voeg E-mailadres toe"));
       expect(find.byKey(const Key("add_details_card_of_set")), findsNothing);
       expect(find.textContaining("Voor Webshop"), findsNothing);
     });
 
     testWidgets("Gelukt inside a request: Terug naar {partij}", (tester) async {
       await pumpAddStep(tester, ontbreekt());
-      await _tap(tester, find.bySemanticsLabel("E-mailadres toevoegen"));
+      await _tap(tester, find.bySemanticsLabel("Voeg E-mailadres toe"));
       final host = tester.widget<IssueSheet>(find.byType(IssueSheet)).host;
       final action = host.successAction(const []);
       expect(action.key, const Key("sheet_back_to_request"));
-      expect(action.label, "Terug naar Webshop");
+      expect(action.label, "Ga terug naar Webshop");
     });
   });
 

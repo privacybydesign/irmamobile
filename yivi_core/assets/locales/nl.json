@@ -222,7 +222,7 @@
       "staging": "Staging (testomgeving)",
       "title": "Gegevens toevoegen",
       "details": {
-        "get_button": "Volgende",
+        "get_button": "Ga verder",
         "you_get": "Dit komt in je app",
         "title_add": "{name} toevoegen",
         "how_email": "Je vult je e-mailadres in. Yivi stuurt je een code; die typ je hier in. Daarna staat je e-mailadres in je app.",
@@ -245,14 +245,14 @@
       "in_your_app": "In je app",
       "website": {
         "heading": "Ga verder op de website",
-        "open": "Naar {host}",
+        "open": "Ga naar {host}",
         "step_open": "Je browser opent {host}",
         "step_do": "Je doet daar wat {issuer} vraagt",
         "step_back": "Yivi opent vanzelf weer, terug bij dit verzoek",
         "not_done": "Nog niet klaar op de website?",
         "not_done_body": "{issuer} heeft nog niets gestuurd. Ga verder op de website. Als je daar klaar bent, opent Yivi vanzelf weer.",
         "continue": "Verder op de website",
-        "other": "Iets anders kiezen",
+        "other": "Kies iets anders",
         "lead": "{issuer} geeft het kaartje uit op hun website. Die opent in je browser."
       }
     },
@@ -386,7 +386,7 @@
     "blocked_title": "App geblokkeerd",
     "button_ok": "OK",
     "button_send_to_irma": "Stuur deze melding naar Yivi",
-    "button_show_error": "Technische details tonen",
+    "button_show_error": "Toon technische details",
     "button_retry": "Opnieuw proberen",
     "button_back": "Terug",
     "button_reset": "Begin opnieuw",
@@ -410,7 +410,7 @@
     },
     "expired_title": "Sessie verlopen",
     "no_internet_title": "Geen internetverbinding",
-    "button_hide_error": "Technische details verbergen"
+    "button_hide_error": "Verberg technische details"
   },
   "need_help": {
     "the_organisation": "de organisatie",
@@ -635,7 +635,7 @@
       "text": "De gegevens zijn succesvol aan Yivi toegevoegd.",
       "added_one": "{name} is aan Yivi toegevoegd.",
       "added_many": "Deze {count} kaartjes zijn aan Yivi toegevoegd.",
-      "back_to": "Terug naar {requestor}",
+      "back_to": "Ga terug naar {requestor}",
       "added_one_back": "Het kaartje staat nu in je app. Ga terug naar {requestor} om verder te gaan.",
       "added_many_back": "De {count} kaartjes staan nu in je app. Ga terug naar {requestor} om verder te gaan."
     },
@@ -645,8 +645,8 @@
         "header": "{issuer} vraagt een transactiecode",
         "body": "{issuer} heeft je een transactiecode gestuurd. Voer deze hieronder in om {credential} te ontvangen.",
         "body_multiple": "{issuer} heeft je een transactiecode gestuurd. Voer deze hieronder in om {count} gegevens te ontvangen.",
-        "continue": "Doorgaan",
-        "cancel": "Annuleren",
+        "continue": "Ga verder",
+        "cancel": "Annuleer",
         "invalid_code_error-0": "Onjuiste code. Nog {count} pogingen over.",
         "invalid_code_error-1": "Onjuiste code. Nog {count} poging over.",
         "invalid_code_error-2": "Onjuiste code. Nog {count} pogingen over.",
@@ -663,7 +663,7 @@
       }
     },
     "question": {
-      "add_anyway": "Toch toevoegen",
+      "add_anyway": "Voeg toch toe",
       "risky_reason": "Voeg dit alleen toe als je {issuer} vertrouwt"
     },
     "trust": {
@@ -910,8 +910,8 @@
     "cancel": "Annuleren",
     "confirm": "Bevestigen",
     "delete": "Verwijderen",
-    "continue": "Doorgaan",
-    "retry": "Opnieuw proberen",
+    "continue": "Ga verder",
+    "retry": "Probeer opnieuw",
     "error": "Er is iets misgegaan",
     "unknown": "Onbekend",
     "go_back": "Ga terug",
@@ -1337,9 +1337,9 @@
       "share_receive": "Delen en ontvangen"
     },
     "button": {
-      "share": "Delen",
-      "sign_and_share": "Ondertekenen",
-      "close": "Sluiten"
+      "share": "Deel",
+      "sign_and_share": "Onderteken",
+      "close": "Sluit"
     },
     "section": {
       "you_share": "Dit deel je",
@@ -1353,10 +1353,10 @@
       "card_of_set": "Kaartje {n} van {total}",
       "stop_title": "Stoppen met {name} toevoegen?",
       "stop_text": "Wat je tot nu toe deed gaat verloren en er wordt niets toegevoegd. {requestor} vraagt er nog steeds om.",
-      "stop_confirm": "Stoppen",
-      "keep_going": "Doorgaan",
+      "stop_confirm": "Stop",
+      "keep_going": "Ga door",
       "together_added": "{name} staat in je app. {requestor} heeft ook {next} nodig: voeg die nu toe.",
-      "together_add_next": "{next} toevoegen",
+      "together_add_next": "Voeg {next} toe",
       "later": "Later",
       "added_one": "Het kaartje staat nu in je app. Ga terug om je gegevens te delen.",
       "added_many": "De {count} kaartjes staan nu in je app. Ga terug om je gegevens te delen.",
@@ -1368,10 +1368,10 @@
       "title_signature": "Ondertekend voor {requestor}",
       "title_none": "Klaar",
       "text_none": "{requestor} heeft geen gegevens van je ontvangen. Je vindt dit terug in Activiteit.",
-      "button": "Klaar",
+      "button": "Sluit",
       "in_activity": "Je vindt dit terug in Activiteit.",
       "next": {
-        "return_head": "Terug naar {host}",
+        "return_head": "Ga terug naar {host}",
         "back_head": "Ga terug naar de website",
         "back_text": "Tik linksboven in je scherm op ◀ met de naam van de app waar je vandaan kwam."
       },
@@ -1379,10 +1379,10 @@
       "shared_one": "{name} is gedeeld.",
       "shared_many": "{count} kaartjes zijn gedeeld.",
       "other_device": "Ga verder op je andere apparaat.",
-      "back_website": "Terug naar de website",
+      "back_website": "Ga terug naar de website",
       "signed_text": "Je hebt dit bericht ondertekend.",
       "more": "{requestor} heeft nog een verzoek.",
-      "continue": "Verder"
+      "continue": "Ga verder"
     },
     "call": {
       "title": "Gedeeld. Bel nu {requestor}",
@@ -1400,14 +1400,15 @@
       "card_semantics": "{name}, {status}. Wat betekent dit?",
       "risky": {
         "reason": "Deel alleen als je {requestor} vertrouwt",
-        "share_anyway": "Toch delen",
-        "sign_anyway": "Toch ondertekenen",
+        "share_anyway": "Deel toch",
+        "sign_anyway": "Onderteken toch",
         "reason_sign": "Onderteken alleen als je {requestor} vertrouwt"
       },
       "confirm": {
         "title": "Delen met een partij die Yivi niet kent?",
         "text": "{requestor} krijgt de gegevens op deze pagina. Je kunt dit niet terugdraaien.",
-        "dont_share": "Niet delen"
+        "dont_share": "Deel niet",
+        "dont_sign": "Onderteken niet"
       },
       "sheet": {
         "name": "Bekende en onbekende organisaties",
@@ -1447,7 +1448,7 @@
           "portal_text": "Op het Yivi Portal",
           "eu_list": "Wat is de Europese vertrouwenslijst?",
           "eu_list_text": "Vertrouwensdiensten waar EU-landen toezicht op houden",
-          "dont_share": "Niet delen",
+          "dont_share": "Deel niet",
           "dont_share_text": "Sluit dit verzoek. Er wordt niets verstuurd.",
           "contact": "Neem contact op met {requestor}",
           "contact_text": "Vraag het via een kanaal dat je al vertrouwt.",
@@ -1461,7 +1462,7 @@
       "link_text": "Hoe dit verzoek in elkaar zit, voor wie het wil weten",
       "title": "Technische details",
       "intro": "Voor wie het wil weten. Je hebt dit niet nodig om te beslissen.",
-      "copy": "Alle details kopiëren",
+      "copy": "Kopieer alle details",
       "copied": "Gekopieerd",
       "card": "{format} · van {issuer}",
       "group": {
@@ -1528,12 +1529,12 @@
       "hint_many_sign": "Je kunt nog {count} dingen toevoegen als je wil",
       "heading": "Optioneel",
       "ways": "{count} mogelijkheden",
-      "choose_combination": "Combinatie kiezen",
-      "choose_card": "Kaartje kiezen",
-      "also_share": "Ook delen",
-      "add": "{name} toevoegen",
-      "add_card": "Kaartje toevoegen",
-      "stop": "Niet delen"
+      "choose_combination": "Kies een combinatie",
+      "choose_card": "Kies een kaartje",
+      "also_share": "Deel ook",
+      "add": "Voeg {name} toe",
+      "add_card": "Voeg een kaartje toe",
+      "stop": "Deel niet"
     },
     "title": {
       "share": "Je deelt gegevens met",
@@ -1541,15 +1542,15 @@
       "share_receive": "Je deelt gegevens met"
     },
     "offer": {
-      "add": "Toevoegen",
-      "add_many": "{count} kaartjes toevoegen",
-      "add_anyway": "Toch toevoegen",
-      "replace_anyway": "Toch vervangen",
+      "add": "Voeg toe",
+      "add_many": "Voeg {count} kaartjes toe",
+      "add_anyway": "Voeg toch toe",
+      "replace_anyway": "Vervang toch",
       "asks": "{requestor} vraagt",
       "has": "Dit kaartje heeft",
       "other_value": "Dit kaartje heeft een andere waarde dan {requestor} vraagt. Je kunt het toevoegen, maar je kunt dit er niet mee delen.",
       "other_value_sign": "Dit kaartje heeft een andere waarde dan {requestor} vraagt. Je kunt het toevoegen, maar je kunt dit er niet mee ondertekenen.",
-      "dont_add": "Niet toevoegen",
+      "dont_add": "Voeg niet toe",
       "wrong_kind": "{name} staat nu in je app, maar is niet wat {requestor} vraagt."
     },
     "message_sheet": {
@@ -1571,15 +1572,15 @@
       "marker_label": "wordt bewaard door {requestor}"
     },
     "receive": {
-      "button": "Delen en ontvangen",
-      "button_only": "Ontvangen",
+      "button": "Deel en ontvang",
+      "button_only": "Ontvang",
       "done_text": "{name} staat nu in je app. Je vindt dit terug in Activiteit."
     },
     "nothing": {
       "title": "Wil je gegevens delen met",
       "lead": "Niets is verplicht.",
       "lead_sign": "Je hoeft er geen gegevens onder te zetten.",
-      "button": "Doorgaan zonder te delen"
+      "button": "Deel niets"
     },
     "count": {
       "2": "twee",
@@ -1613,12 +1614,12 @@
       "line_thing": "Nog één ding, dan zie je wat je deelt",
       "line_things": "Nog {count} dingen, dan zie je wat je deelt",
       "line_done": "Alles staat in je app",
-      "add": "{name} toevoegen",
-      "add_short": "Toevoegen",
-      "add_again": "{name} opnieuw toevoegen",
-      "add_again_short": "Opnieuw toevoegen",
-      "fetch_again": "{name} opnieuw ophalen",
-      "fetch_again_short": "Opnieuw ophalen",
+      "add": "Voeg {name} toe",
+      "add_short": "Voeg toe",
+      "add_again": "Voeg {name} opnieuw toe",
+      "add_again_short": "Voeg opnieuw toe",
+      "fetch_again": "Haal {name} opnieuw op",
+      "fetch_again_short": "Haal opnieuw op",
       "choose": "Kies wat je toevoegt",
       "review": "Bekijk wat je deelt",
       "review_sign": "Bekijk wat je ondertekent"
@@ -1643,11 +1644,11 @@
       "title_sign": "Kies waarmee je ondertekent",
       "lead": "Uit deze kaartjes komen je gegevens.",
       "lead_sign": "Met deze kaartjes onderteken je het bericht.",
-      "done": "Klaar",
-      "pick_card": "Ander kaartje kiezen",
-      "pick_kind": "{another} kiezen",
+      "done": "Ga verder",
+      "pick_card": "Kies ander kaartje",
+      "pick_kind": "Kies {another}",
       "pick_several": "Kies welke je deelt",
-      "pick_combination": "Andere combinatie kiezen",
+      "pick_combination": "Kies andere combinatie",
       "not_sharing": "Niet delen"
     },
     "pick": {
@@ -1658,8 +1659,8 @@
       "one_needed": "{requestor} heeft er maar één nodig.",
       "optional": "{requestor} vraagt hierom, maar het hoeft niet.",
       "same_values": "{count} kaartjes met dezelfde gegevens",
-      "add_another": "{another} toevoegen",
-      "add_card": "Ander kaartje toevoegen",
+      "add_another": "Voeg {another} toe",
+      "add_card": "Voeg ander kaartje toe",
       "choose": "Kies",
       "linked": "Dit kaartje telt voor twee vragen in dit verzoek: je kiest het voor allebei."
     },
@@ -1667,7 +1668,7 @@
       "title": "Welke combinatie deel je?",
       "title_sign": "Welke combinatie gebruik je?",
       "still_add": "Nog toevoegen: {names}",
-      "add": "Toevoegen"
+      "add": "Voeg toe"
     },
     "mail": {
       "bar": "Mail via Yivi",
@@ -1679,17 +1680,17 @@
   "contact_sheet": {
     "intro_email": "We mailen je een code om te controleren dat dit adres van jou is.",
     "intro_phone": "We sms'en je een code om te controleren dat dit nummer van jou is.",
-    "send_code": "Code versturen",
+    "send_code": "Verstuur code",
     "sent_to_email": "Code gestuurd naar",
     "sent_to_phone": "Code ge-sms't naar",
-    "change": "Wijzigen",
+    "change": "Wijzig",
     "code_label_email": "Code uit de e-mail",
     "hint_email": "Niet ontvangen? Kijk ook in je spam.",
     "hint_phone": "Het kan een minuutje duren.",
-    "send_again": "Opnieuw sturen",
-    "send_again_in": "Opnieuw sturen over {time}",
+    "send_again": "Stuur opnieuw",
+    "send_again_in": "Stuur opnieuw over {time}",
     "sent_again": "We hebben een nieuwe code gestuurd.",
-    "check_code": "Code controleren",
+    "check_code": "Controleer code",
     "wrong_code": "Die code klopt niet. Controleer hem, of vraag een nieuwe aan.",
     "not_checked": "We konden de code niet controleren. Probeer het opnieuw.",
     "not_sent_email": "We konden de e-mail niet versturen. Controleer het adres en probeer het opnieuw.",
