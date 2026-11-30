@@ -512,7 +512,7 @@ class _OrganisationChoicesState extends State<_OrganisationChoices> {
                       title: r.organisation.name,
                       subtitle: r.unfinished
                           ? _tr(context, "need_help.organisation.unfinished")
-                          : r.organisation.website?.host,
+                          : null,
                       onTap: () => widget.onSelect(r.organisation),
                     ),
                 ],
@@ -610,7 +610,6 @@ class _NeedHelpOrganisationSearchScreenState
                     _HelpRow(
                       leading: _OrganisationAvatar(org, size: 32),
                       title: org.name,
-                      subtitle: org.website?.host,
                       onTap: () => widget.onSelect(org),
                     ),
                 ],
@@ -665,9 +664,9 @@ class _ContactOrganisation extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(org.name, style: theme.boldBody),
-                        if (website != null || email != null)
+                        if (email != null)
                           Text(
-                            email ?? website!.host,
+                            email,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.neutralExtraDark,
                             ),
