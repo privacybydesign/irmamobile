@@ -4,6 +4,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../models/credential_events.dart";
 import "../../models/schemaless/schemaless_events.dart" as schemaless;
+import "../../providers/irma_configuration_provider.dart";
 import "../../providers/irma_repository_provider.dart";
 import "../../providers/schemaless_credentials_provider.dart";
 import "../../theme/theme.dart";
@@ -142,7 +143,11 @@ class _CredentialsDetailsScreenState
               SizedBox(height: theme.defaultSpacing),
               ...credentials.map((cred) {
                 final isDeletable = cred.credentialInstanceIds.isNotEmpty;
-                final isReobtainable = (cred.issueUrl ?? "").isNotEmpty;
+                final isReobtainable =
+                    _hasIssueUrl(cred) &&
+                    !ref.watch(
+                      isCredentialTypeDeprecatedProvider(cred.credentialId),
+                    );
 
                 return Padding(
                   padding: .only(bottom: theme.defaultSpacing),
@@ -172,11 +177,19 @@ class _CredentialsDetailsScreenState
     );
   }
 
+  // A credential can be obtained again when the scheme has an issue URL for
+  // it and still issues it: a deprecated type can keep its issue URL while
+  // the issuer behind it is gone.
+  static bool _hasIssueUrl(schemaless.Credential cred) =>
+      (cred.issueUrl ?? "").isNotEmpty;
+
   Future<void> _showCredentialOptionsBottomSheet(
     BuildContext context,
     schemaless.Credential cred,
   ) async {
-    final isReobtainable = (cred.issueUrl ?? "").isNotEmpty;
+    final isReobtainable =
+        _hasIssueUrl(cred) &&
+        !ref.read(isCredentialTypeDeprecatedProvider(cred.credentialId));
 
     showYiviBottomSheet(
       context: context,

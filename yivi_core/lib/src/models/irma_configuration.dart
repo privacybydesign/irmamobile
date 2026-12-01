@@ -49,7 +49,37 @@ class IrmaConfiguration {
 
   factory IrmaConfiguration.fromJson(Map<String, dynamic> json) =>
       _$IrmaConfigurationFromJson(json);
+
+  /// When [credentialTypeId] stopped being issued: the earlier of its own
+  /// DeprecatedSince and its issuer's, or null when neither is set. Mirrors
+  /// irmago, which no longer offers a credential type once either date has
+  /// passed.
+  DateTime? deprecatedSince(String credentialTypeId) {
+    final credType = credentialTypes[credentialTypeId];
+    if (credType == null) return null;
+    final dates = [
+      credType.deprecatedSinceDate,
+      issuers[credType.fullIssuerId]?.deprecatedSinceDate,
+    ].nonNulls;
+    if (dates.isEmpty) return null;
+    return dates.reduce((a, b) => a.isBefore(b) ? a : b);
+  }
+
+  /// Whether [credentialTypeId] is no longer issued at [now] (default: the
+  /// current time). False for a type that is not in the configuration.
+  bool isDeprecated(String credentialTypeId, {DateTime? now}) =>
+      deprecatedSince(credentialTypeId)?.isBefore(now ?? DateTime.now()) ??
+      false;
 }
+
+/// Go marshals an unset irma.Timestamp as the zero time.Time, in Unix
+/// seconds. A DeprecatedSince with this value means "not deprecated".
+const _goZeroTimeUnix = -62135596800;
+
+DateTime? _deprecationDate(int? unixSeconds) =>
+    unixSeconds == null || unixSeconds == _goZeroTimeUnix
+    ? null
+    : DateTime.fromMillisecondsSinceEpoch(unixSeconds * 1000, isUtc: true);
 
 // Go's SchemeManager has no json tags → CamelCase, with ID and URL in all-caps.
 @JsonSerializable(createToJson: false, fieldRename: FieldRename.pascal)
@@ -145,6 +175,7 @@ class Issuer {
     required this.schemeManagerId,
     required this.contactAddress,
     required this.contactEmail,
+    this.deprecatedSince,
   });
 
   @JsonKey(name: "ID")
@@ -159,6 +190,12 @@ class Issuer {
 
   @JsonKey(name: "ContactEMail")
   final String contactEmail;
+
+  /// Unix seconds; see [deprecatedSinceDate].
+  final int? deprecatedSince;
+
+  /// When this issuer stopped issuing, or null when it still issues.
+  DateTime? get deprecatedSinceDate => _deprecationDate(deprecatedSince);
 
   factory Issuer.fromJson(Map<String, dynamic> json) => _$IssuerFromJson(json);
 
@@ -187,6 +224,7 @@ class CredentialType {
     this.faqHowto = const TranslatedValue.empty(),
     this.faqSummary = const TranslatedValue.empty(),
     this.logo,
+    this.deprecatedSince,
   });
 
   @JsonKey(name: "ID")
@@ -239,6 +277,14 @@ class CredentialType {
   final TranslatedValue faqSummary;
 
   final String? logo;
+
+  /// Unix seconds; see [deprecatedSinceDate].
+  final int? deprecatedSince;
+
+  /// When this credential type stopped being issued, or null when it is
+  /// still issued. Its issuer can be deprecated too; use
+  /// [IrmaConfiguration.deprecatedSince] for the combined answer.
+  DateTime? get deprecatedSinceDate => _deprecationDate(deprecatedSince);
 
   factory CredentialType.fromJson(Map<String, dynamic> json) =>
       _$CredentialTypeFromJson(json);

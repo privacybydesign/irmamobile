@@ -16,6 +16,7 @@ import "package:google_fonts/google_fonts.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/models/log_entry.dart";
 import "package:yivi_core/src/models/schemaless/schemaless_events.dart";
+import "package:yivi_core/src/providers/irma_configuration_provider.dart";
 import "package:yivi_core/src/theme/theme.dart";
 import "package:yivi_core/src/widgets/credential_card/models/credential_card_status.dart";
 import "package:yivi_core/src/widgets/credential_card/yivi_credential_card.dart";
@@ -46,7 +47,13 @@ FlutterI18nDelegate _buildI18nDelegate() => FlutterI18nDelegate(
 const yiviCardPreviewSize = Size(380, 640);
 
 /// A single Riverpod container shared by every preview.
-final _previewProviderContainer = ProviderContainer();
+// The cards look up in the scheme whether a credential type is still issued.
+// Previews have no scheme, so every type counts as still issued.
+final _previewProviderContainer = ProviderContainer(
+  overrides: [
+    irmaConfigurationProvider.overrideWith((ref) => const Stream.empty()),
+  ],
+);
 
 /// Loads the `yivi_core` fonts at runtime via [FontLoader]. The widget-preview
 /// tool generates a scaffold project that registers yivi_core's fonts only
@@ -227,6 +234,7 @@ YiviCredentialCard _card({
   int? expiryDateUnix,
   Map<CredentialFormat, int?> batchCounts = const {},
   String? issueUrl,
+  bool deprecated = false,
   bool hideFooter = true,
 }) {
   return YiviCredentialCard(
@@ -239,6 +247,7 @@ YiviCredentialCard _card({
       batchInstanceCountsRemaining: batchCounts,
       credentialId: "irma-demo.MijnOverheid.root",
       issueUrl: issueUrl,
+      deprecated: deprecated,
     ),
     compact: false,
     style: style,
@@ -714,6 +723,23 @@ Widget previewFooterReobtainButton() => _card(
   // Adding a non-empty issueUrl flips `showReobtain` on once the credential
   // is expiring/expired/revoked.
   issueUrl: "https://example.invalid/reobtain",
+  hideFooter: false,
+);
+
+@Preview(
+  group: "Footer",
+  name: "Expired, no longer issued",
+  wrapper: yiviCardPreviewWrapper,
+  size: yiviCardPreviewSize,
+)
+Widget previewFooterExpiredDeprecated() => _card(
+  attributes: _footerAttrs(),
+  expiryDateUnix: _unixDaysFromNow(-30),
+  batchCounts: const {CredentialFormat.idemix: 42},
+  // The scheme still has an issue URL, but the type is deprecated: the card
+  // explains that instead of offering to reobtain.
+  issueUrl: "https://example.invalid/reobtain",
+  deprecated: true,
   hideFooter: false,
 );
 

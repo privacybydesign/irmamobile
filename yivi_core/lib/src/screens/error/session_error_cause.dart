@@ -40,6 +40,8 @@ const _organisationErrorTypes = {
   "https",
   // An issuer asked to issue a credential without a required attribute.
   "requiredAttributeMissing",
+  // The request asks for credentials that can no longer be obtained.
+  SessionError.unsatisfiableRequest,
 };
 
 /// Remote errors only an organisation's server can return.

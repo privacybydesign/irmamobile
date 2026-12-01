@@ -248,6 +248,19 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
   }
 
   Widget _buildRequestPermission(SessionState session) {
+    // Nothing the user does in this session can satisfy the request, so say
+    // that rather than show choices that lead nowhere. Closing dismisses the
+    // session, which the requestor sees as cancelled.
+    if (session.disclosurePlan?.isUnsatisfiable ?? false) {
+      return _buildError(
+        SessionError(
+          errorType: SessionError.unsatisfiableRequest,
+          info: "the request asks for credentials that cannot be obtained",
+        ),
+        requestor: session.requestor,
+      );
+    }
+
     // Show introduction screen for disclosure/signature sessions if not yet completed.
     if (_showIntroduction == true && session.type != SessionType.issuance) {
       return DisclosurePermissionIntroductionScreen(

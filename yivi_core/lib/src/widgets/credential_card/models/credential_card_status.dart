@@ -33,13 +33,28 @@ class CredentialCardStatus {
   /// current locale.
   final String? issueUrl;
 
-  /// Whether the reobtain button should be shown:
-  /// true when the credential has a valid issue URL and is expiring, expired, or revoked.
-  final bool showReobtain;
+  /// Whether the scheme no longer issues this credential type. Such a
+  /// credential cannot be renewed: the issue URL in the scheme can point at an
+  /// issuer that is gone. See [withDeprecated].
+  final bool deprecated;
 
-  /// Whether the "not obtainable" information box should be shown:
-  /// true when the credential has no valid issue URL and is not valid or is a template.
-  final bool showNotObtainable;
+  final bool _reobtainable;
+  final bool _notObtainable;
+
+  /// Whether the reobtain button should be shown: true when the credential
+  /// has a valid issue URL, is expiring, expired, or revoked, and is not
+  /// [deprecated].
+  bool get showReobtain => _reobtainable && !deprecated;
+
+  /// Whether the "not obtainable" information box should be shown: true when
+  /// the credential has no valid issue URL and is not valid or is a template.
+  /// A [deprecated] credential explains why it cannot be obtained instead.
+  bool get showNotObtainable => _notObtainable && !deprecated;
+
+  /// Whether to explain that this credential is no longer issued: in place of
+  /// the reobtain button or the "not obtainable" box, so only when the user
+  /// would want a new one.
+  bool get showDeprecated => deprecated && (_reobtainable || _notObtainable);
 
   const CredentialCardStatus._({
     required this.expiryDate,
@@ -52,9 +67,11 @@ class CredentialCardStatus {
     required this.isValid,
     required this.credentialId,
     required this.issueUrl,
-    required this.showReobtain,
-    required this.showNotObtainable,
-  });
+    required bool reobtainable,
+    required bool notObtainable,
+    required this.deprecated,
+  }) : _reobtainable = reobtainable,
+       _notObtainable = notObtainable;
 
   factory CredentialCardStatus({
     int? expiryDateUnix,
@@ -64,6 +81,7 @@ class CredentialCardStatus {
     int lowInstanceCountThreshold = 5,
     String? credentialId,
     String? issueUrl,
+    bool deprecated = false,
   }) {
     final expiryDate = expiryDateUnix != null
         ? CardExpiryDate.fromUnix(expiryDateUnix)
@@ -92,8 +110,8 @@ class CredentialCardStatus {
     final isValid = !isExpired && !revoked;
 
     final hasValidIssueUrl = issueUrl != null && issueUrl.isNotEmpty;
-    final showReobtain = hasValidIssueUrl && (hasWarning || revoked);
-    final showNotObtainable = !hasValidIssueUrl && (!isValid || templateMode);
+    final reobtainable = hasValidIssueUrl && (hasWarning || revoked);
+    final notObtainable = !hasValidIssueUrl && (!isValid || templateMode);
 
     return CredentialCardStatus._(
       expiryDate: expiryDate,
@@ -106,10 +124,32 @@ class CredentialCardStatus {
       isValid: isValid,
       credentialId: credentialId,
       issueUrl: issueUrl,
-      showReobtain: showReobtain,
-      showNotObtainable: showNotObtainable,
+      reobtainable: reobtainable,
+      notObtainable: notObtainable,
+      deprecated: deprecated,
     );
   }
+
+  /// This status with [deprecated] set. The card looks deprecation up in the
+  /// scheme when it builds, after its status was made.
+  CredentialCardStatus withDeprecated(bool deprecated) =>
+      deprecated == this.deprecated
+      ? this
+      : CredentialCardStatus._(
+          expiryDate: expiryDate,
+          revoked: revoked,
+          instanceCount: instanceCount,
+          timeExpireState: timeExpireState,
+          instanceExpireState: instanceExpireState,
+          isExpired: isExpired,
+          hasWarning: hasWarning,
+          isValid: isValid,
+          credentialId: credentialId,
+          issueUrl: issueUrl,
+          reobtainable: _reobtainable,
+          notObtainable: _notObtainable,
+          deprecated: deprecated,
+        );
 
   static ExpireState _computeTimeExpireState(CardExpiryDate? expiryDate) {
     if (expiryDate == null) return ExpireState.notExpired;

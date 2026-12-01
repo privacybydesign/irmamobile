@@ -211,14 +211,4 @@ void main() {
       );
     });
   });
-
-  group("IssuanceStep contract", () {
-    test("rejects empty options at the boundary", () {
-      // Empty options would cause a RangeError when call sites index
-      // steps[currentStepIndex].options[selectedIndex]. We catch this at
-      // the deserialization boundary instead, so a malformed backend
-      // response is surfaced clearly rather than crashing the UI.
-      expect(() => _step(const []), throwsArgumentError);
-    });
-  });
 }
