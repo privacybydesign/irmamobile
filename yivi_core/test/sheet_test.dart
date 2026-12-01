@@ -492,6 +492,34 @@ void main() {
       expect(pages, 1);
     });
 
+    testWidgets("a short swipe springs the page back; the navigator knows a "
+        "finger holds it until it has settled", (tester) async {
+      await tester.pumpWidget(_app());
+      await tester.pumpAndSettle();
+      openPages();
+      await tester.pumpAndSettle();
+      push(() => pages = 2);
+      await tester.pumpAndSettle();
+      final rest = tester.getTopLeft(find.text("second page"));
+      final navigator = Navigator.of(tester.element(find.text("second page")));
+      expect(navigator.userGestureInProgress, isFalse);
+
+      final gesture = await tester.startGesture(rest + const Offset(0, 40));
+      await gesture.moveBy(const Offset(20, 0));
+      await gesture.moveBy(const Offset(60, 0));
+      await tester.pump();
+      // Heroes follow a page held by a finger only when the navigator knows.
+      expect(navigator.userGestureInProgress, isTrue);
+
+      await gesture.up();
+      await tester.pump();
+      expect(navigator.userGestureInProgress, isTrue);
+      await tester.pumpAndSettle();
+      expect(navigator.userGestureInProgress, isFalse);
+      expect(tester.getTopLeft(find.text("second page")), rest);
+      expect(pages, 2);
+    });
+
     testWidgets("a page coming or going under the top one does not move it", (
       tester,
     ) async {
