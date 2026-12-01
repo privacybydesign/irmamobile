@@ -4,6 +4,7 @@ import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/providers/wallet_cards_provider.dart";
+import "package:yivi_core/src/screens/data/card_transition/card_transition.dart";
 import "package:yivi_core/src/screens/data/credential_detail/credential_detail_screen.dart";
 import "package:yivi_core/src/widgets/sheet/pull_to_dismiss_physics.dart";
 
@@ -160,6 +161,37 @@ void main() {
 
     expect(find.byKey(const Key("scroll_edge_band")), findsOneWidget);
     expect(tester.getRect(close), corner);
+  });
+
+  testWidgets("scrolled so far down that the card is not built, closing "
+      "still takes the card back", (tester) async {
+    await openDetail(tester);
+    final position = tester
+        .state<ScrollableState>(
+          find.descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          ),
+        )
+        .position;
+    position.jumpTo(position.maxScrollExtent);
+    await tester.pumpAndSettle();
+    final transition = host.current!;
+    // The list dropped the card at its top.
+    expect(transition.cardKey.currentContext, isNull);
+
+    await tester.tap(find.byKey(const Key("credential_detail_done")));
+    await tester.pump();
+    // It comes back from just above the screen, alone on the page.
+    expect(transition.pickedRect.bottom, closeTo(0, 1));
+    expect(transition.detailsOpacity, 0);
+    await tester.pump(const Duration(milliseconds: 100));
+    // Not gone at once: the card is on its way back.
+    expect(host.current, same(transition));
+    expect(transition.phase, TransitionPhase.closing);
+    expect(position.pixels, position.minScrollExtent);
+    await tester.pumpAndSettle();
+    expect(host.current, isNull);
   });
 
   testWidgets("a short pull springs back", (tester) async {

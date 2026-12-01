@@ -141,6 +141,7 @@ class _CredentialDetailScreenState
             return NotificationListener<ScrollNotification>(
               onNotification: _onScroll,
               child: ListView(
+                controller: transition.detailsScroll,
                 // Pulling down at the top dismisses the page.
                 physics: physics,
                 padding: EdgeInsets.fromLTRB(

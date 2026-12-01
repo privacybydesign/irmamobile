@@ -39,6 +39,10 @@ class CardTransition extends ChangeNotifier {
   /// The card at the top of [details]: closing measures where it is.
   final cardKey = GlobalKey(debugLabel: "open card");
 
+  /// The scrolling list of [details]. Scrolled far down, the list no longer
+  /// builds the card at its top; closing then knows from this where it is.
+  final detailsScroll = ScrollController();
+
   final VoidCallback _onDone;
   late final Ticker _ticker;
 
@@ -118,6 +122,11 @@ class CardTransition extends ChangeNotifier {
   /// Where the details draw their card: at the target, or, once closed from
   /// open, where it was then (scrolled or pulled down).
   late Rect _detailsCard = snapshot.target;
+
+  /// Closed with the card scrolled all the way off the top: it comes back
+  /// from just above the screen, alone on the page's colour (the details
+  /// that follow it are not where they were).
+  bool _cameFromAbove = false;
 
   /// Held by a finger: each part's progress and the card's rect when it
   /// took hold, and how far it has moved since. Null when not held.
@@ -320,6 +329,8 @@ class CardTransition extends ChangeNotifier {
   /// The band and the details under the card ([Choreography.detailsOpacity]).
   double get detailsOpacity => still
       ? _fade
+      : _cameFromAbove && _phase == TransitionPhase.closing
+      ? 0
       : choreography.detailsOpacity(
           progress(snapshot.picked),
           closing: _phase == TransitionPhase.closing,
@@ -388,12 +399,25 @@ class CardTransition extends ChangeNotifier {
       return notifyListeners();
     }
     final card = cardKey.currentContext?.findRenderObject();
-    if (card is! RenderBox || !card.attached || !card.hasSize) {
-      return dismiss();
-    }
+    final built = card is RenderBox && card.attached && card.hasSize;
+    // Scrolled so far down that the list dropped the card: it is where it
+    // is at the top of the details, that far up.
+    final list = detailsScroll.hasClients ? detailsScroll.position : null;
+    final away =
+        !built &&
+        _phase == TransitionPhase.open &&
+        list != null &&
+        list.hasPixels &&
+        list.pixels > list.minScrollExtent;
+    if (!built && !away) return dismiss();
     ScrollPosition? scroll;
     var scrolled = 0.0;
-    if (_phase == TransitionPhase.open) {
+    if (away) {
+      scroll = list;
+      scrolled = list.pixels - list.minScrollExtent;
+      _detailsCard = snapshot.target.translate(0, -scrolled);
+    } else if (_phase == TransitionPhase.open) {
+      card as RenderBox;
       _detailsCard = MatrixUtils.transformRect(
         card.getTransformTo(null),
         Offset.zero & card.size,
@@ -402,6 +426,14 @@ class CardTransition extends ChangeNotifier {
       if (scroll != null && scroll.hasPixels) {
         scrolled = scroll.pixels - scroll.minScrollExtent;
       }
+    }
+    // All of it above the screen: from just above it, so the way back is
+    // seen, not one long streak.
+    _cameFromAbove = _phase == TransitionPhase.open && _detailsCard.bottom < 0;
+    if (_cameFromAbove) {
+      final lift = -_detailsCard.bottom;
+      _detailsCard = _detailsCard.translate(0, lift);
+      scrolled -= lift;
     }
     // From where the card is on screen.
     _go(TransitionPhase.closing, velocity: velocity);
@@ -491,6 +523,7 @@ class CardTransition extends ChangeNotifier {
   @override
   void dispose() {
     _list?.removeListener(notifyListeners);
+    detailsScroll.dispose();
     _ticker.dispose();
     phaseListenable.dispose();
     super.dispose();
