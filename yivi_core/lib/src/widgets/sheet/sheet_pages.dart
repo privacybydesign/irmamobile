@@ -41,35 +41,26 @@ class SheetPages extends StatefulWidget {
     return role == null ? null : SheetPageInfo._(role);
   }
 
+  /// Whether the page of these pages around [context] is on its way out:
+  /// taken back (a swipe let go, or the back button), however far it has
+  /// moved yet. False outside pages.
+  static bool isGoing(BuildContext context) {
+    final route = ModalRoute.of(context);
+    return route is _SheetPageRoute && !route.isActive;
+  }
+
   @override
   State<SheetPages> createState() => _SheetPagesState();
 }
 
-class _SheetPagesState extends State<SheetPages>
-    with SingleTickerProviderStateMixin {
-  /// 1 when the top page is fully in, 0 when it is out to the right.
-  late final AnimationController _slide = AnimationController(
-    vsync: this,
-    duration: SheetPages.slideDuration,
-    value: 1,
-  )..addListener(() => _moving.value = _slide.value < 1);
-
-  /// What is on screen: [SheetPages.pages], plus a page that is sliding
-  /// out after it was removed.
-  late List<Widget> _shown = widget.pages;
+class _SheetPagesState extends State<SheetPages> {
+  final _navigator = GlobalKey<NavigatorState>();
 
   /// See [SheetPageInfo.memory].
   final _memory = <Object, Object?>{};
 
   /// See [SheetPageInfo.coming].
   late final _coming = ValueNotifier<Object?>(widget.pages.last.key);
-
-  /// See [_SheetPageRole.fadeIn]. In time with [_slide], also when it is
-  /// dragged.
-  late final _fadeIn = _slide.drive(CurveTween(curve: const Interval(0.4, 1)));
-  late final _fadeOut = ReverseAnimation(
-    _slide.drive(CurveTween(curve: const Interval(0, 0.6))),
-  );
 
   /// What each page has in its bar, by page key (see [_SheetPageRole.chrome]).
   final _chrome = <Object?, _Chrome>{};
@@ -81,128 +72,43 @@ class _SheetPagesState extends State<SheetPages>
   /// [SheetPageInfo.setInnerSwipe]).
   final _inner = <Object?, SheetInnerSwipe>{};
 
-  /// The page that takes the swipe under way, if one does.
-  SheetInnerSwipe? _innerDrag;
-
-  /// Whether a page is coming in or going out ([_slide] below 1).
-  final _moving = ValueNotifier(false);
-
-  /// The top page was swiped out; its removal needs no animation of its own.
-  bool _swipedOut = false;
-  bool _dragging = false;
-
-  /// Only a subpage (not one sliding out) can be swiped back.
-  bool get _canSwipe => widget.pages.length > 1 && _shown.length > 1;
-
   @override
   void didUpdateWidget(SheetPages oldWidget) {
     super.didUpdateWidget(oldWidget);
     _coming.value = widget.pages.last.key;
-    // By the top page: a page that comes or goes under it (the PIN staying
-    // under "Success", a step's page dropped once it is done) does not move
-    // the page on top. A new top page slides in, unless it was under the old
-    // one, which then slides out.
-    final oldTop = oldWidget.pages.last.key;
-    final newTop = widget.pages.last.key;
-    final keyed = oldTop != null && newTop != null;
-    final sameTop = keyed && oldTop == newTop;
-    final back = keyed
-        ? !sameTop && oldWidget.pages.any((p) => p.key == newTop)
-        : widget.pages.length < oldWidget.pages.length;
-    final added = keyed
-        ? !sameTop && !back
-        : widget.pages.length > oldWidget.pages.length;
-    final removed = back;
-    if (sameTop && !_swipedOut) {
-      // Sliding out still (a page's removal), it slides on over the pages
-      // under it as they are now; otherwise they change in place.
-      _shown =
-          _shown.length > oldWidget.pages.length && _shown.last.key != newTop
-          ? [...widget.pages, _shown.last]
-          : widget.pages;
-    } else if (added) {
-      _shown = widget.pages;
-      _slide.value = 0;
-      _slide.animateTo(1, curve: YiviMotion.ease);
-    } else if (removed && !_swipedOut) {
-      // Slides the removed page out over the page under it, then drops it.
-      _shown = [...widget.pages, oldWidget.pages.last];
-      final toRoot = widget.rootShift != null && widget.pages.length == 1;
-      _slide
-          .animateBack(
-            0,
-            duration: toRoot ? YiviMotion.standard : null,
-            curve: toRoot ? YiviMotion.leave : YiviMotion.ease,
-          )
-          .whenCompleteOrCancel(() {
-            if (!mounted) return;
-            setState(() => _shown = widget.pages);
-            _slide.value = 1;
-          });
-    } else if (_swipedOut) {
-      _swipedOut = false;
-      _shown = widget.pages;
-      _slide.value = 1;
-    } else if (_shown.length > oldWidget.pages.length) {
-      // Rebuilt while a page slides out (the keyboard going, say): it slides
-      // on, with the pages under it as they are now.
-      _shown = [...widget.pages, _shown.last];
-    } else {
-      // Rebuilt while a page slides in (the keyboard of its field coming up,
-      // say): the slide goes on instead of jumping to its end.
-      _shown = widget.pages;
-    }
   }
 
   @override
   void dispose() {
+    _top?.blocks.removeListener(_blocksChanged);
     _coming.dispose();
-    _moving.dispose();
-    _slide.dispose();
     super.dispose();
   }
 
-  void _dragStart() {
-    final inner = _inner[_shown.last.key];
-    if (_slide.value == 1 && inner != null && inner.enabled) {
-      // Back a screen inside the page, not a page of the sheet.
-      _innerDrag = inner..start();
-    } else {
-      // Takes over from a slide, as on iOS.
-      _slide.stop();
-    }
-    _dragging = true;
+  /// The page on top, and whether something on it takes the back itself.
+  _SheetPageRoute? _top;
+
+  void _setTop(_SheetPageRoute route) {
+    if (_top == route) return;
+    _top?.blocks.removeListener(_blocksChanged);
+    _top = route..blocks.addListener(_blocksChanged);
+    _blocksChanged();
   }
 
-  void _dragUpdate(DragUpdateDetails d, double width) {
-    final delta = (d.primaryDelta ?? 0) / width;
-    final inner = _innerDrag;
-    if (inner != null) {
-      inner.update(delta);
-    } else if (_canSwipe) {
-      _slide.value -= delta;
-    }
-  }
+  /// After the frame: a page's pop handler comes and goes as it builds.
+  void _blocksChanged() => afterFrame(() {
+    if (mounted) setState(() {});
+  });
 
-  void _dragEnd(double velocity) {
-    _dragging = false;
-    final inner = _innerDrag;
-    if (inner != null) {
-      _innerDrag = null;
-      inner.end(velocity);
-      return;
-    }
-    if (!_canSwipe) return;
-    final back = velocity > 500 || (velocity >= -100 && _slide.value < 0.5);
-    if (!back) {
-      _slide.animateTo(1, curve: Curves.easeOutCubic);
-      return;
-    }
-    _slide.animateBack(0, curve: Curves.easeOutCubic).whenComplete(() {
-      if (!mounted) return;
-      _swipedOut = true;
-      widget.onBack();
-    });
+  /// A page's route went: taken away by the navigator (a swipe back), the
+  /// pages are told, as by the back button; a page the pages dropped
+  /// themselves is gone already.
+  void _removed(Page<Object?> page) {
+    final gone = (page as _SheetPageEntry).child;
+    final still = widget.pages.any(
+      (p) => p.key == null ? identical(p, gone) : p.key == gone.key,
+    );
+    if (still) widget.onBack();
   }
 
   /// The system back (Android) on a subpage: back a page, as the back
@@ -214,8 +120,9 @@ class _SheetPagesState extends State<SheetPages>
     if (widget.pages.length < 2) return false;
     final inner = _inner[widget.pages.last.key];
     if (inner != null && inner.enabled) return false;
-    // A page still sliding: the back is used up, the slide goes on.
-    if (_moving.value || _dragging) return true;
+    // A page still sliding or held: the back is used up, the slide goes on.
+    final navigator = _navigator.currentState;
+    if (navigator == null || navigator.userGestureInProgress) return true;
     widget.onBack();
     return true;
   }
@@ -224,129 +131,360 @@ class _SheetPagesState extends State<SheetPages>
   Widget build(BuildContext context) {
     // Only under a Router: the system back reaches the app through it.
     final router = Router.maybeOf(context);
-    final pages = _pages(context);
+    final pages = LayoutBuilder(
+      builder: (context, constraints) => _SheetPagesScope(
+        state: this,
+        width: constraints.maxWidth,
+        // A page that steps back through screens of its own gets the back
+        // (the system's, a tap outside) while it can; otherwise the sheet's
+        // route gets it, as it always did.
+        child: PopScope<Object?>(
+          canPop: !(_top?.blocks.value ?? false),
+          onPopInvokedWithResult: (didPop, result) {
+            if (!didPop) _top?.onPopInvokedWithResult(false, null);
+          },
+          child: Navigator(
+            key: _navigator,
+            pages: [
+              for (final (i, page) in widget.pages.indexed)
+                _SheetPageEntry(
+                  key: ValueKey(("sheet_page", page.key ?? i)),
+                  child: page,
+                ),
+            ],
+            onDidRemovePage: _removed,
+          ),
+        ),
+      ),
+    );
     return router?.backButtonDispatcher == null
         ? pages
         : BackButtonListener(onBackButtonPressed: _systemBack, child: pages);
   }
+}
 
-  Widget _pages(BuildContext context) {
-    final top = _shown.last;
-    final under = _shown.length > 1 ? _shown[_shown.length - 2] : null;
-    // A page with screens of its own takes the swipe also as the only page.
-    final swipes = _canSwipe || _inner.containsKey(top.key);
-    return LayoutBuilder(
-      builder: (context, constraints) => GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onHorizontalDragStart: swipes ? (_) => _dragStart() : null,
-        onHorizontalDragUpdate: swipes
-            ? (d) {
-                if (_dragging) _dragUpdate(d, constraints.maxWidth);
-              }
-            : null,
-        onHorizontalDragEnd: swipes
-            ? (d) {
-                if (_dragging) _dragEnd(d.velocity.pixelsPerSecond.dx);
-              }
-            : null,
-        onHorizontalDragCancel: swipes
-            ? () {
-                if (_dragging) _dragEnd(0);
-              }
-            : null,
-        child: AnimatedBuilder(
-          // Rebuilds the stack only when a slide starts or ends; the slide
-          // itself moves layers (see _SheetPageRole.slide).
-          animation: _moving,
-          builder: (context, _) {
-            final moving = _moving.value;
-            // With reduced motion the pages fade into each other instead of
-            // sliding.
-            final reduce = MediaQuery.disableAnimationsOf(context);
-            final leaving = _shown.length > widget.pages.length;
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                // The page under the top one, then the top one. Both have the
-                // same wrappers, keyed by the page, so a page that moves from
-                // one place to the other keeps its state (its scroll, its
-                // fields, its pictures) instead of being built anew.
-                for (final page in _shown)
-                  if (page == under || page == top)
-                    _place(
-                      page,
-                      other: page == top ? under?.key : top.key,
-                      top: page == top,
-                      moving: moving,
-                      reduce: reduce,
-                      leaving: leaving,
-                      width: constraints.maxWidth,
-                    ),
-              ],
-            );
-          },
-        ),
-      ),
-    );
+/// The pages' state and the width they slide across, for their routes.
+class _SheetPagesScope extends InheritedWidget {
+  final _SheetPagesState state;
+  final double width;
+
+  const _SheetPagesScope({
+    required this.state,
+    required this.width,
+    required super.child,
+  });
+
+  static _SheetPagesScope of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_SheetPagesScope>()!;
+
+  @override
+  bool updateShouldNotify(_SheetPagesScope old) =>
+      state != old.state || width != old.width;
+}
+
+/// One page of [SheetPages] on its navigator.
+class _SheetPageEntry extends Page<void> {
+  final Widget child;
+
+  const _SheetPageEntry({required super.key, required this.child});
+
+  @override
+  Route<void> createRoute(BuildContext context) => _SheetPageRoute(this);
+}
+
+/// The route of a page of [SheetPages]: it moves nothing itself; the page
+/// gets its place in the slide ([_SheetPageRole]) and moves what it moves
+/// (a [SheetPage] only its body, its bar stays).
+class _SheetPageRoute extends PageRoute<void> {
+  _SheetPageRoute(_SheetPageEntry entry) : super(settings: entry);
+
+  /// Whether something on the page takes the back itself now (a page that
+  /// steps back through screens of its own, with its pop handler).
+  final blocks = ValueNotifier(false);
+  final _entries = <PopEntry<Object?>>{};
+
+  @override
+  void registerPopEntry(PopEntry<Object?> popEntry) {
+    super.registerPopEntry(popEntry);
+    _entries.add(popEntry);
+    popEntry.canPopNotifier.addListener(_checkBlocks);
+    _checkBlocks();
   }
 
-  Widget _place(
-    Widget page, {
-    required Key? other,
-    required bool top,
-    required bool moving,
-    required bool reduce,
-    required bool leaving,
-    required double width,
-  }) {
-    final shown = top || moving;
-    return KeyedSubtree(
-      key: ValueKey(("page", page.key)),
-      // The top page is a route of its own for screen readers, so a new step
-      // is announced by its title and focused.
+  @override
+  void unregisterPopEntry(PopEntry<Object?> popEntry) {
+    super.unregisterPopEntry(popEntry);
+    _entries.remove(popEntry);
+    popEntry.canPopNotifier.removeListener(_checkBlocks);
+    _checkBlocks();
+  }
+
+  void _checkBlocks() =>
+      blocks.value = _entries.any((e) => !e.canPopNotifier.value);
+
+  @override
+  void dispose() {
+    blocks.dispose();
+    super.dispose();
+  }
+
+  Widget get page => (settings as _SheetPageEntry).child;
+
+  /// The route under this one, and the last one over it: the page this one
+  /// changes with while one slides over the other.
+  Route<dynamic>? below;
+  Route<dynamic>? above;
+
+  @override
+  void didChangePrevious(Route<dynamic>? previousRoute) {
+    below = previousRoute;
+    super.didChangePrevious(previousRoute);
+  }
+
+  @override
+  void didChangeNext(Route<dynamic>? nextRoute) {
+    // Kept while the one over it slides out.
+    if (nextRoute != null) above = nextRoute;
+    super.didChangeNext(nextRoute);
+  }
+
+  SheetPages? get _pages =>
+      navigator?.context.findAncestorStateOfType<_SheetPagesState>()?.widget;
+
+  /// Back to a first page that a whole flow was pushed onto
+  /// ([SheetPages.rootShift]): quicker, on a curve of its own.
+  bool get toRoot => _pages?.rootShift != null && (below?.isFirst ?? false);
+
+  @override
+  Duration get transitionDuration => SheetPages.slideDuration;
+
+  @override
+  Duration get reverseTransitionDuration =>
+      toRoot ? YiviMotion.standard : SheetPages.slideDuration;
+
+  @override
+  bool get opaque => true;
+
+  @override
+  bool get maintainState => true;
+
+  @override
+  Color? get barrierColor => null;
+
+  @override
+  String? get barrierLabel => null;
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => page;
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => _SheetPageHost(
+    route: this,
+    animation: animation,
+    secondary: secondaryAnimation,
+    child: child,
+  );
+}
+
+/// A route's animation as the pages slide on it: eased in, eased back out
+/// (or on [SheetPages.rootShift]'s curve back to the first page), and
+/// linear while a finger moves the page.
+class _SheetCurve extends Animation<double>
+    with AnimationWithParentMixin<double> {
+  @override
+  final Animation<double> parent;
+  final bool Function() linear;
+  final bool Function() toRoot;
+
+  _SheetCurve(this.parent, {required this.linear, required this.toRoot});
+
+  @override
+  double get value {
+    final t = parent.value;
+    if (t == 0 || t == 1 || linear()) return t;
+    if (parent.status == AnimationStatus.reverse) {
+      return (toRoot() ? YiviMotion.leave : YiviMotion.ease).flipped.transform(
+        t,
+      );
+    }
+    return YiviMotion.ease.transform(t);
+  }
+}
+
+/// Gives a page its place in the slide, built anew only when a slide
+/// starts or ends, and takes the back swipe on it.
+class _SheetPageHost extends StatefulWidget {
+  final _SheetPageRoute route;
+  final Animation<double> animation;
+  final Animation<double> secondary;
+  final Widget child;
+
+  const _SheetPageHost({
+    required this.route,
+    required this.animation,
+    required this.secondary,
+    required this.child,
+  });
+
+  @override
+  State<_SheetPageHost> createState() => _SheetPageHostState();
+}
+
+class _SheetPageHostState extends State<_SheetPageHost> {
+  NavigatorState? get _navigator => widget.route.navigator;
+
+  bool _linear() => _navigator?.userGestureInProgress ?? false;
+  bool _toRoot() => widget.route.toRoot;
+  bool _aboveToRoot() {
+    final above = widget.route.above;
+    return above is _SheetPageRoute && above.toRoot;
+  }
+
+  /// This page coming in or going out, and a page coming in over it or
+  /// going out: each with the fades of what is in one page's bar alone.
+  late final _own = _SheetCurve(
+    widget.animation,
+    linear: _linear,
+    toRoot: _toRoot,
+  );
+  late final _over = _SheetCurve(
+    widget.secondary,
+    linear: _linear,
+    toRoot: _aboveToRoot,
+  );
+  late final _ownFades = _fades(_own);
+  late final _overFades = _fades(_over);
+
+  static (Animation<double>, Animation<double>) _fades(
+    Animation<double> slide,
+  ) => (
+    slide.drive(CurveTween(curve: const Interval(0.4, 1))),
+    ReverseAnimation(slide.drive(CurveTween(curve: const Interval(0, 0.6)))),
+  );
+
+  BackSwipe? _swipe;
+  SheetInnerSwipe? _innerDrag;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.animation.addStatusListener(_changed);
+    widget.secondary.addStatusListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    widget.animation.removeStatusListener(_changed);
+    widget.secondary.removeStatusListener(_changed);
+    _swipe?.abandon();
+    super.dispose();
+  }
+
+  void _changed(AnimationStatus _) {
+    if (mounted) setState(() {});
+  }
+
+  static Key? _keyOf(Route<dynamic>? route) =>
+      route is _SheetPageRoute ? route.page.key : null;
+
+  void _dragStart(_SheetPagesScope pages) {
+    final route = widget.route;
+    final inner = pages.state._inner[route.page.key];
+    if (widget.animation.value == 1 &&
+        widget.secondary.value == 0 &&
+        inner != null &&
+        inner.enabled) {
+      // Back a screen inside the page, not a page of the sheet.
+      _innerDrag = inner..start();
+    } else if (!route.isFirst && route.isCurrent) {
+      _swipe = BackSwipe.start(route);
+    }
+  }
+
+  void _dragUpdate(DragUpdateDetails d, double width) {
+    final delta = (d.primaryDelta ?? 0) / width;
+    if (_innerDrag case final inner?) return inner.update(delta);
+    final swipe = _swipe;
+    if (swipe == null) return;
+    swipe.update(delta);
+    // Dragged back past where it started: the page stays fully open.
+    if (swipe.controller.value > 1) swipe.controller.value = 1;
+  }
+
+  void _dragEnd(double velocity, double width) {
+    if (_innerDrag case final inner?) {
+      _innerDrag = null;
+      return inner.end(velocity);
+    }
+    _swipe?.end(velocity / width);
+    _swipe = null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = _SheetPagesScope.of(context);
+    final state = pages.state;
+    final route = widget.route;
+    // On top: nothing over it (also while it goes); under: a page over it,
+    // coming or going.
+    final top = widget.secondary.value == 0;
+    if (top && route.isCurrent) state._setTop(route);
+    final moving = top
+        ? widget.animation.value < 1 && route.below != null
+        : widget.secondary.value < 1;
+    final rootShift = state.widget.rootShift;
+    final atRoot = !top && rootShift != null && route.isFirst;
+    final (fadeIn, fadeOut) = top ? _ownFades : _overFades;
+    final role = _SheetPageRole(
+      top: top,
+      animation: top ? _own : _over,
+      moving: moving,
+      reduce: MediaQuery.disableAnimationsOf(context),
+      width: pages.width,
+      shift: atRoot ? rootShift : SheetPages.underShift,
+      dims: atRoot,
+      memory: state._memory,
+      coming: state._coming,
+      fadeIn: fadeIn,
+      fadeOut: fadeOut,
+      chrome: state._chrome,
+      held: state._held,
+      inner: state._inner,
+      pageKey: route.page.key,
+      otherKey: !moving ? null : _keyOf(top ? route.below : route.above),
+      // The top page is a route of its own for screen readers, so a new
+      // step is announced by its title and focused.
       child: Semantics(
         scopesRoute: top,
         explicitChildNodes: true,
         // The page underneath, and a page on its way out, hold no focus: a
         // field on it gives up its keyboard, and autofocus can't take it.
         child: ExcludeFocus(
-          excluding: !top || leaving,
-          // The page underneath shows only while the top one moves.
-          child: Offstage(
-            offstage: !shown,
-            child: TickerMode(
-              enabled: shown,
-              // Its heroes stay out of flights while it is hidden.
-              child: HeroMode(
-                enabled: shown,
-                child: _SheetPageRole(
-                  top: top,
-                  animation: _slide,
-                  moving: moving && (top ? _shown.length > 1 : true),
-                  reduce: reduce,
-                  width: width,
-                  shift:
-                      !top && widget.rootShift != null && page == _shown.first
-                      ? widget.rootShift!
-                      : SheetPages.underShift,
-                  dims:
-                      !top && widget.rootShift != null && page == _shown.first,
-                  memory: _memory,
-                  coming: _coming,
-                  fadeIn: _fadeIn,
-                  fadeOut: _fadeOut,
-                  chrome: _chrome,
-                  held: _held,
-                  inner: _inner,
-                  pageKey: page.key,
-                  otherKey: moving ? other : null,
-                  child: page,
-                ),
-              ),
-            ),
-          ),
+          excluding: !top || widget.animation.status == AnimationStatus.reverse,
+          child: widget.child,
         ),
       ),
+    );
+    // A page with screens of its own takes the swipe also as the only page.
+    final swipes = !route.isFirst || state._inner.containsKey(route.page.key);
+    if (!swipes) return role;
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onHorizontalDragStart: (_) => _dragStart(pages),
+      onHorizontalDragUpdate: (d) => _dragUpdate(d, pages.width),
+      onHorizontalDragEnd: (d) =>
+          _dragEnd(d.velocity.pixelsPerSecond.dx, pages.width),
+      onHorizontalDragCancel: () => _dragEnd(0, pages.width),
+      child: role,
     );
   }
 }

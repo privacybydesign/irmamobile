@@ -748,7 +748,8 @@ void main() {
       1000,
     );
     await tester.pump(const Duration(milliseconds: 500));
-    await _settle(tester);
+    // Let go, the page finishes on the back swipe's spring, as every page.
+    await _settle(tester, rounds: 20);
     expect(find.byKey(const Key("activity_filter_cards")), findsNothing);
 
     // The search went with the page: all cards again.

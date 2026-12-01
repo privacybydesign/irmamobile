@@ -97,7 +97,7 @@ class _PredictiveBack extends StatefulWidget {
 
 class _PredictiveBackState extends State<_PredictiveBack>
     with WidgetsBindingObserver {
-  _BackSwipe? _swipe;
+  BackSwipe? _swipe;
 
   @override
   void initState() {
@@ -116,7 +116,7 @@ class _PredictiveBackState extends State<_PredictiveBack>
   bool handleStartBackGesture(PredictiveBackEvent backEvent) {
     final route = widget.route;
     if (!route.isCurrent || !route.popGestureEnabled) return false;
-    _swipe = _BackSwipe.start(route);
+    _swipe = BackSwipe.start(route);
     return true;
   }
 
@@ -198,7 +198,7 @@ class BackDragDetector extends StatefulWidget {
 }
 
 class _BackDragDetectorState extends State<BackDragDetector> {
-  _BackSwipe? _swipe;
+  BackSwipe? _swipe;
 
   bool get _enabled => widget.enabled?.call() ?? widget.route.popGestureEnabled;
 
@@ -209,7 +209,7 @@ class _BackDragDetectorState extends State<BackDragDetector> {
 
   void _onStart(DragStartDetails details) {
     if (!_enabled) return;
-    _swipe = _BackSwipe.start(widget.route);
+    _swipe = BackSwipe.start(widget.route);
   }
 
   void _onUpdate(DragUpdateDetails details) {
@@ -255,16 +255,17 @@ class _BackDragDetectorState extends State<BackDragDetector> {
 
 /// One back swipe: moves the route's animation with the finger, and when
 /// the finger lets go, finishes it (closing the page) or takes it back.
-class _BackSwipe {
+/// Also for the pages of a sheet, which are routes too.
+class BackSwipe {
   final PageRoute<dynamic> route;
   final NavigatorState navigator;
   final AnimationController controller;
 
-  _BackSwipe._(this.route, this.navigator, this.controller) {
+  BackSwipe._(this.route, this.navigator, this.controller) {
     navigator.didStartUserGesture();
   }
 
-  factory _BackSwipe.start(PageRoute<dynamic> route) => _BackSwipe._(
+  factory BackSwipe.start(PageRoute<dynamic> route) => BackSwipe._(
     route,
     route.navigator!,
     // The route's own controller: what the platform's swipe drives too.

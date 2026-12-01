@@ -466,6 +466,32 @@ void main() {
       );
     }
 
+    testWidgets("a swipe takes a subpage back: it follows the finger, and "
+        "let go it goes on to the page under it", (tester) async {
+      await tester.pumpWidget(_app());
+      await tester.pumpAndSettle();
+      openPages();
+      await tester.pumpAndSettle();
+      push(() => pages = 2);
+      await tester.pumpAndSettle();
+      final rest = tester.getTopLeft(find.text("second page"));
+
+      final gesture = await tester.startGesture(rest + const Offset(0, 40));
+      await gesture.moveBy(const Offset(20, 0));
+      await gesture.moveBy(const Offset(100, 0));
+      await tester.pump();
+      // Under the finger, and the page under it shows.
+      expect(tester.getTopLeft(find.text("second page")).dx, rest.dx + 100);
+      expect(find.text("first page"), findsOneWidget);
+
+      await gesture.moveBy(const Offset(200, 0));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(find.text("second page"), findsNothing);
+      expect(find.text("first page"), findsOneWidget);
+      expect(pages, 1);
+    });
+
     testWidgets("a page coming or going under the top one does not move it", (
       tester,
     ) async {

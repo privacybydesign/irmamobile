@@ -5,6 +5,7 @@ import "package:flutter/rendering.dart";
 import "package:flutter/scheduler.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../theme/back_swipe_transitions.dart";
 import "../../theme/yivi_corners.dart";
 import "../../theme/yivi_motion.dart";
 import "../../theme/yivi_palette.dart";
@@ -143,7 +144,7 @@ class SheetMotion {
 /// Makes the sheet at [context] wait [delay] before it goes down, the next
 /// time it closes: a card is picked up first and lands while it goes.
 void _delayClose(BuildContext context, Duration delay) {
-  final route = ModalRoute.of(context);
+  final route = _sheetRouteOf(context);
   if (route is _SheetRoute) {
     route.motion = route.motion.copyWith(closeDelay: delay);
   }
@@ -309,18 +310,27 @@ class _FormSheetDragState extends State<_FormSheetDrag>
 /// with screens of its own, that steps back on the system back) sees
 /// [_sheetClosing] and leaves its screens as they are.
 void _closeSheet(BuildContext context) {
-  final route = ModalRoute.of(context);
+  final route = _sheetRouteOf(context);
   if (route is _SheetRoute) {
     route._close();
   } else {
-    Navigator.of(context).maybePop();
+    (route?.navigator ?? Navigator.of(context)).maybePop();
   }
+}
+
+/// The route of the sheet [context] is in: also from a page of its
+/// [SheetPages], which is a route of the pages' own navigator.
+ModalRoute<dynamic>? _sheetRouteOf(BuildContext context) {
+  final route = ModalRoute.of(context);
+  if (route is! _SheetPageRoute) return route;
+  final outer = route.navigator?.context;
+  return outer == null ? null : ModalRoute.of(outer);
 }
 
 /// Whether the pop that a [PopScope] or [NavigatorPopHandler] at [context]
 /// is told about is the sheet being closed, rather than the system back.
 bool _sheetClosing(BuildContext context) {
-  final route = ModalRoute.of(context);
+  final route = _sheetRouteOf(context);
   return route is _SheetRoute && route._closeAsked;
 }
 
@@ -329,7 +339,7 @@ bool _sheetClosing(BuildContext context) {
 /// the sheet is meanwhile ([shown]: 1 all the way up, 0 gone). Null outside
 /// a sheet.
 SheetHand? _sheetHand(BuildContext context) {
-  final route = ModalRoute.of(context);
+  final route = _sheetRouteOf(context);
   if (route is! _SheetRoute) return null;
   return (dragging: route._hand, shown: route.animation!);
 }
@@ -1078,7 +1088,9 @@ class SheetConfirmDismiss extends StatelessWidget {
     canPop: !ask,
     onPopInvokedWithResult: (didPop, _) async {
       if (didPop) return;
-      final navigator = Navigator.of(context);
+      // The sheet's navigator, also from a page of its pages.
+      final navigator =
+          _sheetRouteOf(context)?.navigator ?? Navigator.of(context);
       if (await confirm() && navigator.mounted) navigator.pop();
     },
     child: child,

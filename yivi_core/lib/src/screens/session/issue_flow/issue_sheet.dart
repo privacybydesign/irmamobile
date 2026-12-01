@@ -533,9 +533,11 @@ class IssueSheetFlow extends ConsumerState<IssueFlowScope>
   }
 
   /// The issuer's page with the logo at [logoKey] is out of the sheet, to
-  /// its right (swiped back).
+  /// its right, or on its way there (swiped back).
   bool _pageOut(GlobalKey logoKey) {
-    final logo = logoKey.currentContext?.findRenderObject();
+    final at = logoKey.currentContext;
+    if (at != null && SheetPages.isGoing(at)) return true;
+    final logo = at?.findRenderObject();
     final sheet = context.findRenderObject();
     if (logo is! RenderBox || sheet is! RenderBox) return true;
     if (!logo.hasSize || !sheet.hasSize) return true;
