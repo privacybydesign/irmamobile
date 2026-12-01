@@ -837,31 +837,42 @@ class _Paper extends StatelessWidget {
                 flightKey: paperKey,
                 child: Transform.rotate(
                   angle: -2 * 3.14159265 / 180,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 132),
-                    child: SignedMessage(
-                      message: message,
-                      clamp: SignedMessage.paperClamp,
-                      padding: padding,
-                      onReadAll: onReadAll,
-                      shadow: const [
-                        BoxShadow(
-                          color: Color(0x24102846),
-                          blurRadius: 22,
-                          offset: Offset(0, 8),
+                  // The whole sheet however short the message, and the
+                  // signature on it, turned with it.
+                  child: Stack(
+                    children: [
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: 310,
+                          minHeight: 132,
                         ),
-                      ],
-                    ),
+                        child: SignedMessage(
+                          message: message,
+                          clamp: SignedMessage.paperClamp,
+                          padding: padding,
+                          onReadAll: onReadAll,
+                          shadow: const [
+                            BoxShadow(
+                              color: Color(0x24102846),
+                              blurRadius: 22,
+                              offset: Offset(0, 8),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // The signature, drawn once the cards are down (2.7).
+                      Positioned(
+                        right: 58,
+                        bottom: 6,
+                        child: SignatureStroke(
+                          delay: Duration(
+                            milliseconds: _Paper.signAt(arriving),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-            ),
-            // The signature, drawn once the cards are down (2.7).
-            Positioned(
-              right: 58,
-              bottom: 30 + 6,
-              child: SignatureStroke(
-                delay: Duration(milliseconds: _Paper.signAt(arriving)),
               ),
             ),
             Positioned(

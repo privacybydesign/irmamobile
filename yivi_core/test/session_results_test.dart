@@ -534,6 +534,21 @@ void main() {
       expect(find.byKey(const Key("share_done_signature")), findsOneWidget);
     });
 
+    testWidgets("a short message: the whole sheet, the signature on it", (
+      tester,
+    ) async {
+      for (final message in ["OK", "I agree with the terms of the lease."]) {
+        await pump(tester, shared: [email], signature: true, message: message);
+        final paper = tester.getRect(find.byKey(const Key("signed_message")));
+        final signature = tester.getRect(
+          find.byKey(const Key("share_done_signature")),
+        );
+        expect(paper.width, greaterThan(300));
+        expect(paper.inflate(1).contains(signature.topLeft), isTrue);
+        expect(paper.inflate(1).contains(signature.bottomRight), isTrue);
+      }
+    });
+
     testWidgets("a disclosure with an empty message: no paper", (tester) async {
       await pump(tester, shared: [email], message: "");
 
