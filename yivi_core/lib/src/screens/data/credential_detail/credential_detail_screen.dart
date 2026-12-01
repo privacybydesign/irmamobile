@@ -86,11 +86,16 @@ class _CredentialDetailScreenState
 
   /// Measured after the frame: during the scroll notification the card
   /// still has the position of the previous frame.
-  bool _onScroll(ScrollNotification _) {
+  bool _onScroll(ScrollNotification n) {
+    final metrics = n.metrics;
     afterFrame(() {
-      // Once half the card is under the bar.
-      final under = headerUnderBar(context, _headerKey, part: 0.5);
-      if (under != null) _scrolledPast.value = under;
+      if (!mounted) return;
+      // Once half the card is under the bar. Scrolled so far that the list
+      // no longer builds the card, it is far under it.
+      final under =
+          headerUnderBar(context, _headerKey, part: 0.5) ??
+          metrics.pixels > metrics.minScrollExtent;
+      _scrolledPast.value = under;
     });
     return false;
   }
@@ -717,6 +722,22 @@ class _FoundFieldState extends State<_FoundField> {
   void _revealAfterOpening() {
     if (widget.found == null) return;
     afterFrame(() {
+      if (!mounted) return;
+      // Opened from a card (the card transition): once the card is in its
+      // place and the details' bar is there, so what scrolls under it goes
+      // under the bar, as when scrolling by hand.
+      final transition = CardTransitionScope.maybeOf(context)?.current.value;
+      if (transition != null && transition.phase == TransitionPhase.opening) {
+        final phase = transition.phaseListenable;
+        void open() {
+          if (phase.value == TransitionPhase.opening) return;
+          phase.removeListener(open);
+          if (mounted && phase.value == TransitionPhase.open) _reveal();
+        }
+
+        phase.addListener(open);
+        return;
+      }
       final opening = ModalRoute.of(context)?.animation;
       if (opening == null || opening.isCompleted) return _reveal();
       void done(AnimationStatus status) {

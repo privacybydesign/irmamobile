@@ -503,6 +503,43 @@ void main() {
       expect(row.bottom, lessThan(844));
     });
 
+    testWidgets("it scrolls to the found field once the card is open, "
+        "under the details' bar", (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.reset);
+      await pumpHome(
+        tester,
+        repo: repo,
+        overrides: <Override>[
+          credentialOrderControllerProvider.overrideWith(
+            () => _FixedOrder([long]),
+          ),
+        ],
+        home: host.build(),
+      );
+      await settle(tester);
+      host.open("long", found: claimPathKey(["Field 17"]));
+      await tester.pump();
+      final transition = host.current!;
+      // How far the details have scrolled (0 before they are built).
+      double scrolled() {
+        final list = transition.detailsScroll;
+        return list.hasClients
+            ? list.position.pixels - list.position.minScrollExtent
+            : 0;
+      }
+
+      // While the card flies to its place, the details stay at the top.
+      while (transition.phase == TransitionPhase.opening) {
+        expect(scrolled(), 0);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await tester.pumpAndSettle();
+      expect(scrolled(), greaterThan(0));
+      expect(find.byKey(const Key("credential_compact_bar")), findsOneWidget);
+    });
+
     testWidgets("without a found field nothing scrolls or shows", (
       tester,
     ) async {
