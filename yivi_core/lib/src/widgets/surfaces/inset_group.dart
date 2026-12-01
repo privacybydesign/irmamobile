@@ -20,11 +20,16 @@ class InsetGroup extends StatelessWidget {
 
   final String? header;
 
+  /// A band from edge to edge instead of a rounded group, as
+  /// [SliverInsetGroup.fullWidth].
+  final bool fullWidth;
+
   const InsetGroup({
     super.key,
     required this.children,
     this.dividerIndent = 16,
     this.header,
+    this.fullWidth = false,
   });
 
   static const radius = YiviCorners.cardRadius;
@@ -43,7 +48,11 @@ class InsetGroup extends StatelessWidget {
     // show their grey press highlight on it.
     final group = Material(
       color: palette.surface,
-      shape: _shape(context),
+      shape: !fullWidth
+          ? _shape(context)
+          : palette.isDark
+          ? const RoundedRectangleBorder()
+          : Border.symmetric(horizontal: BorderSide(color: palette.divider)),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -58,7 +67,10 @@ class InsetGroup extends StatelessWidget {
     if (header == null) return group;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [_GroupHeader(header!), group],
+      children: [
+        _GroupHeader(header!, inset: fullWidth ? 16 : 4),
+        group,
+      ],
     );
   }
 }

@@ -11,6 +11,8 @@ import "package:yivi_core/src/screens/session/disclosure/add_picker_page.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_flow.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
 import "package:yivi_core/src/screens/session/models/disclosure_plan_view.dart";
+import "package:yivi_core/src/widgets/credential_card/credential_type_thumbnail.dart";
+import "package:yivi_core/src/widgets/surfaces/list_row.dart";
 
 import "disclosure_fixtures.dart";
 import "support/test_app.dart";
@@ -333,6 +335,27 @@ void main() {
         ),
         findsOneWidget,
       );
+      // As the add data sheet's list: list rows, the cards in full colour.
+      for (final o in [0, 1]) {
+        final row = find.byKey(DisclosureKeys.addPickerRow(o));
+        expect(
+          find.descendant(of: row, matching: find.byType(ListRow)),
+          findsOneWidget,
+        );
+        final thumbs = find.descendant(
+          of: row,
+          matching: find.byType(CredentialTypeThumbnail),
+        );
+        expect(thumbs, findsWidgets);
+        for (final e in thumbs.evaluate()) {
+          expect((e.widget as CredentialTypeThumbnail).greyedOut, isFalse);
+          e.visitAncestorElements((a) {
+            final w = a.widget;
+            if (w is Opacity) expect(w.opacity, 1);
+            return w.key != DisclosureKeys.addPicker;
+          });
+        }
+      }
     });
 
     testWidgets("a way leads on to adding it, in the same sheet", (

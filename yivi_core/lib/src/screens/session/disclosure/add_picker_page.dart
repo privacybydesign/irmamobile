@@ -6,7 +6,6 @@ import "../../../models/credential_store.dart";
 import "../../../models/session_state.dart";
 import "../../../providers/session_state_provider.dart";
 import "../../../providers/session_user_choices_provider.dart";
-import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
@@ -15,6 +14,8 @@ import "../../../widgets/flight/flight.dart";
 import "../../../widgets/sheet/sheet.dart";
 import "../../../widgets/sheet/sheet_actions.dart";
 import "../../../widgets/sheet/sheet_heading.dart";
+import "../../../widgets/surfaces/inset_group.dart";
+import "../../../widgets/surfaces/list_row.dart";
 import "../issuance/issue_sheet_progress.dart";
 import "../issue_flow/issue_flow_controller.dart";
 import "../issue_flow/issue_sheet.dart";
@@ -315,7 +316,6 @@ class _AddSheetState extends ConsumerState<AddSheet> {
 
   Widget _picker(SessionState session) {
     final t = context.tr;
-    final palette = YiviPalette.of(context);
     final plan = session.disclosurePlan;
     final choice = plan != null && widget.choice < plan.choices.length
         ? plan.choices[widget.choice]
@@ -325,52 +325,45 @@ class _AddSheetState extends ConsumerState<AddSheet> {
       title: SheetTitle(title, reveal: SheetTitleReveal.under(_title)),
       // As high as its rows when it opens the sheet.
       fit: true,
-      padding: const EdgeInsets.fromLTRB(
-        YiviSpace.x16,
-        0,
-        YiviSpace.x16,
-        YiviSpace.x24,
-      ),
+      // The rows from edge to edge, as the add data sheet's list.
+      padding: const EdgeInsets.only(bottom: YiviSpace.x24),
       child: Column(
         key: DisclosureKeys.addPicker,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SheetHeading(
-            title: title,
-            titleKey: _title,
-            lead: t("share.sheet.subtitle_one", {"requestor": _requestor}),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
+            child: SheetHeading(
+              title: title,
+              titleKey: _title,
+              lead: t("share.sheet.subtitle_one", {"requestor": _requestor}),
+            ),
           ),
           const SizedBox(height: YiviSpace.x16),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: palette.surface,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (n, way) in _ways.indexed)
-                  KeyedSubtree(
-                    // For tests: the types this way adds, and the option
-                    // (two ways can add the same type).
-                    key: Key(
-                      "sheet_add_${[for (final d in _descriptors(way)) d.credentialId].join("+")}#${way.option}",
-                    ),
-                    child: _WayRow(
-                      key: DisclosureKeys.addPickerRow(way.option),
-                      way: way,
-                      names: [
-                        for (final s
-                            in choice?.options[way.option].slots ?? way.todo)
-                          if (way.todo.contains(s))
-                            addableFor(s)?.name ?? slotName(s),
-                      ],
-                      line: n > 0,
-                      onTap: () => _pick(way),
-                    ),
+          InsetGroup(
+            fullWidth: true,
+            dividerIndent: _WayRow.dividerIndent,
+            children: [
+              for (final way in _ways)
+                KeyedSubtree(
+                  // For tests: the types this way adds, and the option
+                  // (two ways can add the same type).
+                  key: Key(
+                    "sheet_add_${[for (final d in _descriptors(way)) d.credentialId].join("+")}#${way.option}",
                   ),
-              ],
-            ),
+                  child: _WayRow(
+                    key: DisclosureKeys.addPickerRow(way.option),
+                    way: way,
+                    names: [
+                      for (final s
+                          in choice?.options[way.option].slots ?? way.todo)
+                        if (way.todo.contains(s))
+                          addableFor(s)?.name ?? slotName(s),
+                    ],
+                    onTap: () => _pick(way),
+                  ),
+                ),
+            ],
           ),
         ],
       ),
@@ -378,25 +371,31 @@ class _AddSheetState extends ConsumerState<AddSheet> {
   }
 }
 
-/// One way in "Kies wat je toevoegt": the cards it still needs, fanned,
-/// their names, who gives them, and a chevron.
+/// One way in "Kies wat je toevoegt", as a row of the add data sheet's list
+/// ([AddDataRow]): the card it still needs in full colour (several fanned,
+/// the first in front), their names, who gives them, and a chevron.
 class _WayRow extends StatelessWidget {
   final AddWay way;
   final List<String> names;
-  final bool line;
   final VoidCallback onTap;
 
   const _WayRow({
     super.key,
     required this.way,
     required this.names,
-    required this.line,
     required this.onTap,
   });
 
+  /// Where a divider between rows starts: past the card, as in the add
+  /// data sheet.
+  static const dividerIndent =
+      ListRow.side + CredentialTypeThumbnail.defaultWidth + ListRow.gap;
+
+  /// How far each card behind the first one peeks out, right and up.
+  static const _peek = Offset(4, -3);
+
   @override
   Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
     final t = context.tr;
     final todo = [for (final s in way.todo) ?addableFor(s)];
     final issuers = {for (final d in todo) d.issuer.name}.join(", ");
@@ -410,72 +409,33 @@ class _WayRow extends StatelessWidget {
             "issuers": issuers,
           })
         : issuers;
-    return Semantics(
-      button: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 72),
-          decoration: line
-              ? BoxDecoration(
-                  border: Border(top: BorderSide(color: palette.divider)),
-                )
-              : null,
-          padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
-          child: Row(
-            spacing: 14,
-            children: [
-              SizedBox(
-                width: 66,
-                height: 46,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    for (final (i, d) in todo.take(3).indexed)
-                      Positioned(
-                        left: i * 6.0,
-                        top: 4 + i * 2.0,
-                        child: Opacity(
-                          opacity: 0.45,
-                          child: CredentialTypeThumbnail(
-                            descriptor: d,
-                            width: 58,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+    final fan = todo.take(3).toList();
+    // The fan fits where one card goes, so the rows line up.
+    final width =
+        CredentialTypeThumbnail.defaultWidth - _peek.dx * (fan.length - 1);
+    return ListRow(
+      leading: SizedBox(
+        width: CredentialTypeThumbnail.defaultWidth,
+        height: CredentialTypeThumbnail.heightOf(
+          CredentialTypeThumbnail.defaultWidth,
+        ),
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.centerLeft,
+          children: [
+            for (final (i, d) in fan.indexed.toList().reversed)
+              Transform.translate(
+                offset: _peek * i.toDouble(),
+                child: CredentialTypeThumbnail(descriptor: d, width: width),
               ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 2,
-                  children: [
-                    Text(
-                      names.join(" + "),
-                      style: palette
-                          .display(15, weight: FontWeight.w600)
-                          .copyWith(height: 20 / 15, color: palette.text),
-                    ),
-                    if (sub.isNotEmpty)
-                      Text(
-                        sub,
-                        style: palette
-                            .body(13)
-                            .copyWith(
-                              height: 18 / 13,
-                              color: palette.secondaryText,
-                            ),
-                      ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right_rounded, size: 22, color: palette.faint),
-            ],
-          ),
+          ],
         ),
       ),
+      title: names.join(" + "),
+      titleWeight: FontWeight.w600,
+      subtitle: sub.isEmpty ? null : sub,
+      subtitleMaxLines: 2,
+      onTap: onTap,
     );
   }
 }
