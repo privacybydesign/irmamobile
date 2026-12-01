@@ -10,6 +10,7 @@ import "package:yivi_core/src/providers/session_user_choices_provider.dart";
 import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_overview_page.dart";
+import "package:yivi_core/src/screens/session/disclosure/flow_bar.dart";
 import "package:yivi_core/src/screens/session/models/disclosure_plan_view.dart";
 import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
 import "package:yivi_core/src/widgets/credential_card/attribute_photo.dart";
@@ -54,17 +55,36 @@ Future<_Spy> _pump(
   SessionState state, {
   DisclosureSelection? selection,
   Size size = const Size(390, 844),
+  bool inFlow = false,
+  bool reduceMotion = false,
 }) async {
   final spy = _Spy();
+  Widget page = DisclosureOverviewPage(
+    session: state,
+    onDismiss: () {},
+    onClose: () {},
+    onShare: (c, s) => spy.shares.add((c, s)),
+    onChange: spy.changes.add,
+  );
+  // In the flow's bar, as the request shows it.
+  if (inFlow) {
+    final overview = page;
+    page = FlowBarHost(
+      builder: (context, observer) => Navigator(
+        observers: [observer],
+        pages: [MaterialPage<void>(child: overview)],
+        onDidRemovePage: (_) {},
+      ),
+    );
+  }
+  if (reduceMotion) {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+  }
   await pumpTestApp(
     tester,
-    DisclosureOverviewPage(
-      session: state,
-      onDismiss: () {},
-      onClose: () {},
-      onShare: (c, s) => spy.shares.add((c, s)),
-      onChange: spy.changes.add,
-    ),
+    page,
     size: size,
     locale: const Locale("nl", "NL"),
     overrides: [
@@ -524,6 +544,184 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(RequestorCard), findsOneWidget);
+    });
+  });
+
+  group("the tile folds away", () {
+    // Twenty values: a long list.
+    DisclosurePlan long() => plan([
+      one(
+        slot(personal, [
+          card(personal, [
+            for (var i = 0; i < 20; i++) ("Gegeven $i", "Waarde $i"),
+          ], hash: "p-1"),
+        ]),
+      ),
+    ]);
+
+    ScrollPosition position(WidgetTester tester) => tester
+        .state<ScrollableState>(
+          find.descendant(
+            of: find.byKey(DisclosureKeys.scrollView),
+            matching: find.byType(Scrollable),
+          ),
+        )
+        .position;
+
+    Future<void> scrollTo(WidgetTester tester, double pixels) async {
+      position(tester).jumpTo(pixels);
+      await tester.pumpAndSettle();
+    }
+
+    bool shown(WidgetTester tester) =>
+        find.byKey(DisclosureKeys.tile).hitTestable().evaluate().isNotEmpty;
+
+    double barTop(WidgetTester tester) =>
+        tester.getTopLeft(find.byKey(const Key("flow_bar"))).dy;
+
+    // A low screen, so the list is long.
+    const low = Size(390, 560);
+
+    testWidgets("shown at the top, folded in the middle, back at the end", (
+      tester,
+    ) async {
+      await _pump(tester, _session(long()), size: low, inFlow: true);
+      final p = position(tester);
+      expect(p.maxScrollExtent, greaterThan(600));
+      final top = barTop(tester);
+      final button = tester.getRect(find.byKey(DisclosureKeys.button));
+      expect(shown(tester), isTrue);
+
+      await scrollTo(tester, 20);
+      expect(shown(tester), isTrue);
+
+      await scrollTo(tester, 300);
+      expect(shown(tester), isFalse);
+      // Only the bar's top edge moves: by the tile and its gap.
+      final tile = tester.getSize(find.byKey(DisclosureKeys.tile)).height;
+      expect(barTop(tester) - top, closeTo(tile + 12, 0.5));
+      expect(tester.getRect(find.byKey(DisclosureKeys.button)), button);
+
+      await scrollTo(tester, p.maxScrollExtent - 100);
+      expect(shown(tester), isTrue);
+      expect(barTop(tester), top);
+
+      // At the end the last row is above the tile.
+      await scrollTo(tester, p.maxScrollExtent);
+      final last = tester.getRect(
+        find.byKey(const Key("share_pile")).evaluate().isEmpty
+            ? find.byKey(DisclosureKeys.values)
+            : find.byKey(const Key("share_pile")),
+      );
+      expect(
+        last.bottom,
+        lessThanOrEqualTo(
+          tester.getTopLeft(find.byKey(DisclosureKeys.tile)).dy,
+        ),
+      );
+
+      // Back up: folded again in the middle, whichever way.
+      await scrollTo(tester, 300);
+      expect(shown(tester), isFalse);
+    });
+
+    testWidgets("the list keeps its length while the tile folds", (
+      tester,
+    ) async {
+      await _pump(tester, _session(long()), size: low, inFlow: true);
+      final extent = position(tester).maxScrollExtent;
+      await scrollTo(tester, 300);
+      expect(shown(tester), isFalse);
+      expect(position(tester).maxScrollExtent, extent);
+      await scrollTo(tester, 0);
+      expect(shown(tester), isTrue);
+      expect(position(tester).maxScrollExtent, extent);
+    });
+
+    testWidgets("an unknown party: the reason and button stay put", (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _session(long(), verified: false),
+        size: low,
+        inFlow: true,
+      );
+      final reason = tester.getRect(find.byKey(DisclosureKeys.reason));
+      final button = tester.getRect(find.byKey(DisclosureKeys.button));
+      await scrollTo(tester, 300);
+      expect(shown(tester), isFalse);
+      expect(tester.getRect(find.byKey(DisclosureKeys.reason)), reason);
+      expect(tester.getRect(find.byKey(DisclosureKeys.button)), button);
+    });
+
+    testWidgets("folded, the screen reader skips it", (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _pump(tester, _session(long()), size: low, inFlow: true);
+      expect(
+        find.semantics.byLabel("Webshop mag deze gegevens vragen."),
+        findsOneWidget,
+      );
+      await scrollTo(tester, 300);
+      expect(
+        find.semantics.byLabel("Webshop mag deze gegevens vragen."),
+        findsNothing,
+      );
+      semantics.dispose();
+    });
+
+    testWidgets("less motion: folded at once", (tester) async {
+      await _pump(
+        tester,
+        _session(long()),
+        size: low,
+        inFlow: true,
+        reduceMotion: true,
+      );
+      final top = barTop(tester);
+      final tile = tester.getSize(find.byKey(DisclosureKeys.tile)).height;
+      position(tester).jumpTo(300);
+      // The next frame it is gone, whole.
+      await tester.pump();
+      expect(shown(tester), isFalse);
+      expect(barTop(tester) - top, closeTo(tile + 12, 0.5));
+    });
+
+    testWidgets("a short list: always shown", (tester) async {
+      await _pump(tester, _session(eenvoudig()), inFlow: true);
+      final p = position(tester);
+      expect(p.maxScrollExtent, lessThan(174));
+      await scrollTo(tester, p.maxScrollExtent);
+      expect(shown(tester), isTrue);
+      await tester.drag(
+        find.byKey(DisclosureKeys.scrollView),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+      expect(shown(tester), isTrue);
+    });
+
+    testWidgets("folded, then turned sideways: shown", (tester) async {
+      await _pump(tester, _session(long()), size: low, inFlow: true);
+      await scrollTo(tester, 300);
+      expect(shown(tester), isFalse);
+      tester.view.physicalSize = const Size(844, 390);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(shown(tester), isTrue);
+    });
+
+    testWidgets("held sideways: always shown", (tester) async {
+      await _pump(
+        tester,
+        _session(long()),
+        size: const Size(844, 390),
+        inFlow: true,
+      );
+      final p = position(tester);
+      expect(p.maxScrollExtent, greaterThan(400));
+      await scrollTo(tester, 300);
+      expect(shown(tester), isTrue);
     });
   });
 

@@ -1,3 +1,4 @@
+import "package:flutter/foundation.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
@@ -8,6 +9,7 @@ import "../../../models/session_user_interaction.dart";
 import "../../../providers/last_shared_provider.dart";
 import "../../../providers/session_user_choices_provider.dart";
 import "../../../providers/wallet_cards_provider.dart";
+import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../theme/yivi_tone.dart";
@@ -94,6 +96,13 @@ class _DisclosureOverviewPageState
   final _headerKey = GlobalKey(debugLabel: "share_heading");
   final _scrolledPast = ValueNotifier(false);
 
+  /// Whether the tile above the button is folded away: on a long list,
+  /// scrolled from the top and not near the end. Not disposed: the flow's
+  /// bar can build this page's bar once more after the page is gone (when
+  /// the phone turns).
+  final _folded = ValueNotifier(false);
+  static final _neverFolded = ValueNotifier(false);
+
   /// What flies into the done screen: the message, the logo (in the tile)
   /// and the cards of the pile.
   final _messageKey = GlobalKey(debugLabel: "share_message");
@@ -112,6 +121,11 @@ class _DisclosureOverviewPageState
     if (!mounted) return;
     _scrolledPast.value = headerUnderBar(context, _headerKey) ?? false;
   }
+
+  /// The tile folds away from 24 pt down to 150 pt from the end, whichever
+  /// way the list goes.
+  void _checkFold(ScrollMetrics m) =>
+      _folded.value = m.pixels > 24 && m.extentAfter > 150;
 
   @override
   Widget build(BuildContext context) {
@@ -265,7 +279,8 @@ class _DisclosureOverviewPageState
       DoneFlight.capture(
         context,
         messageKey: _messageKey,
-        logoKey: _logoKey,
+        // Folded away, the tile's logo has nowhere to fly from.
+        logoKey: _folded.value ? null : _logoKey,
         cards: [for (final c in cards.take(4)) (_pileKey(c.hash), c.hash)],
       );
       widget.onShare(answerFor(plan, selection, sharesOf: sharesOf), cards);
@@ -289,8 +304,13 @@ class _DisclosureOverviewPageState
         ? t("share.nothing.button")
         : t("share.button.share");
     final ready = canShare(plan);
+    // It folds only where the page keeps the bar's room while it does: in
+    // the flow's bar, upright.
+    final folds = !layout.split && FlowBar.holds(context);
+    if (!folds && _folded.value) afterFrame(() => _folded.value = false);
     final shareBar = _ShareBar(
       tile: tile,
+      folded: folds ? _folded : _neverFolded,
       reason: risky
           ? t(
               signing
@@ -356,24 +376,31 @@ class _DisclosureOverviewPageState
         child: Builder(
           builder: (context) {
             final insets = BarInsets.of(context);
-            return NotificationListener<ScrollNotification>(
-              onNotification: (_) {
-                _checkHeader();
+            return NotificationListener<ScrollMetricsNotification>(
+              onNotification: (n) {
+                if (folds && n.depth == 0) _checkFold(n.metrics);
                 return false;
               },
-              child: FillScrollView(
-                key: DisclosureKeys.overview,
-                scrollKey: DisclosureKeys.scrollView,
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(
-                  16 + insets.left,
-                  16 + insets.top,
-                  16 + insets.right,
-                  16 + insets.bottom,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [heading, ...list],
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (n) {
+                  _checkHeader();
+                  if (folds && n.depth == 0) _checkFold(n.metrics);
+                  return false;
+                },
+                child: FillScrollView(
+                  key: DisclosureKeys.overview,
+                  scrollKey: DisclosureKeys.scrollView,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(
+                    16 + insets.left,
+                    16 + insets.top,
+                    16 + insets.right,
+                    16 + insets.bottom,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [heading, ...list],
+                  ),
                 ),
               ),
             );
@@ -787,11 +814,12 @@ class _KeepCard extends StatelessWidget {
   }
 }
 
-/// The bottom of the overview: who asks ([tile]); for a party nobody
-/// vouches for the reason in red and a sober "Deel toch"; else the red
-/// button.
+/// The bottom of the overview: who asks ([tile], folded away while
+/// [folded]); for a party nobody vouches for the reason in red and a sober
+/// "Deel toch"; else the red button.
 class _ShareBar extends StatelessWidget {
   final Widget tile;
+  final ValueListenable<bool> folded;
   final String? reason;
   final String label;
   final bool risky;
@@ -799,11 +827,14 @@ class _ShareBar extends StatelessWidget {
 
   const _ShareBar({
     required this.tile,
+    required this.folded,
     required this.reason,
     required this.label,
     required this.risky,
     required this.onPressed,
   });
+
+  static const _foldDuration = Duration(milliseconds: 260);
 
   @override
   Widget build(BuildContext context) {
@@ -811,13 +842,31 @@ class _ShareBar extends StatelessWidget {
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: YiviSpace.x8,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: YiviSpace.x4),
-          child: tile,
+        // Its gap to what is under it folds away with it.
+        ValueListenableBuilder<bool>(
+          valueListenable: folded,
+          builder: (context, folded, _) => TweenAnimationBuilder<double>(
+            tween: Tween(end: folded ? 0 : 1),
+            duration: YiviMotion.duration(context, _foldDuration),
+            curve: YiviMotion.ease,
+            builder: (context, shown, child) =>
+                FlowBar.fold(shown: shown, child: child!),
+            child: IgnorePointer(
+              ignoring: folded,
+              child: ExcludeSemantics(
+                excluding: folded,
+                child: Padding(
+                  padding: const EdgeInsets.only(
+                    bottom: YiviSpace.x4 + YiviSpace.x8,
+                  ),
+                  child: tile,
+                ),
+              ),
+            ),
+          ),
         ),
-        if (reason case final r?)
+        if (reason case final r?) ...[
           Text(
             r,
             key: DisclosureKeys.reason,
@@ -826,6 +875,8 @@ class _ShareBar extends StatelessWidget {
                 .body(15, weight: FontWeight.w600)
                 .copyWith(height: 20 / 15, color: palette.errorText),
           ),
+          const SizedBox(height: YiviSpace.x8),
+        ],
         KeyedSubtree(
           key: DisclosureKeys.button,
           child: risky
