@@ -100,12 +100,34 @@ class DisclosurePlan {
   /// obtain, so the session cannot go on. irmago then sends a choice without
   /// any options, for instance when the requested credential type is no
   /// longer issued and the user does not hold it.
-  bool get isUnsatisfiable =>
-      (issueDuringDisclosure?.steps.any((step) => step.options.isEmpty) ??
-          false) ||
-      (disclosureChoicesOverview?.any((choice) => choice.isUnsatisfiable) ??
-          false);
+  ///
+  /// For IRMA requests irmago leaves types that are no longer issued out of
+  /// what it offers to obtain, but for OpenID4VP requests it does not.
+  /// [isDeprecated] catches those: an option that needs such a type leads
+  /// nowhere either.
+  bool isUnsatisfiable({bool Function(String credentialId)? isDeprecated}) {
+    final deprecated = isDeprecated ?? _notDeprecated;
+    final issued =
+        issueDuringDisclosure?.issuedCredentialIds ?? const <String, dynamic>{};
+
+    // The user has to obtain every credential in the bundle they pick that
+    // was not issued during this session yet.
+    bool leadsNowhere(IssuanceBundle bundle) => bundle.credentials.any(
+      (c) => !issued.containsKey(c.credentialId) && deprecated(c.credentialId),
+    );
+
+    return (issueDuringDisclosure?.steps.any(
+              (step) => step.options.every(leadsNowhere),
+            ) ??
+            false) ||
+        (disclosureChoicesOverview?.any(
+              (choice) => choice.isUnsatisfiable(isDeprecated: deprecated),
+            ) ??
+            false);
+  }
 }
+
+bool _notDeprecated(String credentialId) => false;
 
 @JsonSerializable(createToJson: false, fieldRename: .snake)
 class IssueDuringDisclosure {
@@ -159,11 +181,14 @@ class DisclosurePickOne {
     this.obtainableOptions,
   });
 
-  /// A required choice with nothing to share and nothing to obtain.
-  bool get isUnsatisfiable =>
+  /// A required choice with nothing to share and nothing to obtain. An option
+  /// for which [isDeprecated] is true counts as nothing to obtain.
+  bool isUnsatisfiable({bool Function(String credentialId)? isDeprecated}) =>
       !optional &&
       (ownedOptions?.isEmpty ?? true) &&
-      (obtainableOptions?.isEmpty ?? true);
+      (obtainableOptions ?? const <CredentialDescriptor>[]).every(
+        (option) => (isDeprecated ?? _notDeprecated)(option.credentialId),
+      );
 
   factory DisclosurePickOne.fromJson(Map<String, dynamic> json) =>
       _$DisclosurePickOneFromJson(json);

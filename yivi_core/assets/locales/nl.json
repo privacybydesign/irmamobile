@@ -114,7 +114,8 @@
     "not_obtainable": "Deze gegevens zijn niet op te halen. Neem contact op met {issuerName} om deze gegevens te krijgen.",
     "deprecated": "Deze gegevens worden niet meer uitgegeven, dus je kunt ze niet vernieuwen. Bij Gegevens toevoegen zie je welke gegevens je nu kunt ophalen.",
     "no_longer_issued": {
-      "title": "Niet meer op te halen"
+      "title": "Niet meer op te halen",
+      "body": "Deze gegevens worden niet meer uitgegeven, dus je kunt ze niet ophalen."
     },
     "boolean_yes": "Ja",
     "boolean_no": "Nee",

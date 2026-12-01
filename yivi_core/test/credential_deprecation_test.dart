@@ -9,6 +9,7 @@ import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/models/event.dart";
 import "package:yivi_core/src/models/irma_configuration.dart";
 import "package:yivi_core/src/models/log_entry.dart";
+import "package:yivi_core/src/models/schemaless/credential_store.dart";
 import "package:yivi_core/src/models/schemaless/schemaless_events.dart"
     as schemaless;
 import "package:yivi_core/src/models/translated_value.dart";
@@ -307,10 +308,58 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text("No longer available"), findsOneWidget);
+      // This dialog can open from Add data, so it does not point there.
+      expect(
+        find.text("This data is no longer issued, so you cannot get it."),
+        findsOneWidget,
+      );
 
       await tester.tap(find.byKey(const Key("credential_no_longer_issued_ok")));
       await tester.pumpAndSettle();
       expect(find.text("No longer available"), findsNothing);
+    });
+  });
+
+  group("IrmaRepository.getCredentialStoreItems", () {
+    CredentialStoreItem item(String credentialId) => CredentialStoreItem(
+      credential: CredentialDescriptor(
+        credentialId: credentialId,
+        name: credentialId,
+        issuer: schemaless.TrustedParty(
+          id: "pbdf.pbdf",
+          name: "Yivi",
+          url: null,
+          parent: null,
+          verified: true,
+        ),
+        category: null,
+        attributes: const [],
+        issueURL: _idinIssueUrl,
+      ),
+      faq: Faq(intro: null, purpose: null, content: null, howTo: null),
+    );
+
+    test("leaves out types the scheme no longer issues", () async {
+      SharedPreferences.setMockInitialValues({});
+      final bridge = _FakeBridge();
+      final repo = IrmaRepository(
+        client: bridge,
+        preferences: await IrmaPreferences.fromInstance(
+          mostRecentTermsUrlNl: "",
+          mostRecentTermsUrlEn: "",
+        ),
+      );
+      addTearDown(repo.close);
+
+      bridge.receive(IrmaConfigurationEvent(irmaConfiguration: _idinConfig));
+      bridge.receive(
+        SchemalessCredentialStoreEvent(
+          credentials: [item(_idin), item(_email), item(_ageLimits)],
+        ),
+      );
+
+      final items = await repo.getCredentialStoreItems().first;
+      expect(items.map((i) => i.credential.credentialId), [_email]);
     });
   });
 }

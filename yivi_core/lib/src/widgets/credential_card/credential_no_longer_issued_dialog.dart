@@ -17,7 +17,12 @@ class CredentialNoLongerIssuedDialog extends StatelessWidget {
         context,
         "credential.no_longer_issued.title",
       ),
-      content: FlutterI18n.translate(context, "credential.deprecated"),
+      // Not "credential.deprecated": that one points to Add data, and this
+      // dialog can be opened from there.
+      content: FlutterI18n.translate(
+        context,
+        "credential.no_longer_issued.body",
+      ),
       child: YiviThemedButton(
         key: const Key("credential_no_longer_issued_ok"),
         label: "action_feedback.ok",

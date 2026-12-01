@@ -1,5 +1,6 @@
 import "dart:convert";
 
+import "package:flutter/services.dart";
 import "package:flutter_i18n/flutter_i18n_delegate.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
@@ -54,6 +55,52 @@ Map<String, dynamic> _deprecatedRequestState({
   "continue_on_second_device": false,
 };
 
+const _pubHubs = "pbdf.PubHubs.account";
+const _email = "pbdf.sidn-pbdf.email";
+
+bool _isPubHubs(String credentialId) => credentialId == _pubHubs;
+
+CredentialDescriptor _descriptor(String credentialId) => CredentialDescriptor(
+  credentialId: credentialId,
+  name: credentialId,
+  issuer: TrustedParty(
+    id: "pbdf.sidn-pbdf",
+    name: "Yivi",
+    url: null,
+    parent: null,
+    verified: true,
+  ),
+  category: null,
+  attributes: const [],
+  issueURL: "https://example.com",
+);
+
+DisclosurePlan _obtainable(List<String> credentialIds) => DisclosurePlan(
+  disclosureChoicesOverview: [
+    DisclosurePickOne(
+      optional: false,
+      obtainableOptions: credentialIds.map(_descriptor).toList(),
+    ),
+  ],
+);
+
+DisclosurePlan _issuanceStep(
+  List<List<String>> options, {
+  Map<String, dynamic>? issued,
+}) => DisclosurePlan(
+  issueDuringDisclosure: IssueDuringDisclosure(
+    steps: [
+      IssuanceStep(
+        options: [
+          for (final bundle in options)
+            IssuanceBundle(credentials: bundle.map(_descriptor).toList()),
+        ],
+      ),
+    ],
+    issuedCredentialIds: issued,
+  ),
+);
+
 class _RecordingBridge extends IrmaBridge {
   final dispatched = <Event>[];
 
@@ -72,14 +119,14 @@ void main() {
         "session_state": jsonDecode(jsonEncode(_deprecatedRequestState())),
       });
 
-      expect(event.sessionState.disclosurePlan!.isUnsatisfiable, isTrue);
+      expect(event.sessionState.disclosurePlan!.isUnsatisfiable(), isTrue);
     });
 
     test("a required choice without options", () {
       expect(
         DisclosurePlan(
           disclosureChoicesOverview: [DisclosurePickOne(optional: false)],
-        ).isUnsatisfiable,
+        ).isUnsatisfiable(),
         isTrue,
       );
     });
@@ -90,7 +137,7 @@ void main() {
           issueDuringDisclosure: IssueDuringDisclosure(
             steps: [IssuanceStep(options: const [])],
           ),
-        ).isUnsatisfiable,
+        ).isUnsatisfiable(),
         isTrue,
       );
     });
@@ -99,36 +146,62 @@ void main() {
       expect(
         DisclosurePlan(
           disclosureChoicesOverview: [DisclosurePickOne(optional: true)],
-        ).isUnsatisfiable,
+        ).isUnsatisfiable(),
         isFalse,
       );
     });
 
     test("a choice with something to obtain", () {
+      expect(_obtainable([_email]).isUnsatisfiable(), isFalse);
+    });
+  });
+
+  // irmago leaves deprecated types out of what it offers to obtain for IRMA
+  // requests, but not for OpenID4VP ones.
+  group("DisclosurePlan.isUnsatisfiable with types no longer issued", () {
+    test("a choice that can only be obtained as such a type", () {
+      final plan = _obtainable([_pubHubs]);
+      expect(plan.isUnsatisfiable(), isFalse);
+      expect(plan.isUnsatisfiable(isDeprecated: _isPubHubs), isTrue);
+    });
+
+    test("a choice that can also be obtained as another type", () {
       expect(
-        DisclosurePlan(
-          disclosureChoicesOverview: [
-            DisclosurePickOne(
-              optional: false,
-              obtainableOptions: [
-                CredentialDescriptor(
-                  credentialId: "pbdf.sidn-pbdf.email",
-                  name: "Email",
-                  issuer: TrustedParty(
-                    id: "pbdf.sidn-pbdf",
-                    name: "Yivi",
-                    url: null,
-                    parent: null,
-                    verified: true,
-                  ),
-                  category: null,
-                  attributes: const [],
-                  issueURL: "https://example.com",
-                ),
-              ],
-            ),
+        _obtainable([
+          _pubHubs,
+          _email,
+        ]).isUnsatisfiable(isDeprecated: _isPubHubs),
+        isFalse,
+      );
+    });
+
+    test("an issuance step whose only option needs such a type", () {
+      expect(
+        _issuanceStep([
+          [_email, _pubHubs],
+        ]).isUnsatisfiable(isDeprecated: _isPubHubs),
+        isTrue,
+      );
+    });
+
+    test("an issuance step that has another option", () {
+      expect(
+        _issuanceStep([
+          [_pubHubs],
+          [_email],
+        ]).isUnsatisfiable(isDeprecated: _isPubHubs),
+        isFalse,
+      );
+    });
+
+    test("an issuance step where that type was already issued", () {
+      expect(
+        _issuanceStep(
+          [
+            [_email, _pubHubs],
           ],
-        ).isUnsatisfiable,
+          issued: {_pubHubs: "hash"},
+        ).isUnsatisfiable(isDeprecated: _isPubHubs),
         isFalse,
       );
     });
@@ -155,6 +228,26 @@ void main() {
       ),
     );
     addTearDown(repo.close);
+
+    var vibrations = 0;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == "HapticFeedback.vibrate") vibrations++;
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    Iterable<int> dismissed() => bridge.dispatched
+        .whereType<SessionUserInteractionEvent>()
+        .where((e) => e.type == UserInteractionType.dismiss)
+        .map((e) => e.sessionId);
 
     await tester.pumpWidget(
       ProviderScope(
@@ -205,14 +298,31 @@ void main() {
     expect(find.text("You cannot complete this request"), findsOneWidget);
     expect(find.textContaining("PubHubs asks for data"), findsOneWidget);
 
+    // The same state again rebuilds the error screen, which should not
+    // vibrate a second time.
+    bridge.receive(
+      SessionStateEvent.fromJson({"session_state": _deprecatedRequestState()}),
+    );
+    await tester.pumpAndSettle();
+    expect(vibrations, 1);
+
     await tester.tap(find.text("OK"));
+    await tester.pump();
+
+    // Dismissed right away, not only once the screen is gone: on iOS without
+    // a return URL the screen stays to show the back link, and a return URL
+    // opens before the screen goes.
+    expect(dismissed(), [_sessionId]);
+
+    bridge.receive(
+      SessionStateEvent.fromJson({
+        "session_state": _deprecatedRequestState(status: "dismissed"),
+      }),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byType(SessionScreen), findsNothing);
-    final dismissed = bridge.dispatched
-        .whereType<SessionUserInteractionEvent>()
-        .where((e) => e.type == UserInteractionType.dismiss)
-        .map((e) => e.sessionId);
-    expect(dismissed, contains(_sessionId));
+    expect(find.text("start"), findsOneWidget);
+    expect(dismissed(), [_sessionId]);
   });
 }

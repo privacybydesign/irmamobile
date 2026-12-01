@@ -114,7 +114,8 @@
     "not_obtainable": "This data cannot be obtained. Please contact {issuerName} to obtain this data.",
     "deprecated": "This data is no longer issued, so you cannot renew it. Go to Add data to see which data you can get now.",
     "no_longer_issued": {
-      "title": "No longer available"
+      "title": "No longer available",
+      "body": "This data is no longer issued, so you cannot get it."
     },
     "boolean_yes": "Yes",
     "boolean_no": "No",

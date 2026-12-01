@@ -382,8 +382,19 @@ class IrmaRepository {
     return _schemalessCredentialsSubject.stream;
   }
 
+  /// The credential types the user can add. irmago lists every type the
+  /// scheme puts in the store, including types it no longer issues. Those are
+  /// left out here, because adding one would only show that it is no longer
+  /// issued.
   Stream<List<CredentialStoreItem>> getCredentialStoreItems() {
-    return _credentialStoreSubject.stream;
+    return Rx.combineLatest2(
+      _credentialStoreSubject.stream,
+      _irmaConfigurationSubject.stream,
+      (items, config) => [
+        for (final item in items)
+          if (!config.isDeprecated(item.credential.credentialId)) item,
+      ],
+    );
   }
 
   // -- Enrollment

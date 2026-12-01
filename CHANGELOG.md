@@ -6,8 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Fixed
-- Data the scheme no longer issues (a past `DeprecatedSince` on the credential type or its issuer, such as iDIN's "Bank data" and "Age") no longer offers "Reobtain", which sent users to an issuer that is gone. Once such data expires, its card says it is no longer issued and cannot be renewed, and points to Add data. Every other way to its issue URL shows the same explanation instead of opening it ([#602](https://github.com/privacybydesign/irmamobile/issues/602))
-- A disclosure that asks for data the user neither holds nor can obtain, for instance because it is no longer issued, no longer leaves the app on a loading spinner that cannot be closed. It says the request cannot be completed because the organisation asks for data that cannot be obtained; closing it cancels the session ([#844](https://github.com/privacybydesign/irmamobile/issues/844))
+- Data the scheme no longer issues (a past `DeprecatedSince` on the credential type or its issuer, such as iDIN's "Bank data" and "Age") no longer offers "Reobtain", which sent users to an issuer that is gone. Once such data expires, its card says it is no longer issued and cannot be renewed, and points to Add data. It no longer appears in Add data, and every other way to its issue URL says it is no longer issued instead of opening it ([#602](https://github.com/privacybydesign/irmamobile/issues/602))
+- A disclosure that asks for data the user neither holds nor can obtain, for instance because it is no longer issued (also in OpenID4VP requests, where irmago still offers such data to obtain), no longer leaves the app on a loading spinner that cannot be closed. It says the request cannot be completed because the organisation asks for data that cannot be obtained; closing it cancels the session ([#844](https://github.com/privacybydesign/irmamobile/issues/844))
 
 ## [8.5.1] - 2026-11-30
 ### Changed

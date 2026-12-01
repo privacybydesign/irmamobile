@@ -114,7 +114,8 @@
     "not_obtainable": "Ces données ne peuvent pas être obtenues. Veuillez contacter {issuerName} pour obtenir ces données.",
     "deprecated": "Ces données ne sont plus émises, vous ne pouvez donc pas les renouveler. Dans Ajouter des données, vous voyez quelles données vous pouvez obtenir maintenant.",
     "no_longer_issued": {
-      "title": "Plus disponible"
+      "title": "Plus disponible",
+      "body": "Ces données ne sont plus émises, vous ne pouvez donc pas les obtenir."
     },
     "boolean_yes": "Oui",
     "boolean_no": "Non",
