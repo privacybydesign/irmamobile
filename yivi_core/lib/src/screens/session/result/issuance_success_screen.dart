@@ -11,6 +11,7 @@ import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/credential_card/received_check.dart";
 import "../../../widgets/feedback/dialog.dart";
+import "../../../widgets/flight/flight.dart";
 import "../../data/wallet/issuance_flight.dart";
 import "card_pile.dart";
 import "session_result.dart";
@@ -190,10 +191,13 @@ class _ReceivedCard extends StatelessWidget {
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    CredentialCardArt(
-                      key: cardKey,
-                      credential: credential,
-                      width: width,
+                    // Hidden while a flight carries it off.
+                    FlightSpot(
+                      flightKey: cardKey,
+                      child: CredentialCardArt(
+                        credential: credential,
+                        width: width,
+                      ),
                     ),
                     const Positioned(
                       right: -12,

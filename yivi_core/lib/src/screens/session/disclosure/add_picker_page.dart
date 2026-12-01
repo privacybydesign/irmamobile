@@ -29,7 +29,9 @@ import "disclosure_words.dart";
 /// toevoegt" with [ways]. A way of several cards adds them one after the
 /// other ("kaartje 1 van 2"). The added card flies to [landing] (or where
 /// [landingOf] says) as the sheet goes. [onAdded]: a card was added; the
-/// sheet closes after it.
+/// sheet closes after it. [onLanding]: the added card is about to fly to its
+/// place, so the page it lands on can come into view now (a page over it
+/// goes), not only once the sheet is gone.
 Future<void> showAddSheet({
   required BuildContext context,
   required int sessionId,
@@ -40,6 +42,7 @@ Future<void> showAddSheet({
   AddedLanding? Function(Credential card)? landingOf,
   GlobalKey? liftFrom,
   VoidCallback? onAdded,
+  VoidCallback? onLanding,
 }) => showSheet<void>(
   context: context,
   motion: way != null ? SheetMotion.issue : SheetMotion.share,
@@ -53,12 +56,13 @@ Future<void> showAddSheet({
     landingOf: landingOf,
     liftFrom: liftFrom,
     onAdded: onAdded,
+    onLanding: onLanding,
   ),
 );
 
-/// Where an added card lands: the place hidden until it does ([key]), and
-/// where it is ([to]).
-typedef AddedLanding = ({GlobalKey key, FlightTarget to});
+/// Where an added card lands: the places hidden until it does ([keys]: the
+/// one it lands on is not always known yet), and where it is ([to]).
+typedef AddedLanding = ({List<GlobalKey> keys, FlightTarget to});
 
 class AddSheet extends ConsumerStatefulWidget {
   final int sessionId;
@@ -74,6 +78,9 @@ class AddSheet extends ConsumerStatefulWidget {
   /// A card was added (also one with another value than asked).
   final VoidCallback? onAdded;
 
+  /// See [showAddSheet].
+  final VoidCallback? onLanding;
+
   /// The picture the sheet opened from (a row of the add step): it rises
   /// into the first page's picture.
   final GlobalKey? liftFrom;
@@ -88,6 +95,7 @@ class AddSheet extends ConsumerStatefulWidget {
     this.liftFrom,
     this.landingOf,
     this.onAdded,
+    this.onLanding,
   });
 
   @override
@@ -252,24 +260,33 @@ class _AddSheetState extends ConsumerState<AddSheet> {
   Future<void> _finish() async {
     final cards = ref.read(issueFlowProvider(_config)).added ?? const [];
     final card = cards.lastOrNull;
+    if (card != null) widget.onLanding?.call();
     final key = widget.landing;
     final landing = card == null
         ? null
         : widget.landingOf?.call(card) ??
-              (key == null ? null : (key: key, to: Flight.boxOf(key)));
+              (key == null ? null : (keys: [key], to: Flight.boxOf(key)));
     if (card != null && landing != null) {
+      final from = _keys.added(cards)[cards.length - 1];
       final flew = Flight.start(
         context,
-        from: _keys.added(cards)[cards.length - 1],
+        from: from,
         to: landing.to,
         keys: FlightKey.carry(lift: 0.2, hold: 0.8, startTurn: -0.035),
         duration: const Duration(milliseconds: 950),
         lift: Flight.liftCarried,
         shadow: Flight.shadowCarried,
         radius: const BorderRadius.all(Radius.circular(4)),
-        hide: [landing.key],
+        // The card it is carried from too: it goes with its copy, not
+        // also down with the sheet.
+        hide: [...landing.keys, from],
         // Onto the page under the sheet: under its bars, as its content.
-        clip: Flight.contentOf(landing.key),
+        clip: (overlay) {
+          for (final key in landing.keys) {
+            if (Flight.contentOf(key)(overlay) case final box?) return box;
+          }
+          return null;
+        },
         copyKey: const Key("sheet_flight_card"),
         copy: (context, frame) =>
             CredentialCardArt(credential: card, width: frame.size.width),

@@ -4,6 +4,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../models/credential.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
+import "../../../widgets/flight/flight.dart";
 
 /// Several cards as a small, loose pile: each one slightly tilted and
 /// nudged left or right, tucked under the one before. Used when an issuer
@@ -68,11 +69,21 @@ class CardPile extends StatelessWidget {
                     top: margin + i * step,
                     child: Transform.rotate(
                       angle: placementOf(i).degrees * math.pi / 180,
-                      child: CredentialCardArt(
-                        key: i < cardKeys.length ? cardKeys[i] : null,
-                        credential: card,
-                        width: cardWidth,
-                      ),
+                      // A card a flight starts from hides while it flies.
+                      child: switch (i < cardKeys.length ? cardKeys[i] : null) {
+                        final GlobalKey key => FlightSpot(
+                          flightKey: key,
+                          child: CredentialCardArt(
+                            credential: card,
+                            width: cardWidth,
+                          ),
+                        ),
+                        final key => CredentialCardArt(
+                          key: key,
+                          credential: card,
+                          width: cardWidth,
+                        ),
+                      },
                     ),
                   ),
               ],

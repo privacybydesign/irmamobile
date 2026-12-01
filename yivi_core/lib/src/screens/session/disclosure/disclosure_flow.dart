@@ -219,11 +219,22 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
   /// Adds one of [ways] for [choice] in a sheet over its choice page (2.2):
   /// closed without a card, the page stays as it was; once a card is
   /// added, the page goes with the sheet, and the card lands on its place
-  /// on "Kies wat je deelt", where it is now the chosen one.
+  /// on "Kies wat je deelt", where it is now the chosen one. The page goes
+  /// as the card starts to fly: "Kies wat je deelt" under it is then laid
+  /// out again, so the card has a place to land on.
   Future<void> _addFromChoice(int choice, List<AddWay> ways) async {
     if (ways.isEmpty) return;
     final page = _choiceRoute;
     var added = false;
+    void closePage() {
+      if (page == null || !page.isActive) return;
+      if (page.isCurrent) {
+        page.navigator?.pop();
+      } else {
+        page.navigator?.removeRoute(page);
+      }
+    }
+
     await showAddSheet(
       context: context,
       sessionId: _id,
@@ -231,17 +242,13 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
       ways: ways,
       way: ways.length == 1 ? ways.single : null,
       landingOf: (card) {
-        final key = _spots.of("change", card.hash);
-        return (key: key, to: CardSpots.settledBoxOf(key));
+        final keys = _spots.ofCard("change", card);
+        return (keys: keys, to: CardSpots.settledBoxOfAny(keys));
       },
       onAdded: () => added = true,
+      onLanding: closePage,
     );
-    if (!added || page == null || !page.isActive) return;
-    if (page.isCurrent) {
-      page.navigator?.pop();
-    } else {
-      page.navigator?.removeRoute(page);
-    }
+    if (added) closePage();
   }
 
   /// The choice pages of the change page (2.1).
@@ -308,6 +315,13 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
       ways: addWays(plan.choices[choice]),
       way: way,
       landing: _landingKey(choice),
+      // Onto the card itself in its row, not the row's picture: that is a
+      // little bigger, and the card would shrink into place once landed.
+      // Until the row draws the card, its picture.
+      landingOf: (card) {
+        final keys = [..._spots.ofCard("add", card), _landingKey(choice)];
+        return (keys: keys, to: CardSpots.settledBoxOfAny(keys));
+      },
       liftFrom: way == null ? null : _landingKey(choice),
     );
   }

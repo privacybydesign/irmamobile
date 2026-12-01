@@ -24,6 +24,15 @@ class CardSpots {
   GlobalKey of(String page, String hash) =>
       _keys[(page, hash)] ??= GlobalKey(debugLabel: "spot_${page}_$hash");
 
+  /// Where [card], a card in the wallet, may be drawn on [page]: the request
+  /// knows it by one of its instances ([Credential.credentialInstanceIds]),
+  /// not always by the wallet's hash. Only the one it is drawn by has a
+  /// place on screen.
+  List<GlobalKey> ofCard(String page, Credential card) => [
+    for (final hash in {card.hash, ...card.credentialInstanceIds.values})
+      of(page, hash),
+  ];
+
   /// Where the card with [hash] is drawn on [page], the first time it is
   /// drawn while building [drawn] (the hashes drawn so far on the page);
   /// null after that: a card drawn twice on a page has one place.
@@ -80,6 +89,14 @@ class CardSpots {
   /// into view as another goes.
   static FlightTarget settledBoxOf(GlobalKey key) =>
       (overlay) => _settledPlaceOf(key, overlay);
+
+  /// [settledBoxOf] the first of [keys] that is on screen.
+  static FlightTarget settledBoxOfAny(List<GlobalKey> keys) => (overlay) {
+    for (final key in keys) {
+      if (_settledPlaceOf(key, overlay) case final box?) return box;
+    }
+    return null;
+  };
 
   /// [keys] in the order they are painted under [root]: the last is on top.
   static List<GlobalKey> _paintOrder(
