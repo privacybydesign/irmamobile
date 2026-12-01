@@ -1394,8 +1394,8 @@ packages:
     dependency: transitive
     description:
       path: vcmrtd
-      ref: "v5.1.0"
-      resolved-ref: "716df7b8ebe4fbb2183577f56587e6a4842df482"
+      ref: "v5.2.0"
+      resolved-ref: "ff36d14dbbae10e822125dd053cff6f3c290089d"
       url: "https://github.com/privacybydesign/vcmrtd.git"
     source: git
     version: "2.0.0"
