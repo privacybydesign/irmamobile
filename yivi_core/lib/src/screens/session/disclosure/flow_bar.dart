@@ -2,7 +2,6 @@ import "package:collection/collection.dart";
 import "package:flutter/rendering.dart";
 import "package:material_ui/material_ui.dart";
 
-import "../../../theme/yivi_motion.dart";
 import "../../../util/after_frame.dart";
 import "../../../widgets/bars/action_bar.dart";
 import "../../../widgets/bars/floating_bar_placement.dart";
@@ -12,8 +11,8 @@ import "../layout/session_layout.dart";
 /// The one bar of a request's pages, which stays where it is while the
 /// pages under it change (the add step, the overview, "Kies wat je deelt",
 /// the choice pages), as the buttons of a sheet do: the button of the page
-/// on top shows in it, and when another page comes on top only the words
-/// change, crossing over in place.
+/// on top shows in it, and when another page comes on top it changes at
+/// once, in place.
 ///
 /// [builder] builds the flow's own navigator with [observer], so the bar
 /// knows which page is on top. Upright the bar is at the bottom of the
@@ -93,38 +92,14 @@ class _FlowBarHostState extends State<FlowBarHost> {
     return _slots.lastOrNull;
   }
 
-  /// The content of the bar: the button of the page on top, crossing
-  /// over to the next one's.
+  /// The content of the bar: the button of the page on top. When another
+  /// page comes on top it switches in one frame, a hard cut: no fade of
+  /// the old over the new (the party's tile, two labels on one button).
   Widget _content(BuildContext context, _FlowBarSlotState current) => _Measure(
     onHeight: (h) => afterFrame(() => _height.value = h),
-    child: AnimatedSwitcher(
-      duration: YiviMotion.duration(context, const Duration(milliseconds: 200)),
-      // The new button is there at once, whole; the old one lies on top of
-      // it and fades away. So the pill never thins (two half-faded pills
-      // over the page flicker), only its words cross over.
-      transitionBuilder: (child, animation) => AnimatedBuilder(
-        animation: animation,
-        child: child,
-        builder: (context, child) {
-          final leaving =
-              animation.status == AnimationStatus.reverse ||
-              animation.status == AnimationStatus.dismissed;
-          return Opacity(opacity: leaving ? animation.value : 1, child: child);
-        },
-      ),
-      // The buttons on one line: what is above them (a reason, the
-      // progress) grows or shrinks above it. The old one on top.
-      layoutBuilder: (shown, previous) => Stack(
-        alignment: Alignment.bottomCenter,
-        children: [
-          ?shown,
-          for (final p in previous) IgnorePointer(child: p),
-        ],
-      ),
-      child: KeyedSubtree(
-        key: ObjectKey(current),
-        child: _FoldScope(slot: current, child: current.widget.content),
-      ),
+    child: KeyedSubtree(
+      key: ObjectKey(current),
+      child: _FoldScope(slot: current, child: current.widget.content),
     ),
   );
 

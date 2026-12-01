@@ -257,7 +257,7 @@ void main() {
   });
 
   testWidgets("the button stays where it is while the page slides in and "
-      "out; only its words change", (tester) async {
+      "out; the bar changes in one cut, no fade", (tester) async {
     final state = _session(drie());
     await pumpTestApp(
       tester,
@@ -283,32 +283,35 @@ void main() {
     Finder pill() =>
         find.descendant(of: bar, matching: find.byType(PrimaryPillButton));
     final rest = tester.getRect(pill().last);
-    // How opaque the most visible pill is: at least one is whole at every
-    // moment, so the button never thins and flickers.
-    double shown() {
-      var best = 0.0;
-      for (final e in pill().evaluate()) {
-        var o = 1.0;
-        e.visitAncestorElements((a) {
-          final w = a.widget;
-          if (w is Opacity) o *= w.opacity;
-          if (w is FadeTransition) o *= w.opacity.value;
-          return w.key != const Key("flow_bar");
-        });
-        if (o > best) best = o;
-      }
-      return best;
+    // Every moment: one whole pill in its place, nothing fading over it.
+    void cut(String label, {required bool tile}) {
+      expect(pill(), findsOne);
+      expect(tester.getRect(pill()), rest);
+      // Not faded on its way in or out.
+      var opacity = 1.0;
+      pill().evaluate().single.visitAncestorElements((a) {
+        final w = a.widget;
+        if (w is Opacity) opacity *= w.opacity;
+        if (w is FadeTransition) opacity *= w.opacity.value;
+        return w.key != const Key("flow_bar");
+      });
+      expect(opacity, 1);
+      expect(find.descendant(of: bar, matching: find.text(label)), findsOne);
+      expect(
+        find.descendant(of: bar, matching: find.byKey(DisclosureKeys.tile)),
+        tile ? findsOne : findsNothing,
+      );
     }
 
     expect(find.descendant(of: bar, matching: find.text("Deel")), findsOne);
 
     await tester.tap(find.byKey(DisclosureKeys.pile));
+    // The page is pushed this frame; the bar has changed by the next.
+    await tester.pump();
+    await tester.pump();
     for (var i = 0; i < 8; i++) {
+      cut("Ga verder", tile: false);
       await tester.pump(const Duration(milliseconds: 50));
-      for (final e in pill().evaluate()) {
-        expect(tester.getRect(find.byWidget(e.widget)), rest);
-      }
-      expect(shown(), 1);
     }
     await tester.pumpAndSettle();
     expect(_page, findsOneWidget);
@@ -319,12 +322,11 @@ void main() {
     expect(tester.getRect(pill().last), rest);
 
     await tester.tap(find.byKey(const Key("change_done")));
+    await tester.pump();
+    await tester.pump();
     for (var i = 0; i < 8; i++) {
+      cut("Deel", tile: true);
       await tester.pump(const Duration(milliseconds: 50));
-      for (final e in pill().evaluate()) {
-        expect(tester.getRect(find.byWidget(e.widget)), rest);
-      }
-      expect(shown(), 1);
     }
     await tester.pumpAndSettle();
     expect(find.descendant(of: bar, matching: find.text("Deel")), findsOne);
