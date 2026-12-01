@@ -1,5 +1,4 @@
 import "package:collection/collection.dart";
-import "package:flutter/rendering.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
@@ -15,7 +14,6 @@ import "../../../widgets/flight/card_movement.dart";
 import "../../../widgets/flight/flight.dart";
 import "../../home/widgets/home_tab.dart";
 import "../card_transition/card_slots.dart";
-import "../card_transition/repaints_with.dart";
 
 /// Where the incoming card is while it flies from the issuance success
 /// screen into the data tab.
@@ -35,7 +33,9 @@ class IssuanceFlightState {
 /// received card is carried from the success screen into the first slot
 /// (a [Flight], as a card lands on the share screen: picked up as it
 /// lies, turned a little, carried and put down, 950 ms), while the other
-/// cards slide down to make room from the moment it is picked up.
+/// cards slide down to make room from the moment it is picked up. In the
+/// stack they make room for all of it, as for a card dragged there
+/// ([DragToArrange.incoming]), and close up over it once it is down.
 ///
 /// The data tab and the overlay share state through a static notifier: the
 /// overlay outlives the session route. The flight lands on
@@ -112,15 +112,6 @@ class IssuanceFlight {
       copyKey: const Key("issuance_flight_card"),
       copy: (context, frame) =>
           CredentialCardArt(credential: card, width: frame.size.width),
-      // Slides under the card below its place in the stack (the first card,
-      // until it joins the list), so it tucks in as it lands instead of
-      // jumping under at the end.
-      wrap: (child, clock) => CoveredByStack(
-        hash: card.hash,
-        incoming: true,
-        repaint: clock,
-        child: child,
-      ),
       backdrop: curtain
           ? (elapsed) => ColoredBox(
               color: palette.background.withValues(
@@ -239,89 +230,3 @@ List<Credential> withoutIncomingCard(
 ) => flight == null || flight.inserted
     ? cards
     : cards.where((c) => c.hash != flight.hash).toList();
-
-/// Hides the part of a flying card that the cards below its place in the
-/// stack cover, every frame ([repaint]), so it slides under them instead of
-/// flying over all of them and jumping under at the end.
-class CoveredByStack extends SingleChildRenderObjectWidget {
-  final String hash;
-
-  /// The card is not in the stack yet: it slides under the first card.
-  final bool incoming;
-  final Listenable repaint;
-
-  const CoveredByStack({
-    super.key,
-    required this.hash,
-    required this.repaint,
-    this.incoming = false,
-    required super.child,
-  });
-
-  @override
-  RenderObject createRenderObject(BuildContext context) =>
-      RenderCoveredByStack(CardSlots.of(context), hash, incoming, repaint);
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    RenderCoveredByStack renderObject,
-  ) {
-    renderObject
-      ..slots = CardSlots.of(context)
-      ..hash = hash
-      ..incoming = incoming
-      ..repaint = repaint;
-  }
-}
-
-class RenderCoveredByStack extends RenderProxyBox with RepaintsWith {
-  RenderCoveredByStack(
-    this.slots,
-    this.hash,
-    this.incoming,
-    Listenable repaint,
-  ) {
-    repaintSource = repaint;
-  }
-
-  CardSlots slots;
-  String hash;
-  bool incoming;
-
-  set repaint(Listenable value) => repaintSource = value;
-
-  @override
-  void paint(PaintingContext context, Offset offset) {
-    final cover = slots.coverOf(hash, incoming: incoming);
-    if (cover == null || child == null) {
-      super.paint(context, offset);
-      return;
-    }
-    // The covering card in this box's coordinates, reaching far down: the
-    // cards after it cover the rest of the stack.
-    final coverTop = globalToLocal(cover.localToGlobal(Offset.zero));
-    final coverRect = Rect.fromLTWH(
-      coverTop.dx,
-      coverTop.dy,
-      cover.size.width,
-      cover.size.height + 10000,
-    );
-    final covered = CredentialCardArt.shapeFor(
-      cover.size.width,
-    ).getOuterPath(coverRect);
-    // Room around the card for its shadow.
-    final visible = Path.combine(
-      PathOperation.difference,
-      Path()..addRect((Offset.zero & size).inflate(48)),
-      covered,
-    );
-    context.pushClipPath(
-      needsCompositing,
-      offset,
-      (Offset.zero & size).inflate(48),
-      visible,
-      super.paint,
-    );
-  }
-}

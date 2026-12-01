@@ -34,6 +34,7 @@ class _StackView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final cardHeight = width / CredentialCardArt.aspectRatio;
     final onMove = _reorder(ref);
+    final flight = IssuanceFlight.state.value;
     return DragToArrange(
       keys: [for (final c in cards) c.hash],
       size: Size(width, (cards.length - 1) * _stripHeight + cardHeight),
@@ -47,6 +48,9 @@ class _StackView extends ConsumerWidget {
         cardHeight * DragToArrange.lift - _stripHeight + _landingGap,
       ),
       enabled: arrangeable,
+      // A received card lands as a card let go does: the others make room
+      // for all of it, and close up over it once it is down.
+      incoming: flight != null && flight.inserted ? flight.hash : null,
       // The cards slide down when a received card joins the top.
       slide: _slideForFlight(),
       curve: IssuanceFlight.curve,

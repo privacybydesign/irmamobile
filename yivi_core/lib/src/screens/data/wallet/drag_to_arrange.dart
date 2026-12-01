@@ -39,6 +39,11 @@ class DragToArrange extends StatefulWidget {
   /// Off while searching, or while a received card flies in.
   final bool enabled;
 
+  /// A card landing from elsewhere (a received card flying in): as for a
+  /// card let go, the cards after it keep the [room] free while it comes
+  /// in, and close up over it once it is down (when this is null again).
+  final String? incoming;
+
   /// How fast the cards slide to new places when the list changes by itself
   /// (a received card on top).
   final Duration slide;
@@ -57,6 +62,7 @@ class DragToArrange extends StatefulWidget {
     required this.indexAt,
     this.room = Offset.zero,
     required this.enabled,
+    this.incoming,
     required this.slide,
     required this.curve,
     required this.builder,
@@ -98,6 +104,19 @@ class _DragToArrangeState extends State<DragToArrange> {
   Timer? _autoScroll;
 
   ScrollPosition? get _scroll => Scrollable.maybeOf(context)?.position;
+
+  @override
+  void didUpdateWidget(DragToArrange old) {
+    super.didUpdateWidget(old);
+    // The incoming card is down: the others close up over it.
+    if (old.incoming != null && widget.incoming == null) {
+      _closed?.cancel();
+      _closing = true;
+      _closed = Timer(DragToArrange.shift, () {
+        if (mounted) setState(() => _closing = false);
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -220,11 +239,12 @@ class _DragToArrangeState extends State<DragToArrange> {
     ];
     final busy = _dragged != null || _landing != null || _closing;
     // The place after which the cards keep their distance, if they do.
+    final incoming = indexOf[widget.incoming];
     final roomAfter = _dragged != null
         ? _to
         : _landing != null
         ? _landingAt
-        : null;
+        : incoming;
     final roomOpen = roomAfter != null && roomAfter < keys.length - 1;
     Offset slot(String k) {
       final place = placeOf[k]!;

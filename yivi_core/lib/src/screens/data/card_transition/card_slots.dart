@@ -46,17 +46,6 @@ class CardSlots {
     return hashes.isEmpty ? null : (hashes: hashes, rects: rects);
   }
 
-  /// The card drawn over [hash]'s place in the stack: the next card down.
-  /// For a card that is not in the stack yet ([incoming]), the first card,
-  /// which it will slide under. Null outside the stack.
-  RenderBox? coverOf(String hash, {bool incoming = false}) {
-    final index = _byView[CardSlotView.stack]![hash]?.widget.index;
-    final cover = index != null
-        ? _stack[index + 1]
-        : (incoming ? _stack[0] : null);
-    return cover?.context.laidOutBox;
-  }
-
   /// Where a received card lands: the first card of the view shown (its
   /// picture).
   BuildContext? get flightTarget {
