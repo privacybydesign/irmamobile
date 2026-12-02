@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - When the connection with the chip dropped while reading a document, an ID card in particular, the app showed a red and grey error screen instead of the reading: it did not know vcmrtd's reconnecting state. Now the progress stays where it was, the screen says the connection was lost and asks to put the phone back, and the reading carries on. A reading that fails after losing the chip asks the same, with a retry. A reader state the app does not know shows the reading screen instead of an error
 
+## [8.5.1] - 2026-11-30
+### Changed
+- "Need help?" no longer shows an organisation's web address below its name, in the recent and search lists and on the contact page: some requestors have addresses that only confuse. The contact page still shows the organisation's support email. The bar of the help pages says "Help" instead of repeating the "Need help?" question above each page's own question
+
 ## [8.5.0] - 2026-11-24
 ### Added
 - Residence permits as their own document. A residence permit is read with the ID-card screens, but issued as the `residencepermit` credential through the passport issuer (vcmrtd v5.0.0). After reading the chip, the app checks that the card is the one picked: an ID card belongs to a national of the issuing state, a residence permit does not. On a mismatch it asks the user to go back and pick the other card, so a residence permit is never added as an ID card or the other way round
@@ -880,7 +884,8 @@ This release only includes iOS changes.
 - Log screen now shows all log items
 - Various bug fixes
 
-[Unreleased]: https://github.com/privacybydesign/irmamobile/compare/v8.5.0...HEAD
+[Unreleased]: https://github.com/privacybydesign/irmamobile/compare/v8.5.1...HEAD
+[8.5.1]: https://github.com/privacybydesign/irmamobile/compare/v8.5.0...v8.5.1
 [8.5.0]: https://github.com/privacybydesign/irmamobile/compare/v8.4.0...v8.5.0
 [8.4.0]: https://github.com/privacybydesign/irmamobile/compare/v8.3.3...v8.4.0
 [8.3.3]: https://github.com/privacybydesign/irmamobile/compare/v8.3.2...v8.3.3

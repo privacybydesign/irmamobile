@@ -566,6 +566,7 @@
     "logged_out_toast": "Je bent uitgelogd"
   },
   "need_help": {
+    "bar_title": "Hulp",
     "the_organisation": "de organisatie",
     "start": {
       "title": "Waar loop je tegenaan?",
