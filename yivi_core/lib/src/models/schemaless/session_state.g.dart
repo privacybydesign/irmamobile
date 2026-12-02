@@ -153,6 +153,7 @@ SelectableCredentialInstance _$SelectableCredentialInstanceFromJson(
   batchInstanceCountRemaining: (json['batch_instance_count_remaining'] as num?)
       ?.toInt(),
   issueUrl: json['issue_url'] as String?,
+  deprecated: json['deprecated'] as bool? ?? false,
 );
 
 const _$CredentialFormatEnumMap = {

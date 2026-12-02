@@ -6,7 +6,6 @@ import "../../models/log_entry.dart";
 import "../../models/schemaless/credential_store.dart";
 import "../../models/schemaless/schemaless_events.dart";
 import "../../models/schemaless/session_state.dart";
-import "../../providers/irma_configuration_provider.dart";
 import "../../providers/irma_repository_provider.dart";
 import "../../theme/theme.dart";
 import "../base64_image.dart";
@@ -98,6 +97,7 @@ class YiviCredentialCard extends ConsumerWidget {
            lowInstanceCountThreshold: lowInstanceCountThreshold,
            credentialId: credential.credentialId,
            issueUrl: credential.issueUrl,
+           deprecated: credential.deprecated,
          ),
          compact: compact,
          compareTo: compareTo,
@@ -141,6 +141,7 @@ class YiviCredentialCard extends ConsumerWidget {
            lowInstanceCountThreshold: lowInstanceCountThreshold,
            credentialId: instance.credentialId,
            issueUrl: instance.issueUrl,
+           deprecated: instance.deprecated,
          ),
          compact: compact,
          compareTo: compareTo,
@@ -300,12 +301,6 @@ class YiviCredentialCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = IrmaTheme.of(context);
-    final credentialId = this.status.credentialId;
-    final status = this.status.withDeprecated(
-      this.status.deprecated ||
-          (credentialId != null &&
-              ref.watch(isCredentialTypeDeprecatedProvider(credentialId))),
-    );
     final displayName = credentialName.isNotEmpty
         ? credentialName
         : (status.credentialId ?? "");

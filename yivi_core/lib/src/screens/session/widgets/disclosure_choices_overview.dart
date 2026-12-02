@@ -232,8 +232,10 @@ class _DisclosureChoicesOverviewState
     final requiredChoices = choices.indexed
         .where((e) => !e.$2.optional)
         .toList();
+    // An optional choice with nothing to share or obtain, for instance because
+    // it only asks for a type that is no longer issued, has nothing to add.
     final allOptionalChoices = choices.indexed
-        .where((e) => e.$2.optional)
+        .where((e) => e.$2.optional && e.$2.hasOptions)
         .toList();
     final addedOptionalChoices = allOptionalChoices
         .where((e) => addedOptional.contains(e.$1))

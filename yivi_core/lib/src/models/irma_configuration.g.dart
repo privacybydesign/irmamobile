@@ -81,7 +81,6 @@ Issuer _$IssuerFromJson(Map<String, dynamic> json) => Issuer(
   schemeManagerId: json['SchemeManagerID'] as String,
   contactAddress: json['ContactAddress'] as String,
   contactEmail: json['ContactEMail'] as String,
-  deprecatedSince: (json['DeprecatedSince'] as num?)?.toInt(),
 );
 
 CredentialType _$CredentialTypeFromJson(
@@ -120,7 +119,6 @@ CredentialType _$CredentialTypeFromJson(
       ? const TranslatedValue.empty()
       : TranslatedValue.fromJson(json['FAQSummary'] as Map<String, dynamic>?),
   logo: json['Logo'] as String?,
-  deprecatedSince: (json['DeprecatedSince'] as num?)?.toInt(),
 );
 
 AttributeType _$AttributeTypeFromJson(Map<String, dynamic> json) =>

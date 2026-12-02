@@ -263,11 +263,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     // Nothing the user does in this session can satisfy the request, so say
     // that rather than show choices that lead nowhere. Closing dismisses the
     // session, which the requestor sees as cancelled.
-    final unsatisfiable =
-        session.disclosurePlan?.isUnsatisfiable(
-          isDeprecated: _repo.isCredentialTypeDeprecated,
-        ) ??
-        false;
+    final unsatisfiable = session.disclosurePlan?.isUnsatisfiable ?? false;
     if (unsatisfiable) {
       return _buildError(
         SessionError(

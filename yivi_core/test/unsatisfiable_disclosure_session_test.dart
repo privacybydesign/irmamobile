@@ -55,10 +55,7 @@ Map<String, dynamic> _deprecatedRequestState({
   "continue_on_second_device": false,
 };
 
-const _pubHubs = "pbdf.PubHubs.account";
 const _email = "pbdf.sidn-pbdf.email";
-
-bool _isPubHubs(String credentialId) => credentialId == _pubHubs;
 
 CredentialDescriptor _descriptor(String credentialId) => CredentialDescriptor(
   credentialId: credentialId,
@@ -84,23 +81,6 @@ DisclosurePlan _obtainable(List<String> credentialIds) => DisclosurePlan(
   ],
 );
 
-DisclosurePlan _issuanceStep(
-  List<List<String>> options, {
-  Map<String, dynamic>? issued,
-}) => DisclosurePlan(
-  issueDuringDisclosure: IssueDuringDisclosure(
-    steps: [
-      IssuanceStep(
-        options: [
-          for (final bundle in options)
-            IssuanceBundle(credentials: bundle.map(_descriptor).toList()),
-        ],
-      ),
-    ],
-    issuedCredentialIds: issued,
-  ),
-);
-
 class _RecordingBridge extends IrmaBridge {
   final dispatched = <Event>[];
 
@@ -119,14 +99,14 @@ void main() {
         "session_state": jsonDecode(jsonEncode(_deprecatedRequestState())),
       });
 
-      expect(event.sessionState.disclosurePlan!.isUnsatisfiable(), isTrue);
+      expect(event.sessionState.disclosurePlan!.isUnsatisfiable, isTrue);
     });
 
     test("a required choice without options", () {
       expect(
         DisclosurePlan(
           disclosureChoicesOverview: [DisclosurePickOne(optional: false)],
-        ).isUnsatisfiable(),
+        ).isUnsatisfiable,
         isTrue,
       );
     });
@@ -137,7 +117,7 @@ void main() {
           issueDuringDisclosure: IssueDuringDisclosure(
             steps: [IssuanceStep(options: const [])],
           ),
-        ).isUnsatisfiable(),
+        ).isUnsatisfiable,
         isTrue,
       );
     });
@@ -146,65 +126,29 @@ void main() {
       expect(
         DisclosurePlan(
           disclosureChoicesOverview: [DisclosurePickOne(optional: true)],
-        ).isUnsatisfiable(),
+        ).isUnsatisfiable,
         isFalse,
       );
     });
 
     test("a choice with something to obtain", () {
-      expect(_obtainable([_email]).isUnsatisfiable(), isFalse);
+      expect(_obtainable([_email]).isUnsatisfiable, isFalse);
     });
   });
 
-  // irmago leaves deprecated types out of what it offers to obtain for IRMA
-  // requests, but not for OpenID4VP ones.
-  group("DisclosurePlan.isUnsatisfiable with types no longer issued", () {
-    test("a choice that can only be obtained as such a type", () {
-      final plan = _obtainable([_pubHubs]);
-      expect(plan.isUnsatisfiable(), isFalse);
-      expect(plan.isUnsatisfiable(isDeprecated: _isPubHubs), isTrue);
-    });
-
-    test("a choice that can also be obtained as another type", () {
-      expect(
-        _obtainable([
-          _pubHubs,
-          _email,
-        ]).isUnsatisfiable(isDeprecated: _isPubHubs),
-        isFalse,
-      );
-    });
-
-    test("an issuance step whose only option needs such a type", () {
-      expect(
-        _issuanceStep([
-          [_email, _pubHubs],
-        ]).isUnsatisfiable(isDeprecated: _isPubHubs),
-        isTrue,
-      );
-    });
-
-    test("an issuance step that has another option", () {
-      expect(
-        _issuanceStep([
-          [_pubHubs],
-          [_email],
-        ]).isUnsatisfiable(isDeprecated: _isPubHubs),
-        isFalse,
-      );
-    });
-
-    test("an issuance step where that type was already issued", () {
-      expect(
-        _issuanceStep(
-          [
-            [_email, _pubHubs],
-          ],
-          issued: {_pubHubs: "hash"},
-        ).isUnsatisfiable(isDeprecated: _isPubHubs),
-        isFalse,
-      );
-    });
+  test("DisclosurePickOne.hasOptions", () {
+    expect(DisclosurePickOne(optional: true).hasOptions, isFalse);
+    expect(
+      DisclosurePickOne(optional: true, obtainableOptions: const []).hasOptions,
+      isFalse,
+    );
+    expect(
+      DisclosurePickOne(
+        optional: true,
+        obtainableOptions: [_descriptor(_email)],
+      ).hasOptions,
+      isTrue,
+    );
   });
 
   test("an unsatisfiable request is the organisation's to fix", () {

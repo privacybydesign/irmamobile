@@ -41,7 +41,6 @@ import "../providers/passport_issuer_provider.dart";
 import "../providers/sms_issuance_provider.dart";
 import "../sentry/sentry.dart";
 import "../util/navigation.dart";
-import "../widgets/credential_card/credential_no_longer_issued_dialog.dart";
 import "app_language.dart";
 import "irma_bridge.dart";
 import "irma_preferences.dart";
@@ -353,12 +352,6 @@ class IrmaRepository {
     return _irmaConfigurationSubject.stream;
   }
 
-  /// Whether the scheme no longer issues [credentialTypeId]. False before the
-  /// configuration has arrived and for types outside the IRMA schemes.
-  bool isCredentialTypeDeprecated(String credentialTypeId) =>
-      _irmaConfigurationSubject.valueOrNull?.isDeprecated(credentialTypeId) ??
-      false;
-
   Stream<EudiConfiguration> getEudiConfiguration() {
     return _eudiConfigurationSubject.stream;
   }
@@ -382,19 +375,8 @@ class IrmaRepository {
     return _schemalessCredentialsSubject.stream;
   }
 
-  /// The credential types the user can add. irmago lists every type the
-  /// scheme puts in the store, including types it no longer issues. Those are
-  /// left out here, because adding one would only show that it is no longer
-  /// issued.
   Stream<List<CredentialStoreItem>> getCredentialStoreItems() {
-    return Rx.combineLatest2(
-      _credentialStoreSubject.stream,
-      _irmaConfigurationSubject.stream,
-      (items, config) => [
-        for (final item in items)
-          if (!config.isDeprecated(item.credential.credentialId)) item,
-      ],
-    );
+    return _credentialStoreSubject.stream;
   }
 
   // -- Enrollment
@@ -958,19 +940,6 @@ class IrmaRepository {
     String? issueURL,
     WidgetRef ref,
   ) async {
-    // A credential type the scheme no longer issues can keep its issue URL
-    // while the issuer behind it is gone (iDIN, after it shut down). Explain
-    // that instead of sending the user to a dead site.
-    if (isCredentialTypeDeprecated(credentialId)) {
-      if (context.mounted) {
-        await showDialog<void>(
-          context: context,
-          builder: (_) => const CredentialNoLongerIssuedDialog(),
-        );
-      }
-      return;
-    }
-
     // issueURL is already resolved to the effective app language by irmago.
     final url = issueURL;
     if (url == null || url.isEmpty) {

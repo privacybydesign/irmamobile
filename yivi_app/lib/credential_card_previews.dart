@@ -16,7 +16,6 @@ import "package:google_fonts/google_fonts.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/models/log_entry.dart";
 import "package:yivi_core/src/models/schemaless/schemaless_events.dart";
-import "package:yivi_core/src/providers/irma_configuration_provider.dart";
 import "package:yivi_core/src/theme/theme.dart";
 import "package:yivi_core/src/widgets/credential_card/models/credential_card_status.dart";
 import "package:yivi_core/src/widgets/credential_card/yivi_credential_card.dart";
@@ -47,13 +46,7 @@ FlutterI18nDelegate _buildI18nDelegate() => FlutterI18nDelegate(
 const yiviCardPreviewSize = Size(380, 640);
 
 /// A single Riverpod container shared by every preview.
-// The cards look up in the scheme whether a credential type is still issued.
-// Previews have no scheme, so every type counts as still issued.
-final _previewProviderContainer = ProviderContainer(
-  overrides: [
-    irmaConfigurationProvider.overrideWith((ref) => const Stream.empty()),
-  ],
-);
+final _previewProviderContainer = ProviderContainer();
 
 /// Loads the `yivi_core` fonts at runtime via [FontLoader]. The widget-preview
 /// tool generates a scaffold project that registers yivi_core's fonts only
@@ -736,9 +729,8 @@ Widget previewFooterExpiredDeprecated() => _card(
   attributes: _footerAttrs(),
   expiryDateUnix: _unixDaysFromNow(-30),
   batchCounts: const {CredentialFormat.idemix: 42},
-  // The scheme still has an issue URL, but the type is deprecated: the card
-  // explains that instead of offering to reobtain.
-  issueUrl: "https://example.invalid/reobtain",
+  // irmago sends no issue URL for a type the scheme no longer issues; the
+  // card explains why it cannot be renewed.
   deprecated: true,
   hideFooter: false,
 );

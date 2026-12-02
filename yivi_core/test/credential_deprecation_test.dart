@@ -2,111 +2,64 @@ import "package:flutter_i18n/flutter_i18n_delegate.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
-import "package:shared_preferences/shared_preferences.dart";
-import "package:yivi_core/src/data/irma_bridge.dart";
-import "package:yivi_core/src/data/irma_preferences.dart";
-import "package:yivi_core/src/data/irma_repository.dart";
-import "package:yivi_core/src/models/event.dart";
-import "package:yivi_core/src/models/irma_configuration.dart";
 import "package:yivi_core/src/models/log_entry.dart";
-import "package:yivi_core/src/models/schemaless/credential_store.dart";
 import "package:yivi_core/src/models/schemaless/schemaless_events.dart"
     as schemaless;
-import "package:yivi_core/src/models/translated_value.dart";
-import "package:yivi_core/src/providers/irma_configuration_provider.dart";
-import "package:yivi_core/src/providers/irma_repository_provider.dart";
+import "package:yivi_core/src/models/schemaless/session_state.dart";
 import "package:yivi_core/src/theme/theme.dart";
 import "package:yivi_core/src/widgets/credential_card/models/credential_card_status.dart";
 import "package:yivi_core/src/widgets/credential_card/yivi_credential_card.dart";
 
 import "helpers/test_translation_loader.dart";
 
-// The scheme as it was after iDIN shut down (YIV-764): the credential types
-// are deprecated but keep the issue URL of the issuer that is gone.
+// After iDIN shut down (YIV-764), its credential types are deprecated in the
+// scheme. irmago reports that as `deprecated` on the credentials the user
+// holds, and sends no issue URL for them, because the one in the scheme leads
+// to an issuer that is gone.
 const _idin = "pbdf.pbdf.idin";
-const _ageLimits = "pbdf.pbdf.ageLimits";
 const _email = "pbdf.sidn-pbdf.email";
-const _idinIssueUrl = "https://idin-issuer.yivi.app/";
-
-/// Go's zero time, as irmago sends DeprecatedSince when it is not set.
-const _notDeprecated = -62135596800;
+const _emailIssueUrl = "https://email-issuer.example.com/";
 
 int _unix(DateTime time) => time.millisecondsSinceEpoch ~/ 1000;
 
-final _past = _unix(DateTime.now().subtract(const Duration(days: 10)));
-final _future = _unix(DateTime.now().add(const Duration(days: 10)));
+int _daysFromNow(int days) => _unix(DateTime.now().add(Duration(days: days)));
 
-Issuer _issuer(String fullId, {int? deprecatedSince}) {
-  final [scheme, id] = fullId.split(".");
-  return Issuer(
-    id: id,
-    name: const TranslatedValue.empty(),
-    schemeManagerId: scheme,
-    contactAddress: "",
-    contactEmail: "",
-    deprecatedSince: deprecatedSince,
-  );
-}
+const _issuerJson = {
+  "id": "pbdf.pbdf",
+  "name": "Yivi",
+  "url": null,
+  "parent": null,
+  "verified": true,
+};
 
-CredentialType _type(String fullId, {int? deprecatedSince}) {
-  final [scheme, issuer, id] = fullId.split(".");
-  return CredentialType(
-    id: id,
-    name: const TranslatedValue.empty(),
-    issuerId: issuer,
-    schemeManagerId: scheme,
-    isSingleton: true,
-    description: const TranslatedValue.empty(),
-    issueUrl: TranslatedValue({"en": _idinIssueUrl, "nl": _idinIssueUrl}),
-    deprecatedSince: deprecatedSince,
-  );
-}
-
-IrmaConfiguration _config({
-  required Map<String, CredentialType> credentialTypes,
-  Map<String, Issuer> issuers = const {},
-}) => IrmaConfiguration(
-  schemeManagers: const {},
-  requestorSchemes: const {},
-  requestors: const {},
-  issuers: issuers,
-  credentialTypes: credentialTypes,
-  attributeTypes: const {},
-  issueWizards: const {},
-  path: "",
+final _issuer = schemaless.TrustedParty(
+  id: "pbdf.pbdf",
+  name: "Yivi",
+  url: null,
+  parent: null,
+  verified: true,
 );
 
-final _idinConfig = _config(
-  credentialTypes: {
-    _idin: _type(_idin, deprecatedSince: _past),
-    _ageLimits: _type(_ageLimits, deprecatedSince: _past),
-    _email: _type(_email, deprecatedSince: _notDeprecated),
-  },
+schemaless.Credential _credential(
+  String credentialId, {
+  required bool deprecated,
+  String? issueUrl,
+}) => schemaless.Credential(
+  credentialId: credentialId,
+  hash: "hash",
+  name: "Bank data",
+  issuer: _issuer,
+  credentialInstanceIds: const {CredentialFormat.idemix: "hash"},
+  batchInstanceCountsRemaining: const {CredentialFormat.idemix: null},
+  attributes: const [],
+  revoked: false,
+  revocationSupported: false,
+  issueUrl: issueUrl,
+  expiryDate: _daysFromNow(-1),
+  deprecated: deprecated,
 );
 
-schemaless.Credential _expiredCredential(String credentialId) =>
-    schemaless.Credential(
-      credentialId: credentialId,
-      hash: "hash",
-      name: "Bank data",
-      issuer: schemaless.TrustedParty(
-        id: "pbdf.pbdf",
-        name: "Yivi",
-        url: null,
-        parent: null,
-        verified: true,
-      ),
-      credentialInstanceIds: const {CredentialFormat.idemix: "hash"},
-      batchInstanceCountsRemaining: const {CredentialFormat.idemix: null},
-      attributes: const [],
-      revoked: false,
-      revocationSupported: false,
-      issueUrl: _idinIssueUrl,
-      expiryDate: _unix(DateTime.now().subtract(const Duration(days: 1))),
-    );
-
-Widget _app({required Widget home, required List overrides}) => ProviderScope(
-  overrides: [...overrides],
+Widget _app(Widget home) => ProviderScope(
   child: IrmaTheme(
     builder: (_) => MaterialApp(
       localizationsDelegates: [
@@ -123,133 +76,134 @@ Widget _app({required Widget home, required List overrides}) => ProviderScope(
   ),
 );
 
-class _FakeBridge extends IrmaBridge {
-  @override
-  void dispatch(Event event) {}
-
-  void receive(Event event) => addEvent(event);
-}
-
 void main() {
-  group("IrmaConfiguration.isDeprecated", () {
-    test("a credential type with a past DeprecatedSince", () {
-      expect(_idinConfig.isDeprecated(_idin), isTrue);
-    });
+  group("reads deprecated from irmago", () {
+    Map<String, dynamic> credentialJson({bool? deprecated}) => {
+      "credential_id": _idin,
+      "hash": "hash",
+      "name": "iDIN",
+      "issuer": _issuerJson,
+      "credential_instance_ids": {"idemix": "hash"},
+      "batch_instance_counts_remaining": {"idemix": null},
+      "attributes": <Object>[],
+      "revoked": false,
+      "revocation_supported": false,
+      "issue_url": null,
+      if (deprecated != null) "deprecated": deprecated,
+    };
 
-    test("Go's zero time means not deprecated", () {
-      expect(_idinConfig.isDeprecated(_email), isFalse);
-      expect(_idinConfig.deprecatedSince(_email), isNull);
-    });
-
-    test("a DeprecatedSince in the future is not yet in effect", () {
-      final config = _config(
-        credentialTypes: {_idin: _type(_idin, deprecatedSince: _future)},
-      );
-      expect(config.isDeprecated(_idin), isFalse);
+    test("on a credential", () {
       expect(
-        config.isDeprecated(
-          _idin,
-          now: DateTime.now().add(const Duration(days: 11)),
-        ),
+        schemaless.Credential.fromJson(
+          credentialJson(deprecated: true),
+        ).deprecated,
         isTrue,
       );
     });
 
-    test("a deprecated issuer deprecates its credential types", () {
-      final config = _config(
-        credentialTypes: {_email: _type(_email)},
-        issuers: {
-          "pbdf.sidn-pbdf": _issuer("pbdf.sidn-pbdf", deprecatedSince: _past),
-        },
-      );
-      expect(config.isDeprecated(_email), isTrue);
-    });
-
-    test("a type that is not in the configuration is not deprecated", () {
-      expect(_idinConfig.isDeprecated("pbdf.pbdf.unknown"), isFalse);
-    });
-
-    test("reads DeprecatedSince from irmago's JSON", () {
-      final type = CredentialType.fromJson({
-        "ID": "idin",
-        "Name": {"en": "iDIN"},
-        "IssuerID": "pbdf",
-        "SchemeManagerID": "pbdf",
-        "IsSingleton": true,
-        "Description": {"en": ""},
-        "DeprecatedSince": 1795169911,
-      });
+    test("as false from an irmago that does not send it", () {
       expect(
-        type.deprecatedSinceDate,
-        DateTime.fromMillisecondsSinceEpoch(1795169911000, isUtc: true),
+        schemaless.Credential.fromJson(credentialJson()).deprecated,
+        isFalse,
       );
+    });
+
+    test("on an option to share", () {
+      final instance = SelectableCredentialInstance.fromJson({
+        "credential_id": _idin,
+        "hash": "hash",
+        "name": "iDIN",
+        "issuer": _issuerJson,
+        "format": "idemix",
+        "attributes": <Object>[],
+        "revoked": false,
+        "revocation_supported": false,
+        "deprecated": true,
+      });
+      expect(instance.deprecated, isTrue);
     });
   });
 
   group("CredentialCardStatus", () {
-    CredentialCardStatus expired({String? issueUrl = _idinIssueUrl}) =>
-        CredentialCardStatus(
-          expiryDateUnix: _unix(
-            DateTime.now().subtract(const Duration(days: 1)),
-          ),
-          revoked: false,
-          batchInstanceCountsRemaining: const {},
-          credentialId: _idin,
-          issueUrl: issueUrl,
+    CredentialCardStatus status({
+      required int expiryDateUnix,
+      bool deprecated = false,
+      String? issueUrl,
+      bool revoked = false,
+    }) => CredentialCardStatus(
+      expiryDateUnix: expiryDateUnix,
+      revoked: revoked,
+      batchInstanceCountsRemaining: const {},
+      credentialId: deprecated ? _idin : _email,
+      issueUrl: issueUrl,
+      deprecated: deprecated,
+    );
+
+    test(
+      "an expired credential that is still issued offers to reobtain it",
+      () {
+        final s = status(
+          expiryDateUnix: _daysFromNow(-1),
+          issueUrl: _emailIssueUrl,
         );
+        expect(s.showReobtain, isTrue);
+        expect(s.showDeprecated, isFalse);
+      },
+    );
 
-    test("an expired credential offers to reobtain it", () {
-      final status = expired();
-      expect(status.showReobtain, isTrue);
-      expect(status.showDeprecated, isFalse);
-    });
-
-    test("a deprecated one explains why it cannot be renewed instead", () {
-      final status = expired().withDeprecated(true);
-      expect(status.showReobtain, isFalse);
-      expect(status.showNotObtainable, isFalse);
-      expect(status.showDeprecated, isTrue);
+    test("an expired deprecated one explains why it cannot be renewed", () {
+      final s = status(expiryDateUnix: _daysFromNow(-1), deprecated: true);
+      expect(s.showReobtain, isFalse);
+      expect(s.showNotObtainable, isFalse);
+      expect(s.showDeprecated, isTrue);
       // It is still expired: deprecation does not hide that.
-      expect(status.isExpired, isTrue);
+      expect(s.isExpired, isTrue);
     });
 
-    test("replaces the not-obtainable box too", () {
-      final status = expired(issueUrl: null).withDeprecated(true);
-      expect(status.showNotObtainable, isFalse);
-      expect(status.showDeprecated, isTrue);
+    test("so does one that is about to expire", () {
+      final s = status(expiryDateUnix: _daysFromNow(2), deprecated: true);
+      expect(s.hasWarning, isTrue);
+      expect(s.showDeprecated, isTrue);
+    });
+
+    test("and a revoked one", () {
+      final s = status(
+        expiryDateUnix: _daysFromNow(100),
+        deprecated: true,
+        revoked: true,
+      );
+      expect(s.showDeprecated, isTrue);
+    });
+
+    test("never offers to reobtain it, even with an issue URL", () {
+      final s = status(
+        expiryDateUnix: _daysFromNow(-1),
+        deprecated: true,
+        issueUrl: _emailIssueUrl,
+      );
+      expect(s.showReobtain, isFalse);
+      expect(s.showDeprecated, isTrue);
     });
 
     test("says nothing about deprecation while the credential is valid", () {
-      final status = CredentialCardStatus(
-        expiryDateUnix: _future,
-        revoked: false,
-        batchInstanceCountsRemaining: const {},
-        credentialId: _idin,
-        issueUrl: _idinIssueUrl,
-        deprecated: true,
-      );
-      expect(status.showDeprecated, isFalse);
-      expect(status.showReobtain, isFalse);
+      final s = status(expiryDateUnix: _daysFromNow(100), deprecated: true);
+      expect(s.showDeprecated, isFalse);
+      expect(s.showReobtain, isFalse);
+      expect(s.showNotObtainable, isFalse);
     });
   });
 
   group("YiviCredentialCard", () {
-    Widget card(String credentialId) => _app(
-      overrides: [
-        irmaConfigurationProvider.overrideWith(
-          (ref) => Stream.value(_idinConfig),
+    testWidgets("an expired deprecated credential explains instead of "
+        "offering to reobtain it", (tester) async {
+      await tester.pumpWidget(
+        _app(
+          YiviCredentialCard.fromCredential(
+            credential: _credential(_idin, deprecated: true),
+            compact: false,
+          ),
         ),
-      ],
-      home: YiviCredentialCard.fromCredential(
-        credential: _expiredCredential(credentialId),
-        compact: false,
-      ),
-    );
-
-    testWidgets("an expired iDIN credential no longer offers to reobtain it", (
-      tester,
-    ) async {
-      await tester.pumpWidget(card(_idin));
+      );
       await tester.pumpAndSettle();
 
       expect(find.text("Reobtain"), findsNothing);
@@ -260,106 +214,54 @@ void main() {
       expect(find.textContaining("no longer issued"), findsOneWidget);
     });
 
-    testWidgets("an expired credential that is still issued does", (
-      tester,
-    ) async {
-      await tester.pumpWidget(card(_email));
-      await tester.pumpAndSettle();
-
-      expect(find.text("Reobtain"), findsOneWidget);
-      expect(find.byKey(const Key("credential_deprecated_info")), findsNothing);
-    });
-  });
-
-  group("IrmaRepository.openIssueURL", () {
-    testWidgets("explains instead of opening the issue URL of a deprecated "
-        "credential type", (tester) async {
-      SharedPreferences.setMockInitialValues({});
-      final bridge = _FakeBridge();
-      final repo = IrmaRepository(
-        client: bridge,
-        preferences: await IrmaPreferences.fromInstance(
-          mostRecentTermsUrlNl: "",
-          mostRecentTermsUrlEn: "",
-        ),
-      );
-      addTearDown(repo.close);
-      bridge.receive(IrmaConfigurationEvent(irmaConfiguration: _idinConfig));
-      await tester.pump();
-
-      expect(repo.isCredentialTypeDeprecated(_idin), isTrue);
-      expect(repo.isCredentialTypeDeprecated(_email), isFalse);
-
+    testWidgets("an expired credential that is still issued offers to "
+        "reobtain it", (tester) async {
       await tester.pumpWidget(
         _app(
-          overrides: [irmaRepositoryProvider.overrideWithValue(repo)],
-          home: Consumer(
-            builder: (context, ref, _) => TextButton(
-              onPressed: () =>
-                  repo.openIssueURL(context, _idin, _idinIssueUrl, ref),
-              child: const Text("reobtain"),
+          YiviCredentialCard.fromCredential(
+            credential: _credential(
+              _email,
+              deprecated: false,
+              issueUrl: _emailIssueUrl,
             ),
+            compact: false,
           ),
         ),
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text("reobtain"));
+      expect(find.text("Reobtain"), findsOneWidget);
+      expect(find.byKey(const Key("credential_deprecated_info")), findsNothing);
+    });
+
+    testWidgets("an expired deprecated option to share explains too", (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          YiviCredentialCard.fromSelectableInstance(
+            instance: SelectableCredentialInstance(
+              credentialId: _idin,
+              hash: "hash",
+              name: "Bank data",
+              issuer: _issuer,
+              format: CredentialFormat.idemix,
+              attributes: const [],
+              revoked: false,
+              revocationSupported: false,
+              expiryDate: _daysFromNow(-1),
+              deprecated: true,
+            ),
+            compact: false,
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
 
-      expect(find.text("No longer available"), findsOneWidget);
-      // This dialog can open from Add data, so it does not point there.
       expect(
-        find.text("This data is no longer issued, so you cannot get it."),
+        find.byKey(const Key("credential_deprecated_info")),
         findsOneWidget,
       );
-
-      await tester.tap(find.byKey(const Key("credential_no_longer_issued_ok")));
-      await tester.pumpAndSettle();
-      expect(find.text("No longer available"), findsNothing);
-    });
-  });
-
-  group("IrmaRepository.getCredentialStoreItems", () {
-    CredentialStoreItem item(String credentialId) => CredentialStoreItem(
-      credential: CredentialDescriptor(
-        credentialId: credentialId,
-        name: credentialId,
-        issuer: schemaless.TrustedParty(
-          id: "pbdf.pbdf",
-          name: "Yivi",
-          url: null,
-          parent: null,
-          verified: true,
-        ),
-        category: null,
-        attributes: const [],
-        issueURL: _idinIssueUrl,
-      ),
-      faq: Faq(intro: null, purpose: null, content: null, howTo: null),
-    );
-
-    test("leaves out types the scheme no longer issues", () async {
-      SharedPreferences.setMockInitialValues({});
-      final bridge = _FakeBridge();
-      final repo = IrmaRepository(
-        client: bridge,
-        preferences: await IrmaPreferences.fromInstance(
-          mostRecentTermsUrlNl: "",
-          mostRecentTermsUrlEn: "",
-        ),
-      );
-      addTearDown(repo.close);
-
-      bridge.receive(IrmaConfigurationEvent(irmaConfiguration: _idinConfig));
-      bridge.receive(
-        SchemalessCredentialStoreEvent(
-          credentials: [item(_idin), item(_email), item(_ageLimits)],
-        ),
-      );
-
-      final items = await repo.getCredentialStoreItems().first;
-      expect(items.map((i) => i.credential.credentialId), [_email]);
     });
   });
 }

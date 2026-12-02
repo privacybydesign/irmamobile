@@ -97,37 +97,16 @@ class DisclosurePlan {
       _$DisclosurePlanFromJson(json);
 
   /// Whether the request asks for something the user can neither share nor
-  /// obtain, so the session cannot go on. irmago then sends a choice without
-  /// any options, for instance when the requested credential type is no
-  /// longer issued and the user does not hold it.
-  ///
-  /// For IRMA requests irmago leaves types that are no longer issued out of
-  /// what it offers to obtain, but for OpenID4VP requests it does not.
-  /// [isDeprecated] catches those: an option that needs such a type leads
-  /// nowhere either.
-  bool isUnsatisfiable({bool Function(String credentialId)? isDeprecated}) {
-    final deprecated = isDeprecated ?? _notDeprecated;
-    final issued =
-        issueDuringDisclosure?.issuedCredentialIds ?? const <String, dynamic>{};
-
-    // The user has to obtain every credential in the bundle they pick that
-    // was not issued during this session yet.
-    bool leadsNowhere(IssuanceBundle bundle) => bundle.credentials.any(
-      (c) => !issued.containsKey(c.credentialId) && deprecated(c.credentialId),
-    );
-
-    return (issueDuringDisclosure?.steps.any(
-              (step) => step.options.every(leadsNowhere),
-            ) ??
-            false) ||
-        (disclosureChoicesOverview?.any(
-              (choice) => choice.isUnsatisfiable(isDeprecated: deprecated),
-            ) ??
-            false);
-  }
+  /// obtain, so the session cannot go on. irmago then sends a step or a
+  /// required choice without any options, for instance when the requested
+  /// credential type is no longer issued and the user does not hold it:
+  /// irmago does not offer such types to obtain.
+  bool get isUnsatisfiable =>
+      (issueDuringDisclosure?.steps.any((step) => step.options.isEmpty) ??
+          false) ||
+      (disclosureChoicesOverview?.any((choice) => choice.isUnsatisfiable) ??
+          false);
 }
-
-bool _notDeprecated(String credentialId) => false;
 
 @JsonSerializable(createToJson: false, fieldRename: .snake)
 class IssueDuringDisclosure {
@@ -181,14 +160,13 @@ class DisclosurePickOne {
     this.obtainableOptions,
   });
 
-  /// A required choice with nothing to share and nothing to obtain. An option
-  /// for which [isDeprecated] is true counts as nothing to obtain.
-  bool isUnsatisfiable({bool Function(String credentialId)? isDeprecated}) =>
-      !optional &&
-      (ownedOptions?.isEmpty ?? true) &&
-      (obtainableOptions ?? const <CredentialDescriptor>[]).every(
-        (option) => (isDeprecated ?? _notDeprecated)(option.credentialId),
-      );
+  /// Whether there is anything to share or to obtain for this choice.
+  bool get hasOptions =>
+      (ownedOptions?.isNotEmpty ?? false) ||
+      (obtainableOptions?.isNotEmpty ?? false);
+
+  /// A required choice with nothing to share and nothing to obtain.
+  bool get isUnsatisfiable => !optional && !hasOptions;
 
   factory DisclosurePickOne.fromJson(Map<String, dynamic> json) =>
       _$DisclosurePickOneFromJson(json);
@@ -223,6 +201,12 @@ class SelectableCredentialInstance {
   final bool revocationSupported;
   final String? issueUrl;
 
+  /// Whether the scheme no longer issues this credential type (irmago's
+  /// `deprecated`). It can still be shared, but not obtained again, so irmago
+  /// sends no [issueUrl] for it.
+  @JsonKey(defaultValue: false)
+  final bool deprecated;
+
   SelectableCredentialInstance({
     required this.credentialId,
     required this.hash,
@@ -238,6 +222,7 @@ class SelectableCredentialInstance {
     this.image,
     this.batchInstanceCountRemaining,
     this.issueUrl,
+    this.deprecated = false,
   });
 
   factory SelectableCredentialInstance.fromJson(Map<String, dynamic> json) =>
