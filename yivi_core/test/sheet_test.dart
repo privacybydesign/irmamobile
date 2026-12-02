@@ -532,6 +532,82 @@ void main() {
       expect(pages, 2);
     });
 
+    testWidgets("a hero flies between two pages, also while a finger drags "
+        "the page back", (tester) async {
+      await tester.pumpWidget(_app());
+      await tester.pumpAndSettle();
+      late StateSetter set;
+      var second = false;
+      const logo = Key("logo");
+      Widget hero(double size) => Hero(
+        tag: "logo",
+        // As the party's logo: also while a finger drags the page.
+        transitionOnUserGestures: true,
+        child: SizedBox.square(key: logo, dimension: size),
+      );
+      showSheet<void>(
+        context: _page,
+        builder: (_) => StatefulBuilder(
+          builder: (context, setState) {
+            set = setState;
+            return SheetPages(
+              onBack: () => setState(() => second = false),
+              pages: [
+                SheetPage.scroll(
+                  key: const ValueKey("one"),
+                  title: SheetTitle("First"),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: hero(40),
+                  ),
+                ),
+                if (second)
+                  SheetPage.scroll(
+                    key: const ValueKey("two"),
+                    title: SheetTitle("Second"),
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: hero(120),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+      final small = tester.getRect(find.byKey(logo));
+
+      set(() => second = true);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      // On its way: bigger than where it was, not yet where it goes.
+      final flying = tester.getRect(find.byKey(logo).last);
+      expect(flying.width, greaterThan(small.width));
+      expect(flying.width, lessThan(120));
+      await tester.pumpAndSettle();
+      final big = tester.getRect(find.byKey(logo));
+      expect(big.width, 120);
+
+      // Dragged back halfway, it is on its way back with the finger.
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text("Second").last) + const Offset(0, 200),
+      );
+      await gesture.moveBy(const Offset(20, 0));
+      await gesture.moveBy(const Offset(150, 0));
+      await tester.pump();
+      await tester.pump();
+      final held = tester.getRect(find.byKey(logo).last);
+      expect(held.width, lessThan(120));
+      expect(held.width, greaterThan(small.width));
+
+      await gesture.moveBy(const Offset(200, 0));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(second, isFalse);
+      expect(tester.getRect(find.byKey(logo)), small);
+    });
+
     testWidgets("a page coming or going under the top one does not move it", (
       tester,
     ) async {

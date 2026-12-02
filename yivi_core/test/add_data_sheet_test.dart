@@ -886,6 +886,8 @@ void main() {
       nested.add(issuance(SessionStatus.success));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 120));
+      // A new page's first frame is hidden while its heroes are measured.
+      await tester.pump(const Duration(milliseconds: 16));
       // Half way: the offer goes out to the left as Success comes in.
       final added = tester.getRect(find.byKey(const Key("sheet_added_text")));
       expect(added.left, greaterThan(40));

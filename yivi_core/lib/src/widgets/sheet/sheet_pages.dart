@@ -80,8 +80,13 @@ class _SheetPagesState extends State<SheetPages> {
     _coming.value = widget.pages.last.key;
   }
 
+  /// Heroes between the pages, as between the app's pages: a navigator
+  /// inside a route gets no hero controller of its own.
+  final _heroes = MaterialApp.createMaterialHeroController();
+
   @override
   void dispose() {
+    _heroes.dispose();
     _top?.blocks.removeListener(_blocksChanged);
     _coming.dispose();
     super.dispose();
@@ -145,16 +150,19 @@ class _SheetPagesState extends State<SheetPages> {
           onPopInvokedWithResult: (didPop, result) {
             if (!didPop) _top?.onPopInvokedWithResult(false, null);
           },
-          child: Navigator(
-            key: _navigator,
-            pages: [
-              for (final (i, page) in widget.pages.indexed)
-                _SheetPageEntry(
-                  key: ValueKey(("sheet_page", page.key ?? i)),
-                  child: page,
-                ),
-            ],
-            onDidRemovePage: _removed,
+          child: HeroControllerScope(
+            controller: _heroes,
+            child: Navigator(
+              key: _navigator,
+              pages: [
+                for (final (i, page) in widget.pages.indexed)
+                  _SheetPageEntry(
+                    key: ValueKey(("sheet_page", page.key ?? i)),
+                    child: page,
+                  ),
+              ],
+              onDidRemovePage: _removed,
+            ),
           ),
         ),
       ),
@@ -484,7 +492,17 @@ class _SheetPageHostState extends State<_SheetPageHost> {
         // field on it gives up its keyboard, and autofocus can't take it.
         child: ExcludeFocus(
           excluding: !top || widget.animation.status == AnimationStatus.reverse,
-          child: widget.child,
+          // The page underneath shows only while the top one moves: hidden
+          // here in the same frame the top one stops moving (and stops
+          // covering it with the sheet's colour), not a frame later by the
+          // navigator. Its heroes stay out of flights while it is hidden.
+          child: Offstage(
+            offstage: !top && !moving,
+            child: TickerMode(
+              enabled: top || moving,
+              child: HeroMode(enabled: top || moving, child: widget.child),
+            ),
+          ),
         ),
       ),
     );
