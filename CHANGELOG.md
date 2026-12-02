@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [8.5.2] - 2026-12-02
 ### Changed
 - Upgrade irmago to v1.7.0, which tells the app which credential types are no longer issued. The other Go modules move with it, among them `golang.org/x/crypto` 0.57.0 to 0.59.0 and `github.com/bwesterb/go-atum` 1.1.6 to 1.1.7
 
@@ -882,7 +884,8 @@ This release only includes iOS changes.
 - Log screen now shows all log items
 - Various bug fixes
 
-[Unreleased]: https://github.com/privacybydesign/irmamobile/compare/v8.5.1...HEAD
+[Unreleased]: https://github.com/privacybydesign/irmamobile/compare/v8.5.2...HEAD
+[8.5.2]: https://github.com/privacybydesign/irmamobile/compare/v8.5.1...v8.5.2
 [8.5.1]: https://github.com/privacybydesign/irmamobile/compare/v8.5.0...v8.5.1
 [8.5.0]: https://github.com/privacybydesign/irmamobile/compare/v8.4.0...v8.5.0
 [8.4.0]: https://github.com/privacybydesign/irmamobile/compare/v8.3.3...v8.4.0
