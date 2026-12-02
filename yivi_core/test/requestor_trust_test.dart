@@ -5,8 +5,10 @@ import "package:yivi_core/src/models/log_entry.dart" show CredentialFormat;
 import "package:yivi_core/src/models/requestor_trust.dart";
 import "package:yivi_core/src/models/session_state.dart";
 import "package:yivi_core/src/screens/session/models/technical_details.dart";
+import "package:yivi_core/src/screens/session/pairing_required.dart";
 import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
-import "package:yivi_core/src/screens/session/requestor/requestor_trust_sheet.dart";
+import "package:yivi_core/src/screens/session/requestor/requestor_trust_page.dart";
+import "package:yivi_core/src/widgets/surfaces/party_avatar.dart";
 
 import "support/pump_translated.dart";
 import "support/test_app.dart";
@@ -555,5 +557,33 @@ void main() {
       // Shown as irmago sent it.
       expect(protocol("future"), "future");
     });
+  });
+
+  testWidgets("on the pairing screen the logo grows into the party's page "
+      "as a hero", (tester) async {
+    final party = _party(level: "high");
+    await pumpTranslated(
+      tester,
+      testApp(
+        PairingRequired(
+          pairingCode: "8K4Q",
+          requestor: party,
+          onDismiss: () {},
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    final logo = find.byType(PartyAvatar);
+    final small = tester.getRect(logo).width;
+    expect(small, 64);
+    await tester.tap(find.byKey(const Key("session_requestor_info")));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    final flying = tester.getRect(logo).width;
+    expect(flying, greaterThan(small));
+    expect(flying, lessThan(84));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byKey(const Key("requestor_trust_page")), findsOneWidget);
+    expect(tester.getRect(logo).width, 84);
   });
 }

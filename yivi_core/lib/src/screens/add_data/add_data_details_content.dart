@@ -45,8 +45,9 @@ class AddDataDetailsContent extends StatelessWidget {
   /// Opens the issuer's page (the card is the button); null: it is not.
   final VoidCallback? onIssuer;
 
-  /// Where the issuer's logo is: it flies into the issuer's page and back.
-  final GlobalKey? issuerLogoKey;
+  /// The issuer's logo is a hero into the issuer's page
+  /// ([RequestorLogo.heroTag]).
+  final Object? issuerLogoHeroTag;
 
   /// Opens the page behind a row; no rows when null.
   final void Function(DetailsInfoKind kind)? onInfo;
@@ -64,7 +65,7 @@ class AddDataDetailsContent extends StatelessWidget {
     this.howIntro,
     this.part = AddDataDetailsPart.all,
     this.onIssuer,
-    this.issuerLogoKey,
+    this.issuerLogoHeroTag,
     this.onInfo,
     this.securesApp = false,
   });
@@ -112,7 +113,7 @@ class AddDataDetailsContent extends StatelessWidget {
         child: RequestorCard.compact(
           requestor: credential.issuer,
           onInfo: onIssuer,
-          logoKey: issuerLogoKey,
+          logoHeroTag: issuerLogoHeroTag,
         ),
       ),
     ];

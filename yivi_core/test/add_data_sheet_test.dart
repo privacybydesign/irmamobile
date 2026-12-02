@@ -41,12 +41,12 @@ import "package:yivi_core/src/widgets/buttons/close_button.dart";
 import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
 import "package:yivi_core/src/widgets/credential_card/credential_type_thumbnail.dart";
 import "package:yivi_core/src/widgets/feedback/spinner.dart";
-import "package:yivi_core/src/widgets/flight/flight.dart";
 import "package:yivi_core/src/widgets/input/search_input.dart";
 import "package:yivi_core/src/widgets/input/unfocus_on_tap_outside.dart";
 import "package:yivi_core/src/widgets/layout/legacy_material_bridge.dart";
 import "package:yivi_core/src/widgets/sheet/sheet.dart";
 import "package:yivi_core/src/widgets/sheet/sheet_layout.dart";
+import "package:yivi_core/src/widgets/surfaces/party_avatar.dart";
 
 import "helpers/credential_factory.dart";
 import "support/onboarding_v2_harness.dart";
@@ -828,12 +828,62 @@ void main() {
       expect(row, findsNothing);
     });
 
-    testWidgets("a swipe back on the issuer's details goes back to the "
-        "offer, not the step before it", (tester) async {
+    testWidgets("the issuer's page comes in as a page of the sheet, the "
+        "issuer's logo growing into it as a hero, and goes back with it", (
+      tester,
+    ) async {
       final (_, nested) = await openWebsite(tester);
       comeBack(tester);
       nested.add(issuance(SessionStatus.requestPermission));
       await tester.pumpAndSettle();
+      final card = find.descendant(
+        of: _sheet,
+        matching: find.byKey(const Key("session_requestor_info")),
+      );
+      final small = _logoWidths(tester).single;
+      await tester.tap(card);
+      // Half way: the logo is between the card's size and the page's.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(SheetPages.slideDuration ~/ 2);
+      expect(
+        _logoWidths(tester),
+        contains(allOf(greaterThan(small), lessThan(84))),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key("issuer_trust_page")), findsOneWidget);
+      // Inside the sheet: not a page of the app over it.
+      expect(
+        find.descendant(
+          of: _sheet,
+          matching: find.byKey(const Key("issuer_trust_page")),
+        ),
+        findsOneWidget,
+      );
+      expect(_logoWidths(tester), [84]);
+
+      // Back: the logo shrinks into the card again.
+      await tester.tap(find.bySemanticsLabel("Go back").last);
+      await tester.pump();
+      await tester.pump(SheetPages.slideDuration ~/ 2);
+      expect(
+        _logoWidths(tester),
+        contains(allOf(greaterThan(small), lessThan(84))),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key("issuer_trust_page")), findsNothing);
+      expect(_logoWidths(tester), [small]);
+    });
+
+    testWidgets("a swipe back on the issuer's details goes back to the "
+        "offer, not the step before it, the logo following the finger", (
+      tester,
+    ) async {
+      final (_, nested) = await openWebsite(tester);
+      comeBack(tester);
+      nested.add(issuance(SessionStatus.requestPermission));
+      await tester.pumpAndSettle();
+      final small = _logoWidths(tester).single;
       await tester.tap(
         find.descendant(
           of: _sheet,
@@ -847,21 +897,26 @@ void main() {
       final swipe = await tester.startGesture(
         Offset(sheet.left + 20, sheet.center.dy),
       );
-      for (var i = 0; i < 15; i++) {
+      for (var i = 0; i < 10; i++) {
+        await swipe.moveBy(Offset(sheet.width * 0.04, 0));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      // Held part of the way: the logo is part of the way back too.
+      expect(
+        _logoWidths(tester),
+        contains(allOf(greaterThan(small), lessThan(84))),
+      );
+      for (var i = 0; i < 5; i++) {
         await swipe.moveBy(Offset(sheet.width * 0.04, 0));
         await tester.pump(const Duration(milliseconds: 16));
       }
       await swipe.up();
-      // The page goes with the finger: no logo flies back from outside.
-      for (var i = 0; i < 30; i++) {
-        await tester.pump(const Duration(milliseconds: 16));
-        expect(Flight.isFlying, isFalse);
-      }
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key("issuer_trust_page")), findsNothing);
       expect(find.byKey(const Key("issuance_heading")), findsOneWidget);
       expect(find.byKey(const Key("sheet_issue_add")), findsOneWidget);
+      expect(_logoWidths(tester), [small]);
     });
 
     testWidgets("Success says so in the bar", (tester) async {
@@ -1973,3 +2028,10 @@ void _closingInADocument() {
     }
   });
 }
+
+/// The widths of the party logos on screen: the one of a page that is
+/// hidden while its hero flies is not counted, the one in flight is.
+List<double> _logoWidths(WidgetTester tester) => [
+  for (var i = 0; i < find.byType(PartyAvatar).evaluate().length; i++)
+    tester.getRect(find.byType(PartyAvatar).at(i)).width,
+];

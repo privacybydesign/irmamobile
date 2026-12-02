@@ -1,0 +1,48 @@
+import "dart:math" as math;
+import "dart:typed_data";
+
+import "package:material_ui/material_ui.dart";
+
+// What the drawn scenes of the document flow share (the scan scene and the
+// chip scene): how things move, and how a plane of a scene gets on the
+// canvas.
+
+// How things move. Nothing starts or stops abruptly, and things do not all
+// move alike: a slow start and a slow stop by default (turning, travelling),
+// quick off the mark and settling gently for something arriving, gathering
+// speed for something leaving.
+double clamp01(double t) => t < 0 ? 0 : (t > 1 ? 1 : t);
+double easeInOut(double t) =>
+    t < 0.5 ? 4 * t * t * t : 1 - math.pow(-2 * t + 2, 3) / 2;
+double easeOut(double t) => 1 - math.pow(1 - t, 3).toDouble();
+double easeInto(double t) => t * t * t;
+
+/// How far [t] is between [a] and [b] (0 before, 1 after), eased by [curve].
+double seg(
+  double t,
+  double a,
+  double b, [
+  double Function(double) curve = easeInOut,
+]) => curve(clamp01((t - a) / (b - a)));
+
+/// One degree, in radians.
+const double degree = math.pi / 180;
+
+/// Starts drawing in the plane of [transform]; `canvas.restore()` ends it.
+/// The scenes have no perspective, so a plane is a plain 2D transform of the
+/// picture.
+void enterPlane(Canvas canvas, Matrix4 transform) {
+  final m = transform.storage;
+  canvas.save();
+  canvas.transform(
+    Float64List(16)
+      ..[0] = m[0]
+      ..[1] = m[1]
+      ..[4] = m[4]
+      ..[5] = m[5]
+      ..[10] = 1
+      ..[12] = m[12]
+      ..[13] = m[13]
+      ..[15] = 1,
+  );
+}

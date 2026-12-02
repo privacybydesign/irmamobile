@@ -10,7 +10,6 @@ import "../../../util/adaptive_layout.dart";
 import "../../../util/i18n.dart";
 import "../../../util/pushed_routes.dart";
 import "../../../widgets/bars/app_bar.dart";
-import "../../../widgets/flight/flight.dart";
 import "../../../widgets/sheet/sheet.dart";
 import "../../../widgets/sheet/sheet_layout.dart";
 import "../../../widgets/surfaces/icon_square.dart";
@@ -21,7 +20,7 @@ import "../layout/session_layout.dart";
 import "../layout/session_scaffold.dart";
 import "../models/technical_details.dart";
 import "requestor_card.dart";
-import "technical_details_sheet.dart";
+import "technical_details_page.dart";
 
 const _portalOrganisations = "https://portal.yivi.app/organizations";
 const _portal = "https://portal.yivi.app";
@@ -35,7 +34,7 @@ const _euTrustedList =
 ///
 /// [onDontShare] is "Don't share" for a party nobody vouches for: it closes
 /// the request. [issuer]: about the issuer of a card being added (see
-/// [RequestorTrustSheet.issuer]).
+/// [RequestorTrustPage.issuer]).
 ///
 /// With [logoHeroTag] the logo is a hero from the card's logo
 /// ([RequestorLogo.heroTag]): it grows into the page as it slides in, and
@@ -65,17 +64,36 @@ Future<void> pushRequestorTrustPage({
   return routes?.push(context, route) ?? Navigator.of(context).push(route);
 }
 
-/// The party's page as a page of its own ([pushRequestorTrustPage]): the
-/// trust content of [RequestorTrustSheet] under a back arrow. Upright it
-/// scrolls under the bar; held sideways and on a tablet who it is is in the
-/// panel at the left and the facts scroll at the right.
+/// The party's page: who it is, what it means that someone vouches for
+/// them (or nobody does), and what you can do. One page wherever it opens,
+/// with the logo as a hero from the card that was tapped ([logoHeroTag]).
+///
+/// Pushed as a page of its own ([pushRequestorTrustPage]) it has a back
+/// arrow; upright it scrolls under the bar; held sideways and on a tablet
+/// who it is is in the panel at the left and the facts scroll at the right.
+///
+/// As one of a sheet's pages ([SheetPages], the issuer of a card being
+/// added) it is a [SheetPage] with the sheet's bar: no title, the back arrow
+/// calls [onBack], and the technical details are a further page of the
+/// sheet ([onTechnicalDetails]).
 class RequestorTrustPage extends StatelessWidget {
   final TrustedParty requestor;
   final VoidCallback? onDontShare;
   final List<TechGroup>? technicalDetails;
+
+  /// About the issuer of a card being added rather than a party that asks:
+  /// what you take responsibility for is adding, and there is no request
+  /// to stop or a registration to ask for.
   final bool issuer;
   final Object? logoHeroTag;
   final PushedRoutes? routes;
+
+  /// In a sheet: back to the page under it.
+  final VoidCallback? onBack;
+
+  /// In a sheet: opens the technical details as its next page; no row for
+  /// them when null.
+  final VoidCallback? onTechnicalDetails;
 
   const RequestorTrustPage({
     super.key,
@@ -85,10 +103,13 @@ class RequestorTrustPage extends StatelessWidget {
     this.issuer = false,
     this.logoHeroTag,
     this.routes,
+    this.onBack,
+    this.onTechnicalDetails,
   });
 
   @override
   Widget build(BuildContext context) {
+    final inSheet = SheetPages.maybeOf(context) != null;
     final groups = technicalDetails;
     final (who, facts) = _trustContent(
       context,
@@ -96,8 +117,8 @@ class RequestorTrustPage extends StatelessWidget {
       issuer: issuer,
       onDontShare: onDontShare,
       logoHeroTag: logoHeroTag,
-      onTechnicalDetails: groups == null
-          ? null
+      onTechnicalDetails: inSheet || groups == null
+          ? onTechnicalDetails
           : () {
               final route = MaterialPageRoute<void>(
                 builder: (_) => TechnicalDetailsPage(groups: groups),
@@ -105,8 +126,17 @@ class RequestorTrustPage extends StatelessWidget {
               routes?.push(context, route) ?? Navigator.of(context).push(route);
             },
     );
+    final page = inSheet
+        ? _inSheet(context, who, facts)
+        : _pushed(context, who, facts);
+    return _TrustSemantics(
+      child: KeyedSubtree(key: const Key("requestor_trust_page"), child: page),
+    );
+  }
+
+  Widget _pushed(BuildContext context, List<Widget> who, List<Widget> facts) {
     const back = YiviBackButton(key: Key("trust_page_back"));
-    final page = SessionLayout.of(context).split
+    return SessionLayout.of(context).split
         ? SessionScaffold(
             wide: true,
             scrollsUnderBars: true,
@@ -148,93 +178,41 @@ class RequestorTrustPage extends StatelessWidget {
               },
             ),
           );
-    return _TrustSemantics(
-      child: KeyedSubtree(key: const Key("requestor_trust_page"), child: page),
-    );
   }
-}
 
-/// The party's page inside a sheet, as a subpage with a back arrow (the
-/// issuer of a card being added, in the add sheet): the same content as
-/// [RequestorTrustPage], made to be read at a glance: no title text, the
-/// party's logo with its badge, a verdict and one sentence, three facts (✓
-/// in the tier's colour, ✗ red, ⓘ neutral), then what is good to know or
-/// what you can do.
-class RequestorTrustSheet extends StatelessWidget {
-  final TrustedParty requestor;
-  final VoidCallback? onDontShare;
-
-  /// Opens the technical details of the request (a subpage); no row for
-  /// them when null.
-  final VoidCallback? onTechnicalDetails;
-
-  /// Back to the page of the sheet it was opened from.
-  final VoidCallback? onBack;
-
-  /// About the issuer of a card being added rather than a party that asks:
-  /// what you take responsibility for is adding, and there is no request
-  /// to stop or a registration to ask for.
-  final bool issuer;
-
-  /// Where the logo is: the issuer's logo flies in here ([Flight]), in
-  /// the issuance sheet.
-  final GlobalKey? logoKey;
-
-  const RequestorTrustSheet({
-    super.key,
-    required this.requestor,
-    this.onDontShare,
-    this.onTechnicalDetails,
-    this.onBack,
-    this.issuer = false,
-    this.logoKey,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final (who, facts) = _trustContent(
-      context,
-      requestor: requestor,
-      issuer: issuer,
-      onDontShare: onDontShare,
-      onTechnicalDetails: onTechnicalDetails,
-      logoKey: logoKey,
-    );
-    return _TrustSemantics(
-      child: useSheetColumns(context)
-          // Held sideways the columns scroll each on their own.
-          ? SheetPage.split(
-              title: SheetTitle(""),
-              exits: SheetExits(onBack: onBack),
-              child: SheetSplit(
-                start: who,
-                end: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: facts,
-                ),
-              ),
-            )
-          // No title in the bar; once something is under it, the hard edge.
-          : SheetPage.scroll(
-              title: SheetTitle(""),
-              exits: SheetExits(onBack: onBack),
-              padding: const EdgeInsets.fromLTRB(
-                YiviSpace.x16,
-                YiviSpace.x4,
-                YiviSpace.x16,
-                YiviSpace.x24,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ...who,
-                  const SizedBox(height: YiviSpace.x16),
-                  ...facts,
-                ],
-              ),
+  Widget _inSheet(BuildContext context, List<Widget> who, List<Widget> facts) =>
+      useSheetColumns(context)
+      // Held sideways the columns scroll each on their own.
+      ? SheetPage.split(
+          title: SheetTitle(""),
+          exits: SheetExits(onBack: onBack),
+          child: SheetSplit(
+            start: who,
+            end: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: facts,
             ),
-    );
-  }
+          ),
+        )
+      // No title in the bar; once something is under it, the hard edge.
+      : SheetPage.scroll(
+          title: SheetTitle(""),
+          exits: SheetExits(onBack: onBack),
+          padding: const EdgeInsets.fromLTRB(
+            YiviSpace.x16,
+            YiviSpace.x4,
+            YiviSpace.x16,
+            YiviSpace.x24,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ...who,
+              const SizedBox(height: YiviSpace.x16),
+              ...facts,
+            ],
+          ),
+        );
 }
 
 /// The bar has no title: the verdict is the heading. Screen readers still
@@ -254,7 +232,7 @@ class _TrustSemantics extends StatelessWidget {
   );
 }
 
-/// The party's page in two parts, for the page and the sheet to lay out:
+/// The party's page in two parts, for its two frames to lay out:
 /// who it is (logo, verdict, sentence) and the facts with what to do.
 (List<Widget> who, List<Widget> facts) _trustContent(
   BuildContext context, {
@@ -262,7 +240,6 @@ class _TrustSemantics extends StatelessWidget {
   required bool issuer,
   VoidCallback? onDontShare,
   VoidCallback? onTechnicalDetails,
-  GlobalKey? logoKey,
   Object? logoHeroTag,
 }) {
   final palette = YiviPalette.of(context);
@@ -393,7 +370,6 @@ class _TrustSemantics extends StatelessWidget {
         requestor: requestor,
         style: style,
         size: 84,
-        flightKey: logoKey,
         heroTag: logoHeroTag,
       ),
     ),

@@ -32,7 +32,7 @@ import "../../../widgets/surfaces/surface_card.dart";
 import "../../../widgets/text/section_header.dart";
 import "../../add_data/add_data_sheet.dart";
 import "../../session/requestor/requestor_card.dart";
-import "../../session/requestor/requestor_trust_sheet.dart";
+import "../../session/requestor/requestor_trust_page.dart";
 import "../card_transition/card_transition.dart";
 import "../card_transition/card_transition_layer.dart";
 import "../card_transition/open_card.dart";

@@ -1,5 +1,6 @@
 import "dart:async";
 
+import "package:flutter/foundation.dart";
 import "package:flutter/services.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_svg/svg.dart";
@@ -14,6 +15,7 @@ import "package:yivi_core/src/providers/nfc_availability_provider.dart";
 import "package:yivi_core/src/providers/nfc_settings_provider.dart";
 import "package:yivi_core/src/providers/passport_issuer_provider.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/nfc_reading_screen.dart";
+import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/nfc_chip_scene.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/nfc_error_dialog.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/nfc_stage_view.dart";
 import "package:yivi_core/src/util/test_detection.dart";
@@ -209,6 +211,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  NfcChipScene scene(WidgetTester tester) =>
+      tester.widget(find.byType(NfcChipScene));
+  NfcChipSceneState sceneState(WidgetTester tester) =>
+      tester.state(find.byType(NfcChipScene));
+
   Finder primaryButton() => find.byKey(const Key("bottom_bar_primary"));
   Finder cancelButton() => find.byKey(const Key("bottom_bar_secondary"));
 
@@ -288,16 +295,29 @@ void main() {
   });
 
   group("connected", () {
-    testWidgets("shows a progress ring with a percentage", (tester) async {
+    testWidgets("the chip scene stays, its ring at the real progress", (
+      tester,
+    ) async {
       await pumpScreen(tester);
+      expect(scene(tester).progress, isNull);
+      final state = sceneState(tester);
 
       reader.emit(DocumentReaderAuthenticating());
       await tester.pumpAndSettle();
 
       expect(find.text("Don't move"), findsOneWidget);
       expect(find.text("Your passport is being read."), findsOneWidget);
-      expect(find.byType(NfcProgressRing), findsOneWidget);
-      expect(find.text(_percent(DocumentReaderAuthenticating())), findsOne);
+      // The same picture, not a new one.
+      expect(sceneState(tester), same(state));
+      expect(
+        scene(tester).progress,
+        progressForState(DocumentReaderAuthenticating()),
+      );
+      expect(
+        state.frame.progress,
+        progressForState(DocumentReaderAuthenticating()),
+      );
+      expect(state.frame.percent, 1);
       expect(cancelButton(), findsNothing);
 
       // Within a data group the ring follows the bytes read.
@@ -307,32 +327,58 @@ void main() {
       );
       reader.emit(reading);
       await tester.pumpAndSettle();
-      expect(find.text(_percent(reading)), findsOneWidget);
+      expect(state.frame.progress, progressForState(reading));
       final further = DocumentReaderReadingDataGroup(
         dataGroup: "DG2",
         progress: 0.8,
       );
       reader.emit(further);
       await tester.pumpAndSettle();
-      expect(find.text(_percent(further)), findsOneWidget);
+      expect(state.frame.progress, progressForState(further));
       expect(_percent(further), isNot(_percent(reading)));
     }, variant: _androidOnly);
 
-    testWidgets("the ring announces its value to assistive technology", (
-      tester,
-    ) async {
+    testWidgets(
+      "where the read starts by itself the drawn phone has no "
+      "Start and no sheet; where it needs a tap it has them",
+      (tester) async {
+        await pumpScreen(tester);
+        expect(
+          scene(tester).start,
+          defaultTargetPlatform == TargetPlatform.android
+              ? NfcChipStart.atOnce
+              : NfcChipStart.onTap,
+        );
+
+        reader.emit(DocumentReaderAuthenticating());
+        await tester.pumpAndSettle();
+        expect(
+          sceneState(tester).frame.sheet,
+          defaultTargetPlatform == TargetPlatform.android ? 0 : 1,
+        );
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.android,
+        TargetPlatform.iOS,
+      }),
+    );
+
+    testWidgets("the picture announces the progress to assistive "
+        "technology", (tester) async {
+      final semantics = tester.ensureSemantics();
       await pumpScreen(tester);
 
       reader.emit(DocumentReaderReadingSOD());
       await tester.pumpAndSettle();
 
       expect(
-        tester.getSemantics(find.byType(NfcProgressRing)),
+        tester.getSemantics(find.bySemanticsLabel("Reading passport")),
         matchesSemantics(
           label: "Reading passport",
           value: _percent(DocumentReaderReadingSOD()),
         ),
       );
+      semantics.dispose();
     }, variant: _androidOnly);
   });
 
@@ -367,7 +413,7 @@ void main() {
       expect(find.text("Your passport has been read"), findsOneWidget);
       expect(find.text("You can pick up your phone again."), findsOneWidget);
       expect(find.byType(DoneCheck), findsOneWidget);
-      expect(find.byType(NfcProgressRing), findsNothing);
+      expect(find.byType(NfcChipScene), findsNothing);
       expect(cancelButton().hitTestable(), findsNothing);
     }, variant: _androidOnly);
   });

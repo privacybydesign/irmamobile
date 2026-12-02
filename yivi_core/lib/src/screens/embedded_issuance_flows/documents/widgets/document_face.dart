@@ -1,375 +1,606 @@
-import "package:material_ui/material_ui.dart";
-import "package:vcmrtd/vcmrtd.dart";
+import "dart:ui" as ui;
 
-import "../../../../widgets/surfaces/dashed_outline_painter.dart";
+import "package:material_ui/material_ui.dart";
+
 import "document_colors.dart";
 
-/// A document as drawn in the instruction picture, flat and front-on: the
-/// back of an ID card, the front of a driving licence, or a passport lying
-/// open on its photo page with its spine across. The machine readable zone is
-/// outlined in dashes, with a red band sweeping over it as [sweep] runs.
-///
-/// The picture draws it twice: on the table, and smaller on the screen of
-/// the phone above it, both driven by the same [sweep] so the bands move
-/// together. Its colours are the same in both themes.
+/// The flat drawings of the documents: one side of a card, or the passport
+/// open or closed.
+enum DocumentFaceKind {
+  /// The front of an ID card or residence permit: a title line, the photo
+  /// and text lines. 164 by 104.
+  idCardFront(Size(164, 104)),
+
+  /// Its back: text lines, the chip and the three machine readable lines at
+  /// the bottom. 164 by 104.
+  idCardBack(Size(164, 104)),
+
+  /// The front of a driving licence: the photo, text lines and the single
+  /// machine readable line at the bottom. 164 by 104.
+  drivingLicenceFront(Size(164, 104)),
+
+  /// The passport lying open with its spine across: a nearly empty page
+  /// above, the photo page with the two machine readable lines below.
+  /// 140 by 200.
+  passportOpen(Size(140, 200)),
+
+  /// The closed passport upright, its spine on the left: a generic cover
+  /// without words or a country's arms. 100 by 140.
+  passportCover(Size(100, 140));
+
+  const DocumentFaceKind(this.size);
+
+  /// The size the drawing is made for.
+  final Size size;
+}
+
+/// How the machine readable zone looks at a moment of the scan: its colour
+/// (outline, tint and band), how strong the tint is, and where the band that
+/// sweeps over it is.
+class ScanZoneLook {
+  const ScanZoneLook({
+    required this.color,
+    this.tint = 0.08,
+    this.bandAt = 0,
+    this.bandOpacity = 0,
+  });
+
+  /// Outlined in blue, before the camera has read it.
+  static const waiting = ScanZoneLook(color: DocumentColors.scanBlue);
+
+  /// Green: read.
+  static const read = ScanZoneLook(color: DocumentColors.scanGreen, tint: 0.28);
+
+  final Color color;
+
+  /// The opacity of the fill inside the outline.
+  final double tint;
+
+  /// The band's left edge as a share of the zone's width (-0.22 is just
+  /// left of it, 1 just right of it), and its opacity.
+  final double bandAt;
+  final double bandOpacity;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ScanZoneLook &&
+      other.color == color &&
+      other.tint == tint &&
+      other.bandAt == bandAt &&
+      other.bandOpacity == bandOpacity;
+
+  @override
+  int get hashCode => Object.hash(color, tint, bandAt, bandOpacity);
+}
+
+/// A document drawn flat and front-on, [width] wide (its height follows from
+/// the drawing's shape), without a table or a shadow. Its colours are the
+/// same in both themes, like the real things.
 class DocumentFace extends StatelessWidget {
-  const DocumentFace({required this.type, required this.sweep, super.key});
+  const DocumentFace(
+    this.kind, {
+    this.width,
+    this.zone = ScanZoneLook.waiting,
+    super.key,
+  });
 
-  final DocumentType type;
-  final Animation<double> sweep;
+  final DocumentFaceKind kind;
 
-  /// The flat size of [type]: 170 by 108 for a card, 150 by 206 for the open
-  /// passport.
-  static Size sizeOf(DocumentType type) => switch (type) {
-    DocumentType.passport => const Size(150, 206),
-    DocumentType.identityCard ||
-    DocumentType.residencePermit ||
-    DocumentType.drivingLicence => const Size(170, 108),
-  };
+  /// How wide to draw it; the size it was made for when left out.
+  final double? width;
+
+  /// The look of the machine readable zone, on the faces that have one.
+  final ScanZoneLook zone;
 
   @override
   Widget build(BuildContext context) {
-    final size = sizeOf(type);
-    return SizedBox.fromSize(
-      size: size,
-      child: switch (type) {
-        DocumentType.passport => _Passport(sweep: sweep),
-        DocumentType.identityCard || DocumentType.residencePermit => _Card(
-          sweep: sweep,
-          fill: DocumentColors.identityCardFill,
-          mrz: const [
-            "I<NLDIR57K2P41<<<<<<<<<<<<<<",
-            "9405143F3211044NLD<<<<<<<<<<",
-            "DE<VRIES<<SANNE<<<<<<<<<<<<<",
-          ],
-        ),
-        // A Dutch driving licence has its single machine readable line on
-        // the front, under the photo.
-        DocumentType.drivingLicence => _Card(
-          sweep: sweep,
-          fill: DocumentColors.drivingLicenceFill,
-          front: true,
-          mrz: const ["D1NLD15123456789<<<<<<<<<<<<<4"],
-        ),
-      },
+    final width = this.width ?? kind.size.width;
+    return CustomPaint(
+      size: Size(width, width * kind.size.height / kind.size.width),
+      painter: DocumentFacePainter(kind, zone: zone),
     );
   }
 }
 
-/// The band's horizontal offset (from just left of the zone to its right end,
-/// [width]) and opacity (fading in over the first 15% and out over the last
-/// 15%) at [t] of the loop.
-(double, double) _band(double t, double width) {
-  final eased = Curves.easeInOut.transform(t);
-  final opacity = t < 0.15
-      ? t / 0.15
-      : t > 0.85
-      ? (1 - t) / 0.15
-      : 1.0;
-  return (-14 + (width + 14) * eased, opacity.clamp(0.0, 1.0));
-}
+/// Paints a [DocumentFaceKind] scaled to the width it is given.
+class DocumentFacePainter extends CustomPainter {
+  const DocumentFacePainter(this.kind, {this.zone = ScanZoneLook.waiting});
 
-const _bandColor = Color(0x61BA3354);
-const _ink = Color(0xFF484747);
-
-/// Paints the band at its place in the loop.
-class _BandPainter extends CustomPainter {
-  _BandPainter(this.sweep) : super(repaint: sweep);
-
-  final Animation<double> sweep;
+  final DocumentFaceKind kind;
+  final ScanZoneLook zone;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final (dx, opacity) = _band(sweep.value, size.width);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(dx, 0, 10, size.height),
-        const Radius.circular(3),
-      ),
-      Paint()..color = _bandColor.withValues(alpha: _bandColor.a * opacity),
-    );
+    canvas.save();
+    canvas.scale(size.width / kind.size.width);
+    DocumentFaces.paint(canvas, kind, zone: zone);
+    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_BandPainter old) => old.sweep != sweep;
+  bool shouldRepaint(DocumentFacePainter old) =>
+      old.kind != kind || old.zone != zone;
 }
 
-/// The machine readable zone: its lines in a monospace face, tinted and
-/// outlined, with the band sweeping over it.
-class _Zone extends StatelessWidget {
-  const _Zone({
-    required this.sweep,
-    required this.lines,
-    this.fontSize = 6.2,
-    this.lineHeight = 9,
-  });
+/// The drawings themselves, for painters that place them in a scene. Each
+/// paints from the origin at the size its [DocumentFaceKind] names; scale
+/// the canvas to draw it at another size.
+class DocumentFaces {
+  DocumentFaces._();
 
-  final Animation<double> sweep;
-  final List<String> lines;
-  final double fontSize;
-  final double lineHeight;
+  /// The size of half the open passport, as [paintPassportDataHalf],
+  /// [paintPassportInsideHalf] and [paintPassportCoverHalf] draw it.
+  static const Size passportHalf = Size(140, 100);
 
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(
-      // The dashed red outline of the zone.
-      foregroundPainter: const DashedOutlinePainter(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(5)),
-        ),
-        color: Color(0xFFBA3354),
-        dash: 3.5,
-        period: 6,
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(5),
-        child: Stack(
-          children: [
-            Container(
-              width: double.infinity,
-              color: const Color(0x1ABA3354),
-              padding: const EdgeInsets.fromLTRB(5, 3, 5, 3),
-              // The lines as text kept inside the zone: they can't run out of
-              // it, whatever monospace face the phone has.
-              child: Text(
-                lines.join("\n"),
-                maxLines: lines.length,
-                softWrap: false,
-                overflow: TextOverflow.clip,
-                textScaler: TextScaler.noScaling,
-                style: TextStyle(
-                  fontFamily: "monospace",
-                  fontFamilyFallback: const ["Menlo", "Courier"],
-                  fontSize: fontSize,
-                  height: lineHeight / fontSize,
-                  color: _ink,
-                ),
-              ),
-            ),
-            Positioned.fill(child: CustomPaint(painter: _BandPainter(sweep))),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// A rounded bar standing for a line of text.
-Widget _bar(double left, double top, double width, Color color) => Positioned(
-  left: left,
-  top: top,
-  width: width,
-  height: 5,
-  child: DecoratedBox(
-    decoration: BoxDecoration(
-      color: color,
-      borderRadius: const BorderRadius.all(Radius.circular(2.5)),
-    ),
-  ),
-);
-
-/// A photo with a figure in it.
-Widget _photo({
-  required double left,
-  required double top,
-  required double width,
-  required double height,
-  required Color fill,
-  required Color figure,
-  Color? border,
-}) => Positioned(
-  left: left,
-  top: top,
-  width: width,
-  height: height,
-  child: Container(
-    clipBehavior: Clip.antiAlias,
-    decoration: BoxDecoration(
-      color: fill,
-      borderRadius: BorderRadius.circular(5),
-      border: border == null ? null : Border.all(color: border),
-    ),
-    alignment: Alignment.bottomCenter,
-    child: Icon(Icons.person, size: height * 0.95, color: figure),
-  ),
-);
-
-class _Card extends StatelessWidget {
-  const _Card({
-    required this.sweep,
-    required this.fill,
-    required this.mrz,
-    this.front = false,
-  });
-
-  final Animation<double> sweep;
-  final Color fill;
-  final List<String> mrz;
-
-  /// The front of the card, with a photo and the holder's details next to
-  /// it, instead of the back with the chip.
-  final bool front;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: fill,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: DocumentColors.cardBorder, width: 1.5),
-      ),
-      child: Stack(
-        children: [
-          if (front) ...[
-            _photo(
-              left: 10,
-              top: 9,
-              width: 36,
-              height: 46,
-              fill: const Color(0xFFFFFFFF),
-              figure: const Color(0xFFE3B9C7),
-              border: const Color(0xFFE3B9C7),
-            ),
-            _bar(55, 12, 72, DocumentColors.cardLines),
-            _bar(55, 23, 54, DocumentColors.cardLines),
-            _bar(55, 34, 84, DocumentColors.cardLines),
-            _bar(55, 45, 48, DocumentColors.cardLines),
-          ] else ...[
-            _bar(11, 11, 60, DocumentColors.cardLines),
-            _bar(11, 22, 44, DocumentColors.cardLines),
-            _bar(11, 33, 52, DocumentColors.cardLines),
-            // The chip.
-            const Positioned(
-              right: 12,
-              top: 10,
-              width: 32,
-              height: 24,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: DocumentColors.cardChip,
-                  borderRadius: BorderRadius.all(Radius.circular(5)),
-                ),
-              ),
-            ),
-          ],
-          Positioned(
-            left: 5,
-            right: 5,
-            bottom: 5,
-            child: _Zone(sweep: sweep, lines: mrz),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The open passport, its spine across: the page across from the data page
-/// above, the data page (photo, details and the two lines) below. In a Dutch
-/// passport the pages lie sideways, so held like this they read the right
-/// way up.
-class _Passport extends StatelessWidget {
-  const _Passport({required this.sweep});
-
-  final Animation<double> sweep;
-
-  static const _pageLine = Color(0xFFE2D6C4);
-
-  @override
-  Widget build(BuildContext context) {
-    Widget page({required Color color, required List<Widget> children}) =>
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(7),
-          ),
-          child: Stack(children: children),
+  /// Paints [kind] at its own size.
+  static void paint(
+    Canvas canvas,
+    DocumentFaceKind kind, {
+    ScanZoneLook zone = ScanZoneLook.waiting,
+  }) {
+    switch (kind) {
+      case DocumentFaceKind.idCardFront:
+        _card(canvas, DocumentColors.idFace, DocumentColors.idEdge);
+        _rounded(
+          canvas,
+          const Rect.fromLTWH(13.5, 12.5, 64, 6),
+          3,
+          DocumentColors.faceTitle,
         );
+        _photo(
+          canvas,
+          const Rect.fromLTWH(13.5, 27.5, 40, 52),
+          radius: 5,
+          fill: DocumentColors.idPhoto,
+          figure: DocumentColors.idFigure,
+        );
+        _bars(canvas, const Offset(1.5, 1.5), DocumentColors.faceLines, const [
+          (64, 30, 70),
+          (64, 41, 46),
+          (64, 58, 58),
+          (64, 69, 34),
+        ]);
+      case DocumentFaceKind.idCardBack:
+        _card(canvas, DocumentColors.idFace, DocumentColors.idEdge);
+        _bars(canvas, const Offset(1.5, 1.5), DocumentColors.faceLines, const [
+          (14, 16, 62),
+          (14, 27, 40),
+          (14, 38, 52),
+        ]);
+        _rounded(
+          canvas,
+          const Rect.fromLTWH(126.5, 15.5, 22, 16),
+          4,
+          DocumentColors.faceChip,
+        );
+        _zone(canvas, const Offset(11.5, 63.5), 142, 3, zone);
+      case DocumentFaceKind.drivingLicenceFront:
+        _card(canvas, DocumentColors.licenceFace, DocumentColors.licenceEdge);
+        _photo(
+          canvas,
+          const Rect.fromLTWH(13.5, 15.5, 36, 44),
+          radius: 5,
+          fill: const Color(0xFFFFFFFF),
+          figure: DocumentColors.licenceFigure,
+          border: 3,
+        );
+        _bars(canvas, const Offset(1.5, 1.5), DocumentColors.faceLines, const [
+          (58, 16, 70),
+          (58, 27, 48),
+          (58, 38, 60),
+          (58, 49, 36),
+        ]);
+        _zone(canvas, const Offset(11.5, 79.5), 142, 1, zone);
+      case DocumentFaceKind.passportOpen:
+        _rounded(
+          canvas,
+          Offset.zero & kind.size,
+          10,
+          DocumentColors.passportInside,
+        );
+        _insidePage(canvas, const Rect.fromLTWH(4, 4, 132, 94.5));
+        _dataPage(canvas, const Rect.fromLTWH(4, 101.5, 132, 94.5), zone);
+      case DocumentFaceKind.passportCover:
+        _cover(canvas);
+    }
+  }
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: DocumentColors.passportCover,
-        borderRadius: BorderRadius.circular(12),
+  /// The half of the open passport with the photo page, its spine along the
+  /// top edge, at [passportHalf].
+  static void paintPassportDataHalf(
+    Canvas canvas, {
+    ScanZoneLook zone = ScanZoneLook.waiting,
+  }) {
+    _rounded(
+      canvas,
+      Offset.zero & passportHalf,
+      10,
+      DocumentColors.passportInside,
+    );
+    _dataPage(canvas, const Rect.fromLTWH(4, 4, 132, 92), zone);
+  }
+
+  /// The half across from the photo page (the inside of the front cover),
+  /// nearly empty, at [passportHalf].
+  static void paintPassportInsideHalf(Canvas canvas) {
+    _rounded(
+      canvas,
+      Offset.zero & passportHalf,
+      10,
+      DocumentColors.passportInside,
+    );
+    _insidePage(canvas, const Rect.fromLTWH(4, 4, 132, 92));
+  }
+
+  /// The outside of the front cover lying on its side, its spine along the
+  /// top edge, at [passportHalf]: [DocumentFaceKind.passportCover] turned a
+  /// quarter.
+  static void paintPassportCoverHalf(Canvas canvas) {
+    canvas.save();
+    canvas.translate(140, 0);
+    canvas.rotate(1.5707963267948966);
+    _cover(canvas);
+    canvas.restore();
+  }
+
+  static void _rounded(Canvas canvas, Rect rect, double radius, Color color) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, Radius.circular(radius)),
+      Paint()..color = color,
+    );
+  }
+
+  /// A card of 164 by 104: its face with a border of 1.5 inside its edge.
+  static void _card(Canvas canvas, Color fill, Color edge) {
+    const rect = Rect.fromLTWH(0, 0, 164, 104);
+    _rounded(canvas, rect, 10, fill);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect.deflate(0.75), const Radius.circular(9.25)),
+      Paint()
+        ..color = edge
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
+    );
+  }
+
+  /// Rounded bars standing for lines of text: (left, top, width) from
+  /// [origin], each 5 high.
+  static void _bars(
+    Canvas canvas,
+    Offset origin,
+    Color color,
+    List<(double, double, double)> bars,
+  ) {
+    final paint = Paint()..color = color;
+    for (final (left, top, width) in bars) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(origin.dx + left, origin.dy + top, width, 5),
+          const Radius.circular(2.5),
+        ),
+        paint,
+      );
+    }
+  }
+
+  /// A photo with a head-and-shoulders figure in it. With [border] the
+  /// photo has a frame of that width in the figure's colour.
+  static void _photo(
+    Canvas canvas,
+    Rect rect, {
+    required double radius,
+    required Color fill,
+    required Color figure,
+    double border = 0,
+  }) {
+    final paint = Paint()..color = border > 0 ? figure : fill;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, Radius.circular(radius)),
+      paint,
+    );
+    final inner = rect.deflate(border);
+    if (border > 0) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(inner, Radius.circular(radius - border)),
+        paint..color = fill,
+      );
+    }
+    paint.color = figure;
+    final w = inner.width;
+    final h = inner.height;
+    // The head: 38% of the photo wide, its top at a fifth of the height.
+    canvas.drawCircle(
+      Offset(inner.center.dx, inner.top + 0.2 * h + 0.19 * w),
+      0.19 * w,
+      paint,
+    );
+    // The shoulders: a rounded hump that runs off the bottom of the photo.
+    canvas.drawRRect(
+      RRect.fromLTRBAndCorners(
+        inner.left + 0.12 * w,
+        inner.top + 0.62 * h,
+        inner.right - 0.12 * w,
+        inner.bottom,
+        topLeft: Radius.elliptical(0.38 * w, 0.315 * h),
+        topRight: Radius.elliptical(0.38 * w, 0.315 * h),
       ),
-      child: Stack(
-        children: [
-          Positioned(
-            left: 6,
-            right: 6,
-            top: 6,
-            height: 94,
-            child: page(
-              color: const Color(0xFFF4ECE1),
-              children: [
-                _bar(12, 12, 80, _pageLine),
-                _bar(12, 22, 60, _pageLine),
-                // A stamp.
-                Positioned(
-                  left: 52,
-                  top: 34,
-                  width: 34,
-                  height: 34,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: const Color(0xFFE6DACA),
-                        width: 2,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+      paint,
+    );
+  }
+
+  /// The passport's photo page in [page]: photo, lines and the zone.
+  static void _dataPage(Canvas canvas, Rect page, ScanZoneLook zone) {
+    _rounded(canvas, page, 7, DocumentColors.passportPage);
+    _photo(
+      canvas,
+      Rect.fromLTWH(page.left + 10, page.top + 12, 26, 32),
+      radius: 4,
+      fill: DocumentColors.passportPhoto,
+      figure: DocumentColors.passportFigure,
+    );
+    _bars(canvas, page.topLeft, DocumentColors.passportLines, const [
+      (46, 14, 60),
+      (46, 24, 42),
+      (46, 34, 50),
+    ]);
+    _zone(canvas, page.topLeft + const Offset(8, 62), 116, 2, zone);
+  }
+
+  /// The page across from the photo page in [page]: only a faint ring.
+  static void _insidePage(Canvas canvas, Rect page) {
+    _rounded(canvas, page, 7, DocumentColors.passportPage);
+    canvas.drawCircle(
+      page.center + const Offset(1.5, 1.5),
+      15.75,
+      Paint()
+        ..color = DocumentColors.passportRing
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
+    );
+  }
+
+  // The machine readable zone.
+
+  static final Map<double, Path> _zoneLines = {};
+  static final Map<Size, Path> _zoneDashes = {};
+
+  /// A line of characters [width] wide: blocks of 3 every 4.2, 4.5 high.
+  static Path _line(double width) => _zoneLines.putIfAbsent(width, () {
+    final path = Path();
+    for (var x = 0.0; x < width; x += 4.2) {
+      path.addRect(Rect.fromLTRB(x, 0, (x + 3).clamp(0, width), 4.5));
+    }
+    return path;
+  });
+
+  /// The dashed outline of a zone of [size]: dashes of 3 every 4.5, drawn
+  /// 1.5 wide inside its edge.
+  static Path _dashes(Size size) => _zoneDashes.putIfAbsent(size, () {
+    final outline = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          (Offset.zero & size).deflate(0.75),
+          const Radius.circular(4.25),
+        ),
+      );
+    final path = Path();
+    for (final metric in outline.computeMetrics()) {
+      // A whole number of dashes, so the last one doesn't run into the first.
+      final period = metric.length / (metric.length / 4.5).round();
+      for (var d = 0.0; d < metric.length - 1; d += period) {
+        path.addPath(metric.extractPath(d, d + period * 2 / 3), Offset.zero);
+      }
+    }
+    return path;
+  });
+
+  /// The zone with its top left at [at], [width] wide, with [lines] lines:
+  /// tinted, outlined in dashes, with the band over it.
+  static void _zone(
+    Canvas canvas,
+    Offset at,
+    double width,
+    int lines,
+    ScanZoneLook look,
+  ) {
+    final size = Size(width, lines * 7.5 + 7);
+    canvas.save();
+    canvas.translate(at.dx, at.dy);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(5)),
+      Paint()..color = look.color.withValues(alpha: look.tint),
+    );
+    // The lines, centred between the outline's inner edges.
+    final ink = Paint()..color = DocumentColors.zoneInk;
+    final line = _line(width - 13);
+    canvas.save();
+    canvas.translate(6.5, (size.height - (lines * 4.5 + (lines - 1) * 3)) / 2);
+    for (var i = 0; i < lines; i++) {
+      canvas.drawPath(line, ink);
+      canvas.translate(0, 7.5);
+    }
+    canvas.restore();
+    if (look.bandOpacity > 0) {
+      // The band, soft at both edges, kept inside the outline.
+      final inner = (Offset.zero & size).deflate(1.5);
+      final band = inner.width * 0.22;
+      canvas.save();
+      canvas.clipRRect(
+        RRect.fromRectAndRadius(inner, const Radius.circular(3.5)),
+      );
+      canvas.translate(inner.left + inner.width * look.bandAt, inner.top);
+      final clear = look.color.withValues(alpha: 0);
+      canvas.drawRect(
+        Rect.fromLTWH(0, 0, band, inner.height),
+        Paint()
+          ..shader = ui.Gradient.linear(
+            Offset.zero,
+            Offset(band, 0),
+            [clear, look.color.withValues(alpha: look.bandOpacity), clear],
+            const [0, 0.5, 1],
           ),
-          // The spine.
-          const Positioned(
-            left: 10,
-            right: 10,
-            top: 102,
-            height: 2,
-            child: ColoredBox(color: Color(0x805F1622)),
-          ),
-          Positioned(
-            left: 6,
-            right: 6,
-            bottom: 6,
-            height: 94,
-            child: page(
-              color: const Color(0xFFFBF7F0),
-              children: [
-                _photo(
-                  left: 8,
-                  top: 8,
-                  width: 30,
-                  height: 38,
-                  fill: const Color(0xFFD9CBB8),
-                  figure: const Color(0xFFB9A78F),
-                ),
-                _bar(46, 10, 60, _pageLine),
-                _bar(46, 20, 44, _pageLine),
-                _bar(46, 30, 72, _pageLine),
-                _bar(46, 40, 36, _pageLine),
-                Positioned(
-                  left: 4,
-                  right: 4,
-                  bottom: 4,
-                  child: _Zone(
-                    sweep: sweep,
-                    lines: const [
-                      "P<NLDDE<VRIES<<SANNE<<<<<<<",
-                      "NXC4R1P721NLD9405143F31<<<<",
-                    ],
-                    fontSize: 5.6,
-                    lineHeight: 8,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+      );
+      canvas.restore();
+    }
+    canvas.drawPath(
+      _dashes(size),
+      Paint()
+        ..color = look.color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
+    );
+    canvas.restore();
+  }
+
+  // The passport's cover, upright (100 by 140), its spine on the left.
+
+  static final RRect _coverShape = RRect.fromLTRBAndCorners(
+    0,
+    0,
+    100,
+    140,
+    topLeft: const Radius.circular(3),
+    bottomLeft: const Radius.circular(3),
+    topRight: const Radius.circular(10),
+    bottomRight: const Radius.circular(10),
+  );
+
+  /// Burgundy, a little darker at the spine.
+  static final ui.Shader _coverFill = ui.Gradient.linear(
+    Offset.zero,
+    const Offset(100, 0),
+    const [Color(0xFF6B1827), Color(0xFF7F2032), Color(0xFF74192B)],
+    const [0, 0.18, 1],
+  );
+
+  /// The filled gold: two lines for lettering, the crown with its jewel,
+  /// and the wider line where the word stands.
+  static final Path _coverGold = Path()
+    ..addRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(31, 15, 44, 3.2),
+        const Radius.circular(1.6),
       ),
+    )
+    ..addRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(37, 22, 32, 3.2),
+        const Radius.circular(1.6),
+      ),
+    )
+    ..addRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(35, 94, 36, 4.2),
+        const Radius.circular(2.1),
+      ),
+    )
+    ..moveTo(45.5, 46.5)
+    ..relativeLineTo(-1.6, -7)
+    ..relativeLineTo(4.6, 3.2)
+    ..relativeLineTo(4.5, -5)
+    ..relativeLineTo(4.5, 5)
+    ..relativeLineTo(4.6, -3.2)
+    ..relativeLineTo(-1.6, 7)
+    ..close()
+    ..addOval(Rect.fromCircle(center: const Offset(53, 35.6), radius: 1.5));
+
+  static final Path _coverShield = Path()
+    ..moveTo(43, 50)
+    ..relativeLineTo(20, 0)
+    ..relativeLineTo(0, 12.5)
+    ..relativeCubicTo(0, 8.5, -5.5, 13.5, -10, 15.5)
+    ..relativeCubicTo(-4.5, -2, -10, -7, -10, -15.5)
+    ..close();
+
+  /// The lines that quarter the shield.
+  static final Path _coverQuarters = Path()
+    ..moveTo(53, 50)
+    ..relativeLineTo(0, 28)
+    ..moveTo(43, 61.5)
+    ..relativeLineTo(20, 0);
+
+  /// The laurel branches at both sides of the shield, with their leaves,
+  /// and the tie under it.
+  static final Path _coverLaurels = Path()
+    ..moveTo(37.5, 52)
+    ..relativeCubicTo(-5.5, 9, -3.5, 21, 5.5, 28.5)
+    ..moveTo(68.5, 52)
+    ..relativeCubicTo(5.5, 9, 3.5, 21, -5.5, 28.5)
+    ..moveTo(35, 58.5)
+    ..relativeLineTo(-3.8, -2)
+    ..moveTo(34.2, 65.5)
+    ..relativeLineTo(-4.2, -0.6)
+    ..moveTo(35.7, 72.5)
+    ..relativeLineTo(-4, 1.3)
+    ..moveTo(39.3, 78.3)
+    ..relativeLineTo(-3, 3)
+    ..moveTo(71, 58.5)
+    ..relativeLineTo(3.8, -2)
+    ..moveTo(71.8, 65.5)
+    ..relativeLineTo(4.2, -0.6)
+    ..moveTo(70.3, 72.5)
+    ..relativeLineTo(4, 1.3)
+    ..moveTo(66.7, 78.3)
+    ..relativeLineTo(3, 3)
+    ..moveTo(48, 82.5)
+    ..relativeCubicTo(3.2, 1.6, 6.8, 1.6, 10, 0);
+
+  /// The symbol of a document with a chip.
+  static final Path _coverChip = Path()
+    ..addRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(44, 112, 18, 12),
+        const Radius.circular(1.6),
+      ),
+    )
+    ..addOval(Rect.fromCircle(center: const Offset(53, 118), radius: 3.2))
+    ..moveTo(44, 118)
+    ..relativeLineTo(5.8, 0)
+    ..moveTo(56.2, 118)
+    ..relativeLineTo(5.8, 0);
+
+  static void _cover(Canvas canvas) {
+    canvas.drawRRect(_coverShape, Paint()..shader = _coverFill);
+    canvas.drawRRect(
+      _coverShape.deflate(0.5),
+      Paint()
+        ..color = const Color(0x2E000000)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
+    );
+    // The darker strip along the spine, and the fold beside it.
+    canvas.drawRRect(
+      RRect.fromLTRBAndCorners(
+        0,
+        0,
+        6.5,
+        140,
+        topLeft: const Radius.circular(3),
+        bottomLeft: const Radius.circular(3),
+      ),
+      Paint()..color = const Color(0x29000000),
+    );
+    canvas.drawLine(
+      const Offset(6.5, 0),
+      const Offset(6.5, 140),
+      Paint()
+        ..color = const Color(0x40000000)
+        ..strokeWidth = 0.8,
+    );
+    canvas.drawPath(_coverGold, Paint()..color = DocumentColors.passportGold);
+    final stroke = Paint()
+      ..color = DocumentColors.passportGold
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    canvas.drawPath(_coverShield, stroke..strokeWidth = 1.9);
+    canvas.drawPath(_coverLaurels, stroke..strokeWidth = 1.5);
+    canvas.drawPath(_coverChip, stroke..strokeWidth = 1.7);
+    canvas.drawPath(
+      _coverQuarters,
+      stroke
+        ..strokeWidth = 1.1
+        ..color = DocumentColors.passportGold.withValues(alpha: 0.7),
     );
   }
 }

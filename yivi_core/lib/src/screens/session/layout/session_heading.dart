@@ -18,9 +18,6 @@ class SessionHeading extends StatelessWidget {
   /// The heading's key: the bar's title once it has scrolled under the bar.
   final Key? titleKey;
 
-  /// Where the party's logo is: it flies into the party's page.
-  final GlobalKey? logoKey;
-
   /// The party's card, to see when it goes under the bar.
   final GlobalKey? cardKey;
 
@@ -36,7 +33,6 @@ class SessionHeading extends StatelessWidget {
     required this.party,
     required this.onInfo,
     this.titleKey,
-    this.logoKey,
     this.cardKey,
     this.logoHeroTag,
     this.gap = YiviSpace.x16,
@@ -65,7 +61,6 @@ class SessionHeading extends StatelessWidget {
           child: RequestorCard.compact(
             requestor: party,
             onInfo: onInfo,
-            logoKey: logoKey,
             logoHeroTag: logoHeroTag,
           ),
         ),

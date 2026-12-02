@@ -42,8 +42,8 @@ import "../models/issuance_view_model.dart";
 import "../models/session_view.dart";
 import "../models/technical_details.dart";
 import "../requestor/requestor_card.dart";
-import "../requestor/requestor_trust_sheet.dart";
-import "../requestor/technical_details_sheet.dart";
+import "../requestor/requestor_trust_page.dart";
+import "../requestor/technical_details_page.dart";
 import "../result/issuance_success_screen.dart";
 import "../session_pin_entry_screen.dart";
 import "issue_flow_controller.dart";
@@ -86,12 +86,12 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
     DetailsIssuerStep() => [
       KeyedSubtree(
         key: ValueKey(("details_issuer", adding!.credentialId)),
-        child: RequestorTrustSheet(
+        child: RequestorTrustPage(
           key: const Key("details_issuer_page"),
           requestor: adding.issuer,
           issuer: true,
-          logoKey: flow.keys.detailsLogoTo,
-          onBack: () => flow.closeDetailsIssuer(adding.issuer),
+          logoHeroTag: flow.keys.issuerLogo("details"),
+          onBack: flow.back,
         ),
       ),
     ],
@@ -166,12 +166,12 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
     IssuerStep(technical: false) when issuer != null => [
       KeyedSubtree(
         key: ValueKey(("issuer", nested)),
-        child: RequestorTrustSheet(
+        child: RequestorTrustPage(
           key: const Key("issuer_trust_page"),
           requestor: issuer,
           issuer: true,
-          logoKey: flow.keys.issuerLogoTo,
-          onBack: () => flow.closeIssuerPage(issuer),
+          logoHeroTag: flow.keys.issuerLogo("issuance"),
+          onBack: flow.back,
           onTechnicalDetails: () => flow.controller.openIssuer(technical: true),
         ),
       ),
@@ -179,10 +179,10 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
     IssuerStep(technical: true) when issuer != null => [
       KeyedSubtree(
         key: ValueKey(("issuer_tech", nested)),
-        child: TechnicalDetailsSheet(
+        child: TechnicalDetailsPage(
           key: const Key("issuer_technical_details"),
           groups: issuanceTechnicalDetailsOf(offer!, offered!, flow.context.tr),
-          onBack: () => flow.controller.closeIssuer(technical: true),
+          onBack: flow.back,
         ),
       ),
     ],
@@ -330,8 +330,8 @@ class IssueDetailsPage extends StatelessWidget {
       titleKey: keys.title("details"),
       howIntro: howIntro,
       part: part,
-      onIssuer: () => flow.openDetailsIssuer(d.issuer),
-      issuerLogoKey: keys.detailsLogoFrom,
+      onIssuer: flow.controller.openDetailsIssuer,
+      issuerLogoHeroTag: keys.issuerLogo("details"),
       onInfo: flow.controller.openDetailsInfo,
     );
     // "Add {name}" names the page; the card's name is its heading, and the
@@ -657,9 +657,9 @@ class IssueOfferPage extends StatelessWidget {
             issuer: issuer,
             count: cards.length,
             titleKey: keys.title("issuance"),
-            logoKey: keys.issuerLogoFrom,
+            logoHeroTag: keys.issuerLogo("issuance"),
             cardKey: keys.issuerCard,
-            onTrust: () => flow.openIssuerPage(issuer),
+            onTrust: flow.controller.openIssuer,
           );
     final loading = _loading();
     // The cards: their values in tiles, the mismatch note above them.
@@ -733,7 +733,7 @@ class IssueOfferPage extends StatelessWidget {
                 : (
                     row: RequestorCompactBar(
                       requestor: issuer,
-                      onInfo: () => flow.openIssuerPage(issuer),
+                      onInfo: flow.controller.openIssuer,
                       subtitle: cards.length > 1
                           ? context.tr("issuance.bar_subtitle.many", {
                               "count": "${cards.length}",

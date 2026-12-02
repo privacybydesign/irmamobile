@@ -10,7 +10,7 @@ import "../../util/pushed_routes.dart";
 import "../../widgets/surfaces/icon_square.dart";
 import "layout/session_scaffold.dart";
 import "requestor/requestor_card.dart";
-import "requestor/requestor_trust_sheet.dart";
+import "requestor/requestor_trust_page.dart";
 
 /// The pairing code to type on the website: who asks for it (or a shield
 /// when that is not known), what to do, the code in four large boxes, and
@@ -73,10 +73,12 @@ class _PairingRequiredState extends State<PairingRequired> {
                 // Who asks, as on the share screen; the card opens their page.
                 RequestorCard(
                   requestor: who,
+                  logoHeroTag: requestorLogoHeroTag(who),
                   onInfo: () => pushRequestorTrustPage(
                     context: context,
                     requestor: who,
                     onDontShare: onDismiss,
+                    logoHeroTag: requestorLogoHeroTag(who),
                     routes: _routes,
                   ),
                 )

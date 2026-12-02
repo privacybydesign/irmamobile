@@ -6,18 +6,56 @@ import "package:flutter/painting.dart";
 class DocumentColors {
   DocumentColors._();
 
-  /// The passport's cover.
-  static const passportCover = Color(0xFF7A1F2E);
+  // The document faces of the scan scene (see `DocumentFaces`).
 
-  /// The fill of an identity card and of a driving licence.
-  static const identityCardFill = Color(0xFFE5EDF6);
-  static const drivingLicenceFill = Color(0xFFFCEBE4);
+  /// An ID card or residence permit: its face, and its border and the edge
+  /// of its slab.
+  static const idFace = Color(0xFFDCE7F6);
+  static const idEdge = Color(0xFF8FA6C8);
 
-  /// A card's border, its printed lines and its chip.
-  static const cardBorder = Color(0xFFC9D4E0);
-  static const cardLines = Color(0xFFC3CFDC);
-  static const cardChip = Color(0xFFD6C27A);
+  /// A driving licence: its face, and its border and the edge of its slab.
+  static const licenceFace = Color(0xFFFADFD6);
+  static const licenceEdge = Color(0xFFD69C8C);
 
-  /// The body of the phone held to the document.
-  static const phone = Color(0xFF1D1D1D);
+  /// What is printed on a card: text lines, the heavier title line, the chip.
+  static const faceLines = Color(0x523C506E);
+  static const faceTitle = Color(0x803C506E);
+  static const faceChip = Color(0xFFD8BE6A);
+
+  /// The photo on an ID card and the figure in it.
+  static const idPhoto = Color(0xFFC4D2E8);
+  static const idFigure = Color(0xFF7F97BD);
+
+  /// The frame of the licence's photo, and the figure in it.
+  static const licenceFigure = Color(0xFFD9A0AE);
+
+  /// The passport: the inside of its cover around the pages, the darker
+  /// outside of the cover, the gold printed on it.
+  static const passportInside = Color(0xFF7A1E2E);
+  static const passportBack = Color(0xFF6B1827);
+  static const passportGold = Color(0xFFD9B36A);
+
+  /// The passport's pages: the paper, the two tones of the page block seen
+  /// from the side, the lines, the faint ring, the photo and its figure.
+  static const passportPage = Color(0xFFF4ECDD);
+  static const passportPagesUpper = Color(0xFFDDD2BC);
+  static const passportPagesLower = Color(0xFFE9DFCB);
+  static const passportLines = Color(0x4D6E5A3C);
+  static const passportRing = Color(0xFFE7DECB);
+  static const passportPhoto = Color(0xFFE0D2B8);
+  static const passportFigure = Color(0xFFA8936D);
+
+  /// The characters of the machine readable lines.
+  static const zoneInk = Color(0xCC23262D);
+
+  /// The zone and the marks while the camera looks, and once it has read.
+  static const scanBlue = Color(0xFF2F6BDB);
+  static const scanGreen = Color(0xFF1E9E5A);
+
+  /// The phone of the scan scene: its side, its body, and its camera screen
+  /// from top to bottom.
+  static const phoneEdge = Color(0xFF0A0B0D);
+  static const phoneBody = Color(0xFF15181C);
+  static const phoneScreenTop = Color(0xFF2B323B);
+  static const phoneScreenBottom = Color(0xFF20262E);
 }

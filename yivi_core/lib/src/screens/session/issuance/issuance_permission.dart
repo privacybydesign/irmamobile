@@ -20,7 +20,7 @@ import "../layout/session_scaffold.dart";
 import "../models/issuance_view_model.dart";
 import "../models/technical_details.dart";
 import "../requestor/requestor_card.dart";
-import "../requestor/requestor_trust_sheet.dart";
+import "../requestor/requestor_trust_page.dart";
 import "document_issuance_permission.dart";
 import "received_card_tile.dart";
 
@@ -381,7 +381,6 @@ Widget issuanceHeading(
   required int count,
   required VoidCallback onTrust,
   Key? titleKey,
-  GlobalKey? logoKey,
   GlobalKey? cardKey,
   Object? logoHeroTag,
 }) => SessionHeading(
@@ -392,7 +391,6 @@ Widget issuanceHeading(
   titleKey: titleKey ?? const Key("issuance_question"),
   party: issuer,
   onInfo: onTrust,
-  logoKey: logoKey,
   cardKey: cardKey,
   logoHeroTag: logoHeroTag,
 );

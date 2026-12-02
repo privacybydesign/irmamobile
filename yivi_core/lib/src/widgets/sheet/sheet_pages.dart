@@ -43,14 +43,6 @@ class SheetPages extends StatefulWidget {
     return role == null ? null : SheetPageInfo._(role);
   }
 
-  /// Whether the page of these pages around [context] is on its way out:
-  /// taken back (a swipe let go, or the back button), however far it has
-  /// moved yet. False outside pages.
-  static bool isGoing(BuildContext context) {
-    final route = ModalRoute.of(context);
-    return route is _SheetPageRoute && !route.isActive;
-  }
-
   @override
   State<SheetPages> createState() => _SheetPagesState();
 }

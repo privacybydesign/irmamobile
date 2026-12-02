@@ -1008,6 +1008,7 @@
       "off_body": "Votre téléphone l'utilise pour lire la puce de votre {document}.",
       "off_body_tablet": "Votre tablette l'utilise pour lire la puce de votre {document}.",
       "open_settings": "Ouvrir les paramètres NFC",
+      "sheet_title": "Scan en cours",
       "waiting_image_alt": "Animation : posez le dos de votre téléphone sur votre passeport fermé",
       "waiting_image_alt_card": "Animation : posez le dos de votre téléphone sur votre {document}",
       "reading_label": {

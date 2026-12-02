@@ -24,6 +24,7 @@ import "document_flow.dart";
 import "document_issuance.dart";
 import "document_step_in_sheet.dart";
 import "document_translation_keys.dart";
+import "widgets/nfc_chip_scene.dart";
 import "widgets/nfc_error_dialog.dart";
 import "widgets/nfc_stage_pictures.dart";
 import "widgets/nfc_stage_view.dart";
@@ -242,7 +243,7 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
 
     final (picture, text, actions) = switch (stage) {
       _NfcStage.waiting => (
-        _waitingPicture(context),
+        _chipPicture(context, null),
         (
           "$keys.waiting_title$device",
           widget.mrz.documentType == .passport
@@ -258,10 +259,7 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
         ],
       ),
       _NfcStage.reading => (
-        NfcProgressRing(
-          progress: progressForState(state),
-          label: context.tr(widget.mrz.documentType.readingLabelKey),
-        ),
+        _chipPicture(context, progressForState(state)),
         ("$keys.reading_title", "$keys.reading_body"),
         <NfcStageAction>[],
       ),
@@ -292,19 +290,37 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
     );
   }
 
-  /// The phone settling on the passport cover, or on the back of the card,
-  /// as on the canvas.
-  Widget _waitingPicture(BuildContext context) {
-    final isPassport = widget.mrz.documentType == .passport;
+  /// The chip scene, as on the canvas: the document going against the back
+  /// of the phone while waiting, and staying there while the chip is read,
+  /// with the ring on the drawn phone at [progress]. One picture for both
+  /// stages, so it moves from the one to the other instead of being swapped.
+  ///
+  /// Waiting, it is an image that says what it shows; reading, it is the
+  /// progress, named and with the percentage as its value.
+  Widget _chipPicture(BuildContext context, double? progress) {
+    final type = widget.mrz.documentType;
+    final String label;
+    if (progress != null) {
+      label = context.tr(type.readingLabelKey);
+    } else if (type == .passport) {
+      label = context.tr("document_flow.nfc.waiting_image_alt");
+    } else {
+      label = context.tr("document_flow.nfc.waiting_image_alt_card", {
+        "document": _documentName(context),
+      });
+    }
     return Semantics(
-      image: true,
-      label: isPassport
-          ? context.tr("document_flow.nfc.waiting_image_alt")
-          : context.tr("document_flow.nfc.waiting_image_alt_card", {
-              "document": _documentName(context),
-            }),
-      child: NfcPhoneOnDocument(
-        document: NfcDocumentPicture.of(widget.mrz.documentType),
+      image: progress == null,
+      label: label,
+      value: progress == null
+          ? null
+          : "${(progress * 100).round().clamp(0, 100)}%",
+      child: NfcChipScene(
+        documentType: type,
+        // Where the read starts by itself there is no Start to tap and no
+        // system sheet.
+        start: _listensAtOnce ? .atOnce : .onTap,
+        progress: progress,
       ),
     );
   }

@@ -110,8 +110,8 @@ Object requestorLogoHeroTag(TrustedParty requestor) =>
 /// A requestor's logo with its trust badge on the corner, at [size]. It is
 /// drawn at one size and scaled, so the badge keeps its place at any size
 /// and the logo can fly between the card (52 pt) and the party's page (84 pt)
-/// as one hero ([heroTag]), or into the issuer's page in the issuance sheet, a
-/// subpage and not a route ([flightKey], see [Flight]).
+/// as one hero ([heroTag]), or into the done screen ([flightKey], see
+/// [Flight]).
 class RequestorLogo extends StatelessWidget {
   final TrustedParty requestor;
   final RequestorTrustStyle style;
@@ -214,8 +214,7 @@ class RequestorCard extends StatelessWidget {
   /// Opens the party's page.
   final VoidCallback? onInfo;
 
-  /// Where the logo is: it flies into the issuer's page in a sheet and
-  /// back.
+  /// Where the logo is: it flies from there into the done screen.
   final GlobalKey? logoKey;
 
   /// The logo is a hero into the party's page ([RequestorLogo.heroTag]).
@@ -233,11 +232,14 @@ class RequestorCard extends StatelessWidget {
   /// Yivi."). The badge on the logo says who vouches.
   final bool sentence;
 
-  const RequestorCard({super.key, required this.requestor, this.onInfo})
-    : compact = false,
-      sentence = false,
-      logoKey = null,
-      logoHeroTag = null;
+  const RequestorCard({
+    super.key,
+    required this.requestor,
+    this.onInfo,
+    this.logoHeroTag,
+  }) : compact = false,
+       sentence = false,
+       logoKey = null;
 
   const RequestorCard.compact({
     super.key,
@@ -375,6 +377,7 @@ class RequestorCard extends StatelessWidget {
               size: 64,
               // The check of a vouched party is in the pill, once.
               showBadge: !style.trust.vouched,
+              heroTag: logoHeroTag,
             ),
             const SizedBox(height: YiviSpace.x12),
             Text(

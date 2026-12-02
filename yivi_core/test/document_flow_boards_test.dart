@@ -12,6 +12,7 @@ import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/face_verification_intro_screen.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/document_flow_footer.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/face_frame_illustration.dart";
+import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/nfc_chip_scene.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/nfc_stage_pictures.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/nfc_stage_view.dart";
 import "package:yivi_core/src/screens/session/issuance/document_issuance_permission.dart";
@@ -164,14 +165,14 @@ void main() {
       onPressed: () {},
     );
 
-    testWidgets("G3: picture area 360, phone 300, title 24 bold in black", (
-      tester,
-    ) async {
+    testWidgets("G3: picture area 360, the chip scene in it, title 24 bold in "
+        "black", (tester) async {
       await _pump(
         tester,
         stage(
-          picture: const NfcPhoneOnDocument(
-            document: NfcDocumentPicture.passport,
+          picture: const NfcChipScene(
+            documentType: DocumentType.passport,
+            start: NfcChipStart.atOnce,
           ),
           title: "document_flow.nfc.waiting_title",
           body: "document_flow.nfc.waiting_body_passport",
@@ -190,10 +191,11 @@ void main() {
         tester.getRect(find.byKey(const Key("nfc_stage_picture"))),
         Rect.fromLTWH(page.left, page.top + 16, page.width, 360),
       );
-      expect(
-        tester.getSize(find.byType(NfcPhoneOnDocument)),
-        const Size(300, 300),
-      );
+      // The scene (drawn for 320 by 256) scaled to its largest, centred.
+      final scene = tester.getRect(find.byType(NfcChipScene));
+      expect(scene.size, NfcChipScene.maxSize);
+      expect(scene.size.aspectRatio, NfcChipLayout.size.aspectRatio);
+      expect(scene.center, Offset(page.center.dx, page.top + 16 + 180));
 
       final title = _styleOf(tester, "Leg je telefoon op je paspoort");
       expect(title.fontSize, 24);
@@ -212,13 +214,15 @@ void main() {
       expect(_secondary(), findsOneWidget);
     });
 
-    testWidgets("G4: a ring of 240 with the percentage at 44", (tester) async {
+    testWidgets("G4: the chip scene stays while reading, as large as in the "
+        "wait", (tester) async {
       await _pump(
         tester,
         stage(
-          picture: const NfcProgressRing(
+          picture: const NfcChipScene(
+            documentType: DocumentType.passport,
+            start: NfcChipStart.atOnce,
             progress: 0.62,
-            label: "Paspoort lezen",
           ),
           title: "document_flow.nfc.reading_title",
           body: "document_flow.nfc.reading_body",
@@ -229,19 +233,7 @@ void main() {
 
       expect(find.text("Niet bewegen"), findsOneWidget);
       expect(find.text("Je paspoort wordt gelezen."), findsOneWidget);
-      expect(
-        tester.getSize(find.byType(NfcProgressRing)),
-        const Size(240, 240),
-      );
-
-      final percent = _styleOf(tester, "62%");
-      expect(percent.fontSize, 44);
-      expect(percent.fontWeight, FontWeight.w700);
-      expect(percent.color, _textColor);
-      expect(
-        percent.fontFeatures,
-        contains(const FontFeature.tabularFigures()),
-      );
+      expect(tester.getSize(find.byType(NfcChipScene)), NfcChipScene.maxSize);
     });
 
     testWidgets("G6: a 180 check, and the bar keeps its "
@@ -301,8 +293,15 @@ void main() {
       tester,
     ) async {
       for (final picture in [
-        const NfcPhoneOnDocument(document: NfcDocumentPicture.passport),
-        const NfcProgressRing(progress: 0.5, label: "x"),
+        const NfcChipScene(
+          documentType: DocumentType.passport,
+          start: NfcChipStart.onTap,
+        ),
+        const NfcChipScene(
+          documentType: DocumentType.passport,
+          start: NfcChipStart.onTap,
+          progress: 0.5,
+        ),
         const DoneCheck(),
         const NfcOffIllustration(),
       ]) {
@@ -378,13 +377,16 @@ void main() {
   });
 
   group("motion", () {
-    testWidgets("G3: the phone loops, and rests when the system asks for "
-        "less motion", (tester) async {
+    testWidgets("G3: the chip scene loops, and rests when the system asks "
+        "for less motion", (tester) async {
       Future<void> pumpPhone() => _pump(
         tester,
         const Scaffold(
           body: Center(
-            child: NfcPhoneOnDocument(document: NfcDocumentPicture.passport),
+            child: NfcChipScene(
+              documentType: DocumentType.passport,
+              start: NfcChipStart.onTap,
+            ),
           ),
         ),
         ticker: .running,

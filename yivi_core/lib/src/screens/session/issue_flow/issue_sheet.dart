@@ -10,7 +10,6 @@ import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/feedback/dialog.dart";
-import "../../../widgets/flight/flight.dart";
 import "../../../widgets/sheet/sheet.dart";
 import "../../../widgets/sheet/sheet_actions.dart";
 import "../../embedded_issuance_flows/documents/document_flow.dart";
@@ -21,7 +20,6 @@ import "../issuance/issue_sheet_progress.dart";
 import "../models/disclosure_plan_view.dart";
 import "../models/issuance_view_model.dart";
 import "../models/session_view.dart";
-import "../requestor/requestor_card.dart";
 import "issue_flow_controller.dart";
 import "issue_flow_pages.dart";
 
@@ -162,20 +160,17 @@ class IssueSheetKeys {
   /// there.
   final hero = GlobalKey(debugLabel: "issue_hero");
 
-  /// The issuer's logo on the question page, and on the issuer's page: it
-  /// flies between them as the page slides in and out.
-  final issuerLogoFrom = GlobalKey(debugLabel: "issuer_logo_from");
-  final issuerLogoTo = GlobalKey(debugLabel: "issuer_logo_to");
+  /// The hero tag of the issuer's logo on [page] ("details": the issuer
+  /// card on the details; "issuance": on the question) and on the issuer's
+  /// page opened from there: it flies between them as that page comes and
+  /// goes. Each sheet's own, so it never flies to a page outside the sheet,
+  /// and each page's own, so it does not fly between the details and the
+  /// question.
+  Object issuerLogo(String page) => ("issuer_logo", page, this);
 
   /// The issuer's card on the permission: once it has gone up under the
   /// bar, the issuer sticks in a row under the bar.
   final issuerCard = GlobalKey(debugLabel: "issuer_card");
-
-  /// The issuer's logo on the details' issuer card, and on the issuer's page
-  /// over the details: their own pair, as the details stay under the
-  /// question (which has the other pair).
-  final detailsLogoFrom = GlobalKey(debugLabel: "details_issuer_logo_from");
-  final detailsLogoTo = GlobalKey(debugLabel: "details_issuer_logo_to");
 
   final _titles = <String, GlobalKey>{};
 
@@ -268,8 +263,8 @@ class IssueFlowScope extends ConsumerStatefulWidget {
 }
 
 /// The flow of one sheet as its pages use it: where it is ([now]), and
-/// what needs the sheet (the flights of the issuer's logo, asking before
-/// adding stops, pages over the sheet, closing it).
+/// what needs the sheet (asking before adding stops, pages over the sheet,
+/// closing it).
 class IssueSheetFlow extends ConsumerState<IssueFlowScope>
     implements IssueFlowHost {
   IssueFlowConfig get config => widget.config;
@@ -460,26 +455,11 @@ class IssueSheetFlow extends ConsumerState<IssueFlowScope>
   }
 
   /// Back in the sheet: one step back, or from the details to the root page
-  /// ([IssueFlowController.back]). The issuer's pages take their logo back
-  /// with them, an opened website asks first, and the details of a sheet
-  /// opened on them close it.
+  /// ([IssueFlowController.back]). An opened website asks first, and the
+  /// details of a sheet opened on them close it.
   void back() {
     final s = now;
     switch (s.stack.lastOrNull) {
-      // Swiped back, the page is out of the sheet already: no logo flies
-      // back from there.
-      case DetailsIssuerStep():
-        final issuer = s.adding?.issuer;
-        if (issuer != null && !_pageOut(keys.detailsLogoTo)) {
-          closeDetailsIssuer(issuer);
-          return;
-        }
-      case IssuerStep(technical: false):
-        final issuer = s.lastOffer?.offeredCredentials?.firstOrNull?.issuer;
-        if (issuer != null && !_pageOut(keys.issuerLogoTo)) {
-          closeIssuerPage(issuer);
-          return;
-        }
       case WebsiteStep(opened: true):
         leaveWebsite();
         return;
@@ -489,83 +469,6 @@ class IssueSheetFlow extends ConsumerState<IssueFlowScope>
       case _:
     }
     controller.back();
-  }
-
-  // ---------- the issuer's pages ----------
-
-  /// The issuer's page slides in over the question; its logo grows from the
-  /// question's into its own (360 ms, with the slide).
-  void openIssuerPage(TrustedParty issuer) {
-    Flight.hide([keys.issuerLogoTo]);
-    controller.openIssuer();
-    afterFrame(() {
-      Flight.show([keys.issuerLogoTo]);
-      _flyIssuerLogo(issuer, from: keys.issuerLogoFrom, to: keys.issuerLogoTo);
-    });
-  }
-
-  /// Back to the question: the logo shrinks back into the question's.
-  void closeIssuerPage(TrustedParty issuer) {
-    _flyIssuerLogo(issuer, from: keys.issuerLogoTo, to: keys.issuerLogoFrom);
-    controller.closeIssuer();
-  }
-
-  /// The issuer's page slides in over the details, its logo growing from
-  /// the issuer card's.
-  void openDetailsIssuer(TrustedParty issuer) {
-    Flight.hide([keys.detailsLogoTo]);
-    controller.openDetailsIssuer();
-    afterFrame(() {
-      Flight.show([keys.detailsLogoTo]);
-      _flyIssuerLogo(
-        issuer,
-        from: keys.detailsLogoFrom,
-        to: keys.detailsLogoTo,
-      );
-    });
-  }
-
-  /// Back to the details: the logo shrinks back into the issuer card's.
-  void closeDetailsIssuer(TrustedParty issuer) {
-    _flyIssuerLogo(issuer, from: keys.detailsLogoTo, to: keys.detailsLogoFrom);
-    controller.closeDetailsIssuer();
-  }
-
-  /// The issuer's page with the logo at [logoKey] is out of the sheet, to
-  /// its right, or on its way there (swiped back).
-  bool _pageOut(GlobalKey logoKey) {
-    final at = logoKey.currentContext;
-    if (at != null && SheetPages.isGoing(at)) return true;
-    final logo = at?.findRenderObject();
-    final sheet = context.findRenderObject();
-    if (logo is! RenderBox || sheet is! RenderBox) return true;
-    if (!logo.hasSize || !sheet.hasSize) return true;
-    final right = sheet.localToGlobal(Offset(sheet.size.width, 0)).dx;
-    return logo.localToGlobal(Offset.zero).dx >= right - 1;
-  }
-
-  void _flyIssuerLogo(
-    TrustedParty issuer, {
-    required GlobalKey from,
-    required GlobalKey to,
-  }) {
-    final style = RequestorTrustStyle.of(context, issuer);
-    Flight.start(
-      context,
-      card: false,
-      from: from,
-      to: Flight.boxOf(to),
-      keys: const [FlightKey(0, FlightKey.start), FlightKey(1, FlightKey.end)],
-      // With the page: as long, on its curve.
-      duration: SheetPages.slideDuration,
-      curve: Curves.fastEaseInToSlowEaseOut,
-      hide: [from, to],
-      copy: (context, frame) => RequestorLogo(
-        requestor: issuer,
-        style: style,
-        size: frame.size.width,
-      ),
-    );
   }
 
   // ---------- the sheet ----------

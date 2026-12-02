@@ -14,58 +14,54 @@ import "../../../widgets/text/caps_label.dart";
 import "../layout/session_scaffold.dart";
 import "../models/technical_details.dart";
 
-/// The technical details of a request, for the curious: a subpage of the
-/// issuer's page in the add sheet (see [RequestorTrustSheet]), reached from
-/// the last row there; nothing in it is needed to decide.
-class TechnicalDetailsSheet extends StatelessWidget {
-  final List<TechGroup> groups;
-
-  /// Back to the issuer's page.
-  final VoidCallback? onBack;
-
-  const TechnicalDetailsSheet({super.key, required this.groups, this.onBack});
-
-  @override
-  Widget build(BuildContext context) => SheetPage.scroll(
-    title: SheetTitle(context.tr("share.tech.title")),
-    exits: SheetExits(onBack: onBack),
-    padding: const EdgeInsets.fromLTRB(
-      YiviSpace.x16,
-      0,
-      YiviSpace.x16,
-      YiviSpace.x24,
-    ),
-    child: _TechnicalDetails(groups: groups),
-  );
-}
-
-/// The technical details as a page of their own, pushed over the party's
-/// page ([RequestorTrustPage]), with a back arrow.
+/// The technical details of a request, for the curious, over the party's
+/// page ([RequestorTrustPage]); nothing in it is needed to decide.
+///
+/// Pushed as a page of its own it has a back arrow; as one of a sheet's
+/// pages ([SheetPages], over the issuer's page there) it is a [SheetPage]
+/// with the sheet's bar, and its back arrow calls [onBack].
 class TechnicalDetailsPage extends StatelessWidget {
   final List<TechGroup> groups;
 
-  const TechnicalDetailsPage({super.key, required this.groups});
+  /// In a sheet: back to the issuer's page.
+  final VoidCallback? onBack;
+
+  const TechnicalDetailsPage({super.key, required this.groups, this.onBack});
 
   @override
-  Widget build(BuildContext context) => SessionScaffold(
+  Widget build(BuildContext context) => KeyedSubtree(
     key: const Key("technical_details_page"),
-    appBarTitle: "share.tech.title",
-    scrollsUnderBars: true,
-    leading: const YiviBackButton(key: Key("technical_details_back")),
-    body: Builder(
-      builder: (context) {
-        final insets = BarInsets.of(context);
-        return SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(
-            YiviSpace.x16 + insets.left,
-            YiviSpace.x8 + insets.top,
-            YiviSpace.x16 + insets.right,
-            YiviSpace.x24 + insets.bottom,
+    child: SheetPages.maybeOf(context) != null
+        ? SheetPage.scroll(
+            title: SheetTitle(context.tr("share.tech.title")),
+            exits: SheetExits(onBack: onBack),
+            padding: const EdgeInsets.fromLTRB(
+              YiviSpace.x16,
+              0,
+              YiviSpace.x16,
+              YiviSpace.x24,
+            ),
+            child: _TechnicalDetails(groups: groups),
+          )
+        : SessionScaffold(
+            appBarTitle: "share.tech.title",
+            scrollsUnderBars: true,
+            leading: const YiviBackButton(key: Key("technical_details_back")),
+            body: Builder(
+              builder: (context) {
+                final insets = BarInsets.of(context);
+                return SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(
+                    YiviSpace.x16 + insets.left,
+                    YiviSpace.x8 + insets.top,
+                    YiviSpace.x16 + insets.right,
+                    YiviSpace.x24 + insets.bottom,
+                  ),
+                  child: _TechnicalDetails(groups: groups),
+                );
+              },
+            ),
           ),
-          child: _TechnicalDetails(groups: groups),
-        );
-      },
-    ),
   );
 }
 

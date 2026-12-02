@@ -1011,6 +1011,7 @@
       "off_body": "Daarmee leest je telefoon de chip in je {document}.",
       "off_body_tablet": "Daarmee leest je tablet de chip in je {document}.",
       "open_settings": "Open NFC-instellingen",
+      "sheet_title": "Scannen",
       "waiting_image_alt": "Animatie: leg de achterkant van je telefoon op je dichte paspoort",
       "waiting_image_alt_card": "Animatie: leg de achterkant van je telefoon op je {document}",
       "reading_label": {

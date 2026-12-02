@@ -1011,6 +1011,7 @@
       "off_body": "Damit liest Ihr Telefon den Chip in Ihrem {document}.",
       "off_body_tablet": "Damit liest Ihr Tablet den Chip in Ihrem {document}.",
       "open_settings": "NFC-Einstellungen öffnen",
+      "sheet_title": "Scannen",
       "waiting_image_alt": "Animation: Legen Sie die Rückseite Ihres Telefons auf Ihren geschlossenen Reisepass",
       "waiting_image_alt_card": "Animation: Legen Sie die Rückseite Ihres Telefons auf das Dokument ({document})",
       "reading_label": {

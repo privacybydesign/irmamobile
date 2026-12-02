@@ -1,21 +1,18 @@
-import "dart:math" as math;
-
 import "package:material_ui/material_ui.dart";
 import "package:vcmrtd/vcmrtd.dart";
 
 import "../../../../util/test_detection.dart";
 import "document_scan_scene.dart";
 
-/// The picture of the instruction screen, as on the canvas (Document
-/// animations, C): the passport open on its photo page, the back of an ID
-/// card or the front of a driving licence lying on a table, and a phone
-/// hovering above it that shows the document on its screen, with the machine
-/// readable zone outlined and a red band sweeping over it (see
-/// [DocumentScanScene]).
+/// The picture of the instruction screen, as on the canvas (Document scan
+/// animation): the document on a table, seen at an angle, and a phone that
+/// comes in over it, frames it, reads the machine readable lines once,
+/// succeeds and lifts away (see [DocumentScanScene]). An ID card or
+/// residence permit is turned over first, a passport opened.
 ///
-/// The band loops every 2.4 s and the phone bobs every 3.2 s; both stand still
-/// when the platform asks for less motion and under integration tests (so
-/// `pumpAndSettle` can finish).
+/// One loop per document ([DocumentScanTimeline]). It stands still on the
+/// moment the lines have been read when the platform asks for less motion
+/// and under integration tests (so `pumpAndSettle` can finish).
 class DocumentInstructionIllustration extends StatefulWidget {
   const DocumentInstructionIllustration({
     required this.documentType,
@@ -31,45 +28,65 @@ class DocumentInstructionIllustration extends StatefulWidget {
 
 class _DocumentInstructionIllustrationState
     extends State<DocumentInstructionIllustration>
-    with TickerProviderStateMixin {
-  late final _sweep = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 2400),
+    with SingleTickerProviderStateMixin {
+  late DocumentScanTimeline _timeline = DocumentScanTimeline.of(
+    widget.documentType,
   );
 
-  /// The phone going up and back down, once per loop.
-  late final _bob = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 3200),
-  );
+  /// The place in the loop, 0 to 1.
+  late final _loop = AnimationController(vsync: this);
 
-  /// 0 at the bottom of the bob, 1 at its top, eased at both ends.
-  late final _hover = _bob.drive(_UpAndDown());
+  /// The same in ms.
+  late Animation<double> _ms;
 
-  /// Where the band rests without motion: over the zone, fully visible.
-  static const _restingPoint = 0.4;
+  bool _still = false;
+
+  void _setTimeline() {
+    _timeline = DocumentScanTimeline.of(widget.documentType);
+    _loop.duration = Duration(milliseconds: _timeline.loop.round());
+    _ms = _loop.drive(Tween(begin: 0, end: _timeline.loop));
+  }
+
+  /// Runs the loop from its start, or rests on the "read" moment.
+  void _run() {
+    _loop.stop();
+    if (_still) {
+      _loop.value = _timeline.readAt / _timeline.loop;
+    } else {
+      _loop
+        ..value = 0
+        ..repeat();
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _setTimeline();
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final still = motionStill(context);
-    if (still) {
-      _sweep
-        ..stop()
-        ..value = _restingPoint;
-      _bob
-        ..stop()
-        ..value = 0;
-    } else {
-      if (!_sweep.isAnimating) _sweep.repeat();
-      if (!_bob.isAnimating) _bob.repeat();
+    if (still != _still || !(_still || _loop.isAnimating)) {
+      _still = still;
+      _run();
+    }
+  }
+
+  @override
+  void didUpdateWidget(DocumentInstructionIllustration oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (DocumentScanTimeline.of(widget.documentType) != _timeline) {
+      _setTimeline();
+      _run();
     }
   }
 
   @override
   void dispose() {
-    _sweep.dispose();
-    _bob.dispose();
+    _loop.dispose();
     super.dispose();
   }
 
@@ -77,17 +94,7 @@ class _DocumentInstructionIllustrationState
   Widget build(BuildContext context) {
     // Purely decorative: the screen's image label and texts say the same.
     return ExcludeSemantics(
-      child: DocumentScanScene(
-        documentType: widget.documentType,
-        sweep: _sweep,
-        hover: _hover,
-      ),
+      child: DocumentScanScene(documentType: widget.documentType, ms: _ms),
     );
   }
-}
-
-/// Up and back down over the loop: (1 − cos 2πt) / 2.
-class _UpAndDown extends Animatable<double> {
-  @override
-  double transform(double t) => (1 - math.cos(2 * math.pi * t)) / 2;
 }
