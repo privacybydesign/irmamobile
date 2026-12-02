@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Changed
+- Upgrade irmago to v1.7.0, which tells the app which credential types are no longer issued. The other Go modules move with it, among them `golang.org/x/crypto` 0.57.0 to 0.59.0 and `github.com/bwesterb/go-atum` 1.1.6 to 1.1.7
+
 ### Fixed
 - Data the scheme no longer issues (a past `DeprecatedSince` on the credential type or its issuer, such as iDIN's "Bank data" and "Age") no longer offers "Reobtain", which sent users to an issuer that is gone. irmago now marks such data as deprecated and sends no issue URL for it, and leaves it out of Add data and of what a disclosure offers to obtain, also for OpenID4VP requests. When the data is about to expire, has expired or is revoked, its card says it is no longer issued and cannot be renewed, and points to Add data ([#602](https://github.com/privacybydesign/irmamobile/issues/602))
 - A disclosure that asks for data the user neither holds nor can obtain, for instance because it is no longer issued, no longer leaves the app on a loading spinner that cannot be closed. It says the request cannot be completed because the organisation asks for data that cannot be obtained; closing it cancels the session ([#844](https://github.com/privacybydesign/irmamobile/issues/844))
