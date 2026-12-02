@@ -10,9 +10,7 @@ import "builtin_card_svgs.dart";
 /// with a small illustration on the right: that is what a card shows in the
 /// stack. The card is one colour from the top down, with no band behind the
 /// header, so the corners of the next card in the stack show the same colour.
-/// All text is in Open Sans, the app's typeface; only the machine-readable
-/// lines of the passport and residence permit are set in a bundled mono
-/// face (`fonts/cards/`).
+/// All text is in Open Sans, the app's typeface.
 ///
 /// Placeholders, filled by `CredentialCardArt`:
 /// - `{{<attribute id>}}`: the attribute's value (`{{email}}`, `{{photo}}`);
