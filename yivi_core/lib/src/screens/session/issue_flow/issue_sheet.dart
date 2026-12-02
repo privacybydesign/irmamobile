@@ -6,7 +6,6 @@ import "../../../models/credential.dart";
 import "../../../models/credential_store.dart";
 import "../../../models/session_state.dart";
 import "../../../routing/navigation.dart";
-import "../../../theme/yivi_motion.dart";
 import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
@@ -557,8 +556,9 @@ class IssueSheetFlow extends ConsumerState<IssueFlowScope>
       from: from,
       to: Flight.boxOf(to),
       keys: const [FlightKey(0, FlightKey.start), FlightKey(1, FlightKey.end)],
+      // With the page: as long, on its curve.
       duration: SheetPages.slideDuration,
-      curve: YiviMotion.ease,
+      curve: Curves.fastEaseInToSlowEaseOut,
       hide: [from, to],
       copy: (context, frame) => RequestorLogo(
         requestor: issuer,

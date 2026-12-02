@@ -1,5 +1,6 @@
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
+import "package:yivi_core/src/theme/back_swipe_transitions.dart";
 import "package:yivi_core/src/widgets/buttons/close_button.dart";
 import "package:yivi_core/src/widgets/sheet/sheet.dart";
 import "package:yivi_core/src/widgets/sheet/sheet_actions.dart";
@@ -465,6 +466,17 @@ void main() {
         ),
       );
     }
+
+    test("a step in a sheet is as long as a page of the app", () {
+      expect(
+        SheetPages.slideDuration,
+        const YiviCupertinoPageTransitionsBuilder().transitionDuration,
+      );
+      expect(
+        SheetPages.slideDuration,
+        const YiviCupertinoPageTransitionsBuilder().reverseTransitionDuration,
+      );
+    });
 
     testWidgets("a swipe takes a subpage back: it follows the finger, and "
         "let go it goes on to the page under it", (tester) async {

@@ -27,8 +27,10 @@ class SheetPages extends StatefulWidget {
     this.rootShift,
   });
 
-  /// How long a page slides in or out.
-  static const slideDuration = Duration(milliseconds: 360);
+  /// How long a page slides in or out: as long as a page of the app
+  /// ([YiviCupertinoPageTransitionsBuilder]), so a step in a sheet moves as
+  /// fast as any page.
+  static const slideDuration = Duration(milliseconds: 500);
 
   /// How far the page under a new one moves left, as a fraction of the width.
   static const underShift = 0.3;
@@ -295,28 +297,38 @@ class _SheetPageRoute extends PageRoute<void> {
   );
 }
 
-/// A route's animation as the pages slide on it: eased in, eased back out
-/// (or on [SheetPages.rootShift]'s curve back to the first page), and
-/// linear while a finger moves the page.
+/// A route's animation as the pages slide on it, on the curves of the
+/// app's pages ([YiviCupertinoPageTransitionsBuilder]): the page on top
+/// iOS's push curve, the page [under] it its own; linear while a finger
+/// moves the page. Back to a first page that a whole flow was pushed onto
+/// ([SheetPages.rootShift]) both go on the curve of something leaving.
 class _SheetCurve extends Animation<double>
     with AnimationWithParentMixin<double> {
   @override
   final Animation<double> parent;
+  final bool under;
   final bool Function() linear;
   final bool Function() toRoot;
 
-  _SheetCurve(this.parent, {required this.linear, required this.toRoot});
+  _SheetCurve(
+    this.parent, {
+    required this.under,
+    required this.linear,
+    required this.toRoot,
+  });
 
   @override
   double get value {
     final t = parent.value;
     if (t == 0 || t == 1 || linear()) return t;
-    if (parent.status == AnimationStatus.reverse) {
-      return (toRoot() ? YiviMotion.leave : YiviMotion.ease).flipped.transform(
-        t,
-      );
-    }
-    return YiviMotion.ease.transform(t);
+    final back = parent.status == AnimationStatus.reverse;
+    if (back && toRoot()) return YiviMotion.leave.flipped.transform(t);
+    final curve = under
+        ? (back ? Curves.easeInToLinear : Curves.linearToEaseOut)
+        : (back
+              ? Curves.fastEaseInToSlowEaseOut.flipped
+              : Curves.fastEaseInToSlowEaseOut);
+    return curve.transform(t);
   }
 }
 
@@ -353,11 +365,13 @@ class _SheetPageHostState extends State<_SheetPageHost> {
   /// going out: each with the fades of what is in one page's bar alone.
   late final _own = _SheetCurve(
     widget.animation,
+    under: false,
     linear: _linear,
     toRoot: _toRoot,
   );
   late final _over = _SheetCurve(
     widget.secondary,
+    under: true,
     linear: _linear,
     toRoot: _aboveToRoot,
   );

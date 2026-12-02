@@ -703,7 +703,8 @@ void main() {
     );
     await tester.tap(find.byKey(const Key("activity_filter_card_passport")));
     await tester.pump(const Duration(milliseconds: 500));
-    await _settle(tester);
+    // The page goes back as every page does (500 ms).
+    await _settle(tester, rounds: 20);
     expect(find.byKey(const Key("activity_filter_cards")), findsNothing);
     expect(
       find.descendant(
