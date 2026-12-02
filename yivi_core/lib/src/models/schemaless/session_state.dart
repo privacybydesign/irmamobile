@@ -95,6 +95,17 @@ class DisclosurePlan {
 
   factory DisclosurePlan.fromJson(Map<String, dynamic> json) =>
       _$DisclosurePlanFromJson(json);
+
+  /// Whether the request asks for something the user can neither share nor
+  /// obtain, so the session cannot go on. irmago then sends a step or a
+  /// required choice without any options, for instance when the requested
+  /// credential type is no longer issued and the user does not hold it:
+  /// irmago does not offer such types to obtain.
+  bool get isUnsatisfiable =>
+      (issueDuringDisclosure?.steps.any((step) => step.options.isEmpty) ??
+          false) ||
+      (disclosureChoicesOverview?.any((choice) => choice.isUnsatisfiable) ??
+          false);
 }
 
 @JsonSerializable(createToJson: false, fieldRename: .snake)
@@ -115,20 +126,13 @@ class IssueDuringDisclosure {
 
 @JsonSerializable(createToJson: false, fieldRename: .snake)
 class IssuanceStep {
+  /// Empty when none of the requested credentials can be obtained. A step
+  /// like that cannot be rendered or progressed: the session screen shows
+  /// [DisclosurePlan.isUnsatisfiable] instead of the issuance steps. Throwing
+  /// here would lose the whole session state, and the session with it.
   final List<IssuanceBundle> options;
 
-  // A step with no bundles cannot be rendered or progressed. We reject it at
-  // the boundary so a malformed backend response surfaces here, instead of as
-  // a RangeError deep in the UI when `options[selectedIndex]` is indexed.
-  IssuanceStep({required this.options}) {
-    if (options.isEmpty) {
-      throw ArgumentError.value(
-        options,
-        "options",
-        "IssuanceStep.options must be non-empty",
-      );
-    }
-  }
+  IssuanceStep({required this.options});
 
   factory IssuanceStep.fromJson(Map<String, dynamic> json) =>
       _$IssuanceStepFromJson(json);
@@ -155,6 +159,14 @@ class DisclosurePickOne {
     this.ownedOptions,
     this.obtainableOptions,
   });
+
+  /// Whether there is anything to share or to obtain for this choice.
+  bool get hasOptions =>
+      (ownedOptions?.isNotEmpty ?? false) ||
+      (obtainableOptions?.isNotEmpty ?? false);
+
+  /// A required choice with nothing to share and nothing to obtain.
+  bool get isUnsatisfiable => !optional && !hasOptions;
 
   factory DisclosurePickOne.fromJson(Map<String, dynamic> json) =>
       _$DisclosurePickOneFromJson(json);
@@ -189,6 +201,12 @@ class SelectableCredentialInstance {
   final bool revocationSupported;
   final String? issueUrl;
 
+  /// Whether the scheme no longer issues this credential type (irmago's
+  /// `deprecated`). It can still be shared, but not obtained again, so irmago
+  /// sends no [issueUrl] for it.
+  @JsonKey(defaultValue: false)
+  final bool deprecated;
+
   SelectableCredentialInstance({
     required this.credentialId,
     required this.hash,
@@ -204,6 +222,7 @@ class SelectableCredentialInstance {
     this.image,
     this.batchInstanceCountRemaining,
     this.issueUrl,
+    this.deprecated = false,
   });
 
   factory SelectableCredentialInstance.fromJson(Map<String, dynamic> json) =>

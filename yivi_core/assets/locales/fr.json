@@ -112,6 +112,7 @@
     "expired": "Expiré",
     "revoked": "Révoqué",
     "not_obtainable": "Ces données ne peuvent pas être obtenues. Veuillez contacter {issuerName} pour obtenir ces données.",
+    "deprecated": "Ces données ne sont plus émises, vous ne pouvez donc pas les renouveler. Dans Ajouter des données, vous voyez quelles données vous pouvez obtenir maintenant.",
     "boolean_yes": "Oui",
     "boolean_no": "Non",
     "driving_licence_categories": {
@@ -386,6 +387,9 @@
       "organisation": "Une erreur s'est produite chez {org}",
       "organisation_unknown": "Une erreur s'est produite chez l'organisation",
       "organisation_body": "Votre appli Yivi fonctionne correctement. Veuillez réessayer plus tard.",
+      "unsatisfiable_request": "Vous ne pouvez pas finaliser cette demande",
+      "unsatisfiable_request_body": "{org} demande des données que vous n'avez pas et que vous ne pouvez pas obtenir, par exemple parce qu'elles ne sont plus émises. Veuillez contacter {org}.",
+      "unsatisfiable_request_body_no_organisation": "L'organisation demande des données que vous n'avez pas et que vous ne pouvez pas obtenir, par exemple parce qu'elles ne sont plus émises. Veuillez contacter l'organisation.",
       "unknown_body": "Veuillez réessayer. Ça ne marche toujours pas ? Yivi cherchera si le problème vient de l'appli ou de {org}.",
       "unknown_body_no_organisation": "Veuillez réessayer. Ça ne marche toujours pas ? Yivi cherchera ce qui ne va pas."
     }

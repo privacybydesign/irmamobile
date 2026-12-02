@@ -97,6 +97,7 @@ class YiviCredentialCard extends ConsumerWidget {
            lowInstanceCountThreshold: lowInstanceCountThreshold,
            credentialId: credential.credentialId,
            issueUrl: credential.issueUrl,
+           deprecated: credential.deprecated,
          ),
          compact: compact,
          compareTo: compareTo,
@@ -140,6 +141,7 @@ class YiviCredentialCard extends ConsumerWidget {
            lowInstanceCountThreshold: lowInstanceCountThreshold,
            credentialId: instance.credentialId,
            issueUrl: instance.issueUrl,
+           deprecated: instance.deprecated,
          ),
          compact: compact,
          compareTo: compareTo,
@@ -383,6 +385,17 @@ class YiviCredentialCard extends ConsumerWidget {
                   context,
                   "credential.not_obtainable",
                   translationParams: {"issuerName": displayIssuerName},
+                ),
+              ),
+            ),
+          if (status.showDeprecated && !hideNotObtainable)
+            Padding(
+              padding: EdgeInsets.only(top: theme.defaultSpacing),
+              child: InformationBox(
+                key: const Key("credential_deprecated_info"),
+                message: FlutterI18n.translate(
+                  context,
+                  "credential.deprecated",
                 ),
               ),
             ),

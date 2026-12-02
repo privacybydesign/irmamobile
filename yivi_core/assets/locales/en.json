@@ -112,6 +112,7 @@
     "expired": "Expired",
     "revoked": "Revoked",
     "not_obtainable": "This data cannot be obtained. Please contact {issuerName} to obtain this data.",
+    "deprecated": "This data is no longer issued, so you cannot renew it. Go to Add data to see which data you can get now.",
     "boolean_yes": "Yes",
     "boolean_no": "No",
     "driving_licence_categories": {
@@ -386,6 +387,9 @@
       "organisation": "Something went wrong at {org}",
       "organisation_unknown": "Something went wrong at the organization",
       "organisation_body": "Your Yivi app is working fine. Please try again later.",
+      "unsatisfiable_request": "You cannot complete this request",
+      "unsatisfiable_request_body": "{org} asks for data that you do not have and cannot get, for example because it is no longer issued. Please contact {org}.",
+      "unsatisfiable_request_body_no_organisation": "The organization asks for data that you do not have and cannot get, for example because it is no longer issued. Please contact the organization.",
       "unknown_body": "Please try again. Still not working? Then Yivi will find out whether it's the app or {org}.",
       "unknown_body_no_organisation": "Please try again. Still not working? Then Yivi will find out what's going on."
     }
