@@ -66,7 +66,11 @@ class _ScriptedReader extends DocumentReader<PassportData> {
       );
 
   int readCount = 0;
+  int resumeCount = 0;
   IosNfcMessageMapper? iosMessages;
+
+  @override
+  void resumeAfterSessionEnded() => resumeCount += 1;
 
   void emit(DocumentReaderState next) => state = next;
 
@@ -373,7 +377,7 @@ void main() {
       await emit(tester, DocumentReaderReconnecting(_readingPhoto));
 
       expect(tester.takeException(), isNull);
-      expect(find.text("Connection lost"), findsOneWidget);
+      expect(find.text("Passport: looking for it again…"), findsOneWidget);
       expect(
         find.text(
           "Lift your phone off your passport for a moment and put it back. "
@@ -393,11 +397,11 @@ void main() {
         tester,
         DocumentReaderReconnecting(DocumentReaderReadingCOM()),
       );
-      expect(find.text("Connection lost"), findsOneWidget);
+      expect(find.text("Passport: looking for it again…"), findsOneWidget);
 
       await emit(tester, DocumentReaderReadingCOM());
 
-      expect(find.text("Connection lost"), findsNothing);
+      expect(find.text("Passport: looking for it again…"), findsNothing);
       expect(find.text("Don't move"), findsOneWidget);
       expect(find.text(_percent(DocumentReaderReadingCOM())), findsOneWidget);
     }, variant: _androidOnly);
@@ -411,7 +415,7 @@ void main() {
         DocumentReaderReconnecting(DocumentReaderConnecting()),
       );
 
-      expect(find.text("Connection lost"), findsNothing);
+      expect(find.text("Passport: looking for it again…"), findsNothing);
       expect(find.text("Place your phone on your passport"), findsOneWidget);
     }, variant: _androidOnly);
 
@@ -423,7 +427,7 @@ void main() {
         DocumentReaderReconnecting(DocumentReaderReadingSOD()),
       );
 
-      expect(find.text("Verbinding verbroken"), findsOneWidget);
+      expect(find.text("Paspoort opnieuw zoeken…"), findsOneWidget);
       expect(
         find.text(
           "Til je telefoon even van je paspoort en leg hem terug. "
@@ -504,6 +508,67 @@ void main() {
       expect(find.textContaining("Lift your phone"), findsNothing);
     }, variant: _androidOnly);
 
+    testWidgets("when iOS ended the session it asks to carry on and keeps the "
+        "progress", (tester) async {
+      await pumpScreen(tester);
+      await emit(tester, _readingPhoto);
+
+      await emit(tester, DocumentReaderSessionEnded(_readingPhoto));
+
+      expect(tester.takeException(), isNull);
+      expect(
+        find.text("Place your phone on your passport again"),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          "Your iPhone interrupted the reading. "
+          "You'll carry on where you left off.",
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(_percent(_readingPhoto)), findsOneWidget);
+      expect(cancelButton(), findsOneWidget);
+
+      await tester.tap(primaryButton());
+      await tester.pump();
+
+      expect(reader.resumeCount, 1);
+    }, variant: _androidOnly);
+
+    testWidgets("while iOS keeps NFC to itself it says it waits for NFC", (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      await emit(tester, _readingPhoto);
+
+      reader.emit(
+        DocumentReaderReconnecting(_readingPhoto, waitingForNfc: true),
+      );
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text("Waiting for NFC…"), findsOneWidget);
+      expect(
+        find.text(
+          "Your iPhone will free up NFC shortly. "
+          "Keep your phone on your passport.",
+        ),
+        findsOneWidget,
+      );
+      // The progress so far stays visible, without a button to press.
+      expect(find.text(_percent(_readingPhoto)), findsOneWidget);
+      expect(primaryButton(), findsNothing);
+      expect(cancelButton(), findsOneWidget);
+
+      // The new session is open: back to looking for the document.
+      reader.emit(DocumentReaderReconnecting(_readingPhoto));
+      await tester.pump();
+
+      expect(find.text("Waiting for NFC…"), findsNothing);
+      expect(find.text("Passport: looking for it again…"), findsOneWidget);
+    }, variant: _androidOnly);
+
     testWidgets("on the iOS NFC sheet", (tester) async {
       await pumpScreen(tester);
       await tester.tap(primaryButton());
@@ -513,9 +578,8 @@ void main() {
         reader.iosMessages!(
           DocumentReaderReconnecting(DocumentReaderReadingSOD()),
         ),
-        "Connection lost\n"
-        "Lift your phone off your passport for a moment and put it back. "
-        "Then hold it still.",
+        // The same as the first attempt.
+        "Place your phone on your passport",
       );
     }, variant: _iosOnly);
   });
@@ -539,7 +603,7 @@ void main() {
       await emit(tester, DocumentReaderReconnecting(_FutureReaderState()));
 
       expect(tester.takeException(), isNull);
-      expect(find.text("Connection lost"), findsOneWidget);
+      expect(find.text("Passport: looking for it again…"), findsOneWidget);
       expect(
         find.text(_percent(DocumentReaderAuthenticating())),
         findsOneWidget,

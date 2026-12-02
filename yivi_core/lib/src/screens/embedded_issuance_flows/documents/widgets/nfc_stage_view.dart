@@ -211,6 +211,125 @@ class NfcProgressRing extends StatelessWidget {
   }
 }
 
+/// While iOS keeps NFC to itself: a short arc that keeps going round the
+/// track of [NfcProgressRing], with the progress read so far in the middle,
+/// greyed. There is no telling how long iOS takes, so it shows no countdown.
+/// Under reduced motion the arc stands still.
+class NfcWaitingRing extends StatefulWidget {
+  const NfcWaitingRing({
+    required this.progress,
+    required this.label,
+    super.key,
+  });
+
+  final double progress;
+  final String label;
+
+  @override
+  State<NfcWaitingRing> createState() => _NfcWaitingRingState();
+}
+
+class _NfcWaitingRingState extends State<NfcWaitingRing>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = IrmaTheme.of(context);
+    final percent = (widget.progress * 100).round().clamp(0, 100);
+    return Semantics(
+      label: widget.label,
+      value: "$percent%",
+      child: SizedBox.square(
+        dimension: _ringGrid,
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) => CustomPaint(
+            painter: _SpinnerPainter(
+              color: theme.link,
+              trackColor: theme.backgroundTertiary,
+              turn: _controller.value,
+            ),
+            child: child,
+          ),
+          child: Center(
+            child: ExcludeSemantics(
+              child: Text(
+                "$percent%",
+                style: theme.textTheme.displayMedium?.copyWith(
+                  fontSize: 44,
+                  height: 1,
+                  color: theme.neutral,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SpinnerPainter extends CustomPainter {
+  _SpinnerPainter({
+    required this.color,
+    required this.trackColor,
+    required this.turn,
+  });
+
+  /// Share of the ring the arc covers.
+  static const _arc = 0.22;
+
+  final Color color;
+  final Color trackColor;
+
+  /// Where the arc is, 0..1 of a full turn.
+  final double turn;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / _ringGrid);
+    final stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = _ringStroke
+      ..strokeCap = StrokeCap.round;
+    canvas.drawCircle(_ringCenter, _ringRadius, stroke..color = trackColor);
+    canvas.drawArc(
+      Rect.fromCircle(center: _ringCenter, radius: _ringRadius),
+      -math.pi / 2 + 2 * math.pi * turn,
+      2 * math.pi * _arc,
+      false,
+      stroke..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SpinnerPainter oldDelegate) =>
+      oldDelegate.turn != turn ||
+      oldDelegate.color != color ||
+      oldDelegate.trackColor != trackColor;
+}
+
 /// The full ring turned into a disc with a check that draws itself, shown once
 /// the read is done. Under reduced motion it is drawn at once.
 class NfcDoneCheck extends StatelessWidget {

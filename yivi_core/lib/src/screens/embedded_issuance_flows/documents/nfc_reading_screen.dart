@@ -111,7 +111,15 @@ final nfcDoneHoldProvider = Provider<Duration>(
 
 /// What the screen shows while nothing went wrong. A failed or cancelled read
 /// has its own layout, with a retry.
-enum _NfcStage { waiting, reading, reconnecting, done, nfcOff }
+enum _NfcStage {
+  waiting,
+  reading,
+  reconnecting,
+  sessionEnded,
+  waitingForNfc,
+  done,
+  nfcOff,
+}
 
 const _stageKeys = "document_flow.nfc";
 
@@ -552,6 +560,10 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
     // step it was on: before contact that is still the wait for the tag, after
     // it the ring keeps its progress and the text asks for the phone to go
     // back.
+    // iOS ended the NFC session: carry on at the user's tap, as other apps do.
+    DocumentReaderSessionEnded() => .sessionEnded,
+    // iOS turns down the new session for now; the reader keeps trying.
+    DocumentReaderReconnecting(waitingForNfc: true) => .waitingForNfc,
     DocumentReaderReconnecting(:final previousState) =>
       _stageFor(previousState) == .waiting ? .waiting : .reconnecting,
     DocumentReaderSuccess() => .done,
@@ -573,9 +585,17 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
   }
 
   /// Fills the `{document}` placeholder of the shared stage texts.
-  Map<String, String> _documentParams(BuildContext context) => {
-    "document": FlutterI18n.translate(context, _documentType.nameKey),
-  };
+  /// `{Document}` is the same name with a capital, for a text that starts
+  /// with it.
+  Map<String, String> _documentParams(BuildContext context) {
+    final name = FlutterI18n.translate(context, _documentType.nameKey);
+    return {
+      "document": name,
+      "Document": name.isEmpty
+          ? name
+          : name[0].toUpperCase() + name.substring(1),
+    };
+  }
 
   /// The hint under a failed read. A lost connection gets the same request to
   /// put the phone back as the reconnecting stage.
@@ -628,6 +648,27 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
         ring(),
         "$_stageKeys.reading_title",
         "$_stageKeys.reading_body",
+        [cancelAction],
+      ),
+      .sessionEnded => (
+        ring(),
+        "$_stageKeys.session_ended_title",
+        "$_stageKeys.session_ended_body",
+        [
+          NfcStageAction.primary(
+            labelKey: "$_stageKeys.resume",
+            onPressed: () => _getDocumentReader().resumeAfterSessionEnded(),
+          ),
+          cancelAction,
+        ],
+      ),
+      .waitingForNfc => (
+        NfcWaitingRing(
+          progress: _progressFor(state),
+          label: FlutterI18n.translate(context, _documentType.readingLabelKey),
+        ),
+        "$_stageKeys.waiting_nfc_title",
+        "$_stageKeys.waiting_nfc_body",
         [cancelAction],
       ),
       .reconnecting => (
@@ -836,9 +877,11 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
         .reading =>
           "${translate("$_stageKeys.reading_title")} · "
               "${(_progressFor(state) * 100).round()}%",
-        .reconnecting =>
-          "${translate("$_stageKeys.reconnecting_title")}\n"
-              "${translate(_repositionTipKey)}",
+        // A new attempt asks the same as the first one. Without a session
+        // (ended, or iOS still turning it down) no sheet shows this.
+        .reconnecting ||
+        .sessionEnded ||
+        .waitingForNfc => translate("$_stageKeys.waiting_title"),
         .done => translate("$_stageKeys.done_title"),
         .nfcOff => translate("$_stageKeys.off_title"),
         null => translate(switch (state) {
