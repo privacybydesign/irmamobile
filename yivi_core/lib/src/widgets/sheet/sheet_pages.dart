@@ -1,16 +1,20 @@
 part of "sheet.dart";
 
-/// Pages inside one sheet, as the navigation stack of a native iOS sheet.
-/// [pages] is the stack, the first at the bottom, each with a key of its own;
-/// the last is shown. A new last page slides in from the right over the one
-/// under it, which moves 30% of the way left; a removed one slides back out. A horizontal swipe on a subpage takes it back the iOS way: it follows
-/// the finger, and past half way or with a flick it calls [onBack], which
-/// removes it.
+/// Pages inside one sheet, as the navigation stack of a native iOS sheet:
+/// routes on a navigator of the sheet's own. [pages] is the stack, the
+/// first at the bottom, each with a key of its own; the last is shown.
 ///
-/// A [SheetPage] slides only its body: its bar (the titles fade into
-/// each other) stays where it is, so the sheet's top
-/// does not move between steps. Any other page slides as a whole when it is
-/// wrapped in a [SheetPageMotion].
+/// A new last page slides in from the right over the one under it, which
+/// moves 30% of the way left, at the speed and on the curves of the app's
+/// pages; a removed one slides back out. A horizontal swipe anywhere on a
+/// subpage takes it back the iOS way: it follows the finger, and past half
+/// way or with a flick it calls [onBack], which removes it. Heroes fly
+/// between the pages, also with the finger.
+///
+/// A [SheetPage] slides only its body: its bar (the titles fade into each
+/// other) stays where it is, so the sheet's top does not move between
+/// steps. Any other page slides as a whole when it is wrapped in a
+/// [SheetPageMotion].
 class SheetPages extends StatefulWidget {
   final List<Widget> pages;
   final VoidCallback onBack;
