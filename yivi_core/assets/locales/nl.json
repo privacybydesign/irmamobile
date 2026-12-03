@@ -212,7 +212,8 @@
     "nested": {
       "item": "{label} {number}",
       "place": "{index} van {count}"
-    }
+    },
+    "deprecated": "Deze gegevens worden niet meer uitgegeven, dus je kunt ze niet vernieuwen. Bij Gegevens toevoegen zie je welke gegevens je nu kunt ophalen."
   },
   "data": {
     "add": {
@@ -588,7 +589,8 @@
         "step_2": "Begin daar opnieuw en rond het in één keer af.",
         "handover": "Verloopt de sessie steeds? Dan zoekt Yivi uit waar het misgaat."
       }
-    }
+    },
+    "bar_title": "Hulp"
   },
   "help": {
     "about_irma": "Over Yivi",

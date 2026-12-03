@@ -396,7 +396,7 @@ class _ContactChooseOrganisation extends ConsumerWidget {
                   title: r.organisation.name,
                   subtitle: r.unfinished
                       ? context.tr("need_help.organisation.unfinished")
-                      : r.organisation.website?.host,
+                      : null,
                   onTap: () => select(r.organisation),
                 ),
             ],
@@ -490,7 +490,6 @@ class _NeedHelpOrganisationSearchScreenState
                 _HelpRow(
                   leading: _OrganisationAvatar(org),
                   title: org.name,
-                  subtitle: org.website?.host,
                   onTap: () => _openContact(
                     context,
                     widget.step.copyWith(organisation: org),
@@ -545,7 +544,9 @@ class _ContactOrganisation extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(org.name, style: palette.sectionHeader),
-                        if (email ?? website?.host case final contact?)
+                        // Only an e-mail address: a web address can be one
+                        // guessed from a hostname, which says little.
+                        if (email case final contact?)
                           Text(
                             contact,
                             style: palette.rowSubtitle.copyWith(
@@ -730,7 +731,7 @@ class _NeedHelpPage extends StatelessWidget {
     final palette = YiviPalette.of(context);
     return MoreSubpage(
       embedded: embedded,
-      titleKey: titleKey ?? "more_tab.need_help",
+      titleKey: titleKey ?? "need_help.bar_title",
       top: 8,
       children: [
         Column(

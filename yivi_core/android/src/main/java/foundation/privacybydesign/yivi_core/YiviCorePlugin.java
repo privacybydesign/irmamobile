@@ -33,6 +33,7 @@ public class YiviCorePlugin implements FlutterPlugin, ActivityAware, PluginRegis
     private NfcSettingsPlugin nfcSettingsPlugin;
     private DeviceSecurityPlugin deviceSecurityPlugin;
     private AppIntegrityPlugin appIntegrityPlugin;
+    private NfcSettingsPlugin nfcSettingsPlugin;
 
     public YiviCorePlugin() {
         Irmagobridge.prestart();
@@ -104,6 +105,9 @@ public class YiviCorePlugin implements FlutterPlugin, ActivityAware, PluginRegis
 
         appIntegrityPlugin = new AppIntegrityPlugin();
         appIntegrityPlugin.onAttachedToEngine(binding);
+
+        nfcSettingsPlugin = new NfcSettingsPlugin();
+        nfcSettingsPlugin.onAttachedToEngine(binding);
     }
 
     @Override
@@ -120,6 +124,7 @@ public class YiviCorePlugin implements FlutterPlugin, ActivityAware, PluginRegis
         nfcSettingsPlugin.onDetachedFromEngine(binding);
         deviceSecurityPlugin.onDetachedFromEngine(binding);
         appIntegrityPlugin.onDetachedFromEngine(binding);
+        nfcSettingsPlugin.onDetachedFromEngine(binding);
     }
 
     private void cleanupActivity() {

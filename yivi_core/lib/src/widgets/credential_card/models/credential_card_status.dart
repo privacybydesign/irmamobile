@@ -43,7 +43,18 @@ class CredentialCardStatus {
 
   /// Whether the "not obtainable" information box should be shown:
   /// true when the credential has no valid issue URL and is not valid or is a template.
+  /// A [deprecated] credential explains why it cannot be obtained instead.
   final bool showNotObtainable;
+
+  /// Whether the scheme no longer issues this credential type, as irmago
+  /// reports it. irmago sends no issue URL for such a type, so it is never
+  /// offered to reobtain.
+  final bool deprecated;
+
+  /// Whether to explain that this credential is no longer issued: whenever the
+  /// user would want a new one, in place of the reobtain button or the "not
+  /// obtainable" box.
+  final bool showDeprecated;
 
   const CredentialCardStatus._({
     required this.expiryDate,
@@ -58,6 +69,8 @@ class CredentialCardStatus {
     required this.issueUrl,
     required this.showReobtain,
     required this.showNotObtainable,
+    required this.deprecated,
+    required this.showDeprecated,
   });
 
   factory CredentialCardStatus({
@@ -68,6 +81,7 @@ class CredentialCardStatus {
     int lowInstanceCountThreshold = 5,
     String? credentialId,
     String? issueUrl,
+    bool deprecated = false,
   }) {
     final expiryDate = expiryDateUnix != null
         ? CardExpiryDate.fromUnix(expiryDateUnix)
@@ -96,8 +110,12 @@ class CredentialCardStatus {
     final isValid = !isExpired && !revoked;
 
     final hasValidIssueUrl = issueUrl != null && issueUrl.isNotEmpty;
-    final showReobtain = hasValidIssueUrl && (hasWarning || revoked);
-    final showNotObtainable = !hasValidIssueUrl && (!isValid || templateMode);
+    final showReobtain =
+        !deprecated && hasValidIssueUrl && (hasWarning || revoked);
+    final showNotObtainable =
+        !deprecated && !hasValidIssueUrl && (!isValid || templateMode);
+    final showDeprecated =
+        deprecated && (hasWarning || revoked || !isValid || templateMode);
 
     return CredentialCardStatus._(
       expiryDate: expiryDate,
@@ -112,6 +130,8 @@ class CredentialCardStatus {
       issueUrl: issueUrl,
       showReobtain: showReobtain,
       showNotObtainable: showNotObtainable,
+      deprecated: deprecated,
+      showDeprecated: showDeprecated,
     );
   }
 

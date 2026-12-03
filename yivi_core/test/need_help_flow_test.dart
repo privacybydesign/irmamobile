@@ -351,8 +351,9 @@ void main() {
         ),
       ),
     );
-    // Only its supplier's site is known, so Yivi stays within reach.
-    expect(find.text("level-level.nl"), findsOneWidget);
+    // Only its supplier's site is known, so Yivi stays within reach. The
+    // site is not shown under the name: a hostname can be confusing.
+    expect(find.text("level-level.nl"), findsNothing);
     expect(_openWebsite, findsOneWidget);
     expect(_mailOrganisation, findsNothing);
     expect(_yiviFallback, findsOneWidget);
@@ -403,7 +404,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text("almere.example"), findsOneWidget);
+    expect(find.text("almere.example"), findsNothing);
     expect(_openWebsite, findsOneWidget);
     expect(_mailOrganisation, findsNothing);
     expect(_yiviFallback, findsNothing);
@@ -563,12 +564,17 @@ void main() {
     await tester.enterText(field, "vgz");
     await tester.pumpAndSettle();
     await _tap(tester, find.text("VGZ"));
-    // Its contact step, with its site from the scheme's hostname.
+    // Its contact step, with its site from the scheme's hostname behind the
+    // button; the site is not shown under the name (a hostname can confuse).
     expect(
       find.text(t("need_help.organisation.title", {"org": "VGZ"})),
       findsOneWidget,
     );
-    expect(find.text("vgz.nl"), findsOneWidget);
+    expect(find.text("vgz.nl"), findsNothing);
+    expect(
+      find.byKey(const Key("need_help_open_website_button")),
+      findsOneWidget,
+    );
   });
 
   testWidgets("something else: the user says what it is about", (tester) async {

@@ -2,7 +2,7 @@ name: yivi
 description: "Yivi App"
 
 # A build number cannot be reused once a build is in use on Android.
-version: 8.4.0+4194524
+version: 8.5.1+4194526
 
 publish_to: none
 
@@ -55,7 +55,7 @@ dev_dependencies:
   vcmrtd:
     git:
       url: https://github.com/privacybydesign/vcmrtd.git
-      ref: v5.0.0
+      ref: v5.3.0
       path: vcmrtd
   package_info_plus: ^10.1.0
   collection: ^1.18.0

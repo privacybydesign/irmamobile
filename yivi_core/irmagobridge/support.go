@@ -96,13 +96,10 @@ func supportDirectory(conf *irma.Configuration) *supportDirectoryEvent {
 }
 
 // requestorSupport is the requestor's support address and page, from the
-// support_email and support_url of requestors.json.
-//
-// TODO(need help): the irmago this bridge pins has no such fields yet
-// (irmago ca8bf576 adds them). Once it is bumped, return
-// requestor.SupportEmail, requestor.SupportURL.
+// support_email and support_url of requestors.json; empty when the scheme
+// gives none.
 func requestorSupport(requestor *irma.RequestorInfo) (email, url string) {
-	return "", ""
+	return requestor.SupportEmail, requestor.SupportURL
 }
 
 // translations is a copy of [s] that is never nil, so it marshals as {}.

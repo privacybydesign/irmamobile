@@ -212,7 +212,8 @@
     "nested": {
       "item": "{label} {number}",
       "place": "{index} sur {count}"
-    }
+    },
+    "deprecated": "Ces données ne sont plus émises, vous ne pouvez donc pas les renouveler. Dans Ajouter des données, vous voyez quelles données vous pouvez obtenir maintenant."
   },
   "data": {
     "add": {
@@ -585,7 +586,8 @@
         "step_2": "Recommencez-y et terminez en une seule fois.",
         "handover": "La session expire sans cesse ? Yivi cherchera ce qui ne va pas."
       }
-    }
+    },
+    "bar_title": "Aide"
   },
   "help": {
     "about_irma": "À propos de Yivi",

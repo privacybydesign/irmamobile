@@ -212,7 +212,8 @@
     "nested": {
       "item": "{label} {number}",
       "place": "{index} von {count}"
-    }
+    },
+    "deprecated": "Diese Daten werden nicht mehr ausgegeben, Sie können sie also nicht erneuern. Unter Daten hinzufügen sehen Sie, welche Daten Sie jetzt abrufen können."
   },
   "data": {
     "add": {
@@ -588,7 +589,8 @@
         "step_2": "Beginnen Sie dort neu und schließen Sie alles in einem Zug ab.",
         "handover": "Läuft die Sitzung immer wieder ab? Dann findet Yivi heraus, was schiefgeht."
       }
-    }
+    },
+    "bar_title": "Hilfe"
   },
   "help": {
     "about_irma": "Über Yivi",

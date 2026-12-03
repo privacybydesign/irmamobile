@@ -212,7 +212,8 @@
     "nested": {
       "item": "{label} {number}",
       "place": "{index} of {count}"
-    }
+    },
+    "deprecated": "This data is no longer issued, so you cannot renew it. Go to Add data to see which data you can get now."
   },
   "data": {
     "add": {
@@ -585,7 +586,8 @@
         "step_2": "Start again there and finish in one go.",
         "handover": "Does the session keep expiring? Then Yivi will find out what goes wrong."
       }
-    }
+    },
+    "bar_title": "Help"
   },
   "help": {
     "about_irma": "About Yivi",
