@@ -10,7 +10,7 @@ PODS:
     - Flutter
   - flutter_face_core_basic (8.4.761):
     - FaceCoreBasic (= 8.4.2746)
-  - flutter_nfc_kit (3.6.0):
+  - flutter_nfc_kit (3.7.0):
     - Flutter
   - flutter_web_auth_2 (5.0.0):
     - Flutter
@@ -201,7 +201,7 @@ SPEC CHECKSUMS:
   Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
   flutter_face_api: bad4d748b1044549cdda8471299626f695c30ea5
   flutter_face_core_basic: 5308f512ee215f8476838046b697319f3391b286
-  flutter_nfc_kit: e1b71583eafd2c9650bc86844a7f2d185fb414f6
+  flutter_nfc_kit: 1be88064f43133a313a9f31382d13f9238d566f8
   flutter_web_auth_2: 646fc9df97a01c59e5eea99b237da2c6360f8439
   google_mlkit_commons: b2c0a76e7ef4ff555e70e5d71f21d66ce3d08a97
   google_mlkit_text_recognition: 5a8cb8b73c765938fb7111de6f5f883b90f15d52

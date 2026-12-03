@@ -36,7 +36,6 @@ import "../models/session.dart";
 import "../models/session_events.dart";
 import "../models/version_information.dart";
 import "../providers/email_issuance_provider.dart";
-import "../providers/ocr_processor_provider.dart";
 import "../providers/passport_issuer_provider.dart";
 import "../providers/sms_issuance_provider.dart";
 import "../sentry/sentry.dart";
@@ -44,6 +43,7 @@ import "../util/navigation.dart";
 import "app_language.dart";
 import "irma_bridge.dart";
 import "irma_preferences.dart";
+import "recent_session_parties.dart";
 import "session_repository.dart";
 
 class _CredentialObtainState {
@@ -145,6 +145,9 @@ class IrmaRepository {
   final _issueWizardSubject = BehaviorSubject<IssueWizardEvent?>.seeded(null);
   final _issueWizardActiveSubject = BehaviorSubject<bool>.seeded(false);
   final _fatalErrorSubject = BehaviorSubject<ErrorEvent>();
+  // Set by a wipe and read once by the enrollment screen it lands on, which
+  // confirms the deletion to the user.
+  bool _walletDeleted = false;
 
   late final AppLanguage _appLanguage = AppLanguage(preferences);
 
@@ -272,6 +275,7 @@ class IrmaRepository {
       _enrollmentStatusSubject.add(EnrollmentStatus.unenrolled);
       _lockedSubject.add(false);
       _blockedSubject.add(null);
+      _walletDeleted = true;
       preferences.clearAll();
     } else if (event is AppLifecycleChangedEvent) {
       if (event.state == AppLifecycleState.paused) {
@@ -296,6 +300,14 @@ class IrmaRepository {
   void dispatch(Event event) {
     if (_closed) return;
     _eventSubject.add(event);
+  }
+
+  /// Whether a wipe happened since the last call. Clears the flag, so the
+  /// confirmation is shown once.
+  bool consumeWalletDeleted() {
+    final deleted = _walletDeleted;
+    _walletDeleted = false;
+    return deleted;
   }
 
   void bridgedDispatch(Event event) {
@@ -562,6 +574,11 @@ class IrmaRepository {
     return _sessionRepository.isAwaitingInteractionNow(sessionId);
   }
 
+  /// Who recent sessions were with, including unfinished ones. In memory
+  /// only.
+  List<RecentSessionParty> get recentSessionParties =>
+      _sessionRepository.recentParties.recent;
+
   SessionState? getCurrentSessionStateByOpenID4VCIState(String sessionState) {
     return _sessionRepository.getCurrentSessionStateByOpenID4VCIState(
       sessionState,
@@ -734,6 +751,14 @@ class IrmaRepository {
       cred: "irma-demo.PubHubs.account",
       oses: allOperatingSystems,
     ),
+    // The VOG issuer first asks the user to disclose their identity and only
+    // then offers to issue the VOG. Its page has to survive the trip to Yivi
+    // and back, which the in-app browser does not allow.
+    _ExternalBrowserCredtype(cred: "pbdf.pbdf.vog", oses: allOperatingSystems),
+    _ExternalBrowserCredtype(
+      cred: "pbdf-staging.pbdf.vog",
+      oses: allOperatingSystems,
+    ),
   ];
 
   // TODO Remove when disclosure sessions can be started from custom tabs
@@ -771,11 +796,8 @@ class IrmaRepository {
       // Set the url to use for the issuance session to the issuer url in the scheme
       ref.read(passportIssuerUrlProvider.notifier).set(baseUri.toString());
 
-      if (ref.read(ocrProcessorProvider) != null) {
-        context.pushPassportMrzReaderScreen();
-      } else {
-        context.pushPassportManualEntryScreen();
-      }
+      // How to hold the document first, then the camera or manual entry.
+      context.pushDocumentInstructionScreen(.passport);
     }
   }
 
@@ -792,11 +814,30 @@ class IrmaRepository {
       // Set the url to use for the issuance session to the issuer url in the scheme
       ref.read(passportIssuerUrlProvider.notifier).set(baseUri.toString());
 
-      if (ref.read(ocrProcessorProvider) != null) {
-        context.pushIdCardMrzReaderScreen();
-      } else {
-        context.pushIdCardManualEntryScreen();
-      }
+      // How to hold the document first, then the camera or manual entry.
+      context.pushDocumentInstructionScreen(.identityCard);
+    }
+  }
+
+  void _startResidencePermitIssuance(
+    BuildContext context,
+    String url,
+    WidgetRef ref,
+  ) {
+    if (url.isNotEmpty) {
+      final uri = Uri.parse(url);
+
+      final baseUri = Uri(
+        scheme: uri.scheme,
+        host: uri.host,
+        port: uri.hasPort ? uri.port : null,
+      );
+
+      // Set the url to use for the issuance session to the issuer url in the scheme
+      ref.read(passportIssuerUrlProvider.notifier).set(baseUri.toString());
+
+      // How to hold the document first, then the camera or manual entry.
+      context.pushDocumentInstructionScreen(.residencePermit);
     }
   }
 
@@ -817,11 +858,8 @@ class IrmaRepository {
       // Set the url to use for the issuance session to the issuer url in the scheme
       ref.read(passportIssuerUrlProvider.notifier).set(baseUri.toString());
 
-      if (ref.read(ocrProcessorProvider) != null) {
-        context.pushDrivingLicenceMrzReaderScreen();
-      } else {
-        context.pushDrivingLicenceManualEntryScreen();
-      }
+      // How to hold the document first, then the camera or manual entry.
+      context.pushDocumentInstructionScreen(.drivingLicence);
     }
   }
 
@@ -902,12 +940,14 @@ class IrmaRepository {
       "pbdf.pbdf.passport": _startPassportIssuance,
       "pbdf.pbdf.drivinglicence": _startDrivingLicenceIssuance,
       "pbdf.pbdf.idcard": _startIdCardIssuance,
+      "pbdf.pbdf.residencepermit": _startResidencePermitIssuance,
       "pbdf.sidn-pbdf.mobilenumber": _startMobileNumberIssuance,
       "pbdf.sidn-pbdf.email": _startEmailIssuance,
       //----------- staging
       "pbdf-staging.pbdf.passport": _startPassportIssuance,
       "pbdf-staging.pbdf.drivinglicence": _startDrivingLicenceIssuance,
       "pbdf-staging.pbdf.idcard": _startIdCardIssuance,
+      "pbdf-staging.pbdf.residencepermit": _startResidencePermitIssuance,
       "pbdf-staging.sidn-pbdf.mobilenumber": _startMobileNumberIssuance,
       "pbdf-staging.sidn-pbdf.email": _startEmailIssuance,
     };
@@ -945,6 +985,11 @@ class IrmaRepository {
   }
 
   Future<void> openURLinAppBrowser(String url) async {
+    // The in-app browser only gets https pages; anything else goes to the
+    // user's own browser or the app that handles the scheme.
+    if (!Uri.parse(url).isScheme("https")) {
+      return openURLExternally(url, suppressQrScanner: true);
+    }
     _resumedFromBrowserSubject.add(true);
     if (Platform.isAndroid) {
       await _iiabchannel.invokeMethod("open_browser", url);

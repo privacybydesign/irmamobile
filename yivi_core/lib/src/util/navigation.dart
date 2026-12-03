@@ -3,11 +3,13 @@ import "dart:convert";
 import "package:flutter/widgets.dart";
 import "package:go_router/go_router.dart";
 import "package:material_ui/material_ui.dart";
+import "package:vcmrtd/vcmrtd.dart" show DocumentType;
 
 import "../models/irma_configuration.dart";
 import "../models/log_entry.dart";
 import "../models/schemaless/credential_store.dart";
 import "../models/translated_value.dart";
+import "../providers/ocr_processor_provider.dart";
 
 extension RoutingHelpers on BuildContext {
   void pushErrorScreen({required String message}) {
@@ -86,10 +88,6 @@ extension RoutingHelpers on BuildContext {
 
   void goSettingsScreen() {
     go("/home/settings");
-  }
-
-  void goHelpScreen() {
-    go("/home/help");
   }
 
   void goDebugScreen() {
@@ -177,6 +175,37 @@ extension RoutingHelpers on BuildContext {
     pushReplacement(uri.toString());
   }
 
+  /// Opens the screen that shows how to hold the document, before the camera.
+  void pushDocumentInstructionScreen(DocumentType documentType) {
+    final uri = Uri(path: "/mrz/instructions/${documentType.name}");
+    push(uri.toString());
+  }
+
+  /// Opens the MRZ camera, or manual entry when the build has no
+  /// [ocrProcessor].
+  void pushDocumentCapture(
+    DocumentType documentType, {
+    required OcrProcessor? ocrProcessor,
+  }) {
+    final hasCamera = ocrProcessor != null;
+    switch (documentType) {
+      case .passport:
+        hasCamera
+            ? pushPassportMrzReaderScreen()
+            : pushPassportManualEntryScreen();
+      case .identityCard:
+        hasCamera ? pushIdCardMrzReaderScreen() : pushIdCardManualEntryScreen();
+      case .residencePermit:
+        hasCamera
+            ? pushResidencePermitMrzReaderScreen()
+            : pushResidencePermitManualEntryScreen();
+      case .drivingLicence:
+        hasCamera
+            ? pushDrivingLicenceMrzReaderScreen()
+            : pushDrivingLicenceManualEntryScreen();
+    }
+  }
+
   void pushPassportMrzReaderScreen() {
     final uri = Uri(path: "/mrz/reader/passport");
     push(uri.toString());
@@ -184,6 +213,11 @@ extension RoutingHelpers on BuildContext {
 
   void pushIdCardMrzReaderScreen() {
     final uri = Uri(path: "/mrz/reader/id_card");
+    push(uri.toString());
+  }
+
+  void pushResidencePermitMrzReaderScreen() {
+    final uri = Uri(path: "/mrz/reader/residence_permit");
     push(uri.toString());
   }
 
@@ -199,6 +233,11 @@ extension RoutingHelpers on BuildContext {
 
   void pushIdCardManualEntryScreen() {
     final uri = Uri(path: "/mrz/manual_entry/id_card");
+    push(uri.toString());
+  }
+
+  void pushResidencePermitManualEntryScreen() {
+    final uri = Uri(path: "/mrz/manual_entry/residence_permit");
     push(uri.toString());
   }
 
@@ -223,6 +262,21 @@ extension RoutingHelpers on BuildContext {
   void pushIdCardNfcReadingScreen(PassportNfcReadingRouteParams params) {
     final uri = Uri(
       path: "/nfc/id_card",
+      queryParameters: params.toQueryParams(),
+    ).toString();
+
+    final current = GoRouter.of(this).state.uri.toString();
+
+    if (current != uri) {
+      push(uri);
+    }
+  }
+
+  void pushResidencePermitNfcReadingScreen(
+    PassportNfcReadingRouteParams params,
+  ) {
+    final uri = Uri(
+      path: "/nfc/residence_permit",
       queryParameters: params.toQueryParams(),
     ).toString();
 

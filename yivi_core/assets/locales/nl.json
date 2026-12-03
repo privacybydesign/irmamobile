@@ -16,7 +16,9 @@
     "expand": "Uitklappen",
     "expand_hint": "Klik dubbel om open te vouwen",
     "collapse_hint": "Klik dubbel om dicht te vouwen",
-    "refresh": "Verversen"
+    "refresh": "Verversen",
+    "search_data": "Zoek in je gegevens",
+    "obtain_data": "Haal gegevens op"
   },
   "new_terms_and_conditions": {
     "title": "Nieuwe voorwaarden",
@@ -110,8 +112,34 @@
     "expired": "Verlopen",
     "revoked": "Ingetrokken",
     "not_obtainable": "Deze gegevens zijn niet op te halen. Neem contact op met {issuerName} om deze gegevens te krijgen.",
+    "deprecated": "Deze gegevens worden niet meer uitgegeven, dus je kunt ze niet vernieuwen. Bij Gegevens toevoegen zie je welke gegevens je nu kunt ophalen.",
     "boolean_yes": "Ja",
-    "boolean_no": "Nee"
+    "boolean_no": "Nee",
+    "driving_licence_categories": {
+      "title": "Rijbewijscategorieën",
+      "category": "Categorie",
+      "status": "Status",
+      "held": "In bezit",
+      "not_held": "Niet in bezit",
+      "issued": "Afgegeven",
+      "expires": "Verloopt",
+      "no_information": "Geen categorie-informatie",
+      "not_held_count-0": "{count} categorieën niet in bezit",
+      "not_held_count-1": "{count} categorie niet in bezit",
+      "not_held_count-2": "{count} categorieën niet in bezit",
+      "show_less": "Toon minder"
+    },
+    "age": {
+      "label": "Leeftijd",
+      "over": "Ouder dan {age}",
+      "not_over": "Niet ouder dan {age}",
+      "over_and_not_over": "Ouder dan {over}, niet ouder dan {notOver}",
+      "show_all": "Toon alle leeftijden",
+      "hide_all": "Verberg leeftijden",
+      "over_label": "Ouder dan",
+      "chip_yes": "Ouder dan {age}: ja",
+      "chip_no": "Ouder dan {age}: nee"
+    }
   },
   "data": {
     "tab": {
@@ -321,7 +349,8 @@
       "point_1": "Jij bepaalt wat je opslaat, wat je deelt en met wie.",
       "point_2": "Jouw gegevens staan alleen op je mobiel, wel zo veilig.",
       "point_3": "Niemand kijkt mee, ook Yivi niet!",
-      "accept_markdown": "Ja, ik ga akkoord met de [algemene voorwaarden]({terms_url})"
+      "accept_markdown": "Ja, ik ga akkoord met de [algemene voorwaarden]({terms_url})",
+      "privacy_policy_markdown": "Lees in onze [privacyverklaring]({privacy_url}) hoe Yivi met je gegevens omgaat."
     },
     "error_reporting": {
       "accept": {
@@ -337,6 +366,10 @@
     "submit": {
       "title": "Aanmelden",
       "progress_enrollment": "Welkom! Even geduld, we melden je aan."
+    },
+    "wallet_deleted": {
+      "title": "Wallet verwijderd",
+      "body": "Je wallet en al je gegevens zijn verwijderd"
     }
   },
   "error": {
@@ -345,6 +378,8 @@
     "button_ok": "OK",
     "button_send_to_irma": "Stuur deze melding naar Yivi",
     "button_show_error": "Technische details tonen",
+    "button_send_report": "Technische details naar Yivi sturen",
+    "report_sent": "De technische details zijn naar Yivi gestuurd. Bedankt!",
     "button_retry": "Opnieuw proberen",
     "button_back": "Terug",
     "button_reset": "Begin opnieuw",
@@ -356,56 +391,26 @@
       "blocked": "Je Yivi-app is geblokkeerd. Het kan zijn dat via 'Mijn Yivi' een blokkering is aangevraagd. Het kan ook zijn dat je Yivi meer dan één jaar niet hebt gebruikt. Wil je Yivi toch gebruiken dan zul je de app opnieuw moeten instellen.",
       "expired": "Sorry, de sessie is verlopen. Start de sessie opnieuw.",
       "pairing_rejected": "Sorry, de sessie is geweigerd. Start de sessie opnieuw.",
-      "no_internet": "Controleer je internetverbinding. Zonder verbinding werkt Yivi niet."
+      "no_internet": "Controleer je internetverbinding. Zonder verbinding werkt Yivi niet.",
+      "yivi": "Er ging iets mis in Yivi",
+      "yivi_body": "Dit ligt aan Yivi, niet aan {org} of aan jou. Probeer het later opnieuw.",
+      "yivi_body_no_organisation": "Dit ligt aan Yivi, niet aan jou. Probeer het later opnieuw.",
+      "organisation": "Het ging mis bij {org}",
+      "organisation_unknown": "Het ging mis bij de organisatie",
+      "organisation_body": "Je Yivi-app werkt goed. Probeer het later opnieuw.",
+      "unsatisfiable_request": "Je kunt dit verzoek niet afronden",
+      "unsatisfiable_request_body": "{org} vraagt om gegevens die je niet hebt en ook niet kunt ophalen, bijvoorbeeld omdat ze niet meer worden uitgegeven. Neem contact op met {org}.",
+      "unsatisfiable_request_body_no_organisation": "De organisatie vraagt om gegevens die je niet hebt en ook niet kunt ophalen, bijvoorbeeld omdat ze niet meer worden uitgegeven. Neem contact op met de organisatie.",
+      "unknown_body": "Probeer het opnieuw. Gaat het weer mis? Dan zoekt Yivi uit of het aan de app ligt of aan {org}.",
+      "unknown_body_no_organisation": "Probeer het opnieuw. Gaat het weer mis? Dan zoekt Yivi uit wat er aan de hand is."
     }
   },
   "help": {
     "about_irma": "Over Yivi",
-    "ask": "Stel je vraag",
     "contact": "support@yivi.app",
-    "device": "Mobiel",
-    "email": "Stuur een e-mail",
-    "faq": "Veelgestelde vragen",
-    "login": "Inloggen",
     "mail_error": "Sorry, het lukt niet om de e-mail app te openen",
     "mail_error_button": "OK",
-    "mail_error_title": "Sorry",
-    "mail_subject": "Hulp voor jouw Yivi-app",
-    "question_1": "Wat kan ik met Yivi?",
-    "answer_1_markdown": "Yivi is een veilige, privacyvriendelijke én gratis app voor op jouw mobiel. Zie Yivi als jouw ‘digital wallet’ met je persoonsgegevens. Je kunt ermee inloggen en bewijzen dat jij het bent, maar zonder onnodige gegevens te delen. Want Yivi laat altijd de keuze aan jou. Wat je opslaat, wat je deelt en met wie. Jij bepaalt, altijd. Je hoeft geen accountgegevens en wachtwoorden meer te onthouden alleen je Yivi-pincode. En je deelt alleen dié gegevens die nodig zijn om jouw bestelling te laten bezorgen. Of om een afspraak te maken bij je huisarts. Wil je een kaartje bestellen voor een festival? Met Yivi laat je makkelijk via een vinkje zien dat je 18+ bent. En niet meer dan dat. Zo bescherm je direct je privacy. Ook kun je met Yivi documenten digitaal ondertekenen. Je gebruikt alleen belangrijke kenmerken van jezelf in een soort digitale stempel. Zo kun je met Yivi ondertekenen als burger, als arts of vanuit een andere rol. Bekijk het actuele overzicht van welke organisaties al werken met Yivi.",
-    "question_2": "Waarom bestaat Yivi?",
-    "answer_2": "Mensen de controle laten terugpakken over hun online gegevens. Dat is de missie van Yivi. Wat sla je op? Wat deel je? En met wie? Yivi laat de keuze aan jou. Met jouw telefoon bepaal je in een handomdraai wat mensen online van je mogen weten. Niemand kijkt mee. Ook Yivi niet. Alles staat veilig in je eigen app, met pincode. Er is geen centrale opslagplek of cloud. Telefoon verloren? Geen paniek. Blokkeer jouw Yivi-app op afstand. Zo gaat niemand met je gegevens aan de haal.\n\nDe gegevens die je ophaalt (bijvoorbeeld bij de gemeente of overheid) en in de Yivi-app zet, zijn digitaal ondertekend door hen. Daarom weet een website of winkel direct dat jouw gegevens echt zijn. En hoeven deze niet gecontroleerd te worden door anderen. Jouw gegevens zijn géén verdienmodel. Daarom is Yivi helemaal gratis. Waar het addertje dan zit? Die is er niet! Alleen de aanbieders van Yivi betalen. Zodat zij aangesloten zijn. Zo blijft Yivi voor jou altijd gratis.",
-    "question_3": "Wie zit er achter de Yivi-app?",
-    "answer_3_markdown": "De Stichting Privacy by Design is de non-profitorganisatie achter Yivi. Misschien ken je die naam niet direct, maar als je waarde hecht aan privacyvriendelijke digitale identiteit, heb je waarschijnlijk al van hun visie geprofiteerd. De stichting zet zich in voor de ontwikkeling van veilige, privacybeschermende technologieën die gebruikers zelf controle geven over hun gegevens. Ze hebben Yivi ontwikkeld om iedereen de mogelijkheid te bieden zich digitaal te identificeren—veilig en selectief. \n\n Caesar Groep, met decennia aan ervaring in IT-innovatie en infrastructuur, zorgt ervoor dat Yivi soepel en veilig werkt. Van de backend tot de gebruikersinterface: Caesar Groep garandeert dat elke interactie met Yivi betrouwbaar en vlekkeloos verloopt—altijd en overal.",
-    "question_4": "Hoe kan ik met Yivi inloggen op een mobiele website?",
-    "answer_4": {
-      "step_1": "Open de website op je mobiel en kies daar voor inloggen met Yivi.",
-      "step_2": "De Yivi-app start vanzelf op.\nVul je pincode in.",
-      "step_3": "Geef toestemming (of niet) om je gegevens door te geven.",
-      "step_4": "Na het doorgeven ben je direct ingelogd.\nJe kunt de website nu gebruiken."
-    },
-    "question_5": "Hoe kan ik met Yivi inloggen op een website op mijn computer?",
-    "answer_5": {
-      "step_1": "Open de website op je computer en kies voor inloggen met Yivi.",
-      "step_2": "Open de Yivi-app op je mobiel en vul je pincode in.",
-      "step_3": "Start de QR-code scanner in de Yivi-app. Scan de QR-code op het scherm van je computer.",
-      "step_4": "Geef toestemming (of niet) om je gegevens door te geven.",
-      "step_5": "Na het doorgeven ben je ingelogd.\nJe kunt de website nu gebruiken."
-    },
-    "question_6": "Wat doe ik als ik mijn mobiel verlies?",
-    "answer_6_markdown": "Als je je mobiel verliest kan niemand in je Yivi-app. Want je hebt deze goed beveiligd met je pincode.\nJe gegevens nog beter beschermen? Kies dan tijdens de installatie van de app de optie om je e-mailadres op te geven via MijnYivi. Dat kan je op afstand de app blokkeren. Dan kan er echt niks meer gebeuren met je gegevens als je je mobiel verliest. Nog niet je e-mailadres toegevoegd aan MijnYivi? Het is een kleine moeite die jou extra zekerheid biedt. Ga nu naar MijnYivi om je e-mailadres toe te voegen.",
-    "question_7": "Kan ik Yivi op meerdere mobiele telefoons zetten?",
-    "answer_7": "Jazeker, we raden het zelfs aan! Download de app en vul Yivi met jouw gegevens. Als je jouw mobiel kwijt bent, kun je altijd nog met je andere toestel inloggen.",
-    "question_8": "Waar staan mijn Yivi-gegevens opgeslagen?",
-    "answer_8": "Alle gegevens die je in de Yivi-app zet, staan alleen daar. Er is geen centraal opslagpunt of een cloud omgeving.  Zo ben jij de enige die bij je eigen gegevens kan.\nJij geeft zelf steeds toestemming (of niet) om je gegevens vanuit de Yivi-app aan een website door te geven.\nVerwijder je gegevens uit de app? Dan zijn ze ook echt weg. Jij bent volledig in controle over je gegevens. Alleen jij bepaalt wat je deelt. En met wie.",
-    "question_9": "Wat maakt Yivi privacy-vriendelijk en veilig?",
-    "answer_9": "Mensen de controle laten terugpakken over hun online gegevens. Dat is de missie van Yivi. Wat sla je op? Wat deel je? En met wie? Yivi laat de keuze aan jou. Met jouw telefoon bepaal je in een handomdraai wat mensen online van je mogen weten. Niemand kijkt mee. Ook Yivi niet. Alles staat veilig in je eigen app, met pincode. Er is geen centrale opslagplek of cloud. Telefoon verloren? Geen paniek. Blokkeer jouw Yivi-app op afstand. Zo gaat niemand met je gegevens aan de haal.\nDe gegevens die je ophaalt (bijvoorbeeld bij de gemeente of overheid) en in de Yivi-app zet, zijn digitaal ondertekend door hen. Daarom weet een website of winkel direct dat jouw gegevens echt zijn. En hoeven deze niet gecontroleerd te worden door anderen.",
-    "question_10": "Waarom zijn gegevens in de Yivi-app beperkt geldig?",
-    "answer_10": "Degene bij wie je de gegevens ophaalt, bepaalt de geldigheidsduur. Deze kan dus verlopen. Je krijgt dan een waarschuwing in de Yivi-app. Hoe lang je gegevens geldig zijn? Dat ligt aan het type gegevens. Naam en geboortedatum zijn 5 jaar geldig. Je adres maar één jaar. Verversen kan altijd, wanneer jij maar wil. Bijvoorbeeld door direct na je 18e verjaardag je leeftijd up-to-date te maken in de app. Dan kan je meteen laten zien dat je 18+ bent.",
-    "question_11": "Yivi, privacy en veiligheid",
-    "answer_11": "De Yivi-app is zo gemaakt dat jij en jij alleen je gegevens in de app kunt zien en gebruiken. Jouw gegevens staan alleen in de Yivi-app op je mobiel, en nergens anders (dus ook niet in de cloud).\nDe Yivi-app is zo gemaakt dat een website of winkel waar je jezelf bekendmaakt (cryptografisch) kan controleren dat de gegevens die je toont echt zijn.\nDe Yivi-app toont jouw gegevens vanuit je mobiel rechtstreeks aan een website. Niemand anders kan zien dat jij jezelf daar bekendmaakt. Ook de organisatie achter Yivi kan niet meekijken.\nMet het gebruik van Yivi ga je akkoord met de [privacy policy](https://www.yivi.app/privacy).",
-    "send": "Heb je een andere vraag? Laat het ons weten via support@yivi.app. Wij beantwoorden je mail zo snel mogelijk.",
-    "security_and_privacy": "Beveiliging en privacy"
+    "mail_error_title": "Sorry"
   },
   "home": {
     "nav_bar": {
@@ -545,9 +550,7 @@
   "more_tab": {
     "app_management": "App-beheer",
     "settings": "Instellingen",
-    "faq": "Veelgestelde vragen",
     "debugging": "Debugging",
-    "contact": "Contact opnemen",
     "share": "Deel Yivi",
     "share_text": "Kijk eens naar de Yivi-app: https://yivi.app",
     "website": "Yivi-website",
@@ -565,6 +568,185 @@
     "app_id": "App-ID {id}",
     "log_out": "Uitloggen",
     "logged_out_toast": "Je bent uitgelogd"
+  },
+  "need_help": {
+    "bar_title": "Hulp",
+    "the_organisation": "de organisatie",
+    "start": {
+      "title": "Waar loop je tegenaan?",
+      "group_organisation": "Bij een organisatie",
+      "group_data": "Je gegevens",
+      "group_app": "De Yivi-app"
+    },
+    "answer": {
+      "question": "Is je probleem opgelost?",
+      "solved": "Ja, opgelost",
+      "not_solved": "Nee, ik kom er niet uit",
+      "error_code": "Foutcode: {code}"
+    },
+    "ask": {
+      "title": "Waar gaat je vraag over?",
+      "organisation": "Een organisatie of website",
+      "organisation_subtitle": "Een aanvraag, een uitkomst of inloggen",
+      "app": "De Yivi-app",
+      "app_subtitle": "De app zelf, of gegevens die Yivi uitgeeft"
+    },
+    "organisation": {
+      "title": "{org} helpt je verder",
+      "choose_title": "Bij welke organisatie?",
+      "choose_body": "Kies de organisatie die om je gegevens vroeg. Zij kunnen je aanvraag inzien en helpen je verder. Yivi kan dat niet.",
+      "search": "Zoek de organisatie",
+      "search_other": "Zoek een andere organisatie",
+      "search_none": "Staat de organisatie er niet bij? Ga naar de website van de organisatie en zoek daar naar contact of klantenservice.",
+      "recent": "Recent",
+      "unfinished": "Niet afgerond",
+      "quote_error_code": "Noem foutcode {code}, dan weten ze waar ze moeten kijken.",
+      "open_website": "Naar de website van {org}",
+      "send_email": "Mail {org}",
+      "or_website": "Of ga naar de website van {org}",
+      "mail_error_code": "Foutcode",
+      "mail_sent_from": "Verstuurd vanuit de Yivi-app",
+      "no_contact": "Zoek op de website van {org} naar contactgegevens.",
+      "app_not_working": "Werkt de Yivi-app zelf niet?"
+    },
+    "yivi": {
+      "title": "Yivi support helpt je verder",
+      "body": "Stuur ons een mail. We beantwoorden je mail zo snel mogelijk.",
+      "included": "Dit sturen we mee",
+      "included_topic": "Onderwerp: {topic}",
+      "included_device": "App-versie en toestel",
+      "included_report": "Het foutrapport",
+      "mail_button": "Mail Yivi support",
+      "mail_subject": "Hulp nodig: {topic}",
+      "mail_prompt": "Beschrijf hier je vraag of probleem:",
+      "mail_topic": "Onderwerp",
+      "mail_app_version": "App-versie",
+      "mail_device": "Toestel",
+      "mail_error_report": "Foutrapport"
+    },
+    "context": {
+      "activity_section": "Over deze activiteit",
+      "activity_disclosure": "Vraag over je aanvraag bij {org}",
+      "activity_issuance": "Vraag over je gegevens van {org}",
+      "activity_disclosure_note": "Yivi heeft alleen je gegevens doorgegeven. Wat er daarna gebeurt, zoals de uitkomst van je aanvraag, regelt {org}.",
+      "error_section": "Over deze foutmelding",
+      "error_yivi": "Foutmelding in de Yivi-app",
+      "error_organisation": "Foutmelding bij {org}",
+      "error_unknown": "Er ging iets mis",
+      "error_unknown_subtitle": "Oorzaak nog onbekend",
+      "error_expired": "De sessie is verlopen",
+      "error_code": "Foutcode {code}"
+    },
+    "problems": {
+      "arrange": {
+        "title": "Ik moet iets regelen bij een organisatie",
+        "subtitle": "Zoals schadevrije jaren opvragen of inloggen",
+        "lead": "Dat regel je op de website van {org}, niet in Yivi. Yivi bewaart je gegevens en geeft ze door als jij dat goedkeurt.",
+        "step_1": "Ga naar de website van {org} en start daar je aanvraag.",
+        "step_2": "Kies op de website voor Yivi. De app opent vanzelf, of je scant een QR-code.",
+        "step_3": "Kijk welke gegevens er gevraagd worden en keur het delen goed.",
+        "step_4": "Daarna verwerkt {org} je aanvraag en laat je weten hoe het verder gaat.",
+        "note": "Mis je gegevens? Yivi laat tijdens het delen zien welke je nog moet toevoegen, en hoe.",
+        "handover": "Alleen {org} kan je aanvraag inzien en je verder helpen. Yivi kan dat niet."
+      },
+      "outcome": {
+        "title": "Ik wacht op een uitkomst",
+        "subtitle": "Je deelde je gegevens, maar hoort niets",
+        "lead": "De uitkomst krijg je van {org}, niet van Yivi. Yivi geeft alleen je gegevens door en ziet niet wat er daarna gebeurt.",
+        "step_1": "Kijk in je mail en op de website van {org}. Daar komt de uitkomst.",
+        "step_2": "Wil je weten wat je wanneer deelde? Dat staat onder Activiteit.",
+        "note": "Hoe lang het duurt, bepaalt {org}.",
+        "handover": "Alleen {org} kan je aanvraag inzien en je verder helpen. Yivi kan dat niet."
+      },
+      "add_data": {
+        "title": "Gegevens toevoegen lukt niet",
+        "subtitle": "E-mailadres, telefoonnummer, paspoort of ID-kaart",
+        "lead": "Deze gegevens geeft Yivi zelf uit. Dit lost het meestal op:",
+        "step_1": "Zorg dat je de nieuwste versie van Yivi hebt.",
+        "step_2": "Geen mail of sms gekregen? Kijk in je spam en controleer het adres of nummer.",
+        "step_3": "Paspoort of ID-kaart: haal je telefoon uit de hoes en houd hem stil tegen het document.",
+        "note": "Haal je gegevens op bij een andere organisatie dan Yivi? Dan helpt die organisatie je.",
+        "ask": {
+          "title": "Waar haal je de gegevens op?",
+          "organisation": "Bij een andere organisatie",
+          "organisation_subtitle": "Zoals je gemeente",
+          "app": "Bij Yivi",
+          "app_subtitle": "E-mailadres, telefoonnummer, paspoort of ID-kaart",
+          "choose_body": "Kies de organisatie waar je de gegevens ophaalt. Zij kunnen zien waarom het niet lukt en helpen je verder. Yivi kan dat niet."
+        }
+      },
+      "data_wrong": {
+        "title": "Mijn gegevens kloppen niet",
+        "subtitle": "Een naam, adres of ander gegeven is fout of oud",
+        "lead": "Yivi neemt je gegevens over van de bron en kan ze niet aanpassen. Pas ze aan bij de bron en haal ze daarna opnieuw op.",
+        "step_1": "Persoonsgegevens en adres komen van je gemeente. Laat ze daar aanpassen.",
+        "step_2": "Nieuw e-mailadres of telefoonnummer? Voeg het nieuwe toe in Yivi.",
+        "step_3": "Aangepast? Open de gegevens in Yivi en kies Opnieuw ophalen.",
+        "handover": "Aangepast bij de bron, maar klopt het na opnieuw ophalen nog steeds niet? Dan helpt Yivi je verder."
+      },
+      "pin": {
+        "title": "Pincode vergeten of app geblokkeerd",
+        "lead": "Niemand kent je pincode, ook Yivi niet. We kunnen hem dus niet voor je terugzetten.",
+        "step_1": "Kies op het pincodescherm ‘Pincode vergeten’.",
+        "step_2": "Begin opnieuw: kies een nieuwe pincode en voeg je gegevens opnieuw toe.",
+        "step_3": "Is je app geblokkeerd? Installeer Yivi opnieuw en begin opnieuw."
+      },
+      "phone": {
+        "title": "Nieuwe telefoon of telefoon kwijt",
+        "lead": "Je gegevens staan alleen op je telefoon. Er is geen back-up en geen cloud.",
+        "step_1": "Nieuwe telefoon: installeer Yivi en voeg je gegevens opnieuw toe.",
+        "step_2": "Telefoon kwijt: zonder je pincode kan niemand in je Yivi-app.",
+        "step_3": "Gaf je je e-mailadres op? Dan kun je de app op afstand blokkeren via Mijn Yivi.",
+        "link": "Naar Mijn Yivi"
+      },
+      "app_broken": {
+        "title": "De app werkt niet of geeft een foutmelding",
+        "lead": "Dit lost het vaak op:",
+        "step_1": "Controleer je internetverbinding. Zonder verbinding werkt Yivi niet.",
+        "step_2": "Zorg dat je de nieuwste versie van Yivi hebt.",
+        "step_3": "Sluit de app helemaal af en open hem opnieuw.",
+        "note": "Kreeg je een foutmelding? Kies daar ‘Hulp nodig?’, dan sturen we het foutrapport mee."
+      },
+      "other": {
+        "title": "Iets anders"
+      },
+      "data_from_organisation": {
+        "title": "Vraag over je gegevens van {org}",
+        "lead": "Deze gegevens komen van {org}. Yivi bewaart ze alleen en kan ze niet aanpassen.",
+        "step_1": "Klopt er iets niet? Laat het aanpassen bij {org}.",
+        "step_2": "Open daarna de gegevens in Yivi en kies Opnieuw ophalen.",
+        "handover": "Alleen {org} kan je gegevens inzien en aanpassen. Yivi kan dat niet."
+      },
+      "error_yivi": {
+        "title": "Foutmelding in de Yivi-app",
+        "lead": "Deze fout zit in Yivi zelf, niet bij {org}.",
+        "step_1": "Zorg dat je de nieuwste versie van Yivi hebt.",
+        "step_2": "Probeer het over een paar minuten opnieuw vanaf de website van {org}.",
+        "handover": "Yivi bekijkt je foutrapport en helpt je verder."
+      },
+      "error_organisation": {
+        "title": "Foutmelding bij {org}",
+        "lead": "Het ging mis bij {org}, niet in je Yivi-app.",
+        "step_1": "Probeer het later opnieuw vanaf de website van {org}.",
+        "step_2": "Lukt het weer niet? Neem contact op met {org}.",
+        "handover": "Alleen {org} kan dit oplossen. Yivi kan niet bij hun systemen."
+      },
+      "error_unknown": {
+        "title": "Er ging iets mis",
+        "lead": "Aan deze foutmelding zien we niet of het aan de app ligt of aan {org}. Daarom kijkt Yivi eerst.",
+        "step_1": "Controleer je internetverbinding.",
+        "step_2": "Zorg dat je de nieuwste versie van Yivi hebt.",
+        "step_3": "Probeer het opnieuw vanaf de website van {org}.",
+        "handover": "Yivi bekijkt je foutrapport en zoekt uit waar het misging. Ligt het bij {org}? Dan laten we je dat weten."
+      },
+      "error_expired": {
+        "title": "De sessie is verlopen",
+        "lead": "Dat gebeurt als je er lang over deed, of als je een oude link of QR-code gebruikte.",
+        "step_1": "Ga terug naar de website van {org}.",
+        "step_2": "Begin daar opnieuw en rond het in één keer af.",
+        "handover": "Verloopt de sessie steeds? Dan zoekt Yivi uit waar het misgaat."
+      }
+    }
   },
   "pin": {
     "subtitle": "Voer je pincode in",
@@ -660,9 +842,25 @@
     "explanation": "Dat is vervelend voor je. De organisatie achter Yivi weet jouw pincode ook niet en kan je hiermee dus niet helpen. Als je Yivi wilt blijven gebruiken, moet je helaas opnieuw beginnen: een nieuwe pincode kiezen en nieuwe gegevens ophalen.",
     "reset": "Begin opnieuw"
   },
+  "device_lock_required": {
+    "title": "Stel een schermvergrendeling in",
+    "explanation_android": "Je telefoon heeft geen schermvergrendeling. Yivi beschermt je gegevens met de beveiliging van je telefoon en werkt daarom alleen op een telefoon met schermvergrendeling: een pincode, patroon of wachtwoord, die ook nodig is voor ontgrendelen met vingerafdruk of gezicht.\n\nStel een schermvergrendeling in bij de instellingen van je telefoon en ga daarna terug naar Yivi.",
+    "explanation_ios": "Je iPhone heeft geen toegangscode. Yivi beschermt je gegevens met de beveiliging van je iPhone en werkt daarom alleen op een iPhone met toegangscode, die ook nodig is voor Face ID en Touch ID.\n\nStel een toegangscode in bij Instellingen, onder Face ID en toegangscode (of Touch ID en toegangscode), en ga daarna terug naar Yivi.",
+    "open_settings": "Open instellingen",
+    "check_again": "Controleer opnieuw",
+    "continue_anyway_debug": "Toch doorgaan (debugbuild)"
+  },
+  "app_integrity_blocked": {
+    "title": "Yivi kan nu niet worden gebruikt",
+    "explanation": "Yivi heeft een hulpmiddel opgemerkt dat de app kan bekijken of aanpassen terwijl die draait, zoals een debugger. Om je gegevens te beschermen blijft Yivi gesloten zolang dat hulpmiddel actief is.\n\nSluit het hulpmiddel of start je telefoon opnieuw op, en open Yivi daarna opnieuw."
+  },
+  "privacy_screen": {
+    "capture_cover": "Yivi is verborgen zolang je scherm wordt opgenomen of gedeeld."
+  },
   "rooted_warning": {
     "title": "Apparaat niet veilig",
     "explanation": "Het besturingssysteem van je mobiel lijkt gewijzigd te zijn (root/jailbreak). Hierdoor kan de veiligheid van je gegevens niet worden gegarandeerd.",
+    "explanation_environment": "Yivi lijkt te draaien in een emulator, in een kopie van de app die door een andere app is gemaakt, of op een toestel met een hulpmiddel dat andere apps kan aanpassen. Hierdoor kan de veiligheid van je gegevens niet worden gegarandeerd.",
     "accept_risk": "Ik accepteer het risico"
   },
   "secure_pin": {
@@ -703,7 +901,9 @@
     "report_errors": "Foutmeldingen en app status delen",
     "report_errors_explanation": "Door deze informatie te delen help je ons de gebruikservaring te verbeteren.",
     "enable_screenshots": "Screenshots toestaan",
-    "enable_screenshots_explanation": "Als dit is ingeschakeld, wordt de app niet vervaagd in de app-switcher.",
+    "enable_screenshots_explanation": "Als dit is ingeschakeld, kunnen er screenshots en schermopnames van Yivi worden gemaakt, en is de app zichtbaar in de app-switcher.",
+    "enable_screen_recording": "Schermopname toestaan",
+    "enable_screen_recording_explanation": "Als dit is ingeschakeld, wordt Yivi niet verborgen terwijl je scherm wordt opgenomen of gedeeld, en niet vervaagd in de app-switcher.",
     "developer_mode": "Developer modus",
     "other": "Overig",
     "language": "Taal",
@@ -716,7 +916,7 @@
     "delete": "Verwijder gegevens",
     "confirm_delete_dialog": {
       "title": "Gegevens verwijderen",
-      "explanation": "Als je doorgaat, verwijder je al je gegevens en je toegang tot de Yivi-app. Wil je de Yivi-app opnieuw gebruiken? Kies een nieuwe pincode en haal je gegevens opnieuw op.",
+      "explanation": "Als je doorgaat, verwijder je al je gegevens, ook je activiteitengeschiedenis, en je toegang tot de Yivi-app. Dit kun je niet ongedaan maken: verwijderde gegevens zijn niet terug te halen. Wil je de Yivi-app opnieuw gebruiken? Kies een nieuwe pincode en haal je gegevens opnieuw op.",
       "confirm": "Verwijder alles",
       "deny": "Annuleer"
     }
@@ -787,6 +987,68 @@
     "content": "Yivi heeft toegang tot de camera nodig om je document automatisch te scannen. Geef Yivi toestemming om de camera te gebruiken via de systeeminstellingen of voer de benodigde gegevens handmatig in.",
     "open_settings": "Open instellingen"
   },
+  "document_flow": {
+    "start": "Start",
+    "cancel": "Annuleer",
+    "document": {
+      "passport": "paspoort",
+      "id_card": "identiteitskaart",
+      "residence_permit": "verblijfsvergunning",
+      "driving_licence": "rijbewijs"
+    },
+    "instruction": {
+      "passport": {
+        "title": "Open je paspoort op de pagina met je pasfoto",
+        "body": "Houd je paspoort voor de camera en zorg dat de hele pagina goed zichtbaar is. Druk daarna op Start om te beginnen.",
+        "tip": "Leg het paspoort niet direct onder een lamp, dan geeft het minder reflectie.",
+        "image_alt": "Een open paspoort op de pagina met de pasfoto. De twee regels onderaan zijn gemarkeerd."
+      },
+      "id_card": {
+        "title": "Gebruik de achterkant van je identiteitskaart",
+        "body": "Houd je identiteitskaart voor de camera en zorg dat de hele achterkant goed zichtbaar is. Druk daarna op Start om te beginnen.",
+        "tip": "Leg de kaart niet direct onder een lamp, dan geeft het minder reflectie.",
+        "image_alt": "De achterkant van een identiteitskaart. De drie regels onderaan zijn gemarkeerd."
+      },
+      "residence_permit": {
+        "title": "Gebruik de achterkant van je verblijfsvergunning",
+        "body": "Houd je verblijfsvergunning voor de camera en zorg dat de hele achterkant goed zichtbaar is. Druk daarna op Start om te beginnen.",
+        "tip": "Leg de kaart niet direct onder een lamp, dan geeft het minder reflectie.",
+        "image_alt": "De achterkant van een verblijfsvergunning. De drie regels onderaan zijn gemarkeerd."
+      },
+      "driving_licence": {
+        "title": "Gebruik de achterkant van je rijbewijs",
+        "body": "Houd je rijbewijs voor de camera en zorg dat de hele achterkant goed zichtbaar is. Druk daarna op Start om te beginnen.",
+        "tip": "Leg het rijbewijs niet direct onder een lamp, dan geeft het minder reflectie.",
+        "image_alt": "De achterkant van een rijbewijs. De twee regels onderaan zijn gemarkeerd."
+      }
+    },
+    "nfc": {
+      "waiting_title": "Leg je telefoon op je {document}",
+      "waiting_body_passport": "Je paspoort mag dicht blijven.",
+      "waiting_body_card": "Leg de achterkant van je telefoon tegen de kaart.",
+      "reading_title": "Niet bewegen",
+      "reading_body": "Je {document} wordt gelezen.",
+      "reconnecting_title": "{Document} opnieuw zoeken…",
+      "session_ended_title": "Leg je telefoon opnieuw op je {document}",
+      "session_ended_body": "Je iPhone heeft het lezen onderbroken. Je gaat verder waar je was.",
+      "resume": "Verder lezen",
+      "waiting_nfc_title": "Wachten op NFC…",
+      "waiting_nfc_body": "Je iPhone geeft NFC zo weer vrij. Houd je telefoon op je {document}.",
+      "reposition_tip": "Til je telefoon even van je {document} en leg hem terug. Houd hem dan stil.",
+      "done_title": "Je {document} is gelezen",
+      "done_body": "Je kunt je telefoon weer oppakken.",
+      "off_title": "Zet NFC aan",
+      "off_body": "Daarmee leest je telefoon de chip in je {document}.",
+      "open_settings": "Open NFC-instellingen",
+      "waiting_image_alt": "Animatie: leg de achterkant van je telefoon op je dichte paspoort",
+      "reading_label": {
+        "passport": "Paspoort lezen",
+        "id_card": "Identiteitskaart lezen",
+        "residence_permit": "Verblijfsvergunning lezen",
+        "driving_licence": "Rijbewijs lezen"
+      }
+    }
+  },
   "mrz_scanner": {
     "glare_hint": "Reflectie op het document. Kantel het iets."
   },
@@ -824,40 +1086,22 @@
       }
     },
     "nfc": {
-      "introduction": "Je gaat nu de gegevens uit je rijbewijs lezen.\n\nHoud de achterkant van je telefoon tegen je rijbewijs aan. Druk vervolgens op start om het uitlezen te starten.",
-      "start_scanning": "Start uitlezen",
       "title": "Lees rijbewijs",
-      "nfc_enabled": "NFC ingeschakeld",
-      "nfc_disabled": "NFC uitgeschakeld",
       "reading": "Lezen...",
       "error": "Kon rijbewijs niet lezen.\nProbeer het opnieuw.",
       "nfc_not_supported": "NFC wordt niet ondersteund op dit apparaat.",
-      "nfc_disabled_explanation": "NFC is uitgeschakeld. Schakel NFC in via de systeeminstellingen en probeer het opnieuw.",
-      "nfc_interrupted": "Lezen onderbroken. Probeer opnieuw, houd uw telefoon stil op uw paspoort.",
-      "tip_1": "Beweeg uw telefoon niet. Het lezen duurt meestal slechts 10-20 seconden.",
-      "tip_2": "Houd de achterkant van uw telefoon tegen uw rijbewijs.",
-      "tip_3": "Problemen met lezen? Probeer de hoes van uw telefoon te verwijderen. Dit helpt vaak het NFC-signaal te versterken.",
-      "success": "Succes",
-      "success_explanation": "rijbewijs succesvol uitgelezen.",
+      "nfc_interrupted": "Lezen onderbroken. Probeer opnieuw, houd je telefoon stil op je rijbewijs.",
       "idle": "Klaar om rijbewijs te lezen",
       "cancelling": "Bezig met annuleren...",
-      "hold_near_photo_page": "Houd uw telefoon bij het rijbewijs",
       "cancelled": "Geannuleerd",
-      "connecting": "Verbinden met rijbewijs...",
       "finished": "Voltooid",
-      "reading_card_security": "De toegang van de NFC-chip wordt bepaald...",
-      "authenticating": "Authenticatie met rijbewijs...",
-      "reading_passport_data": "Rijbewijsgegevens lezen...",
-      "performing_security_verification": "Bezig met veiligheidsverificatie...",
       "completed_successfully": "Rijbewijs succesvol uitgelezen.",
       "error_generic": "Er is een fout opgetreden bij het lezen van het rijbewijs.",
       "failed_initiate_session": "Kan sessie met rijbewijs niet starten. Controleer de ingevoerde gegevens.",
-      "timeout_waiting_for_tag": "Time-out tijdens het wachten op rijbewijstag",
-      "tag_lost_try_again": "Tag is verloren. Probeer het opnieuw.",
-      "cancelled_by_user": "U heeft het scannen geannuleerd.",
+      "cancelled_by_user": "Je hebt het scannen geannuleerd.",
       "cancel_dialog": {
         "title": "Rijbewijs uitlezen annuleren?",
-        "explanation": "Weet u zeker dat u het uitlezen van uw rijbewijs wilt annuleren?",
+        "explanation": "Weet je zeker dat je het uitlezen van je rijbewijs wilt annuleren?",
         "confirm": "Ja",
         "decline": "Nee"
       }
@@ -886,43 +1130,73 @@
       }
     },
     "nfc": {
-      "introduction": "Je gaat nu de gegevens uit je identiteitskaart lezen.\n\nHoud de achterkant van je telefoon tegen je identiteitskaart aan. Druk vervolgens op start om het uitlezen te starten.",
-      "start_scanning": "Start uitlezen",
-      "title": "Identiteitskaart lezen",
-      "nfc_enabled": "NFC ingeschakeld",
-      "nfc_disabled": "NFC uitgeschakeld",
+      "title": "Lees identiteitskaart",
       "reading": "Lezen...",
       "error": "Kon identiteitskaart niet lezen.\nProbeer het opnieuw.",
       "nfc_not_supported": "NFC wordt niet ondersteund op dit apparaat.",
-      "nfc_disabled_explanation": "NFC is uitgeschakeld. Schakel NFC in via de systeeminstellingen en probeer het opnieuw.",
-      "nfc_interrupted": "Lezen onderbroken. Probeer opnieuw, houd uw telefoon stil op uw identiteitskaart.",
-      "tip_1": "Beweeg uw telefoon niet. Het lezen duurt meestal slechts 10-20 seconden.",
-      "tip_2": "Houd de achterkant van uw telefoon tegen uw identiteitskaart.",
-      "tip_3": "Problemen met lezen? Probeer de hoes van uw telefoon te verwijderen. Dit helpt vaak het NFC-signaal te versterken.",
-      "success": "Succes",
-      "success_explanation": "Identiteitskaart succesvol uitgelezen.",
+      "nfc_interrupted": "Lezen onderbroken. Probeer opnieuw, houd je telefoon stil op je identiteitskaart.",
       "idle": "Klaar om identiteitskaart te lezen",
       "cancelling": "Bezig met annuleren...",
-      "hold_near_photo_page": "Houd uw telefoon bij de identiteitskaart",
       "cancelled": "Geannuleerd",
-      "connecting": "Verbinden met identiteitskaart...",
       "finished": "Voltooid",
-      "reading_card_security": "De toegang van de NFC-chip wordt bepaald...",
-      "authenticating": "Authenticatie met identiteitskaart...",
-      "reading_passport_data": "Persoonsgegevens lezen...",
-      "performing_security_verification": "Bezig met veiligheidsverificatie...",
       "completed_successfully": "Identiteitskaart succesvol uitgelezen.",
       "error_generic": "Er is een fout opgetreden bij het lezen van de identiteitskaart.",
       "failed_initiate_session": "Kan sessie met identiteitskaart niet starten. Controleer de ingevoerde gegevens.",
-      "timeout_waiting_for_tag": "Time-out tijdens het wachten op tag",
-      "tag_lost_try_again": "Tag is verloren. Probeer het opnieuw.",
-      "cancelled_by_user": "U heeft het scannen geannuleerd.",
+      "cancelled_by_user": "Je hebt het scannen geannuleerd.",
       "cancel_dialog": {
         "title": "Uitlezen identiteitskaart annuleren?",
-        "explanation": "Weet u zeker dat u het uitlezen van uw identiteitskaart wilt annuleren?",
+        "explanation": "Weet je zeker dat je het uitlezen van je identiteitskaart wilt annuleren?",
         "confirm": "Ja",
         "decline": "Nee"
+      },
+      "wrong_document": "Dit is een verblijfsvergunning",
+      "wrong_document_tip": "Ga terug en kies Verblijfsvergunning."
+    }
+  },
+  "residence_permit": {
+    "scan": {
+      "title": "Verblijfsvergunning scannen",
+      "success": "Succes",
+      "success_explanation": "De verblijfsvergunning is succesvol gescand.",
+      "manual": "Voer handmatig in",
+      "error": "Kon verblijfsvergunning niet lezen.\nProbeer het opnieuw."
+    },
+    "manual": {
+      "title": "Voer gegevens van de verblijfsvergunning in",
+      "explanation": "We hebben het documentnummer, de geboortedatum en de vervaldatum van uw verblijfsvergunning nodig om toegang te krijgen tot de NFC-chip van het document.",
+      "fields": {
+        "document_nr": "Documentnummer",
+        "document_nr_required": "Documentnummer is verplicht",
+        "document_nr_invalid": "Documentnummer is ongeldig",
+        "date_of_birth": "Geboortedatum",
+        "date_of_birth_required": "Geboortedatum is verplicht",
+        "date_of_expiry": "Vervaldatum",
+        "date_of_expiry_required": "Vervaldatum is verplicht",
+        "date_invalid": "Datum is ongeldig"
       }
+    },
+    "nfc": {
+      "title": "Lees verblijfsvergunning",
+      "reading": "Lezen...",
+      "error": "Kon verblijfsvergunning niet lezen.\nProbeer het opnieuw.",
+      "nfc_not_supported": "NFC wordt niet ondersteund op dit apparaat.",
+      "nfc_interrupted": "Lezen onderbroken. Probeer opnieuw, houd je telefoon stil op je verblijfsvergunning.",
+      "idle": "Klaar om verblijfsvergunning te lezen",
+      "cancelling": "Bezig met annuleren...",
+      "cancelled": "Geannuleerd",
+      "finished": "Voltooid",
+      "completed_successfully": "Verblijfsvergunning succesvol uitgelezen.",
+      "error_generic": "Er is een fout opgetreden bij het lezen van de verblijfsvergunning.",
+      "failed_initiate_session": "Kan sessie met verblijfsvergunning niet starten. Controleer de ingevoerde gegevens.",
+      "cancelled_by_user": "Je hebt het scannen geannuleerd.",
+      "cancel_dialog": {
+        "title": "Uitlezen verblijfsvergunning annuleren?",
+        "explanation": "Weet je zeker dat je het uitlezen van je verblijfsvergunning wilt annuleren?",
+        "confirm": "Ja",
+        "decline": "Nee"
+      },
+      "wrong_document": "Dit is een ID-kaart",
+      "wrong_document_tip": "Ga terug en kies ID-kaart."
     }
   },
   "passport": {
@@ -948,40 +1222,22 @@
       }
     },
     "nfc": {
-      "introduction": "Je gaat nu de gegevens uit je paspoort lezen.\n\nHoud de achterkant van je telefoon tegen je passpoort aan. Druk vervolgens op start om het uitlezen te starten.",
-      "start_scanning": "Start uitlezen",
       "title": "Lees paspoort",
-      "nfc_enabled": "NFC ingeschakeld",
-      "nfc_disabled": "NFC uitgeschakeld",
       "reading": "Lezen...",
       "error": "Kon paspoort niet lezen.\nProbeer het opnieuw.",
       "nfc_not_supported": "NFC wordt niet ondersteund op dit apparaat.",
-      "nfc_disabled_explanation": "NFC is uitgeschakeld. Schakel NFC in via de systeeminstellingen en probeer het opnieuw.",
-      "nfc_interrupted": "Lezen onderbroken. Probeer opnieuw, houd uw telefoon stil op uw paspoort.",
-      "tip_1": "Beweeg uw telefoon niet. Het lezen duurt meestal slechts 10-20 seconden.",
-      "tip_2": "Houd de achterkant van uw telefoon tegen uw paspoort.",
-      "tip_3": "Problemen met lezen? Probeer de hoes van uw telefoon te verwijderen. Dit helpt vaak het NFC-signaal te versterken.",
-      "success": "Succes",
-      "success_explanation": "Paspoort succesvol uitgelezen.",
+      "nfc_interrupted": "Lezen onderbroken. Probeer opnieuw, houd je telefoon stil op je paspoort.",
       "idle": "Klaar om paspoort te lezen",
       "cancelling": "Bezig met annuleren...",
-      "hold_near_photo_page": "Houd uw telefoon bij het paspoort",
       "cancelled": "Geannuleerd",
-      "connecting": "Verbinden met paspoort...",
       "finished": "Voltooid",
-      "reading_card_security": "De toegang van de NFC-chip wordt bepaald...",
-      "authenticating": "Authenticatie met paspoort...",
-      "reading_passport_data": "Paspoortgegevens lezen...",
-      "performing_security_verification": "Bezig met veiligheidsverificatie...",
       "completed_successfully": "Paspoort succesvol uitgelezen.",
       "error_generic": "Er is een fout opgetreden bij het lezen van het paspoort.",
       "failed_initiate_session": "Kan sessie met paspoort niet starten. Controleer de ingevoerde gegevens.",
-      "timeout_waiting_for_tag": "Time-out tijdens het wachten op paspoorttag",
-      "tag_lost_try_again": "Tag is verloren. Probeer het opnieuw.",
-      "cancelled_by_user": "U heeft het scannen geannuleerd.",
+      "cancelled_by_user": "Je hebt het scannen geannuleerd.",
       "cancel_dialog": {
         "title": "Paspoortlezen annuleren?",
-        "explanation": "Weet u zeker dat u het paspoortlezen wilt annuleren?",
+        "explanation": "Weet je zeker dat je het paspoortlezen wilt annuleren?",
         "confirm": "Ja",
         "decline": "Nee"
       }

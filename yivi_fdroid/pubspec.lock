@@ -351,11 +351,11 @@ packages:
     dependency: transitive
     description:
       path: "."
-      ref: "v3.7.0"
-      resolved-ref: "6af23fe83a65f9c8dc0ec7995ea0f5cb180e2794"
+      ref: "yivi-3.7.0-1"
+      resolved-ref: b00aa8d36758f2fa2d3bbf0088eb0a67186b68b9
       url: "https://github.com/privacybydesign/flutter_nfc_kit.git"
     source: git
-    version: "3.6.1"
+    version: "3.7.0"
   flutter_plugin_android_lifecycle:
     dependency: transitive
     description:
@@ -964,8 +964,8 @@ packages:
     dependency: "direct overridden"
     description:
       path: "."
-      ref: master
-      resolved-ref: "0f361ed6e729e770c64ef59169934545643a3450"
+      ref: "47302073aa8d60d71d98717ffeafc2afa9cb9389"
+      resolved-ref: "47302073aa8d60d71d98717ffeafc2afa9cb9389"
       url: "https://github.com/privacybydesign/pc-dart.git"
     source: git
     version: "4.0.0"
@@ -1394,8 +1394,8 @@ packages:
     dependency: transitive
     description:
       path: vcmrtd
-      ref: "v4.1.0"
-      resolved-ref: fdc4e83a32de3199c6faeb6d1363c041eb88f926
+      ref: "v5.3.0"
+      resolved-ref: "0a07d49902a5652675d10b41f6e4964c232aaeb7"
       url: "https://github.com/privacybydesign/vcmrtd.git"
     source: git
     version: "2.0.0"
@@ -1576,4 +1576,4 @@ packages:
     version: "0.0.1"
 sdks:
   dart: ">=3.12.0 <4.0.0"
-  flutter: ">=3.44.0"
+  flutter: ">=3.47.0"

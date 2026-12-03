@@ -7,6 +7,7 @@ import "package:material_ui/material_ui.dart";
 import "../../data/irma_repository.dart";
 import "../../models/native_events.dart";
 import "../../models/return_url.dart";
+import "../../models/schemaless/schemaless_events.dart";
 import "../../models/schemaless/session_state.dart";
 import "../../models/schemaless/session_user_interaction.dart";
 import "../../models/session.dart";
@@ -17,6 +18,7 @@ import "../../util/navigation.dart";
 import "../../widgets/loading_indicator.dart";
 import "../error/session_error_screen.dart";
 import "../error/tx_code_lockout_screen.dart";
+import "../need_help/support_party.dart";
 import "call_info_screen.dart";
 import "widgets/arrow_back_screen.dart";
 import "widgets/disclosure_choices_overview.dart";
@@ -105,6 +107,16 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
   /// body with [ArrowBack] until they leave the app.
   bool _showArrowBack = false;
 
+  /// True once the user closed the error for a request that cannot be
+  /// satisfied. That close dismisses the session itself before it takes the
+  /// user back, so the dismissed state that follows must not pop the screen a
+  /// second time, and dispose must not dismiss it again.
+  bool _dismissedUnsatisfiable = false;
+
+  /// The type of the last error the phone vibrated for. An error screen is
+  /// built again on every rebuild, but should vibrate only once.
+  String? _hapticErrorType;
+
   @override
   void initState() {
     super.initState();
@@ -132,7 +144,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
         status == SessionStatus.success ||
         status == SessionStatus.error ||
         status == SessionStatus.dismissed;
-    if (!isTerminal) {
+    if (!isTerminal && !_dismissedUnsatisfiable) {
       _repo.bridgedDispatch(
         SessionUserInteractionEvent.dismiss(sessionId: widget.sessionId),
       );
@@ -195,6 +207,8 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
         // in-app launch doesn't leak into the next session.
         if (session.status == .dismissed) {
           _repo.clearInAppLaunches();
+          // _closeUnsatisfiableSession already takes the user back.
+          if (_dismissedUnsatisfiable) return _buildLoadingScreen(session);
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) {
               if (widget.hasUnderlyingSession) {
@@ -234,6 +248,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                 : _buildError(
                     session.error ??
                         SessionError(errorType: "unknown", info: ""),
+                    requestor: session.requestor,
                   ),
           // dismissed and success are handled above
           .dismissed || .success => _buildLoadingScreen(session),
@@ -245,6 +260,21 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
   }
 
   Widget _buildRequestPermission(SessionState session) {
+    // Nothing the user does in this session can satisfy the request, so say
+    // that rather than show choices that lead nowhere. Closing dismisses the
+    // session, which the requestor sees as cancelled.
+    final unsatisfiable = session.disclosurePlan?.isUnsatisfiable ?? false;
+    if (unsatisfiable) {
+      return _buildError(
+        SessionError(
+          errorType: SessionError.unsatisfiableRequest,
+          info: "the request asks for credentials that cannot be obtained",
+        ),
+        requestor: session.requestor,
+        onTapClose: _closeUnsatisfiableSession,
+      );
+    }
+
     // Show introduction screen for disclosure/signature sessions if not yet completed.
     if (_showIntroduction == true && session.type != SessionType.issuance) {
       return DisclosurePermissionIntroductionScreen(
@@ -632,9 +662,32 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     }
   }
 
-  Widget _buildError(SessionError error) {
-    HapticFeedback.heavyImpact();
-    return SessionErrorScreen(error: error, onTapClose: _closeSession);
+  /// Unlike the other errors, the session is still running here: the
+  /// requestor's page waits for it. Dismiss it first, so that page sees it
+  /// cancelled before [_closeSession] opens its return URL, and also when
+  /// the iOS back link keeps this screen mounted.
+  Future<void> _closeUnsatisfiableSession() {
+    if (!_dismissedUnsatisfiable) {
+      _dismissedUnsatisfiable = true;
+      _dismissSession();
+    }
+    return _closeSession();
+  }
+
+  Widget _buildError(
+    SessionError error, {
+    TrustedParty? requestor,
+    VoidCallback? onTapClose,
+  }) {
+    if (_hapticErrorType != error.errorType) {
+      _hapticErrorType = error.errorType;
+      HapticFeedback.heavyImpact();
+    }
+    return SessionErrorScreen(
+      error: error,
+      onTapClose: onTapClose ?? _closeSession,
+      organisation: SupportParty.resolveIn(_repo, requestor),
+    );
   }
 
   void _grantPreAuthorizedCode(

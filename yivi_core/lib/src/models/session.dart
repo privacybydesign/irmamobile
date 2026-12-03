@@ -335,7 +335,13 @@ class SessionError {
 
   final RemoteError? remoteError;
 
-  bool get reportable => !["https", "notSupported"].contains(errorType);
+  /// Set by the app, not irmago: the request asks for credentials the user
+  /// neither holds nor can obtain, for instance because they are no longer
+  /// issued. Only the organisation can fix that.
+  static const unsatisfiableRequest = "unsatisfiableRequest";
+
+  bool get reportable =>
+      !["https", "notSupported", unsatisfiableRequest].contains(errorType);
 
   factory SessionError.fromJson(Map<String, dynamic> json) {
     // Handle both snake_case (from bridge sessionError wrapper) and
@@ -415,6 +421,12 @@ class RequestorInfo {
 
   final List<String> hostnames;
 
+  /// Where end users reach the requestor's own support, from the requestor
+  /// scheme. Optional: most requestors have neither.
+  final String? supportEmail;
+
+  final String? supportUrl;
+
   RequestorInfo({
     required this.name,
     this.unverified = true,
@@ -423,6 +435,8 @@ class RequestorInfo {
     this.id,
     this.logo,
     this.logoPath,
+    this.supportEmail,
+    this.supportUrl,
   });
   factory RequestorInfo.fromJson(Map<String, dynamic> json) =>
       _$RequestorInfoFromJson(json);

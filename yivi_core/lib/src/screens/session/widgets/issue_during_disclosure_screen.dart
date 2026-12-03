@@ -96,7 +96,10 @@ class _IssueDuringDisclosureScreenState
         session?.disclosurePlan?.issueDuringDisclosure?.issuedCredentialIds ??
         const {};
     CredentialDescriptor? currentCredential;
-    if (currentStepIndex != null) {
+    // The session screen shows that the request cannot be completed instead of
+    // a step without options, but this screen may build once more meanwhile.
+    if (currentStepIndex != null &&
+        steps[currentStepIndex].options.isNotEmpty) {
       final bundle = steps[currentStepIndex]
           .options[wizardState.selectedOptionPerStep[currentStepIndex]];
       for (final descriptor in bundle.credentials) {

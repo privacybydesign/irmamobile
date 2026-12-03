@@ -70,6 +70,24 @@ void main() {
   });
 
   group("findCurrentStepIndex", () {
+    test("a step without options stays open instead of throwing", () {
+      // irmago sends this when nothing requested can be obtained (YIV-752).
+      final steps = [
+        _step([
+          _bundle(["a"]),
+        ]),
+        _step([]),
+      ];
+      expect(
+        IssueDuringDisclosureNotifier.findCurrentStepIndex(
+          steps,
+          const [0, 0],
+          {"a": "x"},
+        ),
+        1,
+      );
+    });
+
     test("returns 0 when nothing is issued", () {
       final steps = [
         _step([
@@ -209,16 +227,6 @@ void main() {
         ),
         null,
       );
-    });
-  });
-
-  group("IssuanceStep contract", () {
-    test("rejects empty options at the boundary", () {
-      // Empty options would cause a RangeError when call sites index
-      // steps[currentStepIndex].options[selectedIndex]. We catch this at
-      // the deserialization boundary instead, so a malformed backend
-      // response is surfaced clearly rather than crashing the UI.
-      expect(() => _step(const []), throwsArgumentError);
     });
   });
 }

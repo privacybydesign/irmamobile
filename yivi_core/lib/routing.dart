@@ -6,6 +6,7 @@ import "package:go_router/go_router.dart";
 import "package:material_ui/material_ui.dart";
 import "package:mrz_parser/mrz_parser.dart";
 import "package:rxdart/rxdart.dart";
+import "package:vcmrtd/vcmrtd.dart" show DocumentType;
 
 import "src/data/irma_repository.dart";
 import "src/models/enrollment_status.dart";
@@ -13,15 +14,23 @@ import "src/models/log_entry.dart";
 import "src/models/mrz.dart";
 import "src/models/translated_value.dart";
 import "src/models/version_information.dart";
+import "src/providers/app_integrity_provider.dart";
+import "src/providers/device_security_provider.dart";
 import "src/providers/irma_repository_provider.dart";
+import "src/providers/ocr_processor_provider.dart";
 import "src/providers/rooted_device_detector_provider.dart";
 import "src/screens/activity/activity_detail_screen.dart";
 import "src/screens/add_data/schemaless_add_data_details_screen.dart";
 import "src/screens/add_data/schemaless_add_data_screen.dart";
+import "src/screens/app_integrity/app_integrity.dart";
+import "src/screens/app_integrity/app_integrity_blocked_screen.dart";
 import "src/screens/change_language/change_language_screen.dart";
 import "src/screens/change_pin/change_pin_screen.dart";
 import "src/screens/data/schemaless_credentials_details_screen.dart";
 import "src/screens/debug/debug_screen.dart";
+import "src/screens/device_lock/device_lock_required_screen.dart";
+import "src/screens/device_lock/device_security.dart";
+import "src/screens/embedded_issuance_flows/documents/document_instruction_screen.dart";
 import "src/screens/embedded_issuance_flows/documents/driving_licence_mrz_manual_entry_screen.dart";
 import "src/screens/embedded_issuance_flows/documents/mrz_reader_screen.dart";
 import "src/screens/embedded_issuance_flows/documents/nfc_reading_screen.dart";
@@ -33,7 +42,6 @@ import "src/screens/embedded_issuance_flows/email/email_issuance_screen.dart";
 import "src/screens/embedded_issuance_flows/sms/sms_issuance_screen.dart";
 import "src/screens/enrollment/enrollment_screen.dart";
 import "src/screens/error/error_screen.dart";
-import "src/screens/help/help_screen.dart";
 import "src/screens/home/home_screen.dart";
 import "src/screens/issue_wizard/issue_wizard.dart";
 import "src/screens/issue_wizard/widgets/issue_wizard_success_screen.dart";
@@ -44,7 +52,6 @@ import "src/screens/pin/pin_screen.dart";
 import "src/screens/required_update/required_update_screen.dart";
 import "src/screens/reset_pin/reset_pin_screen.dart";
 import "src/screens/rooted_warning/repository.dart";
-import "src/screens/rooted_warning/rooted_device_detector.dart";
 import "src/screens/rooted_warning/rooted_warning_screen.dart";
 import "src/screens/session/session_screen.dart";
 import "src/screens/session/unknown_session_screen.dart";
@@ -59,7 +66,30 @@ final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 GoRouter createRouter(BuildContext buildContext, WidgetRef ref) {
   final repo = IrmaRepositoryProvider.of(buildContext);
   final rootedDeviceDetector = ref.read(rootedDeviceDetectorProvider);
-  final redirectionTriggers = RedirectionListenable(repo, rootedDeviceDetector);
+  final deviceLockRequirement = DeviceLockRequirement(
+    ref.read(deviceSecurityProvider),
+  );
+  final appIntegrityGuard = AppIntegrityGuard(ref.read(appIntegrityProvider));
+  // The warning that is due. The redirect only needs to know that there is
+  // one; the warning screen follows which one, so that accepting the first
+  // makes way for the second without leaving the route.
+  final pendingRisk = BehaviorSubject<DeviceRisk?>()
+    ..addStream(
+      pendingDeviceRisk(
+        preferences: repo.preferences,
+        rooted: rootedDeviceDetector.isDeviceRooted(),
+        untrustedEnvironment: appIntegrityGuard.firstReport.then(
+          (report) => report.untrustedEnvironment,
+        ),
+      ),
+    );
+  final risksToWarnAbout = pendingRisk.whereNotNull();
+  final redirectionTriggers = RedirectionListenable(
+    repo,
+    pendingRisk.map((risk) => risk != null),
+    deviceLockRequirement,
+    appIntegrityGuard,
+  );
 
   return GoRouter(
     navigatorKey: rootNavigatorKey,
@@ -134,7 +164,6 @@ GoRouter createRouter(BuildContext buildContext, WidgetRef ref) {
               );
             },
           ),
-          GoRoute(path: "help", builder: (context, state) => HelpScreen()),
           GoRoute(
             path: "add_data",
             builder: (context, state) => SchemalessAddDataScreen(),
@@ -228,14 +257,35 @@ GoRouter createRouter(BuildContext buildContext, WidgetRef ref) {
         },
       ),
       GoRoute(
+        path: "/device_lock_required",
+        builder: (context, state) {
+          return DeviceLockRequiredScreen(
+            onOpenSettingsPressed: deviceLockRequirement.openSecuritySettings,
+            onCheckAgainPressed: deviceLockRequirement.recheck,
+            onContinueAnywayPressed: deviceLockRequirement.skipForDebugging,
+          );
+        },
+      ),
+      GoRoute(
+        path: "/app_integrity_blocked",
+        builder: (context, state) => const AppIntegrityBlockedScreen(),
+      ),
+      GoRoute(
         path: "/rooted_warning",
         builder: (context, state) {
-          return RootedWarningScreen(
-            onAcceptRiskButtonPressed: () {
-              DetectRootedDeviceIrmaPrefsRepository(
-                preferences: repo.preferences,
-                detector: rootedDeviceDetector,
-              ).setHasAcceptedRootedDeviceRisk();
+          return StreamBuilder<DeviceRisk>(
+            stream: risksToWarnAbout,
+            initialData: pendingRisk.valueOrNull,
+            builder: (context, snapshot) {
+              final risk = snapshot.data ?? DeviceRisk.rooted;
+              // The button accepts the risk the screen explains, and only
+              // that one.
+              return RootedWarningScreen(
+                key: ValueKey(risk),
+                explanationTranslationKey: risk.explanationTranslationKey,
+                onAcceptRiskButtonPressed: () =>
+                    acceptDeviceRisk(repo.preferences, risk),
+              );
             },
           );
         },
@@ -265,6 +315,22 @@ GoRouter createRouter(BuildContext buildContext, WidgetRef ref) {
         path: "/mrz",
         builder: (context, state) => Container(),
         routes: [
+          GoRoute(
+            path: "/instructions/:type",
+            builder: (context, state) {
+              final documentType = DocumentType.values.byName(
+                state.pathParameters["type"]!,
+              );
+              return DocumentInstructionScreen(
+                documentType: documentType,
+                onCancel: context.pop,
+                onStart: () => context.pushDocumentCapture(
+                  documentType,
+                  ocrProcessor: ref.read(ocrProcessorProvider),
+                ),
+              );
+            },
+          ),
           GoRoute(
             path: "/manual_entry",
             builder: (context, state) => Container(),
@@ -344,6 +410,43 @@ GoRouter createRouter(BuildContext buildContext, WidgetRef ref) {
                     onCancel: context.pop,
                     onContinue: (data) {
                       context.pushIdCardNfcReadingScreen(
+                        PassportNfcReadingRouteParams(
+                          documentNumber: data.documentNr,
+                          dateOfBirth: data.dateOfBirth,
+                          dateOfExpiry: data.expiryDate,
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+              GoRoute(
+                path: "/residence_permit",
+                builder: (context, state) {
+                  return PassportMrzManualEntryScreen(
+                    translationKeys: PassportMrzManualEntryTranslationKeys(
+                      title: "residence_permit.manual.title",
+                      explanation: "residence_permit.manual.explanation",
+                      dateOfBirth:
+                          "residence_permit.manual.fields.date_of_birth",
+                      dateOfBirthRequired:
+                          "residence_permit.manual.fields.date_of_birth_required",
+                      dateOfExpiry:
+                          "residence_permit.manual.fields.date_of_expiry",
+                      dateOfExpiryRequired:
+                          "residence_permit.manual.fields.date_of_expiry_required",
+                      documentNumber:
+                          "residence_permit.manual.fields.document_nr",
+                      documentNumberRequired:
+                          "residence_permit.manual.fields.document_nr_required",
+                      documentNumberInvalid:
+                          "residence_permit.manual.fields.document_nr_invalid",
+                      dateInvalid:
+                          "residence_permit.manual.fields.date_invalid",
+                    ),
+                    onCancel: context.pop,
+                    onContinue: (data) {
+                      context.pushResidencePermitNfcReadingScreen(
                         PassportNfcReadingRouteParams(
                           documentNumber: data.documentNr,
                           dateOfBirth: data.dateOfBirth,
@@ -458,6 +561,37 @@ GoRouter createRouter(BuildContext buildContext, WidgetRef ref) {
                   );
                 },
               ),
+              GoRoute(
+                path: "/residence_permit",
+                builder: (context, state) {
+                  return MrzReaderScreen(
+                    overlayBuilder: ({required success, required child}) =>
+                        IdCardMrzCameraOverlay(success: success, child: child),
+                    translationKeys: MrzReaderTranslationKeys(
+                      title: "residence_permit.scan.title",
+                      manualEntryButton: "residence_permit.scan.manual",
+                      error: "residence_permit.scan.error",
+                      success: "residence_permit.scan.success",
+                      successExplanation:
+                          "residence_permit.scan.success_explanation",
+                    ),
+                    onSuccess: (mrzResult) {
+                      final r = mrzResult as PassportMrzResult;
+                      context.pushResidencePermitNfcReadingScreen(
+                        PassportNfcReadingRouteParams(
+                          documentNumber: r.documentNumber,
+                          dateOfBirth: r.birthDate,
+                          dateOfExpiry: r.expiryDate,
+                          countryCode: r.countryCode,
+                        ),
+                      );
+                    },
+                    onManualAdd: context.pushResidencePermitManualEntryScreen,
+                    onCancel: context.pop,
+                    mrzParser: IdCardMrzParser(),
+                  );
+                },
+              ),
             ],
           ),
         ],
@@ -484,34 +618,11 @@ GoRouter createRouter(BuildContext buildContext, WidgetRef ref) {
                   error: "driving_licence.nfc.error",
                   errorGeneric: "driving_licence.nfc.error_generic",
                   title: "driving_licence.nfc.title",
-                  nfcDisabled: "driving_licence.nfc.nfc_disabled",
-                  nfcEnabled: "driving_licence.nfc.nfc_enabled",
-                  introduction: "driving_licence.nfc.introduction",
-                  startScanning: "driving_licence.nfc.start_scanning",
-                  nfcDisabledExplanation:
-                      "driving_licence.nfc.nfc_disabled_explanation",
-                  holdNearPhotoPage: "driving_licence.nfc.hold_near_photo_page",
-                  tip1: "driving_licence.nfc.tip_1",
-                  tip2: "driving_licence.nfc.tip_2",
-                  tip3: "driving_licence.nfc.tip_3",
-                  successExplanation: "driving_licence.nfc.success_explanation",
                   cancelledByUser: "driving_licence.nfc.cancelled_by_user",
                   cancelled: "driving_licence.nfc.cancelled",
                   cancelling: "driving_licence.nfc.cancelling",
-                  connecting: "driving_licence.nfc.connecting",
-                  readingCardSecurity:
-                      "driving_licence.nfc.reading_card_security",
-                  readingDocumentData:
-                      "driving_licence.nfc.reading_passport_data",
-                  authenticating: "driving_licence.nfc.authenticating",
-                  performingSecurityVerification:
-                      "driving_licence.nfc.performing_security_verification",
-                  timeoutWaitingForTag:
-                      "driving_licence.nfc.timeout_waiting_for_tag",
-                  tagLostTryAgain: "driving_licence.nfc.tag_lost_try_again",
                   failedToInitiateSession:
-                      "driving_licence.nfc.failed_to_initiate_session",
-                  success: "driving_licence.nfc.success",
+                      "driving_licence.nfc.failed_initiate_session",
                 ),
                 mrz: ScannedDrivingLicenceMrz(
                   documentNumber: args.documentNumber,
@@ -540,31 +651,11 @@ GoRouter createRouter(BuildContext buildContext, WidgetRef ref) {
                   error: "passport.nfc.error",
                   errorGeneric: "passport.nfc.error_generic",
                   title: "passport.nfc.title",
-                  nfcDisabled: "passport.nfc.nfc_disabled",
-                  nfcEnabled: "passport.nfc.nfc_enabled",
-                  introduction: "passport.nfc.introduction",
-                  startScanning: "passport.nfc.start_scanning",
-                  nfcDisabledExplanation:
-                      "passport.nfc.nfc_disabled_explanation",
-                  holdNearPhotoPage: "passport.nfc.hold_near_photo_page",
-                  tip1: "passport.nfc.tip_1",
-                  tip2: "passport.nfc.tip_2",
-                  tip3: "passport.nfc.tip_3",
-                  successExplanation: "passport.nfc.success_explanation",
                   cancelledByUser: "passport.nfc.cancelled_by_user",
                   cancelled: "passport.nfc.cancelled",
                   cancelling: "passport.nfc.cancelling",
-                  connecting: "passport.nfc.connecting",
-                  readingCardSecurity: "passport.nfc.reading_card_security",
-                  readingDocumentData: "passport.nfc.reading_passport_data",
-                  authenticating: "passport.nfc.authenticating",
-                  performingSecurityVerification:
-                      "passport.nfc.performing_security_verification",
-                  timeoutWaitingForTag: "passport.nfc.timeout_waiting_for_tag",
-                  tagLostTryAgain: "passport.nfc.tag_lost_try_again",
                   failedToInitiateSession:
-                      "passport.nfc.failed_to_initiate_session",
-                  success: "passport.nfc.success",
+                      "passport.nfc.failed_initiate_session",
                 ),
                 mrz: ScannedPassportMrz(
                   documentNumber: args.documentNumber,
@@ -592,31 +683,13 @@ GoRouter createRouter(BuildContext buildContext, WidgetRef ref) {
                   error: "id_card.nfc.error",
                   errorGeneric: "id_card.nfc.error_generic",
                   title: "id_card.nfc.title",
-                  nfcDisabled: "id_card.nfc.nfc_disabled",
-                  nfcEnabled: "id_card.nfc.nfc_enabled",
-                  introduction: "id_card.nfc.introduction",
-                  startScanning: "id_card.nfc.start_scanning",
-                  nfcDisabledExplanation:
-                      "id_card.nfc.nfc_disabled_explanation",
-                  holdNearPhotoPage: "id_card.nfc.hold_near_photo_page",
-                  tip1: "id_card.nfc.tip_1",
-                  tip2: "id_card.nfc.tip_2",
-                  tip3: "id_card.nfc.tip_3",
-                  successExplanation: "id_card.nfc.success_explanation",
                   cancelledByUser: "id_card.nfc.cancelled_by_user",
                   cancelled: "id_card.nfc.cancelled",
                   cancelling: "id_card.nfc.cancelling",
-                  connecting: "id_card.nfc.connecting",
-                  readingCardSecurity: "id_card.nfc.reading_card_security",
-                  readingDocumentData: "id_card.nfc.reading_passport_data",
-                  authenticating: "id_card.nfc.authenticating",
-                  performingSecurityVerification:
-                      "id_card.nfc.performing_security_verification",
-                  timeoutWaitingForTag: "id_card.nfc.timeout_waiting_for_tag",
-                  tagLostTryAgain: "id_card.nfc.tag_lost_try_again",
                   failedToInitiateSession:
-                      "id_card.nfc.failed_to_initiate_session",
-                  success: "id_card.nfc.success",
+                      "id_card.nfc.failed_initiate_session",
+                  wrongDocument: "id_card.nfc.wrong_document",
+                  wrongDocumentTip: "id_card.nfc.wrong_document_tip",
                 ),
                 mrz: ScannedIdCardMrz(
                   documentNumber: args.documentNumber,
@@ -628,10 +701,56 @@ GoRouter createRouter(BuildContext buildContext, WidgetRef ref) {
               );
             },
           ),
+          GoRoute(
+            path: "/residence_permit",
+            builder: (context, state) {
+              final args = PassportNfcReadingRouteParams.fromQueryParams(
+                state.uri.queryParameters,
+              );
+              return NfcReadingScreen(
+                translationKeys: NfcReadingTranslationKeys(
+                  cancelDialogTitle: "residence_permit.nfc.cancel_dialog.title",
+                  cancelDialogExplanation:
+                      "residence_permit.nfc.cancel_dialog.explanation",
+                  cancelDialogDecline:
+                      "residence_permit.nfc.cancel_dialog.decline",
+                  cancelDialogConfirm:
+                      "residence_permit.nfc.cancel_dialog.confirm",
+                  error: "residence_permit.nfc.error",
+                  errorGeneric: "residence_permit.nfc.error_generic",
+                  title: "residence_permit.nfc.title",
+                  cancelledByUser: "residence_permit.nfc.cancelled_by_user",
+                  cancelled: "residence_permit.nfc.cancelled",
+                  cancelling: "residence_permit.nfc.cancelling",
+                  failedToInitiateSession:
+                      "residence_permit.nfc.failed_initiate_session",
+                  wrongDocument: "residence_permit.nfc.wrong_document",
+                  wrongDocumentTip: "residence_permit.nfc.wrong_document_tip",
+                ),
+                mrz: ScannedIdCardMrz(
+                  documentNumber: args.documentNumber,
+                  countryCode: args.countryCode ?? "",
+                  dateOfBirth: args.dateOfBirth,
+                  dateOfExpiry: args.dateOfExpiry,
+                  documentType: .residencePermit,
+                ),
+                onCancel: context.goHomeScreen,
+              );
+            },
+          ),
         ],
       ),
     ],
     redirect: (context, state) {
+      if (redirectionTriggers.value.integrityBlocked) {
+        return "/app_integrity_blocked";
+      }
+      if (redirectionTriggers.value.deviceLockRequired) {
+        return "/device_lock_required";
+      }
+      if (state.matchedLocation == "/device_lock_required") {
+        return "/loading";
+      }
       if (redirectionTriggers.value.showDeviceRootedWarning) {
         return "/rooted_warning";
       }
@@ -671,9 +790,16 @@ class RouteNotFoundScreen extends StatelessWidget {
 class RedirectionListenable extends ValueNotifier<RedirectionTriggers> {
   late final Stream<RedirectionTriggers> _streamSubscription;
 
-  RedirectionListenable(IrmaRepository repo, RootedDeviceDetector detector)
-    : super(RedirectionTriggers.withDefaults()) {
-    final warningStream = _displayDeviceIsRootedWarning(repo, detector);
+  /// [warningStream] says whether a warning about the device or the
+  /// environment the app runs in is still to be shown.
+  RedirectionListenable(
+    IrmaRepository repo,
+    Stream<bool> warningStream,
+    DeviceLockRequirement deviceLockRequirement,
+    AppIntegrityGuard appIntegrityGuard,
+  ) : super(RedirectionTriggers.withDefaults()) {
+    final integrityBlockedStream = appIntegrityGuard.blocked;
+    final deviceLockStream = deviceLockRequirement.lockRequired;
     final infoStream = repo
         .getVersionInformation()
         .map<VersionInformation?>((version) => version)
@@ -682,13 +808,24 @@ class RedirectionListenable extends ValueNotifier<RedirectionTriggers> {
     final enrollmentStream = repo.getEnrollmentStatus();
 
     // combine the streams into one
-    _streamSubscription = Rx.combineLatest4(
+    _streamSubscription = Rx.combineLatest6(
+      integrityBlockedStream,
+      deviceLockStream,
       warningStream,
       infoStream,
       nameChangedStream,
       enrollmentStream,
-      (deviceRootedWarning, versionInfo, nameChangedWarning, enrollment) {
+      (
+        integrityBlocked,
+        deviceLockRequired,
+        deviceRootedWarning,
+        versionInfo,
+        nameChangedWarning,
+        enrollment,
+      ) {
         return RedirectionTriggers(
+          integrityBlocked: integrityBlocked,
+          deviceLockRequired: deviceLockRequired,
           showDeviceRootedWarning: deviceRootedWarning,
           showNameChangedMessage: nameChangedWarning,
           versionInformation: versionInfo,
@@ -707,12 +844,16 @@ class RedirectionListenable extends ValueNotifier<RedirectionTriggers> {
 }
 
 class RedirectionTriggers {
+  final bool integrityBlocked;
+  final bool deviceLockRequired;
   final bool showDeviceRootedWarning;
   final bool showNameChangedMessage;
   final VersionInformation? versionInformation;
   final EnrollmentStatus enrollmentStatus;
 
   RedirectionTriggers({
+    this.integrityBlocked = false,
+    this.deviceLockRequired = false,
     required this.showDeviceRootedWarning,
     required this.showNameChangedMessage,
     required this.versionInformation,
@@ -721,17 +862,23 @@ class RedirectionTriggers {
 
   RedirectionTriggers.withDefaults()
     : enrollmentStatus = .undetermined,
+      integrityBlocked = false,
+      deviceLockRequired = false,
       showDeviceRootedWarning = false,
       showNameChangedMessage = false,
       versionInformation = null;
 
   RedirectionTriggers copyWith({
+    bool? integrityBlocked,
+    bool? deviceLockRequired,
     bool? showDeviceRootedWarning,
     bool? showNameChangedMessage,
     VersionInformation? versionInformation,
     EnrollmentStatus? enrollmentStatus,
   }) {
     return RedirectionTriggers(
+      integrityBlocked: integrityBlocked ?? this.integrityBlocked,
+      deviceLockRequired: deviceLockRequired ?? this.deviceLockRequired,
       showDeviceRootedWarning:
           showDeviceRootedWarning ?? this.showDeviceRootedWarning,
       showNameChangedMessage:
@@ -747,6 +894,8 @@ class RedirectionTriggers {
       return true;
     }
     return other is RedirectionTriggers &&
+        integrityBlocked == other.integrityBlocked &&
+        deviceLockRequired == other.deviceLockRequired &&
         showDeviceRootedWarning == other.showDeviceRootedWarning &&
         showNameChangedMessage == other.showNameChangedMessage &&
         versionInformation == other.versionInformation &&
@@ -755,36 +904,16 @@ class RedirectionTriggers {
 
   @override
   String toString() {
-    return "enroll: $enrollmentStatus, rooted: $showDeviceRootedWarning, name: $showNameChangedMessage, version: $versionInformation";
+    return "integrity blocked: $integrityBlocked, enroll: $enrollmentStatus, device lock required: $deviceLockRequired, rooted: $showDeviceRootedWarning, name: $showNameChangedMessage, version: $versionInformation";
   }
 
   @override
   int get hashCode => Object.hash(
+    integrityBlocked,
+    deviceLockRequired,
     showNameChangedMessage,
     showDeviceRootedWarning,
     versionInformation,
     enrollmentStatus,
   );
-}
-
-Stream<bool> _displayDeviceIsRootedWarning(
-  IrmaRepository irmaRepo,
-  RootedDeviceDetector detector,
-) {
-  final repo = DetectRootedDeviceIrmaPrefsRepository(
-    preferences: irmaRepo.preferences,
-    detector: detector,
-  );
-  final streamController = StreamController<bool>();
-  repo.isDeviceRooted().then((isRooted) {
-    if (isRooted) {
-      repo
-          .hasAcceptedRootedDeviceRisk()
-          .map((acceptedRisk) => !acceptedRisk)
-          .pipe(streamController);
-    } else {
-      streamController.add(false);
-    }
-  });
-  return streamController.stream;
 }
