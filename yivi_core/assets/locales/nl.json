@@ -112,6 +112,7 @@
     "expired": "Verlopen",
     "revoked": "Ingetrokken",
     "not_obtainable": "Deze gegevens zijn niet op te halen. Neem contact op met {issuerName} om deze gegevens te krijgen.",
+    "deprecated": "Deze gegevens worden niet meer uitgegeven, dus je kunt ze niet vernieuwen. Bij Gegevens toevoegen zie je welke gegevens je nu kunt ophalen.",
     "boolean_yes": "Ja",
     "boolean_no": "Nee",
     "driving_licence_categories": {
@@ -386,6 +387,9 @@
       "organisation": "Het ging mis bij {org}",
       "organisation_unknown": "Het ging mis bij de organisatie",
       "organisation_body": "Je Yivi-app werkt goed. Probeer het later opnieuw.",
+      "unsatisfiable_request": "Je kunt dit verzoek niet afronden",
+      "unsatisfiable_request_body": "{org} vraagt om gegevens die je niet hebt en ook niet kunt ophalen, bijvoorbeeld omdat ze niet meer worden uitgegeven. Neem contact op met {org}.",
+      "unsatisfiable_request_body_no_organisation": "De organisatie vraagt om gegevens die je niet hebt en ook niet kunt ophalen, bijvoorbeeld omdat ze niet meer worden uitgegeven. Neem contact op met de organisatie.",
       "unknown_body": "Probeer het opnieuw. Gaat het weer mis? Dan zoekt Yivi uit of het aan de app ligt of aan {org}.",
       "unknown_body_no_organisation": "Probeer het opnieuw. Gaat het weer mis? Dan zoekt Yivi uit wat er aan de hand is."
     }
@@ -555,6 +559,7 @@
     "logged_out_toast": "Je bent uitgelogd"
   },
   "need_help": {
+    "bar_title": "Hulp",
     "the_organisation": "de organisatie",
     "start": {
       "title": "Waar loop je tegenaan?",

@@ -2,7 +2,7 @@ name: yivi
 description: "Yivi App"
 
 # A build number cannot be reused once a build is in use on Android.
-version: 8.5.0+4194525
+version: 8.5.1+4194526
 
 publish_to: none
 
