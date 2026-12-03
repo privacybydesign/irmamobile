@@ -1115,7 +1115,9 @@ class StageScene {
           up = tr(0.7, 1);
       changes
         ..[Pose.dx] = m(
-          m(floorX, mid, tr(0, 0.35, easeOut)),
+          // From rest: the stage stood still while the camera's tile went
+          // back onto the device.
+          m(floorX, mid, tr(0, 0.35)),
           c0[Pose.dx],
           tr(0.5, 1),
         )
@@ -1131,8 +1133,9 @@ class StageScene {
         ..[Pose.dy] = m(a[Pose.dy], c0[Pose.dy], up);
     }
     // The view draws back a little and looks left on the way, so the
-    // document stays whole while it slides clear.
-    final wide = tr(0, 0.35, easeOut) - tr(0.55, 1);
+    // document stays whole while it slides clear. It starts from rest, as
+    // everything does here: the stage stood still until now.
+    final wide = tr(0, 0.35) - tr(0.55, 1);
     changes[Pose.zoom] =
         p[Pose.zoom] * (1 - (document.opens ? 0.38 : 0.14) * wide);
     changes[Pose.fx] = p[Pose.fx] - (document.opens ? 80 : 20) * wide;

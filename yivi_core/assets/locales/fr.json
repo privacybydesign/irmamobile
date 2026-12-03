@@ -992,22 +992,22 @@
       "intro": {
         "passport": {
           "title": "Scannez votre passeport",
-          "body": "Ouvrez-le à la page avec votre photo.",
+          "body": "Ouvrez votre passeport à la page avec votre photo.",
           "image_alt": "Animation : un passeport fermé se couche et s'ouvre à la page avec la photo ; un téléphone passe au-dessus et lit les deux lignes du bas."
         },
         "id_card": {
           "title": "Scannez le verso de votre carte d'identité",
-          "body": "Retournez-la.",
+          "body": "Retournez votre carte d'identité.",
           "image_alt": "Animation : une carte d'identité se couche et se retourne ; un téléphone passe au-dessus et lit les trois lignes au bas du verso."
         },
         "residence_permit": {
           "title": "Scannez le verso de votre titre de séjour",
-          "body": "Retournez-le.",
+          "body": "Retournez votre titre de séjour.",
           "image_alt": "Animation : un titre de séjour se couche et se retourne ; un téléphone passe au-dessus et lit les trois lignes au bas du verso."
         },
         "driving_licence": {
           "title": "Scannez votre permis de conduire",
-          "body": "Posez-le à plat.",
+          "body": "Posez votre permis de conduire à plat.",
           "image_alt": "Animation : un permis de conduire se couche ; un téléphone passe au-dessus et lit la ligne au bas du recto."
         }
       },

@@ -312,6 +312,22 @@ void main() {
     });
   });
 
+  test("the swing up starts from rest: the stage stood still while the "
+      "camera's tile went back, so nothing on it sets off at speed", () {
+    for (final s in scenes) {
+      const frame = 1000 / 60;
+      Offset at(StagePose p) => s.deviceBounds(p).center;
+      Offset doc(StagePose p) => s.documentBounds(p).center;
+      final first = (at(s.rise(frame)) - at(s.layDone)).distance;
+      final firstDoc = (doc(s.rise(frame)) - doc(s.layDone)).distance;
+      // At most a tenth of a unit in the first frame, where the fastest
+      // frame of the swing moves several.
+      expect(first, lessThan(0.1), reason: name(s));
+      expect(firstDoc, lessThan(0.1), reason: name(s));
+      expect(s.rise(frame)[Pose.zoom], closeTo(s.layDone[Pose.zoom], 0.002));
+    }
+  });
+
   test("the sight lines: on in the camera introduction's loop; gone once "
       "read, before the device and the view swing up", () {
     for (final s in scenes) {

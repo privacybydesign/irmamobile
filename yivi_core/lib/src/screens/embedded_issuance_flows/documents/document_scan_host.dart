@@ -302,7 +302,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     _now += dt;
     final move = _move;
     if (move != null) {
-      move.u += dt;
+      if (!_sheetHolds(move, dt)) move.u += dt;
       if (move.u >= move.duration) {
         setState(() => _enter(move.to));
         // The cover is complete: the face check itself starts.
@@ -330,6 +330,26 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     _showStage();
     _sayWords();
     _sync();
+  }
+
+  /// How long the large check has waited for the system's reader sheet, and
+  /// how long the app has been active again since.
+  double _sheetWait = 0;
+  double _sheetGone = 0;
+
+  /// Whether the large check stays where it is this frame. An iPhone's
+  /// reader sheet lies over the stage after the read and resigns the app
+  /// active while it does: the check only goes back into the drawn phone a
+  /// moment after the app is active again, so the move is seen. Never
+  /// longer than four seconds.
+  bool _sheetHolds(_Move move, double dt) {
+    if (move.kind != _MoveKind.ringDone || move.u > 0) return false;
+    if (defaultTargetPlatform != TargetPlatform.iOS) return false;
+    final state = WidgetsBinding.instance.lifecycleState;
+    final active = state == null || state == AppLifecycleState.resumed;
+    _sheetWait += dt;
+    _sheetGone = active ? _sheetGone + dt : 0;
+    return _sheetGone < 120 && _sheetWait < 4000;
   }
 
   void _showStage() {
@@ -422,6 +442,8 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     } else if (page == StagePage.reading && to == StagePage.done) {
       final read = scene.readyAt(1, read: true);
       const back = StageTimes.ringBack;
+      _sheetWait = 0;
+      _sheetGone = 0;
       _move = _Move(
         _MoveKind.ringDone,
         to,

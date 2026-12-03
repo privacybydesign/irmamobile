@@ -992,22 +992,22 @@
       "intro": {
         "passport": {
           "title": "Scan your passport",
-          "body": "Open it on the photo page.",
+          "body": "Open your passport on the photo page.",
           "image_alt": "Animation: a closed passport lies down and opens on the photo page; a phone comes over it and reads the two lines at the bottom."
         },
         "id_card": {
           "title": "Scan the back of your ID-card",
-          "body": "Turn it over.",
+          "body": "Turn your ID-card over.",
           "image_alt": "Animation: an ID-card lies down and is turned over; a phone comes over it and reads the three lines at the bottom of the back."
         },
         "residence_permit": {
           "title": "Scan the back of your residence permit",
-          "body": "Turn it over.",
+          "body": "Turn your residence permit over.",
           "image_alt": "Animation: a residence permit lies down and is turned over; a phone comes over it and reads the three lines at the bottom of the back."
         },
         "driving_licence": {
           "title": "Scan your driving licence",
-          "body": "Lay it flat.",
+          "body": "Lay your driving licence flat.",
           "image_alt": "Animation: a driving licence lies down; a phone comes over it and reads the line at the bottom of the front."
         }
       },

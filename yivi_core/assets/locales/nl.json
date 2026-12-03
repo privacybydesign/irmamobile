@@ -995,22 +995,22 @@
       "intro": {
         "passport": {
           "title": "Lees de code met je camera",
-          "body": "Open het op de pagina met je foto.",
+          "body": "Open je paspoort op de pagina met je foto.",
           "image_alt": "Animatie: een gesloten paspoort gaat liggen en gaat open op de pagina met de foto; een telefoon komt erboven en leest de twee regels onderaan."
         },
         "id_card": {
           "title": "Scan de achterkant van je identiteitskaart",
-          "body": "Draai de kaart om.",
+          "body": "Draai je identiteitskaart om.",
           "image_alt": "Animatie: een identiteitskaart gaat liggen en wordt omgedraaid; een telefoon komt erboven en leest de drie regels onderaan de achterkant."
         },
         "residence_permit": {
           "title": "Scan de achterkant van je verblijfsvergunning",
-          "body": "Draai de kaart om.",
+          "body": "Draai je verblijfsvergunning om.",
           "image_alt": "Animatie: een verblijfsvergunning gaat liggen en wordt omgedraaid; een telefoon komt erboven en leest de drie regels onderaan de achterkant."
         },
         "driving_licence": {
           "title": "Scan je rijbewijs",
-          "body": "Leg het plat neer.",
+          "body": "Leg je rijbewijs plat neer.",
           "image_alt": "Animatie: een rijbewijs gaat liggen; een telefoon komt erboven en leest de regel onderaan de voorkant."
         }
       },

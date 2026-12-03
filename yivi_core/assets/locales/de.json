@@ -995,22 +995,22 @@
       "intro": {
         "passport": {
           "title": "Scannen Sie Ihren Reisepass",
-          "body": "Öffnen Sie ihn auf der Seite mit Ihrem Foto.",
+          "body": "Öffnen Sie Ihren Reisepass auf der Seite mit Ihrem Foto.",
           "image_alt": "Animation: Ein geschlossener Reisepass legt sich hin und öffnet sich auf der Seite mit dem Foto; ein Telefon kommt darüber und liest die zwei Zeilen unten."
         },
         "id_card": {
           "title": "Scannen Sie die Rückseite Ihres Personalausweises",
-          "body": "Drehen Sie ihn um.",
+          "body": "Drehen Sie Ihren Personalausweis um.",
           "image_alt": "Animation: Ein Personalausweis legt sich hin und wird umgedreht; ein Telefon kommt darüber und liest die drei Zeilen unten auf der Rückseite."
         },
         "residence_permit": {
           "title": "Scannen Sie die Rückseite Ihres Aufenthaltstitels",
-          "body": "Drehen Sie ihn um.",
+          "body": "Drehen Sie Ihren Aufenthaltstitel um.",
           "image_alt": "Animation: Ein Aufenthaltstitel legt sich hin und wird umgedreht; ein Telefon kommt darüber und liest die drei Zeilen unten auf der Rückseite."
         },
         "driving_licence": {
           "title": "Scannen Sie Ihren Führerschein",
-          "body": "Legen Sie ihn flach hin.",
+          "body": "Legen Sie Ihren Führerschein flach hin.",
           "image_alt": "Animation: Ein Führerschein legt sich hin; ein Telefon kommt darüber und liest die Zeile unten auf der Vorderseite."
         }
       },

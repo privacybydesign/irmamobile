@@ -36,7 +36,14 @@ DocumentType? wrongDocumentType(DocumentData document, DocumentType picked) {
 
 /// How long the done stage stays up after a successful read. Tests that do
 /// not look at it set it to zero.
-final nfcDoneHoldProvider = Provider<Duration>((ref) => DoneCheck.holdDuration);
+///
+/// Longer on iOS: the system's reader sheet covers the stage and takes a
+/// moment to slide away, and the check should be seen after it has.
+final nfcDoneHoldProvider = Provider<Duration>(
+  (ref) => defaultTargetPlatform == TargetPlatform.iOS
+      ? DoneCheck.holdDuration + const Duration(milliseconds: 900)
+      : DoneCheck.holdDuration,
+);
 
 /// The reader of [mrz]'s document.
 NotifierProvider<DocumentReader, DocumentReaderState> documentReaderOf(
