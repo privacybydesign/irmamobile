@@ -451,6 +451,11 @@ class Credential {
   /// without a scheme entry.
   final bool isSingleton;
 
+  /// The scheme no longer issues this type (it or its issuer is deprecated):
+  /// the card can still be shared, but not got again, so it has no
+  /// [issueUrl]. False when irmago does not send it.
+  final bool deprecated;
+
   Credential({
     required this.credentialId,
     required this.hash,
@@ -467,6 +472,7 @@ class Credential {
     this.issuanceDate,
     this.expiryDate,
     this.isSingleton = false,
+    this.deprecated = false,
   });
 
   /// Held as an mso_mdoc: its claim paths start with a namespace.
@@ -490,6 +496,7 @@ class Credential {
     issuanceDate: issuanceDate,
     expiryDate: expiryDate,
     isSingleton: isSingleton,
+    deprecated: deprecated,
   );
 
   factory Credential.fromJson(Map<String, dynamic> json) =>

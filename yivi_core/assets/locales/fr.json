@@ -980,7 +980,13 @@
         "id_card": "Lecture de la carte d'identité",
         "residence_permit": "Lecture du titre de séjour",
         "driving_licence": "Lecture du permis de conduire"
-      }
+      },
+      "reposition": "Éloignez un instant votre {document} du dos de l'appareil, puis rapprochez-les à nouveau sans bouger.",
+      "session_ended_title": "Remettez votre {document} contre votre {device}",
+      "session_ended_body": "Votre iPhone a interrompu la lecture. Vous reprendrez là où vous en étiez.",
+      "resume": "Continuer la lecture",
+      "waiting_nfc_title": "En attente de la NFC…",
+      "waiting_nfc_body": "Votre iPhone va bientôt libérer la NFC. Gardez votre {document} contre votre {device}."
     },
     "manual": {
       "document_nr_hint": "p. ex. NXC4R1P72",

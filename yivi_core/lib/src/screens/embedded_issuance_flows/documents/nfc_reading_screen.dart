@@ -38,6 +38,19 @@ enum NfcChipState {
   /// The chip is being read.
   reading,
 
+  /// The connection with the chip dropped while it was read, and the reader
+  /// tries again: the ring keeps its progress and the stage asks to take the
+  /// document away and hold it back.
+  reconnecting,
+
+  /// iOS ended the NFC session during the read (its sheet is gone): the ring
+  /// keeps its progress and the stage offers to read on.
+  sessionEnded,
+
+  /// iOS keeps NFC to itself for a moment after reading on was tapped; the
+  /// reader tries again by itself.
+  waitingForNfc,
+
   /// Read.
   done,
 
@@ -67,9 +80,26 @@ NfcChipState nfcChipStateOf(
     DocumentReaderSuccess() => NfcChipState.done,
     DocumentReaderCancelled() ||
     DocumentReaderCancelling() => NfcChipState.cancelled,
+    DocumentReaderReconnecting(waitingForNfc: true) =>
+      NfcChipState.waitingForNfc,
+    // Before the chip answered it is still the wait for it; after, the read
+    // is interrupted.
+    DocumentReaderReconnecting(:final previousState) => switch (nfcChipStateOf(
+      issuance,
+      previousState,
+    )) {
+      NfcChipState.waiting || NfcChipState.listening => NfcChipState.listening,
+      _ => NfcChipState.reconnecting,
+    },
+    DocumentReaderSessionEnded() => NfcChipState.sessionEnded,
     _ => NfcChipState.other,
   };
 }
+
+/// The request to take the document away and hold it back: while the reader
+/// tries again after the connection dropped, and under a read that failed
+/// for that.
+const nfcRepositionKey = "document_flow.nfc.reposition";
 
 /// The chip read of the stage: it starts the read at once, from Start on
 /// the chip introduction (on iOS that opens Apple's NFC sheet),
@@ -94,7 +124,7 @@ class NfcReadingScreen extends ConsumerStatefulWidget {
 const _errorPictureSize = 240.0;
 
 /// The stages this page shows itself.
-enum _NfcStage { waiting, reading, done, nfcOff }
+enum _NfcStage { waiting, reading, reconnecting, done, nfcOff }
 
 class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
     with WidgetsBindingObserver {
@@ -114,6 +144,15 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
 
   /// A text of this document's chip screen: `{document}.nfc.[part]`.
   String _k(String part) => widget.mrz.documentType.nfcKey(part);
+
+  /// The last read failed right after the connection dropped. vcmrtd reports
+  /// that as [DocumentReadingError.unknown], so this is how the page knows to
+  /// ask for the document to be held back.
+  bool _failedAfterConnectionLoss = false;
+
+  /// NFC was switched off during the read that failed: the page shows the
+  /// NFC-off stage and reads again once it is on.
+  bool _nfcSwitchedOff = false;
 
   /// Shown when the chip turns out to be the other card in ID-card format: a
   /// residence permit read as an ID card, or the other way round. Only the ID
@@ -161,16 +200,36 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
   }
 
   /// Back from the system settings: carry on once NFC is on. The reader keeps
-  /// reporting NFC as unavailable until it is reset.
+  /// reporting NFC as unavailable, or the read that NFC being switched off
+  /// broke as failed, until it is reset.
   Future<void> _recheckNfc() async {
-    if (ref.read(_reader) is! DocumentReaderNfcUnavailable) return;
+    if (!_waitsForNfc) return;
 
     final status = await ref
         .read(nfcStatusReaderProvider)()
         .catchError((_) => NfcStatus.notSupported);
-    if (!mounted || status != NfcStatus.enabled) return;
+    if (!mounted || !_waitsForNfc || status != NfcStatus.enabled) return;
 
+    setState(() => _nfcSwitchedOff = false);
     ref.read(_reader.notifier).reset();
+  }
+
+  bool get _waitsForNfc => switch (ref.read(_reader)) {
+    DocumentReaderNfcUnavailable() => true,
+    DocumentReaderFailed() => _nfcSwitchedOff,
+    _ => false,
+  };
+
+  /// After a failed read: was NFC switched off during it? vcmrtd takes that
+  /// for a chip that moved away. A failing status check counts as on, so
+  /// the page keeps the error and its retry.
+  Future<void> _checkNfcSwitchedOff() async {
+    final status = await ref
+        .read(nfcStatusReaderProvider)()
+        .catchError((_) => NfcStatus.enabled);
+    if (!mounted || status != NfcStatus.disabled) return;
+    if (ref.read(_reader) is! DocumentReaderFailed) return;
+    setState(() => _nfcSwitchedOff = true);
   }
 
   @override
@@ -254,6 +313,12 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
     final passportState = ref.watch(_reader);
 
     ref.listen(_reader, (previous, next) {
+      if (next is DocumentReaderFailed) {
+        _failedAfterConnectionLoss = previous is DocumentReaderReconnecting;
+        _checkNfcSwitchedOff();
+      } else if (_nfcSwitchedOff) {
+        setState(() => _nfcSwitchedOff = false);
+      }
       if (next is DocumentReaderPending && previous is! DocumentReaderPending) {
         _autoStartScanning();
       }
@@ -266,7 +331,8 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
         (onStage != NfcChipState.cancelled || !_listensAtOnce)) {
       return const SizedBox.shrink();
     }
-    if (_stageFor(passportState) == _NfcStage.nfcOff) {
+    if (_stageFor(passportState) == _NfcStage.nfcOff ||
+        (passportState is DocumentReaderFailed && _nfcSwitchedOff)) {
       return _buildNfcOff(context);
     }
 
@@ -295,6 +361,16 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
     DocumentReaderReadingSOD() ||
     DocumentReaderActiveAuthentication() => _NfcStage.reading,
     DocumentReaderSuccess() => _NfcStage.done,
+    // Without a session (ended, or iOS still keeping NFC) no sheet shows
+    // this; a new one asks the same as the first.
+    DocumentReaderReconnecting(waitingForNfc: true) ||
+    DocumentReaderSessionEnded() => _NfcStage.waiting,
+    DocumentReaderReconnecting(:final previousState) => switch (_stageFor(
+      previousState,
+    )) {
+      _NfcStage.waiting => _NfcStage.waiting,
+      _ => _NfcStage.reconnecting,
+    },
     _ => null,
   };
 
@@ -421,6 +497,9 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
       _NfcStage.reading => context.tr("$keys.reading", {
         "percent": "${(progressForState(state) * 100).round()}",
       }),
+      _NfcStage.reconnecting => context.tr(nfcRepositionKey, {
+        "document": _documentName(context),
+      }),
       _NfcStage.done => context.tr("$keys.done"),
       _ => context.tr(_getTranslationKeyForState(state)),
     };
@@ -428,9 +507,10 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
 
   String _readingErrorToHintKey(DocumentReadingError error) {
     return switch (error) {
+      // A lost connection: the same request as while the reader tried again.
+      .tagLost || .timeoutWaitingForTag => nfcRepositionKey,
+      .unknown when _failedAfterConnectionLoss => nfcRepositionKey,
       .unknown => _k("error_generic"),
-      .timeoutWaitingForTag => _k("timeout_waiting_for_tag"),
-      .tagLost => _k("tag_lost_try_again"),
       .failedToInitiateSession => _k("failed_to_initiate_session"),
       .invalidatedByUser => "",
     };

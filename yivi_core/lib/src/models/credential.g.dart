@@ -314,6 +314,7 @@ Credential _$CredentialFromJson(Map<String, dynamic> json) => Credential(
   issuanceDate: (json['issuance_date'] as num?)?.toInt(),
   expiryDate: (json['expiry_date'] as num?)?.toInt(),
   isSingleton: json['is_singleton'] as bool? ?? false,
+  deprecated: json['deprecated'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$CredentialToJson(Credential instance) =>
@@ -336,4 +337,5 @@ Map<String, dynamic> _$CredentialToJson(Credential instance) =>
       'revocation_supported': instance.revocationSupported,
       'issue_url': instance.issueUrl,
       'is_singleton': instance.isSingleton,
+      'deprecated': instance.deprecated,
     };

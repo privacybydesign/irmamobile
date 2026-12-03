@@ -980,7 +980,13 @@
         "id_card": "Reading ID-card",
         "residence_permit": "Reading residence permit",
         "driving_licence": "Reading driving licence"
-      }
+      },
+      "reposition": "Take your {document} away for a moment, then hold it against the back again and keep it still.",
+      "session_ended_title": "Hold your {document} against your {device} again",
+      "session_ended_body": "Your iPhone interrupted the reading. You'll carry on where you left off.",
+      "resume": "Continue reading",
+      "waiting_nfc_title": "Waiting for NFC…",
+      "waiting_nfc_body": "Your iPhone will free up NFC shortly. Keep your {document} against your {device}."
     },
     "manual": {
       "document_nr_hint": "e.g. NXC4R1P72",

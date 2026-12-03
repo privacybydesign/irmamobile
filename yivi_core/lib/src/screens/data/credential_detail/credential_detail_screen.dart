@@ -378,6 +378,7 @@ class _Details extends ConsumerWidget {
       batchInstanceCountsRemaining: credential.batchInstanceCountsRemaining,
       credentialId: credential.credentialId,
       issueUrl: credential.issueUrl,
+      deprecated: credential.deprecated,
     );
     final format = _formatLabel(credential);
     final source = _sourceLabel(context, credential);
@@ -586,7 +587,25 @@ class _Details extends ConsumerWidget {
             value: printableDate(issued, lang),
           ),
         const SizedBox(height: YiviSpace.x24),
-        if (canReobtain)
+        // A type that is no longer issued has no issue URL, so no way to get
+        // it again: when the card would want renewing, say why.
+        if (status.showDeprecated)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              YiviSpace.x4,
+              0,
+              YiviSpace.x4,
+              YiviSpace.x16,
+            ),
+            child: Text(
+              context.tr("credential.deprecated"),
+              key: const Key("credential_detail_deprecated"),
+              style: palette
+                  .body(14)
+                  .copyWith(height: 20 / 14, color: palette.secondaryText),
+            ),
+          ),
+        if (canReobtain && !credential.deprecated)
           PillButton(
             key: const Key("credential_detail_reobtain"),
             style: PillStyle.neutral,

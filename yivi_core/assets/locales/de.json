@@ -983,7 +983,13 @@
         "id_card": "Personalausweis lesen",
         "residence_permit": "Aufenthaltstitel lesen",
         "driving_licence": "Führerschein lesen"
-      }
+      },
+      "reposition": "Nehmen Sie Ihren {document} kurz weg und halten Sie ihn dann wieder an die Rückseite. Halten Sie ihn dann still.",
+      "session_ended_title": "Halten Sie Ihren {document} wieder an Ihr {device}",
+      "session_ended_body": "Ihr iPhone hat das Lesen unterbrochen. Sie machen dort weiter, wo Sie aufgehört haben.",
+      "resume": "Weiterlesen",
+      "waiting_nfc_title": "Warten auf NFC…",
+      "waiting_nfc_body": "Ihr iPhone gibt NFC gleich wieder frei. Halten Sie Ihren {document} an Ihr {device}."
     },
     "manual": {
       "document_nr_hint": "z. B. NXC4R1P72",

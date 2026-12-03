@@ -983,7 +983,13 @@
         "id_card": "Identiteitskaart lezen",
         "residence_permit": "Verblijfsvergunning lezen",
         "driving_licence": "Rijbewijs lezen"
-      }
+      },
+      "reposition": "Haal je {document} even weg en houd hem daarna weer tegen de achterkant. Houd hem dan stil.",
+      "session_ended_title": "Houd je {document} weer tegen je {device}",
+      "session_ended_body": "Je iPhone heeft het lezen onderbroken. Je gaat verder waar je was.",
+      "resume": "Lees verder",
+      "waiting_nfc_title": "Wachten op NFC…",
+      "waiting_nfc_body": "Je iPhone geeft NFC zo weer vrij. Houd je {document} tegen je {device}."
     },
     "manual": {
       "document_nr_hint": "bijv. NXC4R1P72",

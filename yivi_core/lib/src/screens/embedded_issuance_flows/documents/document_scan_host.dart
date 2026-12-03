@@ -225,7 +225,11 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
           null ||
           NfcChipState.waiting ||
           NfcChipState.listening ||
-          NfcChipState.reading => StagePage.reading,
+          NfcChipState.reading ||
+          // An interrupted read keeps the ring and its progress.
+          NfcChipState.reconnecting ||
+          NfcChipState.sessionEnded ||
+          NfcChipState.waitingForNfc => StagePage.reading,
           NfcChipState.done => StagePage.done,
           // The system's sheet cancelled: back to the chip introduction
           // (the flow steps back, see [build]).
@@ -542,7 +546,15 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
   /// waiting for it until then (the ring's waves, "Hold it in place").
   bool get _reads =>
       _chip == NfcChipState.reading ||
+      _interrupted ||
       (_chip == NfcChipState.listening && _start == ChipStart.onTap);
+
+  /// The read is interrupted but keeps its progress: the connection dropped,
+  /// or (iOS) the system ended the NFC session or keeps NFC for a moment.
+  bool get _interrupted =>
+      _chip == NfcChipState.reconnecting ||
+      _chip == NfcChipState.sessionEnded ||
+      _chip == NfcChipState.waitingForNfc;
 
   bool _hidesCamera = false;
   bool _hidesRing = false;
@@ -912,6 +924,23 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
               ? "$where ${context.tr("$k.chip.closed")}"
               : where,
         );
+      // iOS ended the session: read on from where it was.
+      case StagePage.reading when _chip == NfcChipState.sessionEnded:
+        return (
+          context.tr("document_flow.nfc.session_ended_title", {
+            "document": name,
+            "device": device,
+          }),
+          context.tr("document_flow.nfc.session_ended_body"),
+        );
+      case StagePage.reading when _chip == NfcChipState.waitingForNfc:
+        return (
+          context.tr("document_flow.nfc.waiting_nfc_title"),
+          context.tr("document_flow.nfc.waiting_nfc_body", {
+            "document": name,
+            "device": device,
+          }),
+        );
       case StagePage.reading when !_reads && !scene.tapToStart:
         return (
           context.tr("$k.ready.auto_title"),
@@ -919,8 +948,13 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
         );
       case StagePage.reading:
         // While it reads, only the ring is on the page; on an iPhone the
-        // reminder stands here, above the system's sheet.
-        return ("", _remind && scene.tapToStart ? _reminder(name, device) : "");
+        // reminder (or, after the connection dropped, the request to hold
+        // the document back) stands here, above the system's sheet.
+        if (!scene.tapToStart) return ("", "");
+        if (_chip == NfcChipState.reconnecting) {
+          return ("", _reposition(name));
+        }
+        return ("", _remind ? _reminder(name, device) : "");
       case StagePage.done:
         return (
           context.tr("$k.done.title"),
@@ -965,6 +999,9 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     "document_flow.stage.reminder",
     {"document": name, "device": device},
   );
+
+  String _reposition(String name) =>
+      context.tr(nfcRepositionKey, {"document": name});
 
   (String, String)? _words;
 
@@ -1044,8 +1081,47 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
           onPressed: idle(_startFace),
         ),
       ],
+      // iOS ended the session: a new one carries on with the read; Cancel
+      // stops it (back to the chip introduction, as the sheet's own cancel).
+      StagePage.reading when _chip == NfcChipState.sessionEnded => [
+        DocumentFlowButton(
+          key: DocumentFlowButton.primaryKey,
+          labelKey: "document_flow.nfc.resume",
+          onPressed: () => _onRead((read) {
+            ref
+                .read(documentReaderOf(read.mrz).notifier)
+                .resumeAfterSessionEnded();
+          }),
+        ),
+        DocumentFlowButton(
+          key: const Key("document_flow_nfc_cancel"),
+          labelKey: "document_flow.cancel",
+          style: DocumentFlowButtonStyle.secondary,
+          onPressed: () => _onRead(
+            (read) =>
+                ref.read(documentIssuanceProvider(read).notifier).cancel(),
+          ),
+        ),
+      ],
+      StagePage.reading when _chip == NfcChipState.waitingForNfc => [
+        DocumentFlowButton(
+          key: const Key("document_flow_nfc_cancel"),
+          labelKey: "document_flow.cancel",
+          style: DocumentFlowButtonStyle.secondary,
+          onPressed: () => _onRead(
+            (read) =>
+                ref.read(documentIssuanceProvider(read).notifier).cancel(),
+          ),
+        ),
+      ],
       _ => [],
     };
+  }
+
+  /// Runs [action] on the chip read on the stage, if there is one.
+  void _onRead(void Function(ChipRead read) action) {
+    final read = _chipRead(ref.read(documentFlowProvider(widget.type)));
+    if (read != null) action(read);
   }
 
   /// The scene for a page of [size], kept while nothing about it changes.
@@ -1128,7 +1204,8 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
       _chip = reader == null
           ? NfcChipState.other
           : nfcChipStateOf(issuance, reader);
-      final progress = reader != null && _chip == NfcChipState.reading
+      final progress =
+          reader != null && (_chip == NfcChipState.reading || _interrupted)
           ? progressForState(reader)
           : 0.0;
       // The ring stands still between reads of the progress: repaint it.
@@ -1397,16 +1474,20 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
                     top: ringBox.bottom + YiviSpace.x16,
                     child: _Reminder(
                       shown:
-                          _remind && _move == null && page == StagePage.reading,
+                          (_remind || _chip == NfcChipState.reconnecting) &&
+                          _move == null &&
+                          page == StagePage.reading,
                       still: _still,
                       type: widget.type,
                       device: _device,
-                      text: _reminder(
-                        context.tr(widget.type.nameKey),
-                        context.tr(
-                          "document_flow.stage.device.${_device.name}",
-                        ),
-                      ),
+                      text: _chip == NfcChipState.reconnecting
+                          ? _reposition(context.tr(widget.type.nameKey))
+                          : _reminder(
+                              context.tr(widget.type.nameKey),
+                              context.tr(
+                                "document_flow.stage.device.${_device.name}",
+                              ),
+                            ),
                     ),
                   ),
                 if (label != null)

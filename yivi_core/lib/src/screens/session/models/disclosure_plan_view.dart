@@ -699,7 +699,11 @@ AddStepRow _rowOf(DisclosurePlan plan, int i, List<Credential> wallet) {
   }
   final ways = addWays(choice);
   if (ways.isEmpty) {
-    final slot = todoSlots(choice.options.first).firstOrNull;
+    // A choice without any option (all it asks is no longer issued, say)
+    // has no slot to name.
+    final slot = choice.options.isEmpty
+        ? null
+        : todoSlots(choice.options.first).firstOrNull;
     return AddStepRow(
       choice: i,
       state: AddRowState.blocked,
@@ -1369,6 +1373,7 @@ Credential sharedCardFor(
       issuanceDate: instance.issuanceDate,
       expiryDate: instance.expiryDate,
       isSingleton: instance.isSingleton,
+      deprecated: instance.deprecated,
     );
 
 /// The host of [url] without "www.", as shown under an option ("on

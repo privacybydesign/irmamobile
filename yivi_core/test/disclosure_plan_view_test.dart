@@ -323,6 +323,17 @@ void main() {
       expect(header.title, AddStepTitle.blocked);
     });
 
+    test("a required choice without any option (all it asks is no longer "
+        "issued) stops it too, without a slot to name", () {
+      final p = plan([choice([])]);
+      expect(blockedChoices(p), [0]);
+      final row = addStepRows(p, [0]).single;
+      expect(row.state, AddRowState.blocked);
+      expect(row.blockedSlot, isNull);
+      expect(nextAction(p, [0]).kind, NextKind.close);
+      expect(addStepHeader(p, [0]).title, AddStepTitle.blocked);
+    });
+
     test("a revoked card Yivi cannot renew stops it too", () {
       final row = addStepRows(nietvernieuwen(), [0]).single;
       expect(row.state, AddRowState.blocked);

@@ -226,6 +226,11 @@ class SelectableCredentialInstance {
   /// without a scheme entry.
   final bool isSingleton;
 
+  /// The scheme no longer issues this type (it or its issuer is deprecated):
+  /// the card can still be shared, but not got again, so it has no
+  /// [issueUrl]. False when irmago does not send it.
+  final bool deprecated;
+
   /// irmago's verdict for this request: the card can be shared. Never derived
   /// in the app from [expiryDate] or [revoked].
   final bool usable;
@@ -250,6 +255,7 @@ class SelectableCredentialInstance {
     this.batchInstanceCountRemaining,
     this.issueUrl,
     this.isSingleton = false,
+    this.deprecated = false,
     this.usable = false,
     this.unusableReason,
   });

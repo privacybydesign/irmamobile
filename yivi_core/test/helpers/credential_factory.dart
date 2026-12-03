@@ -26,6 +26,8 @@ Credential testCredential({
   int? issuanceDate,
   int? expiryDate,
   CredentialDisplay? display,
+  String? issueUrl,
+  bool deprecated = false,
 }) => Credential(
   credentialId: type,
   hash: hash,
@@ -42,8 +44,9 @@ Credential testCredential({
   attributes: attributes,
   revoked: false,
   revocationSupported: false,
-  issueUrl: null,
+  issueUrl: issueUrl,
   issuanceDate: issuanceDate,
   expiryDate: expiryDate,
   display: display,
+  deprecated: deprecated,
 );

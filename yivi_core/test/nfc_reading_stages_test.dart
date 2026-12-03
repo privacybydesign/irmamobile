@@ -38,6 +38,7 @@ class _ScriptedReader extends DocumentReader<PassportData> {
       );
 
   int readCount = 0;
+  int resumes = 0;
   IosNfcMessageMapper? iosMessages;
 
   void emit(DocumentReaderState next) => state = next;
@@ -53,6 +54,9 @@ class _ScriptedReader extends DocumentReader<PassportData> {
 
   @override
   void reset() => state = DocumentReaderPending();
+
+  @override
+  void resumeAfterSessionEnded() => resumes += 1;
 
   @override
   Future<(PassportData, RawDocumentData)?> readDocument({
@@ -352,6 +356,186 @@ void main() {
     }, variant: _iosOnly);
   });
 
+  group("an interrupted read", () {
+    const reposition =
+        "Take your passport away for a moment, then hold it against the back "
+        "again and keep it still.";
+    final reading = DocumentReaderReadingDataGroup(
+      dataGroup: "DG2",
+      progress: 0.4,
+    );
+
+    testWidgets("the connection drops while reading: the ring keeps its "
+        "progress and asks to hold the passport back; no error", (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      reader.emit(reading);
+      await tester.pumpAndSettle();
+
+      reader.emit(DocumentReaderReconnecting(reading));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NfcStageScaffold), findsNothing);
+      expect(find.text(reposition), findsOneWidget);
+      final ring = tester.getSemantics(
+        find.bySemanticsLabel("Reading passport"),
+      );
+      expect(ring.value, _percent(reading));
+
+      reader.emit(
+        DocumentReaderReadingDataGroup(dataGroup: "DG2", progress: 0.6),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(reposition), findsNothing);
+    }, variant: _androidOnly);
+
+    testWidgets("dropped before the chip answered: still the wait for it", (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      reader.emit(DocumentReaderReconnecting(DocumentReaderConnecting()));
+      await tester.pumpAndSettle();
+
+      expect(find.text("Hold it in place"), findsOneWidget);
+      expect(find.text(reposition), findsNothing);
+    }, variant: _androidOnly);
+
+    testWidgets("a read that failed because the chip was lost asks the same, "
+        "under Try again", (tester) async {
+      await pumpScreen(tester);
+      reader.emit(_failed(DocumentReadingError.tagLost));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NfcStageScaffold), findsOneWidget);
+      expect(find.text(reposition), findsOneWidget);
+      expect(primaryButton(), findsOneWidget);
+    }, variant: _androidOnly);
+
+    testWidgets("an unknown failure right after reconnecting asks the same; "
+        "one out of the blue does not", (tester) async {
+      await pumpScreen(tester);
+      reader.emit(DocumentReaderReconnecting(reading));
+      await tester.pumpAndSettle();
+      reader.emit(_failed(DocumentReadingError.unknown));
+      await tester.pumpAndSettle();
+      expect(find.text(reposition), findsOneWidget);
+
+      reader.emit(reading);
+      await tester.pumpAndSettle();
+      reader.emit(_failed(DocumentReadingError.unknown));
+      await tester.pumpAndSettle();
+      expect(find.byType(NfcStageScaffold), findsOneWidget);
+      expect(find.text(reposition), findsNothing);
+    }, variant: _androidOnly);
+
+    testWidgets("NFC switched off during the read: Turn on NFC instead of "
+        "the error, and the read starts again once it is on", (tester) async {
+      await pumpScreen(tester);
+      reader.emit(reading);
+      await tester.pumpAndSettle();
+
+      nfcStatus = NfcStatus.disabled;
+      reader.emit(_failed(DocumentReadingError.unknown));
+      await tester.pumpAndSettle();
+      expect(find.text("Turn on NFC"), findsOneWidget);
+      expect(find.text("Open NFC settings"), findsOneWidget);
+      final readsBefore = reader.readCount;
+
+      nfcStatus = NfcStatus.enabled;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text("Turn on NFC"), findsNothing);
+      expect(find.text("Hold it in place"), findsOneWidget);
+      expect(reader.readCount, readsBefore + 1);
+    }, variant: _androidOnly);
+
+    testWidgets("a failure with a failing NFC check keeps the error", (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      nfcStatusError = StateError("no NFC status");
+      reader.emit(_failed(DocumentReadingError.unknown));
+      await tester.pumpAndSettle();
+
+      expect(find.text("Turn on NFC"), findsNothing);
+      expect(find.byType(NfcStageScaffold), findsOneWidget);
+    }, variant: _androidOnly);
+
+    testWidgets("iOS ended the session: the ring keeps its progress, the "
+        "words say to hold the passport back, Continue reading carries on", (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      reader.emit(reading);
+      await tester.pumpAndSettle();
+
+      reader.emit(DocumentReaderSessionEnded(reading));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text("Hold your passport against your phone again"),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          "Your iPhone interrupted the reading. You'll carry on where you "
+          "left off.",
+        ),
+        findsOneWidget,
+      );
+      final ring = tester.getSemantics(
+        find.bySemanticsLabel("Reading passport"),
+      );
+      expect(ring.value, _percent(reading));
+      expect(find.text("Cancel"), findsOneWidget);
+
+      await tester.tap(find.text("Continue reading"));
+      await tester.pumpAndSettle();
+      expect(reader.resumes, 1);
+    }, variant: _iosOnly);
+
+    testWidgets("iOS keeps NFC for a moment: waiting for it, with Cancel", (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      reader.emit(reading);
+      await tester.pumpAndSettle();
+
+      reader.emit(DocumentReaderReconnecting(reading, waitingForNfc: true));
+      await tester.pumpAndSettle();
+
+      expect(find.text("Waiting for NFC…"), findsOneWidget);
+      expect(
+        find.text(
+          "Your iPhone will free up NFC shortly. Keep your passport against "
+          "your phone.",
+        ),
+        findsOneWidget,
+      );
+      expect(find.text("Continue reading"), findsNothing);
+      expect(find.text("Cancel"), findsOneWidget);
+    }, variant: _iosOnly);
+
+    testWidgets("the iOS sheet asks to hold the passport back while the "
+        "reader tries again", (tester) async {
+      await pumpScreen(tester);
+      final message = reader.iosMessages!;
+
+      expect(message(DocumentReaderReconnecting(reading)), reposition);
+      expect(
+        message(DocumentReaderReconnecting(DocumentReaderConnecting())),
+        "Hold still",
+      );
+      expect(message(DocumentReaderSessionEnded(reading)), "Hold still");
+    }, variant: _iosOnly);
+  });
+
   testWidgets("a failed read is a layout of its own: its picture, the text, "
       "a way to the logs and Try again", (tester) async {
     await pumpScreen(tester);
@@ -398,3 +582,6 @@ void main() {
 /// The percentage the stage shows for [state], as vcmrtd weighs it.
 String _percent(DocumentReaderState state) =>
     "${(progressForState(state) * 100).round()}%";
+
+DocumentReaderFailed _failed(DocumentReadingError error) =>
+    DocumentReaderFailed(error: error, logs: "log", sensitiveLogs: "");

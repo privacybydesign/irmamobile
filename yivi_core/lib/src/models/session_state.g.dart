@@ -149,6 +149,7 @@ SelectableCredentialInstance _$SelectableCredentialInstanceFromJson(
       ?.toInt(),
   issueUrl: json['issue_url'] as String?,
   isSingleton: json['is_singleton'] as bool? ?? false,
+  deprecated: json['deprecated'] as bool? ?? false,
   usable: json['usable'] as bool? ?? false,
   unusableReason: $enumDecodeNullable(
     _$UnusableReasonEnumMap,
