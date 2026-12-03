@@ -19,7 +19,7 @@ abstract final class DisclosureKeys {
 
   // The add step.
   static const addStep = Key("add_step");
-  static const addStepLine = Key("add_step_progress_line");
+  static const addStepLine = Key("add_step_line");
   static const addStepHelp = Key("add_step_help");
   static const addStepWrongKind = Key("add_step_wrong_kind");
   static const next = Key("share_next");

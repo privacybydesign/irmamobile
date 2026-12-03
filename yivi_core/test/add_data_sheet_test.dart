@@ -530,10 +530,7 @@ void main() {
       await tester.tap(find.byKey(const Key("pbdf.pbdf.passport_tile")));
       await tester.pumpAndSettle();
       expect(find.text("NFC not supported"), findsOneWidget);
-      expect(
-        find.byKey(const ValueKey(("issue_sheet_progress", 1, 3))),
-        findsNothing,
-      );
+      expect(find.byKey(const Key("add_data_details_hero")), findsNothing);
     });
 
     testWidgets("enabled with NFC, and while the check is loading", (
@@ -602,10 +599,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(
-        find.byKey(const ValueKey(("issue_sheet_progress", 1, 3))),
-        findsOneWidget,
-      );
+      expect(find.byKey(const Key("add_data_details_hero")), findsOneWidget);
       // The card's name is the bar's title; no tag, no line saying which
       // card of a set it is.
       expect(find.text("Personal data"), findsWidgets);
@@ -631,10 +625,7 @@ void main() {
       await tester.tap(find.bySemanticsLabel("Go back"));
       await tester.pumpAndSettle();
       expect(_row("pbdf.pbdf.passport"), findsOneWidget);
-      expect(
-        find.byKey(const ValueKey(("issue_sheet_progress", 1, 3))),
-        findsNothing,
-      );
+      expect(find.byKey(const Key("add_data_details_hero")), findsNothing);
     });
 
     /// The sheet on the personal data's details, its website opened.
@@ -717,10 +708,7 @@ void main() {
         expect(calls.obtained, isEmpty);
         expect(find.byKey(const Key("sheet_website_heading")), findsOneWidget);
         expect(find.byKey(const Key("sheet_website_host")), findsOneWidget);
-        expect(
-          find.byKey(const ValueKey(("issue_sheet_progress", 2, 3))),
-          findsOneWidget,
-        );
+        expect(find.byKey(const Key("sheet_website_heading")), findsOneWidget);
         final open = tester.getRect(
           find.byKey(const Key("sheet_open_website")),
         );
@@ -757,10 +745,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key("sheet_stop_dialog")), findsNothing);
       expect(find.byKey(const Key("sheet_website_heading")), findsNothing);
-      expect(
-        find.byKey(const ValueKey(("issue_sheet_progress", 1, 3))),
-        findsOneWidget,
-      );
+      expect(find.byKey(const Key("add_data_details_hero")), findsOneWidget);
     });
 
     testWidgets("after Add the offer stays as it was until Success: no "
@@ -794,8 +779,10 @@ void main() {
     testWidgets("scrolled, the issuer sticks in a row under the bar", (
       tester,
     ) async {
-      // Low enough that the offer scrolls.
       final (_, nested) = await openWebsite(tester, size: const Size(390, 380));
+      // Low enough that the offer scrolls the issuer's card under the bar.
+      tester.view.physicalSize = const Size(390, 330);
+      await tester.pumpAndSettle();
       comeBack(tester);
       nested.add(issuance(SessionStatus.requestPermission));
       await tester.pumpAndSettle();
@@ -958,10 +945,7 @@ void main() {
     ) async {
       final (calls, nested) = await openWebsite(tester);
       expect(calls.obtained, ["pbdf.gemeente.personalData"]);
-      expect(
-        find.byKey(const ValueKey(("issue_sheet_progress", 2, 3))),
-        findsOneWidget,
-      );
+      expect(find.byKey(const Key("sheet_website_heading")), findsOneWidget);
       // No request waits under Add data: no note that it waits.
       expect(find.byKey(const Key("sheet_opened_note")), findsNothing);
       expect(find.text("Not done on the website yet?"), findsOneWidget);
@@ -970,10 +954,6 @@ void main() {
       comeBack(tester);
       nested.add(issuance(SessionStatus.requestPermission));
       await tester.pumpAndSettle();
-      expect(
-        find.byKey(const ValueKey(("issue_sheet_progress", 3, 3))),
-        findsOneWidget,
-      );
       expect(find.text("You get a card from"), findsOneWidget);
       await tester.tap(find.byKey(const Key("sheet_issue_add")));
       await tester.pump();
@@ -1132,7 +1112,8 @@ void main() {
       testWidgets("step 1: not at rest; once the title has scrolled away", (
         tester,
       ) async {
-        await _pump(tester, size: const Size(390, 600));
+        // Low enough that the title, under the card, can go under the bar.
+        await _pump(tester, size: const Size(390, 500));
         await tester.tap(
           find.byKey(const Key("pbdf.gemeente.personalData_tile")),
         );
@@ -1142,10 +1123,18 @@ void main() {
           matching: find.byType(SheetPage),
         );
         expect(cardInBar(tester, page), 0);
-        await tester.drag(
-          find.byKey(const Key("add_data_you_get")),
-          const Offset(0, -150),
-        );
+        // The title is under the card at the top: past that.
+        final position = tester
+            .state<ScrollableState>(
+              find
+                  .ancestor(
+                    of: find.byKey(const Key("add_data_details_hero")),
+                    matching: find.byType(Scrollable),
+                  )
+                  .first,
+            )
+            .position;
+        position.jumpTo(position.maxScrollExtent);
         await tester.pumpAndSettle();
         expect(cardInBar(tester, page), 1);
       });
@@ -1353,10 +1342,7 @@ void main() {
         expect(_sheet, findsOneWidget);
         expect(find.byKey(const Key("sheet_openid4vci_tx_code")), findsNothing);
         // Back on the website page, step 2.
-        expect(
-          find.byKey(const ValueKey(("issue_sheet_progress", 2, 3))),
-          findsOneWidget,
-        );
+        expect(find.byKey(const Key("sheet_website_heading")), findsOneWidget);
       });
 
       testWidgets("the last transaction code wrong, then an error: the "
@@ -1386,10 +1372,7 @@ void main() {
         expect(find.byType(TxCodeLockoutScreen), findsNothing);
         expect(_sheet, findsOneWidget);
         expect(find.byKey(const Key("sheet_openid4vci_tx_code")), findsNothing);
-        expect(
-          find.byKey(const ValueKey(("issue_sheet_progress", 2, 3))),
-          findsOneWidget,
-        );
+        expect(find.byKey(const Key("sheet_website_heading")), findsOneWidget);
       });
 
       testWidgets("a pairing code: the session screen is pushed, the sheet "
@@ -1407,8 +1390,8 @@ void main() {
     group("sideways", () {
       const side = Size(874, 402);
 
-      testWidgets("details: Add in the bar, after the progress; the title and "
-          "the issuer at the left, what you get at the right", (tester) async {
+      testWidgets("details: Add in the bar; the card and the title at the "
+          "left, what you get and the issuer at the right", (tester) async {
         await _pump(tester, size: side);
         await tester.tap(
           find.byKey(const Key("pbdf.gemeente.personalData_tile")),
@@ -1420,24 +1403,19 @@ void main() {
         expect(go.center.dy, closeTo(back.center.dy, 2));
         expect(go.right, closeTo(side.width - 16, 1));
         expect(find.byType(SheetBottomBar), findsNothing);
+        final hero = tester.getRect(
+          find.byKey(const Key("add_data_details_hero")),
+        );
         final issuer = tester.getRect(
           find.byKey(const Key("add_data_details_issuer")),
         );
         final youGet = tester.getRect(
           find.byKey(const Key("add_data_you_get")),
         );
-        expect(issuer.right, lessThan(side.width / 2));
+        expect(hero.right, lessThan(side.width / 2));
         expect(youGet.left, greaterThan(side.width / 2));
-        // The progress in the bar too, right before the button.
-        final progress = tester.getRect(
-          find.byKey(const Key("issue_sheet_progress_parts")),
-        );
-        expect(progress.center.dy, closeTo(go.center.dy, 2));
-        expect(progress.right, lessThan(go.left));
-        expect(
-          find.byKey(const ValueKey(("issue_sheet_progress", 1, 3))),
-          findsOneWidget,
-        );
+        expect(issuer.left, greaterThan(side.width / 2));
+        expect(issuer.top, greaterThan(youGet.bottom));
       });
 
       testWidgets("opened: Continue on the website in the bar", (tester) async {
@@ -1451,10 +1429,7 @@ void main() {
         expect(go.bottom, lessThan(heading.top));
         expect(heading.right, lessThan(side.width / 2));
         expect(find.text("Continue on the website"), findsOneWidget);
-        expect(
-          find.byKey(const ValueKey(("issue_sheet_progress", 2, 3))),
-          findsOneWidget,
-        );
+        expect(find.byKey(const Key("sheet_website_heading")), findsOneWidget);
         // The issuer's pointer as the user comes back: the session is
         // followed (and its stream can close).
         comeBack(tester);
@@ -1492,24 +1467,18 @@ void main() {
     await tester.tap(find.byKey(const Key("obtain_again")));
     await tester.pumpAndSettle();
     expect(_sheet, findsOneWidget);
-    expect(
-      find.byKey(const ValueKey(("issue_sheet_progress", 1, 3))),
-      findsOneWidget,
-    );
+    expect(find.byKey(const Key("add_data_details_hero")), findsOneWidget);
     // The card's name is the bar's title.
     expect(find.text("Personal data"), findsWidgets);
     // The details are the sheet's first page: no back button, and a swipe
     // does not go back to the list.
     expect(find.bySemanticsLabel("Go back"), findsNothing);
     await tester.drag(
-      find.byKey(const ValueKey(("issue_sheet_progress", 1, 3))),
+      find.byKey(const Key("add_data_details_hero")),
       const Offset(300, 0),
     );
     await tester.pumpAndSettle();
-    expect(
-      find.byKey(const ValueKey(("issue_sheet_progress", 1, 3))),
-      findsOneWidget,
-    );
+    expect(find.byKey(const Key("add_data_details_hero")), findsOneWidget);
     expect(_row("pbdf.pbdf.passport"), findsNothing);
   });
 
@@ -1527,10 +1496,7 @@ void main() {
     await tester.tap(find.byKey(const Key("sheet_go_button")));
     await _pumpFor(tester);
     expect(find.text("Add email address"), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey(("issue_sheet_progress", 2, 4))),
-      findsOneWidget,
-    );
+    expect(find.byKey(const Key("contact_sheet_send")), findsOneWidget);
   });
 
   testWidgets("a link in an e-mail while the sheet waits for the code is "
@@ -1592,10 +1558,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key("sheet_go_button")));
     await _pumpFor(tester);
-    expect(
-      find.byKey(const ValueKey(("issue_sheet_progress", 2, 4))),
-      findsOneWidget,
-    );
+    expect(find.byKey(const Key("contact_sheet_send")), findsOneWidget);
 
     await tester.enterText(
       find.byKey(const Key("phone_number_input_field")),
@@ -1606,10 +1569,6 @@ void main() {
     await _pumpFor(tester);
     expect(api.sent, ["+31612345678"]);
     expect(find.byKey(const Key("contact_sheet_code")), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey(("issue_sheet_progress", 3, 4))),
-      findsOneWidget,
-    );
 
     // A wrong code: said under the boxes, gone once typing again.
     api.failCodes = true;
@@ -1799,11 +1758,6 @@ void main() {
         );
         await tester.tap(find.byKey(Key("${credentialId}_tile")));
         await tester.pumpAndSettle();
-        // A document's flow shows no step progress, its details neither.
-        expect(
-          find.byKey(const Key("issue_sheet_progress_parts")),
-          findsNothing,
-        );
         expect(find.byType(DocumentScanHost), findsNothing);
 
         final add = tester.getRect(find.byKey(const Key("sheet_go_button")));
@@ -1875,10 +1829,7 @@ void main() {
       expect(send.bottom, lessThan(field.top));
       // The explanation at the left, the field in the right column.
       expect(field.left, greaterThan(side.width / 2));
-      expect(
-        find.byKey(const ValueKey(("issue_sheet_progress", 2, 4))),
-        findsOneWidget,
-      );
+      expect(find.byKey(const Key("contact_sheet_send")), findsOneWidget);
       expect(find.byType(SheetBottomBar), findsNothing);
     });
 
@@ -1911,10 +1862,6 @@ void main() {
       final title = tester.getRect(find.text("Scan your passport"));
       expect(start.center.dy, closeTo(_barBack(tester).center.dy, 2));
       expect(start.bottom, lessThan(title.top));
-      expect(
-        find.byKey(const ValueKey(("issue_sheet_progress", 2, 5))),
-        findsNothing,
-      );
     });
   });
 }

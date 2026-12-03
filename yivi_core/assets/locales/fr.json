@@ -231,8 +231,8 @@
         "issuer": "Émetteur",
         "more_fields": "et {count} autres données",
         "fewer_fields": "Afficher moins",
-        "what_for": "À quoi ça sert",
-        "how": "Comment ça marche"
+        "what_for": "À quoi ça sert ?",
+        "how": "Comment ça marche ?"
       },
       "nfc_unsupported": {
         "title": "NFC non pris en charge",
@@ -1354,7 +1354,6 @@
     "known_party": "Partie connue"
   },
   "share": {
-    "step_count": "Étape {step} sur {total}",
     "problem": {
       "revoked": "Révoquée",
       "expired": "Expirée",
@@ -1648,11 +1647,6 @@
       "asked": "Demandé : {name} {value}",
       "asked_more": "{values} ou {count} autres",
       "asked_section": "{requestor} demande l'une de ces valeurs",
-      "line_one": "Encore une carte, puis vous verrez ce que vous partagez",
-      "line_many": "Encore {count} cartes, puis vous verrez ce que vous partagez",
-      "line_thing": "Encore une chose, puis vous verrez ce que vous partagez",
-      "line_things": "Encore {count} choses, puis vous verrez ce que vous partagez",
-      "line_done": "Tout est dans votre appli",
       "add": "Ajouter {name}",
       "add_short": "Ajouter",
       "add_again": "Ajouter {name} à nouveau",

@@ -14,7 +14,6 @@ import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/credential_card/card_art/card_art_support.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/credential_card/credential_type_thumbnail.dart";
-import "../../../widgets/feedback/progress_part.dart";
 import "../../../widgets/flight/flight.dart";
 import "../../../widgets/layout/fill_scroll_view.dart";
 import "../layout/session_layout.dart";
@@ -104,19 +103,10 @@ class AddFirstPage extends ConsumerWidget {
       }),
       _ => t("share.addstep.lead$sign", {"requestor": requestor}),
     };
-    final left = countWord(context, header.left);
-    final line = switch (header.line) {
-      AddStepLine.cardsLeft when header.left == 1 => t(
-        "share.addstep.line_one",
-      ),
-      AddStepLine.cardsLeft => t("share.addstep.line_many", {"count": left}),
-      AddStepLine.thingsLeft when header.left == 1 => t(
-        "share.addstep.line_thing",
-      ),
-      AddStepLine.thingsLeft => t("share.addstep.line_things", {"count": left}),
-      AddStepLine.done => t("share.addstep.line_done"),
-      AddStepLine.nothing => t("share.blocked.line$sign"),
-    };
+    // Above the button, only when it cannot share: that nothing is shared.
+    final blockedLine = header.title == AddStepTitle.blocked
+        ? t("share.blocked.line$sign")
+        : null;
     final names = next.names(plan).join(" + ");
     final label = switch (next.kind) {
       NextKind.add => t("share.addstep.add", {"name": names}),
@@ -161,11 +151,18 @@ class AddFirstPage extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 10,
       children: [
-        _Progress(
-          parts: header.line == AddStepLine.nothing ? 0 : rows.length,
-          filled: rows.where((r) => r.state == AddRowState.done).length,
-          line: line,
-        ),
+        if (blockedLine != null)
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              blockedLine,
+              key: DisclosureKeys.addStepLine,
+              textAlign: TextAlign.center,
+              style: palette
+                  .body(15)
+                  .copyWith(height: 20 / 15, color: palette.secondaryText),
+            ),
+          ),
         KeyedSubtree(
           key: DisclosureKeys.next,
           child: PrimaryPillButton(
@@ -674,47 +671,4 @@ class _Fan extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The progress of the add step: a part per row, filled by how many are
-/// done, and the line beside them.
-class _Progress extends StatelessWidget {
-  final int parts;
-  final int filled;
-  final String line;
-  const _Progress({
-    required this.parts,
-    required this.filled,
-    required this.line,
-  });
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: line,
-    excludeSemantics: true,
-    liveRegion: true,
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      spacing: 10,
-      children: [
-        if (parts > 0)
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 6,
-            children: [
-              for (var i = 0; i < parts; i++)
-                ProgressPart(width: 28, filled: i < filled),
-            ],
-          ),
-        Flexible(
-          child: Text(
-            line,
-            key: DisclosureKeys.addStepLine,
-            textAlign: parts > 0 ? TextAlign.start : TextAlign.center,
-            style: ProgressPart.lineStyle(context),
-          ),
-        ),
-      ],
-    ),
-  );
 }

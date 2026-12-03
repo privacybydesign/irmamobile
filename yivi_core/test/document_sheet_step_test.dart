@@ -107,22 +107,6 @@ void main() {
     );
   }
 
-  (int, int)? progress(WidgetTester tester) {
-    for (final e
-        in find
-            .byWidgetPredicate(
-              (w) =>
-                  w.key is ValueKey<(String, int, int)> &&
-                  (w.key! as ValueKey<(String, int, int)>).value.$1 ==
-                      "issue_sheet_progress",
-            )
-            .evaluate()) {
-      final v = (e.widget.key! as ValueKey<(String, int, int)>).value;
-      return (v.$2, v.$3);
-    }
-    return null;
-  }
-
   Future<void> manualEntry(WidgetTester tester) async {
     await tester.tap(find.byKey(const Key("bottom_bar_primary")).last);
     await frames(tester);
@@ -162,7 +146,6 @@ void main() {
       "the step's progress (its picture is the whole sheet); back leaves the "
       "step", (tester) async {
     await pump(tester);
-    expect(progress(tester), isNull);
     expect(find.text("Scan your passport"), findsOneWidget);
     expect(find.bySemanticsLabel("Scan passport"), findsWidgets);
     await tester.tap(find.bySemanticsLabel("Go back").last);
@@ -175,7 +158,6 @@ void main() {
   ) async {
     await pump(tester);
     await manualEntry(tester);
-    expect(progress(tester), isNull);
     expect(find.byKey(const Key("document_nr_input_field")), findsOneWidget);
   });
 
@@ -185,7 +167,6 @@ void main() {
     await toChip(tester);
     expect(find.byType(NfcReadingScreen, skipOffstage: false), findsOneWidget);
     expect(find.byType(DocumentScanHost), findsOneWidget);
-    expect(progress(tester), isNull);
     expect(find.bySemanticsLabel("Read passport"), findsWidgets);
   });
 
@@ -200,7 +181,6 @@ void main() {
     await readChip(tester);
     expect(find.byKey(const ValueKey("document_stage_face")), findsOneWidget);
     expect(faceChecks, 1);
-    expect(progress(tester), isNull);
     expect(find.text("Quick face check"), findsOneWidget);
     expect(find.bySemanticsLabel("Face verification"), findsWidgets);
 
@@ -208,7 +188,6 @@ void main() {
     await frames(tester);
     expect(find.byKey(const ValueKey("document_stage_face")), findsNothing);
     expect(find.bySemanticsLabel("Getting your data"), findsWidgets);
-    expect(progress(tester), isNull);
   });
 
   testWidgets("back on the face intro: the chip again, which on Android "
@@ -253,7 +232,6 @@ void main() {
       ),
       isFalse,
     );
-    expect(progress(tester), isNull);
   });
 
   testWidgets("system back steps back a screen, not out of the step", (
@@ -261,10 +239,8 @@ void main() {
   ) async {
     await pump(tester);
     await manualEntry(tester);
-    expect(progress(tester), isNull);
     await tester.binding.handlePopRoute();
     await frames(tester);
-    expect(progress(tester), isNull);
     expect(find.text("Scan your passport"), findsOneWidget);
     expect(backs, 0);
   });
@@ -281,7 +257,6 @@ void main() {
     expect(find.text("Passport behind your phone"), findsOneWidget);
     expect(find.text("Start"), findsOneWidget);
     expect(find.bySemanticsLabel("Read passport"), findsWidgets);
-    expect(progress(tester), isNull);
 
     await tester.tap(find.bySemanticsLabel("Go back").last);
     await frames(tester);
@@ -298,7 +273,6 @@ void main() {
     );
     expect(title.left, lessThan(80));
     expect(picture.left, greaterThan(title.right));
-    expect(progress(tester), isNull);
   });
 }
 

@@ -285,10 +285,10 @@ String spotTitle(String name) {
 }
 
 /// What is said above the bottom button: why it cannot share (an unknown
-/// requestor), or the add step's line ("One more card, then you'll see what
-/// you share"); null when neither is there.
+/// requestor), or the blocked add step's line ("You share nothing"); null
+/// when neither is there.
 String? shareReason(WidgetTester tester) {
-  for (final key in const ["share_reason", "add_step_progress_line"]) {
+  for (final key in const ["share_reason", "add_step_line"]) {
     final found = find.byKey(Key(key));
     if (found.evaluate().isEmpty) continue;
     final text = tester.widget<Text>(found.first);
@@ -345,26 +345,11 @@ void expectEmptySpotRows(int i, List<String> labels) {
 
 /// Checks that the request waits for [name] (the first row's title): the
 /// add step shows, its button does the next row's action ("Add {name}",
-/// "Add {name} again", "Get {name} again", "Choose what to add"), and the
-/// line says what is left.
+/// "Add {name} again", "Get {name} again", "Choose what to add"), and no
+/// line above it (the add step shows no progress).
 void expectShareWaitsFor(WidgetTester tester, String name) {
   expect(shareButtonEnabled(tester), isFalse, reason: "share button");
-  expect(
-    shareReason(tester),
-    anyOf(
-      matches(
-        RegExp(
-          r"^One more (card|thing), then you'll see what you (share|sign)$",
-        ),
-      ),
-      matches(
-        RegExp(
-          r"^\w+ more (cards|things), then you'll see what you (share|sign)$",
-        ),
-      ),
-      "Everything is in your app",
-    ),
-  );
+  expect(shareReason(tester), isNull, reason: "no line above the button");
   final text = tester
       .widgetList<Text>(find.descendant(of: _next, matching: find.byType(Text)))
       .map((t) => t.data)

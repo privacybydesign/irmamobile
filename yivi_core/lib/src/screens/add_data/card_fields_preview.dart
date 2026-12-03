@@ -1,139 +1,57 @@
 import "package:material_ui/material_ui.dart";
 
-import "../../models/credential_store.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../../util/i18n.dart";
-import "../../widgets/credential_card/credential_type_thumbnail.dart";
-import "../../widgets/flight/flight.dart";
 import "../../widgets/surfaces/surface_card.dart";
 import "../session/disclosure/disclosure_words.dart";
 
-/// "Dit komt in je app": the card as it will be in the app with its values
-/// still empty. Its picture (40) and name at the top, then per field its
-/// name above an empty bar where the value will be. More than five fields:
-/// the first four and a row that opens the rest in place.
+/// "Dit komt in je app": the names of the card's fields, one per row in a
+/// white block, with a hairline between them. The card itself is the hero
+/// above, with an empty slot where each value will be. More than five
+/// fields: the first four and a row that opens the rest in place.
 ///
 /// [names] empty and [text] set: the store's own words about what comes in
-/// the app, instead of the fields.
-class CardFieldsPreview extends StatefulWidget {
-  final CredentialDescriptor credential;
+/// the app, instead of the names.
+class CardFieldNames extends StatefulWidget {
   final List<String> names;
   final Widget? text;
 
-  /// Where the picture is: a card flying into the sheet lands here.
-  final GlobalKey? pictureKey;
-
-  const CardFieldsPreview({
-    super.key,
-    required this.credential,
-    required this.names,
-    this.text,
-    this.pictureKey,
-  });
+  const CardFieldNames({super.key, required this.names, this.text});
 
   /// Shown at once; with more, [_folded] of them and the row.
   static const int _all = 5;
   static const int _folded = 4;
 
-  /// The bars' widths, in turn, so the block does not read as a table.
-  static const List<double> _widths = [0.62, 0.38, 0.30, 0.44];
-
   @override
-  State<CardFieldsPreview> createState() => _CardFieldsPreviewState();
+  State<CardFieldNames> createState() => _CardFieldNamesState();
 }
 
-class _CardFieldsPreviewState extends State<CardFieldsPreview> {
+class _CardFieldNamesState extends State<CardFieldNames> {
   bool _open = false;
 
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     final names = widget.names;
-    final folds = names.length > CardFieldsPreview._all;
+    final folds = names.length > CardFieldNames._all;
     final shown = folds && !_open
-        ? names.take(CardFieldsPreview._folded).toList()
+        ? names.take(CardFieldNames._folded).toList()
         : names;
-    final rest = names.length - CardFieldsPreview._folded;
+    final rest = names.length - CardFieldNames._folded;
     final text = widget.text;
     return SurfaceCard(
       key: const Key("add_data_you_get"),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 7),
-            child: Row(
-              spacing: YiviSpace.x12,
+      child: names.isEmpty && text != null
+          ? Padding(padding: const EdgeInsets.all(YiviSpace.x16), child: text)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                FlightSpot.maybe(
-                  widget.pictureKey,
-                  CredentialTypeThumbnail(
-                    descriptor: widget.credential,
-                    width: 40,
-                  ),
-                ),
-                Expanded(
-                  child: Text(
-                    widget.credential.name,
-                    key: const Key("add_data_you_get_name"),
-                    style: palette
-                        .display(15.5, weight: FontWeight.w600)
-                        .copyWith(height: 20 / 15.5, color: palette.text),
-                  ),
-                ),
+                for (final (i, n) in shown.indexed)
+                  _NameRow(name: n, divided: i > 0, palette: palette),
+                if (folds) _foldRow(context, rest),
               ],
             ),
-          ),
-          if (names.isEmpty && text != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 7, 16, 14),
-              child: text,
-            )
-          else ...[
-            for (final (i, n) in shown.indexed)
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  7,
-                  16,
-                  !folds && i == shown.length - 1 ? 14 : 7,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      n,
-                      style: palette
-                          .body(13.5)
-                          .copyWith(
-                            height: 19 / 13.5,
-                            color: palette.secondaryText,
-                          ),
-                    ),
-                    // Where the value will be: decoration only.
-                    ExcludeSemantics(
-                      child: FractionallySizedBox(
-                        widthFactor: CardFieldsPreview
-                            ._widths[i % CardFieldsPreview._widths.length],
-                        child: Container(
-                          key: const Key("add_data_field_bar"),
-                          height: 12,
-                          margin: const EdgeInsets.symmetric(vertical: 5),
-                          decoration: BoxDecoration(
-                            color: palette.tint,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            if (folds) _foldRow(context, rest),
-          ],
-        ],
-      ),
     );
   }
 
@@ -156,9 +74,8 @@ class _CardFieldsPreviewState extends State<CardFieldsPreview> {
         behavior: HitTestBehavior.opaque,
         onTap: () => setState(() => _open = !_open),
         child: Container(
-          constraints: const BoxConstraints(minHeight: 48),
-          margin: const EdgeInsets.only(top: 6),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          constraints: const BoxConstraints(minHeight: 46),
+          padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
           decoration: BoxDecoration(
             border: Border(top: BorderSide(color: palette.divider)),
           ),
@@ -188,4 +105,40 @@ class _CardFieldsPreviewState extends State<CardFieldsPreview> {
       ),
     );
   }
+}
+
+/// One field's name; after the first, a hairline above it that starts at
+/// the text, as in a grouped list.
+class _NameRow extends StatelessWidget {
+  final String name;
+  final bool divided;
+  final YiviPalette palette;
+
+  const _NameRow({
+    required this.name,
+    required this.divided,
+    required this.palette,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+    key: const Key("add_data_field_name"),
+    constraints: const BoxConstraints(minHeight: 46),
+    margin: const EdgeInsetsDirectional.only(start: YiviSpace.x16),
+    padding: const EdgeInsetsDirectional.only(
+      end: YiviSpace.x16,
+      top: 11,
+      bottom: 11,
+    ),
+    alignment: AlignmentDirectional.centerStart,
+    decoration: BoxDecoration(
+      border: divided ? Border(top: BorderSide(color: palette.divider)) : null,
+    ),
+    child: Text(
+      name,
+      style: palette
+          .body(15.5)
+          .copyWith(height: 21 / 15.5, color: palette.text),
+    ),
+  );
 }

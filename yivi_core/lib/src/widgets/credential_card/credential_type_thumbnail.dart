@@ -7,8 +7,13 @@ import "../surfaces/corner_badge.dart";
 import "card_art/credential_card_art.dart";
 
 /// The card of [descriptor] as an example, drawn from the type alone: no
-/// values, no instances. What the user gets when they add it.
-Credential exampleCredentialOf(CredentialDescriptor descriptor) => Credential(
+/// values, no instances. What the user gets when they add it. With
+/// [withFields] it has the type's attributes (still without values), so a
+/// card template can show their labels and slots.
+Credential exampleCredentialOf(
+  CredentialDescriptor descriptor, {
+  bool withFields = false,
+}) => Credential(
   credentialId: descriptor.credentialId,
   hash: descriptor.credentialId,
   name: descriptor.name,
@@ -16,7 +21,7 @@ Credential exampleCredentialOf(CredentialDescriptor descriptor) => Credential(
   image: descriptor.image,
   credentialInstanceIds: const {},
   batchInstanceCountsRemaining: const {},
-  attributes: const [],
+  attributes: withFields ? descriptor.attributes : const [],
   revoked: false,
   revocationSupported: false,
   issueUrl: descriptor.issueURL,
@@ -84,4 +89,29 @@ class CredentialTypeThumbnail extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A credential type as a full-size card, as it will be in the app once
+/// added: its own card art with every field's label and, where its value
+/// will be, an empty dashed slot ([CredentialCardArt.placeholders]). The
+/// hero of the details of a card to add. Excluded from semantics: the page
+/// names the card and lists its fields.
+class CredentialTypeCard extends StatelessWidget {
+  final CredentialDescriptor descriptor;
+  final double width;
+
+  const CredentialTypeCard({
+    super.key,
+    required this.descriptor,
+    required this.width,
+  });
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CredentialCardArt(
+      credential: exampleCredentialOf(descriptor, withFields: true),
+      width: width,
+      placeholders: true,
+    ),
+  );
 }

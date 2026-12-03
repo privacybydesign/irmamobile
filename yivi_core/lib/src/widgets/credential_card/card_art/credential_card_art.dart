@@ -1,3 +1,5 @@
+import "dart:math";
+
 import "package:flutter_svg/flutter_svg.dart";
 import "package:material_ui/material_ui.dart";
 
@@ -42,6 +44,11 @@ class CredentialCardArt extends StatelessWidget {
   /// activity entry.
   final Set<String> obscured;
 
+  /// The card of a type the user is about to add: every value is an empty
+  /// slot with a dashed edge ([drawValueSlots]), under its label. It wins
+  /// over [obscured].
+  final bool placeholders;
+
   const CredentialCardArt({
     super.key,
     required this.credential,
@@ -49,6 +56,7 @@ class CredentialCardArt extends StatelessWidget {
     this.hintText,
     this.greyedOut = false,
     this.obscured = const {},
+    this.placeholders = false,
   });
 
   /// The corner shape of a card of [width]: plain round corners of
@@ -155,10 +163,17 @@ class CredentialCardArt extends StatelessWidget {
   }
 
   Widget _art(BuildContext context, SvgCardTemplate? template, bool builtin) {
-    final yiviCard = _YiviCard(credential: credential, hintText: hintText);
+    final yiviCard = _YiviCard(
+      credential: credential,
+      hintText: hintText,
+      placeholder: placeholders,
+    );
     if (template == null) return yiviCard;
 
     String text(Attribute a) {
+      if (placeholders) {
+        return valueSlotMark(a.svgId ?? "${a.claimPath.lastOrNull ?? ""}");
+      }
       final shown =
           imageDataUri(a.value) ??
           localizedAttributeText(context, a.value) ??
@@ -179,7 +194,14 @@ class CredentialCardArt extends StatelessWidget {
         : builtinTemplateValues(credential, text);
     final filled = fillSvgTemplate(template.svg, values);
     return SvgPicture.string(
-      obscured.isEmpty ? filled : obscureHiddenValues(filled),
+      placeholders
+          ? drawValueSlots(
+              filled,
+              labels: valueSlotLabels(template.svg, values),
+            )
+          : obscured.isEmpty
+          ? filled
+          : obscureHiddenValues(filled),
       width: designWidth,
       height: designHeight,
       fit: BoxFit.cover,
@@ -196,7 +218,14 @@ class _YiviCard extends StatelessWidget {
   final Credential credential;
   final String? hintText;
 
-  const _YiviCard({required this.credential, this.hintText});
+  /// An empty dashed slot where the main value goes, under the name.
+  final bool placeholder;
+
+  const _YiviCard({
+    required this.credential,
+    this.hintText,
+    this.placeholder = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -257,13 +286,51 @@ class _YiviCard extends StatelessWidget {
                 credential.name,
                 style(10.5, FontWeight.w700, accent, spacing: 0.4),
               ),
-              if (hint.isNotEmpty) line(hint, style(16, FontWeight.w700, text)),
+              if (placeholder)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: CustomPaint(
+                    size: const Size(6 * 16 * 0.5, 16 * 0.78),
+                    painter: _SlotPainter(text),
+                  ),
+                )
+              else if (hint.isNotEmpty)
+                line(hint, style(16, FontWeight.w700, text)),
             ],
           ),
         ),
       ],
     );
   }
+}
+
+/// An empty value slot on the Yivi card, as [drawValueSlots] draws one in a
+/// template: a rounded box with a faint fill and a dashed edge.
+class _SlotPainter extends CustomPainter {
+  _SlotPainter(this.colour);
+
+  final Color colour;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(min(size.height / 2, 5)),
+    );
+    canvas.drawRRect(box, Paint()..color = colour.withValues(alpha: 0.08));
+    final edge = Paint()
+      ..color = colour.withValues(alpha: 0.6)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1;
+    for (final metric in (Path()..addRRect(box)).computeMetrics()) {
+      for (var d = 0.0; d < metric.length; d += 3.2 + 2.6) {
+        canvas.drawPath(metric.extractPath(d, d + 3.2), edge);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SlotPainter old) => old.colour != colour;
 }
 
 /// The ground of the Yivi card: a vertical gradient, and the faceted shards

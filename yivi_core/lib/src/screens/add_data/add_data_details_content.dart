@@ -6,6 +6,8 @@ import "../../providers/email_linking_provider.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../../util/i18n.dart";
+import "../../widgets/credential_card/credential_type_thumbnail.dart";
+import "../../widgets/flight/flight.dart";
 import "../../widgets/surfaces/inset_group.dart";
 import "../../widgets/surfaces/list_row.dart";
 import "../../widgets/text/caps_label.dart";
@@ -15,22 +17,23 @@ import "card_fields_preview.dart";
 import "details_info.dart";
 
 /// Which part of the details to show: all of it, or (in the two columns of a
-/// sheet held sideways, [SheetSplit]) the left column (the title, the issuer
-/// and the rows) or the right (what comes in the app).
+/// sheet held sideways, [SheetSplit]) the left column (the card and the
+/// title) or the right (what comes in the app, the issuer and the rows).
 enum AddDataDetailsPart { all, start, end }
 
-/// Step 1 of adding a card: what you get. Top to bottom, left aligned: the
-/// title "{kaartje} toevoegen", "Uitgever" with the issuer's card (it opens
-/// the issuer's page), "Dit komt in je app" with the card and its field
-/// names above empty bars, then two rows to the pages behind it ("Wat kan
-/// ik ermee", "Hoe werkt het"), each only when its page has something to
-/// say.
+/// Step 1 of adding a card: what you get. Top to bottom: the card as it
+/// will be in the app, large and centred, with an empty dashed slot where
+/// each value will be ([CredentialTypeCard]); the title "{kaartje}
+/// toevoegen" centred under it; "Dit komt in je app" with the names of its
+/// fields; "Uitgever" with the issuer's card (it opens the issuer's page);
+/// then two rows to the pages behind it ("Wat kan ik ermee?", "Hoe werkt
+/// het?"), each only when its page has something to say.
 class AddDataDetailsContent extends StatelessWidget {
   final CredentialDescriptor credential;
   final Faq? faq;
 
-  /// The card's picture in "Dit komt in je app": where a card lifted from
-  /// the share screen lands ([FlightSpot]).
+  /// The card at the top: where a card lifted from the share screen lands
+  /// ([FlightSpot]).
   final GlobalKey? heroKey;
 
   /// The title, the page's heading: the bar shows its title once this has
@@ -70,6 +73,9 @@ class AddDataDetailsContent extends StatelessWidget {
     this.securesApp = false,
   });
 
+  /// The card's width at the top, at most; less when the page is narrower.
+  static const double heroWidth = 312;
+
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
@@ -80,13 +86,31 @@ class AddDataDetailsContent extends StatelessWidget {
       for (final a in credential.attributes) a.effectiveDisplayName,
     ].where((n) => n.isNotEmpty).toList();
 
+    final hero = Padding(
+      padding: const EdgeInsets.only(top: YiviSpace.x4),
+      child: LayoutBuilder(
+        builder: (context, constraints) => Center(
+          child: FlightSpot.maybe(
+            heroKey,
+            CredentialTypeCard(
+              key: const Key("add_data_details_hero"),
+              descriptor: credential,
+              width: constraints.maxWidth < heroWidth
+                  ? constraints.maxWidth
+                  : heroWidth,
+            ),
+          ),
+        ),
+      ),
+    );
     final title = Padding(
-      padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+      padding: const EdgeInsets.fromLTRB(4, YiviSpace.x24, 4, 0),
       child: Semantics(
         header: true,
         child: Text(
           context.tr("data.add.details.title_add", {"name": credential.name}),
           key: titleKey ?? const Key("add_data_details_name"),
+          textAlign: TextAlign.center,
           style: palette
               .display(24, weight: FontWeight.w700)
               .copyWith(height: 30 / 24, color: palette.text),
@@ -101,13 +125,13 @@ class AddDataDetailsContent extends StatelessWidget {
                 : const Padding(
                     padding: EdgeInsets.fromLTRB(4, 8, 4, 0),
                     child: Align(
-                      alignment: AlignmentDirectional.centerStart,
+                      alignment: Alignment.center,
                       child: SecuresAppChip(),
                     ),
                   ),
           );
     final issuer = [
-      _Label(context.tr("data.add.details.issuer"), top: 20),
+      _Label(context.tr("data.add.details.issuer")),
       KeyedSubtree(
         key: const Key("add_data_details_issuer"),
         child: RequestorCard.compact(
@@ -123,10 +147,8 @@ class AddDataDetailsContent extends StatelessWidget {
         context.tr("data.add.details.you_get"),
         top: part == AddDataDetailsPart.end ? 0 : YiviSpace.x24,
       ),
-      CardFieldsPreview(
-        credential: credential,
+      CardFieldNames(
         names: names,
-        pictureKey: heroKey,
         text: names.isEmpty && content.isNotEmpty
             ? DetailsMarkdown(content)
             : null,
@@ -141,7 +163,7 @@ class AddDataDetailsContent extends StatelessWidget {
     final rows = kinds.isEmpty
         ? null
         : Padding(
-            padding: const EdgeInsets.only(top: YiviSpace.x12),
+            padding: const EdgeInsets.only(top: YiviSpace.x24),
             child: InsetGroup(
               key: const Key("add_data_details_rows"),
               children: [
@@ -158,9 +180,16 @@ class AddDataDetailsContent extends StatelessWidget {
           );
 
     final children = switch (part) {
-      AddDataDetailsPart.all => [title, ?secures, ...issuer, ...youGet, ?rows],
-      AddDataDetailsPart.start => [title, ?secures, ...issuer, ?rows],
-      AddDataDetailsPart.end => youGet,
+      AddDataDetailsPart.all => [
+        hero,
+        title,
+        ?secures,
+        ...youGet,
+        ...issuer,
+        ?rows,
+      ],
+      AddDataDetailsPart.start => [hero, title, ?secures],
+      AddDataDetailsPart.end => [...youGet, ...issuer, ?rows],
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

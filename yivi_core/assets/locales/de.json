@@ -231,8 +231,8 @@
         "issuer": "Aussteller",
         "more_fields": "und {count} weitere Angaben",
         "fewer_fields": "Weniger anzeigen",
-        "what_for": "Was kann ich damit machen",
-        "how": "Wie funktioniert es"
+        "what_for": "Was kann ich damit machen?",
+        "how": "Wie funktioniert es?"
       },
       "nfc_unsupported": {
         "title": "NFC nicht unterstützt",
@@ -1354,7 +1354,6 @@
     "count-2": "{count} Karten"
   },
   "share": {
-    "step_count": "Schritt {step} von {total}",
     "problem": {
       "revoked": "Widerrufen",
       "expired": "Abgelaufen",
@@ -1648,11 +1647,6 @@
       "asked": "Gefragt: {name} {value}",
       "asked_more": "{values} oder {count} andere",
       "asked_section": "{requestor} fragt nach einem davon",
-      "line_one": "Noch eine Karte, dann siehst du, was du teilst",
-      "line_many": "Noch {count} Karten, dann siehst du, was du teilst",
-      "line_thing": "Noch eine Sache, dann siehst du, was du teilst",
-      "line_things": "Noch {count} Sachen, dann siehst du, was du teilst",
-      "line_done": "Alles ist in deiner App",
       "add": "{name} hinzufügen",
       "add_short": "Hinzufügen",
       "add_again": "{name} erneut hinzufügen",

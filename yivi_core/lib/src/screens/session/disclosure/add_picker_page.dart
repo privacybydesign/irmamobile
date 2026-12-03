@@ -16,7 +16,7 @@ import "../../../widgets/sheet/sheet_actions.dart";
 import "../../../widgets/sheet/sheet_heading.dart";
 import "../../../widgets/surfaces/inset_group.dart";
 import "../../../widgets/surfaces/list_row.dart";
-import "../issuance/issue_sheet_progress.dart";
+import "../../add_data/add_data_details_content.dart";
 import "../issue_flow/issue_flow_controller.dart";
 import "../issue_flow/issue_sheet.dart";
 import "../models/disclosure_plan_view.dart";
@@ -147,8 +147,8 @@ class _AddSheetState extends ConsumerState<AddSheet> {
     _flow.open(_queue.first);
   }
 
-  /// The picture at [from] rises into the details' picture of [d] as its
-  /// page comes in (2.8).
+  /// The picture at [from] rises into the card at the top of the details
+  /// of [d] as its page comes in (2.8).
   void _rise(GlobalKey from, CredentialDescriptor d) {
     Flight.hide([_keys.hero]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -161,15 +161,12 @@ class _AddSheetState extends ConsumerState<AddSheet> {
         duration: const Duration(milliseconds: 620),
         lift: Flight.liftCarried,
         shadow: Flight.shadowCarried,
-        radius: const BorderRadius.all(Radius.circular(4)),
+        // It lands as the card at the top of the details: the same card,
+        // with its labels and empty slots, at the width it has there.
+        radius: CredentialCardArt.radiusFor(AddDataDetailsContent.heroWidth),
         hide: [_keys.hero],
-        copy: (context, frame) => SizedBox.fromSize(
-          size: frame.size,
-          child: FittedBox(
-            fit: BoxFit.fill,
-            child: CredentialTypeThumbnail(descriptor: d, width: 200),
-          ),
-        ),
+        copy: (context, frame) =>
+            CredentialTypeCard(descriptor: d, width: frame.size.width),
         onLanded: () => Flight.show([_keys.hero]),
       );
       if (!flew) Flight.show([_keys.hero]);

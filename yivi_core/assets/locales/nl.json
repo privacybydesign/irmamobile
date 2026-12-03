@@ -231,8 +231,8 @@
         "issuer": "Uitgever",
         "more_fields": "en {count} andere gegevens",
         "fewer_fields": "Toon minder",
-        "what_for": "Wat kan ik ermee",
-        "how": "Hoe werkt het"
+        "what_for": "Wat kan ik ermee?",
+        "how": "Hoe werkt het?"
       },
       "nfc_unsupported": {
         "title": "NFC niet ondersteund",
@@ -1354,7 +1354,6 @@
     "count-2": "{count} kaartjes"
   },
   "share": {
-    "step_count": "Stap {step} van {total}",
     "problem": {
       "revoked": "Ingetrokken",
       "expired": "Verlopen",
@@ -1648,11 +1647,6 @@
       "asked": "Gevraagd: {name} {value}",
       "asked_more": "{values} of nog {count} andere",
       "asked_section": "{requestor} vraagt een van deze",
-      "line_one": "Nog één kaartje, dan zie je wat je deelt",
-      "line_many": "Nog {count} kaartjes, dan zie je wat je deelt",
-      "line_thing": "Nog één ding, dan zie je wat je deelt",
-      "line_things": "Nog {count} dingen, dan zie je wat je deelt",
-      "line_done": "Alles staat in je app",
       "add": "Voeg {name} toe",
       "add_short": "Voeg toe",
       "add_again": "Voeg {name} opnieuw toe",

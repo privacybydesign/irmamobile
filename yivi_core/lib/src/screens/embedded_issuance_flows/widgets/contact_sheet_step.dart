@@ -14,7 +14,6 @@ import "../../../widgets/input/pill_text_field.dart";
 import "../../../widgets/sheet/sheet.dart";
 import "../../../widgets/sheet/sheet_actions.dart";
 import "../../../widgets/sheet/sheet_layout.dart";
-import "../../session/issuance/issue_sheet_progress.dart";
 import "../email/widgets/email_address_entry.dart";
 import "../sms/widgets/phone_number_entry.dart";
 import "contact_step_controller.dart";
@@ -37,12 +36,7 @@ import "contact_widgets.dart";
 class ContactSheetStep extends ConsumerStatefulWidget {
   final ContactFlow flow;
 
-  /// What the progress tag names: the request, or the card being added.
-
-  /// The flow's number of steps; the address is step 2, the code step 3.
-  final int total;
-
-  /// The code page (step 3); else the address (step 2).
+  /// The code page; else the address.
   final bool code;
 
   /// Back from the address: to the details. (Back from the code is to the
@@ -52,7 +46,6 @@ class ContactSheetStep extends ConsumerStatefulWidget {
   const ContactSheetStep({
     super.key,
     required this.flow,
-    required this.total,
     this.code = false,
     required this.onBack,
   });
@@ -459,8 +452,6 @@ class _ContactSheetStepState extends ConsumerState<ContactSheetStep> {
             // Left by dragging its header down: no close button.
             exits: SheetExits(onBack: _back, close: SheetClose.none),
             action: action,
-            bottomInBar: true,
-            bottom: IssueSheetProgress(step: code ? 3 : 2, total: widget.total),
             child: landscape
                 ? body
                 : Padding(
@@ -484,7 +475,6 @@ class _ContactSheetStepState extends ConsumerState<ContactSheetStep> {
             exits: SheetExits(onBack: _back, close: SheetClose.none),
             padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
             action: action,
-            bottom: IssueSheetProgress(step: code ? 3 : 2, total: widget.total),
             child: landscape
                 ? body
                 : Padding(

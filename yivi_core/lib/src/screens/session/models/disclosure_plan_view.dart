@@ -763,31 +763,12 @@ enum AddStepTitle {
   blocked,
 }
 
-/// What the bottom of the add step says.
-enum AddStepLine {
-  /// "Nog één kaartje / {count} kaartjes, dan zie je wat je deelt".
-  cardsLeft,
-
-  /// "Nog één ding / {count} dingen, …".
-  thingsLeft,
-
-  /// "Alles staat in je app".
-  done,
-
-  /// "Je deelt niets" (blocked).
-  nothing,
-}
-
 /// The header and footer of the add step.
 class AddStepHeader {
   final AddStepTitle title;
 
   /// The number of choices in the list (for [AddStepTitle.cards]).
   final int count;
-  final AddStepLine line;
-
-  /// The rows still to do (for the line).
-  final int left;
 
   /// Whether to show the help text under the list (a row has a card with
   /// another value).
@@ -796,8 +777,6 @@ class AddStepHeader {
   const AddStepHeader({
     required this.title,
     required this.count,
-    required this.line,
-    required this.left,
     required this.otherValueHelp,
   });
 }
@@ -825,14 +804,6 @@ AddStepHeader addStepHeader(
         ? AddStepTitle.things
         : AddStepTitle.cards,
     count: fixed.length,
-    line: blocked
-        ? AddStepLine.nothing
-        : left.isEmpty
-        ? AddStepLine.done
-        : things
-        ? AddStepLine.thingsLeft
-        : AddStepLine.cardsLeft,
-    left: left.length,
     otherValueHelp: other > 0 && !blocked,
   );
 }

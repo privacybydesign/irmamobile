@@ -15,7 +15,6 @@ import "../../../widgets/sheet/sheet_actions.dart";
 import "../../error/session_error_screen.dart";
 import "../../error/tx_code_lockout_screen.dart";
 import "../../need_help/support_party.dart";
-import "../issuance/issue_sheet_progress.dart";
 import "../models/disclosure_plan_view.dart";
 import "../models/issuance_view_model.dart";
 import "../models/session_view.dart";
@@ -37,6 +36,10 @@ final issuerOpenerProvider =
 /// ([inSentence]).
 String inSentenceAt(BuildContext context, String name) =>
     inSentence(name, language: context.lang);
+
+/// Where a card stands in a way of several cards a request only accepts
+/// together: card [n] of [total].
+typedef CardOfSet = ({int n, int total});
 
 /// A choice on "Success" besides its way on, as a link
 /// ([IssueSheetHost.successLink]).
@@ -205,9 +208,8 @@ void closeIssueSheet(
   Navigator.of(context).pop();
 }
 
-/// Adding a card inside a sheet, in three steps under an
-/// [IssueSheetProgress]: 1 its details (as on the add-data page), 2 proving
-/// it (Yivi's own e-mail, phone or document steps, or the issuer's website,
+/// Adding a card inside a sheet, in three steps: 1 its details (as on the
+/// add-data page), 2 proving it (Yivi's own e-mail, phone or document steps, or the issuer's website,
 /// from which the user comes back to the sheet), and 3 the issuance itself
 /// ("Do you want to add this data?", the PIN if irmago asks, then
 /// "Success"). Once adding has started, closing the sheet asks first.
@@ -349,10 +351,6 @@ class IssueSheetFlow extends ConsumerState<IssueFlowScope>
   /// How adding [d] goes: Yivi's own steps or the issuer's website.
   IssuePlan planOf(CredentialDescriptor d) =>
       issuePlanOf(d, embeddedFlowOf(d.credentialId));
-
-  /// How many steps adding [d] takes, for the progress ([IssuePlan.total]);
-  /// 0 for none.
-  int stepsOf(CredentialDescriptor d) => planOf(d).total;
 
   /// "Add" on the details: Yivi's own e-mail, phone or document steps in the
   /// sheet, or the issuer's website with the sheet waiting for what comes

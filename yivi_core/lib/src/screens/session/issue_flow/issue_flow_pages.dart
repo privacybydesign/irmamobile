@@ -32,7 +32,6 @@ import "../../embedded_issuance_flows/documents/document_sheet_step.dart";
 import "../../embedded_issuance_flows/widgets/contact_sheet_step.dart";
 import "../disclosure/disclosure_words.dart";
 import "../issuance/issuance_permission.dart";
-import "../issuance/issue_sheet_progress.dart";
 import "../issuance/issue_website_step.dart";
 import "../issuance/openid4vci_preauth_txcode_screen.dart";
 import "../issuance/received_card_tile.dart";
@@ -58,10 +57,7 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
   final ref = flow.ref;
   final adding = s.adding;
   final nested = s.sessionId;
-  // A session taken without a type picked first has no steps before its
-  // issuance: no progress.
   if (adding == null && !(s.standalone && s.hasSession)) return const [];
-  final total = adding == null ? 0 : flow.stepsOf(adding);
   final offer = s.lastOffer;
   final offered = offer?.offeredCredentials;
   final issuer = offered == null || offered.isEmpty
@@ -76,7 +72,6 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
           flow: flow,
           d: d,
           cardOfSet: flow.host.cardOfSet?.call(d),
-          total: total,
           faq: _faqFor(ref, d.credentialId),
           direct: s.direct,
         ),
@@ -118,7 +113,6 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
           opened: opened,
           onOpen: () => flow.openWebsite(adding),
           onBack: flow.leaveWebsite,
-          bottom: IssueSheetProgress(step: 2, total: total),
           onOther: flow.host.hasOtherChoices ? flow.chooseOther : null,
         ),
       ),
@@ -128,7 +122,6 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
         key: ValueKey(("prove", contact)),
         child: ContactSheetStep(
           flow: contact,
-          total: total,
           onBack: flow.controller.leaveContact,
         ),
       ),
@@ -138,7 +131,6 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
           key: ValueKey(("code", contact)),
           child: ContactSheetStep(
             flow: contact,
-            total: total,
             code: true,
             onBack: flow.controller.leaveContact,
           ),
@@ -147,8 +139,8 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
     DocumentStepPage(:final type) => [
       KeyedSubtree(
         key: ValueKey(("document", type)),
-        // A sheet page itself: its bar and progress stay while the
-        // document's screens change below them.
+        // A sheet page itself: its bar stays while the document's screens
+        // change below it.
         child: DocumentSheetStep(
           type: type,
           onBack: flow.controller.leaveDocument,
@@ -158,7 +150,7 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
     IssueSessionStep(:final sessionId) => [
       KeyedSubtree(
         key: ValueKey(("issue", sessionId)),
-        child: _issuancePage(flow, sessionId, total),
+        child: _issuancePage(flow, sessionId),
       ),
     ],
     // The issuer's details, from the trust label on the question (back
@@ -194,7 +186,6 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
         key: ValueKey(("pin", sessionId)),
         child: IssuePinPage(
           sessionId: sessionId,
-          total: total,
           onCancel: flow.controller.dismissSession,
         ),
       ),
@@ -224,7 +215,7 @@ Faq? _faqFor(WidgetRef ref, String credentialId) {
 
 /// Step 3: the issuance that came back (the offer, or OpenID4VCI's own
 /// step before it), then "Success".
-Widget _issuancePage(IssueSheetFlow flow, int sessionId, int total) {
+Widget _issuancePage(IssueSheetFlow flow, int sessionId) {
   final ref = flow.ref;
   final view = ref.watch(sessionFlowProvider(sessionId));
   if (_openIdStepOf(view) case final step?) {
@@ -238,7 +229,6 @@ Widget _issuancePage(IssueSheetFlow flow, int sessionId, int total) {
   return IssueOfferPage(
     flow: flow,
     sessionId: sessionId,
-    total: total,
     view: view,
     awaiting: ref.watch(sessionAwaitingInteractionProvider(sessionId)),
     state: flow.now,
@@ -284,7 +274,6 @@ Widget _loading() => Padding(
 class IssueDetailsPage extends StatelessWidget {
   final IssueSheetFlow flow;
   final CredentialDescriptor d;
-  final int total;
   final Faq? faq;
 
   /// Where this card stands in a way of several ("Kaartje 1 van 2"), shown
@@ -299,7 +288,6 @@ class IssueDetailsPage extends StatelessWidget {
     super.key,
     required this.flow,
     required this.d,
-    required this.total,
     required this.faq,
     required this.direct,
     this.cardOfSet,
@@ -350,9 +338,6 @@ class IssueDetailsPage extends StatelessWidget {
       onBack: direct ? null : flow.leave,
       close: direct ? SheetClose.start : SheetClose.none,
     );
-    final bottom = total == 0
-        ? null
-        : IssueSheetProgress(step: 1, total: total);
     // Inside a request, a claim it allows several values of: which.
     final requestor = flow.host.request?.requestor.name;
     final choices = [
@@ -388,7 +373,6 @@ class IssueDetailsPage extends StatelessWidget {
         exits: exits,
         action: action,
         bottomInBar: true,
-        bottom: bottom,
         child: SheetSplit(
           start: [
             if (setLine != null) ...[
@@ -410,7 +394,6 @@ class IssueDetailsPage extends StatelessWidget {
       exits: exits,
       padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
       action: action,
-      bottom: bottom,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: YiviSpace.x16,
@@ -547,7 +530,6 @@ class AllowedValuesSection extends StatelessWidget {
 class IssueOfferPage extends StatelessWidget {
   final IssueSheetFlow flow;
   final int sessionId;
-  final int total;
 
   /// What the session shows now.
   final SessionView view;
@@ -562,7 +544,6 @@ class IssueOfferPage extends StatelessWidget {
     super.key,
     required this.flow,
     required this.sessionId,
-    required this.total,
     required this.view,
     required this.awaiting,
     required this.state,
@@ -625,7 +606,7 @@ class IssueOfferPage extends StatelessWidget {
     };
     final sideways = useSheetColumns(context);
     // Above the button: why it says "anyway" for an issuer nobody vouches
-    // for (no progress then: it is the last step anyway); else the progress.
+    // for, or that the value differs from what was asked; else nothing.
     final requestor = offerState.requestor?.name ?? "";
     final signing = flow.host.request?.type == SessionType.signature;
     final bottom = offerState.mismatched && offerState.link != null
@@ -650,7 +631,7 @@ class IssueOfferPage extends StatelessWidget {
             issuer: issuer!,
             textAlign: sideways ? TextAlign.start : TextAlign.center,
           )
-        : IssueSheetProgress.lastStep(total);
+        : null;
     final content = offer == null ? null : offerState;
     final question = issuer == null
         ? null
@@ -706,9 +687,7 @@ class IssueOfferPage extends StatelessWidget {
             title: title,
             exits: exits,
             action: action,
-            // The progress in the bar sideways; the reason stays with the
-            // button.
-            bottomInBar: !risky && !offerState.mismatched,
+            // The reason stays with the button.
             bottom: bottom,
             // A phone held sideways: the issuer and the question at the left
             // with the button under them; the cards at the right.
@@ -819,19 +798,14 @@ class IssueOpenIdPage extends ConsumerWidget {
 }
 
 /// The PIN for the issuance in the sheet, as a page of the sheet: the PIN
-/// pad without the logo, under the sheet's bar and the progress.
+/// pad without the logo, under the sheet's bar.
 class IssuePinPage extends StatelessWidget {
   final int sessionId;
-
-  /// The flow's number of steps; the PIN is part of the last (adding it).
-  /// 0: an issuance without steps before it, and no progress.
-  final int total;
   final VoidCallback onCancel;
 
   const IssuePinPage({
     super.key,
     required this.sessionId,
-    required this.total,
     required this.onCancel,
   });
 
@@ -904,7 +878,7 @@ class IssueSuccessPage extends StatelessWidget {
                 : Center(child: linkText),
           );
     // "Success" is the page's heading; the bar names it only once that has
-    // scrolled away. Done: no progress; the way on is the way out.
+    // scrolled away. The way on is the way out.
     final received = Center(
       child: SizedBox(
         // The card at about four fifths of the page's width (the success

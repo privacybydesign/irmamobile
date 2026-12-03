@@ -107,7 +107,7 @@ void main() {
       expect(_inRow(1, "Yivi"), findsOneWidget);
       expect(
         find.text("Nog één kaartje, dan zie je wat je deelt"),
-        findsOneWidget,
+        findsNothing,
       );
       expect(find.bySemanticsLabel("Voeg E-mailadres toe"), findsOneWidget);
       // The row of a choice that was fine is not there.
@@ -129,7 +129,7 @@ void main() {
       expect(find.text("Voeg eerst twee kaartjes toe"), findsOneWidget);
       expect(
         find.text("Nog twee kaartjes, dan zie je wat je deelt"),
-        findsOneWidget,
+        findsNothing,
       );
       expect(
         find.bySemanticsLabel("Voeg Persoonsgegevens toe"),
@@ -143,10 +143,7 @@ void main() {
       expect(_inRow(0, "Persoonsgegevens + Adres"), findsOneWidget);
       expect(_inRow(0, "Horen bij elkaar · 1 van 2 in je app"), findsOneWidget);
       expect(find.text("Voeg Adres toe"), findsOneWidget);
-      expect(
-        find.text("Nog één ding, dan zie je wat je deelt"),
-        findsOneWidget,
-      );
+      expect(find.text("Nog één ding, dan zie je wat je deelt"), findsNothing);
     });
 
     testWidgets("ways of several cards: the choice of three", (tester) async {
@@ -300,7 +297,9 @@ void main() {
       expect(find.byKey(const Key("add_step_done_1")), findsOneWidget);
       expect(find.text("Staat nu in je app"), findsOneWidget);
       expect(find.text("Alles is toegevoegd"), findsOneWidget);
-      expect(find.text("Alles staat in je app"), findsOneWidget);
+      // No progress line any more, also not when all is added.
+      expect(find.text("Alles staat in je app"), findsNothing);
+      expect(find.byKey(DisclosureKeys.addStepLine), findsNothing);
       expect(find.byKey(DisclosureKeys.addStep), findsOneWidget);
 
       await tester.tap(find.text("Bekijk wat je deelt"));

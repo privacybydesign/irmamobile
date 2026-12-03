@@ -1,6 +1,5 @@
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
-import "package:yivi_core/src/screens/session/issuance/issue_sheet_progress.dart";
 import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
 import "package:yivi_core/src/widgets/sheet/sheet_actions.dart";
 
@@ -86,57 +85,6 @@ void main() {
         tester.getSize(find.byType(PrimaryPillButton)).width,
         tester.view.physicalSize.width / tester.view.devicePixelRatio - 32,
       );
-    });
-  });
-
-  group("IssueSheetProgress", () {
-    setUp(() {
-      TestWidgetsFlutterBinding.instance.platformDispatcher.views.first
-        ..physicalSize = const Size(390, 844)
-        ..devicePixelRatio = 1;
-    });
-    tearDown(
-      () => TestWidgetsFlutterBinding.instance.platformDispatcher.views.first
-        ..resetPhysicalSize()
-        ..resetDevicePixelRatio(),
-    );
-
-    /// The parts of the progress: how many, and how many are green.
-    /// How full each part is, from 0 to 1.
-    List<double> fills(WidgetTester tester) => [
-      for (final f in tester.widgetList<FractionallySizedBox>(
-        find.descendant(
-          of: find.byKey(const Key("issue_sheet_progress_parts")),
-          matching: find.byType(FractionallySizedBox),
-        ),
-      ))
-        f.widthFactor!,
-    ];
-
-    (int, int) parts(WidgetTester tester) {
-      final all = fills(tester);
-      return (all.length, all.where((f) => f == 1).length);
-    }
-
-    testWidgets("a part per step, green up to the step, and the count", (
-      tester,
-    ) async {
-      await pumpTranslated(
-        tester,
-        _wrap(const IssueSheetProgress(step: 2, total: 4)),
-      );
-      // The step just reached fills from the start, the one before is full.
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(fills(tester)[0], 1);
-      expect(fills(tester)[1], inExclusiveRange(0, 1));
-      await tester.pumpAndSettle();
-      expect(parts(tester), (4, 2));
-      expect(find.text("Step 2 of 4"), findsOneWidget);
-      expect(
-        find.byKey(const ValueKey(("issue_sheet_progress", 2, 4))),
-        findsOneWidget,
-      );
-      expect(find.bySemanticsLabel("Step 2 of 4"), findsOneWidget);
     });
   });
 }

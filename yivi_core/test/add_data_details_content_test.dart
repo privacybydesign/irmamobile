@@ -87,43 +87,62 @@ void main() {
     "Date of birth",
   ]);
 
-  testWidgets("the title, the issuer under Issuer, then the card with its "
-      "fields; no big picture, no intro", (tester) async {
+  testWidgets("the card large at the top, the title under it, the field "
+      "names, then the issuer under Issuer; no intro", (tester) async {
     await pump(tester, email, faq: _emailFaq);
+    // The card as it will be in the app, centred, at most 312 wide.
+    final hero = tester.getRect(find.byKey(const Key("add_data_details_hero")));
+    expect(hero.width, 312);
+    expect(hero.center.dx, closeTo(195, 1));
+    expect(
+      find.descendant(
+        of: find.byKey(const Key("add_data_details_hero")),
+        matching: find.byType(CredentialTypeCard),
+      ),
+      findsNothing,
+      reason: "the key is on the card itself",
+    );
+    expect(find.byType(CredentialTypeCard), findsOneWidget);
+    // No small picture any more.
+    expect(find.byType(CredentialTypeThumbnail), findsNothing);
     final title = tester.getRect(
       find.byKey(const Key("add_data_details_name")),
     );
     expect(find.text("Add Email address"), findsOneWidget);
+    expect(title.top, greaterThan(hero.bottom));
+    expect(
+      tester
+          .widget<Text>(find.byKey(const Key("add_data_details_name")))
+          .textAlign,
+      TextAlign.center,
+    );
+    expect(find.text("THIS GOES IN YOUR APP"), findsOneWidget);
+    final block = find.byKey(const Key("add_data_you_get"));
+    expect(tester.getRect(block).top, greaterThan(title.bottom));
+    // Only the names: no name row, no bars.
+    expect(
+      find.descendant(of: block, matching: find.text("Email address")),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: block, matching: find.text("Email domain name")),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key("add_data_field_name")), findsNWidgets(2));
+    expect(find.byKey(const Key("add_data_field_bar")), findsNothing);
+    // Five or fewer: all of them, no row to open more.
+    expect(find.byKey(const Key("add_data_more_fields")), findsNothing);
+    // The issuer after the names.
     expect(find.text("ISSUER"), findsOneWidget);
     final issuer = find.byKey(const Key("add_data_details_issuer"));
     expect(
       find.descendant(of: issuer, matching: find.text("Yivi")),
       findsOneWidget,
     );
-    expect(tester.getRect(issuer).top, greaterThan(title.bottom));
-    // Left aligned.
-    expect(tester.getRect(issuer).left, closeTo(title.left - 4, 1));
-    expect(find.text("THIS GOES IN YOUR APP"), findsOneWidget);
-    final block = find.byKey(const Key("add_data_you_get"));
     expect(
-      tester.getRect(block).top,
-      greaterThan(tester.getRect(issuer).bottom),
+      tester.getRect(issuer).top,
+      greaterThan(tester.getRect(block).bottom),
     );
-    // The card small in the block's head, with its name.
-    final card = tester.getRect(find.byType(CredentialTypeThumbnail));
-    expect(card.width, 40);
-    expect(
-      find.descendant(of: block, matching: find.text("Email address")),
-      findsWidgets,
-    );
-    expect(
-      find.descendant(of: block, matching: find.text("Email domain name")),
-      findsOneWidget,
-    );
-    // An empty bar per field, not read out.
-    expect(find.byKey(const Key("add_data_field_bar")), findsNWidgets(2));
-    // Five or fewer: all of them, no row to open more.
-    expect(find.byKey(const Key("add_data_more_fields")), findsNothing);
     // What is gone from step 1.
     expect(find.textContaining("Add your email address"), findsNothing);
     expect(find.text("GOOD TO KNOW"), findsNothing);
@@ -178,27 +197,26 @@ void main() {
     expect(find.byKey(const Key("add_data_field_bar")), findsNothing);
   });
 
-  testWidgets("two rows to the pages behind it; each opens its own", (
-    tester,
-  ) async {
+  testWidgets("two rows to the pages behind it, after the issuer; each "
+      "opens its own", (tester) async {
     await pump(tester, email, faq: _emailFaq);
     final whatFor = find.byKey(const Key("add_data_details_whatFor"));
     final how = find.byKey(const Key("add_data_details_how"));
     expect(
       find.descendant(
         of: whatFor,
-        matching: find.text("What can I do with it"),
+        matching: find.text("What can I do with it?"),
       ),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: how, matching: find.text("How does it work")),
+      find.descendant(of: how, matching: find.text("How does it work?")),
       findsOneWidget,
     );
     expect(
       tester.getRect(whatFor).top,
       greaterThan(
-        tester.getRect(find.byKey(const Key("add_data_you_get"))).bottom,
+        tester.getRect(find.byKey(const Key("add_data_details_issuer"))).bottom,
       ),
     );
     await tester.tap(whatFor);

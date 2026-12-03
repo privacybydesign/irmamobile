@@ -231,8 +231,8 @@
         "issuer": "Issuer",
         "more_fields": "and {count} other details",
         "fewer_fields": "Show less",
-        "what_for": "What can I do with it",
-        "how": "How does it work"
+        "what_for": "What can I do with it?",
+        "how": "How does it work?"
       },
       "nfc_unsupported": {
         "title": "NFC not supported",
@@ -1354,7 +1354,6 @@
     "known_party": "Known party"
   },
   "share": {
-    "step_count": "Step {step} of {total}",
     "problem": {
       "revoked": "Revoked",
       "expired": "Expired",
@@ -1648,11 +1647,6 @@
       "asked": "Asked: {name} {value}",
       "asked_more": "{values} or {count} others",
       "asked_section": "{requestor} asks for one of these",
-      "line_one": "One more card, then you'll see what you share",
-      "line_many": "{count} more cards, then you'll see what you share",
-      "line_thing": "One more thing, then you'll see what you share",
-      "line_things": "{count} more things, then you'll see what you share",
-      "line_done": "Everything is in your app",
       "add": "Add {name}",
       "add_short": "Add",
       "add_again": "Add {name} again",

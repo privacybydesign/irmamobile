@@ -249,7 +249,6 @@ void main() {
       final header = addStepHeader(p, [1]);
       expect(header.title, AddStepTitle.cards);
       expect(header.count, 1);
-      expect(header.line, AddStepLine.cardsLeft);
     });
 
     test("one of several cards: choose", () {
@@ -262,7 +261,6 @@ void main() {
       final p = gemeente();
       final header = addStepHeader(p, [0, 1]);
       expect(header.count, 2);
-      expect(header.left, 2);
       expect(nextAction(p, [0, 1]).choice, 0);
     });
 
@@ -273,7 +271,6 @@ void main() {
       expect(nextAction(p, [0]).names(p), ["Adres"]);
       final header = addStepHeader(p, [0]);
       expect(header.title, AddStepTitle.things);
-      expect(header.line, AddStepLine.thingsLeft);
     });
 
     test("ways you already hold part of come first", () {
@@ -324,7 +321,6 @@ void main() {
       expect(nextAction(p, [1]).kind, NextKind.close);
       final header = addStepHeader(p, [1]);
       expect(header.title, AddStepTitle.blocked);
-      expect(header.line, AddStepLine.nothing);
     });
 
     test("a revoked card Yivi cannot renew stops it too", () {

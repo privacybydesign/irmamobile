@@ -222,16 +222,6 @@ final class IssuePlan {
       "data.add.details.how_document",
     _ => null,
   };
-
-  /// How many steps adding takes, for the progress: the details, the steps
-  /// that prove it, and adding it. A website is one step (3 in all); an
-  /// e-mail address or phone number two, the address and the code (4). A
-  /// document's flow shows no progress (0).
-  int get total => switch (flow) {
-    EmbeddedFlow.email || EmbeddedFlow.phone => 4,
-    EmbeddedFlow.document when document != null => 0,
-    _ => 3,
-  };
 }
 
 /// Adding [d], which Yivi adds with [flow] (null: the issuer's website).

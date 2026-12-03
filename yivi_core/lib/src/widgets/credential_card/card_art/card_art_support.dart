@@ -238,6 +238,139 @@ String obscureHiddenValues(String svg) {
   return out.replaceAll(_hiddenMark, "");
 }
 
+const _slotStart = "", _slotEnd = "";
+final _slotMark = RegExp("$_slotStart([A-Za-z0-9_.\\-]+)$_slotEnd");
+
+/// What a template is filled with for a value that is not there yet, as on
+/// the example card of a type the user is about to add: a mark that
+/// [drawValueSlots] turns into an empty dashed slot. [id] names the slot:
+/// its label (`{{label.<id>}}`) sets the slot's length.
+String valueSlotMark(String id) => "$_slotStart$id$_slotEnd";
+
+/// The label of each slot in [template], for [drawValueSlots]: per
+/// `<text>` that holds only `{{label.<id>}}`, how many characters its text
+/// in [values] has and its font size.
+Map<String, ({int chars, double size})> valueSlotLabels(
+  String template,
+  Map<String, String> values,
+) => {
+  for (final m in RegExp(
+    r"<text\b([^>]*)>\s*\{\{\s*label\.([A-Za-z0-9_.\-]+)\s*\}\}\s*</text>",
+  ).allMatches(template))
+    m[2]!: (
+      chars: (values["label.${m[2]}"] ?? m[2]!).characters.length,
+      size: _number(m[1]!, "font-size") ?? 12,
+    ),
+};
+
+/// Draws each [valueSlotMark] of a filled template as an empty slot with a
+/// dashed edge, so the card reads as a form still to be filled in:
+/// - a text that holds only marks becomes one rounded box per mark, in the
+///   text's own colour (a dashed edge and a faint fill), where the text
+///   would start, about as long as its label in [labels]; without a label
+///   a few characters long, and a line of those stays short (the main value
+///   under the card's name);
+/// - a picture slot becomes a dashed block of its size;
+/// - a mark in a text with other words, or anywhere else, is dropped.
+String drawValueSlots(
+  String svg, {
+  Map<String, ({int chars, double size})> labels = const {},
+}) {
+  // A picture: its <image> becomes a dashed block.
+  var out = svg.replaceAllMapped(
+    RegExp(
+      r"<image\b[^>]*?"
+      "$_slotStart"
+      r"[A-Za-z0-9_.\-]+"
+      "$_slotEnd"
+      r"[^>]*>(\s*</image>)?",
+    ),
+    (m) {
+      final tag = m[0]!
+          .replaceFirst(RegExp(r"</image>$"), "")
+          .replaceAll(RegExp(r'\s(xlink:)?href="[^"]*"'), "")
+          .replaceFirst(RegExp(r"^<image"), "<rect")
+          .replaceFirst(RegExp(r"\s*/?>$"), "");
+      return '$tag rx="6" fill="#FFFFFF" fill-opacity="0.08" '
+          'stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="1.1" '
+          'stroke-dasharray="3.2 2.6"/>';
+    },
+  );
+  out = out.replaceAllMapped(
+    RegExp(r"<text\b([^>]*)>(.*?)</text>", dotAll: true),
+    (m) {
+      final attributes = m[1]!, content = m[2]!;
+      final ids = [for (final s in _slotMark.allMatches(content)) s[1]!];
+      if (ids.isEmpty) return m[0]!;
+      final rest = content
+          .replaceAll(_slotMark, "")
+          .replaceAll(RegExp(r"</?tspan\b[^>]*>"), "")
+          .trim();
+      if (rest.isNotEmpty) {
+        return "<text$attributes>${content.replaceAll(_slotMark, "")}</text>";
+      }
+      final fill =
+          RegExp(r'\bfill="([^"]*)"').firstMatch(attributes)?[1] ?? "#808080";
+      final size = _number(attributes, "font-size") ?? 14;
+      final x = _number(attributes, "x") ?? 0;
+      final y = _number(attributes, "y") ?? 0;
+      final anchor =
+          RegExp(r'\btext-anchor="([^"]*)"').firstMatch(attributes)?[1] ??
+          "start";
+      final labelled = ids.any(labels.containsKey);
+      var widths = [
+        for (final id in ids)
+          switch (labels[id]) {
+            // About as long as its label, a little shorter for some.
+            final l? => l.chars * l.size * 0.55 * (0.7 + 0.1 * (_hash(id) % 4)),
+            // Five to eleven characters.
+            null => (5 + _hash(id) % 7) * size * 0.5,
+          },
+      ];
+      final gap = size * 0.35;
+      final sum = widths.fold(0.0, (a, b) => a + b);
+      // A line without labels (the main value under the name) stays short,
+      // clear of the ornament at the right.
+      final cap = size * 6;
+      if (!labelled && sum > cap) {
+        widths = [for (final w in widths) w * cap / sum];
+      }
+      final total =
+          widths.fold(0.0, (a, b) => a + b) + gap * (widths.length - 1);
+      var left = switch (anchor) {
+        "end" => x - total,
+        "middle" => x - total / 2,
+        _ => x,
+      };
+      final height = size * 0.78;
+      final radius = min(height / 2, 5.0);
+      final top = y - size * 0.8;
+      final boxes = StringBuffer();
+      for (final w in widths) {
+        boxes.write(
+          '<rect x="${_n(left)}" y="${_n(top)}" width="${_n(w)}" '
+          'height="${_n(height)}" rx="${_n(radius)}" fill="$fill" '
+          'fill-opacity="0.08" stroke="$fill" stroke-opacity="0.6" '
+          'stroke-width="1.1" stroke-dasharray="3.2 2.6"/>',
+        );
+        left += w + gap;
+      }
+      return boxes.toString();
+    },
+  );
+  // Anywhere else (an attribute): nothing.
+  return out.replaceAll(_slotMark, "");
+}
+
+double? _number(String attributes, String name) => double.tryParse(
+  RegExp('(?<![-\\w])$name="([\\d.]+)').firstMatch(attributes)?[1] ?? "",
+);
+
+/// A stable number for a slot's id, to vary lengths between slots.
+int _hash(String id) => id.codeUnits.fold(0, (a, b) => a + b);
+
+String _n(double v) => v.toStringAsFixed(2);
+
 /// Replaces each `{{svg_id}}` placeholder with its XML-escaped value. Claims
 /// that are missing (or were not disclosed) become empty.
 String fillSvgTemplate(String svg, Map<String, String> values) =>
