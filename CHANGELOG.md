@@ -5,8 +5,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Changed
+- Upgrade irmago to v1.7.0, which tells the app which credential types are no longer issued. The other Go modules move with it, among them `golang.org/x/crypto` 0.57.0 to 0.59.0 and `github.com/bwesterb/go-atum` 1.1.6 to 1.1.7
+
+### Fixed
+- Data the scheme no longer issues (a past `DeprecatedSince` on the credential type or its issuer, such as iDIN's "Bank data" and "Age") no longer offers "Reobtain", which sent users to an issuer that is gone. irmago now marks such data as deprecated and sends no issue URL for it, and leaves it out of Add data and of what a disclosure offers to obtain, also for OpenID4VP requests. When the data is about to expire, has expired or is revoked, its card says it is no longer issued and cannot be renewed, and points to Add data ([#602](https://github.com/privacybydesign/irmamobile/issues/602))
+- A disclosure that asks for data the user neither holds nor can obtain, for instance because it is no longer issued, no longer leaves the app on a loading spinner that cannot be closed. It says the request cannot be completed because the organisation asks for data that cannot be obtained; closing it cancels the session ([#844](https://github.com/privacybydesign/irmamobile/issues/844))
+
 ### Internal
 - A build stops with an explanation when the scheme submodules in `irma_configuration/` are not checked out, as after `git clone` without `--recursive` or `git worktree add`. Such an app built fine but could not start ("expected default keyshare scheme pbdf could not be found in configuration"). `pod install` runs the new `check_irma_configuration.sh`, and the Android build checks the same in Gradle when it merges the assets, along with the link of the schemes into the assets. `bind_go.sh` only warns, because the Go bridge builds without the schemes (CI does so), and the JVM unit tests do not need them either. `just get` checks the submodules out
+
+## [8.5.1] - 2026-11-30
+### Changed
+- "Need help?" no longer shows an organisation's web address below its name, in the recent and search lists and on the contact page: some requestors have addresses that only confuse. The contact page still shows the organisation's support email. The bar of the help pages says "Help" instead of repeating the "Need help?" question above each page's own question
 
 ## [8.5.0] - 2026-11-24
 ### Added
@@ -874,7 +885,8 @@ This release only includes iOS changes.
 - Log screen now shows all log items
 - Various bug fixes
 
-[Unreleased]: https://github.com/privacybydesign/irmamobile/compare/v8.5.0...HEAD
+[Unreleased]: https://github.com/privacybydesign/irmamobile/compare/v8.5.1...HEAD
+[8.5.1]: https://github.com/privacybydesign/irmamobile/compare/v8.5.0...v8.5.1
 [8.5.0]: https://github.com/privacybydesign/irmamobile/compare/v8.4.0...v8.5.0
 [8.4.0]: https://github.com/privacybydesign/irmamobile/compare/v8.3.3...v8.4.0
 [8.3.3]: https://github.com/privacybydesign/irmamobile/compare/v8.3.2...v8.3.3

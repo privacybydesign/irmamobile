@@ -102,6 +102,25 @@ class SessionErrorScreen extends StatelessWidget {
           "need_help.context.error_yivi",
         ),
       ),
+      // Trying again does not help here, so this one gets its own text. Yivi
+      // does not need a report: the request itself asks for the impossible.
+      SessionErrorCause.organisation
+          when error?.errorType == SessionError.unsatisfiableRequest =>
+        ErrorScreen(
+          onTapClose: onTapClose,
+          details: details,
+          reportable: report.reportable,
+          titleTranslationKey: "error.types.unsatisfiable_request",
+          bodyTranslationKey: org != null
+              ? "error.types.unsatisfiable_request_body"
+              : "error.types.unsatisfiable_request_body_no_organisation",
+          translationParams: params,
+          helpContext: help(
+            HelpProblems.errorOrganisation,
+            "need_help.context.error_organisation",
+            code: sessionErrorCode(error),
+          ),
+        ),
       // Yivi wants to know about these too, to tell the organisation before
       // its users do.
       SessionErrorCause.organisation => ErrorScreen(
