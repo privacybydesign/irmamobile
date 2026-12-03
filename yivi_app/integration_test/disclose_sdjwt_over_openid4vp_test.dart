@@ -11,8 +11,7 @@ import "package:yivi_core/src/providers/passport_issuer_provider.dart";
 import "package:yivi_core/src/screens/activity/activity_detail_screen.dart";
 import "package:yivi_core/src/screens/activity/widgets/activity_card.dart";
 import "package:yivi_core/src/screens/activity/widgets/activity_detail_parts.dart";
-import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document_instruction_screen.dart";
-import "package:yivi_core/src/screens/embedded_issuance_flows/documents/mrz_reader_screen.dart";
+import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document_scan_host.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_flow.dart";
 import "package:yivi_core/src/screens/session/session_screen.dart";
 import "package:yivi_core/src/widgets/credential_card/models/credential_card_status.dart";
@@ -181,12 +180,12 @@ Future<void> testDisclosePassportOpensPassportScanner(
   await tester.waitFor(
     find.descendant(
       of: findChoiceSheet(),
-      matching: find.byType(DocumentInstructionScreen),
+      matching: find.byKey(const ValueKey("document_stage_intro")),
     ),
   );
   await tester.tapAndSettle(find.byKey(const Key("bottom_bar_primary")));
 
-  await tester.waitFor(find.byType(MrzReaderScreen));
+  await tester.waitFor(find.byKey(const ValueKey("document_stage_camera")));
 
   final fakeMrz = PassportMrzResult(
     documentNumber: "XR0000001",
@@ -201,10 +200,10 @@ Future<void> testDisclosePassportOpensPassportScanner(
     personalNumber: "",
   );
 
-  final scannerState = tester.state<MrzReaderScreenState>(
-    find.byType(MrzReaderScreen),
+  final scannerState = tester.state<DocumentScanHostState>(
+    find.byType(DocumentScanHost),
   );
-  scannerState.widget.onSuccess(fakeMrz);
+  scannerState.readFromCamera(fakeMrz);
 
   await tester.pumpAndSettle();
 

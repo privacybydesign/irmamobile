@@ -8,9 +8,7 @@ import "package:yivi_core/src/models/mrz.dart";
 import "package:yivi_core/src/providers/document_reader_providers.dart";
 import "package:yivi_core/src/providers/passport_issuer_provider.dart";
 import "package:yivi_core/src/providers/regula_face_service_provider.dart";
-import "package:yivi_core/src/screens/embedded_issuance_flows/documents/face_verification_intro_screen.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/nfc_reading_screen.dart";
-import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/face_frame_illustration.dart";
 
 import "support/document_fakes.dart";
 import "support/document_sheet_harness.dart";
@@ -104,7 +102,7 @@ void main() {
     expect(issuer.starts, 1);
     expect(h.container.read(faceVerificationConfigProvider), isNull);
     // No face check announced: no intro, straight to the issuer.
-    expect(find.byType(FaceVerificationIntroScreen), findsNothing);
+    expect(find.byKey(const ValueKey("document_stage_face")), findsNothing);
     expect(issuer.issues, 1);
     expect(issuer.issued!.livenessTransactionId, isNull);
   }, variant: _ios);
@@ -117,13 +115,13 @@ void main() {
     await h.pump(tester, issuer: issuer, face: face);
     await h.toChipDirect(tester, testPassportMrz);
     await startRead(tester);
-    expect(find.byType(FaceVerificationIntroScreen), findsNothing);
+    expect(find.byKey(const ValueKey("document_stage_face")), findsNothing);
     expect(face.captures, 0);
     expect(issuer.issues, 1);
   }, variant: _ios);
 
-  testWidgets("a face check: the intro with its still picture and one "
-      "button; the transaction id and the language reach the issuer", (
+  testWidgets("a face check: the intro on the stage with its picture and "
+      "one button; the transaction id and the language reach the issuer", (
     tester,
   ) async {
     final issuer = _RecordingIssuer();
@@ -131,8 +129,8 @@ void main() {
     await h.pump(tester, issuer: issuer, face: face);
     await h.toChipDirect(tester, testPassportMrz);
     await startRead(tester);
-    expect(find.byType(FaceVerificationIntroScreen), findsOneWidget);
-    expect(find.byType(FaceFrameIllustration), findsOneWidget);
+    expect(find.byKey(const ValueKey("document_stage_face")), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp("selfie camera")), findsWidgets);
     expect(issuer.issues, 0);
 
     await startFace(tester);
@@ -157,7 +155,7 @@ void main() {
     );
     await h.toChipDirect(tester, testPassportMrz);
     await h.readChip(tester);
-    expect(find.byType(FaceVerificationIntroScreen), findsOneWidget);
+    expect(find.byKey(const ValueKey("document_stage_face")), findsOneWidget);
     await tester.tap(find.bySemanticsLabel("Go back"));
     await h.readChip(tester);
     // The first reader went while the loader showed; the new one is read.
@@ -178,7 +176,10 @@ void main() {
       await h.toChipDirect(tester, testPassportMrz);
       await startRead(tester);
       if (face) await startFace(tester);
-      expect(find.byType(NfcReadingScreen), findsOneWidget);
+      expect(
+        find.byType(NfcReadingScreen, skipOffstage: false),
+        findsOneWidget,
+      );
       return _errorPictures(tester);
     }
 
@@ -256,7 +257,7 @@ void main() {
     await startRead(tester);
     gate.completeError(Exception("issuer unreachable"));
     await h.readChip(tester);
-    expect(find.byType(NfcReadingScreen), findsOneWidget);
+    expect(find.byType(NfcReadingScreen, skipOffstage: false), findsOneWidget);
     expect(find.text("Could not read passport. Please try again."), findsOne);
     expect(h.depth, depth);
   }, variant: _ios);
@@ -269,7 +270,7 @@ void main() {
     await startRead(tester);
     Navigator.of(h.home).pop();
     await frames(tester);
-    expect(find.byType(NfcReadingScreen), findsNothing);
+    expect(find.byType(NfcReadingScreen, skipOffstage: false), findsNothing);
 
     gate.completeError(Exception("issuer unreachable"));
     await h.readChip(tester);
@@ -292,7 +293,7 @@ void main() {
     // the sheet does the same.
     Navigator.of(h.home).pop();
     await frames(tester);
-    expect(find.byType(NfcReadingScreen), findsNothing);
+    expect(find.byType(NfcReadingScreen, skipOffstage: false), findsNothing);
     final depth = h.depth;
 
     gate.completeError(Exception("liveness session blew up"));
@@ -305,10 +306,10 @@ void main() {
     late SucceedingPassportReader reader;
     await h.pump(tester, reader: () => reader = SucceedingPassportReader());
     await h.toChip(tester);
-    expect(find.byType(NfcReadingScreen), findsOneWidget);
+    expect(find.byType(NfcReadingScreen, skipOffstage: false), findsOneWidget);
     await tester.tap(find.bySemanticsLabel("Go back").last);
     await frames(tester);
-    expect(find.byType(NfcReadingScreen), findsNothing);
+    expect(find.byType(NfcReadingScreen, skipOffstage: false), findsNothing);
     expect(reader.cancels, 1);
   }, variant: _ios);
 }

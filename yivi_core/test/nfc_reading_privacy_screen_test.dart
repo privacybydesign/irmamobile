@@ -108,7 +108,12 @@ void main() {
     await pumpTranslated(tester, _testWidget(reader));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key("bottom_bar_primary")));
+    // Start on the stage.
+    tester
+        .state<NfcReadingScreenState>(
+          find.byType(NfcReadingScreen, skipOffstage: false),
+        )
+        .start();
     await tester.pumpAndSettle();
 
     expect(reader.readCount, 1);

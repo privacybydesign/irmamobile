@@ -12,8 +12,10 @@ import "document_translation_keys.dart";
 /// went back to its chip screen to read again.
 typedef ChipRead = ({ScannedMrz mrz, int attempt});
 
-/// A screen of adding a document in the sheet. The chip and the loader
-/// after the face check share one page: they swap in place.
+/// A screen of adding a document in the sheet. The camera introduction, the
+/// chip introduction and the chip (with the loader after the face check)
+/// are one page, the stage ([stagePage]): they are states of the one scene
+/// that moves between them (`DocumentScanHost`).
 sealed class DocumentStep {
   const DocumentStep();
 
@@ -25,9 +27,15 @@ sealed class DocumentStep {
 
   /// The navigator page this step is shown on.
   LocalKey get pageKey;
+
+  /// The page of the stage.
+  static const LocalKey stagePage = ValueKey("stage");
+
+  /// Whether this step is a state of the stage.
+  bool get onStage => pageKey == stagePage;
 }
 
-/// How to hold the document.
+/// The camera introduction: how to hold the document for the camera.
 final class InstructionStep extends DocumentStep {
   const InstructionStep();
   @override
@@ -35,7 +43,7 @@ final class InstructionStep extends DocumentStep {
   @override
   String titleKey(DocumentType type) => type.scanTitleKey;
   @override
-  LocalKey get pageKey => const ValueKey("instruction");
+  LocalKey get pageKey => DocumentStep.stagePage;
 }
 
 /// The camera, or typing it in ([manual]).
@@ -47,26 +55,37 @@ final class CaptureStep extends DocumentStep {
   @override
   String titleKey(DocumentType type) => type.scanTitleKey;
   @override
-  LocalKey get pageKey => ValueKey(manual ? "manual" : "camera");
+  LocalKey get pageKey =>
+      manual ? const ValueKey("manual") : DocumentStep.stagePage;
 }
 
-/// Reading the chip.
-final class ChipStep extends DocumentStep {
-  const ChipStep(this.read, {this.instant = false});
-  final ChipRead read;
-
-  /// In place at once, without a slide (read again, back from adding it).
-  final bool instant;
+/// The chip introduction: how to hold the document against the device,
+/// before the chip is read; [mrz] is what was scanned or typed.
+final class ChipIntroStep extends DocumentStep {
+  const ChipIntroStep(this.mrz);
+  final ScannedMrz mrz;
   @override
   int get number => 4;
   @override
   String titleKey(DocumentType type) => type.nfcTitleKey;
   @override
-  LocalKey get pageKey => ValueKey(("chip", read.attempt));
+  LocalKey get pageKey => DocumentStep.stagePage;
 }
 
-/// After the face check, the data being fetched: on the chip's page, and
-/// counted as the chip's step.
+/// Reading the chip.
+final class ChipStep extends DocumentStep {
+  const ChipStep(this.read);
+  final ChipRead read;
+  @override
+  int get number => 4;
+  @override
+  String titleKey(DocumentType type) => type.nfcTitleKey;
+  @override
+  LocalKey get pageKey => DocumentStep.stagePage;
+}
+
+/// After the face check, the data being fetched: on the stage, in the
+/// chip's place, and counted as the chip's step.
 final class PreparingStep extends DocumentStep {
   const PreparingStep(this.read);
   final ChipRead read;
@@ -75,10 +94,11 @@ final class PreparingStep extends DocumentStep {
   @override
   String titleKey(DocumentType type) => "face_verification.preparing_title";
   @override
-  LocalKey get pageKey => ValueKey(("chip", read.attempt));
+  LocalKey get pageKey => DocumentStep.stagePage;
 }
 
-/// The face check's intro, when the issuer asks for one.
+/// The face check's intro, when the issuer asks for one: a state of the
+/// stage.
 final class FaceIntroStep extends DocumentStep {
   const FaceIntroStep(this.read);
   final ChipRead read;
@@ -87,7 +107,7 @@ final class FaceIntroStep extends DocumentStep {
   @override
   String titleKey(DocumentType type) => "face_verification.title";
   @override
-  LocalKey get pageKey => const ValueKey("face");
+  LocalKey get pageKey => DocumentStep.stagePage;
 }
 
 @immutable
@@ -152,32 +172,57 @@ class DocumentFlow extends Notifier<DocumentFlowState> {
   void _push(DocumentStep step) =>
       state = state.copyWith(stack: [...state.stack, step]);
 
-  /// Start on the instruction: the camera, or typing it in on a device
-  /// without one.
+  /// "Open camera" on the camera introduction: the camera, or typing it in
+  /// on a device without one.
   void capture({required bool hasCamera}) =>
       _push(CaptureStep(manual: !hasCamera));
 
   /// "Enter manually" on the camera.
   void typeIn() => _push(const CaptureStep(manual: true));
 
-  /// The details are read: the chip. Ignored while a chip page is up (the
-  /// camera reports a read more than once).
+  /// The details are read (by the camera or typed in): the chip
+  /// introduction, in place of the camera and the typing. Ignored once the
+  /// chip is on (the camera reports a read more than once).
   void read(ScannedMrz mrz) {
-    if (state.stack.any((s) => s is ChipStep || s is PreparingStep)) return;
+    if (state.stack.any(
+      (s) => s is ChipIntroStep || s is ChipStep || s is PreparingStep,
+    )) {
+      return;
+    }
+    state = state.copyWith(
+      stack: [
+        ...state.stack.where((s) => s is! CaptureStep),
+        ChipIntroStep(mrz),
+      ],
+    );
+  }
+
+  /// "Next" on the chip introduction: the chip is read, as a new read.
+  void next() {
+    final top = state.top;
+    if (top is! ChipIntroStep) return;
     final attempt = state.attempts;
     state = state.copyWith(
-      stack: [...state.stack, ChipStep((mrz: mrz, attempt: attempt))],
+      stack: [...state.stack, ChipStep((mrz: top.mrz, attempt: attempt))],
       attempts: attempt + 1,
     );
   }
 
-  /// Back in the bar, system back: the screen on top goes. False on the
-  /// instruction: the sheet goes back to the details then.
+  /// Back in the bar, system back: the screen on top goes; on the stage,
+  /// its state steps back one (the chip to its introduction, that to the
+  /// camera introduction). False on the camera introduction: the sheet goes
+  /// back to the details then.
   bool back() {
     final top = state.top;
     if (top is InstructionStep) return false;
     if (top is FaceIntroStep) {
       answerFace(false);
+      return true;
+    }
+    if (top.onStage) {
+      state = state.copyWith(
+        stack: state.stack.sublist(0, state.stack.length - 1),
+      );
       return true;
     }
     removePage(top.pageKey);
@@ -186,11 +231,7 @@ class DocumentFlow extends Notifier<DocumentFlowState> {
 
   /// The page with [key] went (a finished swipe): its steps go with it.
   void removePage(LocalKey key) {
-    if (key == const ValueKey("face")) {
-      final face = _face;
-      _face = null;
-      if (face != null && !face.isCompleted) face.complete(false);
-    }
+    if (key == DocumentStep.stagePage) return;
     final stack = [...state.stack];
     while (stack.length > 1 && stack.last.pageKey == key) {
       stack.removeLast();

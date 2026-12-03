@@ -32,7 +32,7 @@ import "package:yivi_core/src/providers/session_state_provider.dart";
 import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 import "package:yivi_core/src/screens/add_data/add_data_row.dart";
 import "package:yivi_core/src/screens/add_data/add_data_sheet.dart";
-import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document_instruction_screen.dart";
+import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document_scan_host.dart";
 import "package:yivi_core/src/screens/error/session_error_screen.dart";
 import "package:yivi_core/src/screens/error/tx_code_lockout_screen.dart";
 import "package:yivi_core/src/screens/session/issue_flow/issue_sheet.dart";
@@ -1779,71 +1779,69 @@ void main() {
     ("pbdf.pbdf.idcard", DocumentType.identityCard),
     ("pbdf.pbdf.drivinglicence", DocumentType.drivingLicence),
   ]) {
-    testWidgets("$credentialId: its details first, then its instruction", (
-      tester,
-    ) async {
-      await _pump(
-        tester,
-        store: [
-          CredentialStoreCategory(
-            category: "Documents",
-            items: [
-              _item(
-                credentialId,
-                "Document",
-                issueURL: "https://document-issuer.example/issue",
-              ),
-            ],
-          ),
-        ],
-      );
-      await tester.tap(find.byKey(Key("${credentialId}_tile")));
-      await tester.pumpAndSettle();
-      expect(
-        find.byKey(const ValueKey(("issue_sheet_progress", 1, 5))),
-        findsOneWidget,
-      );
-      expect(find.byType(DocumentInstructionScreen), findsNothing);
+    testWidgets(
+      "$credentialId: its details first, then its camera introduction",
+      (tester) async {
+        await _pump(
+          tester,
+          store: [
+            CredentialStoreCategory(
+              category: "Documents",
+              items: [
+                _item(
+                  credentialId,
+                  "Document",
+                  issueURL: "https://document-issuer.example/issue",
+                ),
+              ],
+            ),
+          ],
+        );
+        await tester.tap(find.byKey(Key("${credentialId}_tile")));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey(("issue_sheet_progress", 1, 5))),
+          findsOneWidget,
+        );
+        expect(find.byType(DocumentScanHost), findsNothing);
 
-      final add = tester.getRect(find.byKey(const Key("sheet_go_button")));
-      await tester.tap(find.byKey(const Key("sheet_go_button")));
-      await _pumpFor(tester);
-      final screen = tester.widget<DocumentInstructionScreen>(
-        find.descendant(
+        final add = tester.getRect(find.byKey(const Key("sheet_go_button")));
+        await tester.tap(find.byKey(const Key("sheet_go_button")));
+        await _pumpFor(tester);
+        final screen = tester.widget<DocumentScanHost>(
+          find.descendant(of: _sheet, matching: find.byType(DocumentScanHost)),
+        );
+        expect(screen.type, documentType);
+        // Its button is the sheet's own, where "Add" was: in the page's
+        // bottom bar, not in the camera introduction.
+        final startButton = find.descendant(
           of: _sheet,
-          matching: find.byType(DocumentInstructionScreen),
-        ),
-      );
-      expect(screen.documentType, documentType);
-      // Start is the sheet's own button, where "Add" was: in the page's
-      // bottom bar, not in the instruction screen.
-      final startButton = find.descendant(
-        of: _sheet,
-        matching: find.byKey(const Key("bottom_bar_primary")),
-      );
-      expect(
-        find.descendant(
-          of: find.byType(DocumentInstructionScreen),
           matching: find.byKey(const Key("bottom_bar_primary")),
-        ),
-        findsNothing,
-      );
-      expect(tester.getRect(startButton), add);
+        );
+        expect(
+          find.descendant(
+            of: find.byType(DocumentScanHost),
+            matching: find.byKey(const Key("bottom_bar_primary")),
+          ),
+          findsNothing,
+        );
+        expect(tester.getRect(startButton), add);
 
-      // On to typing it in: the bar stays put while the screen slides in;
-      // only its labels change.
-      await tester.tap(startButton);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 120));
-      final next = find.descendant(
-        of: _sheet,
-        matching: find.byKey(const Key("bottom_bar_primary")),
-      );
-      expect(next, findsOneWidget);
-      expect(tester.getRect(next), add);
-      await _pumpFor(tester);
-      expect(tester.getRect(next), add);
-    });
+        // On to typing it in: the bar stays put while the screen slides in;
+        // only its labels change.
+        await tester.tap(startButton);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 120));
+        final next = find.descendant(
+          of: _sheet,
+          matching: find.byKey(const Key("bottom_bar_primary")),
+        );
+        expect(next, findsOneWidget);
+        expect(tester.getRect(next), add);
+        await _pumpFor(tester);
+        expect(tester.getRect(next), add);
+      },
+    );
   }
 
   group("sideways", () {
@@ -1883,8 +1881,9 @@ void main() {
       expect(find.byType(SheetBottomBar), findsNothing);
     });
 
-    testWidgets("a passport: Start in the bar, the words at the left, the "
-        "picture at the right", (tester) async {
+    testWidgets("a passport: its way on in the bar, the words under it", (
+      tester,
+    ) async {
       await _pump(
         tester,
         size: side,
@@ -1905,20 +1904,15 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key("sheet_go_button")));
       await _pumpFor(tester);
-      final picture = tester.getRect(
-        find.byKey(const Key("document_instruction_picture")),
-      );
-      // The screen's Start in the bar, the words and picture under it.
+      // The way on in the bar, the words under it; no step progress: the
+      // picture is the whole sheet.
       final start = tester.getRect(find.byKey(const Key("bottom_bar_primary")));
-      final title = tester.getRect(
-        find.text("Open your passport on the photo page"),
-      );
+      final title = tester.getRect(find.text("Scan your passport"));
       expect(start.center.dy, closeTo(_barBack(tester).center.dy, 2));
       expect(start.bottom, lessThan(title.top));
-      expect(title.right, lessThan(picture.left));
       expect(
         find.byKey(const ValueKey(("issue_sheet_progress", 2, 5))),
-        findsOneWidget,
+        findsNothing,
       );
     });
   });
@@ -2014,7 +2008,7 @@ void _closingInADocument() {
       ),
     );
     await _pumpFor(tester);
-    final instruction = find.byType(DocumentInstructionScreen);
+    final instruction = find.byType(DocumentScanHost);
     expect(instruction, findsNothing);
 
     await tester.tap(find.byType(YiviCloseButton).hitTestable());

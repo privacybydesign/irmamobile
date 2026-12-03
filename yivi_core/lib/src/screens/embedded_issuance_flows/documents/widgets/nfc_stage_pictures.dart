@@ -3,7 +3,7 @@ import "package:material_ui/material_ui.dart";
 import "../../../../theme/yivi_palette.dart";
 
 // The picture of the NFC-off stage, drawn as on the canvas board (a 220
-// grid). The wait and the read have the chip scene (`NfcChipScene`).
+// grid). The wait and the read are on the stage (`DocumentScanHost`).
 
 /// The NFC waves with a red line through them: NFC is off.
 class NfcOffIllustration extends StatelessWidget {

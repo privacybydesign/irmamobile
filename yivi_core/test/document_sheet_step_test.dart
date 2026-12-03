@@ -8,8 +8,8 @@ import "package:yivi_core/src/providers/passport_issuer_provider.dart";
 import "package:yivi_core/src/providers/regula_face_service_provider.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document_flow.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document_issuance.dart";
+import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document_scan_host.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document_sheet_step.dart";
-import "package:yivi_core/src/screens/embedded_issuance_flows/documents/face_verification_intro_screen.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/nfc_reading_screen.dart";
 import "package:yivi_core/src/util/test_detection.dart";
 import "package:yivi_core/src/widgets/sheet/sheet.dart";
@@ -46,11 +46,12 @@ void main() {
     WidgetTester tester, {
     PassportIssuer? issuer,
     RegulaFaceService? face,
+    Size size = const Size(390, 844),
   }) async {
     backs = faceChecks = 0;
     tester.view
       ..devicePixelRatio = 1
-      ..physicalSize = const Size(390, 844);
+      ..physicalSize = size;
     addTearDown(tester.view.reset);
     await pumpTranslated(
       tester,
@@ -138,8 +139,11 @@ void main() {
     await frames(tester);
   }
 
+  /// Typed in and Continue: the chip introduction; Next: the chip.
   Future<void> toChip(WidgetTester tester) async {
     await manualEntry(tester);
+    await tester.tap(find.byKey(const Key("bottom_bar_primary")).last);
+    await frames(tester);
     await tester.tap(find.byKey(const Key("bottom_bar_primary")).last);
     await frames(tester);
   }
@@ -152,10 +156,12 @@ void main() {
     }
   }
 
-  testWidgets("the instruction is step 2 of 5, named after the document; "
-      "back leaves the step", (tester) async {
+  testWidgets("the camera introduction is named after the document, without "
+      "the step's progress (its picture is the whole sheet); back leaves the "
+      "step", (tester) async {
     await pump(tester);
-    expect(progress(tester), (2, 5));
+    expect(progress(tester), isNull);
+    expect(find.text("Scan your passport"), findsOneWidget);
     expect(find.bySemanticsLabel("Scan passport"), findsWidgets);
     await tester.tap(find.bySemanticsLabel("Go back").last);
     await frames(tester);
@@ -171,18 +177,18 @@ void main() {
     expect(find.byKey(const Key("document_nr_input_field")), findsOneWidget);
   });
 
-  testWidgets("the details read: the chip, step 4 of 5, named for it", (
-    tester,
-  ) async {
+  testWidgets("the details read and Next: the chip on the stage, named for "
+      "it, without the step's progress", (tester) async {
     await pump(tester);
     await toChip(tester);
-    expect(find.byType(NfcReadingScreen), findsOneWidget);
-    expect(progress(tester), (4, 5));
+    expect(find.byType(NfcReadingScreen, skipOffstage: false), findsOneWidget);
+    expect(find.byType(DocumentScanHost), findsOneWidget);
+    expect(progress(tester), isNull);
     expect(find.bySemanticsLabel("Read passport"), findsWidgets);
   });
 
-  testWidgets("a face check: its intro is step 5 of 6; Start, the data is "
-      "fetched (step 4 of 6, today); back, the chip again", (tester) async {
+  testWidgets("a face check: its intro is on the stage, after Done by "
+      "itself; Start, the data is fetched (step 4 of 6)", (tester) async {
     await pump(
       tester,
       issuer: WaitingIssuanceIssuer(),
@@ -190,14 +196,15 @@ void main() {
     );
     await toChip(tester);
     await readChip(tester);
-    expect(find.byType(FaceVerificationIntroScreen), findsOneWidget);
+    expect(find.byKey(const ValueKey("document_stage_face")), findsOneWidget);
     expect(faceChecks, 1);
-    expect(progress(tester), (5, 6));
+    expect(progress(tester), isNull);
+    expect(find.text("Quick face check"), findsOneWidget);
     expect(find.bySemanticsLabel("Face verification"), findsWidgets);
 
     await tester.tap(find.byKey(const Key("bottom_bar_primary")).last);
     await frames(tester);
-    expect(find.byType(FaceVerificationIntroScreen), findsNothing);
+    expect(find.byKey(const ValueKey("document_stage_face")), findsNothing);
     expect(find.bySemanticsLabel("Getting your data"), findsWidgets);
     expect(progress(tester), (4, 6));
   });
@@ -211,17 +218,16 @@ void main() {
     );
     await toChip(tester);
     await readChip(tester);
-    expect(find.byType(FaceVerificationIntroScreen), findsOneWidget);
+    expect(find.byKey(const ValueKey("document_stage_face")), findsOneWidget);
     expect(faceChecks, 1);
     await tester.tap(find.bySemanticsLabel("Go back"));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     // On the chip for a moment.
-    expect(find.byType(NfcReadingScreen), findsOneWidget);
+    expect(find.byType(NfcReadingScreen, skipOffstage: false), findsOneWidget);
     await readChip(tester);
-    // Asked again: the intro is back, still one step more.
-    expect(find.byType(FaceVerificationIntroScreen), findsOneWidget);
-    expect(progress(tester), (5, 6));
+    // Asked again: the intro is back.
+    expect(find.byKey(const ValueKey("document_stage_face")), findsOneWidget);
   });
 
   testWidgets("read again: the chip on top again, the screens after it gone", (
@@ -229,18 +235,23 @@ void main() {
   ) async {
     await pump(tester);
     await toChip(tester);
-    final before = tester.state(find.byType(NfcReadingScreen));
+    final before = tester.state(
+      find.byType(NfcReadingScreen, skipOffstage: false),
+    );
     // What the issue flow does on back from adding it.
     ProviderScope.containerOf(
       home,
     ).read(documentFlowProvider(DocumentType.passport).notifier).readAgain();
     await frames(tester);
-    expect(find.byType(NfcReadingScreen), findsOneWidget);
+    expect(find.byType(NfcReadingScreen, skipOffstage: false), findsOneWidget);
     expect(
-      identical(tester.state(find.byType(NfcReadingScreen)), before),
+      identical(
+        tester.state(find.byType(NfcReadingScreen, skipOffstage: false)),
+        before,
+      ),
       isFalse,
     );
-    expect(progress(tester), (4, 5));
+    expect(progress(tester), isNull);
   });
 
   testWidgets("system back steps back a screen, not out of the step", (
@@ -251,8 +262,41 @@ void main() {
     expect(progress(tester), (3, 5));
     await tester.binding.handlePopRoute();
     await frames(tester);
-    expect(progress(tester), (2, 5));
+    expect(progress(tester), isNull);
+    expect(find.text("Scan your passport"), findsOneWidget);
     expect(backs, 0);
+  });
+
+  testWidgets("typed in: the chip introduction on the same stage, named for "
+      "the chip; Next reads it; back from it is the camera introduction", (
+    tester,
+  ) async {
+    await pump(tester);
+    await manualEntry(tester);
+    await tester.tap(find.byKey(const Key("bottom_bar_primary")).last);
+    await frames(tester);
+    expect(find.byType(DocumentScanHost), findsOneWidget);
+    expect(find.text("Passport behind your phone"), findsOneWidget);
+    expect(find.text("Next"), findsOneWidget);
+    expect(find.bySemanticsLabel("Read passport"), findsWidgets);
+    expect(progress(tester), isNull);
+
+    await tester.tap(find.bySemanticsLabel("Go back").last);
+    await frames(tester);
+    expect(find.text("Scan your passport"), findsOneWidget);
+    expect(backs, 0);
+  });
+
+  testWidgets("held sideways: the words in the start column, left-aligned; "
+      "the picture's place is the end column", (tester) async {
+    await pump(tester, size: const Size(874, 402));
+    final title = tester.getRect(find.text("Scan your passport"));
+    final picture = tester.getRect(
+      find.bySemanticsLabel(RegExp("^Animation: a closed passport")),
+    );
+    expect(title.left, lessThan(80));
+    expect(picture.left, greaterThan(title.right));
+    expect(progress(tester), isNull);
   });
 }
 

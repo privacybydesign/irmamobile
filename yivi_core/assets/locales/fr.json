@@ -969,48 +969,24 @@
     },
     "instruction": {
       "passport": {
-        "title": "Ouvrez votre passeport à la page avec la photo",
-        "body": "Tenez votre passeport devant l'appareil photo et assurez-vous que toute la page est bien visible. Appuyez ensuite sur Démarrer pour commencer.",
-        "tip": "Ne tenez pas le passeport juste sous une lampe, cela fait moins de reflets.",
-        "image_alt": "Un téléphone tenu au-dessus d'un passeport ouvert, l'appareil photo sur les deux lignes en bas de la page avec la photo."
+        "tip": "Ne tenez pas le passeport juste sous une lampe, cela fait moins de reflets."
       },
       "id_card": {
-        "title": "Utilisez le verso de votre carte d'identité",
-        "body": "Tenez votre carte d'identité devant l'appareil photo et assurez-vous que tout le verso est bien visible. Appuyez ensuite sur Démarrer pour commencer.",
-        "tip": "Ne tenez pas la carte juste sous une lampe, cela fait moins de reflets.",
-        "image_alt": "Un téléphone tenu au-dessus du verso d'une carte d'identité, l'appareil photo sur les trois lignes du bas."
+        "tip": "Ne tenez pas la carte juste sous une lampe, cela fait moins de reflets."
       },
       "residence_permit": {
-        "title": "Utilisez le verso de votre titre de séjour",
-        "body": "Tenez votre titre de séjour devant l'appareil photo et assurez-vous que tout le verso est bien visible. Appuyez ensuite sur Démarrer pour commencer.",
-        "tip": "Ne tenez pas la carte juste sous une lampe, cela fait moins de reflets.",
-        "image_alt": "Un téléphone tenu au-dessus du verso d'un titre de séjour, l'appareil photo sur les trois lignes du bas."
+        "tip": "Ne tenez pas la carte juste sous une lampe, cela fait moins de reflets."
       },
       "driving_licence": {
-        "title": "Utilisez le recto de votre permis de conduire",
-        "body": "Tenez votre permis de conduire devant l'appareil photo et assurez-vous que tout le recto est bien visible. Appuyez ensuite sur Démarrer pour commencer.",
-        "tip": "Ne tenez pas le permis de conduire juste sous une lampe, cela fait moins de reflets.",
-        "image_alt": "Un téléphone tenu au-dessus du recto d'un permis de conduire, l'appareil photo sur la ligne du bas."
+        "tip": "Ne tenez pas le permis de conduire juste sous une lampe, cela fait moins de reflets."
       }
     },
     "nfc": {
-      "waiting_title": "Posez votre téléphone sur votre {document}",
-      "waiting_title_tablet": "Posez votre tablette sur votre {document}",
-      "waiting_body_passport": "Votre passeport peut rester fermé.",
-      "waiting_body_card": "Tenez le dos de votre téléphone contre la carte.",
-      "waiting_body_card_tablet": "Tenez le dos de votre tablette contre la carte.",
-      "reading_title": "Ne bougez pas",
-      "reading_body": "Lecture de votre {document} en cours.",
-      "done_title": "Votre {document} a été lu",
-      "done_body": "Vous pouvez reprendre votre téléphone.",
-      "done_body_tablet": "Vous pouvez reprendre votre tablette.",
       "off_title": "Activez le NFC",
       "off_body": "Votre téléphone l'utilise pour lire la puce de votre {document}.",
       "off_body_tablet": "Votre tablette l'utilise pour lire la puce de votre {document}.",
       "open_settings": "Ouvrir les paramètres NFC",
       "sheet_title": "Scan en cours",
-      "waiting_image_alt": "Animation : posez le dos de votre téléphone sur votre passeport fermé",
-      "waiting_image_alt_card": "Animation : posez le dos de votre téléphone sur votre {document}",
       "reading_label": {
         "passport": "Lecture du passeport",
         "id_card": "Lecture de la carte d'identité",
@@ -1024,12 +1000,91 @@
       "tip_id_card": "Vous les trouverez au verso de votre carte d'identité, dans les lignes du bas.",
       "tip_residence_permit": "Vous les trouverez au verso de votre titre de séjour, dans les lignes du bas.",
       "tip_driving_licence": "Vous le trouverez au recto de votre permis de conduire, dans la ligne du bas."
+    },
+    "stage": {
+      "open_camera": "Ouvrir l'appareil photo",
+      "next": "Suivant",
+      "intro": {
+        "passport": {
+          "title": "Scannez votre passeport",
+          "body": "Ouvrez-le à la page avec votre photo.",
+          "image_alt": "Animation : un passeport fermé se couche et s'ouvre à la page avec la photo ; un téléphone passe au-dessus et lit les deux lignes du bas."
+        },
+        "id_card": {
+          "title": "Scannez le verso de votre carte d'identité",
+          "body": "Retournez-la.",
+          "image_alt": "Animation : une carte d'identité se couche et se retourne ; un téléphone passe au-dessus et lit les trois lignes au bas du verso."
+        },
+        "residence_permit": {
+          "title": "Scannez le verso de votre titre de séjour",
+          "body": "Retournez-le.",
+          "image_alt": "Animation : un titre de séjour se couche et se retourne ; un téléphone passe au-dessus et lit les trois lignes au bas du verso."
+        },
+        "driving_licence": {
+          "title": "Scannez votre permis de conduire",
+          "body": "Posez-le à plat.",
+          "image_alt": "Animation : un permis de conduire se couche ; un téléphone passe au-dessus et lit la ligne au bas du recto."
+        }
+      },
+      "camera": {
+        "aim": "Visez votre {document}",
+        "lines": "Gardez les lignes du bas dans le cadre.",
+        "steady": "Ne bougez pas",
+        "read": "C'est bon"
+      },
+      "chip": {
+        "passport": {
+          "title": "Passeport derrière votre {device}"
+        },
+        "id_card": {
+          "title": "Carte d'identité derrière votre {device}"
+        },
+        "residence_permit": {
+          "title": "Titre de séjour derrière votre {device}"
+        },
+        "driving_licence": {
+          "title": "Permis derrière votre {device}"
+        },
+        "where_top": "À plat contre le dos, en haut.",
+        "where_middle": "À plat contre le dos, au milieu.",
+        "closed": "Il peut rester fermé.",
+        "tap_title": "Touchez Démarrer",
+        "auto_title": "Cela démarre tout seul",
+        "keep": "Gardez votre {document} en place.",
+        "hold_title": "Ne bougez pas",
+        "hold_body": "Jusqu'à ce que la coche apparaisse.",
+        "image_alt": "Animation : votre {document} se place contre le dos de votre {device} ; l'anneau à l'écran se remplit et affiche une coche."
+      },
+      "ready": {
+        "title": "Prêt ?",
+        "body": "Tenez votre {document} contre le dos de votre téléphone, puis touchez Démarrer.",
+        "auto_title": "Gardez-le en place",
+        "auto_body": "La lecture démarre toute seule."
+      },
+      "sheet": {
+        "waiting": "Ne bougez pas",
+        "reading": "Ne bougez pas. Lecture de la puce : {percent} %",
+        "done": "Terminé"
+      },
+      "done": {
+        "title": "Terminé",
+        "body": "Votre {document} a été lu."
+      },
+      "reminder": "Gardez votre {document} à plat contre le dos de votre {device}.",
+      "device": {
+        "phone": "téléphone",
+        "tablet": "tablette"
+      },
+      "face": {
+        "body": "Nous vérifions que vous êtes la personne de votre {document}.",
+        "look_title": "Regardez votre {device}",
+        "look_body": "Tenez l'appareil à hauteur des yeux.",
+        "image_alt": "Animation : la caméra frontale de votre {device} regarde votre visage, une lumière passe sur votre visage et une coche apparaît à l'écran."
+      }
     }
   },
   "mrz_scanner": {
-    "glare_hint": "Reflet sur le document. Inclinez-le légèrement.",
-    "looking": "Tenez le document dans le cadre.",
-    "found": "Document trouvé"
+    "glare_hint": "Reflet sur le document. Inclinez-le légèrement."
   },
   "face_verification": {
     "title": "Vérification faciale",

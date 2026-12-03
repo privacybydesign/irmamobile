@@ -10,7 +10,7 @@ import "../../../widgets/sheet/sheet_actions.dart";
 import "../../session/issuance/issue_sheet_progress.dart";
 import "document_flow.dart";
 import "document_flow_steps.dart";
-import "face_verification_intro_screen.dart";
+import "document_scan_host.dart";
 
 /// Adding a document in a sheet, as one page of it: the sheet's own bar
 /// (the title of the screen on top, back, close) and the progress stay put,
@@ -81,23 +81,51 @@ class _DocumentSheetStepState extends ConsumerState<DocumentSheetStep>
   _SheetScreenRoute<void>? get _topRoute =>
       _routes[ref.read(documentFlowProvider(widget.type)).top.pageKey];
 
-  // Past the instruction a swipe takes the screen on top away, as back
-  // does; the instruction itself goes back to the details (the sheet's).
+  /// How far a back swipe on the stage has gone (a share of the width), or
+  /// null when the swipe is not on the stage.
+  double? _stageSwipe;
+
+  // Past the camera introduction a swipe takes the screen on top away, as
+  // back does; on the stage it steps its state back once it is let go far
+  // enough. The camera introduction itself goes back to the details (the
+  // sheet's).
   @override
   bool get enabled {
-    final flow = ref.read(documentFlowProvider(widget.type));
-    final top = _topRoute;
-    return top != null && flow.top is! InstructionStep && top.popGestureEnabled;
+    final top = ref.read(documentFlowProvider(widget.type)).top;
+    if (top is InstructionStep) return false;
+    if (top.onStage) return true;
+    final route = _topRoute;
+    return route != null && route.popGestureEnabled;
   }
 
   @override
-  void start() => (_swiping = _topRoute)?.dragStart();
+  void start() {
+    if (ref.read(documentFlowProvider(widget.type)).top.onStage) {
+      _stageSwipe = 0;
+      return;
+    }
+    (_swiping = _topRoute)?.dragStart();
+  }
 
   @override
-  void update(double delta) => _swiping?.dragUpdate(delta);
+  void update(double delta) {
+    final stage = _stageSwipe;
+    if (stage != null) {
+      _stageSwipe = stage + delta;
+      return;
+    }
+    _swiping?.dragUpdate(delta);
+  }
 
   @override
   void end(double velocity) {
+    final stage = _stageSwipe;
+    _stageSwipe = null;
+    if (stage != null) {
+      // As the pages: back when flung right, or let go past half.
+      if (velocity > 500 || (velocity >= -100 && stage > 0.5)) _back();
+      return;
+    }
     _swiping?.dragEnd(velocity);
     _swiping = null;
   }
@@ -113,35 +141,28 @@ class _DocumentSheetStepState extends ConsumerState<DocumentSheetStep>
       _flow.capture(hasCamera: ref.read(ocrProcessorProvider) != null);
 
   Widget _screen(DocumentStep step) => switch (step) {
-    InstructionStep() => DocumentFlowSteps.instruction(
-      widget.type,
-      onStart: _capture,
-    ),
-    CaptureStep(manual: false) => DocumentFlowSteps.reader(
-      widget.type,
-      onRead: _flow.read,
-      onManual: _flow.typeIn,
+    InstructionStep() ||
+    CaptureStep(manual: false) ||
+    ChipIntroStep() ||
+    ChipStep() ||
+    PreparingStep() ||
+    FaceIntroStep() => DocumentScanHost(
+      type: widget.type,
+      onOpenCamera: _capture,
     ),
     CaptureStep(manual: true) => DocumentFlowSteps.manualEntry(
       widget.type,
       onRead: _flow.read,
     ),
-    ChipStep(:final read) ||
-    PreparingStep(:final read) => DocumentFlowSteps.nfc(read),
-    FaceIntroStep() => FaceVerificationIntroScreen(
-      onStart: () => _flow.answerFace(true),
-    ),
   };
 
-  /// One page per screen, bottom first: the chip and the loader after the
-  /// face check share one.
+  /// One page per screen, bottom first: the steps on the stage share one.
   List<Page<void>> _pages(DocumentFlowState flow) {
     final pages = <LocalKey, _ScreenPage>{};
     for (final step in flow.stack) {
       pages[step.pageKey] = _ScreenPage(
         key: step.pageKey,
         builder: (_) => _screen(step),
-        animate: !(step is ChipStep && step.instant),
         routes: _routes,
       );
     }
@@ -165,7 +186,10 @@ class _DocumentSheetStepState extends ConsumerState<DocumentSheetStep>
       // Above the screens' buttons, staying put while they change (also on
       // a screen without buttons, which keeps their room).
       bottomInBar: true,
-      bottom: IssueSheetProgress(step: flow.step, total: flow.total),
+      // Not on the stage: its picture is the whole sheet.
+      bottom: flow.top.onStage && flow.top is! PreparingStep
+          ? null
+          : IssueSheetProgress(step: flow.step, total: flow.total),
       slotBottom: true,
       // System back steps back in the flow first; closing the sheet
       // leaves the screens as they are while it goes.
@@ -184,6 +208,8 @@ class _DocumentSheetStepState extends ConsumerState<DocumentSheetStep>
             explicitChildNodes: true,
             child: Navigator(
               key: _navigator,
+              // The stage runs on under the sheet's bar and its buttons.
+              clipBehavior: Clip.none,
               observers: [_observer],
               pages: _pages(flow),
               // A finished swipe took the screen away.
@@ -204,14 +230,11 @@ class _ScreenPage extends Page<void> {
   const _ScreenPage({
     required LocalKey super.key,
     required this.builder,
-    required this.animate,
     required this.routes,
   });
 
   final WidgetBuilder builder;
 
-  /// False: in place at once (the chip screen started over).
-  final bool animate;
   final Map<LocalKey, _SheetScreenRoute<void>> routes;
 
   @override
@@ -267,8 +290,7 @@ class _SheetScreenRoute<T> extends PageRoute<T> {
   bool get maintainState => true;
 
   @override
-  Duration get transitionDuration =>
-      _page.animate ? const Duration(milliseconds: 340) : Duration.zero;
+  Duration get transitionDuration => const Duration(milliseconds: 340);
 
   @override
   Widget buildPage(

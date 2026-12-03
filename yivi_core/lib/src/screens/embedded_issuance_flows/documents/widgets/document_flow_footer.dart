@@ -125,6 +125,7 @@ class DocumentFlowFooter extends StatelessWidget {
         child: secondary == null
             ? const SizedBox.shrink()
             : Center(
+                heightFactor: 1,
                 child: TextLink(
                   key: secondary.key,
                   label: label(secondary)!,

@@ -12,8 +12,6 @@ import "package:yivi_core/src/models/mrz.dart";
 import "package:yivi_core/src/providers/document_reader_providers.dart";
 import "package:yivi_core/src/providers/passport_issuer_provider.dart";
 import "package:yivi_core/src/providers/regula_face_service_provider.dart";
-import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document_instruction_screen.dart";
-import "package:yivi_core/src/screens/embedded_issuance_flows/documents/nfc_reading_screen.dart";
 
 import "../irma_binding.dart";
 import "../util.dart";
@@ -39,8 +37,9 @@ Future<void> navigateToDrivingLicenceNfcReadingScreen(
     ],
   );
 
-  // Start on the instruction; the camera has no access in these tests, so
-  // its fallback shows, with "Enter manually" as its only button.
+  // "Open camera" on the camera introduction; the camera has no access in
+  // these tests, so its fallback shows, with "Enter manually" as its only
+  // button.
   await tester.tapAndSettle(find.byKey(const Key("bottom_bar_primary")));
   await tester.tapAndSettle(find.byKey(const Key("bottom_bar_primary")));
 
@@ -54,6 +53,8 @@ Future<void> navigateToDrivingLicenceNfcReadingScreen(
   await tester.waitFor(continueButton.hitTestable());
   await tester.tapAndSettle(continueButton);
 
+  // The chip introduction; Next reads the chip.
+  await nextToChip(tester);
   await tester.pump(const Duration(seconds: 1));
 }
 
@@ -76,8 +77,9 @@ Future<void> navigateToIdCardNfcReadingScreen(
     ],
   );
 
-  // Start on the instruction; the camera has no access in these tests, so
-  // its fallback shows, with "Enter manually" as its only button.
+  // "Open camera" on the camera introduction; the camera has no access in
+  // these tests, so its fallback shows, with "Enter manually" as its only
+  // button.
   await tester.tapAndSettle(find.byKey(const Key("bottom_bar_primary")));
   await tester.tapAndSettle(find.byKey(const Key("bottom_bar_primary")));
 
@@ -98,6 +100,8 @@ Future<void> navigateToIdCardNfcReadingScreen(
   await tester.waitFor(continueButton.hitTestable());
   await tester.tapAndSettle(continueButton);
 
+  // The chip introduction; Next reads the chip.
+  await nextToChip(tester);
   await tester.pump(const Duration(seconds: 1));
 }
 
@@ -123,8 +127,9 @@ Future<void> navigateToPassportNfcReadingScreen(
     ],
   );
 
-  // Start on the instruction; the camera has no access in these tests, so
-  // its fallback shows, with "Enter manually" as its only button.
+  // "Open camera" on the camera introduction; the camera has no access in
+  // these tests, so its fallback shows, with "Enter manually" as its only
+  // button.
   await tester.tapAndSettle(find.byKey(const Key("bottom_bar_primary")));
   await tester.tapAndSettle(find.byKey(const Key("bottom_bar_primary")));
 
@@ -145,12 +150,14 @@ Future<void> navigateToPassportNfcReadingScreen(
   await tester.waitFor(continueButton.hitTestable());
   await tester.tapAndSettle(continueButton);
 
+  // The chip introduction; Next reads the chip.
+  await nextToChip(tester);
   await tester.pump(const Duration(seconds: 1));
 }
 
 /// Taps the document in the Add data sheet, then "Add" on its details,
 /// which opens its instructions in the sheet.
-Future<void> openDocumentInstructionScreen(
+Future<void> openDocumentScanHost(
   WidgetTester tester,
   IntegrationTestIrmaBinding binding, {
   required String fullCredentialId,
@@ -163,14 +170,14 @@ Future<void> openDocumentInstructionScreen(
     overrides: overrides,
   );
   await tester.tap(find.byKey(const Key("sheet_go_button")));
-  await tester.waitFor(find.byType(DocumentInstructionScreen));
+  await tester.waitFor(find.byKey(const ValueKey("document_stage_intro")));
 }
 
 Future<void> openDrivingLicenceInstructionScreen(
   WidgetTester tester,
   IntegrationTestIrmaBinding binding, {
   List<Override> overrides = const [],
-}) => openDocumentInstructionScreen(
+}) => openDocumentScanHost(
   tester,
   binding,
   fullCredentialId: "pbdf-staging.pbdf.drivinglicence",
@@ -181,7 +188,7 @@ Future<void> openIdCardInstructionScreen(
   WidgetTester tester,
   IntegrationTestIrmaBinding binding, {
   List<Override> overrides = const [],
-}) => openDocumentInstructionScreen(
+}) => openDocumentScanHost(
   tester,
   binding,
   fullCredentialId: "pbdf-staging.pbdf.idcard",
@@ -192,27 +199,42 @@ Future<void> openPassportInstructionScreen(
   WidgetTester tester,
   IntegrationTestIrmaBinding binding, {
   List<Override> overrides = const [],
-}) => openDocumentInstructionScreen(
+}) => openDocumentScanHost(
   tester,
   binding,
   fullCredentialId: "pbdf-staging.pbdf.passport",
   overrides: overrides,
 );
 
-/// Starts the chip read once the NFC screen is up. Android starts it by
-/// itself; iOS waits for a tap on Start, which opens Apple's NFC sheet.
+/// On the chip introduction (after the camera or typing the details in):
+/// Next, to the chip read.
+Future<void> nextToChip(WidgetTester tester) async {
+  final intro = find.byKey(const ValueKey("document_stage_chipIntro"));
+  await tester.waitFor(intro);
+  await tester.tapAndSettle(find.byKey(const Key("bottom_bar_primary")));
+}
+
+/// Starts the chip read from the chip introduction: Next; then Android
+/// starts it by itself, iOS waits for a tap on Start, which opens Apple's
+/// NFC sheet.
 Future<void> startNfcRead(WidgetTester tester) async {
+  if (find
+      .byKey(const ValueKey("document_stage_chipIntro"))
+      .evaluate()
+      .isNotEmpty) {
+    await nextToChip(tester);
+  }
   await tapNfcStartOnIos(tester);
   await tester.pumpAndSettle();
 }
 
-/// On iOS: waits for the NFC screen and taps its Start. On Android nothing:
-/// the read starts as the screen opens and a fake read can be over (the
-/// screen gone) before a wait sees it; a primary button on screen then is
-/// the next step's (Retry, the face check's Start).
+/// On iOS: waits for the chip read's Start ("Ready?") and taps it. On
+/// Android nothing: the read starts as it shows and a fake read can be over
+/// before a wait sees it; a primary button on screen then is the next
+/// step's (Retry, the face check's Start).
 Future<void> tapNfcStartOnIos(WidgetTester tester) async {
   if (defaultTargetPlatform != TargetPlatform.iOS) return;
-  await tester.waitFor(find.byType(NfcReadingScreen));
+  await tester.waitFor(find.byKey(const ValueKey("document_stage_ready")));
   await tester.tap(find.byKey(const Key("bottom_bar_primary")));
 }
 

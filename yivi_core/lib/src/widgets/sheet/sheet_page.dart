@@ -551,10 +551,9 @@ extension on _SheetPageState {
           // What the page puts above the buttons (the progress) stays,
           // also while a screen has no buttons.
           final above = widget.bottom;
+          final buttons = _FadingButtons(visible: !empty, child: row);
           return SheetBottomBar(
-            child: above == null
-                ? _kept(!empty, row)
-                : sheetStack(above, _kept(!empty, row)),
+            child: above == null ? buttons : sheetStack(above, buttons),
           );
         },
       ),
@@ -777,5 +776,54 @@ class _RenderSizeReport extends RenderProxyBox {
       _last = size;
       onChanged?.call();
     }
+  }
+}
+
+/// The slot's buttons ([SheetPage.slotBottom]), keeping their room: they
+/// fade in when a screen puts some there, and fade out (as they were) when
+/// it takes them away.
+class _FadingButtons extends StatefulWidget {
+  const _FadingButtons({required this.visible, required this.child});
+
+  final bool visible;
+  final Widget child;
+
+  @override
+  State<_FadingButtons> createState() => _FadingButtonsState();
+}
+
+class _FadingButtonsState extends State<_FadingButtons> {
+  /// The last buttons shown, while they fade out.
+  Widget? _leaving;
+
+  @override
+  void didUpdateWidget(_FadingButtons old) {
+    super.didUpdateWidget(old);
+    if (old.visible && !widget.visible) _leaving = old.child;
+    if (widget.visible) _leaving = null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = widget.visible ? widget.child : _leaving;
+    return AnimatedOpacity(
+      opacity: widget.visible ? 1 : 0,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : YiviMotion.quick,
+      onEnd: () {
+        if (!widget.visible && _leaving != null) {
+          setState(() => _leaving = null);
+        }
+      },
+      child: IgnorePointer(
+        ignoring: !widget.visible,
+        child: ExcludeSemantics(
+          excluding: !widget.visible,
+          child:
+              shown ?? Visibility.maintain(visible: false, child: widget.child),
+        ),
+      ),
+    );
   }
 }

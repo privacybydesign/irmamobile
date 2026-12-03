@@ -47,8 +47,8 @@ class RegulaFaceServiceImpl implements RegulaFaceService {
   final String serviceUrl;
 
   /// When true, Regula's built-in "Time for a selfie" onboarding screen is
-  /// skipped. Defaults to true: the app shows its own Yivi-themed
-  /// FaceVerificationIntroScreen before this runs.
+  /// skipped. Defaults to true: the app shows its own face check
+  /// introduction (on the document stage) before this runs.
   final bool skipOnboarding;
 
   /// When true, the liveness UI shows a close (X) button so the user can abort
@@ -104,7 +104,7 @@ class RegulaFaceServiceImpl implements RegulaFaceService {
   /// Points the SDK at the app's active language and overrides the remaining
   /// Regula screens (camera hints, retry, processing, success) with Yivi's
   /// formal wording. The onboarding is not covered here — it is replaced by the
-  /// app's own FaceVerificationIntroScreen. Keys are Regula's own string keys,
+  /// app's own face check introduction. Keys are Regula's own string keys,
   /// extracted from the FaceSDK resource bundle.
   void _applyLocalisation(String? languageCode) {
     final lang = languageCode ?? "en";

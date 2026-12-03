@@ -1,18 +1,14 @@
 // Layout checks against the document flow boards of the redesign canvas
-// (AppDocument: instruction, camera, manual entry, the NFC stages, the face
-// check intro and the permission; numbered G1 to G9 after the earlier boards
-// they replace). Each test names the board it follows.
+// (AppDocument: NFC off and the permission; numbered
+// after the earlier boards they replace; the camera introduction, the camera
+// and the chip read are the stage now, see document_stage_scene_test and
+// nfc_reading_stages_test). Each test names the board it follows.
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
-import "package:vcmrtd/vcmrtd.dart";
 import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/log_entry.dart" show CredentialFormat;
-import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document_instruction_screen.dart";
-import "package:yivi_core/src/screens/embedded_issuance_flows/documents/face_verification_intro_screen.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/document_flow_footer.dart";
-import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/face_frame_illustration.dart";
-import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/nfc_chip_scene.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/nfc_stage_pictures.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/nfc_stage_view.dart";
 import "package:yivi_core/src/screens/session/issuance/document_issuance_permission.dart";
@@ -32,9 +28,6 @@ enum _Over { yes, no }
 
 const _phone = Size(390, 844);
 const _dutch = Locale("nl", "NL");
-
-/// Big titles, from 20: pure black.
-const _textColor = Color(0xFF000000);
 
 Future<void> _pump(
   WidgetTester tester,
@@ -69,84 +62,7 @@ TextStyle _styleOf(WidgetTester tester, String text) =>
     tester.widget<Text>(find.text(text)).style!;
 
 void main() {
-  group("G1 · how to hold the passport", () {
-    Future<void> pumpScreen(WidgetTester tester) => _pump(
-      tester,
-      DocumentInstructionScreen(
-        documentType: DocumentType.passport,
-        onStart: () {},
-      ),
-      locale: _dutch,
-    );
-
-    testWidgets("the picture is 320 by 256, the title 28 below it", (
-      tester,
-    ) async {
-      await pumpScreen(tester);
-
-      final picture = tester.getRect(
-        find.byKey(const Key("document_instruction_picture")),
-      );
-      expect(picture.size, const Size(320, 256));
-      // 24 below the top of the page, centred.
-      expect(
-        picture.top,
-        tester.getTopLeft(find.byType(DocumentInstructionScreen)).dy + 24,
-      );
-      expect(picture.center.dx, _phone.width / 2);
-      expect(
-        tester
-            .getTopLeft(
-              find.text("Open je paspoort op de pagina met je pasfoto"),
-            )
-            .dy,
-        picture.bottom + 28,
-      );
-    });
-
-    testWidgets("Dutch copy, heading 24 bold, the tip 14 in dark blue", (
-      tester,
-    ) async {
-      await pumpScreen(tester);
-
-      expect(
-        find.text(
-          "Houd je paspoort voor de camera en zorg dat de hele pagina goed "
-          "zichtbaar is. Druk daarna op Start om te beginnen.",
-        ),
-        findsOneWidget,
-      );
-      final heading = _styleOf(
-        tester,
-        "Open je paspoort op de pagina met je pasfoto",
-      );
-      expect(heading.fontSize, 24);
-      expect(heading.fontWeight, FontWeight.w700);
-      expect(heading.height, 30 / 24);
-
-      final tip = _styleOf(
-        tester,
-        "Leg het paspoort niet direct onder een lamp, dan geeft het minder "
-        "reflectie.",
-      );
-      expect(tip.fontSize, 14);
-      expect(tip.color, const Color(0xFF123254));
-    });
-
-    testWidgets("the picture has a text for screen readers", (tester) async {
-      await pumpScreen(tester);
-
-      expect(
-        find.bySemanticsLabel(
-          "Een telefoon boven een open paspoort, met de camera op de twee "
-          "regels onderaan de pagina met de pasfoto.",
-        ),
-        findsOneWidget,
-      );
-    });
-  });
-
-  group("G3 G4 G6 G9 · reading the document", () {
+  group("G9 · NFC off", () {
     NfcStageScaffold stage({
       required Widget picture,
       required String title,
@@ -164,98 +80,6 @@ void main() {
       labelKey: "document_flow.cancel",
       onPressed: () {},
     );
-
-    testWidgets("G3: picture area 360, the chip scene in it, title 24 bold in "
-        "black", (tester) async {
-      await _pump(
-        tester,
-        stage(
-          picture: const NfcChipScene(
-            documentType: DocumentType.passport,
-            start: NfcChipStart.atOnce,
-          ),
-          title: "document_flow.nfc.waiting_title",
-          body: "document_flow.nfc.waiting_body_passport",
-          actions: [cancel()],
-        ),
-        locale: _dutch,
-      );
-
-      expect(find.text("Leg je telefoon op je paspoort"), findsOneWidget);
-      expect(find.text("Je paspoort mag dicht blijven."), findsOneWidget);
-      expect(find.text("Annuleer"), findsOneWidget);
-
-      // 16 below the top of the page, across it.
-      final page = tester.getRect(find.byType(NfcStageScaffold));
-      expect(
-        tester.getRect(find.byKey(const Key("nfc_stage_picture"))),
-        Rect.fromLTWH(page.left, page.top + 16, page.width, 360),
-      );
-      // The scene (drawn for 320 by 256) scaled to its largest, centred.
-      final scene = tester.getRect(find.byType(NfcChipScene));
-      expect(scene.size, NfcChipScene.maxSize);
-      expect(scene.size.aspectRatio, NfcChipLayout.size.aspectRatio);
-      expect(scene.center, Offset(page.center.dx, page.top + 16 + 180));
-
-      final title = _styleOf(tester, "Leg je telefoon op je paspoort");
-      expect(title.fontSize, 24);
-      expect(title.fontWeight, FontWeight.w700);
-      expect(title.height, 30 / 24);
-      expect(title.color, _textColor);
-      expect(
-        tester.getTopLeft(find.text("Leg je telefoon op je paspoort")).dy,
-        page.top + 16 + 360 + 24,
-      );
-      // 12 between the title and the line under it.
-      expect(
-        tester.getTopLeft(find.text("Je paspoort mag dicht blijven.")).dy,
-        tester.getRect(find.text("Leg je telefoon op je paspoort")).bottom + 12,
-      );
-      expect(_secondary(), findsOneWidget);
-    });
-
-    testWidgets("G4: the chip scene stays while reading, as large as in the "
-        "wait", (tester) async {
-      await _pump(
-        tester,
-        stage(
-          picture: const NfcChipScene(
-            documentType: DocumentType.passport,
-            start: NfcChipStart.atOnce,
-            progress: 0.62,
-          ),
-          title: "document_flow.nfc.reading_title",
-          body: "document_flow.nfc.reading_body",
-          actions: [cancel()],
-        ),
-        locale: _dutch,
-      );
-
-      expect(find.text("Niet bewegen"), findsOneWidget);
-      expect(find.text("Je paspoort wordt gelezen."), findsOneWidget);
-      expect(tester.getSize(find.byType(NfcChipScene)), NfcChipScene.maxSize);
-    });
-
-    testWidgets("G6: a 180 check, and the bar keeps its "
-        "height", (tester) async {
-      await _pump(
-        tester,
-        stage(
-          picture: const DoneCheck(),
-          title: "document_flow.nfc.done_title",
-          body: "document_flow.nfc.done_body",
-          actions: const [],
-        ),
-        locale: _dutch,
-      );
-
-      expect(find.text("Je paspoort is gelezen"), findsOneWidget);
-      expect(find.text("Je kunt je telefoon weer oppakken."), findsOneWidget);
-      expect(tester.getSize(find.byType(DoneCheck)), const Size(180, 180));
-      // No button: the page's bottom bar keeps its room itself.
-      expect(_primary(), findsNothing);
-      expect(_secondary(), findsNothing);
-    });
 
     testWidgets("G9: NFC off, 220 picture, two buttons", (tester) async {
       await _pump(
@@ -287,38 +111,6 @@ void main() {
       );
       expect(_primary(), findsOneWidget);
       expect(_secondary(), findsOneWidget);
-    });
-
-    testWidgets("the picture area is the same height in every state", (
-      tester,
-    ) async {
-      for (final picture in [
-        const NfcChipScene(
-          documentType: DocumentType.passport,
-          start: NfcChipStart.onTap,
-        ),
-        const NfcChipScene(
-          documentType: DocumentType.passport,
-          start: NfcChipStart.onTap,
-          progress: 0.5,
-        ),
-        const DoneCheck(),
-        const NfcOffIllustration(),
-      ]) {
-        await _pump(
-          tester,
-          stage(
-            picture: picture,
-            title: "document_flow.nfc.reading_title",
-            body: "document_flow.nfc.reading_body",
-            actions: const [],
-          ),
-        );
-        expect(
-          tester.getSize(find.byKey(const Key("nfc_stage_picture"))).height,
-          360,
-        );
-      }
     });
   });
 
@@ -377,35 +169,6 @@ void main() {
   });
 
   group("motion", () {
-    testWidgets("G3: the chip scene loops, and rests when the system asks "
-        "for less motion", (tester) async {
-      Future<void> pumpPhone() => _pump(
-        tester,
-        const Scaffold(
-          body: Center(
-            child: NfcChipScene(
-              documentType: DocumentType.passport,
-              start: NfcChipStart.onTap,
-            ),
-          ),
-        ),
-        ticker: .running,
-      );
-
-      await pumpPhone();
-      await tester.pump(const Duration(seconds: 1));
-      expect(tester.binding.transientCallbackCount, greaterThan(0));
-
-      tester.platformDispatcher.accessibilityFeaturesTestValue =
-          const FakeAccessibilityFeatures(disableAnimations: true);
-      addTearDown(
-        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
-      );
-      await pumpPhone();
-      await tester.pump(const Duration(seconds: 1));
-      expect(tester.binding.transientCallbackCount, 0);
-    });
-
     testWidgets("G6: the check draws once, and is there at once under less "
         "motion", (tester) async {
       Future<void> pumpCheck() => _pump(
@@ -429,64 +192,6 @@ void main() {
       await pumpCheck();
       await tester.pump();
       expect(tester.binding.transientCallbackCount, 0);
-    });
-  });
-
-  group("G7 · face check intro", () {
-    Future<void> pumpIntro(WidgetTester tester) => _pump(
-      tester,
-      FaceVerificationIntroScreen(onStart: () {}),
-      locale: _dutch,
-    );
-
-    testWidgets("Dutch copy, a picture of 200, one Start button", (
-      tester,
-    ) async {
-      await pumpIntro(tester);
-
-      expect(find.text("Korte gezichtscontrole"), findsOneWidget);
-      const explanation =
-          "We doen nu een korte gezichtscontrole om te bevestigen dat jij de "
-          "persoon op het document bent.";
-      expect(find.text(explanation), findsOneWidget);
-      for (final tip in [
-        "Richt de selfie camera op je gezicht.",
-        "Zorg voor voldoende licht.",
-        "Kijk recht in de camera.",
-        "Verwijder brillen, hoeden, etc.",
-      ]) {
-        expect(find.text(tip), findsOneWidget);
-      }
-
-      // The 200 face, centred in its 230 high card 16 below the heading.
-      final picture = tester.getRect(find.byType(FaceFrameIllustration));
-      expect(picture.size, const Size(200, 200));
-      expect(
-        picture.top,
-        tester.getRect(find.text("Korte gezichtscontrole")).bottom + 16 + 15,
-      );
-      expect(
-        tester.getTopLeft(find.text(explanation)).dy,
-        picture.bottom + 15 + 20,
-      );
-
-      expect(find.text("Start verificatie"), findsOneWidget);
-      expect(_secondary(), findsNothing);
-      expect(_primary(), findsOneWidget);
-    });
-
-    testWidgets("the tips are 12 + 12 apart with a line between, in a group", (
-      tester,
-    ) async {
-      await pumpIntro(tester);
-
-      final first = tester.getRect(
-        find.text("Richt de selfie camera op je gezicht."),
-      );
-      final second = tester.getRect(find.text("Zorg voor voldoende licht."));
-      expect(second.top - first.bottom, 12 + 1 + 12);
-      // Page padding, the group's padding, the tick and the gap.
-      expect(first.left, 16 + 16 + 22 + 12);
     });
   });
 

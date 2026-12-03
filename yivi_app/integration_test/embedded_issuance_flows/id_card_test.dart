@@ -7,10 +7,8 @@ import "package:mrz_parser/mrz_parser.dart";
 import "package:vcmrtd/vcmrtd.dart";
 import "package:yivi_core/src/providers/document_reader_providers.dart";
 import "package:yivi_core/src/providers/passport_issuer_provider.dart";
-import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document_instruction_screen.dart";
-import "package:yivi_core/src/screens/embedded_issuance_flows/documents/mrz_reader_screen.dart";
+import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document_scan_host.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/nfc_reading_screen.dart";
-import "package:yivi_core/src/screens/embedded_issuance_flows/documents/passport_mrz_manual_entry_screen.dart";
 
 import "../helpers/document_reading_helpers.dart";
 import "../irma_binding.dart";
@@ -36,10 +34,10 @@ void main() {
 
       await tester.tapAndSettle(find.byKey(const Key("bottom_bar_primary")));
 
-      await tester.waitFor(find.byType(MrzReaderScreen));
+      await tester.waitFor(find.byKey(const ValueKey("document_stage_camera")));
       // Back in the sheet's bar: to the instruction, the camera off.
       await sheetBack(tester);
-      await tester.waitFor(find.byType(DocumentInstructionScreen));
+      await tester.waitFor(find.byKey(const ValueKey("document_stage_intro")));
     });
 
     testWidgets("scanning MRZ for Dutch id card starts NFC reading flow", (
@@ -70,7 +68,7 @@ void main() {
       );
 
       await tester.tapAndSettle(find.byKey(const Key("bottom_bar_primary")));
-      await tester.waitFor(find.byType(MrzReaderScreen));
+      await tester.waitFor(find.byKey(const ValueKey("document_stage_camera")));
 
       final fakeMrz = PassportMrzResult(
         documentNumber: "XR0000001",
@@ -85,10 +83,10 @@ void main() {
         personalNumber: "",
       );
 
-      final scannerState = tester.state<MrzReaderScreenState>(
-        find.byType(MrzReaderScreen),
+      final scannerState = tester.state<DocumentScanHostState>(
+        find.byType(DocumentScanHost),
       );
-      scannerState.widget.onSuccess(fakeMrz);
+      scannerState.readFromCamera(fakeMrz);
 
       await tester.pumpAndSettle();
 
@@ -107,12 +105,12 @@ void main() {
       await openIdCardInstructionScreen(tester, irmaBinding);
 
       await tester.tapAndSettle(find.byKey(const Key("bottom_bar_primary")));
-      await tester.waitFor(find.byType(MrzReaderScreen));
+      await tester.waitFor(find.byKey(const ValueKey("document_stage_camera")));
 
       // No Cancel in the sheet: its back goes to the instruction.
       await sheetBack(tester);
 
-      await tester.waitFor(find.byType(DocumentInstructionScreen));
+      await tester.waitFor(find.byKey(const ValueKey("document_stage_intro")));
     });
 
     testWidgets("nfc failure after MRZ scan shows retry option", (
@@ -144,7 +142,7 @@ void main() {
       );
 
       await tester.tapAndSettle(find.byKey(const Key("bottom_bar_primary")));
-      await tester.waitFor(find.byType(MrzReaderScreen));
+      await tester.waitFor(find.byKey(const ValueKey("document_stage_camera")));
 
       final fakeMrz = PassportMrzResult(
         documentNumber: "XR0000001",
@@ -159,10 +157,10 @@ void main() {
         personalNumber: "",
       );
 
-      final scannerState = tester.state<MrzReaderScreenState>(
-        find.byType(MrzReaderScreen),
+      final scannerState = tester.state<DocumentScanHostState>(
+        find.byType(DocumentScanHost),
       );
-      scannerState.widget.onSuccess(fakeMrz);
+      scannerState.readFromCamera(fakeMrz);
 
       await tester.pumpAndSettle();
 
@@ -218,9 +216,10 @@ void main() {
       expect(fakeIssuer.startSessionCount, 1);
       expect(fakeReader.readCalled, isTrue);
 
-      await tester.pump(const Duration(seconds: 1));
-      expect(find.text("Your ID-card has been read"), findsOneWidget);
-      expect(find.text("You can pick up your phone again."), findsOneWidget);
+      // The stage cross-fades to its end (things stand still in these
+      // tests).
+      await tester.waitFor(find.text("Done"));
+      expect(find.text("Your ID-card has been read."), findsOneWidget);
 
       readCompleter.complete();
     });
@@ -268,10 +267,12 @@ void main() {
       await startNfcRead(tester);
 
       // No Cancel in the sheet: back from the chip ends the read, and the
-      // details typed in are on top again.
+      // chip introduction is up again.
       await sheetBack(tester);
-      await tester.waitFor(find.byType(PassportMrzManualEntryScreen));
-      expect(find.byType(NfcReadingScreen), findsNothing);
+      await tester.waitFor(
+        find.byKey(const ValueKey("document_stage_chipIntro")),
+      );
+      expect(find.byType(NfcReadingScreen, skipOffstage: false), findsNothing);
     });
 
     testWidgets("creating issuance session fails should show error", (

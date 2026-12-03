@@ -8,17 +8,35 @@ import "../../../../util/after_frame.dart";
 import "../../../../util/test_detection.dart";
 import "../mrz/mrz_glare.dart";
 import "../mrz/mrz_reading.dart";
-import "document_camera_frame.dart";
 import "mrz_camera_feed.dart";
+
+/// What the camera sees, for the words beside it.
+enum MrzLook {
+  /// No lines to read yet.
+  looking,
+
+  /// A reflection washes out the lines at the bottom of the document.
+  glare,
+
+  /// The lines are in view and read once: they must read the same again.
+  steady,
+
+  /// Read: [MrzScanner.onSuccess] follows a moment later.
+  found,
+}
 
 class MrzScanner extends ConsumerStatefulWidget {
   const MrzScanner({
     super.key,
     required this.onSuccess,
     required this.mrzParser,
+    this.onLook,
   });
   final void Function(MrzResult mrzResult) onSuccess;
   final MrzParser mrzParser;
+
+  /// Told when what the camera sees changes.
+  final ValueChanged<MrzLook>? onLook;
 
   @override
   MrzScannerState createState() => MrzScannerState();
@@ -100,51 +118,40 @@ class MrzScannerState extends ConsumerState<MrzScanner>
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    // One frame for every document, with the glare hint in its hint card.
-    return DocumentCameraFrame(
-      found: _showSuccessCheck,
-      glare: _showGlareHint,
-      child: _liveFeedBody(),
-    );
+  /// What the camera sees now, as last told.
+  MrzLook? _told;
+
+  /// When the lines were last read once, without the second reading yet.
+  DateTime? _seen;
+
+  void _tell() {
+    final now = DateTime.now();
+    final seen = _seen;
+    final look = _showSuccessCheck
+        ? MrzLook.found
+        : seen != null && now.difference(seen) < const Duration(seconds: 2)
+        ? MrzLook.steady
+        : _showGlareHint
+        ? MrzLook.glare
+        : MrzLook.looking;
+    if (look == _told) return;
+    _told = look;
+    widget.onLook?.call(look);
   }
 
-  Widget _liveFeedBody() {
+  /// The camera's picture, filling the room it gets and cut to it; dark
+  /// until it arrives.
+  @override
+  Widget build(BuildContext context) {
     final preview = _feed.preview();
-    if (preview == null) return Container();
-
-    final mediaQuery = MediaQuery.of(context);
-    // calculate scale depending on screen and camera ratios
-    // this is actually size.aspectRatio / (1 / camera.aspectRatio)
-    // because camera preview size is received as landscape
-    // but we're calculating for portrait orientation
-    var scale = mediaQuery.size.aspectRatio * _feed.aspectRatio;
-
-    if (mediaQuery.orientation == .landscape) {
-      scale = 1;
-    } else {
-      // to prevent scaling down, invert the value
-      if (scale < 1) scale = 1 / scale;
-    }
-
-    return Container(
-      color: Colors.black,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Transform.scale(
-            scale: scale,
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: mediaQuery.orientation == .portrait
-                    ? 9 / 16
-                    : 16 / 9,
-                child: preview,
-              ),
-            ),
-          ),
-        ],
+    if (preview == null) return const SizedBox.expand();
+    // The preview reports its size sideways; upright it is the other way.
+    final upright = MediaQuery.orientationOf(context) == .portrait;
+    final ratio = upright ? 1 / _feed.aspectRatio : _feed.aspectRatio;
+    return ClipRect(
+      child: FittedBox(
+        fit: BoxFit.cover,
+        child: SizedBox(width: 1000 * ratio, height: 1000, child: preview),
       ),
     );
   }
@@ -170,17 +177,20 @@ class MrzScannerState extends ConsumerState<MrzScanner>
       if (showGlareHint != _showGlareHint && mounted) {
         setState(() => _showGlareHint = showGlareHint);
       }
+      if (mounted) _tell();
 
       final parsed = widget.mrzParser.tryParse(
         lines == null ? null : correctDocumentNumber(lines),
       );
       final result = parsed == null ? null : _confirmation.confirm(parsed);
+      if (parsed != null && result == null) _seen = DateTime.now();
 
       if (result != null && mounted) {
         // show success checkmark for a second and then call the onSuccess callback
         setState(() {
           _showSuccessCheck = true;
         });
+        _tell();
         await Future.delayed(Duration(seconds: 1));
         if (!mounted) return false;
         setState(() {

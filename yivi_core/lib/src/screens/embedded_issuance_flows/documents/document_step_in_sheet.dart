@@ -1,5 +1,6 @@
 import "package:material_ui/material_ui.dart";
 
+import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/adaptive_layout.dart";
@@ -102,3 +103,63 @@ TextStyle documentSplitHeadingStyle(YiviPalette palette) =>
 /// The text under [documentSplitHeadingStyle].
 TextStyle documentSplitBodyStyle(YiviPalette palette) =>
     palette.paragraph.copyWith(height: 22 / 15);
+
+/// A tip on a light blue box with a light bulb, as on the camera introduction
+/// and the manual entry boards.
+class DocumentTipBox extends StatelessWidget {
+  const DocumentTipBox({
+    required this.textKey,
+    this.moreKeys = const [],
+    super.key,
+  });
+
+  final String textKey;
+
+  /// More tips, each on a line of its own under the first.
+  final List<String> moreKeys;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YiviPalette.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        horizontal: YiviSpace.x16,
+        vertical: YiviSpace.x12,
+      ),
+      decoration: BoxDecoration(
+        color: palette.outline,
+        borderRadius: YiviCorners.cardRadius,
+      ),
+      child: Row(
+        crossAxisAlignment: .start,
+        spacing: YiviSpace.x12,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 1),
+            child: Icon(
+              Icons.lightbulb_outline_rounded,
+              size: 20,
+              color: palette.noteText,
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: YiviSpace.x4,
+              children: [
+                for (final key in [textKey, ...moreKeys])
+                  TranslatedText(
+                    key,
+                    style: palette
+                        .body(14)
+                        .copyWith(height: 20 / 14, color: palette.noteText),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

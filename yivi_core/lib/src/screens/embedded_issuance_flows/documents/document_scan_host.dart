@@ -1,0 +1,1657 @@
+import "dart:async";
+import "dart:math" as math;
+
+import "package:flutter/foundation.dart";
+import "package:flutter/scheduler.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
+import "package:material_ui/material_ui.dart";
+import "package:mrz_parser/mrz_parser.dart";
+import "package:vcmrtd/vcmrtd.dart";
+
+import "../../../models/mrz.dart";
+import "../../../providers/ocr_processor_provider.dart";
+import "../../../theme/yivi_palette.dart";
+import "../../../theme/yivi_space.dart";
+import "../../../util/adaptive_layout.dart";
+import "../../../util/i18n.dart";
+import "../../../util/test_detection.dart";
+import "../../../widgets/sheet/sheet_actions.dart";
+import "../../../widgets/sheet/sheet_layout.dart";
+import "../../scanner/util/camera_access.dart";
+import "document_flow.dart";
+import "document_flow_steps.dart";
+import "document_issuance.dart";
+import "document_step_in_sheet.dart";
+import "document_translation_keys.dart";
+import "nfc_reading_screen.dart";
+import "widgets/document_flow_footer.dart";
+import "widgets/document_stage_painter.dart";
+import "widgets/document_stage_scene.dart";
+import "widgets/mrz_scanner.dart";
+import "widgets/scene_motion.dart";
+import "widgets/stage_camera_panel.dart";
+
+/// The states of the stage, one page of the sheet's navigator: the camera
+/// introduction, the camera, the chip introduction, ready to read, reading,
+/// and read; [chipOwn] where the chip read shows a layout of its own (NFC
+/// off, a failure, the loader after the face check).
+enum StagePage {
+  intro,
+  camera,
+  chipIntro,
+  ready,
+  reading,
+  done,
+  chipOwn,
+
+  /// The face check introduction.
+  face,
+
+  /// The face check's dark cover, over the sheet while the face service
+  /// runs its own screen.
+  faceCover,
+}
+
+/// The moves between pages that the canvas has.
+enum _MoveKind {
+  /// The drawn phone's screen lifts off and grows into the camera's panel.
+  intoCamera,
+
+  /// The read camera, covered by its dark tile, shrinks back onto the drawn
+  /// phone; then everything stands up for the chip.
+  outOfCamera,
+
+  /// The ring on the drawn phone's screen flies out to its large place,
+  /// empty, while the stage fades.
+  ringOut,
+
+  /// The reverse, onto the chip introduction's start.
+  ringBack,
+
+  /// The check shrinks back onto the drawn phone as the stage returns, and
+  /// the document comes out.
+  ringDone,
+
+  /// From Done: the document leaves, the device turns to the person who
+  /// comes in.
+  intoFace,
+
+  /// Start: the view comes back over the shoulder, then the drawn screen
+  /// lifts off and grows into the dark cover.
+  faceStart,
+
+  /// The cover lifts back onto the drawn screen.
+  faceBack,
+}
+
+/// A move between two pages of the stage: [mix] gives the pose [u] ms into
+/// it, which takes [duration].
+class _Move {
+  _Move(this.kind, this.to, this.duration, this.mix);
+
+  final _MoveKind kind;
+  final StagePage to;
+  final double duration;
+  final StagePose Function(double u) mix;
+  double u = 0;
+}
+
+/// The camera's panel at rest, in the page's points, and how much larger
+/// than on the drawn screen it shows things.
+typedef _PanelRest = ({Rect rect, double scale});
+
+/// The document flow from the camera introduction to the chip
+/// introduction as one continuous scene (canvas: Document scan animation,
+/// "The whole flow"): one stage that fills the sheet edge to edge, with the
+/// words lying over its top and the button over its floor. It is one page
+/// of the sheet's navigator, so the scene survives the page changes: the
+/// [DocumentFlow]'s steps on the stage ([DocumentStep.onStage]) are its
+/// states, and it moves from one to the next instead of being swapped.
+///
+/// Things we draw may move and turn into each other; the real camera's
+/// picture only fades or is covered: it shows once its panel is in place,
+/// and is covered by a dark tile before that tile goes back onto the drawn
+/// phone.
+///
+/// Under reduced motion and in integration tests ([motionStill]) nothing
+/// runs: each page shows its rest pose and a change of page is a short
+/// cross-fade.
+class DocumentScanHost extends ConsumerStatefulWidget {
+  const DocumentScanHost({
+    required this.type,
+    required this.onOpenCamera,
+    super.key,
+  });
+
+  final DocumentType type;
+
+  /// "Open camera" on the camera introduction.
+  final VoidCallback onOpenCamera;
+
+  @override
+  ConsumerState<DocumentScanHost> createState() => DocumentScanHostState();
+}
+
+class DocumentScanHostState extends ConsumerState<DocumentScanHost>
+    with TickerProviderStateMixin {
+  /// How far the picture runs on under the sheet's bar and under its
+  /// buttons, beyond this page.
+  static const double _overTop = 64;
+  static const double _overBottom = 112;
+
+  static const double _panelBack = StageTimes.panelBack;
+
+  late final Ticker _ticker = createTicker(_tick);
+  Duration _last = Duration.zero;
+
+  /// Repaints the stage and the panel without rebuilding the page.
+  final _frame = ValueNotifier<int>(0);
+
+  /// The page shown, the time on it (ms), the move to the next one, and the
+  /// float's clock.
+  StagePage page = StagePage.intro;
+  double _tp = 0;
+  _Move? _move;
+  double _now = 0;
+
+  /// A cross-fade between pages where things stand still (0: out).
+  late final AnimationController _fade = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 160),
+    value: 1,
+  );
+  StagePage? _fadingTo;
+
+  bool _still = false;
+
+  StageScene? _scene;
+  _PanelRest? _panelRest;
+
+  /// What the camera sees, and when it read the document (ms on the page;
+  /// -1 not yet).
+  MrzLook _look = MrzLook.looking;
+  double _readAt = -1;
+
+  /// The words' room at the top of the picture, as measured: it only grows,
+  /// so the views do not jump back and forth.
+  double _wordsHeight = 0;
+  final _wordsKey = GlobalKey();
+
+  late final (MrzParser, ScannedMrz Function(MrzResult)) _reader =
+      DocumentFlowSteps.mrzReader(widget.type);
+
+  StageDevice get _device =>
+      useFormSheet(context) ? StageDevice.tablet : StageDevice.phone;
+
+  /// An iPhone reads after a tap on Start; Android and tablets (an iPad
+  /// has no NFC) by themselves.
+  ChipStart get _start =>
+      _device == StageDevice.phone &&
+          defaultTargetPlatform != TargetPlatform.android
+      ? ChipStart.onTap
+      : ChipStart.atOnce;
+
+  DocumentFlow get _flow =>
+      ref.read(documentFlowProvider(widget.type).notifier);
+
+  /// The chip read on the stage, if the flow is that far.
+  static ChipRead? _chipRead(DocumentFlowState flow) =>
+      switch (flow.stack.lastWhere((s) => s.onStage)) {
+        ChipStep(:final read) ||
+        PreparingStep(:final read) ||
+        FaceIntroStep(:final read) => read,
+        _ => null,
+      };
+
+  /// The page of the flow's step on the stage, and for the chip where its
+  /// read is ([chip]).
+  StagePage _pageOf(DocumentFlowState flow, NfcChipState? chip) =>
+      switch (flow.stack.lastWhere((s) => s.onStage)) {
+        ChipIntroStep() => StagePage.chipIntro,
+        CaptureStep() => StagePage.camera,
+        FaceIntroStep() => StagePage.face,
+        ChipStep() || PreparingStep() => switch (chip) {
+          null || NfcChipState.waiting => StagePage.ready,
+          // On iOS the system's sheet is up: only the ring is on the page.
+          NfcChipState.listening =>
+            _start == ChipStart.onTap ? StagePage.reading : StagePage.ready,
+          NfcChipState.reading => StagePage.reading,
+          NfcChipState.done => StagePage.done,
+          NfcChipState.cancelled =>
+            _start == ChipStart.onTap ? StagePage.ready : StagePage.chipOwn,
+          NfcChipState.other => StagePage.chipOwn,
+        },
+        _ => StagePage.intro,
+      };
+
+  /// The read's own state, its progress, and the step the flow was on.
+  NfcChipState? _chip;
+  double _progress = 0;
+  DocumentStep? _lastTop;
+
+  /// The chip's reader for each read, kept as the page rebuilds.
+  final _chipKeys = <int, GlobalKey<NfcReadingScreenState>>{};
+
+  /// The reminder under the ring: shown when the read stalls.
+  bool _remind = false;
+  Timer? _remindTimer;
+  Object? _remindFor;
+
+  @override
+  void initState() {
+    super.initState();
+    final flow = ref.read(documentFlowProvider(widget.type));
+    _lastTop = flow.top;
+    page = _chipRead(flow) == null ? _pageOf(flow, null) : StagePage.ready;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _still = motionStill(context);
+    _sync();
+  }
+
+  @override
+  void dispose() {
+    _remindTimer?.cancel();
+    _ticker.dispose();
+    _fade.dispose();
+    _frame.dispose();
+    super.dispose();
+  }
+
+  /// Runs the clock while something moves.
+  void _sync() {
+    final run = !_still && (_move != null || _moving);
+    if (run && !_ticker.isActive) {
+      _last = Duration.zero;
+      _ticker.start();
+    } else if (!run && _ticker.isActive) {
+      _ticker.stop();
+    }
+  }
+
+  /// The loops of the two introductions run on; the camera's panel settles
+  /// in and covers itself once read.
+  bool get _moving => switch (page) {
+    StagePage.intro || StagePage.chipIntro || StagePage.done => true,
+    StagePage.camera => _tp < 450 || (_readAt >= 0 && _tp - _readAt < 700),
+    StagePage.face => true,
+    // Held a moment while the face service puts up its own screen.
+    StagePage.faceCover => _tp < 900,
+    StagePage.ready || StagePage.reading || StagePage.chipOwn => false,
+  };
+
+  void _tick(Duration elapsed) {
+    final dt = math.min(100.0, (elapsed - _last).inMicroseconds / 1000);
+    _last = elapsed;
+    _now += dt;
+    final move = _move;
+    if (move != null) {
+      move.u += dt;
+      if (move.u >= move.duration) {
+        setState(() => _enter(move.to));
+        // The cover is complete: the face check itself starts.
+        if (move.kind == _MoveKind.faceStart) _flow.answerFace(true);
+      } else if (_hidesCamera != _panelOut() >= 0 ||
+          _hidesRing != _ringOut() >= 0 ||
+          _hidesSelfie != _faceCover() >= 0 ||
+          _buttonsHeld != _wayOnHeld) {
+        // The tile or the ring is back on the drawn phone: the drawing takes
+        // over.
+        setState(() {});
+      }
+    } else {
+      _tp += dt;
+      // Done is a moment, not a stop: then on to the face check, if that
+      // came while the document was still coming out.
+      if (page == StagePage.done && _faceWaits && _tp >= 400) {
+        _go(StagePage.face);
+      }
+      // The cover has had its moment: what the stage shows now (the
+      // loader) comes through.
+      if (page == StagePage.faceCover && _tp >= 900) setState(() {});
+    }
+    _frame.value++;
+    _sayWords();
+    _sync();
+  }
+
+  /// The face check asked for while Done was still moving.
+  bool _faceWaits = false;
+
+  void _enter(StagePage to) {
+    page = to;
+    _tp = 0;
+    _move = null;
+    // Where nothing runs, the pictures only repaint when told.
+    _frame.value++;
+    _readAt = -1;
+    _look = MrzLook.looking;
+  }
+
+  /// To [to] from where things are: a move where the canvas has one, a
+  /// short cross-fade otherwise and where things stand still.
+  void _go(StagePage to) {
+    final scene = _scene;
+    if (to == StagePage.face &&
+        !_still &&
+        (_move?.kind == _MoveKind.ringDone ||
+            (page == StagePage.done && _tp < 400))) {
+      _faceWaits = true;
+      return;
+    }
+    if (to != StagePage.face) _faceWaits = false;
+    if (scene == null || _still || _move != null) {
+      _jump(to);
+      return;
+    }
+    if (to == StagePage.face && page == StagePage.done) {
+      _faceWaits = false;
+      final from = pose();
+      _move = _Move(
+        _MoveKind.intoFace,
+        to,
+        StageScene.faceIn,
+        (u) => scene.intoFace(from, u / StageScene.faceIn),
+      );
+      setState(() {});
+      _sync();
+      return;
+    }
+    if (to == StagePage.face && page == StagePage.faceCover) {
+      final start = scene.faceStart;
+      _move = _Move(_MoveKind.faceBack, to, 800, (_) => start);
+      setState(() {});
+      _sync();
+      return;
+    }
+    if (page == StagePage.intro && to == StagePage.camera) {
+      final from = pose();
+      _move = _Move(
+        _MoveKind.intoCamera,
+        to,
+        StageTimes.intoCamera,
+        (u) => scene.intoCamera(from, u / StageTimes.intoCamera),
+      );
+    } else if (page == StagePage.camera && to == StagePage.chipIntro) {
+      _move = _Move(
+        _MoveKind.outOfCamera,
+        to,
+        _panelBack + scene.riseDuration,
+        (u) => u < _panelBack ? scene.layRead : scene.rise(u - _panelBack),
+      );
+    } else if (page == StagePage.chipIntro && to == StagePage.ready) {
+      // Wherever the loop is, the ring arrives empty, with the waves.
+      final from = pose();
+      const d = StageTimes.ringOut;
+      _move = _Move(_MoveKind.ringOut, to, d, (u) {
+        final e = 1 - seg(u, 0, 0.6 * d);
+        return from.copyWith({
+          Pose.p: from[Pose.p] * e,
+          Pose.ok: from[Pose.ok] * e,
+          Pose.rd: from[Pose.rd] * (1 - seg(u, 0, 0.5 * d)),
+          Pose.light: from[Pose.light] * (1 - seg(u, 0, d)),
+          Pose.pulse: -1,
+        });
+      });
+    } else if (page == StagePage.ready && to == StagePage.chipIntro) {
+      final start = scene.chipAt(0);
+      _move = _Move(_MoveKind.ringBack, to, StageTimes.ringOut, (_) => start);
+    } else if ((page == StagePage.reading || page == StagePage.ready) &&
+        to == StagePage.done) {
+      final read = scene.readyAt(1, read: true);
+      const back = StageTimes.ringBack;
+      _move = _Move(
+        _MoveKind.ringDone,
+        to,
+        back + ChipTimes.back,
+        (u) => u < back ? read : scene.comeOut(read, u - back),
+      );
+    } else if ({
+      page,
+      to,
+    }.containsAll(const [StagePage.ready, StagePage.reading])) {
+      // The ring stays where it is; the words and the button fade.
+      setState(() => _enter(to));
+      return;
+    } else {
+      _jump(to);
+      return;
+    }
+    setState(() {});
+    _sync();
+  }
+
+  /// To [to] without a move: a short cross-fade.
+  void _jump(StagePage to) {
+    _fadingTo = to;
+    _fade.reverse().whenComplete(() {
+      if (!mounted || _fadingTo != to) return;
+      _fadingTo = null;
+      setState(() => _enter(to));
+      _sync();
+      _fade.forward();
+    });
+  }
+
+  /// What the stage shows now.
+  StagePose pose() {
+    final scene = _scene!;
+    final move = _move;
+    if (move != null) return move.mix(move.u);
+    return switch (page) {
+      StagePage.intro => _still ? scene.layRead : scene.intro(_tp),
+      StagePage.camera =>
+        _readAt < 0
+            ? scene.layFramed
+            : StagePose.lerp(
+                scene.layFramed,
+                scene.layRead,
+                _still ? 1 : seg(_tp - _readAt, 0, 300, easeOut),
+              ),
+      StagePage.chipIntro => _still ? scene.chipStill : scene.chipAt(_tp),
+      StagePage.ready => scene.readyAt(0),
+      StagePage.reading => scene.readyAt(_progress, reading: true),
+      StagePage.done => scene.done,
+      StagePage.chipOwn => scene.ready,
+      StagePage.face => _still ? scene.faceStill : scene.faceAt(_tp),
+      StagePage.faceCover => scene.faceStart,
+    };
+  }
+
+  /// How much of the stage shows (it sinks and fades while the camera is
+  /// out).
+  double _stageShown() {
+    final move = _move;
+    if (move != null) {
+      final u = move.u;
+      return switch (move.kind) {
+        _MoveKind.intoCamera => 1 - seg(u, 180, 620),
+        _MoveKind.outOfCamera => u < _panelBack ? seg(u, 120, 600) : 1,
+        _MoveKind.ringOut => 1 - seg(u, 60, 560),
+        _MoveKind.ringBack => seg(u, 240, StageTimes.ringOut),
+        _MoveKind.ringDone => seg(u, 0, 450),
+        _MoveKind.intoFace => 1,
+        _MoveKind.faceStart => u < 450 ? 1 : 1 - seg(u - 450, 160, 600),
+        _MoveKind.faceBack => seg(u, 200, 640),
+      };
+    }
+    return switch (page) {
+      StagePage.intro ||
+      StagePage.chipIntro ||
+      StagePage.done ||
+      StagePage.face => 1,
+      _ => 0,
+    };
+  }
+
+  /// How far the ring is from the drawn screen (0) to its large place (1);
+  /// -1 when it is not out.
+  double _ringOut() {
+    final move = _move;
+    if (move != null) {
+      final u = move.u;
+      return switch (move.kind) {
+        _MoveKind.ringOut => seg(u, 0, StageTimes.ringOut),
+        _MoveKind.ringBack => 1 - seg(u, 0, StageTimes.ringOut),
+        _MoveKind.ringDone =>
+          u < StageTimes.ringBack ? 1 - seg(u, 0, StageTimes.ringBack) : -1,
+        _ => -1,
+      };
+    }
+    return page == StagePage.ready || page == StagePage.reading ? 1 : -1;
+  }
+
+  bool _hidesCamera = false;
+  bool _hidesRing = false;
+  bool _hidesSelfie = false;
+
+  /// Start on the face check introduction: the view comes back over the
+  /// shoulder, the drawn screen lifts off and grows into a dark cover over
+  /// the sheet, and then the face check starts (the face service's own
+  /// screen).
+  void _startFace() {
+    final scene = _scene;
+    if (scene == null || _move != null || _fadingTo != null) return;
+    if (_still) {
+      setState(() => _enter(StagePage.faceCover));
+      _flow.answerFace(true);
+      return;
+    }
+    final from = pose(), start = scene.faceStart;
+    _move = _Move(
+      _MoveKind.faceStart,
+      StagePage.faceCover,
+      450 + 800,
+      (u) => u < 450 ? StagePose.lerp(from, start, easeInOut(u / 450)) : start,
+    );
+    setState(() {});
+    _sync();
+  }
+
+  /// How far the drawn screen has grown into the dark cover (0 on the
+  /// device, 1 over the sheet); -1 when it is not out.
+  double _faceCover() {
+    final move = _move;
+    if (move != null) {
+      final u = move.u;
+      return switch (move.kind) {
+        _MoveKind.faceStart => u < 450 ? -1 : seg(u - 450, 80, 800),
+        _MoveKind.faceBack => 1 - seg(u, 0, 800),
+        _ => -1,
+      };
+    }
+    return page == StagePage.faceCover ? 1 : -1;
+  }
+
+  /// The cover now: the drawn screen carried from its place and slant on
+  /// the turned device to the whole sheet. Its picture of the person fades
+  /// out in the last part, so what the face service shows next is never
+  /// mixed with our drawing.
+  StageCover? _cover() {
+    final fk = _faceCover();
+    final scene = _scene;
+    if (fk < 0 || scene == null) return null;
+    double mx(double a, double b) => a + (b - a) * fk;
+    const k = StageScene.unitsPerPoint;
+    final p = pose();
+    final c = scene.faceScreenAt(p);
+    final s0 = c.zoom / k;
+    final inset = scene.screenInset;
+    final whole = Rect.fromLTRB(
+      0,
+      -_overTop,
+      _size.width,
+      _size.height + _overBottom,
+    );
+    final move = _move;
+    final u = move?.u ?? 0;
+    return StageCover(
+      middle: Offset.lerp(
+        c.middle / k - const Offset(0, _overTop),
+        whole.center,
+        fk,
+      )!,
+      size: Size(
+        mx((scene.deviceWidth - 2 * inset) * s0, whole.width),
+        mx((scene.deviceHeight - 2 * inset) * s0, whole.height),
+      ),
+      radius: mx(scene.screenRadius * s0, 0),
+      ex: Offset.lerp(c.ex, const Offset(1, 0), fk)!,
+      ey: Offset.lerp(c.ey, const Offset(0, 1), fk)!,
+      picture: switch (move?.kind) {
+        _MoveKind.faceStart => 1 - seg(u - 450, 500, 800),
+        _MoveKind.faceBack => seg(u, 0, 300),
+        _ => 0,
+      },
+      shift: 0.92 * clamp01((90 - p[Pose.pry]) / 76),
+    );
+  }
+
+  /// After the camera the button waits for the scene to stand up.
+  bool get _wayOnHeld {
+    final move = _move;
+    final scene = _scene;
+    return move != null &&
+        scene != null &&
+        ((move.kind == _MoveKind.outOfCamera &&
+                move.u < _panelBack + 0.75 * scene.riseDuration) ||
+            (move.kind == _MoveKind.intoFace &&
+                move.u < 0.7 * StageScene.faceIn));
+  }
+
+  bool _buttonsHeld = false;
+
+  /// The large ring's place in a page of [size]: on an iPhone between the
+  /// words and the system's sheet, elsewhere in the middle.
+  ({Offset middle, double diameter}) _ringRest(Size size) => _split
+      ? (
+          middle: Offset(_endIn(size).center.dx, size.height * 0.49),
+          diameter: <double>[
+            240,
+            _endIn(size).width * 0.8,
+            size.height * 0.62,
+          ].reduce(math.min),
+        )
+      : _start == ChipStart.onTap
+      ? (middle: Offset(size.width / 2, 240), diameter: 204)
+      : (
+          middle: Offset(size.width / 2, math.min(336, size.height * 0.56)),
+          diameter: 240,
+        );
+  Size _size = Size.zero;
+
+  /// Where the sheet has two columns ([useSheetColumns]): the words and the
+  /// button in the start column, the picture's views fitted to the end
+  /// column, measured once laid out.
+  bool _split = false;
+  Rect? _endColumn;
+  final _endKey = GlobalKey();
+
+  /// The end column in a page of [size]: as measured, or as [SheetSplit]
+  /// lays it out until then.
+  Rect _endIn(Size size) {
+    final measured = _endColumn;
+    if (measured != null) return measured;
+    final width = math.min(
+      size.width,
+      2 * SheetSplit.columnMaxWidth + SheetSplit.gap,
+    );
+    final column = (width - SheetSplit.gap) / 2;
+    final left = (size.width - width) / 2 + column + SheetSplit.gap;
+    return Rect.fromLTWH(left, YiviSpace.x12, column, size.height - 12);
+  }
+
+  void _measureEnd() {
+    final box = _endKey.currentContext?.findRenderObject() as RenderBox?;
+    final host = context.findRenderObject() as RenderBox?;
+    if (box == null || host == null || !box.hasSize || !mounted) return;
+    final rect = box.localToGlobal(Offset.zero, ancestor: host) & box.size;
+    if (rect != _endColumn) setState(() => _endColumn = rect);
+  }
+
+  /// The ring now: carried from the drawn screen to its large place, the
+  /// same ring all the way.
+  StageRing? _ring() {
+    final rk = _ringOut();
+    final scene = _scene;
+    if (rk < 0 || scene == null) return null;
+    double mx(double a, double b) => a + (b - a) * rk;
+    const k = StageScene.unitsPerPoint;
+    final p = pose();
+    final float = _still ? 0.0 : math.sin(_now / 1000) * 2.4 * p[Pose.flt];
+    final c = scene.ringAt(p, float);
+    final rest = _ringRest(_size);
+    final d0 = c.diameter / k;
+    final reading = p[Pose.rd] > 0.5;
+    final ok = clamp01(p[Pose.ok]);
+    var percent = reading ? clamp01(1 - ok * 2) : 0.0;
+    var waves = reading || ok > 0 ? 0.0 : 1.0;
+    if (_move?.kind == _MoveKind.ringOut) {
+      // Emptying on the way: one after the other, never on top.
+      final rd = p[Pose.rd];
+      percent = clamp01(math.min(2 * rd - 1, 1 - ok * 2));
+      waves = clamp01(1 - 2 * math.max(rd, ok));
+    }
+    return StageRing(
+      middle: Offset.lerp(
+        c.middle / k - const Offset(0, _overTop),
+        rest.middle,
+        rk,
+      )!,
+      diameter: d0 * math.pow(rest.diameter / d0, rk),
+      stroke: mx(3.5, 2.5),
+      fontSize: mx(11, 8.4),
+      progress: clamp01(p[Pose.p]),
+      done: ok,
+      waves: waves,
+      percent: percent,
+    );
+  }
+
+  /// How far the camera's picture is from the drawn screen (0) to its
+  /// panel (1); -1 when it is not out.
+  double _panelOut() {
+    final move = _move;
+    if (move != null) {
+      final u = move.u;
+      return switch (move.kind) {
+        _MoveKind.intoCamera => seg(u, 100, 800),
+        _MoveKind.outOfCamera =>
+          u < _panelBack ? 1 - seg(u, 0, _panelBack) : -1,
+        _ => -1,
+      };
+    }
+    return page == StagePage.camera ? 1 : -1;
+  }
+
+  /// The camera's panel now: carried from the drawn screen's place and
+  /// slant to its own, one rectangle all the way.
+  StagePanel? _panel() {
+    final pk = _panelOut();
+    final scene = _scene;
+    final rest = _panelRest;
+    if (pk < 0 || scene == null || rest == null) return null;
+    double mx(double a, double b) => a + (b - a) * pk;
+    final p = pose();
+    final c = scene.screenAt(p);
+    const k = StageScene.unitsPerPoint;
+    final s0 = c.zoom / k;
+    final s = s0 * math.pow(rest.scale / s0, pk);
+    final inset = scene.screenInset;
+    final doc = scene.document;
+    final move = _move;
+    final u = move?.u ?? 0;
+    final framed = clamp01(p[Pose.framed]);
+    final ms = 1.25 - 0.25 * framed;
+    final read = _readAt >= 0;
+    return StagePanel(
+      middle: Offset.lerp(
+        c.middle / k - const Offset(0, _overTop),
+        rest.rect.center,
+        pk,
+      )!,
+      size: Size(
+        mx((scene.deviceWidth - 2 * inset) * s0, rest.rect.width),
+        mx((scene.deviceHeight - 2 * inset) * s0, rest.rect.height),
+      ),
+      radius: mx(scene.screenRadius * s0, 26),
+      ex: Offset.lerp(c.ex, const Offset(1, 0), pk)!,
+      ey: Offset.lerp(c.ey, const Offset(0, 1), pk)!,
+      opacity: mx(clamp01(p[Pose.pa]), 1),
+      scale: s,
+      // The drawn document fades out of the picture on the way: the panel
+      // arrives showing only what the real camera sees.
+      preview: move?.kind == _MoveKind.intoCamera ? 1 - seg(u, 150, 600) : 0,
+      previewAt: Offset(p[Pose.pvx], p[Pose.pvy]) * s,
+      previewScale: scene.previewScale * doc.faceScale * s,
+      face: doc.face,
+      framed: framed,
+      read: clamp01(p[Pose.okc]),
+      check: clamp01(p[Pose.chk]),
+      marks: Size(
+        (doc.size.width * scene.previewScale + 10) * s * ms,
+        (doc.size.height * scene.previewScale + 10) * s * ms,
+      ),
+      markWidth: mx(2 * s0, 4),
+      markRadius: mx(3 * s0, 14),
+      dim: switch (move?.kind) {
+        _MoveKind.outOfCamera => 1 - seg(u, 0, 250),
+        null => _still ? 1 : seg(_tp, 0, 400),
+        _ => 0,
+      },
+      cover: switch (move?.kind) {
+        _MoveKind.outOfCamera => math.min(1, pk * 2.5),
+        null => read ? (_still ? 1 : seg(_tp - _readAt, 200, 650)) : 0,
+        _ => 0,
+      },
+    );
+  }
+
+  /// The camera's panel at rest in a page of [size], under words that
+  /// reach down to [top].
+  _PanelRest _panelFor(Size size, double top) {
+    final scene = _scene!;
+    final doc = scene.document;
+    final pw = doc.size.width * scene.previewScale + 10;
+    final ph = doc.size.height * scene.previewScale + 10;
+    if (_split) {
+      // In the middle of the end column.
+      final end = _endIn(size);
+      final width = math.min(400.0, end.width);
+      final height = math.max(
+        120.0,
+        math.min(doc.opens ? 500.0 : 340.0, size.height - 32),
+      );
+      return (
+        rect: Rect.fromCenter(
+          center: Offset(end.center.dx, (size.height - 16) / 2 + 8),
+          width: width,
+          height: height,
+        ),
+        scale: math.min((width - 40) / pw, (height - 70) / ph),
+      );
+    }
+    final width = size.width - 32;
+    final height = math.max(
+      120.0,
+      math.min(
+        doc.opens ? 569.0 : 340.0,
+        // Room for "Enter manually" under it where it is not in the
+        // page's bottom bar.
+        size.height -
+            top -
+            (SheetSlotAction.atBottom(context) ? YiviSpace.x8 : 56),
+      ),
+    );
+    return (
+      rect: Rect.fromLTWH(16, top, width, height),
+      scale: math.min((width - 28) / pw, (height - 70) / ph),
+    );
+  }
+
+  void _onLook(MrzLook look) {
+    if (!mounted || page != StagePage.camera || _move != null) return;
+    setState(() {
+      _look = look;
+      if (look == MrzLook.found && _readAt < 0) _readAt = _tp;
+    });
+    _frame.value++;
+    _sync();
+  }
+
+  String get _doc => widget.type.keySegment;
+
+  /// The title and the line under it, in step with the picture.
+  (String, String) _wordsFor(StageScene scene) {
+    final to = _move?.to ?? page;
+    final device = context.tr("document_flow.stage.device.${_device.name}");
+    final name = context.tr(widget.type.nameKey);
+    const k = "document_flow.stage";
+    switch (to) {
+      case StagePage.intro:
+        return (
+          context.tr("$k.intro.$_doc.title"),
+          context.tr("$k.intro.$_doc.body"),
+        );
+      case StagePage.camera:
+        final lines = context.tr("$k.camera.lines");
+        if (_readAt >= 0 && _move == null) {
+          return (context.tr("$k.camera.read"), "");
+        }
+        final aim = context.tr("$k.camera.aim", {"document": name});
+        return switch (_look) {
+          MrzLook.steady => (context.tr("$k.camera.steady"), lines),
+          MrzLook.glare => (aim, context.tr("mrz_scanner.glare_hint")),
+          _ => (aim, lines),
+        };
+      case StagePage.chipIntro:
+        final t = scene.chip;
+        final ms = _move != null || _still ? 0.0 : _tp % t.loop;
+        final keep = context.tr("$k.chip.keep", {"document": name});
+        if (scene.tapToStart && ms >= ChipTimes.tapAt - 500 && ms < t.start) {
+          return (context.tr("$k.chip.tap_title"), keep);
+        }
+        if (!scene.tapToStart && ms >= ChipTimes.there && ms < t.start) {
+          return (context.tr("$k.chip.auto_title"), keep);
+        }
+        if (ms >= t.start && ms < t.leaveAt) {
+          return (
+            context.tr("$k.chip.hold_title"),
+            context.tr("$k.chip.hold_body"),
+          );
+        }
+        final where = context.tr(
+          scene.tapToStart ? "$k.chip.where_top" : "$k.chip.where_middle",
+        );
+        return (
+          context.tr("$k.chip.$_doc.title", {"device": device}),
+          widget.type == DocumentType.passport
+              ? "$where ${context.tr("$k.chip.closed")}"
+              : where,
+        );
+      case StagePage.ready:
+        if (scene.tapToStart) {
+          return (
+            context.tr("$k.ready.title"),
+            context.tr("$k.ready.body", {"document": name}),
+          );
+        }
+        return (
+          context.tr("$k.ready.auto_title"),
+          context.tr("$k.ready.auto_body"),
+        );
+      case StagePage.reading:
+        // While it reads, only the ring is on the page; on an iPhone the
+        // reminder stands here, above the system's sheet.
+        return ("", _remind && scene.tapToStart ? _reminder(name, device) : "");
+      case StagePage.done:
+        return (
+          context.tr("$k.done.title"),
+          context.tr("$k.done.body", {"document": name}),
+        );
+      case StagePage.face:
+        final ms = _move != null || _still ? 0.0 : _tp % StageScene.faceLoop;
+        if (ms >= 500 && ms < 3500) {
+          return (
+            context.tr("$k.face.look_title", {"device": device}),
+            context.tr("$k.face.look_body"),
+          );
+        }
+        return (
+          context.tr("face_verification.intro.head"),
+          context.tr("$k.face.body", {"document": name}),
+        );
+      case StagePage.chipOwn || StagePage.faceCover:
+        return ("", "");
+    }
+  }
+
+  /// Starts the wait for a stalled read: a reminder once the read has not
+  /// moved for 4 s, or the chip has not been found for 6 s.
+  void _watchStall() {
+    final key = switch (_chip) {
+      NfcChipState.reading => (true, _progress),
+      NfcChipState.listening => (false, 0.0),
+      _ => null,
+    };
+    if (key == _remindFor) return;
+    _remindFor = key;
+    _remindTimer?.cancel();
+    _remind = false;
+    if (key == null) return;
+    _remindTimer = Timer(Duration(seconds: key.$1 ? 4 : 6), () {
+      if (mounted) setState(() => _remind = true);
+    });
+  }
+
+  String _reminder(String name, String device) => context.tr(
+    "document_flow.stage.reminder",
+    {"document": name, "device": device},
+  );
+
+  (String, String)? _words;
+
+  void _sayWords() {
+    final scene = _scene;
+    if (scene == null || !mounted) return;
+    final words = _wordsFor(scene);
+    if (words != _words) setState(() => _words = words);
+  }
+
+  /// The image description of the picture on the two introductions; the
+  /// camera's own picture has none.
+  String? _imageLabel() {
+    const k = "document_flow.stage";
+    return switch (page) {
+      StagePage.intro => context.tr("$k.intro.$_doc.image_alt"),
+      StagePage.camera => null,
+      StagePage.chipIntro => context.tr("$k.chip.image_alt", {
+        "document": context.tr(widget.type.nameKey),
+        "device": context.tr("$k.device.${_device.name}"),
+      }),
+      StagePage.face => context.tr("$k.face.image_alt", {
+        "document": context.tr(widget.type.nameKey),
+        "device": context.tr("$k.device.${_device.name}"),
+      }),
+      _ => null,
+    };
+  }
+
+  /// The buttons of each page: the way on; on the camera only "Enter
+  /// manually", where it was (the camera moves on by itself).
+  List<DocumentFlowButton> _buttons() {
+    final hasCamera = ref.read(ocrProcessorProvider) != null;
+    // A press while things move is let go (the button keeps its look).
+    VoidCallback idle(VoidCallback action) => () {
+      if (_move == null && _fadingTo == null) action();
+    };
+    return switch (_move?.to ?? page) {
+      StagePage.intro => [
+        DocumentFlowButton(
+          key: DocumentFlowButton.primaryKey,
+          // Without a camera the details are typed in.
+          labelKey: hasCamera
+              ? "document_flow.stage.open_camera"
+              : "document_flow.start",
+          onPressed: idle(widget.onOpenCamera),
+        ),
+      ],
+      // Read: "Enter manually" goes.
+      StagePage.camera when _readAt >= 0 => [],
+      // Back from the camera, the way on comes in once the chip
+      // introduction's scene has arrived.
+      StagePage.chipIntro when _wayOnHeld => [],
+      StagePage.camera => [
+        DocumentFlowButton(
+          key: DocumentFlowButton.primaryKey,
+          labelKey: widget.type.scanManualKey,
+          style: DocumentFlowButtonStyle.secondary,
+          onPressed: idle(() {
+            if (_readAt < 0) _flow.typeIn();
+          }),
+        ),
+      ],
+      StagePage.chipIntro => [
+        DocumentFlowButton(
+          key: DocumentFlowButton.primaryKey,
+          labelKey: "document_flow.stage.next",
+          onPressed: idle(_flow.next),
+        ),
+      ],
+      // On an iPhone the read starts with Start, which opens the system's
+      // sheet; elsewhere it starts by itself.
+      StagePage.ready when _start == ChipStart.onTap => [
+        DocumentFlowButton(
+          key: DocumentFlowButton.primaryKey,
+          labelKey: "document_flow.start",
+          onPressed: idle(
+            () => _chipKeys.values.lastOrNull?.currentState?.start(),
+          ),
+        ),
+      ],
+      StagePage.face => [
+        DocumentFlowButton(
+          key: DocumentFlowButton.primaryKey,
+          labelKey: "face_verification.intro.start",
+          onPressed: idle(_startFace),
+        ),
+      ],
+      _ => [],
+    };
+  }
+
+  /// The scene for a page of [size], kept while nothing about it changes.
+  StageScene _sceneFor(Size size, double wordsTop) {
+    const k = StageScene.unitsPerPoint;
+    final units = Size(
+      size.width * k,
+      (size.height + _overTop + _overBottom) * k,
+    );
+    final end = _endIn(size);
+    final safe = _split
+        ? EdgeInsets.fromLTRB(
+            end.left * k,
+            (_overTop + YiviSpace.x8) * k,
+            (size.width - end.right) * k,
+            (_overBottom + 6) * k,
+          )
+        : EdgeInsets.only(
+            top: (_overTop + wordsTop) * k,
+            bottom: (_overBottom + 6) * k,
+          );
+    final old = _scene;
+    if (old != null &&
+        old.size == units &&
+        old.safe == safe &&
+        old.device == _device &&
+        old.start == _start &&
+        identical(old.document, StageDocument.of(widget.type))) {
+      return old;
+    }
+    return _scene = StageScene(
+      type: widget.type,
+      device: _device,
+      start: _start,
+      size: units,
+      safe: safe,
+    );
+  }
+
+  /// After a layout: the words' room, if they need more than they had.
+  void _measureWords() {
+    final box = _wordsKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize || !mounted) return;
+    final h = box.size.height + YiviSpace.x8;
+    if ((box.size.height - _wordsNow).abs() > 0.5) {
+      setState(() => _wordsNow = box.size.height);
+    }
+    if (h > _wordsHeight + 0.5) setState(() => _wordsHeight = h);
+  }
+
+  /// The words' height now (they change; the room they get only grows).
+  double _wordsNow = 0;
+
+  /// The face check's tips, and whether they fit above the picture.
+  final _tipsKey = GlobalKey();
+  bool _tipsFit = false;
+
+  /// After a layout of the face check: whether the tips fit between the
+  /// words and the top of the device and the person, in either view.
+  void _measureTips(StageScene scene) {
+    final box = _tipsKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize || !mounted) return;
+    const k = StageScene.unitsPerPoint;
+    final top = [
+      scene.faceAt(0),
+      scene.faceAt(1500),
+    ].map((p) => scene.faceTop(p) / k - _overTop).reduce(math.min);
+    final fits =
+        _wordsNow + YiviSpace.x4 + box.size.height + YiviSpace.x8 <= top;
+    if (fits != _tipsFit) setState(() => _tipsFit = fits);
+  }
+
+  /// What the camera read: on to the chip introduction. Also the seam the
+  /// integration tests read through (they have no camera).
+  void readFromCamera(MrzResult result) => _flow.read(_reader.$2(result));
+
+  /// The real camera, in the panel once it is there.
+  Widget _camera() => CameraAccessBuilder(
+    inTests: CameraAccess.denied,
+    builder: (context, access) => switch (access) {
+      null => const SizedBox.expand(),
+      CameraAccess.granted => MrzScanner(
+        mrzParser: _reader.$1,
+        onSuccess: readFromCamera,
+        onLook: _onLook,
+      ),
+      _ => const CameraPermissionFallback(),
+    },
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    // The flow's step decides the page; the stage moves there. Back from
+    // typing the details in, it is at once where the typing leaves it.
+    final flow = ref.watch(documentFlowProvider(widget.type));
+    final read = _chipRead(flow);
+    Widget? chip;
+    if (read != null) {
+      // The reader only while it is wanted: it goes while the data is
+      // fetched after the face check, and a new one reads after it.
+      final issuance = ref.watch(documentIssuanceProvider(read));
+      final reader = issuance is IssuanceIdle
+          ? ref.watch(documentReaderOf(read.mrz))
+          : null;
+      _chip = reader == null
+          ? NfcChipState.other
+          : nfcChipStateOf(issuance, reader);
+      final progress = reader != null && _chip == NfcChipState.reading
+          ? progressForState(reader)
+          : 0.0;
+      // The ring stands still between reads of the progress: repaint it.
+      if (progress != _progress) {
+        _progress = progress;
+        _frame.value++;
+      }
+      // The read itself: kept as long as this read is on.
+      final key = _chipKeys.putIfAbsent(read.attempt, GlobalKey.new);
+      _chipKeys.removeWhere((attempt, _) => attempt != read.attempt);
+      chip = NfcReadingScreen(key: key, mrz: read.mrz, attempt: read.attempt);
+    } else {
+      _chip = null;
+      _chipKeys.clear();
+    }
+    _watchStall();
+    var to = _pageOf(flow, _chip);
+    // Start on the face check: still its introduction until the cover is
+    // complete and the check is answered.
+    if (to == StagePage.face && _move?.kind == _MoveKind.faceStart) {
+      to = StagePage.faceCover;
+    }
+    final before = _lastTop;
+    _lastTop = flow.top;
+    if (to != (_fadingTo ?? _move?.to ?? page)) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || to == (_fadingTo ?? _move?.to ?? page)) return;
+        // Under the cover while the face service puts up its own screen:
+        // only the introduction again (the cover goes back onto the device)
+        // or, after a moment, what the stage shows next.
+        if ((page == StagePage.faceCover ||
+                _move?.kind == _MoveKind.faceStart) &&
+            to != StagePage.face &&
+            (_move != null || (_tp < 900 && !_still))) {
+          return;
+        }
+        // Back from typing the details in, it is at once where the typing
+        // leaves it.
+        if (before case CaptureStep(manual: true)) {
+          _fadingTo = null;
+          setState(() => _enter(to));
+          _sync();
+          return;
+        }
+        _go(to);
+      });
+    }
+    final palette = YiviPalette.of(context);
+    final look = StageLook.of(
+      palette,
+      startLabel: context.tr("document_flow.start"),
+      sheetTitle: context.tr("document_flow.nfc.sheet_title"),
+      sheetCancel: context.tr("document_flow.cancel"),
+    );
+    final text = MediaQuery.textScalerOf(context);
+    // Room for a title and a line of two lines each.
+    final reserve =
+        10 + 2 * text.scale(30) + 8 + 2 * text.scale(24) + YiviSpace.x8;
+    // The camera's panel under a title and a line of two lines.
+    final panelTop = 10 + text.scale(30) + 8 + 2 * text.scale(24) + 16;
+    final buttons = _buttons();
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final size = constraints.biggest;
+        _split = useSheetColumns(context);
+        if (!_split) _endColumn = null;
+        final scene = _sceneFor(size, math.max(reserve, _wordsHeight));
+        _panelRest = _panelFor(size, panelTop);
+        final words = _words = _wordsFor(scene);
+        SchedulerBinding.instance.addPostFrameCallback((_) {
+          _measureWords();
+          if (_split) _measureEnd();
+        });
+        final cameraUp = page == StagePage.camera && _move == null;
+        final label = _imageLabel();
+        _size = size;
+        _hidesCamera = _panelOut() >= 0;
+        _hidesRing = _ringOut() >= 0;
+        _hidesSelfie = _faceCover() >= 0;
+        _buttonsHeld = _wayOnHeld;
+        final ringRest = _ringRest(size);
+        final ringBox = Rect.fromCircle(
+          center: ringRest.middle,
+          radius: ringRest.diameter / 2,
+        );
+        // NFC off, a failure, the loader: the read's own layout, with its
+        // own buttons.
+        if (page == StagePage.chipOwn && _move == null && chip != null) {
+          return DocumentStepScaffold(
+            body: FadeTransition(opacity: _fade, child: chip),
+          );
+        }
+        final wordsWidget = _Words(
+          key: _wordsKey,
+          title: words.$1,
+          body: words.$2,
+          still: _still,
+          split: _split,
+          tip: page == StagePage.intro && _move == null
+              ? widget.type.instructionKey
+              : null,
+        );
+        // The face check's four tips: under the words where the sheet has
+        // room for them above the picture (always in the start column).
+        final faceTips = page == StagePage.face && _move == null;
+        const tips = DocumentTipBox(
+          key: Key("document_stage_face_tips"),
+          textKey: "face_verification.intro.tip_camera",
+          moreKeys: [
+            "face_verification.intro.tip_lighting",
+            "face_verification.intro.tip_look_straight",
+            "face_verification.intro.tip_no_accessories",
+          ],
+        );
+        if (faceTips && !_split) {
+          SchedulerBinding.instance.addPostFrameCallback(
+            (_) => _measureTips(scene),
+          );
+        }
+        return DocumentStepScaffold(
+          bottomBar: _split ? null : DocumentFlowFooter(buttons: buttons),
+          body: FadeTransition(
+            opacity: _fade,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // Names the page shown, for the integration tests.
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  child: SizedBox.shrink(
+                    key: ValueKey("document_stage_${(_move?.to ?? page).name}"),
+                  ),
+                ),
+                // The read itself, kept on: on the stage's own pages it
+                // shows nothing (its loader under the face check would show
+                // through otherwise), and running nothing: its loader's
+                // spinner would keep the frames coming.
+                if (chip != null)
+                  Positioned.fill(
+                    child: TickerMode(
+                      enabled: false,
+                      child: Offstage(child: chip),
+                    ),
+                  ),
+                // While it reads, a faint light gathers round the ring; the
+                // sheet keeps its own colour.
+                Positioned.fromRect(
+                  rect: Rect.fromCircle(
+                    center: ringRest.middle,
+                    radius: ringRest.diameter * 0.8,
+                  ),
+                  child: IgnorePointer(
+                    child: AnimatedOpacity(
+                      opacity: page == StagePage.reading ? 1 : 0,
+                      duration: _still
+                          ? Duration.zero
+                          : const Duration(milliseconds: 1100),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: RadialGradient(
+                            colors: palette.isDark
+                                ? const [Color(0x0DFFFFFF), Color(0x00FFFFFF)]
+                                : const [Color(0x33FFFFFF), Color(0x00FFFFFF)],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: -_overTop,
+                  bottom: -_overBottom,
+                  child: ValueListenableBuilder(
+                    valueListenable: _frame,
+                    builder: (context, _, child) {
+                      final shown = _stageShown();
+                      return Opacity(
+                        opacity: shown,
+                        child: Transform.translate(
+                          offset: Offset(0, (1 - shown) * 22),
+                          child: child,
+                        ),
+                      );
+                    },
+                    child: DocumentStage(
+                      scene: scene,
+                      pose: pose,
+                      look: look,
+                      now: _still ? null : () => _now,
+                      repaint: _frame,
+                      hideCamera: _hidesCamera,
+                      hideRing: _hidesRing,
+                      hideSelfie: _hidesSelfie,
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: CustomPaint(
+                      painter: StagePanelPainter(
+                        _panel,
+                        front: false,
+                        repaint: _frame,
+                      ),
+                    ),
+                  ),
+                ),
+                if (cameraUp && _panelRest != null)
+                  Positioned.fromRect(
+                    rect: _panelRest!.rect,
+                    child: ClipRRect(
+                      key: const Key("document_camera_panel"),
+                      borderRadius: BorderRadius.circular(26),
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween(begin: _still ? 1 : 0, end: 1),
+                        duration: const Duration(milliseconds: 250),
+                        builder: (context, opacity, child) =>
+                            Opacity(opacity: opacity, child: child),
+                        child: _camera(),
+                      ),
+                    ),
+                  ),
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: CustomPaint(
+                      painter: StagePanelPainter(
+                        _panel,
+                        front: true,
+                        repaint: _frame,
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: CustomPaint(
+                      painter: StageRingPainter(
+                        _ring,
+                        look: look,
+                        repaint: _frame,
+                      ),
+                    ),
+                  ),
+                ),
+                if (page == StagePage.reading && _move == null)
+                  Positioned.fromRect(
+                    rect: ringBox,
+                    child: Semantics(
+                      label: context.tr(widget.type.readingLabelKey),
+                      value: "${(_progress * 100).round().clamp(0, 100)}%",
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
+                if (scene.tapToStart == false)
+                  Positioned(
+                    left: _split ? _endIn(size).left : YiviSpace.x24,
+                    right: _split
+                        ? size.width - _endIn(size).right
+                        : YiviSpace.x24,
+                    top: ringBox.bottom + YiviSpace.x16,
+                    child: _Reminder(
+                      shown:
+                          _remind &&
+                          _move == null &&
+                          (page == StagePage.ready ||
+                              page == StagePage.reading),
+                      still: _still,
+                      type: widget.type,
+                      device: _device,
+                      text: _reminder(
+                        context.tr(widget.type.nameKey),
+                        context.tr(
+                          "document_flow.stage.device.${_device.name}",
+                        ),
+                      ),
+                    ),
+                  ),
+                if (label != null)
+                  Positioned.fromRect(
+                    rect: _split
+                        ? _endIn(size)
+                        : Rect.fromLTRB(
+                            0,
+                            math.max(reserve, _wordsHeight),
+                            size.width,
+                            size.height,
+                          ),
+                    child: Semantics(
+                      image: true,
+                      label: label,
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
+                if (_split)
+                  // The words and the button in the start column; the end
+                  // column is where the stage's views are fitted.
+                  Positioned.fill(
+                    child: SheetSplit(
+                      endFills: true,
+                      start: [wordsWidget, if (faceTips) tips],
+                      end: IgnorePointer(child: SizedBox.expand(key: _endKey)),
+                      actions: DocumentFlowFooter.sheetActions(
+                        context,
+                        buttons,
+                      ),
+                    ),
+                  )
+                else
+                  Positioned(left: 0, right: 0, top: 0, child: wordsWidget),
+                if (faceTips && !_split)
+                  Positioned(
+                    left: YiviSpace.x24,
+                    right: YiviSpace.x24,
+                    top: _wordsNow + YiviSpace.x4,
+                    child: Visibility.maintain(
+                      key: _tipsKey,
+                      visible: _tipsFit,
+                      child: tips,
+                    ),
+                  ),
+                // The face check's dark cover, over everything on the page.
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: CustomPaint(
+                      painter: StageCoverPainter(_cover, repaint: _frame),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The title and the line under it, centred over the top of the picture;
+/// when they change they fade and rise. On the camera introduction the tip
+/// under them.
+class _Words extends StatelessWidget {
+  const _Words({
+    required this.title,
+    required this.body,
+    required this.still,
+    this.split = false,
+    this.tip,
+    super.key,
+  });
+
+  final String title;
+  final String body;
+  final bool still;
+
+  /// In the start column of a sheet with two columns: left-aligned, the
+  /// split heading.
+  final bool split;
+
+  /// The key of the tip's texts (`.tip`).
+  final String? tip;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YiviPalette.of(context);
+    final words = Column(
+      key: ValueKey((title, body)),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (title.isNotEmpty)
+          Padding(
+            padding: split
+                ? EdgeInsets.zero
+                : const EdgeInsets.fromLTRB(26, 10, 26, 0),
+            child: Text(
+              title,
+              textAlign: split ? TextAlign.start : TextAlign.center,
+              style: split
+                  ? documentSplitHeadingStyle(palette)
+                  : palette.titleStep.copyWith(color: palette.text),
+            ),
+          ),
+        if (body.isNotEmpty)
+          Padding(
+            padding: split
+                ? const EdgeInsets.only(top: YiviSpace.x8)
+                : const EdgeInsets.fromLTRB(30, 8, 30, 0),
+            child: Text(
+              body,
+              textAlign: split ? TextAlign.start : TextAlign.center,
+              style: split
+                  ? documentSplitBodyStyle(palette)
+                  : palette.body(16).copyWith(height: 24 / 16),
+            ),
+          ),
+      ],
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          liveRegion: true,
+          header: true,
+          child: AnimatedSwitcher(
+            duration: still ? Duration.zero : const Duration(milliseconds: 460),
+            // One after the other: the old words fade and drop away in the
+            // first half, the new ones rise in the second.
+            switchInCurve: const Interval(0.5, 1, curve: Curves.easeOut),
+            switchOutCurve: const Interval(0.5, 1, curve: Curves.easeIn),
+            layoutBuilder: (current, previous) => Stack(
+              alignment: split ? Alignment.topLeft : Alignment.topCenter,
+              children: [...previous, ?current],
+            ),
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: AnimatedBuilder(
+                animation: animation,
+                child: child,
+                builder: (context, child) => Transform.translate(
+                  offset: Offset(0, 7 * (1 - animation.value)),
+                  child: child,
+                ),
+              ),
+            ),
+            child: words,
+          ),
+        ),
+        if (tip != null)
+          Padding(
+            padding: split
+                ? const EdgeInsets.only(top: YiviSpace.x16)
+                : const EdgeInsets.fromLTRB(
+                    YiviSpace.x24,
+                    YiviSpace.x12,
+                    YiviSpace.x24,
+                    0,
+                  ),
+            child: DocumentTipBox(textKey: "$tip.tip"),
+          ),
+      ],
+    );
+  }
+}
+
+/// A small reminder under the ring when the read stalls: the device with
+/// the document behind it, small and quiet, and one line. It fades in and
+/// out without moving the ring.
+class _Reminder extends StatelessWidget {
+  const _Reminder({
+    required this.shown,
+    required this.still,
+    required this.type,
+    required this.device,
+    required this.text,
+  });
+
+  final bool shown;
+  final bool still;
+  final DocumentType type;
+  final StageDevice device;
+  final String text;
+
+  /// About a third of the stage: drawn at a stage's size, scaled down.
+  static const _picture = Size(120, 100);
+  static const _drawn = Size(372, 310);
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YiviPalette.of(context);
+    const k = StageScene.unitsPerPoint;
+    final scene = StageScene(
+      type: type,
+      device: device,
+      start: ChipStart.atOnce,
+      size: Size(_drawn.width * k, _drawn.height * k),
+      safe: EdgeInsets.zero,
+    );
+    return IgnorePointer(
+      child: AnimatedOpacity(
+        opacity: shown ? 1 : 0,
+        duration: still ? Duration.zero : const Duration(milliseconds: 300),
+        child: Semantics(
+          liveRegion: shown,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: YiviSpace.x8,
+            children: [
+              SizedBox.fromSize(
+                size: _picture,
+                child: ClipRect(
+                  child: FittedBox(
+                    child: SizedBox.fromSize(
+                      size: _drawn,
+                      child: DocumentStage(
+                        scene: scene,
+                        // From the side, so the document shows behind
+                        // the device (a tablet hides it from the front).
+                        pose: () => scene.chipAt(ChipTimes.there),
+                        look: StageLook.of(
+                          palette,
+                          startLabel: "",
+                          sheetTitle: "",
+                          sheetCancel: "",
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Text(
+                shown ? text : "",
+                textAlign: TextAlign.center,
+                style: palette.body(15).copyWith(height: 22 / 15),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

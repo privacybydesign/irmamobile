@@ -17,18 +17,67 @@ import "../../../util/adaptive_layout.dart";
 import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
-import "../../../widgets/feedback/done_check.dart";
 import "../../../widgets/feedback/spinner.dart";
 import "../../../widgets/text/translated_text.dart";
 import "document_flow.dart";
 import "document_issuance.dart";
 import "document_step_in_sheet.dart";
 import "document_translation_keys.dart";
-import "widgets/nfc_chip_scene.dart";
 import "widgets/nfc_error_dialog.dart";
 import "widgets/nfc_stage_pictures.dart";
 import "widgets/nfc_stage_view.dart";
 
+/// Where a chip read is, as the stage shows it (`DocumentScanHost`).
+enum NfcChipState {
+  /// Not listening yet: on iOS until Start.
+  waiting,
+
+  /// Listening for the chip (on iOS the system's sheet is up).
+  listening,
+
+  /// The chip is being read.
+  reading,
+
+  /// Read.
+  done,
+
+  /// The read was cancelled (on iOS: the system's sheet).
+  cancelled,
+
+  /// NFC is off, the read failed, adding it failed, or the data is being
+  /// fetched after the face check: [NfcReadingScreen] shows that itself.
+  other,
+}
+
+/// Where the read of [reader] is while adding it is [issuance].
+NfcChipState nfcChipStateOf(
+  DocumentIssuanceState issuance,
+  DocumentReaderState reader,
+) {
+  if (issuance is! IssuanceIdle) return NfcChipState.other;
+  return switch (reader) {
+    DocumentReaderPending() => NfcChipState.waiting,
+    DocumentReaderConnecting() => NfcChipState.listening,
+    DocumentReaderAuthenticating() ||
+    DocumentReaderReadingCardAccess() ||
+    DocumentReaderReadingCOM() ||
+    DocumentReaderReadingDataGroup() ||
+    DocumentReaderReadingSOD() ||
+    DocumentReaderActiveAuthentication() => NfcChipState.reading,
+    DocumentReaderSuccess() => NfcChipState.done,
+    DocumentReaderCancelled() ||
+    DocumentReaderCancelling() => NfcChipState.cancelled,
+    _ => NfcChipState.other,
+  };
+}
+
+/// The chip read of the stage: it starts the read (on Android at once, on
+/// iOS on [NfcReadingScreenState.start], which opens Apple's NFC sheet),
+/// carries on when NFC is switched on in the settings, and hands the read
+/// to [DocumentIssuance]. While the stage shows the read (the ring, see
+/// [nfcChipStateOf]) it shows nothing itself; NFC off, a failed read, a
+/// failure to add it and the loader after the face check are its own
+/// layouts.
 class NfcReadingScreen extends ConsumerStatefulWidget {
   final ScannedMrz mrz;
 
@@ -38,21 +87,16 @@ class NfcReadingScreen extends ConsumerStatefulWidget {
   const NfcReadingScreen({required this.mrz, this.attempt = 0, super.key});
 
   @override
-  ConsumerState<NfcReadingScreen> createState() => _NfcReadingScreenState();
+  ConsumerState<NfcReadingScreen> createState() => NfcReadingScreenState();
 }
 
 /// The error pictures' size in the stage's picture area.
 const _errorPictureSize = 240.0;
 
-/// What the screen shows while reading. Only states without an error or a
-/// cancel have one; those keep their own layout.
+/// The stages this page shows itself.
 enum _NfcStage { waiting, reading, done, nfcOff }
 
-/// The chip page: the reader's stages, and what [DocumentIssuance] says once
-/// the chip is read. It starts the read (on Android at once, on iOS on
-/// Start, which opens Apple's NFC sheet) and carries on when NFC is
-/// switched on in the settings.
-class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
+class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
     with WidgetsBindingObserver {
   // Android polls for the tag as soon as the screen opens. iOS needs a tap
   // first, because that opens Apple's own NFC sheet.
@@ -135,6 +179,15 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
     _startScanning();
   }
 
+  /// Start on the stage (iOS): the read, or a new one after a cancel.
+  void start() {
+    if (ref.read(_reader) is DocumentReaderPending) {
+      _startScanning();
+    } else {
+      _retry();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final issuance = ref.watch(_issuance);
@@ -199,12 +252,18 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
       }
     });
 
-    final stage = _stageFor(passportState);
-    if (stage != null) {
-      return _buildStage(context, stage, passportState);
+    // The stage shows the wait, the read and the end; on iOS also a
+    // cancelled read (Start again).
+    final onStage = nfcChipStateOf(issuance, passportState);
+    if (onStage != NfcChipState.other &&
+        (onStage != NfcChipState.cancelled || !_listensAtOnce)) {
+      return const SizedBox.shrink();
+    }
+    if (_stageFor(passportState) == _NfcStage.nfcOff) {
+      return _buildNfcOff(context);
     }
 
-    final uiState = passportReadingStateToUiState(passportState);
+    final uiState = _passportReadingStateToUiState(passportState);
 
     if (passportState case DocumentReaderFailed(
       :final logs,
@@ -232,96 +291,23 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
     _ => null,
   };
 
-  Widget _buildStage(
-    BuildContext context,
-    _NfcStage stage,
-    DocumentReaderState state,
-  ) {
+  /// NFC is off: a way to the settings on Android.
+  Widget _buildNfcOff(BuildContext context) {
     const keys = "document_flow.nfc";
     // On a tablet (an Android one: an iPad has no NFC) it says tablet.
     final device = useFormSheet(context) ? "_tablet" : "";
-
-    final (picture, text, actions) = switch (stage) {
-      _NfcStage.waiting => (
-        _chipPicture(context, null),
-        (
-          "$keys.waiting_title$device",
-          widget.mrz.documentType == .passport
-              ? "$keys.waiting_body_passport"
-              : "$keys.waiting_body_card$device",
-        ),
-        [
-          if (state is DocumentReaderPending && !_listensAtOnce)
-            NfcStageAction.primary(
-              labelKey: "document_flow.start",
-              onPressed: _startScanning,
-            ),
-        ],
-      ),
-      _NfcStage.reading => (
-        _chipPicture(context, progressForState(state)),
-        ("$keys.reading_title", "$keys.reading_body"),
-        <NfcStageAction>[],
-      ),
-      _NfcStage.done => (
-        const DoneCheck(),
-        ("$keys.done_title", "$keys.done_body$device"),
-        <NfcStageAction>[],
-      ),
-      _NfcStage.nfcOff => (
-        const NfcOffIllustration(),
-        ("$keys.off_title", "$keys.off_body$device"),
-        [
-          if (defaultTargetPlatform == .android)
-            NfcStageAction.primary(
-              labelKey: "$keys.open_settings",
-              onPressed: () => ref.read(nfcSettingsOpenerProvider).open(),
-            ),
-        ],
-      ),
-    };
-
     return NfcStageScaffold(
-      picture: picture,
-      titleKey: text.$1,
-      bodyKey: text.$2,
+      picture: const NfcOffIllustration(),
+      titleKey: "$keys.off_title",
+      bodyKey: "$keys.off_body$device",
       textParams: {"document": _documentName(context)},
-      actions: actions,
-    );
-  }
-
-  /// The chip scene, as on the canvas: the document going against the back
-  /// of the phone while waiting, and staying there while the chip is read,
-  /// with the ring on the drawn phone at [progress]. One picture for both
-  /// stages, so it moves from the one to the other instead of being swapped.
-  ///
-  /// Waiting, it is an image that says what it shows; reading, it is the
-  /// progress, named and with the percentage as its value.
-  Widget _chipPicture(BuildContext context, double? progress) {
-    final type = widget.mrz.documentType;
-    final String label;
-    if (progress != null) {
-      label = context.tr(type.readingLabelKey);
-    } else if (type == .passport) {
-      label = context.tr("document_flow.nfc.waiting_image_alt");
-    } else {
-      label = context.tr("document_flow.nfc.waiting_image_alt_card", {
-        "document": _documentName(context),
-      });
-    }
-    return Semantics(
-      image: progress == null,
-      label: label,
-      value: progress == null
-          ? null
-          : "${(progress * 100).round().clamp(0, 100)}%",
-      child: NfcChipScene(
-        documentType: type,
-        // Where the read starts by itself there is no Start to tap and no
-        // system sheet.
-        start: _listensAtOnce ? .atOnce : .onTap,
-        progress: progress,
-      ),
+      actions: [
+        if (defaultTargetPlatform == .android)
+          NfcStageAction.primary(
+            labelKey: "$keys.open_settings",
+            onPressed: () => ref.read(nfcSettingsOpenerProvider).open(),
+          ),
+      ],
     );
   }
 
@@ -391,7 +377,7 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
     );
   }
 
-  _UiState passportReadingStateToUiState(DocumentReaderState state) {
+  _UiState _passportReadingStateToUiState(DocumentReaderState state) {
     final stateKey = _getTranslationKeyForState(state);
     final tipKey = _getTipKeyForState(state);
 
@@ -418,23 +404,18 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
     };
   }
 
-  /// The text on Apple's NFC sheet, in step with the on-screen stage, e.g.
-  /// "Don't move · 62%" while reading.
+  /// The text on Apple's NFC sheet, in step with the stage, e.g. "Hold
+  /// still. Reading the chip: 62%" while reading.
   IosNfcMessageMapper _createStageNfcMessageMapper() {
-    const keys = "document_flow.nfc";
+    const keys = "document_flow.stage.sheet";
 
-    return (state) {
-      final params = {"document": _documentName(context)};
-      String translate(String key) => context.tr(key, params);
-
-      return switch (_stageFor(state)) {
-        _NfcStage.waiting => translate("$keys.waiting_title"),
-        _NfcStage.reading =>
-          "${translate("$keys.reading_title")} · "
-              "${(progressForState(state) * 100).round()}%",
-        _NfcStage.done => translate("$keys.done_title"),
-        _ => context.tr(_getTranslationKeyForState(state)),
-      };
+    return (state) => switch (_stageFor(state)) {
+      _NfcStage.waiting => context.tr("$keys.waiting"),
+      _NfcStage.reading => context.tr("$keys.reading", {
+        "percent": "${(progressForState(state) * 100).round()}",
+      }),
+      _NfcStage.done => context.tr("$keys.done"),
+      _ => context.tr(_getTranslationKeyForState(state)),
     };
   }
 

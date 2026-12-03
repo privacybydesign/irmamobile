@@ -972,48 +972,24 @@
     },
     "instruction": {
       "passport": {
-        "title": "Öffnen Sie Ihren Reisepass auf der Seite mit dem Foto",
-        "body": "Halten Sie Ihren Reisepass vor die Kamera und achten Sie darauf, dass die ganze Seite gut sichtbar ist. Drücken Sie danach auf Start.",
-        "tip": "Halten Sie den Reisepass nicht direkt unter eine Lampe, dann gibt es weniger Spiegelungen.",
-        "image_alt": "Ein Handy über einem geöffneten Reisepass, die Kamera auf den beiden Zeilen unten auf der Seite mit dem Foto."
+        "tip": "Halten Sie den Reisepass nicht direkt unter eine Lampe, dann gibt es weniger Spiegelungen."
       },
       "id_card": {
-        "title": "Verwenden Sie die Rückseite Ihres Personalausweises",
-        "body": "Halten Sie Ihren Personalausweis vor die Kamera und achten Sie darauf, dass die ganze Rückseite gut sichtbar ist. Drücken Sie danach auf Start.",
-        "tip": "Halten Sie die Karte nicht direkt unter eine Lampe, dann gibt es weniger Spiegelungen.",
-        "image_alt": "Ein Handy über der Rückseite eines Personalausweises, die Kamera auf den drei Zeilen unten."
+        "tip": "Halten Sie die Karte nicht direkt unter eine Lampe, dann gibt es weniger Spiegelungen."
       },
       "residence_permit": {
-        "title": "Verwenden Sie die Rückseite Ihres Aufenthaltstitels",
-        "body": "Halten Sie Ihren Aufenthaltstitel vor die Kamera und achten Sie darauf, dass die ganze Rückseite gut sichtbar ist. Drücken Sie danach auf Start.",
-        "tip": "Halten Sie die Karte nicht direkt unter eine Lampe, dann gibt es weniger Spiegelungen.",
-        "image_alt": "Ein Handy über der Rückseite eines Aufenthaltstitels, die Kamera auf den drei Zeilen unten."
+        "tip": "Halten Sie die Karte nicht direkt unter eine Lampe, dann gibt es weniger Spiegelungen."
       },
       "driving_licence": {
-        "title": "Verwenden Sie die Vorderseite Ihres Führerscheins",
-        "body": "Halten Sie Ihren Führerschein vor die Kamera und achten Sie darauf, dass die ganze Vorderseite gut sichtbar ist. Drücken Sie danach auf Start.",
-        "tip": "Halten Sie den Führerschein nicht direkt unter eine Lampe, dann gibt es weniger Spiegelungen.",
-        "image_alt": "Ein Handy über der Vorderseite eines Führerscheins, die Kamera auf der Zeile unten."
+        "tip": "Halten Sie den Führerschein nicht direkt unter eine Lampe, dann gibt es weniger Spiegelungen."
       }
     },
     "nfc": {
-      "waiting_title": "Legen Sie Ihr Telefon auf Ihren {document}",
-      "waiting_title_tablet": "Legen Sie Ihr Tablet auf Ihren {document}",
-      "waiting_body_passport": "Ihr Reisepass kann geschlossen bleiben.",
-      "waiting_body_card": "Halten Sie die Rückseite Ihres Telefons an die Karte.",
-      "waiting_body_card_tablet": "Halten Sie die Rückseite Ihres Tablets an die Karte.",
-      "reading_title": "Nicht bewegen",
-      "reading_body": "Ihr {document} wird gelesen.",
-      "done_title": "Ihr {document} wurde gelesen",
-      "done_body": "Sie können Ihr Telefon wieder aufnehmen.",
-      "done_body_tablet": "Sie können Ihr Tablet wieder aufnehmen.",
       "off_title": "NFC einschalten",
       "off_body": "Damit liest Ihr Telefon den Chip in Ihrem {document}.",
       "off_body_tablet": "Damit liest Ihr Tablet den Chip in Ihrem {document}.",
       "open_settings": "NFC-Einstellungen öffnen",
       "sheet_title": "Scannen",
-      "waiting_image_alt": "Animation: Legen Sie die Rückseite Ihres Telefons auf Ihren geschlossenen Reisepass",
-      "waiting_image_alt_card": "Animation: Legen Sie die Rückseite Ihres Telefons auf das Dokument ({document})",
       "reading_label": {
         "passport": "Reisepass lesen",
         "id_card": "Personalausweis lesen",
@@ -1027,12 +1003,91 @@
       "tip_id_card": "Du findest diese auf der Rückseite deines Ausweises, in den Zeilen unten.",
       "tip_residence_permit": "Du findest diese auf der Rückseite deines Aufenthaltstitels, in den Zeilen unten.",
       "tip_driving_licence": "Du findest dies auf der Vorderseite deines Führerscheins, in der Zeile unten."
+    },
+    "stage": {
+      "open_camera": "Kamera öffnen",
+      "next": "Weiter",
+      "intro": {
+        "passport": {
+          "title": "Scannen Sie Ihren Reisepass",
+          "body": "Öffnen Sie ihn auf der Seite mit Ihrem Foto.",
+          "image_alt": "Animation: Ein geschlossener Reisepass legt sich hin und öffnet sich auf der Seite mit dem Foto; ein Telefon kommt darüber und liest die zwei Zeilen unten."
+        },
+        "id_card": {
+          "title": "Scannen Sie die Rückseite Ihres Personalausweises",
+          "body": "Drehen Sie ihn um.",
+          "image_alt": "Animation: Ein Personalausweis legt sich hin und wird umgedreht; ein Telefon kommt darüber und liest die drei Zeilen unten auf der Rückseite."
+        },
+        "residence_permit": {
+          "title": "Scannen Sie die Rückseite Ihres Aufenthaltstitels",
+          "body": "Drehen Sie ihn um.",
+          "image_alt": "Animation: Ein Aufenthaltstitel legt sich hin und wird umgedreht; ein Telefon kommt darüber und liest die drei Zeilen unten auf der Rückseite."
+        },
+        "driving_licence": {
+          "title": "Scannen Sie Ihren Führerschein",
+          "body": "Legen Sie ihn flach hin.",
+          "image_alt": "Animation: Ein Führerschein legt sich hin; ein Telefon kommt darüber und liest die Zeile unten auf der Vorderseite."
+        }
+      },
+      "camera": {
+        "aim": "Richten Sie die Kamera auf Ihren {document}",
+        "lines": "Halten Sie die Zeilen unten im Rahmen.",
+        "steady": "Ruhig halten",
+        "read": "Erkannt"
+      },
+      "chip": {
+        "passport": {
+          "title": "Reisepass hinter Ihr {device}"
+        },
+        "id_card": {
+          "title": "Personalausweis hinter Ihr {device}"
+        },
+        "residence_permit": {
+          "title": "Aufenthaltstitel hinter Ihr {device}"
+        },
+        "driving_licence": {
+          "title": "Führerschein hinter Ihr {device}"
+        },
+        "where_top": "Flach an die Rückseite, oben.",
+        "where_middle": "Flach an die Rückseite, in der Mitte.",
+        "closed": "Er kann geschlossen bleiben.",
+        "tap_title": "Tippen Sie auf Start",
+        "auto_title": "Es startet von selbst",
+        "keep": "Halten Sie Ihren {document} an seinem Platz.",
+        "hold_title": "Nicht bewegen",
+        "hold_body": "Bis das Häkchen erscheint.",
+        "image_alt": "Animation: Ihr {document} kommt an die Rückseite Ihres {device}s; der Ring auf dem Bildschirm füllt sich und zeigt ein Häkchen."
+      },
+      "ready": {
+        "title": "Bereit?",
+        "body": "Halten Sie Ihren {document} an die Rückseite Ihres Telefons und tippen Sie dann auf Start.",
+        "auto_title": "Halten Sie ihn dort",
+        "auto_body": "Das Lesen startet von selbst."
+      },
+      "sheet": {
+        "waiting": "Nicht bewegen",
+        "reading": "Nicht bewegen. Der Chip wird gelesen: {percent}%",
+        "done": "Fertig"
+      },
+      "done": {
+        "title": "Fertig",
+        "body": "Ihr {document} wurde gelesen."
+      },
+      "reminder": "Halten Sie Ihren {document} flach an die Rückseite Ihres {device}s.",
+      "device": {
+        "phone": "Telefon",
+        "tablet": "Tablet"
+      },
+      "face": {
+        "body": "Wir prüfen, ob Sie die Person in Ihrem {document} sind.",
+        "look_title": "Schauen Sie auf Ihr {device}",
+        "look_body": "Halten Sie es auf Augenhöhe.",
+        "image_alt": "Animation: Die Frontkamera Ihres {device}s schaut auf Ihr Gesicht, ein Licht fährt über Ihr Gesicht, und auf dem Bildschirm erscheint ein Häkchen."
+      }
     }
   },
   "mrz_scanner": {
-    "glare_hint": "Spiegelung auf dem Dokument. Kippen Sie es leicht.",
-    "looking": "Halte das Dokument in den Rahmen.",
-    "found": "Dokument gefunden"
+    "glare_hint": "Spiegelung auf dem Dokument. Kippen Sie es leicht."
   },
   "face_verification": {
     "title": "Gesichtsverifizierung",

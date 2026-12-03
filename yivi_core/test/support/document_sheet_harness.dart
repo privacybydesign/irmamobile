@@ -184,16 +184,21 @@ class DocumentSheetHarness {
     await frames(tester);
   }
 
-  /// The passport typed in and Continue: the chip.
+  /// The passport typed in and Continue: the chip introduction; Next: the
+  /// chip.
   Future<void> toChip(WidgetTester tester) async {
     await manualEntry(tester);
     await tester.tap(find.byKey(const Key("bottom_bar_primary")).last);
     await frames(tester);
+    await tester.tap(find.byKey(const Key("bottom_bar_primary")).last);
+    await frames(tester);
   }
 
-  /// Straight to the chip of [mrz], as a read from the camera.
+  /// Straight to the chip of [mrz], as a read from the camera and Next.
   Future<void> toChipDirect(WidgetTester tester, ScannedMrz mrz) async {
-    flow(mrz.documentType).read(mrz);
+    flow(mrz.documentType)
+      ..read(mrz)
+      ..next();
     await frames(tester);
   }
 
