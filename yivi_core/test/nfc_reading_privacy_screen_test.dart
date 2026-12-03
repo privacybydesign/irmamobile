@@ -108,13 +108,7 @@ void main() {
     await pumpTranslated(tester, _testWidget(reader));
     await tester.pumpAndSettle();
 
-    // Start on the stage.
-    tester
-        .state<NfcReadingScreenState>(
-          find.byType(NfcReadingScreen, skipOffstage: false),
-        )
-        .start();
-    await tester.pumpAndSettle();
+    // It starts as it opens (Start on the chip introduction).
 
     expect(reader.readCount, 1);
     // The iOS reader sheet resigns the app active for the whole read; without

@@ -104,19 +104,12 @@ TextStyle documentSplitHeadingStyle(YiviPalette palette) =>
 TextStyle documentSplitBodyStyle(YiviPalette palette) =>
     palette.paragraph.copyWith(height: 22 / 15);
 
-/// A tip on a light blue box with a light bulb, as on the camera introduction
-/// and the manual entry boards.
+/// A tip on a light blue box with a light bulb, as on the manual entry
+/// boards.
 class DocumentTipBox extends StatelessWidget {
-  const DocumentTipBox({
-    required this.textKey,
-    this.moreKeys = const [],
-    super.key,
-  });
+  const DocumentTipBox({required this.textKey, super.key});
 
   final String textKey;
-
-  /// More tips, each on a line of its own under the first.
-  final List<String> moreKeys;
 
   @override
   Widget build(BuildContext context) {
@@ -144,18 +137,11 @@ class DocumentTipBox extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: YiviSpace.x4,
-              children: [
-                for (final key in [textKey, ...moreKeys])
-                  TranslatedText(
-                    key,
-                    style: palette
-                        .body(14)
-                        .copyWith(height: 20 / 14, color: palette.noteText),
-                  ),
-              ],
+            child: TranslatedText(
+              textKey,
+              style: palette
+                  .body(14)
+                  .copyWith(height: 20 / 14, color: palette.noteText),
             ),
           ),
         ],

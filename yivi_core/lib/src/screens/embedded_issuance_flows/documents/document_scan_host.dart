@@ -32,14 +32,14 @@ import "widgets/scene_motion.dart";
 import "widgets/stage_camera_panel.dart";
 
 /// The states of the stage, one page of the sheet's navigator: the camera
-/// introduction, the camera, the chip introduction, ready to read, reading,
-/// and read; [chipOwn] where the chip read shows a layout of its own (NFC
-/// off, a failure, the loader after the face check).
+/// introduction, the camera, the chip introduction, reading (from Start on
+/// the chip introduction: the ring in its large place), and read;
+/// [chipOwn] where the chip read shows a layout of its own (NFC off, a
+/// failure, the loader after the face check).
 enum StagePage {
   intro,
   camera,
   chipIntro,
-  ready,
   reading,
   done,
   chipOwn,
@@ -61,8 +61,9 @@ enum _MoveKind {
   /// phone; then everything stands up for the chip.
   outOfCamera,
 
-  /// The ring on the drawn phone's screen flies out to its large place,
-  /// empty, while the stage fades.
+  /// Start on the chip introduction: the ring on the drawn phone's screen
+  /// flies out to its large place, empty, while the stage fades (on an
+  /// iPhone behind the system's sheet).
   ringOut,
 
   /// The reverse, onto the chip introduction's start.
@@ -162,6 +163,14 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
   );
   StagePage? _fadingTo;
 
+  /// How much of the stage shows ([_stageShown]), kept where the stage's
+  /// fade reads it: it repaints, it rebuilds nothing (a rebuild inside the
+  /// page's layout builder would lay the whole page out again each frame).
+  late final AnimationController _shown = AnimationController(
+    vsync: this,
+    value: 1,
+  );
+
   bool _still = false;
 
   StageScene? _scene;
@@ -211,14 +220,17 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
         CaptureStep() => StagePage.camera,
         FaceIntroStep() => StagePage.face,
         ChipStep() || PreparingStep() => switch (chip) {
-          null || NfcChipState.waiting => StagePage.ready,
-          // On iOS the system's sheet is up: only the ring is on the page.
-          NfcChipState.listening =>
-            _start == ChipStart.onTap ? StagePage.reading : StagePage.ready,
+          // From Start on the chip introduction the read starts at once
+          // (on an iPhone the system's sheet comes up): the ring is out.
+          null ||
+          NfcChipState.waiting ||
+          NfcChipState.listening ||
           NfcChipState.reading => StagePage.reading,
           NfcChipState.done => StagePage.done,
+          // The system's sheet cancelled: back to the chip introduction
+          // (the flow steps back, see [build]).
           NfcChipState.cancelled =>
-            _start == ChipStart.onTap ? StagePage.ready : StagePage.chipOwn,
+            _start == ChipStart.onTap ? StagePage.chipIntro : StagePage.chipOwn,
           NfcChipState.other => StagePage.chipOwn,
         },
         _ => StagePage.intro,
@@ -242,7 +254,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     super.initState();
     final flow = ref.read(documentFlowProvider(widget.type));
     _lastTop = flow.top;
-    page = _chipRead(flow) == null ? _pageOf(flow, null) : StagePage.ready;
+    page = _chipRead(flow) == null ? _pageOf(flow, null) : StagePage.reading;
   }
 
   @override
@@ -257,6 +269,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     _remindTimer?.cancel();
     _ticker.dispose();
     _fade.dispose();
+    _shown.dispose();
     _frame.dispose();
     super.dispose();
   }
@@ -280,7 +293,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     StagePage.face => true,
     // Held a moment while the face service puts up its own screen.
     StagePage.faceCover => _tp < 900,
-    StagePage.ready || StagePage.reading || StagePage.chipOwn => false,
+    StagePage.reading || StagePage.chipOwn => false,
   };
 
   void _tick(Duration elapsed) {
@@ -314,8 +327,15 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
       if (page == StagePage.faceCover && _tp >= 900) setState(() {});
     }
     _frame.value++;
+    _showStage();
     _sayWords();
     _sync();
+  }
+
+  void _showStage() {
+    if (_scene == null) return;
+    final shown = _stageShown();
+    if (_shown.value != shown) _shown.value = shown;
   }
 
   /// The face check asked for while Done was still moving.
@@ -380,9 +400,9 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
         _MoveKind.outOfCamera,
         to,
         _panelBack + scene.riseDuration,
-        (u) => u < _panelBack ? scene.layRead : scene.rise(u - _panelBack),
+        (u) => u < _panelBack ? scene.layDone : scene.rise(u - _panelBack),
       );
-    } else if (page == StagePage.chipIntro && to == StagePage.ready) {
+    } else if (page == StagePage.chipIntro && to == StagePage.reading) {
       // Wherever the loop is, the ring arrives empty, with the waves.
       final from = pose();
       const d = StageTimes.ringOut;
@@ -396,11 +416,10 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
           Pose.pulse: -1,
         });
       });
-    } else if (page == StagePage.ready && to == StagePage.chipIntro) {
+    } else if (page == StagePage.reading && to == StagePage.chipIntro) {
       final start = scene.chipAt(0);
       _move = _Move(_MoveKind.ringBack, to, StageTimes.ringOut, (_) => start);
-    } else if ((page == StagePage.reading || page == StagePage.ready) &&
-        to == StagePage.done) {
+    } else if (page == StagePage.reading && to == StagePage.done) {
       final read = scene.readyAt(1, read: true);
       const back = StageTimes.ringBack;
       _move = _Move(
@@ -409,13 +428,6 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
         back + ChipTimes.back,
         (u) => u < back ? read : scene.comeOut(read, u - back),
       );
-    } else if ({
-      page,
-      to,
-    }.containsAll(const [StagePage.ready, StagePage.reading])) {
-      // The ring stays where it is; the words and the button fade.
-      setState(() => _enter(to));
-      return;
     } else {
       _jump(to);
       return;
@@ -448,12 +460,11 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
             ? scene.layFramed
             : StagePose.lerp(
                 scene.layFramed,
-                scene.layRead,
+                scene.layDone,
                 _still ? 1 : seg(_tp - _readAt, 0, 300, easeOut),
               ),
       StagePage.chipIntro => _still ? scene.chipStill : scene.chipAt(_tp),
-      StagePage.ready => scene.readyAt(0),
-      StagePage.reading => scene.readyAt(_progress, reading: true),
+      StagePage.reading => scene.readyAt(_progress, reading: _reads),
       StagePage.done => scene.done,
       StagePage.chipOwn => scene.ready,
       StagePage.face => _still ? scene.faceStill : scene.faceAt(_tp),
@@ -501,8 +512,15 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
         _ => -1,
       };
     }
-    return page == StagePage.ready || page == StagePage.reading ? 1 : -1;
+    return page == StagePage.reading ? 1 : -1;
   }
+
+  /// The chip is being read: on an iPhone from when the system's sheet is
+  /// up (only the ring on the page); elsewhere once the chip answers,
+  /// waiting for it until then (the ring's waves, "Hold it in place").
+  bool get _reads =>
+      _chip == NfcChipState.reading ||
+      (_chip == NfcChipState.listening && _start == ChipStart.onTap);
 
   bool _hidesCamera = false;
   bool _hidesRing = false;
@@ -872,13 +890,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
               ? "$where ${context.tr("$k.chip.closed")}"
               : where,
         );
-      case StagePage.ready:
-        if (scene.tapToStart) {
-          return (
-            context.tr("$k.ready.title"),
-            context.tr("$k.ready.body", {"document": name}),
-          );
-        }
+      case StagePage.reading when !_reads && !scene.tapToStart:
         return (
           context.tr("$k.ready.auto_title"),
           context.tr("$k.ready.auto_body"),
@@ -994,22 +1006,13 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
           }),
         ),
       ],
+      // Start reads the chip at once: on an iPhone the system's sheet
+      // comes up, elsewhere the device listens.
       StagePage.chipIntro => [
         DocumentFlowButton(
           key: DocumentFlowButton.primaryKey,
-          labelKey: "document_flow.stage.next",
-          onPressed: idle(_flow.next),
-        ),
-      ],
-      // On an iPhone the read starts with Start, which opens the system's
-      // sheet; elsewhere it starts by itself.
-      StagePage.ready when _start == ChipStart.onTap => [
-        DocumentFlowButton(
-          key: DocumentFlowButton.primaryKey,
           labelKey: "document_flow.start",
-          onPressed: idle(
-            () => _chipKeys.values.lastOrNull?.currentState?.start(),
-          ),
+          onPressed: idle(_flow.next),
         ),
       ],
       StagePage.face => [
@@ -1065,32 +1068,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     final box = _wordsKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize || !mounted) return;
     final h = box.size.height + YiviSpace.x8;
-    if ((box.size.height - _wordsNow).abs() > 0.5) {
-      setState(() => _wordsNow = box.size.height);
-    }
     if (h > _wordsHeight + 0.5) setState(() => _wordsHeight = h);
-  }
-
-  /// The words' height now (they change; the room they get only grows).
-  double _wordsNow = 0;
-
-  /// The face check's tips, and whether they fit above the picture.
-  final _tipsKey = GlobalKey();
-  bool _tipsFit = false;
-
-  /// After a layout of the face check: whether the tips fit between the
-  /// words and the top of the device and the person, in either view.
-  void _measureTips(StageScene scene) {
-    final box = _tipsKey.currentContext?.findRenderObject() as RenderBox?;
-    if (box == null || !box.hasSize || !mounted) return;
-    const k = StageScene.unitsPerPoint;
-    final top = [
-      scene.faceAt(0),
-      scene.faceAt(1500),
-    ].map((p) => scene.faceTop(p) / k - _overTop).reduce(math.min);
-    final fits =
-        _wordsNow + YiviSpace.x4 + box.size.height + YiviSpace.x8 <= top;
-    if (fits != _tipsFit) setState(() => _tipsFit = fits);
   }
 
   /// What the camera read: on to the chip introduction. Also the seam the
@@ -1146,6 +1124,19 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     }
     _watchStall();
     var to = _pageOf(flow, _chip);
+    // The system's sheet cancelled: the chip introduction again, its loop
+    // running.
+    if (_chip == NfcChipState.cancelled &&
+        _start == ChipStart.onTap &&
+        flow.top is ChipStep) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final now = ref.read(documentFlowProvider(widget.type));
+        if (now.top is ChipStep && _chip == NfcChipState.cancelled) {
+          _flow.back();
+        }
+      });
+    }
     // Start on the face check: still its introduction until the cover is
     // complete and the check is answered.
     if (to == StagePage.face && _move?.kind == _MoveKind.faceStart) {
@@ -1198,6 +1189,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
         if (!_split) _endColumn = null;
         final scene = _sceneFor(size, math.max(reserve, _wordsHeight));
         _panelRest = _panelFor(size, panelTop);
+        _showStage();
         final words = _words = _wordsFor(scene);
         SchedulerBinding.instance.addPostFrameCallback((_) {
           _measureWords();
@@ -1228,27 +1220,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
           body: words.$2,
           still: _still,
           split: _split,
-          tip: page == StagePage.intro && _move == null
-              ? widget.type.instructionKey
-              : null,
         );
-        // The face check's four tips: under the words where the sheet has
-        // room for them above the picture (always in the start column).
-        final faceTips = page == StagePage.face && _move == null;
-        const tips = DocumentTipBox(
-          key: Key("document_stage_face_tips"),
-          textKey: "face_verification.intro.tip_camera",
-          moreKeys: [
-            "face_verification.intro.tip_lighting",
-            "face_verification.intro.tip_look_straight",
-            "face_verification.intro.tip_no_accessories",
-          ],
-        );
-        if (faceTips && !_split) {
-          SchedulerBinding.instance.addPostFrameCallback(
-            (_) => _measureTips(scene),
-          );
-        }
         return DocumentStepScaffold(
           bottomBar: _split ? null : DocumentFlowFooter(buttons: buttons),
           body: FadeTransition(
@@ -1284,7 +1256,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
                   ),
                   child: IgnorePointer(
                     child: AnimatedOpacity(
-                      opacity: page == StagePage.reading ? 1 : 0,
+                      opacity: page == StagePage.reading && _reads ? 1 : 0,
                       duration: _still
                           ? Duration.zero
                           : const Duration(milliseconds: 1100),
@@ -1305,37 +1277,37 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
                   right: 0,
                   top: -_overTop,
                   bottom: -_overBottom,
-                  child: ValueListenableBuilder(
-                    valueListenable: _frame,
-                    builder: (context, _, child) {
-                      final shown = _stageShown();
-                      return Opacity(
-                        opacity: shown,
-                        child: Transform.translate(
-                          offset: Offset(0, (1 - shown) * 22),
-                          child: child,
-                        ),
-                      );
-                    },
-                    child: DocumentStage(
-                      scene: scene,
-                      pose: pose,
-                      look: look,
-                      now: _still ? null : () => _now,
-                      repaint: _frame,
-                      hideCamera: _hidesCamera,
-                      hideRing: _hidesRing,
-                      hideSelfie: _hidesSelfie,
+                  // Its fade and drop change each frame of a move: on its
+                  // own layer.
+                  child: RepaintBoundary(
+                    child: FadeTransition(
+                      opacity: _shown,
+                      child: DocumentStage(
+                        scene: scene,
+                        pose: pose,
+                        look: look,
+                        now: _still ? null : () => _now,
+                        // It drops a little as it fades.
+                        drop: () => (1 - _shown.value) * 22,
+                        repaint: _frame,
+                        hideCamera: _hidesCamera,
+                        hideRing: _hidesRing,
+                        hideSelfie: _hidesSelfie,
+                      ),
                     ),
                   ),
                 ),
                 Positioned.fill(
-                  child: IgnorePointer(
-                    child: CustomPaint(
-                      painter: StagePanelPainter(
-                        _panel,
-                        front: false,
-                        repaint: _frame,
+                  // Repainted each frame: on its own layer, so the words and
+                  // the buttons are not.
+                  child: RepaintBoundary(
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: StagePanelPainter(
+                          _panel,
+                          front: false,
+                          repaint: _frame,
+                        ),
                       ),
                     ),
                   ),
@@ -1356,28 +1328,36 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
                     ),
                   ),
                 Positioned.fill(
-                  child: IgnorePointer(
-                    child: CustomPaint(
-                      painter: StagePanelPainter(
-                        _panel,
-                        front: true,
-                        repaint: _frame,
+                  // Repainted each frame: on its own layer, so the words and
+                  // the buttons are not.
+                  child: RepaintBoundary(
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: StagePanelPainter(
+                          _panel,
+                          front: true,
+                          repaint: _frame,
+                        ),
                       ),
                     ),
                   ),
                 ),
                 Positioned.fill(
-                  child: IgnorePointer(
-                    child: CustomPaint(
-                      painter: StageRingPainter(
-                        _ring,
-                        look: look,
-                        repaint: _frame,
+                  // Repainted each frame: on its own layer, so the words and
+                  // the buttons are not.
+                  child: RepaintBoundary(
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: StageRingPainter(
+                          _ring,
+                          look: look,
+                          repaint: _frame,
+                        ),
                       ),
                     ),
                   ),
                 ),
-                if (page == StagePage.reading && _move == null)
+                if (page == StagePage.reading && _reads && _move == null)
                   Positioned.fromRect(
                     rect: ringBox,
                     child: Semantics(
@@ -1395,10 +1375,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
                     top: ringBox.bottom + YiviSpace.x16,
                     child: _Reminder(
                       shown:
-                          _remind &&
-                          _move == null &&
-                          (page == StagePage.ready ||
-                              page == StagePage.reading),
+                          _remind && _move == null && page == StagePage.reading,
                       still: _still,
                       type: widget.type,
                       device: _device,
@@ -1432,7 +1409,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
                   Positioned.fill(
                     child: SheetSplit(
                       endFills: true,
-                      start: [wordsWidget, if (faceTips) tips],
+                      start: [wordsWidget],
                       end: IgnorePointer(child: SizedBox.expand(key: _endKey)),
                       actions: DocumentFlowFooter.sheetActions(
                         context,
@@ -1442,22 +1419,13 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
                   )
                 else
                   Positioned(left: 0, right: 0, top: 0, child: wordsWidget),
-                if (faceTips && !_split)
-                  Positioned(
-                    left: YiviSpace.x24,
-                    right: YiviSpace.x24,
-                    top: _wordsNow + YiviSpace.x4,
-                    child: Visibility.maintain(
-                      key: _tipsKey,
-                      visible: _tipsFit,
-                      child: tips,
-                    ),
-                  ),
                 // The face check's dark cover, over everything on the page.
                 Positioned.fill(
-                  child: IgnorePointer(
-                    child: CustomPaint(
-                      painter: StageCoverPainter(_cover, repaint: _frame),
+                  child: RepaintBoundary(
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: StageCoverPainter(_cover, repaint: _frame),
+                      ),
                     ),
                   ),
                 ),
@@ -1471,15 +1439,13 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
 }
 
 /// The title and the line under it, centred over the top of the picture;
-/// when they change they fade and rise. On the camera introduction the tip
-/// under them.
+/// when they change they fade and rise.
 class _Words extends StatelessWidget {
   const _Words({
     required this.title,
     required this.body,
     required this.still,
     this.split = false,
-    this.tip,
     super.key,
   });
 
@@ -1490,9 +1456,6 @@ class _Words extends StatelessWidget {
   /// In the start column of a sheet with two columns: left-aligned, the
   /// split heading.
   final bool split;
-
-  /// The key of the tip's texts (`.tip`).
-  final String? tip;
 
   @override
   Widget build(BuildContext context) {
@@ -1561,18 +1524,6 @@ class _Words extends StatelessWidget {
             child: words,
           ),
         ),
-        if (tip != null)
-          Padding(
-            padding: split
-                ? const EdgeInsets.only(top: YiviSpace.x16)
-                : const EdgeInsets.fromLTRB(
-                    YiviSpace.x24,
-                    YiviSpace.x12,
-                    YiviSpace.x24,
-                    0,
-                  ),
-            child: DocumentTipBox(textKey: "$tip.tip"),
-          ),
       ],
     );
   }

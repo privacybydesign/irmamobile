@@ -225,13 +225,11 @@ final class IssuePlan {
 
   /// How many steps adding takes, for the progress: the details, the steps
   /// that prove it, and adding it. A website is one step (3 in all); an
-  /// e-mail address or phone number two, the address and the code (4); a
-  /// document three, how to hold it, scanning or typing it in, and the chip
-  /// (5), or [documentTotal] once its flow has started (a fourth step once
-  /// the issuer asks for a face check).
-  int total({int? documentTotal}) => switch (flow) {
+  /// e-mail address or phone number two, the address and the code (4). A
+  /// document's flow shows no progress (0).
+  int get total => switch (flow) {
     EmbeddedFlow.email || EmbeddedFlow.phone => 4,
-    EmbeddedFlow.document when document != null => documentTotal ?? 5,
+    EmbeddedFlow.document when document != null => 0,
     _ => 3,
   };
 }

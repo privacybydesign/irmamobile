@@ -2,8 +2,6 @@ import "dart:async";
 import "dart:typed_data";
 
 import "package:cupertino_ui/cupertino_ui.dart";
-import "package:flutter/foundation.dart"
-    show TargetPlatform, defaultTargetPlatform;
 import "package:flutter_riverpod/misc.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:vcmrtd/extensions.dart";
@@ -53,8 +51,8 @@ Future<void> navigateToDrivingLicenceNfcReadingScreen(
   await tester.waitFor(continueButton.hitTestable());
   await tester.tapAndSettle(continueButton);
 
-  // The chip introduction; Next reads the chip.
-  await nextToChip(tester);
+  // The chip introduction; Start reads the chip.
+  await startChipRead(tester);
   await tester.pump(const Duration(seconds: 1));
 }
 
@@ -100,8 +98,8 @@ Future<void> navigateToIdCardNfcReadingScreen(
   await tester.waitFor(continueButton.hitTestable());
   await tester.tapAndSettle(continueButton);
 
-  // The chip introduction; Next reads the chip.
-  await nextToChip(tester);
+  // The chip introduction; Start reads the chip.
+  await startChipRead(tester);
   await tester.pump(const Duration(seconds: 1));
 }
 
@@ -150,8 +148,8 @@ Future<void> navigateToPassportNfcReadingScreen(
   await tester.waitFor(continueButton.hitTestable());
   await tester.tapAndSettle(continueButton);
 
-  // The chip introduction; Next reads the chip.
-  await nextToChip(tester);
+  // The chip introduction; Start reads the chip.
+  await startChipRead(tester);
   await tester.pump(const Duration(seconds: 1));
 }
 
@@ -206,36 +204,23 @@ Future<void> openPassportInstructionScreen(
   overrides: overrides,
 );
 
-/// On the chip introduction (after the camera or typing the details in):
-/// Next, to the chip read.
-Future<void> nextToChip(WidgetTester tester) async {
+/// Start on the chip introduction: the read starts at once (on iOS
+/// Apple's NFC sheet comes up, faked in these tests).
+Future<void> startChipRead(WidgetTester tester) async {
   final intro = find.byKey(const ValueKey("document_stage_chipIntro"));
   await tester.waitFor(intro);
   await tester.tapAndSettle(find.byKey(const Key("bottom_bar_primary")));
 }
 
-/// Starts the chip read from the chip introduction: Next; then Android
-/// starts it by itself, iOS waits for a tap on Start, which opens Apple's
-/// NFC sheet.
+/// Starts the chip read, from the chip introduction if it is on.
 Future<void> startNfcRead(WidgetTester tester) async {
   if (find
       .byKey(const ValueKey("document_stage_chipIntro"))
       .evaluate()
       .isNotEmpty) {
-    await nextToChip(tester);
+    await startChipRead(tester);
   }
-  await tapNfcStartOnIos(tester);
   await tester.pumpAndSettle();
-}
-
-/// On iOS: waits for the chip read's Start ("Ready?") and taps it. On
-/// Android nothing: the read starts as it shows and a fake read can be over
-/// before a wait sees it; a primary button on screen then is the next
-/// step's (Retry, the face check's Start).
-Future<void> tapNfcStartOnIos(WidgetTester tester) async {
-  if (defaultTargetPlatform != TargetPlatform.iOS) return;
-  await tester.waitFor(find.byKey(const ValueKey("document_stage_ready")));
-  await tester.tap(find.byKey(const Key("bottom_bar_primary")));
 }
 
 class FakePassportIssuer implements PassportIssuer {

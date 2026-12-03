@@ -35,6 +35,89 @@ abstract final class StageShadows {
   static const double floorSize = 1;
 }
 
+/// A soft edge without a blur. A blur costs the GPU a layer of its own and
+/// passes over it each frame, and one whose size changes cannot be kept;
+/// these are plain fills. The shape is drawn once per step, grown (or
+/// shrunk) by that many sigmas, each adding an equal share of [color], so
+/// its edge falls off as a blur's does: the steps are the normal
+/// distribution's quantiles.
+void paintSoftly(
+  Canvas canvas,
+  Color color,
+  List<double> steps,
+  void Function(double grow, Paint paint) draw,
+) {
+  final a = color.a;
+  if (a <= 0.003) return;
+  final n = steps.length;
+  final paint = Paint();
+  for (var k = 1; k <= n; k++) {
+    final before = 1 - a * (k - 1) / n, after = 1 - a * k / n;
+    paint.color = color.withValues(alpha: 1 - after / before);
+    draw(steps[k - 1], paint);
+  }
+}
+
+/// [paintSoftly]'s steps for a large soft edge (the shadows), and for a
+/// small one.
+const softSteps = <double>[
+  1.96, 1.4395, 1.1503, 0.9346, 0.7554, 0.5978, 0.4538, 0.3186, 0.1891, //
+  0.0627, -0.0627, -0.1891, -0.3186, -0.4538, -0.5978, -0.7554, -0.9346,
+  -1.1503, -1.4395, -1.96,
+];
+const fineSteps = <double>[1.383, 0.6745, 0.2104, -0.2104, -0.6745, -1.383];
+
+/// A filled shape with a soft edge, as [paintSoftly] gives one, but each
+/// pixel drawn once: the rings between one step's shape ([at], null where
+/// it has shrunk to nothing) and the next, each with as much of [color] as
+/// the steps over it add up to. Many faint layers one over the other would
+/// each be rounded to the screen's colours on their own, and their errors
+/// add up: a faint shadow turns blue.
+void paintSoftShape(
+  Canvas canvas,
+  Color color,
+  List<double> steps,
+  RRect? Function(double grow) at,
+) {
+  final a = color.a;
+  if (a <= 0.003) return;
+  final n = steps.length;
+  // Rings that share their edges: no edge softening, or each shared edge
+  // would show as a faint line.
+  final paint = Paint()..isAntiAlias = false;
+  var outer = at(steps.first);
+  for (var k = 1; k <= n && outer != null; k++) {
+    final inner = k < n ? at(steps[k]) : null;
+    paint.color = color.withValues(alpha: a * k / n);
+    if (inner == null) {
+      canvas.drawRRect(outer, paint);
+    } else {
+      canvas.drawPath(
+        Path()
+          ..fillType = PathFillType.evenOdd
+          ..addRRect(outer)
+          ..addRRect(inner),
+        paint,
+      );
+    }
+    outer = inner;
+  }
+}
+
+/// A disc at [c] of [radius], its edge softened by [sigma].
+void paintSoftCircle(
+  Canvas canvas,
+  Offset c,
+  double radius,
+  Color color,
+  double sigma,
+) => paintSoftShape(canvas, color, fineSteps, (k) {
+  final r = radius + k * sigma;
+  return r > 0
+      ? RRect.fromRectXY(Rect.fromCircle(center: c, radius: r), r, r)
+      : null;
+});
+
 /// What the stage's look depends on outside its motion: the theme and the
 /// words on the drawn device.
 @immutable
@@ -113,6 +196,7 @@ class DocumentStagePainter extends CustomPainter {
     required this.pose,
     required this.look,
     this.now,
+    this.drop,
     this.hideCamera = false,
     this.hideRing = false,
     this.hideSelfie = false,
@@ -125,6 +209,9 @@ class DocumentStagePainter extends CustomPainter {
 
   /// The float's clock, in ms; no float without it.
   final double Function()? now;
+
+  /// How far the whole picture is moved down now, in points.
+  final double Function()? drop;
 
   /// The camera screen's picture is out in the sheet (the camera panel), and
   /// the ring on the screen is (the large ring): not drawn here then.
@@ -148,6 +235,8 @@ class DocumentStagePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final p = pose();
     canvas.save();
+    final down = drop?.call() ?? 0;
+    if (down != 0) canvas.translate(0, down);
     canvas.scale(1 / StageScene.unitsPerPoint);
     final m = scene.seenFrom(p.view);
     final t = now?.call() ?? 0;
@@ -160,13 +249,18 @@ class DocumentStagePainter extends CustomPainter {
     _paintFloor(canvas, m, p, size);
     _paintDocumentShadow(canvas, m, p);
     // The device's shadow falls on the document while both lie flat, one
-    // over the other; otherwise on the floor, under the document.
-    final onDocument =
-        math.sin(p[Pose.prx] * degree) * math.sin(p[Pose.drx] * degree) > 0.5;
-    if (!onDocument) _paintDeviceShadow(canvas, m, p);
+    // over the other; otherwise on the floor, under the document. In between
+    // it moves over from one to the other (drawn on both, each a share), so
+    // it never pops out from under the document or onto it.
+    final onDocument = seg(
+      math.sin(p[Pose.prx] * degree) * math.sin(p[Pose.drx] * degree),
+      0.35,
+      0.65,
+    );
+    if (onDocument < 1) _paintDeviceShadow(canvas, m, p, 1 - onDocument);
     _paintRings(canvas, m, p);
     _paintDocument(canvas, m, p, float + docFloat);
-    if (onDocument) _paintDeviceShadow(canvas, m, p);
+    if (onDocument > 0) _paintDeviceShadow(canvas, m, p, onDocument);
     _paintSightLines(canvas, m, p, float);
     _paintDevice(canvas, m, p, float);
     _paintFace(
@@ -224,10 +318,11 @@ class DocumentStagePainter extends CustomPainter {
   }
 
   /// Fills [shape], laid out in [plane], softened by [sigma] stage units
-  /// in the picture. The blur is applied to the shape as it is seen, not in
-  /// its own plane: a plane seen nearly edge-on (the floor from the front,
-  /// a leaf standing up) would squash a blur in its own units to nothing,
-  /// or stretch it, and make it flicker as the view moves.
+  /// in the picture. The softness is in the picture, not in the plane: a
+  /// plane seen nearly edge-on (the floor from the front, a leaf standing
+  /// up) would squash a softness in its own units to nothing, or stretch it,
+  /// and make it flicker as the view moves. So each step grows the shape in
+  /// the plane by as much as gives [sigma] in the picture along each side.
   void _soft(
     Canvas canvas,
     Matrix4 plane,
@@ -237,25 +332,21 @@ class DocumentStagePainter extends CustomPainter {
   ) {
     if (color.a <= 0.003) return;
     final m = plane.storage;
-    final seen = (Path()..addRRect(shape)).transform(
-      Float64List(16)
-        ..[0] = m[0]
-        ..[1] = m[1]
-        ..[4] = m[4]
-        ..[5] = m[5]
-        ..[10] = 1
-        ..[12] = m[12]
-        ..[13] = m[13]
-        ..[15] = 1,
-    );
-    canvas.drawPath(
-      seen,
-      Paint()
-        ..color = color
-        ..maskFilter = sigma > 0.05
-            ? MaskFilter.blur(BlurStyle.normal, sigma)
-            : null,
-    );
+    final su = sigma / math.max(0.05, math.sqrt(m[0] * m[0] + m[1] * m[1]));
+    final sv = sigma / math.max(0.05, math.sqrt(m[4] * m[4] + m[5] * m[5]));
+    final r = shape.outerRect;
+    final rx = shape.tlRadiusX, ry = shape.tlRadiusY;
+    enterPlane(canvas, plane);
+    paintSoftShape(canvas, color, sigma > 0.05 ? softSteps : const [0], (k) {
+      final du = k * su, dv = k * sv;
+      if (r.width + 2 * du <= 0 || r.height + 2 * dv <= 0) return null;
+      return RRect.fromRectXY(
+        Rect.fromLTRB(r.left - du, r.top - dv, r.right + du, r.bottom + dv),
+        math.max(0, rx + du),
+        math.max(0, ry + dv),
+      );
+    });
+    canvas.restore();
   }
 
   /// An oval shadow [w] by 48 around the origin of [plane], [round] (0.5 an
@@ -319,15 +410,36 @@ class DocumentStagePainter extends CustomPainter {
         ..scaleByDouble(across, sd * (1 + ((fdp + 18) / 48 - 1) * sD), 1, 1),
       cw * 1.1,
       0.5 - 0.38 * sD,
-      clamp01(p[Pose.da]),
+      // Pressed against the device's back and lying under its shadow in
+      // the picture, the two throw one shadow: the device's, as wide as the
+      // pair (see [_paintDeviceShadow]).
+      clamp01(p[Pose.da]) * (1 - _pairShadow(m, p)),
       StageShadows.softness * p[Pose.zoom] * across,
     );
   }
 
+  /// How far the document, pressed against the device's back, throws its
+  /// shadow into the device's in the picture (0 to 1): from the side the
+  /// two lie apart, seen from the front one behind the other. Then the
+  /// pair throws one shadow, so the two never add up into a darker patch
+  /// that changes as the view turns. It follows the view, which turns
+  /// slowly, not the press, which comes on in a few frames.
+  double _pairShadow(Matrix4 m, StagePose p) {
+    final press = clamp01(p[Pose.press]);
+    if (press <= 0) return 0;
+    final s = m.storage;
+    final dx = p[Pose.dx] - p[Pose.px], dz = p[Pose.dz] - p[Pose.pz];
+    final apart = math.sqrt(
+      math.pow(s[0] * dx + s[8] * dz, 2) + math.pow(s[1] * dx + s[9] * dz, 2),
+    );
+    final size = scene.deviceWidth * 0.6 * p[Pose.zoom];
+    return press * (1 - seg(apart, 0.15 * size, size));
+  }
+
   /// The device's shadow: a device lying high in the air throws a wider,
   /// softer and lighter one.
-  void _paintDeviceShadow(Canvas canvas, Matrix4 m, StagePose p) {
-    if (p[Pose.pa] <= 0.004) return;
+  void _paintDeviceShadow(Canvas canvas, Matrix4 m, StagePose p, double share) {
+    if (p[Pose.pa] * share <= 0.004) return;
     final sP = math.sin(p[Pose.prx] * degree),
         sD = math.sin(p[Pose.drx] * degree);
     const sx = StageShadows.lightSide,
@@ -335,6 +447,13 @@ class DocumentStagePainter extends CustomPainter {
         sd = StageShadows.depth;
     final hz = scene.hoverHeight;
     final high = 1 + sP * clamp01((-p[Pose.py] - hz) / hz) * 1.1;
+    // With the document pressed against its back: the pair's one shadow,
+    // as wide as the wider of the two.
+    final own = scene.deviceWidth * 1.2;
+    final pair =
+        _pairShadow(m, p) *
+        clamp01(p[Pose.da]) *
+        math.max(0.0, scene.document.standWidth * 1.1 - own);
     _shadow(
       canvas,
       m.clone()
@@ -352,9 +471,9 @@ class DocumentStagePainter extends CustomPainter {
           1,
           1,
         ),
-      scene.deviceWidth * 1.2,
+      own + pair,
       0.5 - 0.3 * sP,
-      clamp01(p[Pose.pa]) / (high * high),
+      clamp01(p[Pose.pa]) * share / (high * high),
       StageShadows.softness * high * sw * high * p[Pose.zoom],
     );
   }
@@ -442,7 +561,15 @@ class DocumentStagePainter extends CustomPainter {
       ..translateByDouble(p[Pose.dx], p[Pose.dy] + float, p[Pose.dz], 1)
       ..rotateX(p[Pose.drx] * degree);
     if (da < 1) {
-      canvas.saveLayer(null, Paint()..color = _white.withValues(alpha: da));
+      final doc = scene.document.size;
+      canvas.saveLayer(
+        // Open, it is two pages wide.
+        _around(
+          d,
+          math.sqrt(4 * doc.width * doc.width + doc.height * doc.height),
+        ),
+        Paint()..color = _white.withValues(alpha: da),
+      );
     }
     if (scene.document.opens) {
       _paintPassport(canvas, d, p);
@@ -650,6 +777,18 @@ class DocumentStagePainter extends CustomPainter {
 
   /// The device's matrix at [p]: its place, its lean, its turn about its
   /// upright axis, and how far it is laid back.
+  /// A square in the picture round the origin of [at], wide enough for
+  /// something [size] across (its diagonal) in any turn: a fading layer's
+  /// bounds, so it is no larger than what fades.
+  static Rect _around(Matrix4 at, double size) {
+    final s = at.storage;
+    final scale = math.sqrt(s[0] * s[0] + s[1] * s[1] + s[2] * s[2]);
+    return Rect.fromCircle(
+      center: Offset(s[12], s[13]),
+      radius: size / 2 * scale + 12,
+    );
+  }
+
   Matrix4 _deviceAt(Matrix4 m, StagePose p, double float) => m.clone()
     ..translateByDouble(p[Pose.px], p[Pose.py] + float, p[Pose.pz], 1)
     ..rotateZ(p[Pose.prz] * degree)
@@ -731,7 +870,10 @@ class DocumentStagePainter extends CustomPainter {
       ..rotateY(180 * degree)
       ..translateByDouble(0, 0, t / 2, 1);
     if (pa < 1) {
-      canvas.saveLayer(null, Paint()..color = _white.withValues(alpha: pa));
+      canvas.saveLayer(
+        _around(device, math.sqrt(w * w + h * h)),
+        Paint()..color = _white.withValues(alpha: pa),
+      );
     }
     _paintWalls(canvas, device);
     if (facesViewer(front)) {
@@ -753,6 +895,7 @@ class DocumentStagePainter extends CustomPainter {
     final a =
         clamp01(p[Pose.cam]) *
         clamp01(p[Pose.framed]) *
+        clamp01(p[Pose.ray]) *
         clamp01(1 - (90 - p[Pose.prx]) / 12) *
         clamp01(p[Pose.pa]);
     if (a <= 0.004) return;
@@ -915,12 +1058,15 @@ class DocumentStagePainter extends CustomPainter {
     }
     final fok = clamp01(p[Pose.fok]);
     if (fok > 0.004) {
-      canvas.saveLayer(
-        Offset.zero & screen,
-        Paint()..color = _white.withValues(alpha: fok),
-      );
+      // A layer only while it fades.
+      if (fok < 1) {
+        canvas.saveLayer(
+          Offset.zero & screen,
+          Paint()..color = _white.withValues(alpha: fok),
+        );
+      }
       _paintSuccess(canvas, screen);
-      canvas.restore();
+      if (fok < 1) canvas.restore();
     }
     if (!tablet) {
       final black = Paint()..color = _black;
@@ -1111,7 +1257,9 @@ class DocumentStagePainter extends CustomPainter {
     );
     paintFacePerson(
       canvas,
-      HeadShape(kv),
+      // Redrawn in 60 steps of the turn, as the canvas does; each step's
+      // outlines are made once.
+      HeadShape((kv * 60).round() / 60),
       opacity: ha,
       blink: clamp01(p[Pose.blink]),
       band: band.dy,
@@ -1236,12 +1384,12 @@ class DocumentStagePainter extends CustomPainter {
     if (touch > 0) {
       final at = Offset(screen.width / 2, screen.height - 21);
       final r = 14 * (1.25 - 0.4 * down);
-      canvas.drawCircle(
+      paintSoftCircle(
+        canvas,
         at.translate(0, 2),
         r,
-        Paint()
-          ..color = _black.withValues(alpha: 0.25 * touch)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+        _black.withValues(alpha: 0.25 * touch),
+        3,
       );
       canvas.drawCircle(
         at,
@@ -1446,12 +1594,12 @@ void paintCheckBadge(
   bool shadow = true,
 }) {
   if (shadow) {
-    canvas.drawCircle(
+    paintSoftCircle(
+      canvas,
       Offset(0, 2 * radius / 13),
       radius,
-      Paint()
-        ..color = const Color(0xFF000000).withValues(alpha: 0.3 * opacity)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, 3 * radius / 13),
+      const Color(0xFF000000).withValues(alpha: 0.3 * opacity),
+      3 * radius / 13,
     );
   }
   canvas.drawCircle(
@@ -1554,6 +1702,7 @@ class DocumentStage extends StatelessWidget {
     required this.pose,
     required this.look,
     this.now,
+    this.drop,
     this.repaint,
     this.hideCamera = false,
     this.hideRing = false,
@@ -1565,6 +1714,7 @@ class DocumentStage extends StatelessWidget {
   final StagePose Function() pose;
   final StageLook look;
   final double Function()? now;
+  final double Function()? drop;
   final Listenable? repaint;
   final bool hideCamera;
   final bool hideRing;
@@ -1582,6 +1732,7 @@ class DocumentStage extends StatelessWidget {
           pose: pose,
           look: look,
           now: now,
+          drop: drop,
           hideCamera: hideCamera,
           hideRing: hideRing,
           hideSelfie: hideSelfie,
@@ -1677,11 +1828,40 @@ class StageRingPainter extends CustomPainter {
       old.ring != ring || old.look != look;
 }
 
+/// The outlines of a [HeadShape], made once per step of the turn.
+class _HeadPaths {
+  _HeadPaths(HeadShape shape)
+    : profile = shape.profile,
+      skin = shape.skin,
+      hair = shape.hair,
+      neck = Path.combine(
+        PathOperation.intersect,
+        shape.skin,
+        Path()..addRect(const Rect.fromLTRB(-8, -8, 164, 164)),
+      );
+
+  final Path profile;
+  final Path skin;
+  final Path hair;
+
+  /// The skin above the chest: under the top, it ends where the fade
+  /// towards the chest starts (so the two never show through each other).
+  final Path neck;
+
+  static final _made = <double, _HeadPaths>{};
+  static _HeadPaths of(HeadShape shape) =>
+      _made.putIfAbsent(shape.t, () => _HeadPaths(shape));
+}
+
 /// The face check's person in profile on the 156 by 200 grid of
 /// [HeadShape], at [opacity], fading out towards the chest: skin, top,
 /// hair, ear, the eye (closing with [blink]) and brow, the mouth, the band
 /// at [band] (clipped to the head) and the face's outline glowing at
 /// [glow], both in [color].
+///
+/// Without a layer: the fade towards the chest is in the fills of the two
+/// things there, the skin (cut off under the top) and the top; only a
+/// person not fully there yet ([opacity] under 1) takes one.
 void paintFacePerson(
   Canvas canvas,
   HeadShape shape, {
@@ -1694,14 +1874,26 @@ void paintFacePerson(
 }) {
   const box = Rect.fromLTWH(0, 0, 156, 200);
   final t = shape.t;
-  canvas.saveLayer(
-    box.inflate(8),
-    Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: opacity),
-  );
-  final skin = shape.skin;
-  canvas.drawPath(skin, Paint()..color = const Color(0xFFA9BCDA));
-  canvas.drawPath(HeadShape.top, Paint()..color = const Color(0xFF7F97BD));
-  canvas.drawPath(shape.hair, Paint()..color = const Color(0xFF5E769F));
+  final paths = _HeadPaths.of(shape);
+  final layer = opacity < 0.999;
+  if (layer) {
+    canvas.saveLayer(
+      box.inflate(8),
+      Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: opacity),
+    );
+  }
+  // Fading out towards the chest: solid to 80% of the way down, gone by
+  // 99%.
+  Paint fading(Color c) => Paint()
+    ..shader = ui.Gradient.linear(
+      Offset.zero,
+      const Offset(0, 200),
+      [c, c, c.withValues(alpha: 0)],
+      const [0, 0.8, 0.99],
+    );
+  canvas.drawPath(paths.neck, fading(const Color(0xFFA9BCDA)));
+  canvas.drawPath(HeadShape.top, fading(const Color(0xFF7F97BD)));
+  canvas.drawPath(paths.hair, Paint()..color = const Color(0xFF5E769F));
   canvas.drawOval(
     Rect.fromCenter(center: Offset(shape.earX, 90), width: 12, height: 19),
     Paint()..color = const Color(0xFF93A8CB),
@@ -1719,9 +1911,7 @@ void paintFacePerson(
       Paint()..color = const Color(0xFF3E5177).withValues(alpha: features),
     );
     canvas.drawPath(
-      Path()
-        ..moveTo(48, 63.5)
-        ..quadraticBezierTo(53, 60.5, 58, 63),
+      _brow,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.4
@@ -1743,50 +1933,75 @@ void paintFacePerson(
     );
   }
   if (bandOpacity > 0.004) {
+    // The soft band, 76 by 20 softened by 3, cut to the head.
     canvas.save();
-    canvas.clipPath(skin);
-    canvas.drawRect(
-      Rect.fromLTWH(0, band - 10, 76, 20),
-      Paint()
-        ..color = color.withValues(alpha: bandOpacity)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-    );
+    canvas.clipPath(paths.skin);
+    paintSoftShape(canvas, color.withValues(alpha: bandOpacity), softSteps, (
+      k,
+    ) {
+      final g = 3 * k;
+      if (20 + 2 * g <= 0) return null;
+      return RRect.fromLTRBR(
+        -g,
+        band - 10 - g,
+        76 + g,
+        band + 10 + g,
+        Radius.zero,
+      );
+    });
     canvas.restore();
   }
   if (glow > 0.004) {
-    final line = shape.profile;
-    final stroke = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
+    final line = paths.profile;
+    // The glow: the outline 3.2 wide softened by 2.5 (as a blur of it
+    // falls off: at most 48% strong, on the line), then the line itself.
+    paintSoftly(canvas, color.withValues(alpha: 0.9 * 0.478 * glow), _glow, (
+      width,
+      paint,
+    ) {
+      canvas.drawPath(
+        line,
+        paint
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..strokeWidth = width,
+      );
+    });
     canvas.drawPath(
       line,
-      stroke
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
         ..strokeWidth = 3.2
-        ..color = color.withValues(alpha: 0.9 * glow)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
-    );
-    canvas.drawPath(
-      line,
-      stroke
-        ..maskFilter = null
         ..color = color.withValues(alpha: glow),
     );
   }
-  // Fading out towards the chest.
-  canvas.drawRect(
-    box.inflate(8),
-    Paint()
-      ..blendMode = BlendMode.dstIn
-      ..shader = ui.Gradient.linear(
-        Offset.zero,
-        const Offset(0, 200),
-        const [Color(0xFF000000), Color(0xFF000000), Color(0x00000000)],
-        const [0, 0.8, 0.99],
-      ),
-  );
-  canvas.restore();
+  if (layer) canvas.restore();
 }
+
+/// The widths of the glow's strokes, widest first: where a 3.2 wide line
+/// softened by 2.5 has fallen to each twelfth of its strength.
+const _glow = <double>[
+  13.43,
+  10.88,
+  9.46,
+  8.39,
+  7.49,
+  6.68,
+  5.93,
+  5.19,
+  4.45,
+  3.66,
+  2.77,
+  1.56,
+];
+
+/// The person's brow, on [HeadShape]'s grid.
+final Path _brow = Path()
+  ..moveTo(48, 63.5)
+  ..quadraticBezierTo(53, 60.5, 58, 63);
 
 /// The selfie camera's picture of the person from the front, on an 88 by
 /// 190 grid.

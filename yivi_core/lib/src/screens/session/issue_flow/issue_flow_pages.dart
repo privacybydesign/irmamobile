@@ -350,7 +350,9 @@ class IssueDetailsPage extends StatelessWidget {
       onBack: direct ? null : flow.leave,
       close: direct ? SheetClose.start : SheetClose.none,
     );
-    final bottom = IssueSheetProgress(step: 1, total: total);
+    final bottom = total == 0
+        ? null
+        : IssueSheetProgress(step: 1, total: total);
     // Inside a request, a claim it allows several values of: which.
     final requestor = flow.host.request?.requestor.name;
     final choices = [

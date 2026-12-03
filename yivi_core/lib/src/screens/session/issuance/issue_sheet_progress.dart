@@ -26,8 +26,7 @@ class IssueSheetProgress extends StatefulWidget {
   final int step;
 
   /// How many steps the flow has: 3 for a website, 4 for an e-mail address
-  /// or phone number (the address and the code), 5 for a document (6 with a
-  /// face check).
+  /// or phone number (the address and the code). A document's flow has none.
   final int total;
 
   const IssueSheetProgress({super.key, required this.step, required this.total})
@@ -50,9 +49,8 @@ class _IssueSheetProgressState extends State<IssueSheetProgress> {
   ValueListenable<Object?>? _coming;
   Object? _pageKey;
 
-  /// A part's width: narrower for a long flow (a document with a face
-  /// check), so it fits a sheet's left column held sideways.
-  double get _partWidth => widget.total > 4 ? 18 : 28;
+  /// A part's width.
+  static const double _partWidth = 28;
 
   @override
   void didChangeDependencies() {

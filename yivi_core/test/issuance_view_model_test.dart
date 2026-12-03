@@ -205,27 +205,26 @@ void main() {
         _descriptor("pbdf.sidn-pbdf.email"),
         EmbeddedFlow.email,
       );
-      expect(email.total(), 4);
+      expect(email.total, 4);
       expect(email.howIntroKey, "data.add.details.how_email");
       final phone = issuePlanOf(
         _descriptor("pbdf.sidn-pbdf.mobilenumber"),
         EmbeddedFlow.phone,
       );
-      expect(phone.total(), 4);
+      expect(phone.total, 4);
       expect(phone.howIntroKey, "data.add.details.how_phone");
       final website = issuePlanOf(_descriptor("pbdf.gemeente.address"), null);
-      expect(website.total(), 3);
+      expect(website.total, 3);
       expect(website.howIntroKey, isNull);
     });
 
-    test("a document: 5 steps, or its flow's own count once started", () {
+    test("a document: no step progress", () {
       final passport = issuePlanOf(
         _descriptor("pbdf.pbdf.passport"),
         EmbeddedFlow.document,
       );
       expect(passport.document, isNotNull);
-      expect(passport.total(), 5);
-      expect(passport.total(documentTotal: 6), 6);
+      expect(passport.total, 0);
       expect(passport.howIntroKey, "data.add.details.how_document");
     });
 
@@ -235,7 +234,7 @@ void main() {
         EmbeddedFlow.document,
       );
       expect(other.document, isNull);
-      expect(other.total(documentTotal: 6), 3);
+      expect(other.total, 3);
       expect(other.howIntroKey, isNull);
     });
   });

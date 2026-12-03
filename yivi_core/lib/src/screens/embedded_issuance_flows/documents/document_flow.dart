@@ -19,9 +19,6 @@ typedef ChipRead = ({ScannedMrz mrz, int attempt});
 sealed class DocumentStep {
   const DocumentStep();
 
-  /// In the sheet's numbering: the details are 1, adding it is last.
-  int get number;
-
   /// The sheet bar's title.
   String titleKey(DocumentType type);
 
@@ -39,8 +36,6 @@ sealed class DocumentStep {
 final class InstructionStep extends DocumentStep {
   const InstructionStep();
   @override
-  int get number => 2;
-  @override
   String titleKey(DocumentType type) => type.scanTitleKey;
   @override
   LocalKey get pageKey => DocumentStep.stagePage;
@@ -50,8 +45,6 @@ final class InstructionStep extends DocumentStep {
 final class CaptureStep extends DocumentStep {
   const CaptureStep({required this.manual});
   final bool manual;
-  @override
-  int get number => 3;
   @override
   String titleKey(DocumentType type) => type.scanTitleKey;
   @override
@@ -65,8 +58,6 @@ final class ChipIntroStep extends DocumentStep {
   const ChipIntroStep(this.mrz);
   final ScannedMrz mrz;
   @override
-  int get number => 4;
-  @override
   String titleKey(DocumentType type) => type.nfcTitleKey;
   @override
   LocalKey get pageKey => DocumentStep.stagePage;
@@ -77,20 +68,16 @@ final class ChipStep extends DocumentStep {
   const ChipStep(this.read);
   final ChipRead read;
   @override
-  int get number => 4;
-  @override
   String titleKey(DocumentType type) => type.nfcTitleKey;
   @override
   LocalKey get pageKey => DocumentStep.stagePage;
 }
 
 /// After the face check, the data being fetched: on the stage, in the
-/// chip's place, and counted as the chip's step.
+/// chip's place.
 final class PreparingStep extends DocumentStep {
   const PreparingStep(this.read);
   final ChipRead read;
-  @override
-  int get number => 4;
   @override
   String titleKey(DocumentType type) => "face_verification.preparing_title";
   @override
@@ -103,8 +90,6 @@ final class FaceIntroStep extends DocumentStep {
   const FaceIntroStep(this.read);
   final ChipRead read;
   @override
-  int get number => 5;
-  @override
   String titleKey(DocumentType type) => "face_verification.title";
   @override
   LocalKey get pageKey => DocumentStep.stagePage;
@@ -115,7 +100,6 @@ final class DocumentFlowState {
   const DocumentFlowState(
     this.type, {
     this.stack = const [InstructionStep()],
-    this.faceCheck = false,
     this.attempts = 0,
   });
 
@@ -124,27 +108,18 @@ final class DocumentFlowState {
   /// The screens, bottom first; the last is on top. Never empty.
   final List<DocumentStep> stack;
 
-  /// The issuer asked for a face check: one step more.
-  final bool faceCheck;
-
   /// Chip reads started, so a new one has a page of its own.
   final int attempts;
 
   DocumentStep get top => stack.last;
-  int get step => top.number;
-  int get total => faceCheck ? 6 : 5;
   String get titleKey => top.titleKey(type);
 
-  DocumentFlowState copyWith({
-    List<DocumentStep>? stack,
-    bool? faceCheck,
-    int? attempts,
-  }) => DocumentFlowState(
-    type,
-    stack: stack ?? this.stack,
-    faceCheck: faceCheck ?? this.faceCheck,
-    attempts: attempts ?? this.attempts,
-  );
+  DocumentFlowState copyWith({List<DocumentStep>? stack, int? attempts}) =>
+      DocumentFlowState(
+        type,
+        stack: stack ?? this.stack,
+        attempts: attempts ?? this.attempts,
+      );
 }
 
 final documentFlowProvider = NotifierProvider.autoDispose
@@ -197,7 +172,8 @@ class DocumentFlow extends Notifier<DocumentFlowState> {
     );
   }
 
-  /// "Next" on the chip introduction: the chip is read, as a new read.
+  /// "Start" on the chip introduction: the chip is read at once, as a new
+  /// read.
   void next() {
     final top = state.top;
     if (top is! ChipIntroStep) return;
@@ -256,7 +232,6 @@ class DocumentFlow extends Notifier<DocumentFlowState> {
     final attempt = state.attempts;
     state = state.copyWith(
       stack: [...state.stack.take(i), ChipStep((mrz: mrz, attempt: attempt))],
-      faceCheck: false,
       attempts: attempt + 1,
     );
   }
@@ -288,10 +263,7 @@ class DocumentFlow extends Notifier<DocumentFlowState> {
       _ => throw StateError("not a chip step"),
     };
     final face = _face = Completer<bool>();
-    state = state.copyWith(
-      stack: [...state.stack, FaceIntroStep(read)],
-      faceCheck: true,
-    );
+    state = state.copyWith(stack: [...state.stack, FaceIntroStep(read)]);
     return face.future;
   }
 

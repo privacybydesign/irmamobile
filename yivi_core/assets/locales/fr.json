@@ -967,20 +967,6 @@
       "residence_permit": "titre de séjour",
       "driving_licence": "permis de conduire"
     },
-    "instruction": {
-      "passport": {
-        "tip": "Ne tenez pas le passeport juste sous une lampe, cela fait moins de reflets."
-      },
-      "id_card": {
-        "tip": "Ne tenez pas la carte juste sous une lampe, cela fait moins de reflets."
-      },
-      "residence_permit": {
-        "tip": "Ne tenez pas la carte juste sous une lampe, cela fait moins de reflets."
-      },
-      "driving_licence": {
-        "tip": "Ne tenez pas le permis de conduire juste sous une lampe, cela fait moins de reflets."
-      }
-    },
     "nfc": {
       "off_title": "Activez le NFC",
       "off_body": "Votre téléphone l'utilise pour lire la puce de votre {document}.",
@@ -1003,7 +989,6 @@
     },
     "stage": {
       "open_camera": "Ouvrir l'appareil photo",
-      "next": "Suivant",
       "intro": {
         "passport": {
           "title": "Scannez votre passeport",
@@ -1056,8 +1041,6 @@
         "image_alt": "Animation : votre {document} se place contre le dos de votre {device} ; l'anneau à l'écran se remplit et affiche une coche."
       },
       "ready": {
-        "title": "Prêt ?",
-        "body": "Tenez votre {document} contre le dos de votre téléphone, puis touchez Démarrer.",
         "auto_title": "Gardez-le en place",
         "auto_body": "La lecture démarre toute seule."
       },
@@ -1095,11 +1078,6 @@
       "body": "La vérification faciale reprendra dès que votre téléphone sera de nouveau à la verticale."
     },
     "intro": {
-      "explanation": "Nous allons maintenant effectuer une rapide vérification faciale pour confirmer que vous êtes bien la personne figurant sur le document.",
-      "tip_camera": "Dirigez la caméra frontale vers votre visage.",
-      "tip_lighting": "Assurez-vous qu'il y a assez de lumière.",
-      "tip_look_straight": "Regardez droit dans la caméra.",
-      "tip_no_accessories": "Retirez vos lunettes, votre chapeau, etc.",
       "start": "Démarrer la vérification",
       "head": "Vérification rapide du visage"
     }

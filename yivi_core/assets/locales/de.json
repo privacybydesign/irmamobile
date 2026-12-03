@@ -970,20 +970,6 @@
       "residence_permit": "Aufenthaltstitel",
       "driving_licence": "Führerschein"
     },
-    "instruction": {
-      "passport": {
-        "tip": "Halten Sie den Reisepass nicht direkt unter eine Lampe, dann gibt es weniger Spiegelungen."
-      },
-      "id_card": {
-        "tip": "Halten Sie die Karte nicht direkt unter eine Lampe, dann gibt es weniger Spiegelungen."
-      },
-      "residence_permit": {
-        "tip": "Halten Sie die Karte nicht direkt unter eine Lampe, dann gibt es weniger Spiegelungen."
-      },
-      "driving_licence": {
-        "tip": "Halten Sie den Führerschein nicht direkt unter eine Lampe, dann gibt es weniger Spiegelungen."
-      }
-    },
     "nfc": {
       "off_title": "NFC einschalten",
       "off_body": "Damit liest Ihr Telefon den Chip in Ihrem {document}.",
@@ -1006,7 +992,6 @@
     },
     "stage": {
       "open_camera": "Kamera öffnen",
-      "next": "Weiter",
       "intro": {
         "passport": {
           "title": "Scannen Sie Ihren Reisepass",
@@ -1059,8 +1044,6 @@
         "image_alt": "Animation: Ihr {document} kommt an die Rückseite Ihres {device}s; der Ring auf dem Bildschirm füllt sich und zeigt ein Häkchen."
       },
       "ready": {
-        "title": "Bereit?",
-        "body": "Halten Sie Ihren {document} an die Rückseite Ihres Telefons und tippen Sie dann auf Start.",
         "auto_title": "Halten Sie ihn dort",
         "auto_body": "Das Lesen startet von selbst."
       },
@@ -1098,11 +1081,6 @@
       "body": "Die Gesichtsprüfung wird fortgesetzt, sobald Ihr Telefon wieder aufrecht ist."
     },
     "intro": {
-      "explanation": "Wir führen jetzt eine kurze Gesichtsprüfung durch, um zu bestätigen, dass Sie die im Dokument abgebildete Person sind.",
-      "tip_camera": "Richten Sie die Selfie-Kamera auf Ihr Gesicht.",
-      "tip_lighting": "Sorgen Sie für ausreichend Licht.",
-      "tip_look_straight": "Blicken Sie direkt in die Kamera.",
-      "tip_no_accessories": "Entfernen Sie Brillen, Hüte usw.",
       "start": "Verifizierung starten",
       "head": "Kurze Gesichtsprüfung"
     }

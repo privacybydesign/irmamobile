@@ -7,7 +7,6 @@ import "../../../theme/yivi_palette.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/sheet/sheet.dart";
 import "../../../widgets/sheet/sheet_actions.dart";
-import "../../session/issuance/issue_sheet_progress.dart";
 import "document_flow.dart";
 import "document_flow_steps.dart";
 import "document_scan_host.dart";
@@ -183,13 +182,8 @@ class _DocumentSheetStepState extends ConsumerState<DocumentSheetStep>
       ),
       // Left by dragging its header down: no close button.
       exits: SheetExits(onBack: _back, close: SheetClose.none),
-      // Above the screens' buttons, staying put while they change (also on
-      // a screen without buttons, which keeps their room).
+      // No step progress anywhere in a document's flow.
       bottomInBar: true,
-      // Not on the stage: its picture is the whole sheet.
-      bottom: flow.top.onStage && flow.top is! PreparingStep
-          ? null
-          : IssueSheetProgress(step: flow.step, total: flow.total),
       slotBottom: true,
       // System back steps back in the flow first; closing the sheet
       // leaves the screens as they are while it goes.

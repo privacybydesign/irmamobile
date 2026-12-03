@@ -39,7 +39,7 @@ void main() {
   late BuildContext home;
   var backs = 0;
 
-  /// How often the issuer asked for a face check (the flow's flag turned on).
+  /// How often the issuer asked for a face check (its intro came on top).
   var faceChecks = 0;
 
   Future<void> pump(
@@ -98,7 +98,9 @@ void main() {
     );
     await frames(tester);
     ProviderScope.containerOf(home).listen(
-      documentFlowProvider(DocumentType.passport).select((s) => s.faceCheck),
+      documentFlowProvider(
+        DocumentType.passport,
+      ).select((s) => s.top is FaceIntroStep),
       (before, now) {
         if (now && before != true) faceChecks++;
       },
@@ -139,7 +141,7 @@ void main() {
     await frames(tester);
   }
 
-  /// Typed in and Continue: the chip introduction; Next: the chip.
+  /// Typed in and Continue: the chip introduction; Start: the chip.
   Future<void> toChip(WidgetTester tester) async {
     await manualEntry(tester);
     await tester.tap(find.byKey(const Key("bottom_bar_primary")).last);
@@ -168,16 +170,16 @@ void main() {
     expect(backs, 1);
   });
 
-  testWidgets("without a camera, Start types it in: step 3 of 5", (
+  testWidgets("without a camera, Start types it in, without a step progress", (
     tester,
   ) async {
     await pump(tester);
     await manualEntry(tester);
-    expect(progress(tester), (3, 5));
+    expect(progress(tester), isNull);
     expect(find.byKey(const Key("document_nr_input_field")), findsOneWidget);
   });
 
-  testWidgets("the details read and Next: the chip on the stage, named for "
+  testWidgets("the details read and Start: the chip on the stage, named for "
       "it, without the step's progress", (tester) async {
     await pump(tester);
     await toChip(tester);
@@ -188,7 +190,7 @@ void main() {
   });
 
   testWidgets("a face check: its intro is on the stage, after Done by "
-      "itself; Start, the data is fetched (step 4 of 6)", (tester) async {
+      "itself; Start, the data is fetched (no step progress)", (tester) async {
     await pump(
       tester,
       issuer: WaitingIssuanceIssuer(),
@@ -206,7 +208,7 @@ void main() {
     await frames(tester);
     expect(find.byKey(const ValueKey("document_stage_face")), findsNothing);
     expect(find.bySemanticsLabel("Getting your data"), findsWidgets);
-    expect(progress(tester), (4, 6));
+    expect(progress(tester), isNull);
   });
 
   testWidgets("back on the face intro: the chip again, which on Android "
@@ -259,7 +261,7 @@ void main() {
   ) async {
     await pump(tester);
     await manualEntry(tester);
-    expect(progress(tester), (3, 5));
+    expect(progress(tester), isNull);
     await tester.binding.handlePopRoute();
     await frames(tester);
     expect(progress(tester), isNull);
@@ -268,7 +270,7 @@ void main() {
   });
 
   testWidgets("typed in: the chip introduction on the same stage, named for "
-      "the chip; Next reads it; back from it is the camera introduction", (
+      "the chip; Start reads it; back from it is the camera introduction", (
     tester,
   ) async {
     await pump(tester);
@@ -277,7 +279,7 @@ void main() {
     await frames(tester);
     expect(find.byType(DocumentScanHost), findsOneWidget);
     expect(find.text("Passport behind your phone"), findsOneWidget);
-    expect(find.text("Next"), findsOneWidget);
+    expect(find.text("Start"), findsOneWidget);
     expect(find.bySemanticsLabel("Read passport"), findsWidgets);
     expect(progress(tester), isNull);
 

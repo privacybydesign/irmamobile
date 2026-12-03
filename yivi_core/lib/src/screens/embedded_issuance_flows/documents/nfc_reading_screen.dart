@@ -71,8 +71,8 @@ NfcChipState nfcChipStateOf(
   };
 }
 
-/// The chip read of the stage: it starts the read (on Android at once, on
-/// iOS on [NfcReadingScreenState.start], which opens Apple's NFC sheet),
+/// The chip read of the stage: it starts the read at once, from Start on
+/// the chip introduction (on iOS that opens Apple's NFC sheet),
 /// carries on when NFC is switched on in the settings, and hands the read
 /// to [DocumentIssuance]. While the stage shows the read (the ring, see
 /// [nfcChipStateOf]) it shows nothing itself; NFC off, a failed read, a
@@ -98,8 +98,9 @@ enum _NfcStage { waiting, reading, done, nfcOff }
 
 class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
     with WidgetsBindingObserver {
-  // Android polls for the tag as soon as the screen opens. iOS needs a tap
-  // first, because that opens Apple's own NFC sheet.
+  // Android polls for the tag and starts a new read by itself, also after a
+  // cancel or once NFC is switched on; on iOS each read opens Apple's own
+  // NFC sheet, so it only starts as this opens (from Start).
   bool get _listensAtOnce => defaultTargetPlatform == .android;
 
   ChipRead get _read => (mrz: widget.mrz, attempt: widget.attempt);
@@ -127,7 +128,22 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    afterFrame(_autoStartScanning);
+    afterFrame(_startAtOnce);
+  }
+
+  /// The read, as this opens from Start on the chip introduction: on iOS
+  /// also a new one after a cancelled read of the same document.
+  void _startAtOnce() {
+    if (_listensAtOnce) return _autoStartScanning();
+    if (!mounted || ref.read(_issuance) is! IssuanceIdle) return;
+    switch (ref.read(_reader)) {
+      case DocumentReaderPending():
+        _startScanning();
+      case DocumentReaderCancelled() || DocumentReaderCancelling():
+        _retry();
+      default:
+        break;
+    }
   }
 
   /// Starts the read without a tap on Android.
@@ -177,15 +193,6 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
   void _retry() {
     ref.read(_issuance.notifier).cancel();
     _startScanning();
-  }
-
-  /// Start on the stage (iOS): the read, or a new one after a cancel.
-  void start() {
-    if (ref.read(_reader) is DocumentReaderPending) {
-      _startScanning();
-    } else {
-      _retry();
-    }
   }
 
   @override
@@ -253,7 +260,7 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
     });
 
     // The stage shows the wait, the read and the end; on iOS also a
-    // cancelled read (Start again).
+    // cancelled read (the chip introduction again).
     final onStage = nfcChipStateOf(issuance, passportState);
     if (onStage != NfcChipState.other &&
         (onStage != NfcChipState.cancelled || !_listensAtOnce)) {

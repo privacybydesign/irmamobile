@@ -967,20 +967,6 @@
       "residence_permit": "residence permit",
       "driving_licence": "driving licence"
     },
-    "instruction": {
-      "passport": {
-        "tip": "Don't hold the passport directly under a lamp, it gives less glare."
-      },
-      "id_card": {
-        "tip": "Don't hold the card directly under a lamp, it gives less glare."
-      },
-      "residence_permit": {
-        "tip": "Don't hold the card directly under a lamp, it gives less glare."
-      },
-      "driving_licence": {
-        "tip": "Don't hold the driving licence directly under a lamp, it gives less glare."
-      }
-    },
     "nfc": {
       "off_title": "Turn on NFC",
       "off_body": "Your phone uses it to read the chip in your {document}.",
@@ -1003,7 +989,6 @@
     },
     "stage": {
       "open_camera": "Open camera",
-      "next": "Next",
       "intro": {
         "passport": {
           "title": "Scan your passport",
@@ -1056,8 +1041,6 @@
         "image_alt": "Animation: your {document} goes against the back of your {device}; the ring on the screen fills and shows a check."
       },
       "ready": {
-        "title": "Ready?",
-        "body": "Hold your {document} against the back of your phone, then tap Start.",
         "auto_title": "Hold it in place",
         "auto_body": "Reading starts by itself."
       },
@@ -1095,11 +1078,6 @@
       "body": "The face check continues once your phone is upright again."
     },
     "intro": {
-      "explanation": "We'll now do a quick face check to confirm you're the person shown in the document.",
-      "tip_camera": "Point the selfie camera at your face.",
-      "tip_lighting": "Make sure there's enough light.",
-      "tip_look_straight": "Look straight into the camera.",
-      "tip_no_accessories": "Remove glasses, hats, etc.",
       "start": "Start verification",
       "head": "Quick face check"
     }

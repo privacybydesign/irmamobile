@@ -23,13 +23,6 @@ final _mrz = ScannedPassportMrz(
   dateOfExpiry: DateTime(2030, 12, 31),
 );
 
-final _idCardMrz = ScannedIdCardMrz(
-  documentNumber: "AB1234567",
-  countryCode: "NLD",
-  dateOfBirth: DateTime(1990, 1, 1),
-  dateOfExpiry: DateTime(2030, 12, 31),
-);
-
 /// A reader whose state the test drives, and whose read never finishes.
 class _ScriptedReader extends DocumentReader<PassportData> {
   _ScriptedReader()
@@ -96,8 +89,8 @@ class _RecordingSettingsOpener implements NfcSettingsOpener {
 const _androidOnly = TargetPlatformVariant({TargetPlatform.android});
 const _iosOnly = TargetPlatformVariant({TargetPlatform.iOS});
 
-/// The chip read on the stage (`DocumentScanHost`): ready, the read with
-/// only the ring, done, NFC off, a failed read, the iOS sheet's words.
+/// The chip read on the stage (`DocumentScanHost`): from Start, the read
+/// with only the ring, done, NFC off, a failed read, the iOS sheet's words.
 void main() {
   late _ScriptedReader reader;
   late _RecordingSettingsOpener settingsOpener;
@@ -154,57 +147,33 @@ void main() {
       expect(cancelButton(), findsNothing);
     }, variant: _androidOnly);
 
-    testWidgets("iOS waits for one tap on Start, which opens the NFC sheet; "
-        "then only the ring", (tester) async {
+    testWidgets("iOS: Start on the chip introduction opens the NFC sheet at "
+        "once; then only the ring", (tester) async {
       await pumpScreen(tester);
 
-      expect(reader.readCount, 0);
-      expect(find.text("Ready?"), findsOneWidget);
-      expect(
-        find.text(
-          "Hold your passport against the back of your phone, then tap "
-          "Start.",
-        ),
-        findsOneWidget,
-      );
-      expect(find.text("Start"), findsOneWidget);
-
-      await tester.tap(primaryButton());
-      await tester.pumpAndSettle();
       expect(reader.readCount, 1);
-
-      // The sheet is up: nothing left to start, no words.
+      expect(primaryButton(), findsNothing);
       reader.emit(DocumentReaderConnecting());
       await tester.pumpAndSettle();
       expect(primaryButton(), findsNothing);
-      expect(find.text("Ready?"), findsNothing);
+      expect(find.text("Hold it in place"), findsNothing);
     }, variant: _iosOnly);
 
-    testWidgets("iOS: the sheet cancelled, Ready? and Start again, which "
-        "reads again", (tester) async {
+    testWidgets("iOS: the sheet cancelled, the chip introduction again; its "
+        "Start reads again", (tester) async {
       await pumpScreen(tester);
-      await tester.tap(primaryButton());
-      await tester.pumpAndSettle();
       reader.emit(DocumentReaderCancelled());
-      await tester.pumpAndSettle();
+      await frames(tester);
 
-      expect(find.text("Ready?"), findsOneWidget);
+      expect(find.byKey(const ValueKey("document_stage_chipIntro")), findsOne);
+      expect(find.text("Start"), findsOneWidget);
+      // The cancelled read's reader went with it: a new one reads.
+      final first = reader;
+      reader = _ScriptedReader();
       await tester.tap(primaryButton());
-      await tester.pumpAndSettle();
-      expect(reader.readCount, 2);
-    }, variant: _iosOnly);
-
-    testWidgets("a card says to hold the card against the phone", (
-      tester,
-    ) async {
-      await pumpScreen(tester, mrz: _idCardMrz);
-
-      expect(
-        find.text(
-          "Hold your ID-card against the back of your phone, then tap Start.",
-        ),
-        findsOneWidget,
-      );
+      await h.readChip(tester);
+      expect(first.readCount, 1);
+      expect(reader.readCount, 1);
     }, variant: _iosOnly);
 
     testWidgets("waiting for the tag is still ready", (tester) async {
@@ -363,8 +332,6 @@ void main() {
       tester,
     ) async {
       await pumpScreen(tester);
-      await tester.tap(primaryButton());
-      await tester.pumpAndSettle();
       final message = reader.iosMessages!;
 
       expect(message(DocumentReaderConnecting()), "Hold still");

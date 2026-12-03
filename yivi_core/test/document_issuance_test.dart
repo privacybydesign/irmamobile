@@ -68,7 +68,7 @@ Set<String> _errorPictures(WidgetTester tester) => tester
     .where((name) => name.contains("error/"))
     .toSet();
 
-/// On iOS the read waits for Start, so a test chooses when it begins.
+/// The read starts as the chip comes on (Start on its introduction).
 const _ios = TargetPlatformVariant({TargetPlatform.iOS});
 const _android = TargetPlatformVariant({TargetPlatform.android});
 
@@ -77,11 +77,8 @@ void main() {
   DocumentSheetHarness.mockPrivacyScreen();
   final h = DocumentSheetHarness();
 
-  /// Start on the chip (iOS) and let the read and the issuer answer.
-  Future<void> startRead(WidgetTester tester) async {
-    await tester.tap(find.byKey(const Key("bottom_bar_primary")).last);
-    await h.readChip(tester);
-  }
+  /// The read, started as the chip came on, and the issuer's answers.
+  Future<void> startRead(WidgetTester tester) => h.readChip(tester);
 
   /// Start on the face check's intro.
   Future<void> startFace(WidgetTester tester) async {

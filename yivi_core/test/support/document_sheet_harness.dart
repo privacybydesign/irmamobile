@@ -76,6 +76,7 @@ class DocumentSheetHarness {
     DocumentReader<PassportData> Function()? reader,
     Size size = const Size(390, 844),
     List<Override> overrides = const [],
+    bool moving = false,
   }) async {
     backs = 0;
     tester.view
@@ -97,6 +98,20 @@ class DocumentSheetHarness {
         ),
       ],
     );
+    final app = YiviTheme(
+      builder: (_) => MaterialApp.router(
+        routerConfig: router,
+        localizationsDelegates: [
+          FlutterI18nDelegate(
+            translationLoader: TestTranslationLoader(
+              basePath: "assets/locales",
+              forcedLocale: const Locale("en", "US"),
+            ),
+          ),
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+      ),
+    );
     await pumpTranslated(
       tester,
       ProviderScope(
@@ -112,23 +127,9 @@ class DocumentSheetHarness {
           routerProvider.overrideWithValue(router),
           ...overrides,
         ],
-        // The pictures stand still, and the camera shows its fallback.
-        child: TestContext(
-          child: YiviTheme(
-            builder: (_) => MaterialApp.router(
-              routerConfig: router,
-              localizationsDelegates: [
-                FlutterI18nDelegate(
-                  translationLoader: TestTranslationLoader(
-                    basePath: "assets/locales",
-                    forcedLocale: const Locale("en", "US"),
-                  ),
-                ),
-                ...GlobalMaterialLocalizations.delegates,
-              ],
-            ),
-          ),
-        ),
+        // The pictures stand still, and the camera shows its fallback;
+        // [moving]: they move, as in the app.
+        child: moving ? app : TestContext(child: app),
       ),
     );
     await tester.pumpAndSettle();
@@ -184,7 +185,7 @@ class DocumentSheetHarness {
     await frames(tester);
   }
 
-  /// The passport typed in and Continue: the chip introduction; Next: the
+  /// The passport typed in and Continue: the chip introduction; Start: the
   /// chip.
   Future<void> toChip(WidgetTester tester) async {
     await manualEntry(tester);
@@ -194,7 +195,7 @@ class DocumentSheetHarness {
     await frames(tester);
   }
 
-  /// Straight to the chip of [mrz], as a read from the camera and Next.
+  /// Straight to the chip of [mrz], as a read from the camera and Start.
   Future<void> toChipDirect(WidgetTester tester, ScannedMrz mrz) async {
     flow(mrz.documentType)
       ..read(mrz)

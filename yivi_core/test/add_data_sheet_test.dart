@@ -1799,9 +1799,10 @@ void main() {
         );
         await tester.tap(find.byKey(Key("${credentialId}_tile")));
         await tester.pumpAndSettle();
+        // A document's flow shows no step progress, its details neither.
         expect(
-          find.byKey(const ValueKey(("issue_sheet_progress", 1, 5))),
-          findsOneWidget,
+          find.byKey(const Key("issue_sheet_progress_parts")),
+          findsNothing,
         );
         expect(find.byType(DocumentScanHost), findsNothing);
 

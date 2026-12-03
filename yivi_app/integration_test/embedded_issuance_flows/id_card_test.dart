@@ -206,8 +206,7 @@ void main() {
         fakeIssuer,
       );
 
-      // Android starts the read by itself; iOS waits for a tap on Start.
-      await tapNfcStartOnIos(tester);
+      // The read started from Start on the chip introduction.
       // The read runs behind a privacy-screen suspension, so it takes a
       // platform-channel round trip to get going — more than the microtasks
       // the tap itself drains.

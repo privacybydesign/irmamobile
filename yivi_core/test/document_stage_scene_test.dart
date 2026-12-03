@@ -223,6 +223,7 @@ void main() {
       Pose.framed: 0.4,
       Pose.okc: 0.4,
       Pose.chk: 0.4,
+      Pose.ray: 0.2,
       Pose.cam: 0.2,
       Pose.flt: 0.3,
       Pose.fle: 1.5,
@@ -309,6 +310,21 @@ void main() {
         );
       }
     });
+  });
+
+  test("the sight lines: on in the camera introduction's loop; gone once "
+      "read, before the device and the view swing up", () {
+    for (final s in scenes) {
+      expect(s.layFramed[Pose.ray], 1, reason: name(s));
+      expect(s.intro(s.introAt(0.74))[Pose.ray], 1, reason: name(s));
+      expect(s.layDone[Pose.ray], 0, reason: name(s));
+      for (var ms = 0.0; ms < 0.85 * s.riseDuration; ms += 50) {
+        expect(s.rise(ms)[Pose.ray], 0, reason: "${name(s)} rise at $ms");
+      }
+      // Back by its end, where the device stands (and draws none).
+      expect(s.rise(s.riseDuration)[Pose.ray], 1, reason: name(s));
+      expect(s.rise(s.riseDuration)[Pose.prx], lessThan(1), reason: name(s));
+    }
   });
 
   group("the face check", () {

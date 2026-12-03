@@ -12,7 +12,6 @@ import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/feedback/dialog.dart";
 import "../../../widgets/sheet/sheet.dart";
 import "../../../widgets/sheet/sheet_actions.dart";
-import "../../embedded_issuance_flows/documents/document_flow.dart";
 import "../../error/session_error_screen.dart";
 import "../../error/tx_code_lockout_screen.dart";
 import "../../need_help/support_party.dart";
@@ -352,14 +351,8 @@ class IssueSheetFlow extends ConsumerState<IssueFlowScope>
       issuePlanOf(d, embeddedFlowOf(d.credentialId));
 
   /// How many steps adding [d] takes, for the progress ([IssuePlan.total]);
-  /// a document's own count once its flow has started. Only while the
-  /// sheet builds.
-  int stepsOf(CredentialDescriptor d) => planOf(d).total(
-    documentTotal: switch (now.document) {
-      final type? => ref.watch(documentFlowProvider(type)).total,
-      null => null,
-    },
-  );
+  /// 0 for none.
+  int stepsOf(CredentialDescriptor d) => planOf(d).total;
 
   /// "Add" on the details: Yivi's own e-mail, phone or document steps in the
   /// sheet, or the issuer's website with the sheet waiting for what comes

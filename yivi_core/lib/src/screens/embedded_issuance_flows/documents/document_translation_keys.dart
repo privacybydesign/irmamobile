@@ -31,8 +31,6 @@ extension DocumentTranslationKeys on DocumentType {
   /// `document_flow.nfc.*` texts.
   String get nameKey => "document_flow.document.$keySegment";
 
-  String get instructionKey => "document_flow.instruction.$keySegment";
-
   /// Names the NFC progress ring for screen readers.
   String get readingLabelKey => "document_flow.nfc.reading_label.$keySegment";
 }

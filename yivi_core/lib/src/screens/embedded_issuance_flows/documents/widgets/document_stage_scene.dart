@@ -61,6 +61,9 @@ enum Pose {
   framed,
   okc,
   chk,
+  // The four sight lines from the lens to the document's corners: shown
+  // (1), or gone once the document is read and the stage moves on (0).
+  ray,
   // The document: where its middle is and how far it is laid back (90:
   // flat on the floor); the passport's quarter turn (1: spine across) and
   // its cover (180: open); a card turned over (180: its back up).
@@ -515,6 +518,9 @@ class StageScene {
   late final StagePose layRead;
   late final StagePose layFramed;
 
+  /// [layRead] once the stage moves on to the chip: without sight lines.
+  late final StagePose layDone;
+
   /// The chip introduction's start.
   late final StagePose chip0;
 
@@ -636,6 +642,7 @@ class StageScene {
       Pose.fls: 1,
       Pose.sweep: -1,
       Pose.pulse: -1,
+      Pose.ray: 1,
       Pose.hx: 400,
       Pose.da: 1,
     });
@@ -758,6 +765,7 @@ class StageScene {
       Pose.sweep: -1,
     });
     layFramed = layRead.copyWith({Pose.okc: 0, Pose.chk: 0});
+    layDone = layRead.copyWith({Pose.ray: 0});
     _lay0 = lay(0);
     final frontCam = fit(0, tilt, [
       [floorX - cw / 2, -_lift, 0],
@@ -1096,6 +1104,9 @@ class StageScene {
       Pose.pz: m(a[Pose.pz], 0, kp),
       Pose.prx: 90 * (1 - kr),
       Pose.dz: 0,
+      // No sight lines on the way up; back (unseen, the device upright)
+      // at its end.
+      Pose.ray: tr(0.85, 1, (x) => x),
     };
     if (document.opens) {
       // Slide left, clear of the device; close; turn upright while still

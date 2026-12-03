@@ -970,20 +970,6 @@
       "residence_permit": "verblijfsvergunning",
       "driving_licence": "rijbewijs"
     },
-    "instruction": {
-      "passport": {
-        "tip": "Leg het paspoort niet direct onder een lamp, dan geeft het minder reflectie."
-      },
-      "id_card": {
-        "tip": "Leg de kaart niet direct onder een lamp, dan geeft het minder reflectie."
-      },
-      "residence_permit": {
-        "tip": "Leg de kaart niet direct onder een lamp, dan geeft het minder reflectie."
-      },
-      "driving_licence": {
-        "tip": "Leg het rijbewijs niet direct onder een lamp, dan geeft het minder reflectie."
-      }
-    },
     "nfc": {
       "off_title": "Zet NFC aan",
       "off_body": "Daarmee leest je telefoon de chip in je {document}.",
@@ -1006,7 +992,6 @@
     },
     "stage": {
       "open_camera": "Open camera",
-      "next": "Volgende",
       "intro": {
         "passport": {
           "title": "Lees de code met je camera",
@@ -1059,8 +1044,6 @@
         "image_alt": "Animatie: je {document} gaat tegen de achterkant van je {device}; de ring op het scherm loopt vol en toont een vinkje."
       },
       "ready": {
-        "title": "Klaar?",
-        "body": "Houd je {document} tegen de achterkant van je telefoon en tik op Start.",
         "auto_title": "Houd het op zijn plek",
         "auto_body": "Het lezen begint vanzelf."
       },
@@ -1098,11 +1081,6 @@
       "body": "De gezichtscontrole gaat verder zodra je telefoon weer rechtop is."
     },
     "intro": {
-      "explanation": "We doen nu een korte gezichtscontrole om te bevestigen dat jij de persoon op het document bent.",
-      "tip_camera": "Richt de selfie camera op je gezicht.",
-      "tip_lighting": "Zorg voor voldoende licht.",
-      "tip_look_straight": "Kijk recht in de camera.",
-      "tip_no_accessories": "Verwijder brillen, hoeden, etc.",
       "start": "Start verificatie",
       "head": "Korte gezichtscontrole"
     }
