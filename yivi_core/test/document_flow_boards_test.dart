@@ -257,26 +257,34 @@ void main() {
       await pumpPermission(tester);
 
       expect(find.byType(DocumentIssuanceData), findsOneWidget);
-      expect(find.byKey(const Key("issuance_heading")), findsOneWidget);
+      // Read from the chip: no issuer, the chip line and the check instead.
+      expect(
+        find.textContaining("Gelezen uit de chip van je paspoort"),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key("issuance_read_check")), findsOneWidget);
+      expect(find.textContaining("Van"), findsNothing);
     });
 
     testWidgets("a credential that is no document: its values", (tester) async {
       await pumpPermission(tester, id: "pbdf.pbdf.email");
-      expect(find.byKey(const Key("issuance_heading")), findsOneWidget);
+      expect(find.byKey(const Key("issuance_source")), findsOneWidget);
+      expect(find.textContaining("Van"), findsOneWidget);
+      expect(find.byKey(const Key("issuance_read_check")), findsNothing);
       expect(find.byType(DocumentIssuanceData), findsNothing);
     });
 
     testWidgets("who gives it, the rows and the validity", (tester) async {
       await pumpPermission(tester);
 
-      // Who gives it as the page heading, the data under it.
-      final heading = _styleOf(tester, "Je krijgt een kaartje van");
+      // "Paspoort toevoegen" as the page heading, the data under it.
+      final heading = _styleOf(tester, "Paspoort toevoegen");
       expect(heading.fontSize, 24);
       expect(heading.fontWeight, FontWeight.w700);
       expect(
         tester.getRect(find.byType(DocumentIssuanceData)).top,
         greaterThan(
-          tester.getRect(find.byKey(const Key("issuance_heading"))).bottom,
+          tester.getRect(find.byKey(const Key("issuance_source"))).bottom,
         ),
       );
 
@@ -301,6 +309,8 @@ void main() {
       await pumpPermission(tester);
 
       expect(find.text("Ouder dan 21, niet ouder dan 65"), findsOneWidget);
+      await tester.ensureVisible(find.text("Toon alle leeftijden"));
+      await tester.pumpAndSettle();
       await tester.tap(find.text("Toon alle leeftijden"));
       await tester.pumpAndSettle();
 

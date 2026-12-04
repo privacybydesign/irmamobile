@@ -664,10 +664,6 @@
         "title": "Gegevens toevoegen"
       }
     },
-    "question": {
-      "add_anyway": "Voeg toch toe",
-      "risky_reason": "Voeg dit alleen toe als je {issuer} vertrouwt"
-    },
     "trust": {
       "fact_responsibility": "Toevoegen is je eigen verantwoordelijkheid"
     },
@@ -678,15 +674,19 @@
         "what": "Wat je krijgt"
       }
     },
-    "heading": {
-      "one": "Je krijgt een kaartje van",
-      "many": "Je krijgt {count} kaartjes van"
-    },
     "cards_count": "{count} kaartjes",
-    "bar_subtitle": {
-      "one": "geeft je een kaartje",
-      "many": "geeft je {count} kaartjes"
-    }
+    "title_add_many": "{count} kaartjes toevoegen",
+    "source": {
+      "from": "Van",
+      "semantics": "Van {issuer}, {status}. Meer over deze partij",
+      "chip": {
+        "passport": "Gelezen uit de chip van je paspoort",
+        "idcard": "Gelezen uit de chip van je identiteitskaart",
+        "drivinglicence": "Gelezen uit de chip van je rijbewijs",
+        "residencepermit": "Gelezen uit de chip van je verblijfsvergunning"
+      }
+    },
+    "unknown_issuer": "Uitgever niet bekend bij Yivi"
   },
   "email_issuance": {
     "enter_email": {

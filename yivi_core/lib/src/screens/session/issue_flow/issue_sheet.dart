@@ -170,10 +170,6 @@ class IssueSheetKeys {
   /// question.
   Object issuerLogo(String page) => ("issuer_logo", page, this);
 
-  /// The issuer's card on the permission: once it has gone up under the
-  /// bar, the issuer sticks in a row under the bar.
-  final issuerCard = GlobalKey(debugLabel: "issuer_card");
-
   final _titles = <String, GlobalKey>{};
 
   /// The big heading of [page]: the bar's title shows once it has scrolled

@@ -65,7 +65,7 @@ void main() {
     final panel = find.byKey(const Key("issuance_panel"));
     final column = find.byKey(const Key("issuance_scroll_view"));
 
-    testWidgets("the issuer, the question and the button in the panel, "
+    testWidgets("the card, the title and the button in the panel, "
         "the values at the right", (tester) async {
       await pump(
         tester,
@@ -75,7 +75,7 @@ void main() {
           onGivePermission: () {},
         ),
       );
-      final question = find.byKey(const Key("issuance_question"));
+      final question = find.byKey(const Key("issuance_title"));
       expect(find.descendant(of: panel, matching: question), findsOneWidget);
       expect(find.descendant(of: column, matching: find.text("12A")), findsOne);
       // No bottom bar: the button is at the bottom of the panel.

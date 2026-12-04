@@ -1,0 +1,222 @@
+import "package:material_ui/material_ui.dart";
+
+import "../../../models/credential.dart";
+import "../../../models/requestor_trust.dart";
+import "../../../theme/yivi_palette.dart";
+import "../../../theme/yivi_space.dart";
+import "../../../util/i18n.dart";
+import "../../../widgets/buttons/press_scale.dart";
+import "../requestor/requestor_card.dart";
+
+/// Where the offered cards come from, centred under the title of the
+/// question whether to add them: "Van", the issuer's logo (28) with its
+/// trust badge on the corner, the issuer's name and a chevron. The line is
+/// one button that opens the issuer's page ([onTap]). At large text the
+/// name wraps, the chevron staying on its last line.
+///
+/// For a document read from its chip there is no issuer: a chip icon and
+/// "Gelezen uit de chip van je {document}" instead, not a button.
+class IssuerSourceLine extends StatelessWidget {
+  final TrustedParty? issuer;
+
+  /// The credential type of the document read from its chip.
+  final String? documentCredentialId;
+
+  /// Opens the issuer's page; the line is not a button when null.
+  final VoidCallback? onTap;
+
+  /// The issuer's logo is a hero into the issuer's page
+  /// ([RequestorLogo.heroTag]).
+  final Object? logoHeroTag;
+
+  /// The line for cards from [issuer].
+  const IssuerSourceLine.issuer({
+    super.key,
+    required TrustedParty this.issuer,
+    this.onTap,
+    this.logoHeroTag,
+  }) : documentCredentialId = null;
+
+  /// The line for a document read from its chip ([documentCredentialId]).
+  const IssuerSourceLine.document({
+    super.key,
+    required String this.documentCredentialId,
+  }) : issuer = null,
+       onTap = null,
+       logoHeroTag = null;
+
+  /// The logo's size.
+  static const double logoSize = 28;
+
+  /// The trust badge's size on the logo.
+  static const double badgeSize = 13;
+
+  @override
+  Widget build(BuildContext context) {
+    final issuer = this.issuer;
+    return issuer == null ? _document(context) : _issuer(context, issuer);
+  }
+
+  Widget _document(BuildContext context) {
+    final palette = YiviPalette.of(context);
+    final kind = documentCredentialId!.split(".").last;
+    return ConstrainedBox(
+      key: const Key("issuance_source"),
+      constraints: const BoxConstraints(minHeight: 32),
+      child: Center(
+        child: Text.rich(
+          TextSpan(
+            children: [
+              WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 6),
+                  child: ExcludeSemantics(
+                    child: Icon(
+                      Icons.memory_rounded,
+                      size: 16,
+                      color: palette.successText,
+                    ),
+                  ),
+                ),
+              ),
+              TextSpan(text: context.tr("issuance.source.chip.$kind")),
+            ],
+          ),
+          textAlign: TextAlign.center,
+          style: palette
+              .body(15, weight: FontWeight.w600)
+              .copyWith(height: 20 / 15, color: palette.text),
+        ),
+      ),
+    );
+  }
+
+  Widget _issuer(BuildContext context, TrustedParty issuer) {
+    final palette = YiviPalette.of(context);
+    final style = RequestorTrustStyle.of(context, issuer);
+    final tap = style.trust == RequestorTrust.unevaluated ? null : onTap;
+    final logo = _logo(context, issuer, style);
+    final line = Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: context.tr("issuance.source.from")),
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 7),
+              child: logo,
+            ),
+          ),
+          TextSpan(
+            // A word joiner keeps the chevron on the name's last line.
+            text: tap == null ? issuer.name : "${issuer.name}⁠",
+            style: TextStyle(fontWeight: FontWeight.w600, color: palette.text),
+          ),
+          if (tap != null)
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(start: 4),
+                child: Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: palette.faint,
+                ),
+              ),
+            ),
+        ],
+      ),
+      textAlign: TextAlign.center,
+      style: palette
+          .body(15)
+          .copyWith(height: 20 / 15, color: palette.secondaryText),
+    );
+    final from = context.tr("issuance.source.from");
+    final label = switch (style.label) {
+      final status? when tap != null => context.tr(
+        "issuance.source.semantics",
+        {"issuer": issuer.name, "status": status},
+      ),
+      _ => "$from ${issuer.name}",
+    };
+    final body = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 44),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: YiviSpace.x4,
+          vertical: YiviSpace.x4,
+        ),
+        child: Center(widthFactor: 1, child: line),
+      ),
+    );
+    return Semantics(
+      key: const Key("issuance_source"),
+      button: tap != null,
+      label: label,
+      excludeSemantics: true,
+      child: Center(
+        child: tap == null
+            ? body
+            : PressScale(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: tap,
+                  child: body,
+                ),
+              ),
+      ),
+    );
+  }
+
+  /// The issuer's logo with its trust badge on the corner, ringed in the
+  /// colour of the page; a hero into the issuer's page.
+  Widget _logo(
+    BuildContext context,
+    TrustedParty issuer,
+    RequestorTrustStyle style,
+  ) {
+    // Drawn at one size and scaled, so it grows and shrinks as one as it
+    // flies to and from the issuer's page.
+    final logo = ExcludeSemantics(
+      child: SizedBox.square(
+        key: const Key("issuance_source_logo"),
+        dimension: logoSize,
+        child: FittedBox(
+          child: SizedBox.square(
+            dimension: logoSize,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                requestorAvatar(issuer, size: logoSize),
+                Positioned(
+                  right: -3,
+                  bottom: -3,
+                  child: RequestorTrustBadge(
+                    key: const Key("issuance_source_badge"),
+                    style: style,
+                    size: badgeSize,
+                    ring: YiviPalette.of(context).background,
+                    ringWidth: 2,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final tag = logoHeroTag;
+    if (tag == null) return logo;
+    return Hero(
+      tag: tag,
+      // Also back into the line when the page is swiped back by hand.
+      transitionOnUserGestures: true,
+      flightShuttleBuilder: (_, _, _, _, to) => Material(
+        type: MaterialType.transparency,
+        child: (to.widget as Hero).child,
+      ),
+      child: logo,
+    );
+  }
+}

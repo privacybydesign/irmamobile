@@ -22,8 +22,8 @@ import "disclosure_plan_view.dart"
 /// The way on under an offer.
 ///
 /// - [add]: "Add" ("Add {n} cards").
-/// - [addAnyway]: nobody vouches for the issuer: a neutral "Add anyway",
-///   with the reason above it.
+/// - [addAnyway]: nobody vouches for the issuer: a neutral "Add", with
+///   "Issuer not known to Yivi" above it.
 /// - [addOther]: in the sheet, a card with another value than the request
 ///   asks: a dark "Toch toevoegen", with why above it (2.1).
 /// - [replaceOther]: the same for a card that replaces the one in the app

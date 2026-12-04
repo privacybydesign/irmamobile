@@ -535,12 +535,6 @@ Finder findCredentialCards({bool skipOffstage = true}) =>
       skipOffstage: skipOffstage,
     );
 
-/// Finds the card pictures of the credentials offered on the issuance
-/// permission screen, one per credential, in screen order. Pass one of them
-/// to [evaluateCredentialCard] to check that credential's name, issuer and
-/// attributes ("You will receive").
-/// The offered cards on the issuance permission: the picture (58 wide) on
-/// each card's tile. Not smaller pictures, such as a thumbnail.
 /// The issuance permission: the full-screen one, or its content in the
 /// Change sheet.
 Finder _issuancePage({bool skipOffstage = true}) => find.byWidgetPredicate(
@@ -548,6 +542,12 @@ Finder _issuancePage({bool skipOffstage = true}) => find.byWidgetPredicate(
   skipOffstage: skipOffstage,
 );
 
+/// Finds the card pictures of the credentials offered on the issuance
+/// permission, one per credential: the large card at the top, or each card
+/// of the pile (the first card in front, so drawn last). Not smaller
+/// pictures, such as the 36 wide ones above each card's values or the one
+/// in the bar. Pass one of them to [evaluateCredentialCard] to check that
+/// credential's name, issuer and attributes ("This goes in your app").
 Finder findIssuanceCards({bool skipOffstage = false}) => find.descendant(
   of: _issuancePage(skipOffstage: skipOffstage),
   matching: find.byWidgetPredicate(
@@ -851,27 +851,25 @@ Future<void> evaluateCredentialCard(
         issueUrl: credential.issueUrl,
       );
 
-      // On the issuance permission every card picture is followed by the
-      // attributes of that credential, in the same order.
+      // On the issuance permission the values of each card are under the
+      // card (or the pile) at the top: the list of the same credential.
       final permission = find.ancestor(
         of: rootFinder,
         matching: find.byType(IssuancePermission),
       );
       if (permission.evaluate().isNotEmpty) {
-        final arts = find
+        attributeListFinder = find
             .descendant(
               of: permission,
-              matching: find.byType(CredentialCardArt, skipOffstage: false),
+              matching: find.byWidgetPredicate(
+                (w) =>
+                    w is CardAttributeList &&
+                    w.credentialId == credential.credentialId,
+                skipOffstage: false,
+              ),
               skipOffstage: false,
             )
-            .evaluate()
-            .toList();
-        final lists = find.descendant(
-          of: permission,
-          matching: find.byType(CardAttributeList, skipOffstage: false),
-          skipOffstage: false,
-        );
-        attributeListFinder = lists.at(arts.indexOf(root));
+            .first;
       } else {
         attributeListFinder = find.byWidgetPredicate((_) => false);
         if (attributes != null && attributes.isNotEmpty) {

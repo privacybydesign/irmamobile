@@ -12,35 +12,32 @@ import "../../../widgets/bars/compact_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/credential_card/card_art/card_art_support.dart";
 import "../../../widgets/layout/centred_max_width.dart";
-import "../../../widgets/text/caps_label.dart";
-import "../../embedded_issuance_flows/documents/nfc_credentials.dart";
-import "../layout/session_heading.dart";
+import "../../add_data/add_data_details_content.dart";
 import "../layout/session_layout.dart";
 import "../layout/session_scaffold.dart";
 import "../models/issuance_view_model.dart";
 import "../models/technical_details.dart";
 import "../requestor/requestor_card.dart";
 import "../requestor/requestor_trust_page.dart";
-import "document_issuance_permission.dart";
-import "received_card_tile.dart";
+import "issuance_offer_content.dart";
 
 /// The button that adds an offer of [count] cards.
 String issuanceAddLabel(BuildContext context, int count) => count > 1
     ? context.tr("share.offer.add_many", {"count": "$count"})
     : context.tr("share.offer.add");
 
-/// "Do you want to add this card?" as a page of its own: who issues it (the
-/// logo with its trust badge, the name, the trust label, which opens the
-/// issuer's details in a sheet on top) above the question, the cards with
-/// every value they hold under it, one button at the bottom. The same page
-/// as the question in the Change sheet, full screen.
+/// "{kaartje} toevoegen" as a page of its own, for an issuance that does
+/// not start in a sheet (an issuer's link or QR code): the same content as
+/// the question in the Change sheet ([IssuanceOfferContent]), with the full
+/// screen's own bar and close button, and one button at the bottom. The
+/// line saying where the cards come from opens the issuer's details in a
+/// sheet on top.
 ///
 /// Several cards are added together (an issuance is all or nothing), so
 /// the button says how many. Inside a request ([forRequest]), a note warns
 /// before adding a card whose value that request cannot use. For an issuer
-/// nobody vouches for the top is washed red and the button becomes a
-/// neutral "Add anyway", with the reason above it. A document read from its
-/// chip shows its data as the document flow does ([DocumentIssuanceData]).
+/// Yivi does not know the button is neutral, with "Issuer not known to
+/// Yivi" above it.
 class IssuancePermission extends StatefulWidget {
   final VoidCallback onDismiss;
   final VoidCallback onGivePermission;
@@ -67,11 +64,9 @@ class IssuancePermission extends StatefulWidget {
 }
 
 class _IssuancePermissionState extends State<IssuancePermission> {
-  /// The issuer's card has scrolled under the bar: the compact bar then
-  /// says who gives the card, as the share screen's says who asks.
+  /// The title has scrolled under the bar: the bar then shows its title.
   final _barTitleVisible = ValueNotifier(false);
-  final _headingKey = GlobalKey(debugLabel: "issuance_heading");
-  final _issuerCardKey = GlobalKey(debugLabel: "issuance_issuer_card");
+  final _titleKey = GlobalKey(debugLabel: "issuance_title");
 
   List<Credential> get _cards => widget.issuedCredentials;
 
@@ -110,36 +105,21 @@ class _IssuancePermissionState extends State<IssuancePermission> {
   @override
   Widget build(BuildContext context) {
     final offer = _offer;
-    final isDocument =
-        _cards.isNotEmpty &&
-        _cards.every((c) => credentialRequiresNfc(c.credentialId));
-    final note = IssuanceMismatchNote.maybe(offer);
     final issuer = offer.issuer;
     final risky = offer.risky;
-    final count = _cards.length;
-    final heading = issuer == null
-        ? null
-        : issuanceHeading(
-            context,
-            issuer: issuer,
-            count: count,
-            onTrust: () => _openIssuer(issuer),
-            cardKey: _issuerCardKey,
-            logoHeroTag: requestorLogoHeroTag(issuer),
-          );
-    final values = [
-      const YouGetLabel(),
-      ?note,
-      if (isDocument)
-        for (final card in _cards) DocumentIssuanceData(credential: card)
-      else
-        ...receivedCardTiles(context, offer),
-    ];
-    final reason = risky ? IssuanceRiskyReason(issuer: issuer!) : null;
+    Widget part(AddDataDetailsPart part) => IssuanceOfferContent(
+      offer: offer,
+      part: part,
+      titleKey: _titleKey,
+      onIssuer: issuer == null ? null : () => _openIssuer(issuer),
+      issuerLogoHeroTag: issuer == null ? null : requestorLogoHeroTag(issuer),
+      note: IssuanceMismatchNote.maybe(offer),
+    );
     final button = _button(risky: risky);
 
-    // Held sideways, and on a tablet: who gives it at the left with the
-    // button at its foot; the cards at the right.
+    // Held sideways, and on a tablet: the card, the title and where it
+    // comes from at the left with the button at its foot; the values at
+    // the right.
     if (SessionLayout.of(context).split) {
       return SessionScaffold(
         wide: true,
@@ -148,89 +128,59 @@ class _IssuancePermissionState extends State<IssuancePermission> {
         onDismiss: widget.onDismiss,
         // The body's own context sees the bars.
         body: Builder(
-          builder: (context) => IssuanceTrustWash(
-            on: risky,
-            child: SidewaysLayout(
-              panel: SessionPanel(
-                key: const Key("issuance_panel"),
-                top: heading,
-                above: reason,
-                action: button,
-              ),
-              content: SessionPanelContent(
-                scrollKey: const Key("issuance_scroll_view"),
-                children: values,
-              ),
+          builder: (context) => SidewaysLayout(
+            panel: SessionPanel(
+              key: const Key("issuance_panel"),
+              top: part(AddDataDetailsPart.start),
+              above: risky
+                  ? const IssuanceUnknownIssuer(textAlign: TextAlign.start)
+                  : null,
+              action: button,
+            ),
+            content: SessionPanelContent(
+              scrollKey: const Key("issuance_scroll_view"),
+              children: [part(AddDataDetailsPart.end)],
             ),
           ),
         ),
       );
     }
 
-    final bar = ActionBar(above: reason, actions: [button]);
+    final bar = ActionBar(
+      above: risky ? const IssuanceUnknownIssuer() : null,
+      actions: [button],
+    );
 
     return SessionScaffold(
       appBarTitle: "issuance.title",
       scrollsUnderBars: true,
-      // Once the issuer's name goes under the bar: who gives the card, in
-      // the bar (without an issuer, the bar's title).
-      barTitleVisibility: issuer == null ? _barTitleVisible : null,
-      startBar: issuer == null
-          ? null
-          : CompactBarDropIn(
-              shown: _barTitleVisible,
-              interactive: true,
-              bar: (t) => RequestorCompactBar(
-                onInfo: () => _openIssuer(issuer),
-                requestor: issuer,
-                subtitle: count > 1
-                    ? context.tr("issuance.bar_subtitle.many", {
-                        "count": "$count",
-                      })
-                    : context.tr("issuance.bar_subtitle.one"),
-                opacity: t,
-              ),
-            ),
+      // Once the title goes under the bar, the bar's title.
+      barTitleVisibility: _barTitleVisible,
       edgeShown: _barTitleVisible,
       bottomNavigationBar: bar,
       onDismiss: widget.onDismiss,
-      body: IssuanceTrustWash(
-        on: risky,
-        child: NotificationListener<ScrollNotification>(
-          onNotification: (n) {
-            if (n.depth == 0) {
-              _barTitleVisible.value =
-                  (issuer == null
-                      ? headerUnderBar(context, _headingKey)
-                      // The top of the name, 12 into the card, as on the
-                      // share screen.
-                      : headerUnderBar(context, _issuerCardKey, at: 12)) ??
-                  false;
-            }
-            return false;
-          },
-          child: BarInsetsBuilder(
-            builder: (context, insets) => SingleChildScrollView(
-              key: const Key("issuance_scroll_view"),
-              padding:
-                  insets +
-                  const EdgeInsets.fromLTRB(
-                    YiviSpace.x16,
-                    YiviSpace.x16,
-                    YiviSpace.x16,
-                    YiviSpace.x24,
-                  ),
-              child: CentredMaxWidth(
-                maxWidth: 560,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (heading != null)
-                      KeyedSubtree(key: _headingKey, child: heading),
-                    ...values,
-                  ],
+      body: NotificationListener<ScrollNotification>(
+        onNotification: (n) {
+          if (n.depth == 0) {
+            _barTitleVisible.value =
+                headerUnderBar(context, _titleKey) ?? false;
+          }
+          return false;
+        },
+        child: BarInsetsBuilder(
+          builder: (context, insets) => SingleChildScrollView(
+            key: const Key("issuance_scroll_view"),
+            padding:
+                insets +
+                const EdgeInsets.fromLTRB(
+                  YiviSpace.x16,
+                  YiviSpace.x16,
+                  YiviSpace.x16,
+                  YiviSpace.x24,
                 ),
-              ),
+            child: CentredMaxWidth(
+              maxWidth: 560,
+              child: part(AddDataDetailsPart.all),
             ),
           ),
         ),
@@ -238,13 +188,14 @@ class _IssuancePermissionState extends State<IssuancePermission> {
     );
   }
 
-  /// The way on: add (a neutral "Add anyway" when nobody vouches for the
-  /// issuer). No Cancel: the close button at the top declines.
+  /// The way on: add, neutral when Yivi does not know the issuer. No
+  /// Cancel: the close button at the top declines.
   Widget _button({required bool risky}) {
+    final label = issuanceAddLabel(context, _cards.length);
     if (risky) {
       return PillButton(
         key: const Key("bottom_bar_primary"),
-        label: context.tr("issuance.question.add_anyway"),
+        label: label,
         style: PillStyle.neutral,
         size: PillSize.large,
         onPressed: widget.onGivePermission,
@@ -252,7 +203,7 @@ class _IssuancePermissionState extends State<IssuancePermission> {
     }
     return PrimaryPillButton(
       key: const Key("bottom_bar_primary"),
-      label: issuanceAddLabel(context, _cards.length),
+      label: label,
       onPressed: widget.onGivePermission,
     );
   }
@@ -371,84 +322,23 @@ class _MismatchBox extends StatelessWidget {
   }
 }
 
-/// Who gives the card, at the top of the question whether to add it: "You
-/// get a card from" (or "{n} cards"), and the issuer as a card under it, as
-/// the share screen's requestor: its logo and badge, its name, who vouches
-/// for it; the card opens the issuer's page ([onTrust]).
-Widget issuanceHeading(
-  BuildContext context, {
-  required TrustedParty issuer,
-  required int count,
-  required VoidCallback onTrust,
-  Key? titleKey,
-  GlobalKey? cardKey,
-  Object? logoHeroTag,
-}) => SessionHeading(
-  key: const Key("issuance_heading"),
-  title: count > 1
-      ? context.tr("issuance.heading.many", {"count": "$count"})
-      : context.tr("issuance.heading.one"),
-  titleKey: titleKey ?? const Key("issuance_question"),
-  party: issuer,
-  onInfo: onTrust,
-  cardKey: cardKey,
-  logoHeroTag: logoHeroTag,
-);
-
-/// "This goes in your app", above the cards of an offer.
-class YouGetLabel extends StatelessWidget {
-  const YouGetLabel({super.key});
-
-  @override
-  Widget build(BuildContext context) => CapsLabel(
-    context.tr("data.add.details.you_get"),
-    padding: const EdgeInsets.fromLTRB(
-      YiviSpace.x8,
-      YiviSpace.x24,
-      YiviSpace.x8,
-      YiviSpace.x8,
-    ),
-  );
-}
-
-/// Why adding says "anyway": nobody vouches for [issuer]. In red above the
-/// button.
-class IssuanceRiskyReason extends StatelessWidget {
-  final TrustedParty issuer;
+/// "Issuer not known to Yivi", in red above the button when Yivi does not
+/// know who gives the cards.
+class IssuanceUnknownIssuer extends StatelessWidget {
   final TextAlign textAlign;
 
-  const IssuanceRiskyReason({
-    super.key,
-    required this.issuer,
-    this.textAlign = TextAlign.center,
-  });
+  const IssuanceUnknownIssuer({super.key, this.textAlign = TextAlign.center});
 
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     return Text(
-      context.tr("issuance.question.risky_reason", {"issuer": issuer.name}),
-      key: const Key("issuance_risky_reason"),
+      context.tr("issuance.unknown_issuer"),
+      key: const Key("issuance_unknown_issuer"),
       textAlign: textAlign,
       style: palette
           .body(15, weight: FontWeight.w600)
           .copyWith(color: palette.errorText, height: 20 / 15),
     );
   }
-}
-
-/// A red wash behind the top of the page when nobody vouches for the
-/// issuer, as the share screen has for a requestor nobody vouches for.
-class IssuanceTrustWash extends StatelessWidget {
-  final bool on;
-  final Widget child;
-
-  const IssuanceTrustWash({super.key, required this.on, required this.child});
-
-  @override
-  Widget build(BuildContext context) => TrustWash(
-    on: on,
-    washKey: const Key("issuance_trust_wash"),
-    child: child,
-  );
 }

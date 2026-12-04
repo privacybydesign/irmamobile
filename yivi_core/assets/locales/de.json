@@ -664,10 +664,6 @@
         "title": "Daten hinzufügen"
       }
     },
-    "question": {
-      "add_anyway": "Trotzdem hinzufügen",
-      "risky_reason": "Füge dies nur hinzu, wenn du {issuer} vertraust"
-    },
     "trust": {
       "fact_responsibility": "Das Hinzufügen liegt in deiner eigenen Verantwortung"
     },
@@ -678,15 +674,19 @@
         "what": "Was du bekommst"
       }
     },
-    "heading": {
-      "one": "Du bekommst eine Karte von",
-      "many": "Du bekommst {count} Karten von"
-    },
     "cards_count": "{count} Karten",
-    "bar_subtitle": {
-      "one": "gibt dir eine Karte",
-      "many": "gibt dir {count} Karten"
-    }
+    "title_add_many": "{count} Karten hinzufügen",
+    "source": {
+      "from": "Von",
+      "semantics": "Von {issuer}, {status}. Mehr über diese Partei",
+      "chip": {
+        "passport": "Aus dem Chip deines Reisepasses gelesen",
+        "idcard": "Aus dem Chip deines Personalausweises gelesen",
+        "drivinglicence": "Aus dem Chip deines Führerscheins gelesen",
+        "residencepermit": "Aus dem Chip deines Aufenthaltstitels gelesen"
+      }
+    },
+    "unknown_issuer": "Aussteller Yivi nicht bekannt"
   },
   "email_issuance": {
     "enter_email": {

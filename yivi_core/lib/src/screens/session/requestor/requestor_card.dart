@@ -83,7 +83,20 @@ class RequestorTrustBadge extends StatelessWidget {
   final RequestorTrustStyle style;
   final double size;
 
-  const RequestorTrustBadge({super.key, required this.style, this.size = 26});
+  /// The ring around it: the colour of what it sits on; the card's colour
+  /// when null.
+  final Color? ring;
+
+  /// The ring's width; a tenth of [size] when null.
+  final double? ringWidth;
+
+  const RequestorTrustBadge({
+    super.key,
+    required this.style,
+    this.size = 26,
+    this.ring,
+    this.ringWidth,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -96,8 +109,8 @@ class RequestorTrustBadge extends StatelessWidget {
         fill: fill,
         size: size,
         iconSize: size * 0.55,
-        ring: palette.surface,
-        ringWidth: size / 10,
+        ring: ring ?? palette.surface,
+        ringWidth: ringWidth ?? size / 10,
       ),
     );
   }

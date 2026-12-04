@@ -31,16 +31,15 @@ import "../../add_data/secure_app.dart";
 import "../../embedded_issuance_flows/documents/document_sheet_step.dart";
 import "../../embedded_issuance_flows/widgets/contact_sheet_step.dart";
 import "../disclosure/disclosure_words.dart";
+import "../issuance/issuance_offer_content.dart";
 import "../issuance/issuance_permission.dart";
 import "../issuance/issue_website_step.dart";
 import "../issuance/openid4vci_preauth_txcode_screen.dart";
-import "../issuance/received_card_tile.dart";
 import "../issuance/sheet_card_title.dart";
 import "../models/disclosure_plan_view.dart";
 import "../models/issuance_view_model.dart";
 import "../models/session_view.dart";
 import "../models/technical_details.dart";
-import "../requestor/requestor_card.dart";
 import "../requestor/requestor_trust_page.dart";
 import "../requestor/technical_details_page.dart";
 import "../result/issuance_success_screen.dart";
@@ -524,9 +523,10 @@ class AllowedValuesSection extends StatelessWidget {
   }
 }
 
-/// Step 3: "Do you want to add this data?", the issuance's offer. After
-/// "Add", and under "Success" (sliding away as it comes in), the offer as
-/// it was: the session has moved on by then.
+/// Step 3: "{kaartje} toevoegen", the issuance's offer, laid out as step 1
+/// with the real values ([IssuanceOfferContent]). After "Add", and under
+/// "Success" (sliding away as it comes in), the offer as it was: the
+/// session has moved on by then.
 class IssueOfferPage extends StatelessWidget {
   final IssueSheetFlow flow;
   final int sessionId;
@@ -560,16 +560,14 @@ class IssueOfferPage extends StatelessWidget {
 
     // Inside a request, a card whose value is not what the request needs
     // does not count: trying again comes first, adding it anyway second.
-    // Nobody vouches for the issuer: adding becomes "Add anyway", neutral,
-    // with the reason above it and a red wash at the top, as sharing with a
-    // requestor nobody vouches for.
+    // Nobody vouches for the issuer: adding is neutral, with "Issuer not
+    // known to Yivi" above it.
     final offerState = issuanceOfferOf(
       cards,
       forRequest: flow.host.request,
       retryOnMismatch: true,
     );
     final grant = offer == null ? null : flow.controller.grant;
-    final issuer = offerState.issuer;
     final risky = offerState.risky;
     final action = switch (offerState.primary) {
       IssuancePrimary.addOther || IssuancePrimary.replaceOther => SheetAction(
@@ -585,9 +583,7 @@ class IssueOfferPage extends StatelessWidget {
       ),
       IssuancePrimary.add || IssuancePrimary.addAnyway => SheetAction(
         key: const Key("sheet_issue_add"),
-        label: risky
-            ? context.tr("issuance.question.add_anyway")
-            : issuanceAddLabel(context, cards.length),
+        label: issuanceAddLabel(context, cards.length),
         neutral: risky,
         // Under way once tapped, until "Success" comes in.
         busy: awaiting,
@@ -605,8 +601,9 @@ class IssueOfferPage extends StatelessWidget {
       null => null,
     };
     final sideways = useSheetColumns(context);
-    // Above the button: why it says "anyway" for an issuer nobody vouches
-    // for, or that the value differs from what was asked; else nothing.
+    final align = sideways ? TextAlign.start : TextAlign.center;
+    // Above the button: that the value differs from what was asked, or
+    // that Yivi does not know the issuer; else nothing.
     final requestor = offerState.requestor?.name ?? "";
     final signing = flow.host.request?.type == SessionType.signature;
     final bottom = offerState.mismatched && offerState.link != null
@@ -618,7 +615,7 @@ class IssueOfferPage extends StatelessWidget {
               {"requestor": requestor},
             ),
             key: const Key("add_offer_warning"),
-            textAlign: sideways ? TextAlign.start : TextAlign.center,
+            textAlign: align,
             style: YiviPalette.of(context)
                 .body(14, weight: FontWeight.w600)
                 .copyWith(
@@ -627,38 +624,21 @@ class IssueOfferPage extends StatelessWidget {
                 ),
           )
         : risky
-        ? IssuanceRiskyReason(
-            issuer: issuer!,
-            textAlign: sideways ? TextAlign.start : TextAlign.center,
-          )
+        ? IssuanceUnknownIssuer(textAlign: align)
         : null;
-    final content = offer == null ? null : offerState;
-    final question = issuer == null
-        ? null
-        : issuanceHeading(
-            context,
-            issuer: issuer,
-            count: cards.length,
-            titleKey: keys.title("issuance"),
-            logoHeroTag: keys.issuerLogo("issuance"),
-            cardKey: keys.issuerCard,
-            onTrust: flow.controller.openIssuer,
-          );
+    final ready = offer != null && cards.isNotEmpty;
+    Widget part(AddDataDetailsPart part) => IssuanceOfferContent(
+      offer: offerState,
+      part: part,
+      titleKey: keys.title("issuance"),
+      onIssuer: flow.controller.openIssuer,
+      issuerLogoHeroTag: keys.issuerLogo("issuance"),
+      after: dontAdd,
+    );
     final loading = _loading();
-    // The cards: their values in tiles, the mismatch note above them.
-    List<Widget> cardsAndValues(IssuanceOfferState content) => [
-      const YouGetLabel(),
-      ...receivedCardTiles(
-        context,
-        content,
-        firstHeadKey: keys.title("offered_card"),
-      ),
-      ?dontAdd,
-    ];
-    // The question is the page's heading. Once the first card's head has
-    // scrolled under the bar, the card is in the bar: its picture and name,
-    // or with several the first's picture and how many. The issuer sticks
-    // under the bar once their card has.
+    // The title is the page's heading. Once it has scrolled under the bar,
+    // the card is in the bar: its picture and name, or with several the
+    // first's picture and how many.
     final first = cards.firstOrNull;
     final title = SheetTitle(
       context.tr("issuance.title"),
@@ -676,64 +656,40 @@ class IssueOfferPage extends StatelessWidget {
                   : first.name,
             ),
       centred: true,
-      reveal: first == null
-          ? SheetTitleReveal.under(keys.title("issuance"))
-          : SheetTitleReveal.under(keys.title("offered_card")),
+      reveal: SheetTitleReveal.under(keys.title("issuance")),
     );
     // Back declines this issuance: on the details again, to try again.
     final exits = SheetExits(onBack: flow.back);
-    final page = sideways
-        ? SheetPage.split(
-            title: title,
-            exits: exits,
-            action: action,
-            // The reason stays with the button.
-            bottom: bottom,
-            // A phone held sideways: the issuer and the question at the left
-            // with the button under them; the cards at the right.
-            child: SheetSplit(
-              key: content == null ? null : const Key("sheet_issuance"),
-              start: [?question],
-              end: content == null
-                  ? loading
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: YiviSpace.x8,
-                      children: cardsAndValues(content),
-                    ),
+    if (sideways) {
+      return SheetPage.split(
+        title: title,
+        exits: exits,
+        action: action,
+        // The warning stays with the button.
+        bottom: bottom,
+        // A phone held sideways: the card, the title and where it comes
+        // from at the left with the button under them; the values at the
+        // right.
+        child: SheetSplit(
+          key: ready ? const Key("sheet_issuance") : null,
+          start: [if (ready) part(AddDataDetailsPart.start)],
+          end: ready ? part(AddDataDetailsPart.end) : loading,
+        ),
+      );
+    }
+    return SheetPage.scroll(
+      title: title,
+      exits: exits,
+      padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
+      action: action,
+      bottom: bottom,
+      child: !ready
+          ? loading
+          : KeyedSubtree(
+              key: const Key("sheet_issuance"),
+              child: part(AddDataDetailsPart.all),
             ),
-          )
-        : SheetPage.scroll(
-            title: title,
-            exits: exits,
-            padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
-            action: action,
-            bottom: bottom,
-            underBar: issuer == null
-                ? null
-                : (
-                    row: RequestorCompactBar(
-                      requestor: issuer,
-                      onInfo: flow.controller.openIssuer,
-                      subtitle: cards.length > 1
-                          ? context.tr("issuance.bar_subtitle.many", {
-                              "count": "${cards.length}",
-                            })
-                          : context.tr("issuance.bar_subtitle.one"),
-                    ),
-                    after: keys.issuerCard,
-                  ),
-            child: content == null || question == null
-                ? loading
-                : KeyedSubtree(
-                    key: const Key("sheet_issuance"),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [question, ...cardsAndValues(content)],
-                    ),
-                  ),
-          );
-    return IssuanceTrustWash(on: risky, child: page);
+    );
   }
 }
 

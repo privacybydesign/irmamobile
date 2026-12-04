@@ -661,10 +661,6 @@
         "title": "Add data"
       }
     },
-    "question": {
-      "add_anyway": "Add anyway",
-      "risky_reason": "Only add this if you trust {issuer}"
-    },
     "trust": {
       "fact_responsibility": "Adding it is your own responsibility"
     },
@@ -675,15 +671,19 @@
         "what": "What you get"
       }
     },
-    "heading": {
-      "one": "You get a card from",
-      "many": "You get {count} cards from"
-    },
     "cards_count": "{count} cards",
-    "bar_subtitle": {
-      "one": "gives you a card",
-      "many": "gives you {count} cards"
-    }
+    "title_add_many": "Add {count} cards",
+    "source": {
+      "from": "From",
+      "semantics": "From {issuer}, {status}. More about this party",
+      "chip": {
+        "passport": "Read from your passport's chip",
+        "idcard": "Read from your ID card's chip",
+        "drivinglicence": "Read from your driving licence's chip",
+        "residencepermit": "Read from your residence permit's chip"
+      }
+    },
+    "unknown_issuer": "Issuer not known to Yivi"
   },
   "email_issuance": {
     "enter_email": {

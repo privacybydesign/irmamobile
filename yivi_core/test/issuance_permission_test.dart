@@ -12,15 +12,19 @@ import "package:yivi_core/src/data/session_repository.dart";
 import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/credential_store.dart";
 import "package:yivi_core/src/models/event.dart";
+import "package:yivi_core/src/models/requestor_trust.dart";
 import "package:yivi_core/src/models/session_state.dart";
 import "package:yivi_core/src/providers/irma_repository_provider.dart";
 import "package:yivi_core/src/providers/preferences_provider.dart";
 import "package:yivi_core/src/providers/session_state_provider.dart";
 import "package:yivi_core/src/screens/session/issuance/issuance_permission.dart";
 import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
+import "package:yivi_core/src/screens/session/requestor/requestor_trust_page.dart";
 import "package:yivi_core/src/screens/session/result/card_pile.dart";
 import "package:yivi_core/src/screens/session/session_screen.dart";
+import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
 import "package:yivi_core/src/widgets/credential_card/attribute_groups/driving_licence/driving_licence_categories_renderer.dart";
+import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
 import "package:yivi_core/src/widgets/surfaces/status_chip.dart";
 
 import "missing_data_fixtures.dart";
@@ -120,9 +124,8 @@ void main() {
     ]),
   ];
 
-  testWidgets("one card: who gives it, and the card with every value", (
-    tester,
-  ) async {
+  testWidgets("one card: the card, its title, where it comes from and every "
+      "value", (tester) async {
     await _pump(
       tester,
       IssuancePermission(
@@ -132,20 +135,41 @@ void main() {
       ),
     );
 
-    // The same question page as in the Change sheet.
-    final heading = find.byKey(const Key("issuance_heading"));
+    // The same page as in the Change sheet: the card large at the top, the
+    // title under it, then "From", the issuer's logo with its badge and
+    // the name.
+    final hero = find.byKey(const Key("issuance_hero"));
+    expect(hero, findsOneWidget);
+    expect(tester.getSize(hero).width, 312);
+    expect(find.text("Add Card email"), findsOneWidget);
+    final source = find.byKey(const Key("issuance_source"));
     expect(
-      find.descendant(of: heading, matching: find.text("You get a card from")),
+      tester.getRect(source).top,
+      greaterThan(tester.getRect(find.text("Add Card email")).bottom),
+    );
+    final line = tester.widget<RichText>(
+      find.descendant(of: source, matching: find.byType(RichText)).first,
+    );
+    expect(line.text.toPlainText(), contains("From"));
+    expect(line.text.toPlainText(), contains("Gemeente"));
+    expect(
+      tester.getSize(find.byKey(const Key("issuance_source_logo"))),
+      const Size(28, 28),
+    );
+    final badge = tester.widget<RequestorTrustBadge>(
+      find.byKey(const Key("issuance_source_badge")),
+    );
+    expect(badge.style.trust, RequestorTrust.yivi);
+    expect(badge.size, 13);
+    expect(
+      find.bySemanticsLabel(
+        "From Gemeente, Registered with Yivi. More about this party",
+      ),
       findsOneWidget,
     );
-    expect(
-      find.descendant(of: heading, matching: find.text("Gemeente")),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: heading, matching: find.text("Registered with Yivi")),
-      findsOneWidget,
-    );
+    // No lead sentence and no issuer block any more.
+    expect(find.text("You get a card from"), findsNothing);
+    expect(find.byKey(const Key("session_requestor_header")), findsNothing);
     expect(find.text("THIS GOES IN YOUR APP"), findsOneWidget);
     expect(find.byKey(const Key("issuance_card_0")), findsOneWidget);
     expect(find.text("Add"), findsOneWidget);
@@ -171,13 +195,35 @@ void main() {
       ),
     );
 
-    expect(find.text("You get 3 cards from"), findsOneWidget);
-    for (final i in [0, 1, 2]) {
-      expect(find.byKey(Key("issuance_card_$i")), findsOneWidget);
+    expect(find.text("Add 3 cards"), findsNWidgets(2));
+    expect(find.byType(CardPile), findsOneWidget);
+    expect(find.byKey(const Key("issuance_hero")), findsNothing);
+    // The first card in front: drawn last.
+    final pile = tester
+        .widgetList<CredentialCardArt>(
+          find.descendant(
+            of: find.byType(CardPile),
+            matching: find.byType(CredentialCardArt),
+          ),
+        )
+        .toList();
+    expect(pile.last.credential, email);
+    // No "This goes in your app": per card its picture and name in caps.
+    expect(find.text("THIS GOES IN YOUR APP"), findsNothing);
+    for (final (i, name) in ["CARD EMAIL", "CARD PHONE", "CARD NAME"].indexed) {
+      final card = find.byKey(Key("issuance_card_$i"));
+      expect(card, findsOneWidget);
+      expect(find.descendant(of: card, matching: find.text(name)), findsOne);
+      final picture = tester.widget<CredentialCardArt>(
+        find.descendant(of: card, matching: find.byType(CredentialCardArt)),
+      );
+      expect(picture.width, 36);
     }
     expect(find.text("Anna"), findsOneWidget);
 
-    await tester.tap(find.text("Add 3 cards"));
+    await tester.ensureVisible(find.byKey(const Key("bottom_bar_primary")));
+
+    await tester.tap(find.byKey(const Key("bottom_bar_primary")));
     expect(added, 1);
   });
 
@@ -230,9 +276,8 @@ void main() {
     expect(find.descendant(of: table, matching: find.text("C")), findsNothing);
   });
 
-  testWidgets("the band under the bar comes with who gives the card", (
-    tester,
-  ) async {
+  testWidgets("the band and the bar's title come once the title has "
+      "scrolled away", (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 844);
     addTearDown(tester.view.reset);
@@ -254,36 +299,27 @@ void main() {
       ),
     );
     final band = find.byKey(const Key("scroll_edge_band"));
-    final bar = find.byKey(const Key("requestor_compact_bar"));
     final scroll = find.byKey(const Key("issuance_scroll_view"));
+    double barTitle() => tester
+        .widget<AnimatedOpacity>(find.byKey(const Key("irma_app_bar_title")))
+        .opacity;
     expect(band, findsNothing);
-    expect(bar, findsNothing);
-    // Under the bar, but the large title still shows.
-    await tester.drag(scroll, const Offset(0, -12));
-    await tester.pumpAndSettle();
-    expect(band, findsNothing);
-    expect(bar, findsNothing);
-    // Past the issuer's name: who gives the card in the bar, as on the
-    // share screen, and the band with it.
-    await tester.drag(scroll, const Offset(0, -400));
+    expect(barTitle(), 0);
+    // No issuer under the bar any more.
+    expect(find.byKey(const Key("requestor_compact_bar")), findsNothing);
+    // Past the title: the bar's title, and the band with it.
+    await tester.drag(scroll, const Offset(0, -500));
     await tester.pumpAndSettle();
     expect(band, findsOneWidget);
-    expect(
-      find.descendant(of: bar, matching: find.text("Gemeente")),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: bar, matching: find.text("gives you 4 cards")),
-      findsOneWidget,
-    );
+    expect(barTitle(), 1);
+    expect(find.byKey(const Key("requestor_compact_bar")), findsNothing);
     await tester.drag(scroll, const Offset(0, 800));
     await tester.pumpAndSettle();
     expect(band, findsNothing);
-    expect(bar, findsNothing);
   });
 
-  testWidgets("the issuer's logo is a hero into its page, as the "
-      "requestor's on the share screen", (tester) async {
+  testWidgets("the source line opens the issuer's page, its logo a hero into "
+      "it", (tester) async {
     await _pump(
       tester,
       IssuancePermission(
@@ -296,7 +332,7 @@ void main() {
       (w) => w is Hero && w.tag == requestorLogoHeroTag(testParty("Gemeente")),
     );
     expect(logo, findsOneWidget);
-    await tester.tap(find.byKey(const Key("session_requestor_info")));
+    await tester.tap(find.byKey(const Key("issuance_source")));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     // In flight: the logo goes from the card into the page.
@@ -305,7 +341,8 @@ void main() {
       findsWidgets,
     );
     await tester.pumpAndSettle();
-    // On the page, and back in the card under it (offstage) to fly back to.
+    expect(find.byType(RequestorTrustPage), findsOneWidget);
+    // On the page, and back in the line under it (offstage) to fly back to.
     expect(
       find.byWidgetPredicate(
         (w) =>
@@ -460,13 +497,11 @@ void main() {
     expect(find.byKey(const Key("issuance_mismatch")), findsOneWidget);
     expect(buttonLabel(tester), "Add");
     expect(find.text("Try again"), findsNothing);
-    expect(find.text("Add anyway"), findsNothing);
-    expect(find.byKey(const Key("issuance_risky_reason")), findsNothing);
+    expect(find.byKey(const Key("issuance_unknown_issuer")), findsNothing);
   });
 
-  testWidgets("nobody vouches for the issuer: Add anyway, with the reason", (
-    tester,
-  ) async {
+  testWidgets("nobody vouches for the issuer: a neutral Add, with the "
+      "unknown-issuer text above it and a red badge", (tester) async {
     var granted = 0;
     await _pump(
       tester,
@@ -490,10 +525,150 @@ void main() {
       ),
     );
 
-    expect(buttonLabel(tester), "Add anyway");
-    expect(find.byKey(const Key("issuance_risky_reason")), findsOneWidget);
+    expect(buttonLabel(tester), "Add");
+    expect(
+      tester
+          .widget<PillButton>(find.byKey(const Key("bottom_bar_primary")))
+          .style,
+      PillStyle.neutral,
+    );
+    final unknown = find.byKey(const Key("issuance_unknown_issuer"));
+    expect(tester.widget<Text>(unknown).data, "Issuer not known to Yivi");
+    expect(
+      tester.getRect(unknown).bottom,
+      lessThanOrEqualTo(
+        tester.getRect(find.byKey(const Key("bottom_bar_primary"))).top,
+      ),
+    );
+    expect(
+      tester
+          .widget<RequestorTrustBadge>(
+            find.byKey(const Key("issuance_source_badge")),
+          )
+          .style
+          .trust,
+      RequestorTrust.unknown,
+    );
+    // No red wash, no confirmation.
+    expect(find.byKey(const Key("issuance_trust_wash")), findsNothing);
     await tester.tap(find.byKey(const Key("bottom_bar_primary")));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
     expect(granted, 1);
+  });
+
+  testWidgets("an unknown issuer whose card does not count: the mismatch "
+      "note wins, the badge stays red", (tester) async {
+    final bank = Credential(
+      credentialId: "bank",
+      hash: "hash-bank",
+      name: "Card bank",
+      issuer: testParty("Somebody", verified: false),
+      credentialInstanceIds: const {},
+      batchInstanceCountsRemaining: const {},
+      attributes: [_value("bic", "BIC", "INGBNL2A")],
+      revoked: false,
+      revocationSupported: false,
+      issueUrl: null,
+    );
+    await _pump(
+      tester,
+      IssuancePermission(
+        issuedCredentials: [bank],
+        forRequest: testSession(
+          missing: [
+            testMissing([
+              [
+                _wanted(
+                  "bank",
+                  attributes: [
+                    Attribute(
+                      claimPath: ["bic"],
+                      displayName: "BIC",
+                      requestedValue: AttributeValue(
+                        type: AttributeType.string,
+                        string: "RABONL2U",
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ]),
+          ],
+        ),
+        onDismiss: () {},
+        onGivePermission: () {},
+      ),
+    );
+
+    expect(find.byKey(const Key("issuance_mismatch")), findsOneWidget);
+    expect(find.byKey(const Key("issuance_unknown_issuer")), findsNothing);
+    expect(
+      tester
+          .widget<RequestorTrustBadge>(
+            find.byKey(const Key("issuance_source_badge")),
+          )
+          .style
+          .trust,
+      RequestorTrust.unknown,
+    );
+  });
+
+  testWidgets("a card that expires: Valid until as its last row", (
+    tester,
+  ) async {
+    final expiring = Credential(
+      credentialId: "email",
+      hash: "hash-email",
+      name: "Card email",
+      issuer: testParty("Gemeente"),
+      credentialInstanceIds: const {},
+      batchInstanceCountsRemaining: const {},
+      attributes: [_value("email", "Email address", "me@example.com")],
+      revoked: false,
+      revocationSupported: false,
+      issueUrl: null,
+      expiryDate: DateTime(2031, 8, 2).millisecondsSinceEpoch ~/ 1000,
+    );
+    await _pump(
+      tester,
+      IssuancePermission(
+        issuedCredentials: [expiring],
+        onDismiss: () {},
+        onGivePermission: () {},
+      ),
+    );
+
+    final row = find.byKey(const Key("issuance_valid_until"));
+    expect(
+      find.descendant(of: row, matching: find.text("Valid until")),
+      findsOne,
+    );
+    expect(
+      tester.getRect(row).top,
+      greaterThan(tester.getRect(find.text("me@example.com")).bottom),
+    );
+    // In the values block, not on a tile head.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key("issuance_card_0")),
+        matching: row,
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets("a card that does not expire: no Valid until", (tester) async {
+    await _pump(
+      tester,
+      IssuancePermission(
+        issuedCredentials: [email],
+        onDismiss: () {},
+        onGivePermission: () {},
+      ),
+    );
+
+    expect(find.byKey(const Key("issuance_valid_until")), findsNothing);
   });
 
   testWidgets("a matching value needs no warning", (tester) async {

@@ -14,6 +14,7 @@ import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/credential_store.dart";
 import "package:yivi_core/src/models/protocol.dart";
+import "package:yivi_core/src/models/requestor_trust.dart";
 import "package:yivi_core/src/models/session.dart";
 import "package:yivi_core/src/models/session_state.dart";
 import "package:yivi_core/src/models/session_user_interaction.dart";
@@ -35,10 +36,14 @@ import "package:yivi_core/src/screens/add_data/add_data_sheet.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document_scan_host.dart";
 import "package:yivi_core/src/screens/error/session_error_screen.dart";
 import "package:yivi_core/src/screens/error/tx_code_lockout_screen.dart";
+import "package:yivi_core/src/screens/session/issuance/document_issuance_permission.dart";
 import "package:yivi_core/src/screens/session/issue_flow/issue_sheet.dart";
+import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
+import "package:yivi_core/src/screens/session/result/card_pile.dart";
 import "package:yivi_core/src/theme/theme.dart";
 import "package:yivi_core/src/widgets/buttons/close_button.dart";
 import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
+import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
 import "package:yivi_core/src/widgets/credential_card/credential_type_thumbnail.dart";
 import "package:yivi_core/src/widgets/feedback/spinner.dart";
 import "package:yivi_core/src/widgets/input/search_input.dart";
@@ -760,7 +765,7 @@ void main() {
       // irmago is adding the card: the page does not change.
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 16));
-        expect(find.byKey(const Key("issuance_heading")), findsOneWidget);
+        expect(find.byKey(const Key("issuance_title")), findsOneWidget);
         expect(add, findsOneWidget);
         expect(
           find.descendant(of: _sheet, matching: find.byType(Spinner)),
@@ -776,9 +781,7 @@ void main() {
       expect(find.byKey(const Key("sheet_added_text")), findsOneWidget);
     });
 
-    testWidgets("scrolled, the issuer sticks in a row under the bar", (
-      tester,
-    ) async {
+    testWidgets("scrolled, no issuer row under the bar", (tester) async {
       final (_, nested) = await openWebsite(tester, size: const Size(390, 380));
       // Low enough that the offer scrolls the issuer's card under the bar.
       tester.view.physicalSize = const Size(390, 330);
@@ -789,7 +792,7 @@ void main() {
       final row = find.byKey(const Key("glass_sheet_under_bar"));
       expect(row, findsNothing);
 
-      final heading = find.byKey(const Key("issuance_heading"));
+      final heading = find.byKey(const Key("issuance_title"));
       final scrollable = find
           .ancestor(of: heading, matching: find.byType(Scrollable))
           .first;
@@ -797,22 +800,9 @@ void main() {
       expect(position.maxScrollExtent, greaterThan(0));
       position.jumpTo(position.maxScrollExtent);
       await tester.pumpAndSettle();
-      expect(row, findsOneWidget);
-      expect(
-        find.descendant(
-          of: row,
-          matching: find.byKey(const Key("requestor_compact_bar")),
-        ),
-        findsOneWidget,
-      );
-      // It hangs under the bar, over the content: the heading stays where
-      // the scroll put it.
-      final bar = tester.getRect(find.byKey(const Key("glass_sheet_title")));
-      expect(tester.getRect(row).top, greaterThan(bar.bottom));
-
-      position.jumpTo(0);
-      await tester.pumpAndSettle();
+      // Where the card comes from is on the page only, under the title.
       expect(row, findsNothing);
+      expect(find.byKey(const Key("requestor_compact_bar")), findsNothing);
     });
 
     testWidgets("the issuer's page comes in as a page of the sheet, the "
@@ -825,7 +815,7 @@ void main() {
       await tester.pumpAndSettle();
       final card = find.descendant(
         of: _sheet,
-        matching: find.byKey(const Key("session_requestor_info")),
+        matching: find.byKey(const Key("issuance_source")),
       );
       final small = _logoWidths(tester).single;
       await tester.tap(card);
@@ -874,7 +864,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: _sheet,
-          matching: find.byKey(const Key("session_requestor_info")),
+          matching: find.byKey(const Key("issuance_source")),
         ),
       );
       await tester.pumpAndSettle();
@@ -901,9 +891,192 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key("issuer_trust_page")), findsNothing);
-      expect(find.byKey(const Key("issuance_heading")), findsOneWidget);
+      expect(find.byKey(const Key("issuance_title")), findsOneWidget);
       expect(find.byKey(const Key("sheet_issue_add")), findsOneWidget);
       expect(_logoWidths(tester), [small]);
+    });
+
+    /// The offer of [cards] in the sheet, after the website.
+    Future<void> toOffer(WidgetTester tester, List<Credential> cards) async {
+      final (_, nested) = await openWebsite(tester);
+      comeBack(tester);
+      nested.add(
+        SessionState(
+          id: _nestedId,
+          protocol: "irma",
+          type: SessionType.issuance,
+          status: SessionStatus.requestPermission,
+          requestor: _party("Your Municipality"),
+          offeredCredentials: cards,
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets("the offer as step 1 with the values: the card, its title, "
+        "From and the issuer, what goes in the app; no issuer block", (
+      tester,
+    ) async {
+      await toOffer(tester, [
+        testCredential(
+          type: "pbdf.gemeente.personalData",
+          hash: "issued-personal",
+          name: "Personal data",
+          issuerName: "Your Municipality",
+          attributes: [stringAttr("Name", "Anna")],
+        ),
+      ]);
+      final offer = find.byKey(const Key("sheet_issuance"));
+      final hero = find.descendant(
+        of: offer,
+        matching: find.byKey(const Key("issuance_hero")),
+      );
+      expect(tester.getSize(hero).width, 312);
+      expect(
+        find.descendant(of: offer, matching: find.text("Add Personal data")),
+        findsOneWidget,
+      );
+      final source = find.descendant(
+        of: offer,
+        matching: find.byKey(const Key("issuance_source")),
+      );
+      expect(
+        find.descendant(of: source, matching: find.textContaining("From")),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: source,
+          matching: find.textContaining("Your Municipality"),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text("THIS GOES IN YOUR APP"), findsOneWidget);
+      expect(find.text("Anna"), findsOneWidget);
+      expect(find.text("You get a card from"), findsNothing);
+      expect(
+        find.descendant(
+          of: offer,
+          matching: find.byKey(const Key("session_requestor_header")),
+        ),
+        findsNothing,
+      );
+      expect(find.byKey(const Key("issuance_unknown_issuer")), findsNothing);
+      final add = find.byKey(const Key("sheet_issue_add"));
+      expect(find.descendant(of: add, matching: find.text("Add")), findsOne);
+      expect(tester.widget(add), isA<PrimaryPillButton>());
+    });
+
+    testWidgets("an issuer Yivi does not know: the red badge, the text above "
+        "the button, and a neutral Add", (tester) async {
+      final card = testCredential(
+        type: "pbdf.gemeente.personalData",
+        hash: "issued-personal",
+        name: "Personal data",
+      );
+      await toOffer(tester, [
+        Credential(
+          credentialId: card.credentialId,
+          hash: card.hash,
+          name: card.name,
+          issuer: TrustedParty(
+            id: "somebody",
+            name: "Somebody",
+            url: null,
+            parent: null,
+            verified: false,
+          ),
+          credentialInstanceIds: card.credentialInstanceIds,
+          batchInstanceCountsRemaining: const {},
+          attributes: const [],
+          revoked: false,
+          revocationSupported: false,
+          issueUrl: null,
+        ),
+      ]);
+      expect(
+        tester
+            .widget<RequestorTrustBadge>(
+              find.byKey(const Key("issuance_source_badge")),
+            )
+            .style
+            .trust,
+        RequestorTrust.unknown,
+      );
+      final unknown = find.byKey(const Key("issuance_unknown_issuer"));
+      expect(tester.widget<Text>(unknown).data, "Issuer not known to Yivi");
+      final add = find.byKey(const Key("sheet_issue_add"));
+      expect(tester.getRect(unknown).bottom, lessThan(tester.getRect(add).top));
+      expect(find.descendant(of: add, matching: find.text("Add")), findsOne);
+      expect(tester.widget<PillButton>(add).style, PillStyle.neutral);
+      expect(find.byKey(const Key("issuance_trust_wash")), findsNothing);
+    });
+
+    testWidgets("several cards: the pile, a head per card, Add 2 cards", (
+      tester,
+    ) async {
+      await toOffer(tester, [
+        testCredential(
+          type: "pbdf.gemeente.personalData",
+          hash: "issued-personal",
+          name: "Personal data",
+          attributes: [stringAttr("Name", "Anna")],
+        ),
+        testCredential(
+          type: "pbdf.gemeente.address",
+          hash: "issued-address",
+          name: "Address",
+          attributes: [stringAttr("City", "Rijnstad")],
+        ),
+      ]);
+      final offer = find.byKey(const Key("sheet_issuance"));
+      expect(
+        find.descendant(of: offer, matching: find.byType(CardPile)),
+        findsOneWidget,
+      );
+      expect(find.text("Add 2 cards"), findsWidgets);
+      expect(find.text("THIS GOES IN YOUR APP"), findsNothing);
+      for (final (i, name) in ["PERSONAL DATA", "ADDRESS"].indexed) {
+        final card = find.byKey(Key("issuance_card_$i"));
+        expect(find.descendant(of: card, matching: find.text(name)), findsOne);
+      }
+      // The pile's cards count as offered cards; the heads' pictures not.
+      final big = find.descendant(
+        of: offer,
+        matching: find.byWidgetPredicate(
+          (w) => w is CredentialCardArt && w.width >= 50,
+        ),
+      );
+      expect(big, findsNWidgets(2));
+      expect(
+        find.descendant(
+          of: find.byKey(const Key("sheet_issue_add")),
+          matching: find.text("Add 2 cards"),
+        ),
+        findsOne,
+      );
+    });
+
+    testWidgets("a document read from its chip: the check on the card, the "
+        "chip line instead of the issuer", (tester) async {
+      await toOffer(tester, [
+        testCredential(
+          type: "pbdf.pbdf.passport",
+          hash: "issued-passport",
+          name: "Passport",
+          attributes: [stringAttr("Document number", "SPECI2021")],
+          expiryDate: DateTime(2031, 8, 2).millisecondsSinceEpoch ~/ 1000,
+        ),
+      ]);
+      expect(find.byKey(const Key("issuance_read_check")), findsOneWidget);
+      expect(
+        find.textContaining("Read from your passport's chip"),
+        findsOneWidget,
+      );
+      expect(find.textContaining("From"), findsNothing);
+      expect(find.byType(DocumentIssuanceData), findsOneWidget);
+      // The document's cells, not a Valid until row.
+      expect(find.byKey(const Key("issuance_valid_until")), findsNothing);
     });
 
     testWidgets("Success says so in the bar", (tester) async {
@@ -954,7 +1127,8 @@ void main() {
       comeBack(tester);
       nested.add(issuance(SessionStatus.requestPermission));
       await tester.pumpAndSettle();
-      expect(find.text("You get a card from"), findsOneWidget);
+      expect(find.text("Add Personal data"), findsWidgets);
+      expect(find.byKey(const Key("issuance_source")), findsOneWidget);
       await tester.tap(find.byKey(const Key("sheet_issue_add")));
       await tester.pump();
       final granted = calls.interactions.last;
@@ -1150,7 +1324,7 @@ void main() {
         expect(cardInBar(tester, top("details_info_page_how")), 1);
       });
 
-      testWidgets("the question whether to add it: once the card's head has "
+      testWidgets("the question whether to add it: once the title has "
           "scrolled away", (tester) async {
         final (_, nested) = await openWebsite(tester);
         comeBack(tester);
@@ -1182,7 +1356,7 @@ void main() {
         );
         expect(cardInBar(tester, page), 0);
         await tester.drag(
-          find.byKey(const Key("issuance_heading")),
+          find.byKey(const Key("issuance_title")),
           const Offset(0, -500),
         );
         await tester.pumpAndSettle();
@@ -1195,14 +1369,8 @@ void main() {
           ),
           findsOneWidget,
         );
-        // The issuer stays in its row under the bar; the card is in the bar
-        // above it, not on it.
-        final row = find.byKey(const Key("glass_sheet_under_bar"));
-        expect(row, findsOneWidget);
-        expect(
-          tester.getRect(find.byKey(const Key("sheet_card_title"))).bottom,
-          lessThanOrEqualTo(tester.getRect(row).top + 1),
-        );
+        // No issuer row under the bar any more.
+        expect(find.byKey(const Key("glass_sheet_under_bar")), findsNothing);
       });
     });
 

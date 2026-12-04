@@ -661,10 +661,6 @@
         "title": "Ajouter des données"
       }
     },
-    "question": {
-      "add_anyway": "Ajouter quand même",
-      "risky_reason": "N'ajoutez ceci que si vous faites confiance à {issuer}"
-    },
     "trust": {
       "fact_responsibility": "Vous l'ajoutez sous votre propre responsabilité"
     },
@@ -675,15 +671,19 @@
         "what": "Ce que vous obtenez"
       }
     },
-    "heading": {
-      "one": "Vous recevez une carte de",
-      "many": "Vous recevez {count} cartes de"
-    },
     "cards_count": "{count} cartes",
-    "bar_subtitle": {
-      "one": "vous donne une carte",
-      "many": "vous donne {count} cartes"
-    }
+    "title_add_many": "Ajouter {count} cartes",
+    "source": {
+      "from": "De",
+      "semantics": "De {issuer}, {status}. En savoir plus sur cette partie",
+      "chip": {
+        "passport": "Lu sur la puce de votre passeport",
+        "idcard": "Lu sur la puce de votre carte d'identité",
+        "drivinglicence": "Lu sur la puce de votre permis de conduire",
+        "residencepermit": "Lu sur la puce de votre titre de séjour"
+      }
+    },
+    "unknown_issuer": "Émetteur inconnu de Yivi"
   },
   "email_issuance": {
     "enter_email": {
