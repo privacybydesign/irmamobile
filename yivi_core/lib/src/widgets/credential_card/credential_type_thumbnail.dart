@@ -27,8 +27,9 @@ Credential exampleCredentialOf(
   issueUrl: descriptor.issueURL,
 );
 
-/// A credential type as a small card: its own card art, in place of the
-/// round logo. [owned] puts a green check on its corner (the user has one
+/// A credential type as a small card: [CredentialTypeCard] (its own card
+/// art with a dashed slot where each value will be), in place of the round
+/// logo. [owned] puts a green check on its corner (the user has one
 /// already). Excluded from semantics: the row around it says what it is.
 class CredentialTypeThumbnail extends StatelessWidget {
   final CredentialDescriptor descriptor;
@@ -64,8 +65,8 @@ class CredentialTypeThumbnail extends StatelessWidget {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            CredentialCardArt(
-              credential: exampleCredentialOf(descriptor),
+            CredentialTypeCard(
+              descriptor: descriptor,
               width: width,
               greyedOut: greyedOut,
             ),
@@ -93,17 +94,20 @@ class CredentialTypeThumbnail extends StatelessWidget {
 
 /// A credential type as a full-size card, as it will be in the app once
 /// added: its own card art with every field's label and, where its value
-/// will be, an empty dashed slot ([CredentialCardArt.placeholders]). The
-/// hero of the details of a card to add. Excluded from semantics: the page
-/// names the card and lists its fields.
+/// will be, an empty dashed slot ([CredentialCardArt.placeholders]). Every
+/// card that has no values yet is drawn this way: the hero of the details
+/// of a card to add, and small as [CredentialTypeThumbnail]. Excluded from
+/// semantics: the page names the card and lists its fields.
 class CredentialTypeCard extends StatelessWidget {
   final CredentialDescriptor descriptor;
   final double width;
+  final bool greyedOut;
 
   const CredentialTypeCard({
     super.key,
     required this.descriptor,
     required this.width,
+    this.greyedOut = false,
   });
 
   @override
@@ -111,6 +115,7 @@ class CredentialTypeCard extends StatelessWidget {
     child: CredentialCardArt(
       credential: exampleCredentialOf(descriptor, withFields: true),
       width: width,
+      greyedOut: greyedOut,
       placeholders: true,
     ),
   );
