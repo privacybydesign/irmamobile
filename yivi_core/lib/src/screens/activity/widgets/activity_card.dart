@@ -39,6 +39,10 @@ class ActivityCard extends ConsumerWidget {
   /// Only the time, not the day: in a list with a header per day.
   final bool timeOnly;
 
+  /// The small pictures of the cards that went along, under the text: on
+  /// the Activity tab, not on a card's own details (that card is the page).
+  final bool showCards;
+
   /// Opens the entry: on the Activity tab, or over the card for a card's
   /// activity.
   final VoidCallback onTap;
@@ -50,6 +54,7 @@ class ActivityCard extends ConsumerWidget {
     this.focusCard,
     this.divider = false,
     this.timeOnly = false,
+    this.showCards = true,
     required this.onTap,
   });
 
@@ -191,7 +196,7 @@ class ActivityCard extends ConsumerWidget {
                                 .body(14)
                                 .copyWith(color: palette.heading),
                           ),
-                          if (entry.cards.isNotEmpty)
+                          if (showCards && entry.cards.isNotEmpty)
                             Padding(
                               padding: const EdgeInsets.only(top: YiviSpace.x4),
                               child: ActivityCardThumbs(entry: entry),

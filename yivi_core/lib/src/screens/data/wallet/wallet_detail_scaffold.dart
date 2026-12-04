@@ -4,7 +4,6 @@ import "package:flutter/cupertino.dart" show CupertinoIcons;
 import "package:material_ui/material_ui.dart";
 
 import "../../../theme/yivi_palette.dart";
-import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/bars/scroll_edge.dart";
@@ -36,9 +35,11 @@ class WalletDetailScaffold extends StatefulWidget {
   /// Key of the close button, for tests.
   final Key closeKey;
 
-  /// Shown left of the close button, e.g. a compact title once the header
-  /// has scrolled away. Gets the opacity the close button has.
-  final Widget Function(BuildContext context, double opacity)? barBuilder;
+  /// Centred in the bar, e.g. the card and its name once the header has
+  /// scrolled away. Kept clear of the close button on both sides, so it
+  /// stays on the screen's centre line. Gets the opacity the close button
+  /// has.
+  final Widget Function(BuildContext context, double opacity)? titleBuilder;
 
   /// The card transition the page is part of: it moves the page, closing
   /// closes it, and the bar shows only while the card is open.
@@ -49,8 +50,12 @@ class WalletDetailScaffold extends StatefulWidget {
     required this.builder,
     required this.closeKey,
     required this.transition,
-    this.barBuilder,
+    this.titleBuilder,
   });
+
+  /// How far in from each side of the bar the title stays: the close
+  /// button's room (its inset, the button and a gap), on both sides.
+  static const double titleInset = 16 + YiviIconButton.size + 8;
 
   @override
   State<WalletDetailScaffold> createState() => _WalletDetailScaffoldState();
@@ -190,6 +195,8 @@ class _WalletDetailScaffoldState extends State<WalletDetailScaffold>
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     final padding = MediaQuery.paddingOf(context);
+    // The same on both sides, so the title stays centred.
+    final sideInset = max(padding.left, padding.right);
     final transition = widget.transition;
     final chrome = Listenable.merge([
       _pull,
@@ -238,6 +245,20 @@ class _WalletDetailScaffoldState extends State<WalletDetailScaffold>
                     ScrollEdgeBand(under: under, opacity: chromeOpacity()),
               ),
               bar: [
+                // The title, centred on the screen and clear of the button.
+                if (widget.titleBuilder != null)
+                  Positioned(
+                    top: padding.top + YiviAppBar.buttonTop,
+                    height: YiviIconButton.size,
+                    left: WalletDetailScaffold.titleInset + sideInset,
+                    right: WalletDetailScaffold.titleInset + sideInset,
+                    child: AnimatedBuilder(
+                      animation: chrome,
+                      builder: (context, _) => Center(
+                        child: widget.titleBuilder!(context, chromeOpacity()),
+                      ),
+                    ),
+                  ),
                 // Inside the safe area: clear of the Dynamic Island or an
                 // unfolded phone's side panel.
                 Positioned(
@@ -249,17 +270,7 @@ class _WalletDetailScaffoldState extends State<WalletDetailScaffold>
                     animation: chrome,
                     builder: (context, _) => Row(
                       children: [
-                        // A little in from the edge.
-                        const SizedBox(width: YiviSpace.x12),
-                        Expanded(
-                          child:
-                              widget.barBuilder?.call(
-                                context,
-                                chromeOpacity(),
-                              ) ??
-                              const SizedBox.shrink(),
-                        ),
-                        const SizedBox(width: YiviSpace.x8),
+                        const Spacer(),
                         Builder(
                           builder: (context) {
                             // Opened from a notification or a search: no +

@@ -165,8 +165,6 @@
     "no_data": "No data",
     "valid_until": "Valid until",
     "indefinite_validity": "Indefinite",
-    "expires_on": "Expires on {date}",
-    "expired_on": "Expired on {date}",
     "date_at_time": "{date} at {time}",
     "sharable": "Sharable",
     "sharable_count": "{count} times left",
@@ -213,7 +211,17 @@
       "item": "{label} {number}",
       "place": "{index} of {count}"
     },
-    "deprecated": "This data is no longer issued, so you cannot renew it. Go to Add data to see which data you can get now."
+    "deprecated": "This data is no longer issued, so you cannot renew it. Go to Add data to see which data you can get now.",
+    "notice": {
+      "expires": "Expires {date}",
+      "expires_today": "Expires today",
+      "expired": "Expired {date}",
+      "revoked": "Revoked by the issuer",
+      "used_up": "No shares left",
+      "few_left": "{count} shares left",
+      "not_obtainable_usable": "You can't reobtain it in Yivi. Go back to {issuer} for a new one.",
+      "not_obtainable_unusable": "You can no longer share it. Go back to {issuer} for a new one."
+    }
   },
   "data": {
     "add": {
@@ -1325,8 +1333,7 @@
     },
     "search": {
       "contains": "Contains {label}",
-      "more": "{count} more",
-      "found": "Found: {label}"
+      "more": "{count} more"
     },
     "detail": {
       "back_to_cards": "Go back to all cards",
@@ -1335,7 +1342,6 @@
       "activity_empty": "No activity for this card yet",
       "siblings": "Your {count} cards of this type",
       "valid_until": "Valid until {date}",
-      "valid_indefinitely": "Valid indefinitely",
       "sharable_explanation": "Each share uses a fresh copy, so verifiers cannot link your shares to each other.",
       "issued_by": "Issued by",
       "format": "Format",
@@ -1351,7 +1357,11 @@
       "shared_times-2": "Shared {count} times",
       "with_parties-0": "with {count} parties",
       "with_parties-1": "with 1 party",
-      "with_parties-2": "with {count} parties"
+      "with_parties-2": "with {count} parties",
+      "about": "About this card",
+      "no_end_date": "No end date",
+      "status": "Status",
+      "expired_on_label": "Expired on"
     },
     "title": "Your data",
     "count-0": "{count} cards",

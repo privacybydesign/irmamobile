@@ -415,7 +415,14 @@ class PillButton extends StatelessWidget {
   }
 }
 
-enum SmallPillTone { tint, primary }
+enum SmallPillTone {
+  tint,
+  primary,
+
+  /// On a tinted strip (a card's notice): the surface colour, its label in
+  /// the strip's ink ([SmallPill.ink]).
+  onTint,
+}
 
 /// A small action inside content: "Change", "Add", "Add a new …", "Why?".
 /// 32 high and at least 44 wide, Open Sans 13 semibold. It takes no more
@@ -426,14 +433,46 @@ class SmallPill extends StatelessWidget {
   final VoidCallback? onPressed;
   final SmallPillTone tone;
 
+  /// A 14 pt icon before the label ("↻ Reobtain").
+  final IconData? icon;
+
+  /// The label's colour for [SmallPillTone.onTint].
+  final Color? ink;
+
   const SmallPill({
     super.key,
     required this.label,
     required this.onPressed,
     this.tone = SmallPillTone.tint,
+    this.icon,
+    this.ink,
   });
 
   static const double height = 32;
+  static const double _side = 14;
+  static const double _iconSize = 14;
+  static const double _gap = 6;
+
+  static TextStyle _style(YiviPalette palette) =>
+      palette.body(13, weight: FontWeight.w600);
+
+  /// How wide a pill with [label] (and an icon) is, at the current text
+  /// size: for a row that decides whether it fits beside a text.
+  static double widthOf(
+    BuildContext context,
+    String label, {
+    bool withIcon = false,
+  }) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final text = TextPainter(
+      text: TextSpan(text: label, style: _style(YiviPalette.of(context))),
+      textDirection: Directionality.of(context),
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    final icon = withIcon ? scaler.scale(_iconSize) + _gap : 0.0;
+    return math.max(44, 2 * _side + icon + text.width.ceilToDouble());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -441,6 +480,7 @@ class SmallPill extends StatelessWidget {
     final (Color fill, Color fg) = switch (tone) {
       SmallPillTone.tint => (palette.tint, palette.link),
       SmallPillTone.primary => (palette.primary, Colors.white),
+      SmallPillTone.onTint => (palette.surface, ink ?? palette.text),
     };
     final pill = Material(
       color: fill,
@@ -454,21 +494,25 @@ class SmallPill extends StatelessWidget {
           heightFactor: 1,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
-              14,
+              _side,
               YiviSpace.x4,
-              14,
+              _side,
               YiviSpace.x4,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
-              spacing: 6,
+              spacing: _gap,
               children: [
+                if (icon != null)
+                  Icon(
+                    icon,
+                    size: MediaQuery.textScalerOf(context).scale(_iconSize),
+                    color: fg,
+                  ),
                 Flexible(
                   child: Text(
                     label,
-                    style: palette
-                        .body(13, weight: FontWeight.w600)
-                        .copyWith(color: fg),
+                    style: _style(palette).copyWith(color: fg),
                   ),
                 ),
               ],

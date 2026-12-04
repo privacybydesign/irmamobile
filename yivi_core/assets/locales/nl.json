@@ -165,8 +165,6 @@
     "no_data": "Geen gegevens",
     "valid_until": "Geldig tot",
     "indefinite_validity": "Onbepaalde tijd",
-    "expires_on": "Verloopt op: {date}",
-    "expired_on": "Verlopen op {date}",
     "date_at_time": "{date} om {time}",
     "sharable": "Deelbaar",
     "sharable_count": "Nog {count} keer",
@@ -213,7 +211,17 @@
       "item": "{label} {number}",
       "place": "{index} van {count}"
     },
-    "deprecated": "Deze gegevens worden niet meer uitgegeven, dus je kunt ze niet vernieuwen. Bij Gegevens toevoegen zie je welke gegevens je nu kunt ophalen."
+    "deprecated": "Deze gegevens worden niet meer uitgegeven, dus je kunt ze niet vernieuwen. Bij Gegevens toevoegen zie je welke gegevens je nu kunt ophalen.",
+    "notice": {
+      "expires": "Verloopt op {date}",
+      "expires_today": "Verloopt vandaag",
+      "expired": "Verlopen op {date}",
+      "revoked": "Ingetrokken door de uitgever",
+      "used_up": "Niet meer te delen",
+      "few_left": "Nog {count} keer te delen",
+      "not_obtainable_usable": "Je kunt dit kaartje niet opnieuw ophalen in Yivi. Ga terug naar {issuer} voor een nieuw kaartje.",
+      "not_obtainable_unusable": "Je kunt het niet meer delen. Ga terug naar {issuer} voor een nieuw kaartje."
+    }
   },
   "data": {
     "add": {
@@ -1328,8 +1336,7 @@
     },
     "search": {
       "contains": "Bevat {label}",
-      "more": "nog {count}",
-      "found": "Gevonden: {label}"
+      "more": "nog {count}"
     },
     "detail": {
       "back_to_cards": "Ga terug naar alle kaartjes",
@@ -1338,7 +1345,6 @@
       "activity_empty": "Nog geen activiteit voor dit kaartje",
       "siblings": "Je {count} kaartjes van dit type",
       "valid_until": "Geldig tot {date}",
-      "valid_indefinitely": "Onbeperkt geldig",
       "sharable_explanation": "Bij elke keer delen wordt een nieuwe kopie gebruikt, zodat verifiers je deelacties niet aan elkaar kunnen koppelen.",
       "issued_by": "Uitgegeven door",
       "format": "Formaat",
@@ -1354,7 +1360,11 @@
       "shared_times-2": "{count} keer gedeeld",
       "with_parties-0": "met {count} partijen",
       "with_parties-1": "met 1 partij",
-      "with_parties-2": "met {count} partijen"
+      "with_parties-2": "met {count} partijen",
+      "about": "Over dit kaartje",
+      "no_end_date": "Geen einddatum",
+      "status": "Status",
+      "expired_on_label": "Verlopen op"
     },
     "title": "Je gegevens",
     "count-0": "{count} kaartjes",

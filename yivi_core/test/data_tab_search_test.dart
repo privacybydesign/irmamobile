@@ -491,13 +491,13 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets("opens on the found field, with a chip that names it", (
+    testWidgets("opens on the found field, lit in place: no chip names it", (
       tester,
     ) async {
       await open(tester, found: claimPathKey(["Field 17"]));
 
-      // The chip's text follows its icon.
-      expect(find.textContaining("Found: Field 17"), findsOneWidget);
+      expect(find.byKey(const Key("credential_detail_found")), findsNothing);
+      expect(find.textContaining("Found: Field 17"), findsNothing);
       final row = tester.getRect(find.text("v17"));
       expect(row.top, greaterThan(0));
       expect(row.bottom, lessThan(844));

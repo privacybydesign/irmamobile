@@ -86,6 +86,7 @@ class CardActivitySection extends ConsumerWidget {
                   key: Key("card_activity_${logKey(log)}"),
                   logEntry: log,
                   focusCard: ActivityCardRef.of(credential),
+                  showCards: false,
                   divider: i < entries.length - 1 || more,
                   onTap: () => pushCardActivityEntry(context, log),
                 ),

@@ -165,8 +165,6 @@
     "no_data": "Aucune donnée",
     "valid_until": "Valable jusqu'au",
     "indefinite_validity": "Illimitée",
-    "expires_on": "Expire le {date}",
-    "expired_on": "Expiré le {date}",
     "date_at_time": "{date} à {time}",
     "sharable": "Partageable",
     "sharable_count": "{count} partages restants",
@@ -213,7 +211,17 @@
       "item": "{label} {number}",
       "place": "{index} sur {count}"
     },
-    "deprecated": "Ces données ne sont plus émises, vous ne pouvez donc pas les renouveler. Dans Ajouter des données, vous voyez quelles données vous pouvez obtenir maintenant."
+    "deprecated": "Ces données ne sont plus émises, vous ne pouvez donc pas les renouveler. Dans Ajouter des données, vous voyez quelles données vous pouvez obtenir maintenant.",
+    "notice": {
+      "expires": "Expire le {date}",
+      "expires_today": "Expire aujourd'hui",
+      "expired": "Expirée le {date}",
+      "revoked": "Révoquée par l'émetteur",
+      "used_up": "Plus aucun partage",
+      "few_left": "{count} partages restants",
+      "not_obtainable_usable": "Vous ne pouvez pas l'obtenir à nouveau dans Yivi. Retournez chez {issuer} pour en obtenir une nouvelle.",
+      "not_obtainable_unusable": "Vous ne pouvez plus la partager. Retournez chez {issuer} pour en obtenir une nouvelle."
+    }
   },
   "data": {
     "add": {
@@ -1325,8 +1333,7 @@
     },
     "search": {
       "contains": "Contient {label}",
-      "more": "{count} de plus",
-      "found": "Trouvé : {label}"
+      "more": "{count} de plus"
     },
     "detail": {
       "back_to_cards": "Retour à toutes les cartes",
@@ -1335,7 +1342,6 @@
       "activity_empty": "Pas encore d'activité pour cette carte",
       "siblings": "Vos {count} cartes de ce type",
       "valid_until": "Valable jusqu'au {date}",
-      "valid_indefinitely": "Valable sans limite de durée",
       "sharable_explanation": "Chaque partage utilise une nouvelle copie, pour que les vérificateurs ne puissent pas relier vos partages entre eux.",
       "issued_by": "Émise par",
       "format": "Format",
@@ -1351,7 +1357,11 @@
       "shared_times-2": "Partagée {count} fois",
       "with_parties-0": "avec {count} partie",
       "with_parties-1": "avec 1 partie",
-      "with_parties-2": "avec {count} parties"
+      "with_parties-2": "avec {count} parties",
+      "about": "À propos de cette carte",
+      "no_end_date": "Pas de date de fin",
+      "status": "Statut",
+      "expired_on_label": "Expirée le"
     },
     "title": "Vos données",
     "count-0": "{count} carte",

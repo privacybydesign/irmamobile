@@ -8,6 +8,7 @@ import "package:yivi_core/src/models/log_entry.dart";
 import "package:yivi_core/src/models/protocol.dart";
 import "package:yivi_core/src/providers/activity_providers.dart";
 import "package:yivi_core/src/providers/wallet_cards_provider.dart";
+import "package:yivi_core/src/screens/activity/widgets/activity_card.dart";
 import "package:yivi_core/src/screens/data/credential_detail/card_activity_section.dart";
 import "package:yivi_core/src/screens/data/credential_detail/credential_detail_screen.dart";
 import "package:yivi_core/src/screens/home/widgets/home_tab.dart";
@@ -190,6 +191,26 @@ void main() {
       findsOneWidget,
     );
     expect(find.text("See all (7)"), findsOneWidget);
+  });
+
+  testWidgets("the card's rows show no card pictures (the card is the "
+      "page); the same row on the Activity tab does", (tester) async {
+    await pump(tester);
+    expect(find.byType(ActivityCard), findsWidgets);
+    expect(find.byType(ActivityCardThumbs), findsNothing);
+
+    await pumpHome(
+      tester,
+      repo: repo,
+      overrides: <Override>[
+        credentialOrderControllerProvider.overrideWith(
+          () => _FixedOrder([_card]),
+        ),
+      ],
+      home: ActivityCard(logEntry: log.first, onTap: () {}),
+    );
+    await settle(tester);
+    expect(find.byType(ActivityCardThumbs), findsOneWidget);
   });
 
   testWidgets("a row opens the entry over the card; back returns", (

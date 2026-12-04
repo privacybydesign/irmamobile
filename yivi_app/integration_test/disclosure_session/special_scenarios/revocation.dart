@@ -100,7 +100,7 @@ Future<void> revocationTest(
   final credentialDetailFinder = findCredentialDetail();
   expect(credentialDetailFinder, findsOneWidget);
 
-  // The detail view shows the revoked card (Revoked chip, Reobtain button).
+  // The detail view shows the revoked card (Revoked notice, Reobtain pill).
   await evaluateCredentialCard(
     tester,
     credentialDetailFinder,

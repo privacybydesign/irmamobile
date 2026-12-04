@@ -10,7 +10,6 @@ import "../../../providers/wallet_cards_provider.dart";
 import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
-import "../../../theme/yivi_tone.dart";
 import "../../../util/adaptive_layout.dart";
 import "../../../util/after_frame.dart";
 import "../../../util/date_formatter.dart";
@@ -27,10 +26,11 @@ import "../../../widgets/credential_card/models/credential_card_status.dart";
 import "../../../widgets/feedback/app_toast.dart";
 import "../../../widgets/layout/centred_max_width.dart";
 import "../../../widgets/layout/two_pane.dart";
-import "../../../widgets/surfaces/status_chip.dart";
+import "../../../widgets/surfaces/card_notice.dart";
 import "../../../widgets/surfaces/surface_card.dart";
 import "../../../widgets/text/section_header.dart";
 import "../../add_data/add_data_sheet.dart";
+import "../../session/issuance/sheet_card_title.dart";
 import "../../session/requestor/requestor_card.dart";
 import "../../session/requestor/requestor_trust_page.dart";
 import "../card_transition/card_transition.dart";
@@ -126,16 +126,21 @@ class _CredentialDetailScreenState
     return WalletDetailScaffold(
       transition: transition,
       closeKey: const Key("credential_detail_done"),
-      barBuilder: credential == null
+      // The small card and its name, centred, as in the add data details.
+      titleBuilder: credential == null
           ? null
           : (context, opacity) => CompactBarDropIn(
               shown: _scrolledPast,
-              bar: (t) => CompactBar(
+              bar: (t) => Opacity(
                 key: const Key("credential_compact_bar"),
-                opacity: opacity * t,
-                leading: CredentialCardArt(credential: credential, width: 44),
-                title: credential.name,
-                subtitle: TextSpan(text: credential.issuer.name),
+                opacity: (opacity * t).clamp(0.0, 1.0),
+                child: SheetCardTitle(
+                  picture: CredentialCardArt(
+                    credential: credential,
+                    width: SheetCardTitle.pictureWidth,
+                  ),
+                  name: credential.name,
+                ),
               ),
             ),
       builder: (context, physics) {
@@ -386,6 +391,7 @@ class _Details extends ConsumerWidget {
         ? null
         : DateTime.fromMillisecondsSinceEpoch(credential.issuanceDate! * 1000);
     final canReobtain = (credential.issueUrl ?? "").isNotEmpty;
+    final notice = _notice(context, status, lang);
     final canDelete = credential.credentialInstanceIds.isNotEmpty;
     final foundLabel = credential.attributes
         .firstWhereOrNull((a) => claimPathKey(a.claimPath) == found)
@@ -418,22 +424,9 @@ class _Details extends ConsumerWidget {
             child: _Title(credential: credential, size: 24),
           ),
         ],
-        const SizedBox(height: YiviSpace.x16),
-        Wrap(
-          spacing: YiviSpace.x8,
-          runSpacing: YiviSpace.x8,
-          children: [
-            if (foundLabel != null)
-              StatusChip(
-                key: const Key("credential_detail_found"),
-                label: context.tr("wallet.search.found", {"label": foundLabel}),
-                tone: YiviTone.info,
-                icon: Icons.search_rounded,
-              ),
-            _validityChip(context, status, lang),
-            StatusChip(label: source),
-          ],
-        ),
+        // What is wrong with the card, if anything: one notice, no chips.
+        // The field a search found is lit in Details itself.
+        if (notice != null) ...[const SizedBox(height: 20), notice],
         if (siblings.length > 1) ...[
           heading(
             "wallet.detail.siblings",
@@ -575,37 +568,34 @@ class _Details extends ConsumerWidget {
             logoHeroTag: (requestorLogoHeroTag(credential.issuer), context),
           ),
         ),
-        const SizedBox(height: YiviSpace.x24),
-        _AboutRow(label: context.tr("wallet.detail.format"), value: format),
-        _AboutRow(
-          label: context.tr("wallet.detail.card_design"),
-          value: source,
+        heading("wallet.detail.about"),
+        SurfaceCard(
+          clipBehavior: Clip.antiAlias,
+          padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
+          child: Column(
+            children: [
+              _validityRow(context, status, lang),
+              if (issued != null)
+                _AboutRow(
+                  label: context.tr("wallet.detail.added"),
+                  value: printableDate(issued, lang),
+                ),
+              _AboutRow(
+                key: const Key("credential_detail_format"),
+                valueKey: const Key("credential_detail_format_value"),
+                label: context.tr("wallet.detail.format"),
+                value: format,
+              ),
+              _AboutRow(
+                label: context.tr("wallet.detail.card_design"),
+                value: source,
+              ),
+            ],
+          ),
         ),
-        if (issued != null)
-          _AboutRow(
-            label: context.tr("wallet.detail.added"),
-            value: printableDate(issued, lang),
-          ),
         const SizedBox(height: YiviSpace.x24),
-        // A type that is no longer issued has no issue URL, so no way to get
-        // it again: when the card would want renewing, say why.
-        if (status.showDeprecated)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              YiviSpace.x4,
-              0,
-              YiviSpace.x4,
-              YiviSpace.x16,
-            ),
-            child: Text(
-              context.tr("credential.deprecated"),
-              key: const Key("credential_detail_deprecated"),
-              style: palette
-                  .body(14)
-                  .copyWith(height: 20 / 14, color: palette.secondaryText),
-            ),
-          ),
-        if (canReobtain && !credential.deprecated)
+        // A card with a notice gets it again from the notice.
+        if (canReobtain && !credential.deprecated && notice == null)
           PillButton(
             key: const Key("credential_detail_reobtain"),
             style: PillStyle.neutral,
@@ -631,45 +621,118 @@ class _Details extends ConsumerWidget {
     );
   }
 
-  Widget _validityChip(
+  /// The notice under the card's name when something is wrong with it, or
+  /// null. Revoked, then expired, then used up, then expiring, then few
+  /// shares left. It offers to get the card again when Yivi can; else it
+  /// sends the user back to the issuer, or says the type is no longer issued.
+  Widget? _notice(
     BuildContext context,
     CredentialCardStatus status,
     String lang,
   ) {
     final expiry = status.expiryDate?.dateTime;
-    if (status.revoked) {
-      return StatusChip(
-        label: context.tr("credential.revoked"),
-        tone: YiviTone.danger,
-        icon: Icons.block,
-      );
-    }
-    if (status.isExpired && expiry != null) {
-      return StatusChip(
-        label: context.tr("credential.expired_on", {
-          "date": printableDate(expiry, lang),
+    final timeState = status.timeExpireState;
+    final sharesState = status.instanceExpireState;
+    final (
+      CardNoticeTone tone,
+      IconData icon,
+      String title,
+      bool usable,
+    ) = switch (()) {
+      _ when status.revoked => (
+        CardNoticeTone.danger,
+        Icons.block_rounded,
+        context.tr("credential.notice.revoked"),
+        false,
+      ),
+      _ when timeState == ExpireState.expired && expiry != null => (
+        CardNoticeTone.danger,
+        Icons.schedule_rounded,
+        context.tr("credential.notice.expired", {
+          "date": printableDayMonth(expiry, lang),
         }),
-        tone: YiviTone.danger,
-        icon: Icons.warning_amber_rounded,
-      );
-    }
-    if (status.hasWarning && expiry != null) {
-      return StatusChip(
-        label: context.tr("credential.expires_on", {
-          "date": printableDate(expiry, lang),
+        false,
+      ),
+      _ when sharesState == ExpireState.expired => (
+        CardNoticeTone.danger,
+        Icons.schedule_rounded,
+        context.tr("credential.notice.used_up"),
+        false,
+      ),
+      _ when timeState == ExpireState.almostExpired && expiry != null => (
+        CardNoticeTone.warning,
+        Icons.schedule_rounded,
+        isToday(expiry)
+            ? context.tr("credential.notice.expires_today")
+            : context.tr("credential.notice.expires", {
+                "date": printableDayMonth(expiry, lang),
+              }),
+        true,
+      ),
+      _ when sharesState == ExpireState.almostExpired => (
+        CardNoticeTone.warning,
+        Icons.schedule_rounded,
+        context.tr("credential.notice.few_left", {
+          "count": "${status.instanceCount}",
         }),
-        tone: YiviTone.warning,
-        icon: Icons.schedule,
-      );
-    }
-    return StatusChip(
-      label: expiry == null
-          ? context.tr("wallet.detail.valid_indefinitely")
-          : context.tr("wallet.detail.valid_until", {
-              "date": printableDate(expiry, lang),
-            }),
-      tone: YiviTone.success,
-      icon: Icons.check,
+        true,
+      ),
+      _ => (CardNoticeTone.warning, Icons.schedule_rounded, "", true),
+    };
+    if (title.isEmpty) return null;
+
+    final reobtain = status.showReobtain;
+    final issuer = {"issuer": credential.issuer.name};
+    return CardNotice(
+      key: const Key("credential_detail_notice"),
+      tone: tone,
+      icon: icon,
+      title: title,
+      message: reobtain
+          ? null
+          : status.deprecated
+          ? context.tr("credential.deprecated")
+          : usable
+          ? context.tr("credential.notice.not_obtainable_usable", issuer)
+          : context.tr("credential.notice.not_obtainable_unusable", issuer),
+      messageKey: status.deprecated
+          ? const Key("credential_detail_deprecated")
+          : null,
+      actionLabel: reobtain ? context.tr("credential.options.reobtain") : null,
+      actionIcon: Icons.refresh_rounded,
+      actionKey: const Key("credential_detail_reobtain"),
+      onAction: () => obtainAgain(context, card: credential),
+    );
+  }
+
+  /// The first row of About this card: until when it is valid, since when
+  /// it is expired, or that it is revoked. Never tinted: the notice says
+  /// what is wrong.
+  Widget _validityRow(
+    BuildContext context,
+    CredentialCardStatus status,
+    String lang,
+  ) {
+    final expiry = status.expiryDate?.dateTime;
+    final (String label, String value) = status.revoked
+        ? (context.tr("wallet.detail.status"), context.tr("credential.revoked"))
+        : status.timeExpireState == ExpireState.expired && expiry != null
+        ? (
+            context.tr("wallet.detail.expired_on_label"),
+            printableDate(expiry, lang),
+          )
+        : (
+            context.tr("credential.valid_until"),
+            expiry == null
+                ? context.tr("wallet.detail.no_end_date")
+                : printableDate(expiry, lang),
+          );
+    return _AboutRow(
+      key: const Key("credential_detail_validity"),
+      valueKey: const Key("credential_detail_validity_value"),
+      label: label,
+      value: value,
+      first: true,
     );
   }
 
@@ -785,38 +848,67 @@ class _FoundFieldState extends State<_FoundField> {
   Widget build(BuildContext context) => widget.builder(_key);
 }
 
+/// A row of About this card: the label at the start in grey, the value at
+/// the end in the text colour, with a divider above all but the first.
 class _AboutRow extends StatelessWidget {
   final String label;
   final String value;
+  final Key? valueKey;
+  final bool first;
 
-  const _AboutRow({required this.label, required this.value});
+  const _AboutRow({
+    super.key,
+    required this.label,
+    required this.value,
+    this.valueKey,
+    this.first = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: YiviSpace.x4,
-        vertical: YiviSpace.x4,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: first ? null : Border(top: BorderSide(color: palette.divider)),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: YiviSpace.x16,
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: palette.body(14).copyWith(color: palette.secondaryText),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 46),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: LayoutBuilder(
+            builder: (context, constraints) => Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: YiviSpace.x16,
+              children: [
+                // At most half the row: the value keeps room at large text.
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: constraints.maxWidth / 2,
+                  ),
+                  child: Text(
+                    label,
+                    style: palette
+                        .body(15)
+                        .copyWith(
+                          height: 21 / 15,
+                          color: palette.secondaryText,
+                        ),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    value,
+                    key: valueKey,
+                    textAlign: TextAlign.end,
+                    style: palette
+                        .body(15, weight: FontWeight.w600)
+                        .copyWith(height: 21 / 15, color: palette.text),
+                  ),
+                ),
+              ],
             ),
           ),
-          Expanded(
-            child: Text(
-              value,
-              textAlign: TextAlign.right,
-              style: palette.body(14).copyWith(color: palette.heading),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
