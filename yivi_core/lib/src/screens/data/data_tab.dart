@@ -125,6 +125,24 @@ class _DataTabState extends ConsumerState<DataTab> {
   void _startSearching() =>
       _search.startInBar(ref.read(dataSearchProvider.notifier).start);
 
+  /// The keyboard's search key with exactly one card found: that card
+  /// opens, as a tap on its row would, on the field it was found by.
+  void _openOnlyResult() {
+    final only = _searchIndex.onlyResult;
+    if (only == null || _query.trim().isEmpty) return;
+    final row = CardSlots.of(context).find(only.hash)?.context;
+    final credential = ref
+        .read(walletCardsProvider)
+        .firstWhereOrNull((c) => c.hash == only.hash);
+    if (row == null || !row.mounted || credential == null) return;
+    openCard(
+      row,
+      credential,
+      origin: CardOrigin.searchResult,
+      found: only.hits.firstOrNull?.field.claimKey,
+    );
+  }
+
   void _stopSearching() {
     _search.stop();
     setState(() => _query = "");
@@ -157,6 +175,7 @@ class _DataTabState extends ConsumerState<DataTab> {
       controller: _search.field,
       focusNode: _search.focus,
       onChanged: _onQuery,
+      onSubmitted: (_) => _openOnlyResult(),
       height: height,
     );
     final cancel = SearchCancelButton(
@@ -455,6 +474,7 @@ class _CardList extends ConsumerWidget {
         : const <CardSearchResult>[];
     final byHash = {for (final c in cards) c.hash: c};
     final visible = typed ? [for (final r in results) byHash[r.hash]!] : cards;
+    searchIndex.onlyResult = results.length == 1 ? results.single : null;
     final shownView = searching ? WalletView.list : view;
     // Dragging cards to another place only makes sense with all of them
     // shown, and not while a received card flies in.

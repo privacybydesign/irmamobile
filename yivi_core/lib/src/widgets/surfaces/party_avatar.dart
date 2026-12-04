@@ -1,3 +1,8 @@
+import "dart:async";
+import "dart:io";
+import "dart:typed_data";
+
+import "package:flutter_svg/flutter_svg.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../package_name.dart";
@@ -97,25 +102,138 @@ class PartyAvatar extends StatelessWidget {
           ),
         ),
       ),
-      // The whole logo inside the circle, on white (what logos are made
-      // for): a wide one is not cut off by the circle, a small one is not
-      // left small in a grey ring.
-      child: Avatar(
-        size: size,
-        logoFit: BoxFit.contain,
-        logoPadding: size * 0.08,
-        logoBackground: Colors.white,
-        logoImage: image == null
-            ? null
-            : Base64Image(
-                base64: image.base64,
-                mimeType: image.mimeType,
-                fit: BoxFit.contain,
-              ),
-        logoPath: image == null ? imagePath : null,
-        logoSemanticsLabel: name,
-        initials: name.isEmpty ? "?" : name.characters.first,
-      ),
+      child: _Logo(name: name, image: image, imagePath: imagePath, size: size),
+    );
+  }
+}
+
+/// Width over height of the logos whose shape is known, by their base64 or
+/// file path: a logo shown again (the hero to the issuer's page) is drawn
+/// right away the way it was.
+final _aspects = <String, double>{};
+
+/// Whether a logo of [aspect] fills the circle: about square. A wider or
+/// taller one (a word mark) would lose its ends, so it fits inside instead.
+bool _fillsCircle(double? aspect) =>
+    aspect != null && aspect >= 0.8 && aspect <= 1.25;
+
+/// A party's logo in its circle, on white: an about square logo covers the
+/// whole circle, edge to edge; any other shape, or one whose shape is not
+/// known yet, is drawn whole inside it with a little room.
+class _Logo extends StatefulWidget {
+  final String name;
+  final LogoImage? image;
+  final String? imagePath;
+  final double size;
+
+  const _Logo({
+    required this.name,
+    required this.image,
+    required this.imagePath,
+    required this.size,
+  });
+
+  @override
+  State<_Logo> createState() => _LogoState();
+}
+
+class _LogoState extends State<_Logo> {
+  String get _key => widget.image?.base64 ?? widget.imagePath!;
+
+  @override
+  void initState() {
+    super.initState();
+    _learnShape();
+  }
+
+  @override
+  void didUpdateWidget(_Logo old) {
+    super.didUpdateWidget(old);
+    if (old.image?.base64 != widget.image?.base64 ||
+        old.imagePath != widget.imagePath) {
+      _learnShape();
+    }
+  }
+
+  Future<void> _learnShape() async {
+    final key = _key;
+    if (_aspects.containsKey(key)) return;
+    final aspect = await _measure();
+    if (aspect == null || !aspect.isFinite || aspect <= 0) return;
+    _aspects[key] = aspect;
+    if (mounted && _key == key) setState(() {});
+  }
+
+  /// Width over height of the logo, or null when it cannot be read.
+  Future<double?> _measure() async {
+    final image = widget.image;
+    if (image != null) {
+      final Uint8List bytes;
+      try {
+        bytes = decodeBase64Cached(image.base64.trim());
+      } on FormatException {
+        return null;
+      }
+      if (bytes.isEmpty) return null;
+      if (isSvgImage(bytes, mimeType: image.mimeType)) {
+        if (bytes.length > maxSvgBytes) return null;
+        try {
+          final info = await vg.loadPicture(SvgBytesLoader(bytes), null);
+          info.picture.dispose();
+          return info.size.width / info.size.height;
+        } catch (_) {
+          return null;
+        }
+      }
+      // The same provider the logo is drawn with: decoded once.
+      return _bitmapAspect(MemoryImage(bytes));
+    }
+    final file = File(widget.imagePath!);
+    if (!file.existsSync()) return null;
+    return _bitmapAspect(FileImage(file));
+  }
+
+  static Future<double?> _bitmapAspect(ImageProvider provider) {
+    final done = Completer<double?>();
+    final stream = provider.resolve(ImageConfiguration.empty);
+    late final ImageStreamListener listener;
+    listener = ImageStreamListener(
+      (info, _) {
+        final aspect = info.image.width / info.image.height;
+        info.dispose();
+        stream.removeListener(listener);
+        if (!done.isCompleted) done.complete(aspect);
+      },
+      onError: (_, _) {
+        stream.removeListener(listener);
+        if (!done.isCompleted) done.complete(null);
+      },
+    );
+    stream.addListener(listener);
+    return done.future;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final image = widget.image;
+    final size = widget.size;
+    final fill = _fillsCircle(_aspects[_key]);
+    final fit = fill ? BoxFit.cover : BoxFit.contain;
+    return Avatar(
+      size: size,
+      logoFit: fit,
+      logoPadding: fill ? 0 : size * 0.08,
+      logoBackground: Colors.white,
+      logoImage: image == null
+          ? null
+          : Base64Image(
+              base64: image.base64,
+              mimeType: image.mimeType,
+              fit: fit,
+            ),
+      logoPath: image == null ? widget.imagePath : null,
+      logoSemanticsLabel: widget.name,
+      initials: widget.name.isEmpty ? "?" : widget.name.characters.first,
     );
   }
 }

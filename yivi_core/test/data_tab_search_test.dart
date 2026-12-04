@@ -351,6 +351,71 @@ void main() {
       expect(focused(), isFalse);
     });
 
+    testWidgets("the keyboard's search key opens the one card found; with "
+        "more found, or none, it opens nothing", (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 1200);
+      addTearDown(tester.view.reset);
+      await pumpRoutes(
+        tester,
+        repo: repo,
+        initialLocation: "/home",
+        appBuilder: (context, child) =>
+            CardTransitions(child: child ?? const SizedBox.shrink()),
+        overrides: [
+          credentialsProvider.overrideWith(
+            (ref) => Stream.value((credentials: _wallet, problematic: [])),
+          ),
+          credentialOrderControllerProvider.overrideWith(
+            () => _FixedOrder(_wallet),
+          ),
+        ],
+        routes: [
+          GoRoute(
+            path: "/home",
+            builder: (_, _) => Scaffold(
+              resizeToAvoidBottomInset: false,
+              body: Stack(
+                children: [
+                  Positioned.fill(child: DataTab()),
+                  const Positioned.fill(child: OpenCardLayer()),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+      await settle(tester);
+      await tester.pumpAndSettle();
+
+      Future<void> submit() async {
+        await tester.testTextInput.receiveAction(TextInputAction.search);
+        await tester.pumpAndSettle();
+      }
+
+      // Several cards found: nothing opens.
+      await search(tester, "utrecht");
+      expect(shown(tester).length, greaterThan(1));
+      await submit();
+      expect(find.byType(CredentialDetailScreen), findsNothing);
+
+      // Nothing found: nothing opens.
+      await search(tester, "zzzz");
+      await submit();
+      expect(find.byType(CredentialDetailScreen), findsNothing);
+
+      // One card found: it opens.
+      await search(tester, "oudegracht");
+      expect(shown(tester), [_address]);
+      await submit();
+      final details = tester.widget<CredentialDetailScreen>(
+        find.byType(CredentialDetailScreen),
+      );
+      expect(details.hash, _address.hash);
+      // On the field it was found by, as a tap on its row.
+      expect(details.found, isNotNull);
+    });
+
     testWidgets("the query outlives the tab: built again, the field has "
         "the text and the results stay", (tester) async {
       tester.view.devicePixelRatio = 1;

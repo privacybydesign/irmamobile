@@ -68,6 +68,10 @@ class WalletSearchIndex {
 /// The tab's [WalletSearchIndex], made again only when the cards, their
 /// hints or the language change.
 class WalletSearchCache {
+  /// The search's one result, when the last search the list showed found
+  /// exactly one card: the keyboard's search key opens it.
+  CardSearchResult? onlyResult;
+
   WalletSearchIndex? _index;
   List<Credential>? _cards;
   Map<String, String>? _hintTexts;

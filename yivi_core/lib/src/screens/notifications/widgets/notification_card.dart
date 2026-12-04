@@ -91,6 +91,7 @@ class NotificationCard extends ConsumerWidget {
               : Base64Image(
                   base64: notification.logoImage!.base64,
                   mimeType: notification.logoImage!.mimeType,
+                  fit: BoxFit.cover,
                 ),
         );
       }
