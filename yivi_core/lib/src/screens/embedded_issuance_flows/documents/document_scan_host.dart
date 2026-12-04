@@ -1272,6 +1272,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
       startLabel: context.tr("document_flow.start"),
       sheetTitle: context.tr("document_flow.nfc.sheet_title"),
       sheetCancel: context.tr("document_flow.cancel"),
+      coverWord: _coverWord(context),
     );
     final text = MediaQuery.textScalerOf(context);
     // Room for a title and a line of two lines each.
@@ -1632,6 +1633,11 @@ class _Words extends StatelessWidget {
   }
 }
 
+/// The word on the drawn passport's cover: its name in the app's language,
+/// in capitals (PASSPORT, PASPOORT, REISEPASS, PASSEPORT).
+String _coverWord(BuildContext context) =>
+    context.tr(DocumentType.passport.nameKey).toUpperCase();
+
 /// A small reminder under the ring when the read stalls: the device with
 /// the document behind it, small and quiet, and one line. It fades in and
 /// out without moving the ring.
@@ -1691,6 +1697,7 @@ class _Reminder extends StatelessWidget {
                           startLabel: "",
                           sheetTitle: "",
                           sheetCancel: "",
+                          coverWord: _coverWord(context),
                         ),
                       ),
                     ),

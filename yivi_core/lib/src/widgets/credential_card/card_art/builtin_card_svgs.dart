@@ -760,19 +760,13 @@ const builtinCardSvgs = <String, String>{
 <text x="62" y="28" font-family="§Open Sans" font-size="10.5" font-weight="700" fill="#C5CDF0" letter-spacing="0.4">{{yivi.name}}</text>
 <text x="62" y="47.5" font-family="§Open Sans" font-size="16" font-weight="700" fill="#FFFFFF"><tspan>{{name}}</tspan></text>''',
   "passport": r'''
-<defs><linearGradient id="ppb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6E1C30"/><stop offset="1" stop-color="#4E1222"/></linearGradient><linearGradient id="ppc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8C2A44"/><stop offset="1" stop-color="#7A2139"/></linearGradient></defs>
+<defs><linearGradient id="ppb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6E1C30"/><stop offset="1" stop-color="#4E1222"/></linearGradient><linearGradient id="ppt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B8405C"/><stop offset="1" stop-color="#8A2640"/></linearGradient></defs>
 <rect width="358" height="226" fill="url(#ppb)"/>
 <g fill="none" stroke="#FFFFFF" stroke-width="0.7" stroke-opacity="0.14"><path d="M220.4 23.9 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 "/><path d="M220.4 30.95 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 "/><path d="M220.4 38 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 "/><path d="M220.4 45.05 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 "/><path d="M220.4 52.099999999999994 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 q4.4 -2.64 8.8 0 t8.8 0 "/></g>
-<g transform="translate(-52.8 -27.6) scale(1.2)"><rect x="202" y="103" width="124" height="80" rx="9" fill="#000000" fill-opacity="0.16" transform="translate(0 4)"/>
-<rect x="202" y="103" width="124" height="80" rx="9" fill="url(#ppc)"/>
-<rect x="259" y="103" width="10" height="80" fill="#000000" fill-opacity="0.1"/>
-<path d="M264 103 V183" stroke="#000000" stroke-opacity="0.22" stroke-width="1.2" fill="none"/>
-<g fill="none" stroke="#D9B36A" stroke-width="1.4" stroke-linecap="round"><circle cx="232" cy="137" r="14"/><ellipse cx="232" cy="137" rx="5.8" ry="14"/><path d="M218 137 H246 M220 129.5 H244 M220 144.5 H244"/></g>
-<rect x="218" y="160" width="28" height="3.6" rx="1.8" fill="#D9B36A" fill-opacity="1"/><rect x="223" y="167.5" width="18" height="3.6" rx="1.8" fill="#D9B36A" fill-opacity="1"/>
-<rect x="276" y="116" width="22" height="29" rx="3.5" fill="#F3E7D3"/>
-<circle cx="287" cy="127" r="4.8" fill="#CDB48E"/><path d="M279.5 145 C279.5 137.8 283.3 135 287 135 C290.7 135 294.5 137.8 294.5 145 Z" fill="#CDB48E"/>
-<rect x="302" y="118" width="14" height="3.6" rx="1.8" fill="#D9B36A" fill-opacity="0.6"/><rect x="302" y="126" width="9" height="3.6" rx="1.8" fill="#D9B36A" fill-opacity="0.6"/><rect x="302" y="138" width="12" height="3.6" rx="1.8" fill="#D9B36A" fill-opacity="0.6"/>
-<rect x="276" y="154" width="40" height="3.6" rx="1.8" fill="#D9B36A" fill-opacity="0.6"/><rect x="276" y="162.5" width="26" height="3.6" rx="1.8" fill="#D9B36A" fill-opacity="0.6"/></g>
+<g transform="translate(0 1)"><rect x="211" y="90" width="106" height="106" rx="24" fill="#000000" fill-opacity="0.16" transform="translate(0 4)"/>
+<rect x="211" y="90" width="106" height="106" rx="24" fill="url(#ppt)"/>
+<rect x="211.5" y="90.5" width="105" height="105" rx="23.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.3"/>
+<g fill="none" stroke="#F4DFAE" stroke-width="4.6" stroke-linecap="round"><circle cx="264" cy="143" r="30"/><ellipse cx="264" cy="143" rx="12.5" ry="30"/><path d="M234 143 H294 M238.4 127.5 H289.6 M238.4 158.5 H289.6"/></g></g>
 <text x="20" y="102" font-family="§Open Sans" fill="#E2C07E" font-size="10.5" font-weight="600">{{label.documentNumber}}</text>
 <text x="20" y="120" font-family="§Open Sans" font-size="14.5" font-weight="700" fill="#F7E9C8">{{documentNumber}}</text>
 <text x="20" y="146" font-family="§Open Sans" fill="#E2C07E" font-size="10.5" font-weight="600">{{label.dateOfExpiry}}</text>

@@ -2,6 +2,7 @@ import "dart:ui" as ui;
 
 import "package:material_ui/material_ui.dart";
 
+import "../../../../../package_name.dart";
 import "document_colors.dart";
 
 /// The flat drawings of the documents: one side of a card, or the passport
@@ -133,10 +134,14 @@ class DocumentFaces {
   static const Size passportHalf = Size(140, 100);
 
   /// Paints [kind] at its own size.
+  ///
+  /// [coverWord] is the word on the passport's cover, in the app's language
+  /// (the passport's name in capitals); none without it.
   static void paint(
     Canvas canvas,
     DocumentFaceKind kind, {
     ScanZoneLook zone = ScanZoneLook.waiting,
+    String coverWord = "",
   }) {
     switch (kind) {
       case DocumentFaceKind.idCardFront:
@@ -201,7 +206,7 @@ class DocumentFaces {
         _insidePage(canvas, const Rect.fromLTWH(4, 4, 132, 94.5));
         _dataPage(canvas, const Rect.fromLTWH(4, 101.5, 132, 94.5), zone);
       case DocumentFaceKind.passportCover:
-        _cover(canvas);
+        _cover(canvas, coverWord);
     }
   }
 
@@ -235,11 +240,11 @@ class DocumentFaces {
   /// The outside of the front cover lying on its side, its spine along the
   /// top edge, at [passportHalf]: [DocumentFaceKind.passportCover] turned a
   /// quarter.
-  static void paintPassportCoverHalf(Canvas canvas) {
+  static void paintPassportCoverHalf(Canvas canvas, {String word = ""}) {
     canvas.save();
     canvas.translate(140, 0);
     canvas.rotate(1.5707963267948966);
-    _cover(canvas);
+    _cover(canvas, word);
     canvas.restore();
   }
 
@@ -473,93 +478,81 @@ class DocumentFaces {
     const [0, 0.18, 1],
   );
 
-  /// The filled gold: two lines for lettering, the crown with its jewel,
-  /// and the wider line where the word stands.
-  static final Path _coverGold = Path()
-    ..addRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(31, 15, 44, 3.2),
-        const Radius.circular(1.6),
-      ),
+  /// The globe in the middle: its outline, a meridian and three lines of
+  /// latitude.
+  static final Path _coverGlobe = Path()
+    ..addOval(Rect.fromCircle(center: const Offset(53, 70), radius: 24))
+    ..addOval(
+      Rect.fromCenter(center: const Offset(53, 70), width: 20, height: 48),
     )
-    ..addRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(37, 22, 32, 3.2),
-        const Radius.circular(1.6),
-      ),
-    )
-    ..addRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(35, 94, 36, 4.2),
-        const Radius.circular(2.1),
-      ),
-    )
-    ..moveTo(45.5, 46.5)
-    ..relativeLineTo(-1.6, -7)
-    ..relativeLineTo(4.6, 3.2)
-    ..relativeLineTo(4.5, -5)
-    ..relativeLineTo(4.5, 5)
-    ..relativeLineTo(4.6, -3.2)
-    ..relativeLineTo(-1.6, 7)
-    ..close()
-    ..addOval(Rect.fromCircle(center: const Offset(53, 35.6), radius: 1.5));
-
-  static final Path _coverShield = Path()
-    ..moveTo(43, 50)
-    ..relativeLineTo(20, 0)
-    ..relativeLineTo(0, 12.5)
-    ..relativeCubicTo(0, 8.5, -5.5, 13.5, -10, 15.5)
-    ..relativeCubicTo(-4.5, -2, -10, -7, -10, -15.5)
-    ..close();
-
-  /// The lines that quarter the shield.
-  static final Path _coverQuarters = Path()
-    ..moveTo(53, 50)
-    ..relativeLineTo(0, 28)
-    ..moveTo(43, 61.5)
-    ..relativeLineTo(20, 0);
-
-  /// The laurel branches at both sides of the shield, with their leaves,
-  /// and the tie under it.
-  static final Path _coverLaurels = Path()
-    ..moveTo(37.5, 52)
-    ..relativeCubicTo(-5.5, 9, -3.5, 21, 5.5, 28.5)
-    ..moveTo(68.5, 52)
-    ..relativeCubicTo(5.5, 9, 3.5, 21, -5.5, 28.5)
-    ..moveTo(35, 58.5)
-    ..relativeLineTo(-3.8, -2)
-    ..moveTo(34.2, 65.5)
-    ..relativeLineTo(-4.2, -0.6)
-    ..moveTo(35.7, 72.5)
-    ..relativeLineTo(-4, 1.3)
-    ..moveTo(39.3, 78.3)
-    ..relativeLineTo(-3, 3)
-    ..moveTo(71, 58.5)
-    ..relativeLineTo(3.8, -2)
-    ..moveTo(71.8, 65.5)
-    ..relativeLineTo(4.2, -0.6)
-    ..moveTo(70.3, 72.5)
-    ..relativeLineTo(4, 1.3)
-    ..moveTo(66.7, 78.3)
-    ..relativeLineTo(3, 3)
-    ..moveTo(48, 82.5)
-    ..relativeCubicTo(3.2, 1.6, 6.8, 1.6, 10, 0);
+    ..moveTo(29, 70)
+    ..lineTo(77, 70)
+    ..moveTo(32.5, 57.5)
+    ..lineTo(73.5, 57.5)
+    ..moveTo(32.5, 82.5)
+    ..lineTo(73.5, 82.5);
 
   /// The symbol of a document with a chip.
   static final Path _coverChip = Path()
     ..addRRect(
       RRect.fromRectAndRadius(
-        const Rect.fromLTWH(44, 112, 18, 12),
+        const Rect.fromLTWH(44, 113, 18, 12),
         const Radius.circular(1.6),
       ),
     )
-    ..addOval(Rect.fromCircle(center: const Offset(53, 118), radius: 3.2))
-    ..moveTo(44, 118)
+    ..addOval(Rect.fromCircle(center: const Offset(53, 119), radius: 3.2))
+    ..moveTo(44, 119)
     ..relativeLineTo(5.8, 0)
-    ..moveTo(56.2, 118)
+    ..moveTo(56.2, 119)
     ..relativeLineTo(5.8, 0);
 
-  static void _cover(Canvas canvas) {
+  /// The word at the top of the cover, laid out once per word: bold display
+  /// capitals 10.5 high with 1.6 between the letters, centred on the cover
+  /// beside the spine. A longer word first gets less room between its
+  /// letters (down to 0.4), then a smaller size, so it never reaches the
+  /// edges.
+  static final _words = <String, TextPainter>{};
+  static const double _wordRoom = 76;
+
+  static TextPainter _word(String word) => _words.putIfAbsent(word, () {
+    TextPainter lay(double size, double spacing) => TextPainter(
+      text: TextSpan(
+        text: word,
+        style: TextStyle(
+          package: packageName,
+          fontFamily: "Alexandria",
+          fontWeight: FontWeight.w700,
+          fontSize: size,
+          height: 1,
+          letterSpacing: spacing,
+          color: DocumentColors.passportGold,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+    )..layout();
+    var size = 10.5, spacing = 1.6;
+    var painter = lay(size, spacing);
+    while (painter.width - spacing > _wordRoom && spacing > 0.4) {
+      spacing = (spacing - 0.2).clamp(0.4, 1.6);
+      painter = lay(size, spacing);
+    }
+    while (painter.width - spacing > _wordRoom && size > 7) {
+      size -= 0.25;
+      painter = lay(size, spacing);
+    }
+    return painter;
+  });
+
+  /// Where the word was fitted: its letter spacing and size, for tests.
+  @visibleForTesting
+  static ({double width, double size}) coverWordFit(String word) {
+    final painter = _word(word);
+    final style = (painter.text! as TextSpan).style!;
+    return (width: painter.width - style.letterSpacing!, size: style.fontSize!);
+  }
+
+  static void _cover(Canvas canvas, String word) {
     canvas.drawRRect(_coverShape, Paint()..shader = _coverFill);
     canvas.drawRRect(
       _coverShape.deflate(0.5),
@@ -587,20 +580,24 @@ class DocumentFaces {
         ..color = const Color(0x40000000)
         ..strokeWidth = 0.8,
     );
-    canvas.drawPath(_coverGold, Paint()..color = DocumentColors.passportGold);
     final stroke = Paint()
       ..color = DocumentColors.passportGold
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    canvas.drawPath(_coverShield, stroke..strokeWidth = 1.9);
-    canvas.drawPath(_coverLaurels, stroke..strokeWidth = 1.5);
+    canvas.drawPath(_coverGlobe, stroke..strokeWidth = 2.4);
     canvas.drawPath(_coverChip, stroke..strokeWidth = 1.7);
-    canvas.drawPath(
-      _coverQuarters,
-      stroke
-        ..strokeWidth = 1.1
-        ..color = DocumentColors.passportGold.withValues(alpha: 0.7),
+    if (word.isEmpty) return;
+    // Centred on 53 (the cover beside the spine), its baseline at 26. The
+    // spacing after the last letter does not count.
+    final painter = _word(word);
+    final spacing = (painter.text! as TextSpan).style!.letterSpacing!;
+    painter.paint(
+      canvas,
+      Offset(
+        53 - (painter.width - spacing) / 2,
+        26 - painter.computeDistanceToActualBaseline(TextBaseline.alphabetic),
+      ),
     );
   }
 }

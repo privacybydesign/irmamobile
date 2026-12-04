@@ -129,6 +129,7 @@ class StageLook {
     required this.startLabel,
     required this.sheetTitle,
     required this.sheetCancel,
+    this.coverWord = "",
   });
 
   factory StageLook.of(
@@ -136,6 +137,7 @@ class StageLook {
     required String startLabel,
     required String sheetTitle,
     required String sheetCancel,
+    String coverWord = "",
   }) => StageLook(
     dark: palette.isDark,
     font: palette.body(8),
@@ -143,6 +145,7 @@ class StageLook {
     startLabel: startLabel,
     sheetTitle: sheetTitle,
     sheetCancel: sheetCancel,
+    coverWord: coverWord,
   );
 
   final bool dark;
@@ -154,6 +157,10 @@ class StageLook {
   final String startLabel;
   final String sheetTitle;
   final String sheetCancel;
+
+  /// The word on the passport's cover: its name in the app's language, in
+  /// capitals.
+  final String coverWord;
 
   /// The floor pool: on the canvas's blue in light mode; a shade lighter
   /// than the sheet in dark mode.
@@ -176,11 +183,19 @@ class StageLook {
       other.labelFont == labelFont &&
       other.startLabel == startLabel &&
       other.sheetTitle == sheetTitle &&
-      other.sheetCancel == sheetCancel;
+      other.sheetCancel == sheetCancel &&
+      other.coverWord == coverWord;
 
   @override
-  int get hashCode =>
-      Object.hash(dark, font, labelFont, startLabel, sheetTitle, sheetCancel);
+  int get hashCode => Object.hash(
+    dark,
+    font,
+    labelFont,
+    startLabel,
+    sheetTitle,
+    sheetCancel,
+    coverWord,
+  );
 }
 
 /// Paints a [StageScene] at a [StagePose], in a picture as large as the
@@ -694,7 +709,10 @@ class DocumentStagePainter extends CustomPainter {
 
       if (facesViewer(outside)) {
         slab();
-        halfFace(outside, DocumentFaces.paintPassportCoverHalf);
+        halfFace(
+          outside,
+          (c) => DocumentFaces.paintPassportCoverHalf(c, word: look.coverWord),
+        );
       } else {
         slab();
         if (facesViewer(inside)) {
