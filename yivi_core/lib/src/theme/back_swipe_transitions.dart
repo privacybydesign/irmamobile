@@ -58,7 +58,7 @@ class YiviCupertinoPageTransitionsBuilder extends PageTransitionsBuilder {
     Widget child,
   ) {
     // While a finger drags the page, it follows the finger exactly.
-    final linear = route.popGestureInProgress;
+    final linear = BackSwipe.linear(route.navigator);
     if (route.fullscreenDialog) {
       return CupertinoFullscreenDialogTransition(
         primaryRouteAnimation: animation,
@@ -152,14 +152,17 @@ class _UnderSlide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final swiping = Navigator.of(context).userGestureInProgressNotifier;
+    final navigator = Navigator.of(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return AnimatedBuilder(
-      animation: Listenable.merge([animation, swiping]),
+      animation: Listenable.merge([
+        animation,
+        BackSwipe.linearListenable(navigator),
+      ]),
       child: child,
       builder: (context, child) {
         final v = animation.value;
-        final t = swiping.value
+        final t = BackSwipe.linear(navigator)
             ? v
             : animation.status == AnimationStatus.reverse
             ? Curves.easeInToLinear.transform(v)
@@ -273,6 +276,27 @@ class BackSwipe {
     route.controller!,
   );
 
+  /// Swipes of a navigator that are let go but whose page still lands.
+  static final _landings = Expando<ValueNotifier<int>>();
+
+  static ValueNotifier<int> _landingsOf(NavigatorState navigator) =>
+      _landings[navigator] ??= ValueNotifier(0);
+
+  /// Whether [navigator]'s pages move linearly now: a finger holds one, or
+  /// one lands after it was let go ([release]). The pages already take
+  /// touches while it lands ([NavigatorState.userGestureInProgress] is then
+  /// false), but move linearly with it until it is done.
+  static bool linear(NavigatorState? navigator) =>
+      navigator != null &&
+      (navigator.userGestureInProgress || _landingsOf(navigator).value > 0);
+
+  /// Notifies when [linear] may have changed.
+  static Listenable linearListenable(NavigatorState navigator) =>
+      Listenable.merge([
+        navigator.userGestureInProgressNotifier,
+        _landingsOf(navigator),
+      ]);
+
   /// The page that swiped is gone in the middle of the swipe: the navigator
   /// still thinks a finger holds it, so tell it the gesture ended.
   void abandon() => WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -331,19 +355,33 @@ class BackSwipe {
     } else {
       controller.animateWith(simulation);
     }
-    if (controller.isAnimating) {
-      // The transition stays linear until the page is done: it follows
-      // the spring, not its own curve as well.
-      late final AnimationStatusListener done;
-      done = (status) {
-        if (status.isAnimating) return;
-        navigator.didStopUserGesture();
-        controller.removeStatusListener(done);
-      };
-      controller.addStatusListener(done);
-    } else {
+    release(navigator, controller);
+  }
+
+  /// The finger let go of a page of [navigator], and [controller] takes it
+  /// on to its end (or back). The pages take touches again at once, while
+  /// the page still moves: a drag right after a swipe back scrolls the page
+  /// under it, instead of missing it (in a sheet: pulling the sheet down).
+  /// The transitions stay linear until the page is done ([linear]): they
+  /// follow the spring, not their own curve as well.
+  static void release(
+    NavigatorState navigator,
+    AnimationController controller,
+  ) {
+    if (!controller.isAnimating) {
       navigator.didStopUserGesture();
+      return;
     }
+    // Before the gesture ends, so the pages stay linear throughout.
+    final landings = _landingsOf(navigator)..value += 1;
+    navigator.didStopUserGesture();
+    late final AnimationStatusListener done;
+    done = (status) {
+      if (status.isAnimating) return;
+      controller.removeStatusListener(done);
+      landings.value -= 1;
+    };
+    controller.addStatusListener(done);
   }
 }
 

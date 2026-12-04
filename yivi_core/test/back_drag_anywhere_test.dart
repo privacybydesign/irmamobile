@@ -76,6 +76,41 @@ void main() {
     expect(tester.getCenter(find.text("second")).dx, 200);
   }, variant: bothPlatforms);
 
+  testWidgets("let go, the page under takes touches at once, while the "
+      "pages still move linearly until the swiped one has landed", (
+    tester,
+  ) async {
+    await _pumpApp(tester, TargetPlatform.iOS);
+    final route = _page(const Center(child: Text("second")));
+    await _push(tester, route);
+    final navigator = _navigator.currentState!;
+
+    final gesture = await tester.startGesture(const Offset(200, 400));
+    await gesture.moveBy(const Offset(150, 0));
+    await gesture.moveBy(const Offset(150, 0));
+    await tester.pump();
+    expect(navigator.userGestureInProgress, isTrue);
+    await gesture.up();
+    await tester.pump();
+
+    expect(navigator.userGestureInProgress, isFalse);
+    expect(route.animation!.isAnimating, isTrue);
+    expect(BackSwipe.linear(navigator), isTrue);
+    expect(
+      find.ancestor(
+        of: find.text("first"),
+        matching: find.byWidgetPredicate(
+          (w) => w is IgnorePointer && w.ignoring,
+        ),
+      ),
+      findsNothing,
+    );
+
+    await tester.pumpAndSettle();
+    expect(BackSwipe.linear(navigator), isFalse);
+    expect(find.text("second"), findsNothing);
+  });
+
   testWidgets("a drag the other way only holds the page in place", (
     tester,
   ) async {
@@ -229,8 +264,8 @@ void main() {
     // and the step under it is in view.
     final center = tester.getCenter(find.text("language"));
     final gesture = await tester.startGesture(center);
-    await gesture.moveBy(const Offset(100, 0));
-    await gesture.moveBy(const Offset(100, 0));
+    await gesture.moveBy(const Offset(150, 0));
+    await gesture.moveBy(const Offset(150, 0));
     await tester.pump();
     expect(tester.getCenter(find.text("language")).dx, greaterThan(center.dx));
     expect(find.text("settings"), findsOneWidget);

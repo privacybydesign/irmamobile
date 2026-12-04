@@ -76,7 +76,7 @@ class _StepRoute extends PageRoute<void> {
       child: _SharedAxis(
         animation: animation,
         covered: secondaryAnimation,
-        linear: popGestureInProgress,
+        linear: BackSwipe.linear(navigator),
         child: child,
       ),
     );

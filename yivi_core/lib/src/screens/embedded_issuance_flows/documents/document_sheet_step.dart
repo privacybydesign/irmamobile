@@ -3,6 +3,7 @@ import "package:material_ui/material_ui.dart";
 import "package:vcmrtd/vcmrtd.dart";
 
 import "../../../providers/ocr_processor_provider.dart";
+import "../../../theme/back_swipe_transitions.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/sheet/sheet.dart";
@@ -261,17 +262,9 @@ class _SheetScreenRoute<T> extends PageRoute<T> {
     } else {
       controller.forward();
     }
-    if (!controller.isAnimating) {
-      navigator?.didStopUserGesture();
-      return;
+    if (navigator case final navigator?) {
+      BackSwipe.release(navigator, controller);
     }
-    late final AnimationStatusListener done;
-    done = (_) {
-      if (controller.isAnimating) return;
-      navigator?.didStopUserGesture();
-      controller.removeStatusListener(done);
-    };
-    controller.addStatusListener(done);
   }
 
   @override
@@ -301,7 +294,7 @@ class _SheetScreenRoute<T> extends PageRoute<T> {
     Widget child,
   ) {
     // Under a finger the screens follow it, without a curve.
-    final swiped = navigator?.userGestureInProgress ?? false;
+    final swiped = BackSwipe.linear(navigator);
     final Animation<double> curve = swiped
         ? animation
         : CurvedAnimation(

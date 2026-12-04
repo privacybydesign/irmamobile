@@ -125,7 +125,7 @@ class _SheetPagesState extends State<SheetPages> {
     if (inner != null && inner.enabled) return false;
     // A page still sliding or held: the back is used up, the slide goes on.
     final navigator = _navigator.currentState;
-    if (navigator == null || navigator.userGestureInProgress) return true;
+    if (navigator == null || BackSwipe.linear(navigator)) return true;
     widget.onBack();
     return true;
   }
@@ -358,7 +358,7 @@ class _SheetPageHost extends StatefulWidget {
 class _SheetPageHostState extends State<_SheetPageHost> {
   NavigatorState? get _navigator => widget.route.navigator;
 
-  bool _linear() => _navigator?.userGestureInProgress ?? false;
+  bool _linear() => BackSwipe.linear(_navigator);
   bool _toRoot() => widget.route.toRoot;
   bool _aboveToRoot() {
     final above = widget.route.above;

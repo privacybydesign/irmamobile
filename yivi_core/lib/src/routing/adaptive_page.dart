@@ -332,13 +332,15 @@ class _StackedStep extends StatelessWidget {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     // Rebuilt only when a swipe starts or ends; the transitions move the
     // step per frame.
-    return ValueListenableBuilder<bool>(
-      valueListenable: route.navigator!.userGestureInProgressNotifier,
+    final navigator = route.navigator!;
+    return ListenableBuilder(
+      listenable: BackSwipe.linearListenable(navigator),
       child: child,
       // The same widgets in every case, only other animations: the page
       // inside (and the swipe that holds it) stays as it is when a swipe
       // starts.
-      builder: (context, swiping, child) {
+      builder: (context, child) {
+        final swiping = BackSwipe.linear(navigator);
         final (
           Animation<double> opacity,
           Animation<Offset> position,

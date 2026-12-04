@@ -505,7 +505,9 @@ void main() {
     });
 
     testWidgets("a short swipe springs the page back; the navigator knows a "
-        "finger holds it until it has settled", (tester) async {
+        "finger holds it, and the pages move linearly until it has settled", (
+      tester,
+    ) async {
       await tester.pumpWidget(_app());
       await tester.pumpAndSettle();
       openPages();
@@ -525,9 +527,11 @@ void main() {
 
       await gesture.up();
       await tester.pump();
-      expect(navigator.userGestureInProgress, isTrue);
-      await tester.pumpAndSettle();
+      // Let go: the pages take touches again, but still move linearly.
       expect(navigator.userGestureInProgress, isFalse);
+      expect(BackSwipe.linear(navigator), isTrue);
+      await tester.pumpAndSettle();
+      expect(BackSwipe.linear(navigator), isFalse);
       expect(tester.getTopLeft(find.text("second page")), rest);
       expect(pages, 2);
     });
@@ -1200,6 +1204,58 @@ void main() {
             .pixels,
         offset,
       );
+    });
+
+    testWidgets("right after a swipe back, a drag down scrolls the page "
+        "under it up; it does not pull the sheet away", (tester) async {
+      await tester.pumpWidget(_app());
+      await tester.pumpAndSettle();
+      openPages();
+      await tester.pumpAndSettle();
+      Finder list() => find
+          .descendant(
+            of: find.byType(SheetScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.drag(list(), const Offset(0, -300));
+      await tester.pumpAndSettle();
+      final scrolled = tester.state<ScrollableState>(list()).position.pixels;
+      expect(scrolled, greaterThan(0));
+      push(() => pages = 2);
+      await tester.pumpAndSettle();
+
+      final next = tester.getCenter(find.text("next page"));
+      final swipe = await tester.startGesture(next);
+      await swipe.moveBy(const Offset(40, 0));
+      await swipe.moveBy(const Offset(300, 0));
+      await swipe.up();
+      // Two frames on: the page is still sliding out.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(find.text("next page"), findsOneWidget);
+
+      final scroll = await tester.startGesture(const Offset(200, 500));
+      for (var i = 0; i < 10; i++) {
+        await scroll.moveBy(const Offset(0, 15));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await scroll.up();
+      await tester.pumpAndSettle();
+
+      expect(find.text("row 0"), findsOneWidget);
+      expect(
+        tester.state<ScrollableState>(list()).position.pixels,
+        lessThan(scrolled),
+      );
+      expect(find.text("next page"), findsNothing);
+      // The sheet is still open, all the way up.
+      expect(find.byType(SheetScrollView), findsWidgets);
+      for (final navigator in tester.stateList<NavigatorState>(
+        find.byType(Navigator),
+      )) {
+        expect(navigator.userGestureInProgress, isFalse);
+      }
     });
 
     testWidgets("a slide does not rebuild the pages' bodies", (tester) async {
