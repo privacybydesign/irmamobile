@@ -244,6 +244,43 @@ class CardTransition extends ChangeNotifier {
   void _setPhase(TransitionPhase phase) {
     _phase = phase;
     phaseListenable.value = phase;
+    if (phase == TransitionPhase.open) _measureCardInList();
+  }
+
+  /// The details' list ([detailsScroll]) on screen, when it is laid out.
+  RenderBox? get _listBox {
+    if (!detailsScroll.hasClients) return null;
+    final box = detailsScroll.position.context.notificationContext
+        ?.findRenderObject();
+    return box is RenderBox && box.attached && box.hasSize ? box : null;
+  }
+
+  /// The card in the details' list scrolled to its top, in the list's own
+  /// terms: where it is once the list has dropped it (scrolled far down).
+  Rect? _cardInList;
+
+  void _measureCardInList() {
+    final card = cardKey.currentContext?.findRenderObject();
+    final list = _listBox;
+    if (card is! RenderBox || !card.attached || !card.hasSize) return;
+    if (list == null) return;
+    final position = detailsScroll.position;
+    _cardInList = MatrixUtils.transformRect(
+      card.getTransformTo(list),
+      Offset.zero & card.size,
+    ).translate(0, position.pixels - position.minScrollExtent);
+  }
+
+  /// Where the details draw their card on screen with their list [scrolled]
+  /// that far: through the list's place now, so with the page as it is
+  /// swiped aside or pulled down (moved and shrunk). Null when unknown.
+  Rect? _cardOnScreen(double scrolled) {
+    final inList = _cardInList, list = _listBox;
+    if (inList == null || list == null) return null;
+    return MatrixUtils.transformRect(
+      list.getTransformTo(null),
+      inList.translate(0, -scrolled),
+    );
   }
 
   /// How far a finger pulls the card down before everything else is back
@@ -400,6 +437,7 @@ class CardTransition extends ChangeNotifier {
     }
     final card = cardKey.currentContext?.findRenderObject();
     final built = card is RenderBox && card.attached && card.hasSize;
+    if (built) _measureCardInList();
     // Scrolled so far down that the list dropped the card: it is where it
     // is at the top of the details, that far up.
     final list = detailsScroll.hasClients ? detailsScroll.position : null;
@@ -415,7 +453,8 @@ class CardTransition extends ChangeNotifier {
     if (away) {
       scroll = list;
       scrolled = list.pixels - list.minScrollExtent;
-      _detailsCard = snapshot.target.translate(0, -scrolled);
+      _detailsCard =
+          _cardOnScreen(scrolled) ?? snapshot.target.translate(0, -scrolled);
     } else if (_phase == TransitionPhase.open) {
       card as RenderBox;
       _detailsCard = MatrixUtils.transformRect(
@@ -442,8 +481,11 @@ class CardTransition extends ChangeNotifier {
       // screen: it would land in the stack cut. Back at the top, the whole
       // card is there; the card is drawn from there, so nothing on screen
       // moves.
+      final atTop = scroll == list ? _cardOnScreen(0) : null;
       scroll!.jumpTo(scroll.minScrollExtent);
-      _detailsCard = _detailsCard.translate(0, scrolled);
+      // Where the details now draw it: moved up by the way scrolled, as
+      // far as it is on screen (less when the page is shrunk).
+      _detailsCard = atTop ?? _detailsCard.translate(0, scrolled);
     }
   }
 
