@@ -101,6 +101,39 @@ class YiviPalette {
   /// Dark variant: a deep amber, so light text stays above 4.5:1 on it.
   final Color searchMark;
 
+  /// The floating tab bar of a phone held upright (iOS): the capsule, its
+  /// 1 edge, a 1 rim along its top and a soft shade inside its edge (both
+  /// unused for now). Solid, in the app's colours: the surface with a
+  /// divider edge, as the bar had before.
+  final Color tabBar;
+  final Color tabBarEdge;
+  final Color tabBarRim;
+  final Color tabBarShade;
+
+  /// The platter under the open tab in the floating tab bar, and its 1
+  /// edge: the app's lens (tint with the outline; dark: raised tint with
+  /// the handle).
+  final Color tabPlatter;
+  final Color tabPlatterEdge;
+
+  /// Icons and labels of the other tabs in the floating tab bar.
+  final Color tabInk;
+
+  /// The drop a finger on the floating tab bar lifts the platter into: the
+  /// tint of the band round its magnified middle, the gleam at its top, the
+  /// line along its top, the fainter lines along its bottom and sides, and
+  /// its fine rim.
+  final Color tabLensTint;
+  final Color tabLensGloss;
+  final Color tabLensGlossRim;
+  final Color tabLensGlossLow;
+  final Color tabLensRim;
+
+  /// The Scan button beside the floating tab bar: a deeper shadow than the
+  /// bar's, which barely shows under a red circle, and a near one.
+  final Color tabScanShadow;
+  final Color tabScanShadowNear;
+
   /// Brand red, the same in both variants.
   final Color primary = const Color(0xFFBA3354);
 
@@ -140,6 +173,20 @@ class YiviPalette {
     required this.glassShadow,
     required this.dangerFill,
     required this.searchMark,
+    required this.tabBar,
+    required this.tabBarEdge,
+    required this.tabBarRim,
+    required this.tabBarShade,
+    required this.tabPlatter,
+    required this.tabPlatterEdge,
+    required this.tabInk,
+    required this.tabLensTint,
+    required this.tabLensGloss,
+    required this.tabLensGlossRim,
+    required this.tabLensGlossLow,
+    required this.tabLensRim,
+    required this.tabScanShadow,
+    required this.tabScanShadowNear,
   });
 
   static const light = YiviPalette._(
@@ -175,6 +222,20 @@ class YiviPalette {
     glassShadow: Color(0x1A000000),
     dangerFill: Color(0xFFBD1919),
     searchMark: Color(0xFFFFE88F),
+    tabBar: Color(0xFFFFFFFF),
+    tabBarEdge: Color(0xFFEAE5E2),
+    tabBarRim: Color(0x00FFFFFF),
+    tabBarShade: Color(0x00000000),
+    tabPlatter: Color(0xFFEAF3F9),
+    tabPlatterEdge: Color(0xFFCFE4EF),
+    tabInk: Color(0xFF484747),
+    tabLensTint: Color(0x0AFFFFFF),
+    tabLensGloss: Color(0x38FFFFFF),
+    tabLensGlossRim: Color(0xFFFFFFFF),
+    tabLensGlossLow: Color(0xB3FFFFFF),
+    tabLensRim: Color(0x29000000),
+    tabScanShadow: Color(0x38000000),
+    tabScanShadowNear: Color(0x1F000000),
   );
 
   // Neutral greys: no blue cast.
@@ -210,6 +271,20 @@ class YiviPalette {
     glassShadow: Color(0x73000000),
     dangerFill: Color(0xFFC42B2B),
     searchMark: Color(0xFF6B5300),
+    tabBar: Color(0xFF1C1C1E),
+    tabBarEdge: Color(0xFF38383A),
+    tabBarRim: Color(0x00FFFFFF),
+    tabBarShade: Color(0x00000000),
+    tabPlatter: Color(0xFF3A3A3C),
+    tabPlatterEdge: Color(0xFF48484A),
+    tabInk: Color(0xFFD9D6D4),
+    tabLensTint: Color(0x1F242426),
+    tabLensGloss: Color(0x1AFFFFFF),
+    tabLensGlossRim: Color(0x8CFFFFFF),
+    tabLensGlossLow: Color(0x38FFFFFF),
+    tabLensRim: Color(0x38FFFFFF),
+    tabScanShadow: Color(0x99000000),
+    tabScanShadowNear: Color(0x66000000),
   );
 
   /// [light] for a sheet's content: the sheet as [background], and [tint]
@@ -267,6 +342,20 @@ class YiviPalette {
     glassShadow: glassShadow,
     dangerFill: dangerFill,
     searchMark: searchMark,
+    tabBar: tabBar,
+    tabBarEdge: tabBarEdge,
+    tabBarRim: tabBarRim,
+    tabBarShade: tabBarShade,
+    tabPlatter: tabPlatter,
+    tabPlatterEdge: tabPlatterEdge,
+    tabInk: tabInk,
+    tabLensTint: tabLensTint,
+    tabLensGloss: tabLensGloss,
+    tabLensGlossRim: tabLensGlossRim,
+    tabLensGlossLow: tabLensGlossLow,
+    tabLensRim: tabLensRim,
+    tabScanShadow: tabScanShadow,
+    tabScanShadowNear: tabScanShadowNear,
   );
 
   bool get isDark => brightness == Brightness.dark;

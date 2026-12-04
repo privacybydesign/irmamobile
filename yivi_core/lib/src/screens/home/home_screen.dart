@@ -174,10 +174,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
           ),
-          // Clear of a side panel (an unfolded phone).
+          // Clear of a side panel (an unfolded phone); 21 from the sides, as
+          // native.
           Positioned(
-            left: 16 + padding.left,
-            right: 16 + padding.right,
+            left: 21 + padding.left,
+            right: 21 + padding.right,
             bottom: FloatingBarPlacement.tabBarBottom(context),
             child: CardTransitionDrop(
               child: CentredMaxWidth(

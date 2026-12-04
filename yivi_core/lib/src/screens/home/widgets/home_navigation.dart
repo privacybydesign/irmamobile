@@ -1,5 +1,10 @@
 import "dart:math";
+import "dart:ui" as ui;
 
+import "package:flutter/gestures.dart" show kTouchSlop;
+import "package:flutter/physics.dart" show SpringDescription, SpringSimulation;
+import "package:flutter/rendering.dart"
+    show BackdropFilterLayer, BoxHitTestEntry, BoxHitTestResult, RenderClipPath;
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_svg/flutter_svg.dart";
 import "package:material_ui/material_ui.dart";
@@ -8,7 +13,6 @@ import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
-import "../../../util/haptics.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/bars/floating_bar_placement.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
@@ -17,6 +21,7 @@ import "../../add_data/secure_app.dart";
 import "../../notifications/notifications_provider.dart";
 import "home_tab.dart";
 import "open_qr_scanner.dart";
+import "tab_bar_layout.dart";
 
 part "home_rail.dart";
 part "home_tab_bar.dart";
@@ -25,7 +30,8 @@ part "home_tab_bar.dart";
 /// in the same order, the selected one marked by a short rose line on the
 /// bar's edge, and the round Scan QR button at the end. Only the container
 /// follows the platform: floating on iOS, docked to the screen's edge on
-/// Android ([HomeNavigation.docked]).
+/// Android ([HomeNavigation.docked]). The floating tab bar of a phone held
+/// upright is iOS's own: a platter under the open tab, Scan beside it.
 abstract final class HomeNavigation {
   /// Docked to the screen's edge (Android, with buttons and with gestures)
   /// rather than floating over the content (iOS).
@@ -122,13 +128,33 @@ class TabGlyph {
   }
 }
 
-/// The round Scan QR button in the bar and the rail: the faceted red of the
-/// app's primary action ([PrimaryRoundButton]). No shadow of its own: the bar
-/// it sits in has one.
+/// The round Scan QR button beside the floating tab bar, in the docked bar
+/// and in the rail: the faceted red of the app's primary action
+/// ([PrimaryRoundButton]). In the docked bar and the rail no shadow of its
+/// own: they have one; beside the floating bar it takes [shadows].
 class HomeScanButton extends StatelessWidget {
-  const HomeScanButton({super.key = const Key("nav_button_scanner")});
+  final double size;
+  final List<BoxShadow>? shadows;
 
-  static const double size = 56;
+  /// How it answers a press: as the primary action in the rail, or (beside
+  /// the floating tab bar) growing, as the bar swells under a finger.
+  final double pressScale;
+
+  const HomeScanButton({
+    super.key = const Key("nav_button_scanner"),
+    this.size = railSize,
+    this.shadows,
+    this.pressScale = PressScale.button,
+  });
+
+  /// Beside the floating tab bar it grows this much while pressed.
+  static const double barPressScale = 1.12;
+
+  /// In the docked bar and the rail.
+  static const double railSize = 56;
+
+  /// Beside the floating tab bar, as high as the bar.
+  static const double barSize = 62;
 
   @override
   Widget build(BuildContext context) => PrimaryRoundButton(
@@ -137,6 +163,8 @@ class HomeScanButton extends StatelessWidget {
     // As big in its circle as on the scan button before (42 in 72).
     iconSize: size * 0.58,
     label: context.tr("home.nav_bar.scan_qr"),
+    shadows: shadows,
+    pressScale: pressScale,
     onPressed: () => openQrCodeScanner(context),
   );
 }
@@ -152,24 +180,30 @@ TabDot? tabDotOf(HomeTab tab) => switch (tab) {
   _ => null,
 };
 
-/// A tab's icon, 26 pt; with a [dot] a small primary dot at its top right
-/// while there is something for it (see [TabDot]).
+/// A tab's icon, [size] pt (26, 28 in the floating tab bar); with a [dot] a
+/// small primary dot at its top right while there is something for it (see
+/// [TabDot]): with a [ring] in the surface colour round it, or plain (the
+/// floating tab bar, as iOS draws it).
 class TabIcon extends StatelessWidget {
   final TabGlyph icon;
   final Color color;
   final TabDot? dot;
+  final double size;
+  final bool ring;
 
   const TabIcon({
     super.key,
     required this.icon,
     required this.color,
     required this.dot,
+    this.size = 26,
+    this.ring = true,
   });
 
   @override
   Widget build(BuildContext context) {
     final dot = this.dot;
-    if (dot == null) return icon.build(color, 26);
+    if (dot == null) return icon.build(color, size);
     final palette = YiviPalette.of(context);
     return Consumer(
       builder: (context, ref, _) {
@@ -183,19 +217,21 @@ class TabIcon extends StatelessWidget {
         return Stack(
           clipBehavior: Clip.none,
           children: [
-            icon.build(color, 26),
+            icon.build(color, size),
             if (unread)
               Positioned(
                 key: Key("tab_dot_${dot.name}"),
                 top: 1,
                 right: 1,
                 child: Container(
-                  width: 9,
-                  height: 9,
+                  width: ring ? 9 : 8,
+                  height: ring ? 9 : 8,
                   decoration: BoxDecoration(
                     color: palette.primary,
                     shape: BoxShape.circle,
-                    border: Border.all(color: palette.surface, width: 1.5),
+                    border: ring
+                        ? Border.all(color: palette.surface, width: 1.5)
+                        : null,
                   ),
                 ),
               ),

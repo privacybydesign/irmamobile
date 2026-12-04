@@ -182,6 +182,10 @@ class PrimaryRoundButton extends StatelessWidget {
   /// Under the button, e.g. to stand off the cards scrolling behind it.
   final List<BoxShadow>? shadows;
 
+  /// How it answers a press ([PressScale]): it gives way, or grows when it
+  /// floats on its own as a glass button does.
+  final double pressScale;
+
   const PrimaryRoundButton({
     super.key,
     required this.icon,
@@ -190,6 +194,7 @@ class PrimaryRoundButton extends StatelessWidget {
     required this.label,
     this.iconSize,
     this.shadows,
+    this.pressScale = PressScale.button,
   });
 
   @override
@@ -199,7 +204,7 @@ class PrimaryRoundButton extends StatelessWidget {
     return _Tap(
       onTap: onPressed,
       label: label,
-      scale: PressScale.button,
+      scale: pressScale,
       dimWhenDisabled: false,
       child: DecoratedBox(
         decoration: ShapeDecoration(

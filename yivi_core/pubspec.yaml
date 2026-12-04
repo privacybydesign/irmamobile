@@ -111,6 +111,10 @@ flutter:
     - assets/ui/
     - assets/vehicles/
 
+  shaders:
+    - shaders/tab_drop.frag
+    - shaders/tab_lens_content.frag
+
   fonts:
     - family: Alexandria
       fonts:
