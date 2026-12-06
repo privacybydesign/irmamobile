@@ -49,13 +49,20 @@ class _MoreTabState extends ConsumerState<MoreTab> {
         ? ref.read(selectedMorePageProvider.notifier).select(p)
         : push();
 
-    Widget buildHeaderText(String translationKey) =>
-        SectionHeader(context.tr(translationKey));
+    Widget buildHeaderText(String translationKey, {double? top}) => top == null
+        ? SectionHeader(context.tr(translationKey))
+        : SectionHeader(context.tr(translationKey), top: top);
+    // Right under the large title App-beheer sits closer to it; after the
+    // "finish setting up" row it keeps the usual room.
+    final setupUnfinished = ref.watch(setupUnfinishedProvider);
 
     final appManagement = <Widget>[
       Semantics(
         sortKey: const OrdinalSortKey(0),
-        child: buildHeaderText("more_tab.app_management"),
+        child: buildHeaderText(
+          "more_tab.app_management",
+          top: setupUnfinished ? null : YiviSpace.x12,
+        ),
       ),
       TilesCard(
         children: [
@@ -123,7 +130,7 @@ class _MoreTabState extends ConsumerState<MoreTab> {
             children: [
               const TabLargeTitle("home.nav_bar.more"),
               // Until an e-mail address is linked: on top, with a badge.
-              if (ref.watch(setupUnfinishedProvider))
+              if (setupUnfinished)
                 const Padding(
                   padding: EdgeInsets.only(top: YiviSpace.x8),
                   child: _FinishSetupRow(),

@@ -643,6 +643,7 @@
       "added_one": "{name} has been added to Yivi.",
       "added_many": "These {count} cards have been added to Yivi.",
       "back_to": "Go back to {requestor}",
+      "back_to_request": "Go back to the request",
       "added_one_back": "The card is now in your app. Go back to {requestor} to continue.",
       "added_many_back": "The {count} cards are now in your app. Go back to {requestor} to continue."
     },
@@ -872,9 +873,9 @@
   "session_pin": {
     "subtitle": "Enter your PIN",
     "detail": {
-      "disclosure": "to share your data with {requestor}",
-      "issuance": "to add data from {requestor}",
-      "signature": "to sign for {requestor}"
+      "disclosure": "To share your data with {requestor}",
+      "issuance": "To add data from {requestor}",
+      "signature": "To sign for {requestor}"
     },
     "submit": "Confirm"
   },

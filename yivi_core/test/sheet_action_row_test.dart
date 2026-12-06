@@ -55,6 +55,33 @@ void main() {
       expect((cancelled, added), (1, 1));
     });
 
+    testWidgets("a label too long for one line shows its short label; one "
+        "that fits shows itself", (tester) async {
+      await pumpTranslated(
+        tester,
+        _wrap(
+          const SheetActionRow(
+            primaryLabel:
+                "Ga terug naar Gemeente Groot-Ammers-Nieuwpoort-Liesveld",
+            primaryShortLabel: "Ga terug naar het verzoek",
+          ),
+        ),
+      );
+      expect(find.text("Ga terug naar het verzoek"), findsOneWidget);
+      expect(find.textContaining("Liesveld"), findsNothing);
+
+      await pumpTranslated(
+        tester,
+        _wrap(
+          const SheetActionRow(
+            primaryLabel: "Ga terug naar Yivi",
+            primaryShortLabel: "Ga terug naar het verzoek",
+          ),
+        ),
+      );
+      expect(find.text("Ga terug naar Yivi"), findsOneWidget);
+    });
+
     testWidgets("a label that wraps makes both taller, not one", (
       tester,
     ) async {

@@ -643,6 +643,7 @@
       "added_one": "{name} a été ajouté à Yivi.",
       "added_many": "Ces {count} cartes ont été ajoutées à Yivi.",
       "back_to": "Retour à {requestor}",
+      "back_to_request": "Revenir à la demande",
       "added_one_back": "La carte est maintenant dans votre appli. Retournez sur {requestor} pour continuer.",
       "added_many_back": "Les {count} cartes sont maintenant dans votre appli. Retournez sur {requestor} pour continuer."
     },
@@ -872,9 +873,9 @@
   "session_pin": {
     "subtitle": "Saisissez votre code PIN",
     "detail": {
-      "disclosure": "pour partager vos données avec {requestor}",
-      "issuance": "pour ajouter des données de {requestor}",
-      "signature": "pour signer pour {requestor}"
+      "disclosure": "Pour partager vos données avec {requestor}",
+      "issuance": "Pour ajouter des données de {requestor}",
+      "signature": "Pour signer pour {requestor}"
     },
     "submit": "Confirmer"
   },

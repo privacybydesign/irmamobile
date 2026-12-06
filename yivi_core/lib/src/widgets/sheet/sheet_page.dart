@@ -451,6 +451,7 @@ class _SheetPageState extends State<SheetPage> {
         : SheetActionRow(
             primaryKey: action.key,
             primaryLabel: action.label,
+            primaryShortLabel: action.shortLabel,
             onPrimary: action.enabled ? action.onTap : null,
             primaryLeading: action.busy ? const Spinner.onButton() : null,
             primaryNeutral: action.neutral,
@@ -522,6 +523,7 @@ extension on _SheetPageState {
         : SheetAction(
             key: a.key,
             label: a.label,
+            shortLabel: a.shortLabel,
             busy: a.busy,
             // The latest callback (the slot takes a new one without a
             // rebuild).
@@ -549,6 +551,7 @@ extension on _SheetPageState {
             primaryKey: primary?.key,
             // A screen without buttons: the bar keeps its room, empty.
             primaryLabel: empty ? " " : primary?.label,
+            primaryShortLabel: primary?.shortLabel,
             onPrimary: primary?.onTap,
             primaryLeading: primary?.busy ?? false
                 ? const Spinner.onButton()

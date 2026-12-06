@@ -220,6 +220,8 @@ class _AddSheetState extends ConsumerState<AddSheet> {
       label: context.tr("issuance.success_feedback.back_to", {
         "requestor": _requestor,
       }),
+      // A name too long for one line: without it.
+      shortLabel: context.tr("issuance.success_feedback.back_to_request"),
       onTap: _finish,
     );
   }

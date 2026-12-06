@@ -1,8 +1,10 @@
 import "package:flutter/scheduler.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../../util/adaptive_layout.dart";
+import "../../util/text_fit.dart";
 import "../buttons/pill_buttons.dart";
 import "../feedback/spinner.dart";
 import "landscape_action_bar.dart";
@@ -19,6 +21,10 @@ import "sheet_layout.dart";
 /// A tap on them keeps the keyboard up ([SheetKeepsKeyboard]).
 class SheetActionRow extends StatelessWidget {
   final String? primaryLabel;
+
+  /// Shown in the primary button instead of [primaryLabel] when that would
+  /// not fit on one line.
+  final String? primaryShortLabel;
   final VoidCallback? onPrimary;
   final String? secondaryLabel;
   final VoidCallback? onSecondary;
@@ -38,6 +44,7 @@ class SheetActionRow extends StatelessWidget {
   const SheetActionRow({
     super.key,
     this.primaryLabel,
+    this.primaryShortLabel,
     this.onPrimary,
     this.secondaryLabel,
     this.onSecondary,
@@ -55,8 +62,40 @@ class SheetActionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final short = primaryShortLabel;
+    if (short == null || primaryLabel == null) {
+      return _row(context, primaryLabel);
+    }
+    // The label on one line, or the short one: decided from the row's
+    // width (the button itself sits in an IntrinsicHeight, where it cannot
+    // measure itself).
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = useSheetColumns(context) && !SheetSplit.isIn(context);
+        final button = columns
+            ? landscapeWidth
+            : secondaryLabel == null
+            ? constraints.maxWidth
+            : (constraints.maxWidth - YiviSpace.x8) / 2;
+        final style = YiviPalette.of(
+          context,
+        ).display(16, weight: FontWeight.w700);
+        return _row(
+          context,
+          labelThatFits(
+            context,
+            full: primaryLabel!,
+            short: short,
+            style: style,
+            width: button - 2 * 20 - (primaryLeading == null ? 0 : 24),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _row(BuildContext context, String? primary) {
     final secondary = secondaryLabel;
-    final primary = primaryLabel;
     final secondaryButton = secondary == null
         ? null
         : PillButton(
@@ -143,6 +182,10 @@ class SheetKeepsKeyboard extends StatelessWidget {
 class SheetAction {
   final String label;
 
+  /// Shown instead of [label] when that would not fit on one line (a long
+  /// name in it); screen readers still hear [label].
+  final String? shortLabel;
+
   /// Null: greyed out (the step is not ready, or finishes by itself).
   final VoidCallback? onTap;
 
@@ -158,6 +201,7 @@ class SheetAction {
 
   const SheetAction({
     required this.label,
+    this.shortLabel,
     this.onTap,
     this.busy = false,
     this.key,
@@ -171,6 +215,7 @@ class SheetAction {
   bool looksLike(SheetAction? other) =>
       other != null &&
       other.label == label &&
+      other.shortLabel == shortLabel &&
       other.busy == busy &&
       other.enabled == enabled &&
       other.key == key &&
@@ -259,6 +304,7 @@ class SheetBarButton extends StatelessWidget {
     child: PrimaryPillButton(
       key: action.key,
       label: action.label,
+      shortLabel: action.shortLabel,
       onPressed: action.enabled ? (onTap ?? action.onTap) : null,
       size: PillSize.bar,
       leading: action.busy ? const Spinner.onButton(size: 14) : null,

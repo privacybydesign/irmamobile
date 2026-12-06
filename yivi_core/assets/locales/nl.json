@@ -646,6 +646,7 @@
       "added_one": "{name} is aan Yivi toegevoegd.",
       "added_many": "Deze {count} kaartjes zijn aan Yivi toegevoegd.",
       "back_to": "Ga terug naar {requestor}",
+      "back_to_request": "Ga terug naar het verzoek",
       "added_one_back": "Het kaartje staat nu in je app. Ga terug naar {requestor} om verder te gaan.",
       "added_many_back": "De {count} kaartjes staan nu in je app. Ga terug naar {requestor} om verder te gaan."
     },
@@ -875,9 +876,9 @@
   "session_pin": {
     "subtitle": "Voer je pincode in",
     "detail": {
-      "disclosure": "om je gegevens te delen met {requestor}",
-      "issuance": "om gegevens van {requestor} toe te voegen",
-      "signature": "om te ondertekenen voor {requestor}"
+      "disclosure": "Om je gegevens te delen met {requestor}",
+      "issuance": "Om gegevens van {requestor} toe te voegen",
+      "signature": "Om te ondertekenen voor {requestor}"
     },
     "submit": "Bevestig"
   },
