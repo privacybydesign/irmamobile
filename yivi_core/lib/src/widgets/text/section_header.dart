@@ -2,29 +2,30 @@ import "package:material_ui/material_ui.dart";
 
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
+import "../surfaces/list_row.dart";
 
 /// The header above a group of rows or cards: the palette's section header
-/// (in sentence case), 24 above it and
-/// [below] under it, [inset] in from the group's side, or [padding] where
-/// the page sets its own room. A [hint] (grey, small) can stand at its
-/// end, such as "Pick several". The one section heading of the app: the
-/// text is shown as written (the translations are in sentence case).
+/// (in sentence case, quiet grey), [top] above it and [below] under it, so
+/// it sits close to its own group. [inset] in from the group's side: by
+/// default where the text in the group's rows starts ([ListRow.side]; for
+/// rows with an icon in front, where the icon starts). A [hint] (grey,
+/// small) can stand at its end, such as "Pick several". The one section
+/// heading of the app: the text is shown as written (the translations are
+/// in sentence case).
 class SectionHeader extends StatelessWidget {
   final String text;
   final String? hint;
   final double inset;
+  final double top;
   final double below;
-
-  /// Instead of [inset], [below] and the 24 above.
-  final EdgeInsetsGeometry? padding;
 
   const SectionHeader(
     this.text, {
     super.key,
     this.hint,
-    this.inset = YiviSpace.x4,
-    this.below = YiviSpace.x8,
-    this.padding,
+    this.inset = ListRow.side,
+    this.top = YiviSpace.x32,
+    this.below = 6,
   });
 
   @override
@@ -36,8 +37,7 @@ class SectionHeader extends StatelessWidget {
     );
     final hint = this.hint;
     return Padding(
-      padding:
-          padding ?? EdgeInsets.fromLTRB(inset, YiviSpace.x24, inset, below),
+      padding: EdgeInsets.fromLTRB(inset, top, inset, below),
       child: hint == null
           ? title
           : Row(

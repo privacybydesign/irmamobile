@@ -481,12 +481,19 @@ class _AddDataListPageState extends ConsumerState<_AddDataListPage> {
           // A phone held sideways: each type a card of its own, two side by
           // side, under the category's name.
           if (landscape)
-            for (final (group, items) in groups)
+            for (final (n, (group, items)) in groups.indexed)
               _inset(
                 SliverMainAxisGroup(
                   slivers: [
+                    // The first close under the search field; the others 32
+                    // under the grid before (12 and its last row's 8).
                     if (title(group).isNotEmpty)
-                      SliverToBoxAdapter(child: InsetGroupHeader(title(group))),
+                      SliverToBoxAdapter(
+                        child: InsetGroupHeader(
+                          title(group),
+                          top: n == 0 ? YiviSpace.x4 : YiviSpace.x12,
+                        ),
+                      ),
                     SliverPadding(
                       padding: const EdgeInsets.only(bottom: YiviSpace.x12),
                       sliver: SliverList.builder(

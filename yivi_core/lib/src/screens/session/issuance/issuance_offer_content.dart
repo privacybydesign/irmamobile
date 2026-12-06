@@ -313,10 +313,8 @@ class YouGetLabel extends StatelessWidget {
   const YouGetLabel({super.key, this.top = YiviSpace.x24});
 
   @override
-  Widget build(BuildContext context) => SectionHeader(
-    context.tr("data.add.details.you_get"),
-    padding: EdgeInsets.fromLTRB(YiviSpace.x8, top, YiviSpace.x8, YiviSpace.x8),
-  );
+  Widget build(BuildContext context) =>
+      SectionHeader(context.tr("data.add.details.you_get"), top: top);
 }
 
 /// Above a card's values when several cards are offered: its picture

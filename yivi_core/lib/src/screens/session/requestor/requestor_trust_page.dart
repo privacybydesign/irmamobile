@@ -394,15 +394,7 @@ class _TrustSemantics extends StatelessWidget {
     _Group(
       children: [for (final f in facts) _FactRow(fact: f, style: style)],
     ),
-    SectionHeader(
-      doLabel,
-      padding: const EdgeInsets.fromLTRB(
-        YiviSpace.x8,
-        YiviSpace.x24,
-        YiviSpace.x8,
-        YiviSpace.x8,
-      ),
-    ),
+    SectionHeader(doLabel),
     _Group(children: [for (final d in dos) _DoRow(item: d)]),
     // For the curious, last and out of the way.
     if (onTechnicalDetails case final open?) ...[

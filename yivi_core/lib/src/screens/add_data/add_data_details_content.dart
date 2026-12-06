@@ -154,7 +154,8 @@ class AddDataDetailsContent extends StatelessWidget {
       ),
     ];
     final youGet = [
-      // At the top of the right column held sideways.
+      // Under the title (as close as before), or at the top of the right
+      // column held sideways.
       _Label(
         context.tr("data.add.details.you_get"),
         top: part == AddDataDetailsPart.end ? 0 : YiviSpace.x24,
@@ -215,11 +216,8 @@ class _Label extends StatelessWidget {
   final String text;
   final double top;
 
-  const _Label(this.text, {this.top = YiviSpace.x24});
+  const _Label(this.text, {this.top = YiviSpace.x32});
 
   @override
-  Widget build(BuildContext context) => SectionHeader(
-    text,
-    padding: EdgeInsets.fromLTRB(4, top, 4, YiviSpace.x8),
-  );
+  Widget build(BuildContext context) => SectionHeader(text, top: top);
 }

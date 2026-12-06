@@ -1042,7 +1042,7 @@ void main() {
           find.descendant(
             of: card,
             matching: find.byWidgetPredicate(
-              (w) => w is Text && w.data == name && w.style?.fontSize == 16,
+              (w) => w is Text && w.data == name && w.style?.fontSize == 15,
             ),
           ),
           findsOne,

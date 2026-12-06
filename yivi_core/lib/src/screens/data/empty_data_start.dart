@@ -9,6 +9,7 @@ import "../../util/adaptive_layout.dart";
 import "../../util/i18n.dart";
 import "../../widgets/surfaces/icon_square.dart";
 import "../../widgets/surfaces/surface_card.dart";
+import "../../widgets/text/section_header.dart";
 import "../../widgets/text/translated_text.dart";
 import "../add_data/add_data_sheet.dart";
 import "../home/widgets/open_qr_scanner.dart";
@@ -83,7 +84,6 @@ class EmptyDataPane extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(YiviSpace.x16),
@@ -93,18 +93,8 @@ class EmptyDataPane extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  YiviSpace.x4,
-                  0,
-                  YiviSpace.x4,
-                  YiviSpace.x8,
-                ),
-                child: Text(
-                  context.tr("data_tab.start.get_started"),
-                  style: palette.sectionHeader,
-                ),
-              ),
+              // At the top of the pane: no room above it.
+              SectionHeader(context.tr("data_tab.start.get_started"), top: 0),
               const EmptyDataOptions(rail: true),
             ],
           ),

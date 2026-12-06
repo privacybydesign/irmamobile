@@ -446,9 +446,9 @@ class YiviPalette {
   /// A text button in a bar ("Done", "Edit"). 17, as iOS draws them.
   TextStyle get barAction => body(17);
 
-  /// The header above a group of rows or cards, in sentence case. The one
-  /// look for every section heading.
-  TextStyle get sectionHeader => display(16);
+  /// The header above a group of rows or cards, in sentence case: quiet,
+  /// in the secondary grey. The one look for every section heading.
+  TextStyle get sectionHeader => display(15).copyWith(color: secondaryText);
 
   /// The title of a list row.
   TextStyle get rowTitle => body(16);

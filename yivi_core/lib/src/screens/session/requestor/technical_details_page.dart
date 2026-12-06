@@ -76,15 +76,7 @@ class _TechnicalDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     List<Widget> group(TechGroup g) => [
-      SectionHeader(
-        g.title,
-        padding: const EdgeInsets.fromLTRB(
-          YiviSpace.x8,
-          YiviSpace.x16,
-          YiviSpace.x8,
-          YiviSpace.x8,
-        ),
-      ),
+      SectionHeader(g.title),
       SurfaceCard(
         padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
         child: Column(

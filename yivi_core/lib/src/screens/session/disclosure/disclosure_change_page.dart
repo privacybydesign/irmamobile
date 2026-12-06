@@ -150,11 +150,9 @@ class _DisclosureChangePageState extends ConsumerState<DisclosureChangePage> {
                   : "share.section.you_share",
             );
       if (head != heading) {
-        items
-          ..add(const SizedBox(height: 22))
-          ..add(
-            SectionHeader(head, padding: const EdgeInsets.fromLTRB(4, 0, 4, 8)),
-          );
+        // The first under the title as close as before; the others 32
+        // under the cards above.
+        items.add(SectionHeader(head, top: heading == null ? 22 : 32));
         heading = head;
       } else {
         items.add(const SizedBox(height: 8));

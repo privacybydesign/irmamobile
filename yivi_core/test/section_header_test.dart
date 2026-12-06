@@ -4,6 +4,8 @@ import "dart:io";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/theme/yivi_palette.dart";
+import "package:yivi_core/src/widgets/surfaces/inset_group.dart";
+import "package:yivi_core/src/widgets/surfaces/list_row.dart";
 import "package:yivi_core/src/widgets/text/section_header.dart";
 
 import "support/pump_translated.dart";
@@ -24,12 +26,57 @@ void main() {
       final text = tester.widget<Text>(find.text("Good to know"));
       final palette = YiviPalette.forBrightness(brightness);
       expect(text.style, palette.sectionHeader);
+      expect(text.style?.color, palette.secondaryText);
       expect(find.text("GOOD TO KNOW"), findsNothing);
       expect(
         tester.getSemantics(find.text("Good to know")),
         isSemantics(isHeader: true, label: "Good to know"),
       );
       handle.dispose();
+    });
+  }
+
+  // The heading starts where the text in the group's rows starts, 32 below
+  // what is above it and 6 above its own group.
+  for (final fullWidth in [false, true]) {
+    testWidgets("a group's heading lines up with its rows, 6 above the group"
+        "${fullWidth ? " (a band)" : ""}", (tester) async {
+      await pumpTranslated(
+        tester,
+        testApp(
+          Scaffold(
+            body: Padding(
+              padding: EdgeInsets.symmetric(horizontal: fullWidth ? 0 : 16),
+              child: Column(
+                children: [
+                  const SizedBox(key: Key("above"), height: 40),
+                  InsetGroup(
+                    key: const Key("group"),
+                    header: "Other",
+                    fullWidth: fullWidth,
+                    children: const [ListRow(title: "Language")],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      final head = tester.getRect(find.text("Other"));
+      final row = tester.getRect(find.text("Language"));
+      final group = tester.getRect(
+        find
+            .descendant(
+              of: find.byKey(const Key("group")),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      final above = tester.getRect(find.byKey(const Key("above")));
+      expect(head.left, row.left);
+      expect(head.left - group.left, ListRow.side);
+      expect(group.top - head.bottom, 6);
+      expect(head.top - above.bottom, 32);
     });
   }
 

@@ -73,10 +73,7 @@ class InsetGroup extends StatelessWidget {
     if (header == null) return group;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _GroupHeader(header!, inset: fullWidth ? 16 : 4),
-        group,
-      ],
+      children: [SectionHeader(header!), group],
     );
   }
 }
@@ -94,7 +91,7 @@ class SliverInsetGroup extends StatelessWidget {
   /// A band from edge to edge instead of a rounded group (as the Activity
   /// tab's months): square, a hairline above and below it in light mode.
   /// For a list with no side padding; the header then keeps 16 from the
-  /// edge.
+  /// edge, where the rows' text starts.
   final bool fullWidth;
 
   const SliverInsetGroup({
@@ -112,10 +109,7 @@ class SliverInsetGroup extends StatelessWidget {
     final header = this.header;
     return SliverMainAxisGroup(
       slivers: [
-        if (header != null)
-          SliverToBoxAdapter(
-            child: _GroupHeader(header, inset: fullWidth ? 16 : 4),
-          ),
+        if (header != null) SliverToBoxAdapter(child: SectionHeader(header)),
         RowHighlightGroup(
           child: DecoratedSliver(
             decoration: fullWidth
@@ -171,19 +165,6 @@ class SliverInsetGroup extends StatelessWidget {
   }
 }
 
-/// The header above a group, outside it.
-class _GroupHeader extends StatelessWidget {
-  final String text;
-
-  /// From the side of the group (or the screen, for a band).
-  final double inset;
-
-  const _GroupHeader(this.text, {this.inset = 4});
-
-  @override
-  Widget build(BuildContext context) => SectionHeader(text, inset: inset);
-}
-
 /// A row of a list held sideways as a card of its own, in a grid of them
 /// (Add data, the country picker): the group's surface and outline, and its
 /// corners.
@@ -201,23 +182,19 @@ class InsetGroupTile extends StatelessWidget {
   );
 }
 
-/// The name above a grid of [InsetGroupTile]s.
+/// The name above a grid of [InsetGroupTile]s: a [SectionHeader] in line
+/// with the tiles' text. [top] counts from what is above it (a grid before
+/// it keeps 12 under itself: 32 between the grids).
 class InsetGroupHeader extends StatelessWidget {
   final String text;
+  final double top;
 
-  const InsetGroupHeader(this.text, {super.key});
+  const InsetGroupHeader(
+    this.text, {
+    super.key,
+    this.top = YiviSpace.x32 - YiviSpace.x12,
+  });
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      YiviSpace.x8,
-      YiviSpace.x4,
-      YiviSpace.x8,
-      YiviSpace.x8,
-    ),
-    child: Semantics(
-      header: true,
-      child: Text(text, style: YiviPalette.of(context).sectionHeader),
-    ),
-  );
+  Widget build(BuildContext context) => SectionHeader(text, top: top);
 }

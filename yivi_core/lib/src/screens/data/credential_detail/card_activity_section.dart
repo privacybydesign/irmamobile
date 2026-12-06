@@ -63,11 +63,12 @@ class CardActivitySection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (activity != null && entries.isNotEmpty)
+          // In line with the section's heading above it.
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              YiviSpace.x4,
+              YiviSpace.x16,
               0,
-              YiviSpace.x4,
+              YiviSpace.x16,
               YiviSpace.x12,
             ),
             child: Text(

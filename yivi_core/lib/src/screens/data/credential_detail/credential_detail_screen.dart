@@ -422,7 +422,7 @@ class _Details extends ConsumerWidget {
     Widget heading(
       String key, {
       Map<String, String>? params,
-      double below = 8,
+      double below = 6,
     }) => SectionHeader(context.tr(key, params), below: below);
 
     return Column(

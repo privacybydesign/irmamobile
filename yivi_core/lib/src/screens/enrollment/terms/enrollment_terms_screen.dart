@@ -213,7 +213,11 @@ class _LegalSheet extends ConsumerWidget {
                 ? Icons.description_outlined
                 : Icons.verified_user_outlined,
           ),
-          SectionHeader(context.tr("enrollment.terms.in_short")),
+          // Under the hero: its own room is enough.
+          SectionHeader(
+            context.tr("enrollment.terms.in_short"),
+            top: YiviSpace.x24,
+          ),
           InsetGroup(
             dividerIndent: 68,
             children: [

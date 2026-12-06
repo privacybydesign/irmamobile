@@ -27,6 +27,7 @@ import "../../widgets/surfaces/list_row.dart";
 import "../../widgets/surfaces/numbered_step.dart";
 import "../../widgets/surfaces/party_avatar.dart";
 import "../../widgets/surfaces/surface_card.dart";
+import "../../widgets/text/section_header.dart";
 import "../more/widgets/more_subpage.dart";
 import "help_problem.dart";
 import "need_help_providers.dart";
@@ -268,35 +269,33 @@ class NeedHelpAnswerScreen extends StatelessWidget {
             _tr(context, "need_help.answer.error_code", params: {"code": code}),
             small: true,
           ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            YiviSpace.x4,
-            YiviSpace.x8,
-            YiviSpace.x4,
-            0,
-          ),
-          child: Semantics(
-            header: true,
-            child: Text(
-              context.tr("need_help.answer.question"),
-              style: palette.sectionHeader,
-            ),
-          ),
-        ),
+        // 32 under the answer (the page keeps 24), close above its
+        // buttons. The buttons' labels are centred: in line with the page's
+        // text instead.
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: YiviSpace.x12,
           children: [
-            PrimaryPillButton(
-              key: const Key("need_help_solved_button"),
-              label: context.tr("need_help.answer.solved"),
-              onPressed: () => closeNeedHelp(context),
+            SectionHeader(
+              context.tr("need_help.answer.question"),
+              top: YiviSpace.x8,
+              inset: YiviSpace.x4,
             ),
-            PillButton(
-              key: const Key("need_help_not_solved_button"),
-              label: context.tr("need_help.answer.not_solved"),
-              size: PillSize.large,
-              onPressed: () => _openContact(context, step),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: YiviSpace.x12,
+              children: [
+                PrimaryPillButton(
+                  key: const Key("need_help_solved_button"),
+                  label: context.tr("need_help.answer.solved"),
+                  onPressed: () => closeNeedHelp(context),
+                ),
+                PillButton(
+                  key: const Key("need_help_not_solved_button"),
+                  label: context.tr("need_help.answer.not_solved"),
+                  size: PillSize.large,
+                  onPressed: () => _openContact(context, step),
+                ),
+              ],
             ),
           ],
         ),

@@ -251,7 +251,7 @@ class _DisclosureOverviewPageState
         _SectionLabel(t("share.section.you_receive")),
         for (final (n, card) in offered.indexed)
           Padding(
-            padding: const EdgeInsets.only(top: YiviSpace.x8),
+            padding: EdgeInsets.only(top: n == 0 ? 0 : YiviSpace.x8),
             child: ReceivedCardTile(
               key: DisclosureKeys.offered(n),
               card: card,
@@ -490,7 +490,7 @@ class _Gap extends StatelessWidget {
   final double height;
   const _Gap(this.height);
 
-  static const section = _Gap(26);
+  static const section = _Gap(32);
 
   @override
   Widget build(BuildContext context) => SizedBox(height: height);
@@ -501,8 +501,7 @@ class _SectionLabel extends StatelessWidget {
   const _SectionLabel(this.title);
 
   @override
-  Widget build(BuildContext context) =>
-      SectionHeader(title, padding: const EdgeInsets.fromLTRB(4, 0, 4, 8));
+  Widget build(BuildContext context) => SectionHeader(title, top: 0);
 }
 
 class _WhiteCard extends StatelessWidget {

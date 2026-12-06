@@ -191,10 +191,12 @@ class _SecureAppSheetState extends State<SecureAppSheet> {
             context.tr("secure.sheet.text"),
             style: palette.body(16).copyWith(height: 24 / 16),
           ),
-          const SizedBox(height: YiviSpace.x24),
+          // Under the title and its text: their 24 kept. In line with the
+          // tiles' pictures (the outline's 3 and the tile's 12).
           SectionHeader(
             context.tr("secure.sheet.in_app"),
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, YiviSpace.x8),
+            top: YiviSpace.x24,
+            inset: 3 + YiviSpace.x12,
           ),
           for (final card in widget.emails) ...[
             _EmailTile(

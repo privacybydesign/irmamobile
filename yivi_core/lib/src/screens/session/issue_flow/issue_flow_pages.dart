@@ -480,11 +480,11 @@ class AllowedValuesSection extends StatelessWidget {
     return Column(
       key: const Key("add_details_one_of"),
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: YiviSpace.x8,
       children: [
+        // 32 under the part above: its column keeps 16 (12 held sideways).
         SectionHeader(
           context.tr("share.addstep.asked_section", {"requestor": requestor}),
-          padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x8),
+          top: YiviSpace.x16,
         ),
         DecoratedBox(
           decoration: BoxDecoration(

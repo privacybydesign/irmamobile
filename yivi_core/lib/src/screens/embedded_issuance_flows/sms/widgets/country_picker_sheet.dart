@@ -155,28 +155,38 @@ class _CountryPickerState extends State<_CountryPicker> {
       onTap: () => Navigator.of(context).pop(c),
     );
     // A phone held sideways: three countries side by side, each a card.
-    Widget grid(String? header, List<Country> list) => SliverMainAxisGroup(
-      slivers: [
-        if (header != null) SliverToBoxAdapter(child: InsetGroupHeader(header)),
-        SliverPadding(
-          padding: const EdgeInsets.only(bottom: YiviSpace.x12),
-          sliver: SliverGrid.builder(
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
-              mainAxisExtent:
-                  52 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 2),
+    // The first grid keeps its header close under the bar.
+    Widget grid(String? header, List<Country> list, {bool first = false}) =>
+        SliverMainAxisGroup(
+          slivers: [
+            if (header != null)
+              SliverToBoxAdapter(
+                child: first
+                    ? InsetGroupHeader(header, top: YiviSpace.x4)
+                    : InsetGroupHeader(header),
+              ),
+            SliverPadding(
+              padding: const EdgeInsets.only(bottom: YiviSpace.x12),
+              sliver: SliverGrid.builder(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3,
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
+                  mainAxisExtent:
+                      52 *
+                      MediaQuery.textScalerOf(context).scale(1).clamp(1, 2),
+                ),
+                itemCount: list.length,
+                itemBuilder: (context, i) =>
+                    InsetGroupTile(child: row(list[i])),
+              ),
             ),
-            itemCount: list.length,
-            itemBuilder: (context, i) => InsetGroupTile(child: row(list[i])),
-          ),
-        ),
-      ],
-    );
+          ],
+        );
 
-    Widget group(String? header, List<Country> list) => landscape
-        ? grid(header, list)
+    Widget group(String? header, List<Country> list, {bool first = false}) =>
+        landscape
+        ? grid(header, list, first: first)
         : SliverInsetGroup(
             header: header,
             dividerIndent: _CountryRow.dividerIndent,
@@ -199,7 +209,7 @@ class _CountryPickerState extends State<_CountryPicker> {
         if (query.isEmpty) ...[
           if (landscape)
             const SliverToBoxAdapter(child: SizedBox(height: YiviSpace.x8)),
-          group(_t("country_common"), common),
+          group(_t("country_common"), common, first: true),
           group(_t("country_all"), byName),
         ] else if (found.isEmpty)
           SliverToBoxAdapter(

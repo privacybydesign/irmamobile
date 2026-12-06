@@ -36,7 +36,7 @@ void main() {
           (
             "sectionHeader",
             (p) => p.sectionHeader,
-            16,
+            15,
             FontWeight.w600,
             "Alexandria",
           ),
