@@ -163,7 +163,7 @@ void main() {
     expect(badge.size, 13);
     expect(
       find.bySemanticsLabel(
-        "From Gemeente, Registered with Yivi. More about this party",
+        "From Gemeente, Known to Yivi. More about this party",
       ),
       findsOneWidget,
     );

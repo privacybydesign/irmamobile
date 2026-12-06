@@ -40,14 +40,11 @@ Future<void> combinedDisclosureIssuanceSessionTest(
 
   // One screen for both: what is shared, and the card that is received.
   await tester.waitFor(find.byType(DisclosureFlow, skipOffstage: false));
-  expect(
-    find.textContaining("Do you want to share this data with "),
-    findsOneWidget,
-  );
+  expect(find.textContaining("Share with "), findsOneWidget);
   expect(find.text("YOU GET THIS IN RETURN"), findsOneWidget);
   expect(find.text("Demo Login data"), findsWidgets);
   expect(find.text("1234"), findsOneWidget);
-  // The staging requestor is not registered with Yivi: "Share anyway", which
+  // Yivi does not know the staging requestor: "Share anyway", which
   // tapShare confirms.
   expect(find.text("Share anyway"), findsOneWidget);
 

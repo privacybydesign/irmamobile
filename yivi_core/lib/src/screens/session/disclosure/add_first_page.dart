@@ -3,23 +3,28 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../models/credential_store.dart";
+import "../../../models/requestor_trust.dart";
 import "../../../models/session_state.dart";
 import "../../../providers/wallet_cards_provider.dart";
 import "../../../theme/yivi_palette.dart";
-import "../../../theme/yivi_space.dart";
+import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
 import "../../../util/pushed_routes.dart";
 import "../../../widgets/bars/app_bar.dart";
+import "../../../widgets/bars/compact_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
+import "../../../widgets/buttons/press_scale.dart";
 import "../../../widgets/credential_card/card_art/card_art_support.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/credential_card/credential_type_thumbnail.dart";
 import "../../../widgets/flight/flight.dart";
 import "../../../widgets/layout/fill_scroll_view.dart";
+import "../../../widgets/text/balanced_text.dart";
 import "../layout/session_layout.dart";
 import "../layout/session_scaffold.dart";
 import "../models/disclosure_plan_view.dart";
 import "../models/technical_details.dart";
+import "../requestor/party_header.dart";
 import "../requestor/requestor_card.dart";
 import "../requestor/requestor_trust_page.dart";
 import "card_spots.dart";
@@ -27,13 +32,16 @@ import "disclosure_keys.dart";
 import "disclosure_words.dart";
 import "flow_bar.dart";
 
-/// "Eerst toevoegen" (2.1): the required choices that could not be answered
-/// when the request opened ([fixed]), one row each, with what to add; done
+/// "Eerst toevoegen" (2.1): who asks at the top ([PartyHeader]: "{party}
+/// vraagt om gegevens die je nog mist"), then the required choices that
+/// could not be answered when the request opened ([fixed]). One card to add
+/// is drawn: its picture in a white block, the card names under it
+/// ([addStepPictureRow]); more are rows, one each, with what to add; done
 /// rows stay, with a check. The bottom button does the next open row's
 /// action, and once everything is in, "Bekijk wat je deelt" ([onReview]).
 /// When a required card cannot be added from Yivi, only what stops the
-/// request is listed and the button closes it (2.10).
-class AddFirstPage extends ConsumerWidget {
+/// request is shown and the button closes it (2.10).
+class AddFirstPage extends ConsumerStatefulWidget {
   final SessionState session;
   final List<int> fixed;
   final VoidCallback onDismiss;
@@ -71,9 +79,32 @@ class AddFirstPage extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AddFirstPage> createState() => _AddFirstPageState();
+}
+
+class _AddFirstPageState extends ConsumerState<AddFirstPage> {
+  /// The header, and whether it has scrolled under the bar (the bar then
+  /// shows the party).
+  final _headerKey = GlobalKey(debugLabel: "add_step_header");
+  final _scrolledPast = ValueNotifier(false);
+
+  @override
+  void dispose() {
+    _scrolledPast.dispose();
+    super.dispose();
+  }
+
+  void _checkHeader() {
+    if (!mounted) return;
+    _scrolledPast.value = headerUnderBar(context, _headerKey) ?? false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     final t = context.tr;
+    final session = widget.session;
+    final fixed = widget.fixed;
     final plan = session.disclosurePlan ?? DisclosurePlan(choices: const []);
     final wallet = ref.watch(walletCardsProvider);
     final requestor = session.requestor.name;
@@ -83,35 +114,41 @@ class AddFirstPage extends ConsumerWidget {
     final drawn = <String>{};
     final header = addStepHeader(plan, fixed, wallet: wallet);
     final next = nextAction(plan, fixed, wallet: wallet);
-    final count = countWord(context, header.count);
+    final picture = addStepPictureRow(plan, fixed, wallet: wallet);
+    final blocked = header.title == AddStepTitle.blocked;
+    final unknown = requestorTrustOf(session.requestor).risky;
+    final layout = SessionLayout.of(context);
+    if (!layout.split) afterFrame(_checkHeader);
 
-    final title = switch (header.title) {
-      AddStepTitle.cards when header.count == 1 => t("share.addstep.title_one"),
-      AddStepTitle.cards => t("share.addstep.title_many", {"count": count}),
-      AddStepTitle.things => t("share.addstep.title_things"),
+    final params = {"requestor": requestor};
+    final heading = switch (header.title) {
+      AddStepTitle.cards ||
+      AddStepTitle.things => t("share.addstep.heading", params),
       AddStepTitle.done => t("share.addstep.title_done"),
       AddStepTitle.otherValue => t("share.addstep.other_title"),
-      AddStepTitle.blocked => t("share.blocked.title$sign"),
+      AddStepTitle.blocked => t(
+        rows.length > 1
+            ? "share.blocked.heading_many"
+            : rows.singleOrNull?.problem != null
+            ? "share.blocked.heading_renew"
+            : "share.blocked.heading_add",
+        params,
+      ),
     };
-    final lead = switch (header.title) {
-      AddStepTitle.blocked => t("share.blocked.lead", {"requestor": requestor}),
-      AddStepTitle.otherValue => t("share.addstep.other_lead", {
-        "requestor": requestor,
-      }),
-      AddStepTitle.done => t("share.addstep.lead_done$sign", {
-        "requestor": requestor,
-      }),
-      _ => t("share.addstep.lead$sign", {"requestor": requestor}),
+    final sentence = switch (header.title) {
+      AddStepTitle.otherValue => t("share.addstep.other_lead", params),
+      AddStepTitle.done => t("share.addstep.lead_done$sign", params),
+      _ => null,
     };
     // Above the button, only when it cannot share: that nothing is shared.
-    final blockedLine = header.title == AddStepTitle.blocked
-        ? t("share.blocked.line$sign")
-        : null;
+    final blockedLine = blocked ? t("share.blocked.line$sign") : null;
     final names = next.names(plan).join(" + ");
     final label = switch (next.kind) {
       NextKind.add => t("share.addstep.add", {"name": names}),
       NextKind.addAgain => t("share.addstep.add_again", {"name": names}),
       NextKind.fetchAgain => t("share.addstep.fetch_again", {"name": names}),
+      // The one row drawn as a picture: choose one of its cards.
+      NextKind.choose when picture != null => t("share.addstep.choose_one"),
       NextKind.choose => t("share.addstep.choose"),
       NextKind.review => t("share.addstep.review$sign"),
       NextKind.close => t("share.button.close"),
@@ -124,26 +161,22 @@ class AddFirstPage extends ConsumerWidget {
       _ => null,
     };
     void go() => switch (next.kind) {
-      NextKind.review => onReview(),
-      NextKind.close => onClose(),
-      NextKind.choose => onAdd(next.choice!, null),
-      _ => onAdd(next.choice!, next.way),
+      NextKind.review => widget.onReview(),
+      NextKind.close => widget.onClose(),
+      NextKind.choose => widget.onAdd(next.choice!, null),
+      _ => widget.onAdd(next.choice!, next.way),
     };
+    void addFor(AddStepRow row) =>
+        widget.onAdd(row.choice, row.ways.length == 1 ? row.ways.single : null);
 
     final wrong = plan.wrongCredentialIssued;
-    final trust = RequestorTrustStyle.of(context, session.requestor);
-    final kind = signing
-        ? "sign"
-        : (session.offeredCredentials ?? const []).isNotEmpty
-        ? "share_receive"
-        : "share";
     void openTrust() => pushRequestorTrustPage(
       context: context,
       requestor: session.requestor,
       logoHeroTag: requestorLogoHeroTag(session.requestor),
-      onDontShare: onClose,
+      onDontShare: widget.onClose,
       technicalDetails: technicalDetailsOf(session, const [], t),
-      routes: routes,
+      routes: widget.routes,
     );
 
     final barContent = Column(
@@ -165,158 +198,322 @@ class AddFirstPage extends ConsumerWidget {
           ),
         KeyedSubtree(
           key: DisclosureKeys.next,
-          child: PrimaryPillButton(
-            label: label,
-            shortLabel: shortLabel,
-            onPressed: go,
-          ),
+          // Nothing can be done here: closing is not the main action.
+          child: next.kind == NextKind.close
+              ? PillButton(
+                  label: label,
+                  style: PillStyle.neutral,
+                  size: PillSize.large,
+                  onPressed: go,
+                )
+              : PrimaryPillButton(
+                  label: label,
+                  shortLabel: shortLabel,
+                  onPressed: go,
+                ),
         ),
       ],
     );
-    final requestorBar = RequestorCompactBar(
+    final top = PartyHeader(
+      key: _headerKey,
       requestor: session.requestor,
-      subtitle: [
-        t("share.ask.$kind"),
-        if (trust.label case final l?) inSentenceOf(context, l),
-      ].join(" · "),
+      heading: heading,
+      sentence: sentence,
       onInfo: openTrust,
+      headingKey: DisclosureKeys.title,
+      sentenceKey: DisclosureKeys.lead,
+      lineKey: DisclosureKeys.partyLine,
     );
-    final heading = <Widget>[
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Text(
-          title,
-          key: DisclosureKeys.title,
-          style: palette
-              .display(24, weight: FontWeight.w700)
-              .copyWith(height: 30 / 24),
-        ),
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
-        child: Text(
-          lead,
-          style: palette
-              .body(15)
-              .copyWith(height: 21 / 15, color: palette.text),
-        ),
-      ),
-    ];
-    final list = <Widget>[
-      DecoratedBox(
-        decoration: BoxDecoration(
-          color: palette.surface,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (n, row) in rows.indexed)
-              _AddRow(
-                key: Key(
-                  row.state == AddRowState.done
-                      ? "add_step_done_${row.choice}"
-                      : "add_step_row_${row.choice}",
-                ),
-                plan: plan,
-                row: row,
-                line: n > 0,
-                requestor: requestor,
-                landingKey: landingKey(row.choice),
-                spots: spots,
-                drawn: drawn,
-                onTap: !row.todo
-                    ? null
-                    : () => onAdd(
-                        row.choice,
-                        row.ways.length == 1 ? row.ways.single : null,
-                      ),
-              ),
-          ],
-        ),
-      ),
-      if (header.otherValueHelp)
-        _Help(
-          key: DisclosureKeys.addStepHelp,
-          text: t("share.addstep.other_help$sign"),
-        ),
-      if (wrong != null)
-        _Help(
-          key: DisclosureKeys.addStepWrongKind,
-          text: t("share.offer.wrong_kind", {
-            "name": wrong.name,
-            "requestor": requestor,
-          }),
-        ),
-    ];
 
-    // Held sideways, and on a tablet: who asks, the title, the lead and the
-    // button in the panel at the left; the rows at the right (5.6).
-    if (SessionLayout.of(context).split) {
+    Key rowKey(AddStepRow row) => Key(
+      row.state == AddRowState.done
+          ? "add_step_done_${row.choice}"
+          : "add_step_row_${row.choice}",
+    );
+    final blockedSlot = rows.singleOrNull?.blockedSlot;
+    final blockedCard = blockedSlot == null ? null : addableFor(blockedSlot);
+    final pictured = picture == null ? null : _picturedCards(picture);
+    final List<Widget> content;
+    if (blocked && rows.length == 1 && blockedCard != null) {
+      // One card that cannot be added: drawn, greyed, with why.
+      final row = rows.single;
+      content = [
+        _BlockedPicture(
+          key: rowKey(row),
+          card: blockedCard,
+          name: addableFor(blockedSlot!)?.name ?? slotName(blockedSlot),
+          reason: [
+            _blockedReason(context, row, blockedCard.issuer.name),
+            t("share.blocked.reopen"),
+          ].join(" "),
+        ),
+      ];
+    } else if (picture != null && pictured != null && pictured.isNotEmpty) {
+      final words = _wordsOf(context, plan, picture);
+      content = [
+        _AddPicture(
+          key: rowKey(picture),
+          cards: pictured,
+          words: words,
+          landingKey: widget.landingKey(picture.choice),
+          onTap: () => addFor(picture),
+        ),
+      ];
+    } else {
+      content = [
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: palette.surface,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (n, row) in rows.indexed)
+                _AddRow(
+                  key: rowKey(row),
+                  plan: plan,
+                  row: row,
+                  line: n > 0,
+                  landingKey: widget.landingKey(row.choice),
+                  spots: widget.spots,
+                  drawn: drawn,
+                  onTap: !row.todo ? null : () => addFor(row),
+                ),
+            ],
+          ),
+        ),
+        if (blocked)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 14, 12, 0),
+            child: BalancedText(
+              t("share.blocked.reopen"),
+              textKey: DisclosureKeys.addReopen,
+              style: palette
+                  .body(15)
+                  .copyWith(height: 21 / 15, color: palette.secondaryText),
+            ),
+          ),
+        if (header.otherValueHelp)
+          _Help(
+            key: DisclosureKeys.addStepHelp,
+            text: t("share.addstep.other_help$sign"),
+          ),
+        if (wrong != null)
+          _Help(
+            key: DisclosureKeys.addStepWrongKind,
+            text: t("share.offer.wrong_kind", {
+              "name": wrong.name,
+              "requestor": requestor,
+            }),
+          ),
+      ];
+    }
+
+    // Held sideways, and on a tablet: who asks and the button in the panel
+    // at the left; the picture or the rows at the right (5.6).
+    if (layout.split) {
       return SessionScaffold(
-        appBarTitle: "share.bar.$kind",
-        onDismiss: onDismiss,
+        barTitle: PartyBarTitle(requestor: session.requestor),
+        onDismiss: widget.onDismiss,
         wide: true,
         scrollsUnderBars: true,
         cornerClose: true,
-        body: SidewaysLayout(
-          panel: SessionPanel(
-            key: DisclosureKeys.panel,
-            top: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                requestorBar,
-                const SizedBox(height: YiviSpace.x16),
-                ...heading,
-              ],
+        body: TrustWash(
+          on: unknown,
+          washKey: DisclosureKeys.trustWash,
+          height: 300,
+          fill: true,
+          child: SidewaysLayout(
+            panel: SessionPanel(
+              key: DisclosureKeys.panel,
+              top: top,
+              action: FlowBar.slot(context, content: barContent, panel: true),
             ),
-            action: FlowBar.slot(context, content: barContent, panel: true),
-          ),
-          content: SessionPanelContent(
-            key: DisclosureKeys.addStep,
-            scrollKey: DisclosureKeys.scrollView,
-            children: list,
+            content: SessionPanelContent(
+              key: DisclosureKeys.addStep,
+              scrollKey: DisclosureKeys.scrollView,
+              children: content,
+            ),
           ),
         ),
       );
     }
 
     return SessionScaffold(
-      appBarTitle: "share.bar.$kind",
-      onDismiss: onDismiss,
+      barTitle: PartyBarTitle(requestor: session.requestor),
+      onDismiss: widget.onDismiss,
       scrollsUnderBars: true,
       bottomNavigationBar: FlowBar.slot(context, content: barContent),
-      startBar: requestorBar,
-      body: Builder(
-        builder: (context) {
-          final insets = BarInsets.of(context);
-          return FillScrollView(
-            key: DisclosureKeys.addStep,
-            scrollKey: DisclosureKeys.scrollView,
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(
-              16 + insets.left,
-              16 + insets.top,
-              16 + insets.right,
-              16 + insets.bottom,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [...heading, const SizedBox(height: 22), ...list],
-            ),
-          );
-        },
+      edgeColor: unknown ? palette.errorSurface : null,
+      barTitleVisibility: _scrolledPast,
+      body: TrustWash(
+        on: unknown,
+        washKey: DisclosureKeys.trustWash,
+        fill: true,
+        child: Builder(
+          builder: (context) {
+            final insets = BarInsets.of(context);
+            return NotificationListener<ScrollNotification>(
+              onNotification: (_) {
+                _checkHeader();
+                return false;
+              },
+              child: FillScrollView(
+                key: DisclosureKeys.addStep,
+                scrollKey: DisclosureKeys.scrollView,
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.fromLTRB(
+                  16 + insets.left,
+                  PartyHeader.top(insets),
+                  16 + insets.right,
+                  16 + insets.bottom,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [top, const SizedBox(height: 36), ...content],
+                ),
+              ),
+            );
+          },
+        ),
       ),
     );
   }
 }
+
+/// The cards of [row] to draw in its picture: its one card, or up to three
+/// of the cards it offers, the first in front.
+List<CredentialDescriptor> _picturedCards(AddStepRow row) => [
+  for (final w in row.ways.take(3)) ?addableFor(w.todo.first),
+];
+
+/// Why a card cannot be added: it cannot be renewed, or Yivi cannot add it
+/// (get it from its issuer first).
+String _blockedReason(BuildContext context, AddStepRow row, String issuer) {
+  final t = context.tr;
+  return row.problem != null
+      ? t("share.blocked.cant_renew", {
+          "problem": problemWord(context, row.problem!),
+          "issuer": issuer,
+        })
+      : issuer.isEmpty
+      ? t("share.blocked.cant_add_unknown")
+      : t("share.blocked.cant_add", {"issuer": issuer});
+}
+
+/// What a row of the add step says: its title (the card names), the line
+/// under it and its tone, and the blue tags of what is asked.
+class _Words {
+  final String title;
+  final String? sub;
+  final _Tone tone;
+  final List<String> asked;
+
+  const _Words(this.title, this.sub, this.tone, this.asked);
+}
+
+_Words _wordsOf(BuildContext context, DisclosurePlan plan, AddStepRow row) {
+  final t = context.tr;
+  final choice = plan.choices[row.choice];
+  String orList(List<String> xs) => joinOr(context, xs);
+  String name(DisclosureSlot s) => addableFor(s)?.name ?? slotName(s);
+
+  final String title;
+  String? sub;
+  var tone = _Tone.plain;
+  final asked = <String>[];
+  switch (row.state) {
+    case AddRowState.done:
+      final option = choice.options[row.doneOption!];
+      title = [for (final s in option.slots) slotName(s)].join(" + ");
+      sub = t("share.addstep.added");
+      tone = _Tone.ok;
+    case AddRowState.blocked:
+      final slot = row.blockedSlot;
+      final d = slot == null ? null : addableFor(slot);
+      title = slot == null ? "" : name(slot);
+      final issuer = d?.issuer.name ?? "";
+      // Under the name, what to do: the block under the rows says to open
+      // the request again.
+      sub = row.problem != null || issuer.isEmpty
+          ? _blockedReason(context, row, issuer)
+          : t("share.blocked.get_first", {"issuer": issuer});
+    case AddRowState.oneWay:
+      final way = row.ways.single;
+      final option = choice.options[way.option];
+      title = [for (final s in option.slots) name(s)].join(" + ");
+      if (row.otherValue case final o?) {
+        sub = t("share.addstep.in_app", {
+          "name": o.have.effectiveDisplayName,
+          "value": localizedAttributeText(context, o.have.value) ?? "",
+        });
+        tone = _Tone.bad;
+        asked.add(askedText(context, o.asked));
+      } else if (row.problem case final p?) {
+        sub = t("share.problem.add_again", {
+          "problem": problemWord(context, p),
+        });
+        tone = _Tone.bad;
+      } else if (row.together case (final have, final total)) {
+        sub = t("share.addstep.together", {"have": "$have", "total": "$total"});
+      } else {
+        sub = addableFor(way.todo.first)?.issuer.name;
+      }
+    case AddRowState.severalCards:
+      title = orList([for (final w in row.ways) name(w.todo.first)]);
+      if (row.problemWay case final w?) {
+        sub = t("share.problem.one_of_bad", {
+          "name": name(w.todo.first),
+          "problem": inSentenceOf(context, problemWord(context, w.problem!)),
+        });
+        tone = _Tone.bad;
+      } else if (row.otherValue case final o?) {
+        sub = t("share.addstep.in_app", {
+          "name": o.have.effectiveDisplayName,
+          "value": localizedAttributeText(context, o.have.value) ?? "",
+        });
+        tone = _Tone.bad;
+        asked.add(askedText(context, o.asked));
+      } else {
+        sub = t("share.addstep.one_enough");
+      }
+    case AddRowState.severalThings:
+      title = t("share.addstep.ways", {
+        "count": countWord(context, row.ways.length),
+      });
+      sub = [
+        for (final w in row.ways)
+          [for (final s in choice.options[w.option].slots) name(s)].join(" + "),
+      ].join(" · ");
+  }
+  if (row.otherValue == null) {
+    for (final a in row.asked) {
+      asked.add(askedText(context, a));
+    }
+  }
+  return _Words(title, sub, tone, [
+    for (final a in asked)
+      if (a.isNotEmpty) a,
+  ]);
+}
+
+/// The style of the line under a card's name.
+TextStyle _subStyle(YiviPalette palette, _Tone tone, double size) => palette
+    .body(size, weight: tone == _Tone.plain ? FontWeight.w400 : FontWeight.w600)
+    .copyWith(
+      color: switch (tone) {
+        _Tone.plain => palette.secondaryText,
+        _Tone.ok => palette.successText,
+        _Tone.bad => palette.errorText,
+      },
+    );
 
 /// One row of the add step.
 class _AddRow extends StatelessWidget {
   final DisclosurePlan plan;
   final AddStepRow row;
   final bool line;
-  final String requestor;
   final GlobalKey landingKey;
   final CardSpots spots;
   final Set<String> drawn;
@@ -327,7 +524,6 @@ class _AddRow extends StatelessWidget {
     required this.plan,
     required this.row,
     required this.line,
-    required this.requestor,
     required this.landingKey,
     required this.spots,
     required this.drawn,
@@ -337,17 +533,11 @@ class _AddRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final t = context.tr;
     final choice = plan.choices[row.choice];
-    String orList(List<String> xs) => joinOr(context, xs);
-    String name(DisclosureSlot s) => addableFor(s)?.name ?? slotName(s);
+    final words = _wordsOf(context, plan, row);
 
-    // The pictures, title, and the line under it per state.
+    // The pictures per state.
     final List<Widget> arts;
-    final String title;
-    String? sub;
-    var subTone = _Tone.plain;
-    final extra = <String>[];
     switch (row.state) {
       case AddRowState.done:
         final option = choice.options[row.doneOption!];
@@ -356,24 +546,13 @@ class _AddRow extends StatelessWidget {
             if (s.candidates.firstWhereOrNull(usable) case final c?)
               _OwnedArt(card: c, spot: spots.firstOf("add", c.hash, drawn)),
         ];
-        title = [for (final s in option.slots) slotName(s)].join(" + ");
-        sub = t("share.addstep.added");
-        subTone = _Tone.ok;
       case AddRowState.blocked:
         final slot = row.blockedSlot;
         final d = slot == null ? null : addableFor(slot);
-        arts = [if (d != null) _TypeArt(descriptor: d)];
-        title = slot == null ? "" : name(slot);
-        final issuer = d?.issuer.name ?? "";
-        sub = row.problem != null
-            ? t("share.blocked.cant_renew", {
-                "problem": problemWord(context, row.problem!),
-                "issuer": issuer,
-              })
-            : issuer.isEmpty
-            ? t("share.blocked.cant_add_unknown")
-            : t("share.blocked.cant_add", {"issuer": issuer});
-        subTone = _Tone.bad;
+        arts = [
+          if (d != null)
+            _Greyed(child: CredentialTypeThumbnail(descriptor: d, width: 58)),
+        ];
       case AddRowState.oneWay:
         final way = row.ways.single;
         final option = choice.options[way.option];
@@ -387,70 +566,14 @@ class _AddRow extends StatelessWidget {
             else if (s.candidates.firstWhereOrNull(usable) case final c?)
               _OwnedArt(card: c, spot: spots.firstOf("add", c.hash, drawn)),
         ];
-        title = [for (final s in option.slots) name(s)].join(" + ");
-        if (row.otherValue case final o?) {
-          sub = t("share.addstep.in_app", {
-            "name": o.have.effectiveDisplayName,
-            "value": localizedAttributeText(context, o.have.value) ?? "",
-          });
-          subTone = _Tone.bad;
-          extra.add(askedText(context, o.asked));
-        } else if (row.problem case final p?) {
-          sub = t("share.problem.add_again", {
-            "problem": problemWord(context, p),
-          });
-          subTone = _Tone.bad;
-        } else if (row.together case (final have, final total)) {
-          sub = t("share.addstep.together", {
-            "have": "$have",
-            "total": "$total",
-          });
-        } else {
-          sub = addableFor(way.todo.first)?.issuer.name;
-        }
-      case AddRowState.severalCards:
+      case AddRowState.severalCards || AddRowState.severalThings:
         arts = [
           for (final w in row.ways.take(3))
             if (addableFor(w.todo.first) case final d?) _TypeArt(descriptor: d),
         ];
-        title = orList([for (final w in row.ways) name(w.todo.first)]);
-        if (row.problemWay case final w?) {
-          sub = t("share.problem.one_of_bad", {
-            "name": name(w.todo.first),
-            "problem": inSentenceOf(context, problemWord(context, w.problem!)),
-          });
-          subTone = _Tone.bad;
-        } else if (row.otherValue case final o?) {
-          sub = t("share.addstep.in_app", {
-            "name": o.have.effectiveDisplayName,
-            "value": localizedAttributeText(context, o.have.value) ?? "",
-          });
-          subTone = _Tone.bad;
-          extra.add(askedText(context, o.asked));
-        } else {
-          sub = t("share.addstep.one_enough");
-        }
-      case AddRowState.severalThings:
-        arts = [
-          for (final w in row.ways.take(3))
-            if (addableFor(w.todo.first) case final d?) _TypeArt(descriptor: d),
-        ];
-        title = t("share.addstep.ways", {
-          "count": countWord(context, row.ways.length),
-        });
-        sub = [
-          for (final w in row.ways)
-            [
-              for (final s in choice.options[w.option].slots) name(s),
-            ].join(" + "),
-        ].join(" · ");
-    }
-    if (row.otherValue == null) {
-      for (final a in row.asked) {
-        extra.add(askedText(context, a));
-      }
     }
 
+    final sub = words.sub;
     final content = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 78),
       child: Container(
@@ -465,7 +588,14 @@ class _AddRow extends StatelessWidget {
           children: [
             FlightSpot(
               flightKey: landingKey,
-              child: _Fan(arts: arts, plus: row.todo),
+              child: _Fan(
+                arts: arts,
+                badge: row.state == AddRowState.blocked
+                    ? _Badge.blocked
+                    : row.todo
+                    ? _Badge.plus
+                    : null,
+              ),
             ),
             Expanded(
               child: Column(
@@ -473,7 +603,7 @@ class _AddRow extends StatelessWidget {
                 spacing: 2,
                 children: [
                   Text(
-                    title,
+                    words.title,
                     style: palette
                         .display(15, weight: FontWeight.w600)
                         .copyWith(height: 20 / 15, color: palette.text),
@@ -481,24 +611,13 @@ class _AddRow extends StatelessWidget {
                   if (sub != null && sub.isNotEmpty)
                     Text(
                       sub,
-                      style: palette
-                          .body(
-                            13,
-                            weight: subTone == _Tone.plain
-                                ? FontWeight.w400
-                                : FontWeight.w600,
-                          )
-                          .copyWith(
-                            height: 18 / 13,
-                            color: switch (subTone) {
-                              _Tone.plain => palette.secondaryText,
-                              _Tone.ok => palette.successText,
-                              _Tone.bad => palette.errorText,
-                            },
-                          ),
+                      style: _subStyle(
+                        palette,
+                        words.tone,
+                        13,
+                      ).copyWith(height: 18 / 13),
                     ),
-                  for (final e in extra)
-                    if (e.isNotEmpty) AskedTagChip(text: e),
+                  for (final a in words.asked) AskedTagChip(text: a),
                 ],
               ),
             ),
@@ -535,6 +654,334 @@ class _AddRow extends StatelessWidget {
 }
 
 enum _Tone { plain, ok, bad }
+
+/// The one card to add, drawn in a white block: the card drawn empty (its
+/// name, its labels and a dashed slot where each value will come), or with
+/// a choice up to three of them fanned, the first upright in front; a plus
+/// on the front card's corner; under it the card names and one line (the
+/// issuer, or "Kies er één om toe te voegen."). The whole block is one
+/// button, named by the card names, and does what the row did. An added
+/// card lands on the front card ([landingKey]).
+class _AddPicture extends StatelessWidget {
+  final List<CredentialDescriptor> cards;
+  final _Words words;
+  final GlobalKey landingKey;
+  final VoidCallback onTap;
+
+  const _AddPicture({
+    super.key,
+    required this.cards,
+    required this.words,
+    required this.landingKey,
+    required this.onTap,
+  });
+
+  /// Where each card of the fan lies in its 256 by 160 box, and its turn
+  /// (degrees): the first in front, the second at the left, the third at
+  /// the right.
+  static const _fan = [
+    (Offset(52, 22), 0.0),
+    (Offset(4, 40), -12.0),
+    (Offset(100, 40), 12.0),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YiviPalette.of(context);
+    final fanned = cards.length > 1;
+    final width = fanned ? 152.0 : 190.0;
+    Widget card(CredentialDescriptor d, {required bool front}) => DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: CredentialCardArt.radiusFor(width),
+        boxShadow: [
+          front
+              ? const BoxShadow(
+                  color: Color(0x33000000),
+                  blurRadius: 20,
+                  offset: Offset(0, 8),
+                )
+              : const BoxShadow(
+                  color: Color(0x29000000),
+                  blurRadius: 16,
+                  offset: Offset(0, 6),
+                ),
+        ],
+      ),
+      child: CredentialTypeCard(descriptor: d, width: width),
+    );
+    final front = FlightSpot(
+      flightKey: landingKey,
+      child: card(cards.first, front: true),
+    );
+    const plus = _PlusBadge();
+    final Widget picture;
+    if (!fanned) {
+      picture = SizedBox(
+        width: 190,
+        height: CredentialTypeThumbnail.heightOf(190),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            front,
+            const Positioned(right: -12, bottom: -12, child: plus),
+          ],
+        ),
+      );
+    } else {
+      final shown = cards.take(3).toList();
+      picture = SizedBox(
+        width: 256,
+        height: 160,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            for (var i = shown.length - 1; i > 0; i--)
+              Positioned(
+                left: _fan[i].$1.dx,
+                top: _fan[i].$1.dy,
+                child: Transform.rotate(
+                  angle: _fan[i].$2 * 3.14159265 / 180,
+                  child: card(shown[i], front: false),
+                ),
+              ),
+            Positioned(left: _fan[0].$1.dx, top: _fan[0].$1.dy, child: front),
+            const Positioned(left: 190, top: 104, child: plus),
+          ],
+        ),
+      );
+    }
+
+    final sub = words.sub;
+    return Semantics(
+      button: true,
+      label: words.title,
+      excludeSemantics: true,
+      child: PressScale(
+        scale: PressScale.card,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: _WhiteBlock(
+            padding: const EdgeInsets.fromLTRB(16, 26, 16, 22),
+            children: [
+              Center(
+                child: KeyedSubtree(
+                  key: DisclosureKeys.addPicture,
+                  child: picture,
+                ),
+              ),
+              SizedBox(height: fanned ? 26 : 14),
+              _Caption(words.title),
+              if (sub != null && sub.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 2, 12, 0),
+                  child: Text(
+                    sub,
+                    textAlign: TextAlign.center,
+                    style: _subStyle(
+                      palette,
+                      words.tone,
+                      13.5,
+                    ).copyWith(height: 19 / 13.5),
+                  ),
+                ),
+              for (final a in words.asked) Center(child: AskedTagChip(text: a)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A required card that Yivi cannot add or renew, alone: drawn empty and
+/// greyed with a "not possible" badge, its name and issuer under it, then
+/// a hairline and why, with what to do ([reason]). Cannot be tapped.
+class _BlockedPicture extends StatelessWidget {
+  final CredentialDescriptor card;
+  final String name;
+  final String reason;
+
+  const _BlockedPicture({
+    super.key,
+    required this.card,
+    required this.name,
+    required this.reason,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YiviPalette.of(context);
+    final issuer = card.issuer.name;
+    return _WhiteBlock(
+      padding: const EdgeInsets.fromLTRB(16, 26, 16, 20),
+      children: [
+        Center(
+          child: SizedBox(
+            key: DisclosureKeys.addPicture,
+            width: 190,
+            height: CredentialTypeThumbnail.heightOf(190),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                _Greyed(
+                  child: CredentialTypeCard(descriptor: card, width: 190),
+                ),
+                const Positioned(
+                  right: -12,
+                  bottom: -12,
+                  child: _BlockedBadge(size: 36),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        _Caption(name),
+        if (issuer.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 2, 12, 0),
+            child: Text(
+              issuer,
+              textAlign: TextAlign.center,
+              style: palette
+                  .body(13.5)
+                  .copyWith(height: 19 / 13.5, color: palette.secondaryText),
+            ),
+          ),
+        Container(
+          margin: const EdgeInsets.only(top: 16),
+          padding: const EdgeInsets.fromLTRB(8, 14, 8, 0),
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: palette.divider)),
+          ),
+          child: BalancedText(
+            reason,
+            style: palette
+                .body(15)
+                .copyWith(height: 21 / 15, color: palette.text),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The card names under a picture: centred, 15/20, semibold.
+class _Caption extends StatelessWidget {
+  final String text;
+  const _Caption(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YiviPalette.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: palette
+            .display(15, weight: FontWeight.w600)
+            .copyWith(height: 20 / 15, color: palette.text),
+      ),
+    );
+  }
+}
+
+/// The white block the picture is drawn in, as wide as the rows' block.
+class _WhiteBlock extends StatelessWidget {
+  final EdgeInsets padding;
+  final List<Widget> children;
+
+  const _WhiteBlock({required this.padding, required this.children});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: padding,
+    decoration: BoxDecoration(
+      color: YiviPalette.of(context).surface,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    ),
+  );
+}
+
+/// The large plus on the picture's front card: what the plus on a row's
+/// thumbnail is, at 36.
+class _PlusBadge extends StatelessWidget {
+  const _PlusBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YiviPalette.of(context);
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(
+        color: palette.surface,
+        shape: BoxShape.circle,
+        boxShadow: const [
+          BoxShadow(color: Color(0x1A000000), spreadRadius: 1),
+          BoxShadow(
+            color: Color(0x2E000000),
+            blurRadius: 8,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Icon(Icons.add_rounded, size: 22, color: palette.link),
+    );
+  }
+}
+
+/// "Not possible": a grey disc with a white ring and a barred circle, on a
+/// card that cannot be added.
+class _BlockedBadge extends StatelessWidget {
+  final double size;
+  const _BlockedBadge({required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YiviPalette.of(context);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: palette.secondaryText,
+        shape: BoxShape.circle,
+        border: Border.all(color: palette.surface, width: 2),
+      ),
+      child: Icon(
+        Icons.block_rounded,
+        size: size * 0.55,
+        color: palette.surface,
+      ),
+    );
+  }
+}
+
+/// A card that cannot be added: three quarters desaturated, at 70%.
+class _Greyed extends StatelessWidget {
+  final Widget child;
+  const _Greyed({required this.child});
+
+  @override
+  Widget build(BuildContext context) => Opacity(
+    opacity: 0.7,
+    child: ColorFiltered(
+      colorFilter: const ColorFilter.matrix(<double>[
+        0.40945, 0.5364, 0.05415, 0, 0, //
+        0.15945, 0.7864, 0.05415, 0, 0, //
+        0.15945, 0.5364, 0.30415, 0, 0, //
+        0, 0, 0, 1, 0,
+      ]),
+      child: child,
+    ),
+  );
+}
 
 /// The blue tag of what is asked of a value.
 class AskedTagChip extends StatelessWidget {
@@ -614,11 +1061,14 @@ class _Blank extends StatelessWidget {
   Widget build(BuildContext context) => const SizedBox(width: 58, height: 37);
 }
 
-/// Up to three pictures, fanned, with a plus badge for a row to do.
+/// The badge on a row's pictures: a plus (to add), or "not possible".
+enum _Badge { plus, blocked }
+
+/// Up to three pictures, fanned, with a [badge] on the corner.
 class _Fan extends StatelessWidget {
   final List<Widget> arts;
-  final bool plus;
-  const _Fan({required this.arts, required this.plus});
+  final _Badge? badge;
+  const _Fan({required this.arts, required this.badge});
 
   static const _turns = [
     [0.0],
@@ -646,7 +1096,7 @@ class _Fan extends StatelessWidget {
                 child: art,
               ),
             ),
-          if (plus)
+          if (badge == _Badge.plus)
             Positioned(
               right: -2,
               bottom: -2,
@@ -666,6 +1116,12 @@ class _Fan extends StatelessWidget {
                 ),
                 child: Icon(Icons.add_rounded, size: 16, color: palette.link),
               ),
+            )
+          else if (badge == _Badge.blocked)
+            const Positioned(
+              right: -2,
+              bottom: -2,
+              child: _BlockedBadge(size: 22),
             ),
         ],
       ),

@@ -10,6 +10,10 @@ class SessionScaffold extends StatelessWidget {
 
   /// The bar's title (a translation key); none when null.
   final String? appBarTitle;
+
+  /// A widget as the bar's title, in place of [appBarTitle] (the party, on
+  /// a request's add step and overview).
+  final Widget? barTitle;
   final VoidCallback? onDismiss;
 
   /// The body spans the whole width, for the two-column sideways layouts
@@ -55,6 +59,7 @@ class SessionScaffold extends StatelessWidget {
     this.bottomNavigationBar,
     this.body,
     this.appBarTitle,
+    this.barTitle,
     this.wide = false,
     this.scrollsUnderBars = false,
     this.barTitleVisibility,
@@ -81,8 +86,9 @@ class SessionScaffold extends StatelessWidget {
           : _centred(bottomNavigationBar!),
       body: body == null ? null : _keepClear(wide ? body! : _centred(body!)),
       appBar: YiviAppBar(
-        titleTranslationKey: appBarTitle,
-        titleString: appBarTitle == null ? "" : null,
+        title: barTitle,
+        titleTranslationKey: barTitle == null ? appBarTitle : null,
+        titleString: barTitle == null && appBarTitle == null ? "" : null,
         titleVisibility: barTitleVisibility,
         startBar: startBar,
         edgeActions: cornerClose,

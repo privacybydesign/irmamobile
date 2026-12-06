@@ -68,7 +68,7 @@ Future<void> disjunctionBothOptionsMissingTest(
   expect(
     find.descendant(
       of: findEmptySpot(0),
-      matching: find.textContaining("Can't be added in Yivi."),
+      matching: find.textContaining(cannotAddText),
     ),
     findsOneWidget,
   );

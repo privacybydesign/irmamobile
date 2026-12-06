@@ -39,11 +39,7 @@ Future<void> optionalsTest(
   // The request shows at once: the required address is an empty spot (the
   // municipality or iDIN), the optional data an "Add" row, not included.
   await waitForRequest(tester);
-  expectEmptySpot(
-    0,
-    "Demo Address or Demo iDIN",
-    hint: "One is enough. Choose one.",
-  );
+  expectEmptySpot(0, "Demo Address or Demo iDIN", hint: "Choose one to add.");
   // Optional data is never part of the add step.
   expect(findEmptySpot(1), findsNothing);
   expectShareWaitsFor(tester, "Demo Address or Demo iDIN");

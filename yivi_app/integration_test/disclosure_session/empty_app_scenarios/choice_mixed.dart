@@ -35,11 +35,7 @@ Future<void> choiceMixedTest(
   // The request shows at once with two empty spots: the address (from the
   // municipality or from iDIN) and the AGB code. Share waits for the first.
   await waitForRequest(tester);
-  expectEmptySpot(
-    0,
-    "Demo Address or Demo iDIN",
-    hint: "One is enough. Choose one.",
-  );
+  expectEmptySpot(0, "Demo Address or Demo iDIN", hint: "Choose one to add.");
   expectEmptySpot(1, "Demo Vektis agb by Nuts");
   expectShareWaitsFor(tester, "Demo Address or Demo iDIN");
 

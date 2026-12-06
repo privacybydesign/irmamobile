@@ -46,7 +46,7 @@ void main() {
 
       expect(find.text("Received from"), findsOneWidget);
       // The hero: who, and when as one line, e.g. "Oct 18, 2026, 2:32 PM  ·
-      // Registered with Yivi".
+      // Known to Yivi".
       expect(
         find.descendant(
           of: find.byKey(const Key("activity_hero_date")),

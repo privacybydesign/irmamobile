@@ -1382,11 +1382,6 @@
       "used_up": "Opgebruikt",
       "not_revocable": "Niet te controleren"
     },
-    "bar": {
-      "share": "Gegevens delen",
-      "sign": "Ondertekenen",
-      "share_receive": "Delen en ontvangen"
-    },
     "button": {
       "share": "Deel",
       "sign_and_share": "Onderteken",
@@ -1442,7 +1437,7 @@
     },
     "trust": {
       "pill": {
-        "yivi": "Geregistreerd bij Yivi",
+        "yivi": "Bekend bij Yivi",
         "eu": "Geverifieerd in de EU",
         "anchor": "Geverifieerd door {anchor}",
         "confirmed": "Identiteit bevestigd",
@@ -1464,7 +1459,7 @@
       "sheet": {
         "name": "Bekende en onbekende organisaties",
         "yivi": {
-          "head": "Geregistreerd bij Yivi",
+          "head": "Bekend bij Yivi",
           "body": "Yivi heeft gecontroleerd wie {requestor} is.",
           "fact_checked": "Yivi heeft gecontroleerd wie dit is",
           "fact_verified": "Hun naam en logo zijn geverifieerd",
@@ -1481,7 +1476,7 @@
           "fact_checked_anchor": "{anchor} heeft gecontroleerd wie dit is",
           "fact_checked_confirmed": "Een vertrouwde partij heeft gecontroleerd wie dit is",
           "fact_name": "Hun naam komt uit die controle",
-          "fact_not_yivi": "Ze zijn niet bij Yivi zelf geregistreerd"
+          "fact_not_yivi": "Ze zijn niet bekend bij Yivi zelf"
         },
         "unknown": {
           "head": "Onbekend bij Yivi",
@@ -1506,11 +1501,6 @@
           "register": "Vraag ze zich te registreren",
           "register_text": "Op portal.yivi.app"
         }
-      },
-      "tile": {
-        "may_ask": "{requestor} mag deze gegevens vragen.",
-        "unknown": "Deze partij is niet bekend bij Yivi.",
-        "hint": "Wat betekent dit?"
       }
     },
     "tech": {
@@ -1571,11 +1561,6 @@
         "unknown": "Onbekend formaat"
       }
     },
-    "ask": {
-      "share": "vraagt om je gegevens",
-      "sign": "vraagt je iets te ondertekenen",
-      "share_receive": "vraagt om je gegevens en geeft je een kaartje"
-    },
     "and": " en ",
     "optional": {
       "chip": "Niet verplicht",
@@ -1593,9 +1578,9 @@
       "stop": "Deel niet"
     },
     "title": {
-      "share": "Wil je deze gegevens delen met {requestor}?",
-      "sign": "Wil je dit bericht ondertekenen voor {requestor}?",
-      "share_receive": "Wil je deze gegevens delen met {requestor}?"
+      "share": "Delen met {requestor}?",
+      "sign": "Ondertekenen voor {requestor}?",
+      "share_receive": "Delen met {requestor}?"
     },
     "offer": {
       "add": "Voeg toe",
@@ -1618,7 +1603,11 @@
       "from_many": "Uit {count} kaartjes in je app",
       "change": "Wijzig",
       "view": "Bekijk",
-      "not_in_app": "Nog niet in je app"
+      "not_in_app": "Nog niet in je app",
+      "more": "Nog {count} gegevens",
+      "more_one": "Nog 1 gegeven",
+      "more_label": "Nog {count} gegevens, scrol verder",
+      "more_label_one": "Nog 1 gegeven, scrol verder"
     },
     "values": {
       "bare": "Alleen dat je dit kaartje hebt"
@@ -1633,7 +1622,6 @@
       "done_text": "{name} staat nu in je app. Je vindt dit terug in Activiteit."
     },
     "nothing": {
-      "title": "Wil je gegevens delen met {requestor}?",
       "lead": "Niets is verplicht.",
       "lead_sign": "Je hoeft er geen gegevens onder te zetten.",
       "button": "Deel niets"
@@ -1645,15 +1633,10 @@
       "5": "vijf"
     },
     "addstep": {
-      "title_one": "Voeg eerst een kaartje toe",
-      "title_many": "Voeg eerst {count} kaartjes toe",
-      "title_things": "Voeg eerst toe wat nog ontbreekt",
       "title_done": "Alles is toegevoegd",
-      "lead": "{requestor} vraagt om gegevens die nog niet in je app staan. Daarna zie je precies wat je deelt.",
-      "lead_sign": "{requestor} vraagt om gegevens die nog niet in je app staan. Daarna zie je precies wat je ondertekent.",
       "lead_done": "Bekijk nu wat je deelt met {requestor}. Je deelt nog niets.",
       "lead_done_sign": "Bekijk nu wat je ondertekent voor {requestor}. Je ondertekent nog niets.",
-      "one_enough": "Eén is genoeg. Kies er één.",
+      "one_enough": "Kies er één om toe te voegen.",
       "ways": "Kies uit {count} mogelijkheden",
       "together": "Horen bij elkaar · {have} van {total} in je app",
       "added": "Staat nu in je app",
@@ -1673,17 +1656,21 @@
       "fetch_again_short": "Haal opnieuw op",
       "choose": "Kies wat je toevoegt",
       "review": "Bekijk wat je deelt",
-      "review_sign": "Bekijk wat je ondertekent"
+      "review_sign": "Bekijk wat je ondertekent",
+      "heading": "{requestor} vraagt om gegevens die je nog mist",
+      "choose_one": "Kies een kaartje"
     },
     "blocked": {
-      "title": "Dit kun je nu niet delen",
-      "title_sign": "Dit kun je nu niet ondertekenen",
-      "lead": "{requestor} vraagt om een kaartje dat Yivi niet voor je kan ophalen. Regel het eerst bij de uitgever en open dit verzoek daarna opnieuw.",
       "line": "Je deelt niets",
       "line_sign": "Je ondertekent niets",
       "cant_add": "Kan niet in Yivi worden toegevoegd. Haal het eerst bij {issuer}.",
       "cant_add_unknown": "Kan niet in Yivi worden toegevoegd.",
-      "cant_renew": "{problem}. Yivi kan dit kaartje niet vernieuwen. Vraag {issuer} om een nieuw kaartje."
+      "cant_renew": "{problem}. Yivi kan dit kaartje niet vernieuwen. Vraag {issuer} om een nieuw kaartje.",
+      "heading_add": "{requestor} vraagt om een kaartje dat je hier niet kunt toevoegen",
+      "heading_renew": "{requestor} vraagt om een kaartje dat je hier niet kunt vernieuwen",
+      "heading_many": "{requestor} vraagt om kaartjes die je hier niet kunt toevoegen",
+      "reopen": "Open dit verzoek daarna opnieuw.",
+      "get_first": "Haal het eerst bij {issuer}."
     },
     "addpicker": {
       "title": "Kies wat je toevoegt",
@@ -1726,6 +1713,14 @@
       "title": "Gedeeld. Mail nu {requestor}",
       "text": "Stuur een e-mail om verder te gaan. Je vindt dit terug in Activiteit.",
       "button": "Mail {requestor}"
+    },
+    "party_line": {
+      "yivi": "Deze partij is bekend bij Yivi",
+      "eu": "Deze partij is geverifieerd in de EU",
+      "anchor": "Deze partij is geverifieerd door {anchor}",
+      "confirmed": "De identiteit van deze partij is bevestigd",
+      "unknown": "Deze partij is niet bekend bij Yivi",
+      "unevaluated": "Over deze partij"
     }
   },
   "contact_sheet": {

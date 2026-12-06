@@ -1382,11 +1382,6 @@
       "used_up": "Used up",
       "not_revocable": "Can't be checked"
     },
-    "bar": {
-      "share": "Share data",
-      "sign": "Sign",
-      "share_receive": "Share and receive"
-    },
     "button": {
       "share": "Share",
       "sign_and_share": "Sign",
@@ -1442,7 +1437,7 @@
     },
     "trust": {
       "pill": {
-        "yivi": "Registered with Yivi",
+        "yivi": "Known to Yivi",
         "eu": "Verified in the EU",
         "anchor": "Verified by {anchor}",
         "confirmed": "Identity confirmed",
@@ -1464,7 +1459,7 @@
       "sheet": {
         "name": "Known and unknown organisations",
         "yivi": {
-          "head": "Registered with Yivi",
+          "head": "Known to Yivi",
           "body": "Yivi checked who {requestor} is.",
           "fact_checked": "Yivi checked who they are",
           "fact_verified": "Their name and logo are verified",
@@ -1481,7 +1476,7 @@
           "fact_checked_anchor": "{anchor} checked who they are",
           "fact_checked_confirmed": "A trusted party checked who they are",
           "fact_name": "Their name comes from that check",
-          "fact_not_yivi": "They are not registered with Yivi itself"
+          "fact_not_yivi": "They are not known to Yivi itself"
         },
         "unknown": {
           "head": "Unknown to Yivi",
@@ -1506,11 +1501,6 @@
           "register": "Ask them to register",
           "register_text": "At portal.yivi.app"
         }
-      },
-      "tile": {
-        "may_ask": "{requestor} may ask for this data.",
-        "unknown": "This party is not known by Yivi.",
-        "hint": "What does this mean?"
       }
     },
     "tech": {
@@ -1571,11 +1561,6 @@
         "unknown": "Unknown format"
       }
     },
-    "ask": {
-      "share": "is asking for your data",
-      "sign": "is asking you to sign something",
-      "share_receive": "is asking for your data and gives you a card"
-    },
     "and": " and ",
     "optional": {
       "chip": "Not required",
@@ -1593,9 +1578,9 @@
       "stop": "Don't share"
     },
     "title": {
-      "share": "Do you want to share this data with {requestor}?",
-      "sign": "Do you want to sign this message for {requestor}?",
-      "share_receive": "Do you want to share this data with {requestor}?"
+      "share": "Share with {requestor}?",
+      "sign": "Sign for {requestor}?",
+      "share_receive": "Share with {requestor}?"
     },
     "offer": {
       "add": "Add",
@@ -1618,7 +1603,11 @@
       "from_many": "From {count} cards in your app",
       "change": "Change",
       "view": "View",
-      "not_in_app": "Not in your app yet"
+      "not_in_app": "Not in your app yet",
+      "more": "{count} more items",
+      "more_one": "1 more item",
+      "more_label": "{count} more items, scroll down",
+      "more_label_one": "1 more item, scroll down"
     },
     "values": {
       "bare": "Only that you have this card"
@@ -1633,7 +1622,6 @@
       "done_text": "{name} is now in your app. You'll find this in Activity."
     },
     "nothing": {
-      "title": "Do you want to share data with {requestor}?",
       "lead": "Nothing is required.",
       "lead_sign": "You don't have to add any data.",
       "button": "Continue without sharing"
@@ -1645,15 +1633,10 @@
       "5": "five"
     },
     "addstep": {
-      "title_one": "First add a card",
-      "title_many": "First add {count} cards",
-      "title_things": "First add what is missing",
       "title_done": "Everything is added",
-      "lead": "{requestor} asks for data that is not in your app yet. Then you'll see exactly what you share.",
-      "lead_sign": "{requestor} asks for data that is not in your app yet. Then you'll see exactly what you sign.",
       "lead_done": "Now look at what you share with {requestor}. You haven't shared anything yet.",
       "lead_done_sign": "Now look at what you sign for {requestor}. You haven't signed anything yet.",
-      "one_enough": "One is enough. Choose one.",
+      "one_enough": "Choose one to add.",
       "ways": "Choose from {count} options",
       "together": "Go together · {have} of {total} in your app",
       "added": "Now in your app",
@@ -1673,17 +1656,21 @@
       "fetch_again_short": "Get again",
       "choose": "Choose what to add",
       "review": "See what you share",
-      "review_sign": "See what you sign"
+      "review_sign": "See what you sign",
+      "heading": "{requestor} asks for data you don't have yet",
+      "choose_one": "Choose a card"
     },
     "blocked": {
-      "title": "You can't share this now",
-      "title_sign": "You can't sign this now",
-      "lead": "{requestor} asks for a card Yivi can't get for you. Arrange it with the issuer first, then open this request again.",
       "line": "You share nothing",
       "line_sign": "You sign nothing",
       "cant_add": "Can't be added in Yivi. Get it from {issuer} first.",
       "cant_add_unknown": "Can't be added in Yivi.",
-      "cant_renew": "{problem}. Yivi can't renew this card. Ask {issuer} for a new one."
+      "cant_renew": "{problem}. Yivi can't renew this card. Ask {issuer} for a new one.",
+      "heading_add": "{requestor} asks for a card you can't add here",
+      "heading_renew": "{requestor} asks for a card you can't renew here",
+      "heading_many": "{requestor} asks for cards you can't add here",
+      "reopen": "Then open this request again.",
+      "get_first": "Get it from {issuer} first."
     },
     "addpicker": {
       "title": "Choose what to add",
@@ -1726,6 +1713,14 @@
       "title": "Shared. Now mail {requestor}",
       "text": "Send an e-mail to continue. You'll find this in Activity.",
       "button": "Mail {requestor}"
+    },
+    "party_line": {
+      "yivi": "Yivi knows this party",
+      "eu": "This party is verified in the EU",
+      "anchor": "This party is verified by {anchor}",
+      "confirmed": "This party's identity is confirmed",
+      "unknown": "Yivi does not know this party",
+      "unevaluated": "About this party"
     }
   },
   "contact_sheet": {

@@ -1,5 +1,5 @@
 import "package:flutter_test/flutter_test.dart";
-import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
+import "package:yivi_core/src/screens/session/requestor/party_header.dart";
 import "package:yivi_core/src/widgets/credential_card/models/credential_card_status.dart";
 
 import "../../helpers/helpers.dart";
@@ -47,7 +47,7 @@ Future<void> filledOptionalDisjunctionTest(
   await issueEmailAddress(tester, irmaBinding);
   await expectAddedInPlace(tester, 0);
   await toOverview(tester);
-  expect(find.byType(RequestorCard), findsOneWidget);
+  expect(find.byType(PartyHeader), findsOneWidget);
 
   // The mobile number is optional and starts left out.
   final cardsFinder = findCredentialCards();
@@ -82,7 +82,7 @@ Future<void> filledOptionalDisjunctionTest(
   // Keep the mobile number in the app: the sheet closes and it is shared.
   await pickOwned(tester, "0612345678");
   await toOverview(tester);
-  expect(find.byType(RequestorCard), findsOneWidget);
+  expect(find.byType(PartyHeader), findsOneWidget);
   await openChangePage(tester);
   expect(findShareSlot(1), findsOneWidget);
 

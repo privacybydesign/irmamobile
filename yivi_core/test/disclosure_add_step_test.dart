@@ -11,7 +11,10 @@ import "package:yivi_core/src/screens/session/disclosure/add_picker_page.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_flow.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
 import "package:yivi_core/src/screens/session/models/disclosure_plan_view.dart";
+import "package:yivi_core/src/screens/session/requestor/party_header.dart";
+import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
 import "package:yivi_core/src/widgets/credential_card/credential_type_thumbnail.dart";
+import "package:yivi_core/src/widgets/flight/flight.dart";
 import "package:yivi_core/src/widgets/surfaces/list_row.dart";
 
 import "disclosure_fixtures.dart";
@@ -23,6 +26,7 @@ SessionState _session(
   DisclosurePlan plan, {
   SessionType type = SessionType.disclosure,
   Credential? wrong,
+  bool verified = true,
 }) => SessionState(
   id: _id,
   protocol: "irma",
@@ -33,7 +37,7 @@ SessionState _session(
     name: "Webshop",
     url: null,
     parent: null,
-    verified: true,
+    verified: verified,
   ),
   disclosurePlan: DisclosurePlan(
     choices: plan.choices,
@@ -97,62 +101,199 @@ Finder _row(int i) => find.byKey(Key("add_step_row_$i"));
 Finder _inRow(int i, String text) =>
     find.descendant(of: _row(i), matching: find.text(text));
 
+const _heading = "Webshop vraagt om gegevens die je nog mist";
+
+/// Whether the button is the quiet one (closing a request that cannot be
+/// finished) rather than the red one.
+bool _neutralButton(WidgetTester tester) => tester
+    .widgetList<PillButton>(
+      find.descendant(
+        of: find.byKey(DisclosureKeys.next),
+        matching: find.byType(PillButton),
+      ),
+    )
+    .any((b) => b.style == PillStyle.neutral);
+
 void main() {
+  group("which: the picture or the rows", () {
+    AddStepRow? pick(DisclosurePlan p, {List<Credential> wallet = const []}) =>
+        addStepPictureRow(p, [
+          for (final (i, c) in p.choices.indexed)
+            if (needsWork(c)) i,
+        ], wallet: wallet);
+
+    test("one card, no choice: its picture", () {
+      expect(pick(ontbreekt())?.choice, 1);
+    });
+
+    test("one of several single cards: their picture", () {
+      expect(pick(hotel())?.choice, 0);
+      expect(pick(hotel())?.state, AddRowState.severalCards);
+    });
+
+    test("a card to add again is still one card", () {
+      expect(pick(ingetrokken()), isNotNull);
+    });
+
+    test("two rows, a set, ways of several cards: the rows", () {
+      expect(pick(gemeente()), isNull);
+      expect(pick(set()), isNull);
+      expect(pick(optiesleeg()), isNull);
+    });
+
+    test("another value in the app, or a card of another kind: the rows", () {
+      expect(pick(parkeren(), wallet: parkerenWallet()), isNull);
+      final p = ontbreekt();
+      expect(
+        pick(
+          DisclosurePlan(
+            choices: p.choices,
+            wrongCredentialIssued: walletCard(phone, tel),
+          ),
+        ),
+        isNull,
+      );
+    });
+
+    test("nothing that stops the request, nothing done", () {
+      expect(pick(kanniet()), isNull);
+      // Once it is added the row is done: the rows again.
+      expect(
+        addStepPictureRow(
+          plan([
+            one(slot(personal, [card(personal, id3.sublist(0, 2))])),
+            one(slot(email, [card(email, mail1, hash: "e-new")])),
+          ]),
+          [1],
+        ),
+        isNull,
+      );
+    });
+  });
+
   group("the add step", () {
-    testWidgets("one card missing: its row and the button", (tester) async {
+    testWidgets("one card missing: who asks, its picture, the button", (
+      tester,
+    ) async {
       await _pump(tester, _session(ontbreekt()));
       expect(find.byKey(DisclosureKeys.addStep), findsOneWidget);
-      expect(find.text("Voeg eerst een kaartje toe"), findsOneWidget);
+      // Who asks: the header, no bar with the party at the top.
+      expect(find.byType(PartyHeader), findsOneWidget);
+      expect(find.text(_heading), findsOneWidget);
+      expect(find.textContaining("Deze partij is bekend bij Yivi"), findsOneWidget);
+      expect(find.byKey(DisclosureKeys.lead), findsNothing);
+      expect(find.byKey(const Key("requestor_compact_bar")), findsNothing);
+      // The card drawn, the name and the issuer under it; no row.
+      final picture = find.byKey(DisclosureKeys.addPicture);
+      expect(picture, findsOneWidget);
+      expect(
+        find.descendant(of: picture, matching: find.byType(CredentialTypeCard)),
+        findsOneWidget,
+      );
+      expect(tester.getSize(picture).width, 190);
       expect(_inRow(1, "E-mailadres"), findsWidgets);
       expect(_inRow(1, "Yivi"), findsOneWidget);
       expect(
-        find.text("Nog één kaartje, dan zie je wat je deelt"),
+        find.descendant(
+          of: _row(1),
+          matching: find.byIcon(Icons.chevron_right_rounded),
+        ),
         findsNothing,
+      );
+      // 36 under the header.
+      expect(
+        tester.getRect(_row(1)).top -
+            tester.getRect(find.byType(PartyHeader)).bottom,
+        closeTo(36, 0.5),
       );
       expect(find.bySemanticsLabel("Voeg E-mailadres toe"), findsOneWidget);
       // The row of a choice that was fine is not there.
       expect(_row(0), findsNothing);
     });
 
-    testWidgets("one of several cards", (tester) async {
+    testWidgets("the picture is one button named by the card; a tap adds", (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await _pump(tester, _session(ontbreekt()));
+      expect(
+        tester.getSemantics(_row(1)),
+        isSemantics(isButton: true, label: "E-mailadres"),
+      );
+      await tester.tap(_row(1));
+      await tester.pumpAndSettle();
+      expect(find.byType(AddSheet), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets("an added card lands on the picture's card", (tester) async {
+      await _pump(tester, _session(ontbreekt()));
+      final spot = find.descendant(
+        of: find.byKey(DisclosureKeys.addPicture),
+        matching: find.byType(FlightSpot),
+      );
+      expect(spot, findsOneWidget);
+      expect(
+        find.descendant(of: spot, matching: find.byType(CredentialTypeCard)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets("one of several cards: three fanned, Kies een kaartje", (
+      tester,
+    ) async {
       await _pump(tester, _session(hotel()));
+      final picture = find.byKey(DisclosureKeys.addPicture);
+      expect(
+        find.descendant(of: picture, matching: find.byType(CredentialTypeCard)),
+        findsNWidgets(3),
+      );
       expect(
         _inRow(0, "Paspoort, Identiteitskaart of Rijbewijs"),
         findsOneWidget,
       );
-      expect(_inRow(0, "Eén is genoeg. Kies er één."), findsOneWidget);
-      expect(find.text("Kies wat je toevoegt"), findsOneWidget);
+      expect(_inRow(0, "Kies er één om toe te voegen."), findsOneWidget);
+      expect(find.text("Kies een kaartje"), findsOneWidget);
+      // The first in front, upright; the others turned.
+      final cards = tester
+          .widgetList<Transform>(
+            find.descendant(of: picture, matching: find.byType(Transform)),
+          )
+          .length;
+      expect(cards, greaterThanOrEqualTo(2));
     });
 
-    testWidgets("two rows: the count as a word", (tester) async {
+    testWidgets("two rows: the rows, each with its line", (tester) async {
       await _pump(tester, _session(gemeente()));
-      expect(find.text("Voeg eerst twee kaartjes toe"), findsOneWidget);
-      expect(
-        find.text("Nog twee kaartjes, dan zie je wat je deelt"),
-        findsNothing,
-      );
+      expect(find.text(_heading), findsOneWidget);
+      expect(find.byKey(DisclosureKeys.addPicture), findsNothing);
+      expect(_row(0), findsOneWidget);
+      expect(_row(1), findsOneWidget);
       expect(
         find.bySemanticsLabel("Voeg Persoonsgegevens toe"),
         findsOneWidget,
       );
     });
 
-    testWidgets("a set with part in the app", (tester) async {
+    testWidgets("a set with part in the app: a row", (tester) async {
       await _pump(tester, _session(set()));
-      expect(find.text("Voeg eerst toe wat nog ontbreekt"), findsOneWidget);
+      expect(find.text(_heading), findsOneWidget);
+      expect(find.byKey(DisclosureKeys.addPicture), findsNothing);
       expect(_inRow(0, "Persoonsgegevens + Adres"), findsOneWidget);
       expect(_inRow(0, "Horen bij elkaar · 1 van 2 in je app"), findsOneWidget);
       expect(find.text("Voeg Adres toe"), findsOneWidget);
-      expect(find.text("Nog één ding, dan zie je wat je deelt"), findsNothing);
     });
 
-    testWidgets("ways of several cards: the choice of three", (tester) async {
+    testWidgets("ways of several cards: the choice of three, a row", (
+      tester,
+    ) async {
       await _pump(tester, _session(optiesleeg()));
       expect(_inRow(0, "Kies uit drie mogelijkheden"), findsOneWidget);
       expect(
         _inRow(0, "Persoonsgegevens · Paspoort + Adres · Rijbewijs + Adres"),
         findsOneWidget,
       );
+      expect(find.text("Kies wat je toevoegt"), findsOneWidget);
     });
 
     testWidgets("an expired card: say so, add again", (tester) async {
@@ -213,11 +354,16 @@ void main() {
       );
     });
 
-    testWidgets("another value in the app: two facts, fetch again", (
+    testWidgets("another value in the app: its heading and sentence, a row", (
       tester,
     ) async {
       await _pump(tester, _session(parkeren()), wallet: parkerenWallet());
       expect(find.text("In je app staat iets anders"), findsOneWidget);
+      expect(
+        find.text("Webshop vraagt een andere waarde dan in je kaartje staat."),
+        findsOneWidget,
+      );
+      expect(find.byKey(DisclosureKeys.addPicture), findsNothing);
       expect(_inRow(0, "In je app: Woonplaats Utrecht"), findsOneWidget);
       expect(_inRow(0, "Gevraagd: Woonplaats Rijnstad"), findsOneWidget);
       expect(find.byKey(DisclosureKeys.addStepHelp), findsOneWidget);
@@ -227,6 +373,7 @@ void main() {
 
     testWidgets("a card of another kind was added: one line", (tester) async {
       await _pump(tester, _session(ontbreekt(), wrong: walletCard(phone, tel)));
+      expect(find.byKey(DisclosureKeys.addPicture), findsNothing);
       expect(
         find.text(
           "Mobiel telefoonnummer staat nu in je app, maar is niet wat "
@@ -235,10 +382,87 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets("signing: the same heading", (tester) async {
+      await _pump(tester, _session(ontbreekt(), type: SessionType.signature));
+      expect(find.text(_heading), findsOneWidget);
+    });
+
+    testWidgets("an unknown party: the wash and the cross; the red button", (
+      tester,
+    ) async {
+      await _pump(tester, _session(ontbreekt(), verified: false));
+      expect(find.byKey(DisclosureKeys.trustWash), findsOneWidget);
+      expect(find.textContaining("Deze partij is niet bekend bij Yivi"), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(PartyHeader),
+          matching: find.byIcon(Icons.close_rounded),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(DisclosureKeys.next),
+          matching: find.byType(PrimaryPillButton),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets("the line opens the party's page", (tester) async {
+      await _pump(tester, _session(ontbreekt()));
+      await tester.tap(find.byKey(DisclosureKeys.partyLine));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key("requestor_trust_page")), findsOneWidget);
+    });
+
+    testWidgets("scrolled: the party in the bar", (tester) async {
+      await _pump(
+        tester,
+        _session(
+          plan([
+            one(slot(personal, [], asks: id3)),
+            one(slot(email, [], asks: mail1)),
+            one(slot(address, [], asks: adr)),
+          ]),
+        ),
+        size: const Size(390, 420),
+      );
+      final title = find.byKey(const Key("irma_app_bar_title"));
+      expect(tester.widget<AnimatedOpacity>(title).opacity, 0);
+      await tester.drag(
+        find.byKey(DisclosureKeys.scrollView),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.widget<AnimatedOpacity>(title).opacity, 1);
+      expect(
+        find.descendant(of: title, matching: find.byType(PartyBarTitle)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets("the largest text: the page scrolls, the button stays", (
+      tester,
+    ) async {
+      await _pump(tester, _session(hotel()));
+      // Once the add step is there (the flow can lay out the overview for a
+      // frame before it, whose pile row does not fit this size).
+      tester.platformDispatcher.textScaleFactorTestValue = 3.1;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final button = tester.getRect(find.byKey(DisclosureKeys.next));
+      expect(button.bottom, lessThanOrEqualTo(844));
+      expect(button.top, greaterThan(400));
+    });
   });
 
   group("a card Yivi cannot add", () {
-    testWidgets("only what stops it, and Sluiten closes", (tester) async {
+    testWidgets("one: drawn greyed, why and what to do; Sluit closes", (
+      tester,
+    ) async {
       // An e-mail address could be added, but nobody adds cards for a
       // request that cannot be finished.
       final run = await _pump(
@@ -247,17 +471,38 @@ void main() {
           plan([one(slot(email, [], asks: mail1)), kanniet().choices[1]]),
         ),
       );
-      expect(find.text("Dit kun je nu niet delen"), findsOneWidget);
-      expect(_row(0), findsNothing);
-      expect(_row(1), findsOneWidget);
       expect(
         find.text(
-          "Kan niet in Yivi worden toegevoegd. Haal het eerst bij "
-          "Hogeschool Rijnstad.",
+          "Webshop vraagt om een kaartje dat je hier niet kunt toevoegen",
         ),
         findsOneWidget,
       );
+      expect(find.byKey(DisclosureKeys.lead), findsNothing);
+      expect(_row(0), findsNothing);
+      expect(_row(1), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(DisclosureKeys.addPicture),
+          matching: find.byType(CredentialTypeCard),
+        ),
+        findsOneWidget,
+      );
+      expect(_inRow(1, "Toetsinschrijving"), findsWidgets);
+      expect(_inRow(1, "Hogeschool Rijnstad"), findsWidgets);
+      expect(
+        find.text(
+          "Kan niet in Yivi worden toegevoegd. Haal het eerst bij "
+          "Hogeschool Rijnstad. Open dit verzoek daarna opnieuw.",
+        ),
+        findsOneWidget,
+      );
+      // Nothing to tap but Sluit, which is not the red button.
+      expect(
+        find.descendant(of: _row(1), matching: find.byType(GestureDetector)),
+        findsNothing,
+      );
       expect(find.text("Je deelt niets"), findsOneWidget);
+      expect(_neutralButton(tester), isTrue);
       await tester.tap(find.text("Sluit"));
       expect(run.closes, hasLength(1));
     });
@@ -266,16 +511,55 @@ void main() {
       await _pump(tester, _session(nietvernieuwen()));
       expect(
         find.text(
+          "Webshop vraagt om een kaartje dat je hier niet kunt vernieuwen",
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
           "Ingetrokken. Yivi kan dit kaartje niet vernieuwen. Vraag "
-          "Hogeschool Rijnstad om een nieuw kaartje.",
+          "Hogeschool Rijnstad om een nieuw kaartje. Open dit verzoek "
+          "daarna opnieuw.",
         ),
         findsOneWidget,
       );
     });
 
+    testWidgets("two: rows without chevrons, then open it again", (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _session(
+          plan([
+            kanniet().choices[1],
+            one(slot(study, [], cant: true, asks: [("Opleiding", "Master")])),
+          ]),
+        ),
+      );
+      expect(
+        find.text("Webshop vraagt om kaartjes die je hier niet kunt toevoegen"),
+        findsOneWidget,
+      );
+      expect(find.byKey(DisclosureKeys.addPicture), findsNothing);
+      expect(_inRow(0, "Haal het eerst bij Hogeschool Rijnstad."), findsOne);
+      expect(_inRow(1, "Haal het eerst bij Universiteit Rijnstad."), findsOne);
+      expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
+      expect(
+        tester.widget<Text>(find.byKey(DisclosureKeys.addReopen)).data,
+        "Open dit verzoek daarna opnieuw.",
+      );
+      expect(_neutralButton(tester), isTrue);
+    });
+
     testWidgets("signing", (tester) async {
       await _pump(tester, _session(kanniet(), type: SessionType.signature));
-      expect(find.text("Dit kun je nu niet ondertekenen"), findsOneWidget);
+      expect(
+        find.text(
+          "Webshop vraagt om een kaartje dat je hier niet kunt toevoegen",
+        ),
+        findsOneWidget,
+      );
       expect(find.text("Je ondertekent niets"), findsOneWidget);
     });
   });
@@ -297,6 +581,11 @@ void main() {
       expect(find.byKey(const Key("add_step_done_1")), findsOneWidget);
       expect(find.text("Staat nu in je app"), findsOneWidget);
       expect(find.text("Alles is toegevoegd"), findsOneWidget);
+      expect(
+        find.text("Bekijk nu wat je deelt met Webshop. Je deelt nog niets."),
+        findsOneWidget,
+      );
+      expect(find.byKey(DisclosureKeys.addPicture), findsNothing);
       // No progress line any more, also not when all is added.
       expect(find.text("Alles staat in je app"), findsNothing);
       expect(find.byKey(DisclosureKeys.addStepLine), findsNothing);
@@ -381,9 +670,8 @@ void main() {
     ("held sideways", const Size(874, 402)),
     ("on a tablet", const Size(1024, 1366)),
   ]) {
-    testWidgets("$name: title and button in the panel, the rows beside", (
-      tester,
-    ) async {
+    testWidgets("$name: who asks and the button in the panel, the rows "
+        "beside", (tester) async {
       await _pump(tester, _session(gemeente()), size: size);
       final panel = find.byKey(DisclosureKeys.panel);
       expect(panel, findsOneWidget);
@@ -396,10 +684,11 @@ void main() {
       // As the panel's own button: above its bottom inset (16 here).
       expect(b.bottom, closeTo(p.bottom - 16, 1));
       expect(
-        find.descendant(
-          of: panel,
-          matching: find.text("Voeg eerst twee kaartjes toe"),
-        ),
+        find.descendant(of: panel, matching: find.byType(PartyHeader)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: panel, matching: find.text(_heading)),
         findsOneWidget,
       );
       expect(

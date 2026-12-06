@@ -34,7 +34,7 @@ Future<void> choiceTest(
   expectEmptySpot(
     0,
     "Demo Email address or Demo Mobile phone number",
-    hint: "One is enough. Choose one.",
+    hint: "Choose one to add.",
   );
   expectShareWaitsFor(tester, "Demo Email address or Demo Mobile phone number");
 

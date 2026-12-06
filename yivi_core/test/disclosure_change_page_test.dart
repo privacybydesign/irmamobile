@@ -8,6 +8,7 @@ import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_flow.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
 import "package:yivi_core/src/screens/session/models/disclosure_plan_view.dart";
+import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
 import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
 import "package:yivi_core/src/widgets/credential_card/attribute_photo.dart";
 
@@ -284,7 +285,7 @@ void main() {
         find.descendant(of: bar, matching: find.byType(PrimaryPillButton));
     final rest = tester.getRect(pill().last);
     // Every moment: one whole pill in its place, nothing fading over it.
-    void cut(String label, {required bool tile}) {
+    void cut(String label) {
       expect(pill(), findsOne);
       expect(tester.getRect(pill()), rest);
       // Not faded on its way in or out.
@@ -297,9 +298,10 @@ void main() {
       });
       expect(opacity, 1);
       expect(find.descendant(of: bar, matching: find.text(label)), findsOne);
+      // Who asks is at the top of the overview, never in the bar.
       expect(
-        find.descendant(of: bar, matching: find.byKey(DisclosureKeys.tile)),
-        tile ? findsOne : findsNothing,
+        find.descendant(of: bar, matching: find.byType(RequestorLogo)),
+        findsNothing,
       );
     }
 
@@ -310,7 +312,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     for (var i = 0; i < 8; i++) {
-      cut("Ga verder", tile: false);
+      cut("Ga verder");
       await tester.pump(const Duration(milliseconds: 50));
     }
     await tester.pumpAndSettle();
@@ -325,7 +327,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     for (var i = 0; i < 8; i++) {
-      cut("Deel", tile: true);
+      cut("Deel");
       await tester.pump(const Duration(milliseconds: 50));
     }
     await tester.pumpAndSettle();

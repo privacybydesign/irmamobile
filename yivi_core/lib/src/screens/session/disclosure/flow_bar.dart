@@ -94,13 +94,10 @@ class _FlowBarHostState extends State<FlowBarHost> {
 
   /// The content of the bar: the button of the page on top. When another
   /// page comes on top it switches in one frame, a hard cut: no fade of
-  /// the old over the new (the party's tile, two labels on one button).
+  /// the old over the new (two labels on one button).
   Widget _content(BuildContext context, _FlowBarSlotState current) => _Measure(
     onHeight: (h) => afterFrame(() => _height.value = h),
-    child: KeyedSubtree(
-      key: ObjectKey(current),
-      child: _FoldScope(slot: current, child: current.widget.content),
-    ),
+    child: KeyedSubtree(key: ObjectKey(current), child: current.widget.content),
   );
 
   /// [bar] built again when the bar should change; nothing without a page
@@ -132,9 +129,6 @@ class _FlowBarHostState extends State<FlowBarHost> {
             bottom: 0,
             child: _bar(
               (current) => _Measure(
-                // A folded part of the button's page still counts: the page
-                // keeps its room.
-                extra: () => current.folded,
                 onHeight: (h) => afterFrame(() => _barHeight.value = h),
                 child: ActionBar(actions: [_content(context, current)]),
               ),
@@ -223,17 +217,6 @@ abstract final class FlowBar {
     if (scope == null) return panel ? content : ActionBar(actions: [content]);
     return _FlowBarSlot(host: scope.host, content: content, panel: panel);
   }
-
-  /// [child] in the bar, folded away as [shown] goes from 1 to 0: its
-  /// height shrinks and it fades. The page under the bar keeps the room of
-  /// the whole bar, [child] unfolded, so its list does not change length
-  /// while [child] folds; only the bar's top edge moves.
-  static Widget fold({required double shown, required Widget child}) =>
-      _Fold(shown: shown, child: child);
-
-  /// Whether [context] is in a flow whose bar holds the buttons.
-  static bool holds(BuildContext context) =>
-      context.getInheritedWidgetOfExactType<_FlowBarScope>() != null;
 }
 
 class _FlowBarSlot extends StatefulWidget {
@@ -253,9 +236,6 @@ class _FlowBarSlot extends StatefulWidget {
 
 class _FlowBarSlotState extends State<_FlowBarSlot> {
   Route<dynamic>? route;
-
-  /// How much of its content is folded away ([FlowBar.fold]).
-  double folded = 0;
 
   @override
   void initState() {
@@ -297,123 +277,34 @@ class _FlowBarSlotState extends State<_FlowBarSlot> {
   }
 }
 
-/// Tells its child's height after each layout, plus [extra].
+/// Tells its child's height after each layout.
 class _Measure extends SingleChildRenderObjectWidget {
   final ValueChanged<double> onHeight;
-  final double Function()? extra;
 
-  const _Measure({required this.onHeight, this.extra, super.child});
+  const _Measure({required this.onHeight, super.child});
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderMeasure(onHeight, extra);
+      _RenderMeasure(onHeight);
 
   @override
-  void updateRenderObject(BuildContext context, _RenderMeasure render) => render
-    ..onHeight = onHeight
-    ..extra = extra;
+  void updateRenderObject(BuildContext context, _RenderMeasure render) =>
+      render.onHeight = onHeight;
 }
 
 class _RenderMeasure extends RenderProxyBox {
-  _RenderMeasure(this.onHeight, this.extra);
+  _RenderMeasure(this.onHeight);
 
   ValueChanged<double> onHeight;
-  double Function()? extra;
   double? _last;
 
   @override
   void performLayout() {
     super.performLayout();
-    // The fold below has been laid out by now: its folded part is current.
-    final height = size.height + (extra?.call() ?? 0);
+    final height = size.height;
     if (height != _last) {
       _last = height;
       onHeight(height);
     }
-  }
-}
-
-/// Which page's content this is, for a [_Fold] in it.
-class _FoldScope extends InheritedWidget {
-  final _FlowBarSlotState slot;
-
-  const _FoldScope({required this.slot, required super.child});
-
-  @override
-  bool updateShouldNotify(_FoldScope old) => old.slot != slot;
-}
-
-class _Fold extends SingleChildRenderObjectWidget {
-  final double shown;
-
-  const _Fold({required this.shown, super.child});
-
-  _FlowBarSlotState? _slot(BuildContext context) =>
-      context.getInheritedWidgetOfExactType<_FoldScope>()?.slot;
-
-  @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderFold(shown, _slot(context));
-
-  @override
-  void updateRenderObject(BuildContext context, _RenderFold render) => render
-    ..shown = shown
-    ..slot = _slot(context);
-}
-
-/// Its child at its own height, shown for [shown] of it from the top and
-/// faded as much; the rest is told to [slot] as folded.
-class _RenderFold extends RenderProxyBox {
-  _RenderFold(this._shown, this.slot);
-
-  _FlowBarSlotState? slot;
-
-  double get shown => _shown;
-  double _shown;
-  set shown(double value) {
-    if (value == _shown) return;
-    _shown = value;
-    markNeedsLayout();
-  }
-
-  @override
-  void performLayout() {
-    final child = this.child;
-    if (child == null) {
-      size = constraints.smallest;
-      slot?.folded = 0;
-      return;
-    }
-    child.layout(constraints.loosen(), parentUsesSize: true);
-    final full = child.size.height;
-    size = constraints.constrain(Size(child.size.width, full * _shown));
-    slot?.folded = full - size.height;
-  }
-
-  @override
-  void detach() {
-    slot?.folded = 0;
-    super.detach();
-  }
-
-  @override
-  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
-      _shown == 1 && super.hitTestChildren(result, position: position);
-
-  @override
-  void paint(PaintingContext context, Offset offset) {
-    final child = this.child;
-    if (child == null || _shown == 0) return;
-    if (_shown == 1) return context.paintChild(child, offset);
-    context.pushClipRect(
-      needsCompositing,
-      offset,
-      Offset.zero & size,
-      (context, offset) => context.pushOpacity(
-        offset,
-        (255 * _shown).round(),
-        (context, offset) => context.paintChild(child, offset),
-      ),
-    );
   }
 }

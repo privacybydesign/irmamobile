@@ -32,6 +32,18 @@ enum AgeDisplay {
   collapsed,
 }
 
+/// Marks one row of values (a name above its value) in a [CardAttributeList],
+/// so a page can count the rows it shows, as the share overview counts the
+/// ones still below the screen. Draws [child] as it is.
+class AttributeRowMark extends StatelessWidget {
+  final Widget child;
+
+  const AttributeRowMark({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
 class CardAttributeList extends StatelessWidget {
   final List<Attribute> attributes;
   final List<Attribute>? compareTo;

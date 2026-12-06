@@ -172,16 +172,20 @@ class SessionPanelContent extends StatelessWidget {
   /// The room between the children.
   final double spacing;
 
+  final ScrollController? controller;
+
   const SessionPanelContent({
     super.key,
     required this.children,
     this.scrollKey,
     this.spacing = 0,
+    this.controller,
   });
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
     key: scrollKey,
+    controller: controller,
     padding: EdgeInsets.fromLTRB(
       YiviSpace.x4,
       sidewaysContentTop(context),

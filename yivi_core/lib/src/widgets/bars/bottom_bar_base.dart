@@ -13,6 +13,10 @@ class BottomBarBase extends StatelessWidget {
 
   const BottomBarBase({required this.child, this.endsWithTextButton = false});
 
+  /// How high the fade above the bar is: the page fades out over it, the
+  /// bar is solid below it.
+  static const double fadeHeight = YiviSpace.x16 * 2;
+
   @override
   Widget build(BuildContext context) {
     final padding = MediaQuery.paddingOf(context);
@@ -22,7 +26,6 @@ class BottomBarBase extends StatelessWidget {
     // fixed band above the content, so a taller bar (a reason above the
     // button) is solid behind everything it shows.
     final palette = YiviPalette.of(context);
-    const fade = YiviSpace.x16 * 2;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -38,7 +41,7 @@ class BottomBarBase extends StatelessWidget {
               ],
             ),
           ),
-          child: const SizedBox(height: fade),
+          child: const SizedBox(height: fadeHeight),
         ),
         ColoredBox(
           color: palette.background,

@@ -30,17 +30,19 @@ class DisclosureValueList extends StatelessWidget {
   Widget build(BuildContext context) {
     if (card.attributes.isEmpty) {
       final palette = YiviPalette.of(context);
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(card.name, style: attributeLabelStyle(context)),
-            Text(
-              context.tr("share.values.bare"),
-              style: attributeValueStyle(context, palette.text),
-            ),
-          ],
+      return AttributeRowMark(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(card.name, style: attributeLabelStyle(context)),
+              Text(
+                context.tr("share.values.bare"),
+                style: attributeValueStyle(context, palette.text),
+              ),
+            ],
+          ),
         ),
       );
     }

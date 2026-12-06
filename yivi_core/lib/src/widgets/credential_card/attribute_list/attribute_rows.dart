@@ -17,9 +17,11 @@ class _FlatRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pad = ctx.layout == .document ? _documentRowPadding : YiviSpace.x4;
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: pad),
-      child: _RowContent(node: node, isFirst: isFirst, ctx: ctx),
+    return AttributeRowMark(
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: pad),
+        child: _RowContent(node: node, isFirst: isFirst, ctx: ctx),
+      ),
     );
   }
 }

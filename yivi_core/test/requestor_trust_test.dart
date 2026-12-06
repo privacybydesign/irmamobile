@@ -6,8 +6,11 @@ import "package:yivi_core/src/models/requestor_trust.dart";
 import "package:yivi_core/src/models/session_state.dart";
 import "package:yivi_core/src/screens/session/models/technical_details.dart";
 import "package:yivi_core/src/screens/session/pairing_required.dart";
+import "package:yivi_core/src/screens/session/requestor/party_header.dart";
 import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
 import "package:yivi_core/src/screens/session/requestor/requestor_trust_page.dart";
+import "package:yivi_core/src/theme/yivi_palette.dart";
+import "package:yivi_core/src/widgets/surfaces/corner_badge.dart";
 import "package:yivi_core/src/widgets/surfaces/party_avatar.dart";
 
 import "support/pump_translated.dart";
@@ -77,7 +80,7 @@ SelectableCredentialInstance _card(String name, CredentialFormat format) =>
       revocationSupported: false,
     );
 
-/// A page with [party]'s tile and its bar, both opening its page.
+/// A page with [party]'s tile, which opens its page.
 class _Host extends StatelessWidget {
   final TrustedParty party;
   final List<TechGroup>? groups;
@@ -96,12 +99,6 @@ class _Host extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            RequestorCompactBar(
-              requestor: party,
-              subtitle: "is asking",
-              onInfo: open,
-            ),
-            const SizedBox(height: 24),
             RequestorCard.compact(
               requestor: party,
               logoHeroTag: requestorLogoHeroTag(party),
@@ -127,7 +124,6 @@ void main() {
   group("the party's tile and page", () {
     final tile = find.byKey(const Key("session_requestor_info"));
     final page = find.byKey(const Key("requestor_trust_page"));
-    final bar = find.byKey(const Key("requestor_compact_info"));
 
     testWidgets("the tile is one button, named for who it is, ending in a "
         "chevron; a tap anywhere on it opens the page, back returns", (
@@ -140,7 +136,7 @@ void main() {
         tester.getSemantics(tile),
         isSemantics(
           isButton: true,
-          label: "Webshop Noord, Registered with Yivi. What does this mean?",
+          label: "Webshop Noord, Known to Yivi. What does this mean?",
         ),
       );
       expect(
@@ -214,22 +210,6 @@ void main() {
       expect(page, findsNothing);
     });
 
-    testWidgets("the bar has no icon: its logo and name are one button, 44 "
-        "high, that opens the page", (tester) async {
-      await _pumpHost(tester, _party(level: "high"));
-      final compact = find.byKey(const Key("requestor_compact_bar"));
-      for (final icon in [Icons.info_outline_rounded, Icons.chevron_right]) {
-        expect(
-          find.descendant(of: compact, matching: find.byIcon(icon)),
-          findsNothing,
-        );
-      }
-      expect(tester.getSize(bar).height, 44);
-      await tester.tap(bar);
-      await tester.pumpAndSettle();
-      expect(page, findsOneWidget);
-    });
-
     testWidgets("a party nobody vouches for: its red line, the chevron "
         "stays grey", (tester) async {
       await _pumpHost(tester, _party());
@@ -271,11 +251,155 @@ void main() {
     ) async {
       await _pumpHost(tester, _party(level: ""));
       expect(tile, findsNothing);
-      expect(bar, findsNothing);
       expect(find.byKey(const Key("session_requestor_chevron")), findsNothing);
       await tester.tap(find.byKey(const Key("session_requestor_header")));
       await tester.pumpAndSettle();
       expect(page, findsNothing);
+    });
+  });
+
+  group("the party header", () {
+    final page = find.byKey(const Key("requestor_trust_page"));
+    final line = find.byKey(const Key("party_line"));
+
+    Future<void> pumpHeader(WidgetTester tester, TrustedParty party) async {
+      await pumpTranslated(
+        tester,
+        testApp(
+          Scaffold(
+            body: SafeArea(
+              child: Builder(
+                builder: (context) => PartyHeader(
+                  requestor: party,
+                  heading: "Share with ${party.name}?",
+                  lineKey: const Key("party_line"),
+                  onInfo: () => pushRequestorTrustPage(
+                    context: context,
+                    requestor: party,
+                    logoHeroTag: requestorLogoHeroTag(party),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    CornerBadge? badge(WidgetTester tester) {
+      final found = find.descendant(
+        of: find.byType(PartyHeader),
+        matching: find.byType(CornerBadge),
+      );
+      return found.evaluate().isEmpty ? null : tester.widget(found);
+    }
+
+    for (final (name, party, text, icon) in [
+      (
+        "Yivi knows it",
+        _party(level: "high"),
+        "Yivi knows this party",
+        Icons.check_rounded,
+      ),
+      (
+        "verified in the EU",
+        _party(level: "medium", source: "eu_trusted_list", anchor: "QTSP"),
+        "This party is verified in the EU",
+        Icons.check_rounded,
+      ),
+      (
+        "verified by a named anchor",
+        _party(level: "medium", source: "other", anchor: "Some CA"),
+        "This party is verified by Some CA",
+        Icons.check_rounded,
+      ),
+      (
+        "confirmed by someone unnamed",
+        _party(level: "medium"),
+        "This party's identity is confirmed",
+        Icons.check_rounded,
+      ),
+      (
+        "nobody vouches",
+        _party(level: "low"),
+        "Yivi does not know this party",
+        Icons.close_rounded,
+      ),
+      ("not evaluated", _party(level: ""), "About this party", null),
+    ]) {
+      testWidgets("$name: '$text', its badge, and it opens the party's page", (
+        tester,
+      ) async {
+        final handle = tester.ensureSemantics();
+        await pumpHeader(tester, party);
+        expect(
+          find.descendant(of: line, matching: find.textContaining(text)),
+          findsOneWidget,
+        );
+        // Blue, whoever it is.
+        final words = tester.widget<Text>(
+          find.descendant(of: line, matching: find.textContaining(text)),
+        );
+        expect(words.style?.color, YiviPalette.of(tester.element(line)).link);
+        // A button named by its text, 44 high at least.
+        expect(
+          tester.getSemantics(line),
+          isSemantics(isButton: true, label: text),
+        );
+        expect(tester.getSize(line).height, greaterThanOrEqualTo(44));
+        // The badge on the logo: a check, a cross, or none.
+        expect(badge(tester)?.icon, icon);
+        final style = RequestorTrustStyle.of(tester.element(line), party);
+        if (icon != null) expect(badge(tester)!.fill, style.badge);
+
+        await tester.tap(line);
+        await tester.pumpAndSettle();
+        expect(page, findsOneWidget);
+        handle.dispose();
+      });
+    }
+
+    testWidgets("the heading is a header; the logo is not read out", (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpHeader(tester, _party(level: "high"));
+      expect(
+        find.semantics.byPredicate(
+          (n) =>
+              n.label == "Share with Webshop Noord?" &&
+              n.getSemanticsData().flagsCollection.isHeader,
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(PartyHeader),
+          matching: find.bySemanticsLabel(RegExp("Webshop Noord\$")),
+        ),
+        findsNothing,
+      );
+      handle.dispose();
+    });
+
+    testWidgets("a long anchor wraps; it is never cut off", (tester) async {
+      tester.view.physicalSize = const Size(320, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      const anchor =
+          "Stichting Toezicht Vertrouwensdiensten Nederland en Omstreken";
+      await pumpHeader(
+        tester,
+        _party(level: "medium", source: "other", anchor: anchor),
+      );
+      final text = tester.widget<Text>(
+        find.descendant(of: line, matching: find.byType(Text)),
+      );
+      expect(text.maxLines, isNull);
+      expect(text.overflow, isNull);
+      expect(tester.getSize(line).height, greaterThan(44));
+      expect(tester.takeException(), isNull);
     });
   });
 

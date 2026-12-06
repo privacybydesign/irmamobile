@@ -616,7 +616,7 @@ enum AddRowState {
   /// One way to add it.
   oneWay,
 
-  /// Several ways, each one card: "Eén is genoeg. Kies er één."
+  /// Several ways, each one card: "Kies er één om toe te voegen."
   severalCards,
 
   /// Several ways, some with several cards: "Kies uit drie mogelijkheden".
@@ -746,14 +746,35 @@ AddStepRow _rowOf(DisclosurePlan plan, int i, List<Credential> wallet) {
   );
 }
 
+/// The row the add step draws as a picture of what you add, in place of the
+/// row: exactly one row, still to do, of single cards (one way of one card,
+/// or several ways of one card each), with nothing else to explain (no card
+/// with another value, no card of another kind just added, nothing that
+/// stops the request). Null: the rows as a list.
+AddStepRow? addStepPictureRow(
+  DisclosurePlan plan,
+  List<int> fixed, {
+  List<Credential> wallet = const [],
+}) {
+  if (plan.wrongCredentialIssued != null) return null;
+  final rows = addStepRows(plan, fixed, wallet: wallet);
+  if (rows.length != 1) return null;
+  final row = rows.single;
+  if (row.otherValue != null) return null;
+  return switch (row.state) {
+    AddRowState.oneWay when row.together == null => row,
+    AddRowState.severalCards => row,
+    _ => null,
+  };
+}
+
 /// The title of the add step.
 enum AddStepTitle {
-  /// "Voeg eerst een kaartje toe" ([AddStepHeader.count] == 1) / "Voeg
-  /// eerst {count} kaartjes toe".
+  /// "{requestor} vraagt om gegevens die je nog mist": cards to add.
   cards,
 
-  /// "Voeg eerst toe wat nog ontbreekt": a choice in the list has an option
-  /// of several cards.
+  /// The same heading, where a choice in the list has an option of several
+  /// cards.
   things,
 
   /// "Alles is toegevoegd".
@@ -763,7 +784,8 @@ enum AddStepTitle {
   /// another value.
   otherValue,
 
-  /// "Dit kun je nu niet delen" (2.10).
+  /// "{requestor} vraagt om een kaartje dat je hier niet kunt toevoegen"
+  /// (2.10).
   blocked,
 }
 
@@ -823,7 +845,8 @@ enum NextKind {
   /// "{name} opnieuw ophalen": the card in the app has another value.
   fetchAgain,
 
-  /// "Kies wat je toevoegt": several ways.
+  /// "Kies wat je toevoegt": several ways ("Kies een kaartje" when the
+  /// one row is drawn as a picture).
   choose,
 
   /// "Bekijk wat je deelt": everything is in the app.

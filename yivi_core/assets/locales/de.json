@@ -1382,11 +1382,6 @@
       "used_up": "Aufgebraucht",
       "not_revocable": "Nicht prüfbar"
     },
-    "bar": {
-      "share": "Daten teilen",
-      "sign": "Unterschreiben",
-      "share_receive": "Teilen und erhalten"
-    },
     "button": {
       "share": "Teilen",
       "sign_and_share": "Unterschreiben",
@@ -1442,7 +1437,7 @@
     },
     "trust": {
       "pill": {
-        "yivi": "Bei Yivi registriert",
+        "yivi": "Yivi bekannt",
         "eu": "In der EU verifiziert",
         "anchor": "Verifiziert von {anchor}",
         "confirmed": "Identität bestätigt",
@@ -1464,7 +1459,7 @@
       "sheet": {
         "name": "Bekannte und unbekannte Organisationen",
         "yivi": {
-          "head": "Bei Yivi registriert",
+          "head": "Yivi bekannt",
           "body": "Yivi hat geprüft, wer {requestor} ist.",
           "fact_checked": "Yivi hat geprüft, wer das ist",
           "fact_verified": "Name und Logo sind verifiziert",
@@ -1481,7 +1476,7 @@
           "fact_checked_anchor": "{anchor} hat geprüft, wer das ist",
           "fact_checked_confirmed": "Eine vertrauenswürdige Partei hat geprüft, wer das ist",
           "fact_name": "Ihr Name stammt aus dieser Prüfung",
-          "fact_not_yivi": "Sie sind nicht bei Yivi selbst registriert"
+          "fact_not_yivi": "Sie sind Yivi selbst nicht bekannt"
         },
         "unknown": {
           "head": "Yivi unbekannt",
@@ -1506,11 +1501,6 @@
           "register": "Bitte sie, sich zu registrieren",
           "register_text": "Auf portal.yivi.app"
         }
-      },
-      "tile": {
-        "may_ask": "{requestor} darf diese Daten anfragen.",
-        "unknown": "Diese Partei ist Yivi nicht bekannt.",
-        "hint": "Was bedeutet das?"
       }
     },
     "tech": {
@@ -1571,11 +1561,6 @@
         "unknown": "Unbekanntes Format"
       }
     },
-    "ask": {
-      "share": "fragt nach deinen Daten",
-      "sign": "bittet dich, etwas zu unterschreiben",
-      "share_receive": "fragt nach deinen Daten und gibt dir eine Karte"
-    },
     "and": " und ",
     "optional": {
       "chip": "Nicht erforderlich",
@@ -1593,9 +1578,9 @@
       "stop": "Nicht teilen"
     },
     "title": {
-      "share": "Möchtest du diese Daten mit {requestor} teilen?",
-      "sign": "Möchtest du diese Nachricht für {requestor} unterschreiben?",
-      "share_receive": "Möchtest du diese Daten mit {requestor} teilen?"
+      "share": "Mit {requestor} teilen?",
+      "sign": "Für {requestor} unterschreiben?",
+      "share_receive": "Mit {requestor} teilen?"
     },
     "offer": {
       "add": "Hinzufügen",
@@ -1618,7 +1603,11 @@
       "from_many": "Aus {count} Karten in deiner App",
       "change": "Ändern",
       "view": "Ansehen",
-      "not_in_app": "Noch nicht in deiner App"
+      "not_in_app": "Noch nicht in deiner App",
+      "more": "Noch {count} Angaben",
+      "more_one": "Noch 1 Angabe",
+      "more_label": "Noch {count} Angaben, weiter scrollen",
+      "more_label_one": "Noch 1 Angabe, weiter scrollen"
     },
     "values": {
       "bare": "Nur, dass du diese Karte hast"
@@ -1633,7 +1622,6 @@
       "done_text": "{name} ist jetzt in deiner App. Du findest das unter Aktivität."
     },
     "nothing": {
-      "title": "Möchtest du Daten mit {requestor} teilen?",
       "lead": "Nichts ist erforderlich.",
       "lead_sign": "Du musst keine Daten hinzufügen.",
       "button": "Weiter ohne zu teilen"
@@ -1645,15 +1633,10 @@
       "5": "fünf"
     },
     "addstep": {
-      "title_one": "Füge zuerst eine Karte hinzu",
-      "title_many": "Füge zuerst {count} Karten hinzu",
-      "title_things": "Füge zuerst hinzu, was noch fehlt",
       "title_done": "Alles ist hinzugefügt",
-      "lead": "{requestor} fragt nach Daten, die noch nicht in deiner App sind. Danach siehst du genau, was du teilst.",
-      "lead_sign": "{requestor} fragt nach Daten, die noch nicht in deiner App sind. Danach siehst du genau, was du unterschreibst.",
       "lead_done": "Sieh dir jetzt an, was du mit {requestor} teilst. Du teilst noch nichts.",
       "lead_done_sign": "Sieh dir jetzt an, was du für {requestor} unterschreibst. Du unterschreibst noch nichts.",
-      "one_enough": "Eine reicht. Wähle eine aus.",
+      "one_enough": "Wähle eine zum Hinzufügen aus.",
       "ways": "Wähle aus {count} Möglichkeiten",
       "together": "Gehören zusammen · {have} von {total} in deiner App",
       "added": "Jetzt in deiner App",
@@ -1673,17 +1656,21 @@
       "fetch_again_short": "Erneut holen",
       "choose": "Wähle, was du hinzufügst",
       "review": "Ansehen, was du teilst",
-      "review_sign": "Ansehen, was du unterschreibst"
+      "review_sign": "Ansehen, was du unterschreibst",
+      "heading": "{requestor} fragt nach Daten, die dir noch fehlen",
+      "choose_one": "Wähle eine Karte"
     },
     "blocked": {
-      "title": "Das kannst du jetzt nicht teilen",
-      "title_sign": "Das kannst du jetzt nicht unterschreiben",
-      "lead": "{requestor} fragt nach einer Karte, die Yivi nicht für dich holen kann. Kläre das zuerst mit dem Aussteller und öffne diese Anfrage dann erneut.",
       "line": "Du teilst nichts",
       "line_sign": "Du unterschreibst nichts",
       "cant_add": "Kann nicht in Yivi hinzugefügt werden. Hol sie zuerst bei {issuer}.",
       "cant_add_unknown": "Kann nicht in Yivi hinzugefügt werden.",
-      "cant_renew": "{problem}. Yivi kann diese Karte nicht erneuern. Bitte {issuer} um eine neue Karte."
+      "cant_renew": "{problem}. Yivi kann diese Karte nicht erneuern. Bitte {issuer} um eine neue Karte.",
+      "heading_add": "{requestor} fragt nach einer Karte, die du hier nicht hinzufügen kannst",
+      "heading_renew": "{requestor} fragt nach einer Karte, die du hier nicht erneuern kannst",
+      "heading_many": "{requestor} fragt nach Karten, die du hier nicht hinzufügen kannst",
+      "reopen": "Öffne diese Anfrage danach erneut.",
+      "get_first": "Hol sie zuerst bei {issuer}."
     },
     "addpicker": {
       "title": "Wähle, was du hinzufügst",
@@ -1726,6 +1713,14 @@
       "title": "Geteilt. Schreib jetzt {requestor}",
       "text": "Schick eine E-Mail, um weiterzumachen. Du findest das unter Aktivität.",
       "button": "{requestor} mailen"
+    },
+    "party_line": {
+      "yivi": "Yivi kennt diese Partei",
+      "eu": "Diese Partei ist in der EU verifiziert",
+      "anchor": "Diese Partei ist von {anchor} verifiziert",
+      "confirmed": "Die Identität dieser Partei ist bestätigt",
+      "unknown": "Yivi kennt diese Partei nicht",
+      "unevaluated": "Über diese Partei"
     }
   },
   "contact_sheet": {

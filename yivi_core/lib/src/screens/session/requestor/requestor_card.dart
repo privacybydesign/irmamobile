@@ -5,7 +5,6 @@ import "../../../models/requestor_trust.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
-import "../../../widgets/bars/compact_bar.dart";
 import "../../../widgets/buttons/press_scale.dart";
 import "../../../widgets/flight/flight.dart";
 import "../../../widgets/surfaces/corner_badge.dart";
@@ -214,7 +213,7 @@ Widget requestorAvatar(TrustedParty requestor, {double size = 46}) =>
 /// The compact form: a white card with the logo (52) and its badge (a green
 /// check when Yivi knows the party, blue when someone else vouches, a red
 /// cross when nobody does), the name, one line saying who vouches in the
-/// badge's colour ("Registered with Yivi", "Not known to Yivi"), and a grey
+/// badge's colour ("Known to Yivi", "Not known by Yivi"), and a grey
 /// chevron at the right end. The whole card is one button: it opens the
 /// party's page ([onInfo]). An unevaluated party gets no badge, no line, no
 /// chevron and no tap.
@@ -239,19 +238,12 @@ class RequestorCard extends StatelessWidget {
   /// pairing screen.
   final bool compact;
 
-  /// The share overview's tile above its button: the compact form with one
-  /// running sentence instead of the name and who vouches ("**{name}** mag
-  /// deze gegevens vragen.", or in red "Deze partij is niet bekend bij
-  /// Yivi."). The badge on the logo says who vouches.
-  final bool sentence;
-
   const RequestorCard({
     super.key,
     required this.requestor,
     this.onInfo,
     this.logoHeroTag,
   }) : compact = false,
-       sentence = false,
        logoKey = null;
 
   const RequestorCard.compact({
@@ -260,87 +252,31 @@ class RequestorCard extends StatelessWidget {
     this.onInfo,
     this.logoKey,
     this.logoHeroTag,
-  }) : compact = true,
-       sentence = false;
-
-  const RequestorCard.sentence({
-    super.key,
-    required this.requestor,
-    this.onInfo,
-    this.logoKey,
-    this.logoHeroTag,
-  }) : compact = true,
-       sentence = true;
-
-  /// The tile's sentence ([RequestorCard.sentence]) as spans: the name,
-  /// where the language puts it, in bold.
-  static TextSpan sentenceOf(
-    BuildContext context,
-    TrustedParty requestor,
-    TextStyle style,
-  ) {
-    final palette = YiviPalette.of(context);
-    if (requestorTrustOf(requestor).risky) {
-      return TextSpan(
-        text: context.tr("share.trust.tile.unknown"),
-        style: style.copyWith(
-          color: palette.errorText,
-          fontWeight: FontWeight.w600,
-        ),
-      );
-    }
-    const slot = "\u0000";
-    final parts = context
-        .tr("share.trust.tile.may_ask", {"requestor": slot})
-        .split(slot);
-    return TextSpan(
-      style: style,
-      children: [
-        for (final (i, part) in parts.indexed) ...[
-          if (i > 0)
-            TextSpan(
-              text: requestor.name,
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-          if (part.isNotEmpty) TextSpan(text: part),
-        ],
-      ],
-    );
-  }
+  }) : compact = true;
 
   @override
   Widget build(BuildContext context) {
     final style = RequestorTrustStyle.of(context, requestor);
     final label = style.label;
     final tap = style.trust == RequestorTrust.unevaluated ? null : onInfo;
-    final card = sentence
-        ? _sentence(context, style, chevron: tap != null)
-        : compact
+    final card = compact
         ? _compact(context, style, label, chevron: tap != null)
         : _centred(context, style, label, chevron: tap != null);
     final status = label ?? "";
-    final said = sentence
-        ? sentenceOf(context, requestor, const TextStyle()).toPlainText()
-        : null;
     if (tap == null) {
       return Semantics(
         container: true,
-        label:
-            said ??
-            [requestor.name, status].where((s) => s.isNotEmpty).join(", "),
+        label: [requestor.name, status].where((s) => s.isNotEmpty).join(", "),
         excludeSemantics: true,
         child: card,
       );
     }
     return Semantics(
       button: true,
-      label:
-          said ??
-          context.tr("share.trust.card_semantics", {
-            "name": requestor.name,
-            "status": status,
-          }),
-      hint: said == null ? null : context.tr("share.trust.tile.hint"),
+      label: context.tr("share.trust.card_semantics", {
+        "name": requestor.name,
+        "status": status,
+      }),
       excludeSemantics: true,
       child: PressScale(
         scale: PressScale.card,
@@ -472,51 +408,6 @@ class RequestorCard extends StatelessWidget {
       ),
     );
   }
-
-  Widget _sentence(
-    BuildContext context,
-    RequestorTrustStyle style, {
-    required bool chevron,
-  }) {
-    final palette = YiviPalette.of(context);
-    return DecoratedBox(
-      key: const Key("session_requestor_header"),
-      decoration: SurfaceCard.decoration(context),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          YiviSpace.x16,
-          YiviSpace.x12,
-          chevron ? YiviSpace.x8 : YiviSpace.x12,
-          YiviSpace.x12,
-        ),
-        child: Row(
-          spacing: YiviSpace.x12,
-          children: [
-            RequestorLogo(
-              requestor: requestor,
-              style: style,
-              size: 52,
-              flightKey: logoKey,
-              heroTag: logoHeroTag,
-            ),
-            Expanded(
-              child: Text.rich(
-                key: const Key("session_requestor_sentence"),
-                RequestorCard.sentenceOf(
-                  context,
-                  requestor,
-                  palette
-                      .body(15.5)
-                      .copyWith(height: 21 / 15.5, color: palette.text),
-                ),
-              ),
-            ),
-            if (chevron) const RequestorChevron(),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 /// The grey chevron at the end of a party's card: the card opens the
@@ -530,84 +421,6 @@ class RequestorChevron extends StatelessWidget {
     key: const Key("session_requestor_chevron"),
     color: YiviPalette.of(context).faint,
   );
-}
-
-/// [RequestorCard] in one line, for the glass bar once the card has
-/// scrolled away, as on the activity and credential detail pages: the logo
-/// with a small check (vouched) or red ! (nobody vouches), the name, and
-/// [subtitle] ("is asking for your data"). With [onInfo] the logo and name
-/// are one button, 44 high, that opens the party's page; no icon.
-class RequestorCompactBar extends StatelessWidget {
-  final TrustedParty requestor;
-  final String subtitle;
-  final double opacity;
-
-  /// Where the logo is, for a flight from it.
-  final GlobalKey? logoKey;
-
-  /// Opens the party's page; the bar is not a button when null.
-  final VoidCallback? onInfo;
-
-  const RequestorCompactBar({
-    super.key,
-    required this.requestor,
-    required this.subtitle,
-    this.opacity = 1,
-    this.logoKey,
-    this.onInfo,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final style = RequestorTrustStyle.of(context, requestor);
-    final bar = CompactBar(
-      key: const Key("requestor_compact_bar"),
-      opacity: opacity,
-      leading: ExcludeSemantics(
-        child: SizedBox.square(
-          dimension: 32,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              KeyedSubtree(
-                key: logoKey,
-                child: requestorAvatar(requestor, size: 32),
-              ),
-              Positioned(
-                right: -3,
-                bottom: -3,
-                child: RequestorTrustBadge(
-                  key: const Key("requestor_compact_badge"),
-                  style: style,
-                  size: 15,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-      title: requestor.name,
-      subtitle: TextSpan(text: subtitle),
-    );
-    final tap = style.trust == RequestorTrust.unevaluated ? null : onInfo;
-    if (tap == null) return bar;
-    return Semantics(
-      button: true,
-      label: context.tr("share.trust.card_semantics", {
-        "name": requestor.name,
-        "status": style.label ?? "",
-      }),
-      excludeSemantics: true,
-      child: PressScale(
-        child: GestureDetector(
-          key: const Key("requestor_compact_info"),
-          behavior: HitTestBehavior.opaque,
-          onTap: tap,
-          child: bar,
-        ),
-      ),
-    );
-  }
 }
 
 /// A red wash behind the top of a page about a party nobody vouches for,

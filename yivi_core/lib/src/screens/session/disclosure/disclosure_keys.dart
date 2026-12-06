@@ -14,7 +14,13 @@ abstract final class DisclosureKeys {
   static const keepCard = Key("share_keep_card");
   static const lead = Key("share_lead");
   static const title = Key("share_title");
-  static const tile = Key("share_requestor_tile");
+
+  /// The party header's line, which opens the party's page.
+  static const partyLine = Key("share_party_line");
+
+  /// A long list: the pill that scrolls on, and the fade above the bar.
+  static const more = Key("share_more");
+  static const moreFade = Key("share_more_fade");
   static Key offered(int n) => Key("share_offered_card_$n");
 
   // The add step.
@@ -22,6 +28,10 @@ abstract final class DisclosureKeys {
   static const addStepLine = Key("add_step_line");
   static const addStepHelp = Key("add_step_help");
   static const addStepWrongKind = Key("add_step_wrong_kind");
+
+  /// The one card to add (or that cannot be added), drawn: its picture.
+  static const addPicture = Key("add_step_picture");
+  static const addReopen = Key("add_step_reopen");
   static const next = Key("share_next");
 
   // The add picker and the offer.

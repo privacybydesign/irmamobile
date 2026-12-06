@@ -1,4 +1,3 @@
-import "package:flutter/foundation.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
@@ -9,7 +8,6 @@ import "../../../models/session_user_interaction.dart";
 import "../../../providers/last_shared_provider.dart";
 import "../../../providers/session_user_choices_provider.dart";
 import "../../../providers/wallet_cards_provider.dart";
-import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../theme/yivi_tone.dart";
@@ -17,6 +15,7 @@ import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
 import "../../../util/pushed_routes.dart";
 import "../../../widgets/bars/app_bar.dart";
+import "../../../widgets/bars/bottom_bar_base.dart";
 import "../../../widgets/bars/compact_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
@@ -29,6 +28,7 @@ import "../layout/session_layout.dart";
 import "../layout/session_scaffold.dart";
 import "../models/disclosure_plan_view.dart";
 import "../models/technical_details.dart";
+import "../requestor/party_header.dart";
 import "../requestor/requestor_card.dart";
 import "../requestor/requestor_trust_page.dart";
 import "../result/done_flight.dart";
@@ -37,13 +37,16 @@ import "disclosure_keys.dart";
 import "disclosure_value_list.dart";
 import "disclosure_words.dart";
 import "flow_bar.dart";
+import "more_cue.dart";
 import "signed_message.dart";
 
-/// "Het overzicht" (2.2): the question as heading, with who asks in it, one
-/// list of what is shared, the pile of cards it comes from with "Wijzig", a
-/// hint at optional data that is not shared, and at the bottom who asks as a
-/// tile (who may ask this, [RequestorCard.sentence]) above one button. It never asks a question: changes are made on
-/// "Kies wat je deelt" ([onChange]).
+/// "Het overzicht" (2.2): who asks at the top ([PartyHeader]: the logo, the
+/// question with the party's name as heading, the line that opens the
+/// party's page), one list of what is shared, the pile of cards it comes
+/// from with "Wijzig", a hint at optional data that is not shared, and one
+/// button. A list longer than the screen fades out above the button and
+/// says how much is still below ([MoreCue]). It never asks a question:
+/// changes are made on "Kies wat je deelt" ([onChange]).
 ///
 /// Everything comes from [session] and the user's selection
 /// ([disclosureSelectionProvider]); the rules are in
@@ -91,20 +94,14 @@ class DisclosureOverviewPage extends ConsumerStatefulWidget {
 
 class _DisclosureOverviewPageState
     extends ConsumerState<DisclosureOverviewPage> {
-  /// The heading, and whether it has scrolled under the bar (the bar then
-  /// shows the page's title).
+  /// The header, and whether it has scrolled under the bar (the bar then
+  /// shows the party).
   final _headerKey = GlobalKey(debugLabel: "share_heading");
   final _scrolledPast = ValueNotifier(false);
+  final _scroll = ScrollController();
 
-  /// Whether the tile above the button is folded away: on a long list,
-  /// scrolled from the top and not near the end. Not disposed: the flow's
-  /// bar can build this page's bar once more after the page is gone (when
-  /// the phone turns).
-  final _folded = ValueNotifier(false);
-  static final _neverFolded = ValueNotifier(false);
-
-  /// What flies into the done screen: the message, the logo (in the tile)
-  /// and the cards of the pile.
+  /// What flies into the done screen: the message, the logo (in the
+  /// header) and the cards of the pile.
   final _messageKey = GlobalKey(debugLabel: "share_message");
   final _logoKey = GlobalKey(debugLabel: "share_requestor_logo");
   late final _spots = widget.spots ?? CardSpots();
@@ -114,6 +111,7 @@ class _DisclosureOverviewPageState
   @override
   void dispose() {
     _scrolledPast.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -121,11 +119,6 @@ class _DisclosureOverviewPageState
     if (!mounted) return;
     _scrolledPast.value = headerUnderBar(context, _headerKey) ?? false;
   }
-
-  /// The tile folds away from 24 pt down to 150 pt from the end, whichever
-  /// way the list goes.
-  void _checkFold(ScrollMetrics m) =>
-      _folded.value = m.pixels > 24 && m.extentAfter > 150;
 
   @override
   Widget build(BuildContext context) {
@@ -166,26 +159,25 @@ class _DisclosureOverviewPageState
       routes: widget.routes,
     );
 
-    final heading = KeyedSubtree(
+    // When nothing is required, the header says so.
+    final header = PartyHeader(
       key: _headerKey,
-      child: _Heading(
-        nothing && !signing
-            ? t("share.nothing.title", {"requestor": requestor})
-            : t("share.title.$kind", {"requestor": requestor}),
-      ),
-    );
-    final tile = RequestorCard.sentence(
-      key: DisclosureKeys.tile,
       requestor: session.requestor,
+      heading: t("share.title.$kind", {"requestor": requestor}),
+      sentence: nothing
+          ? t(signing ? "share.nothing.lead_sign" : "share.nothing.lead")
+          : null,
       onInfo: openTrust,
       logoKey: _logoKey,
-      logoHeroTag: requestorLogoHeroTag(session.requestor),
+      headingKey: DisclosureKeys.title,
+      sentenceKey: DisclosureKeys.lead,
+      lineKey: DisclosureKeys.partyLine,
     );
 
     final messageText = signing ? session.messageToSign : null;
     final change = widget.onChange;
 
-    // The page under the heading (beside it, held sideways).
+    // The page under the header (beside it, held sideways), 32 under it.
     final list = <Widget>[
       if (messageText != null) ...[
         _Gap.section,
@@ -205,17 +197,6 @@ class _DisclosureOverviewPageState
           ),
         ),
       ],
-      if (nothing)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 18, 4, 0),
-          child: Text(
-            t(signing ? "share.nothing.lead_sign" : "share.nothing.lead"),
-            key: DisclosureKeys.lead,
-            style: palette
-                .body(15)
-                .copyWith(height: 21 / 15, color: palette.text),
-          ),
-        ),
       if (blocks.isNotEmpty) ...[
         // What is shared needs no label: the heading asks about it. What
         // goes under a message does.
@@ -224,7 +205,12 @@ class _DisclosureOverviewPageState
           _SectionLabel(t("share.section.with_signature")),
         ] else
           const _Gap(18),
-        ..._valueCards(blocks, requestor),
+        MoreCueRows(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: _valueCards(blocks, requestor),
+          ),
+        ),
       ],
       if (cards.isNotEmpty)
         _PileRow(
@@ -279,8 +265,8 @@ class _DisclosureOverviewPageState
       DoneFlight.capture(
         context,
         messageKey: _messageKey,
-        // Folded away, the tile's logo has nowhere to fly from.
-        logoKey: _folded.value ? null : _logoKey,
+        // Scrolled out of sight, the logo has nowhere to fly from.
+        logoKey: headerUnderBar(context, _logoKey) ?? true ? null : _logoKey,
         cards: [for (final c in cards.take(4)) (_pileKey(c.hash), c.hash)],
       );
       widget.onShare(answerFor(plan, selection, sharesOf: sharesOf), cards);
@@ -304,13 +290,7 @@ class _DisclosureOverviewPageState
         ? t("share.nothing.button")
         : t("share.button.share");
     final ready = canShare(plan);
-    // It folds only where the page keeps the bar's room while it does: in
-    // the flow's bar, upright.
-    final folds = !layout.split && FlowBar.holds(context);
-    if (!folds && _folded.value) afterFrame(() => _folded.value = false);
     final shareBar = _ShareBar(
-      tile: tile,
-      folded: folds ? _folded : _neverFolded,
       reason: risky
           ? t(
               signing
@@ -336,7 +316,7 @@ class _DisclosureOverviewPageState
 
     if (layout.split) {
       return SessionScaffold(
-        appBarTitle: "share.bar.$kind",
+        barTitle: PartyBarTitle(requestor: session.requestor),
         onDismiss: widget.onDismiss,
         wide: true,
         scrollsUnderBars: true,
@@ -349,13 +329,20 @@ class _DisclosureOverviewPageState
           child: SidewaysLayout(
             panel: SessionPanel(
               key: DisclosureKeys.panel,
-              top: heading,
+              top: header,
               action: bar,
             ),
-            content: SessionPanelContent(
-              key: DisclosureKeys.overview,
-              scrollKey: DisclosureKeys.scrollView,
-              children: _dropFirstGap(list),
+            content: Builder(
+              builder: (context) => MoreCue(
+                controller: _scroll,
+                bottom: MediaQuery.paddingOf(context).bottom,
+                child: SessionPanelContent(
+                  key: DisclosureKeys.overview,
+                  scrollKey: DisclosureKeys.scrollView,
+                  controller: _scroll,
+                  children: _dropFirstGap(list),
+                ),
+              ),
             ),
           ),
         ),
@@ -363,7 +350,7 @@ class _DisclosureOverviewPageState
     }
 
     return SessionScaffold(
-      appBarTitle: "share.bar.$kind",
+      barTitle: PartyBarTitle(requestor: session.requestor),
       onDismiss: widget.onDismiss,
       scrollsUnderBars: true,
       bottomNavigationBar: bar,
@@ -376,30 +363,35 @@ class _DisclosureOverviewPageState
         child: Builder(
           builder: (context) {
             final insets = BarInsets.of(context);
-            return NotificationListener<ScrollMetricsNotification>(
-              onNotification: (n) {
-                if (folds && n.depth == 0) _checkFold(n.metrics);
-                return false;
-              },
+            return MoreCue(
+              controller: _scroll,
+              // Where the bar is solid, under its own fade. The pill sits
+              // above that fade, so the fade does not wash it out.
+              bottom: insets.bottom - BottomBarBase.fadeHeight,
+              pillGap: BottomBarBase.fadeHeight,
               child: NotificationListener<ScrollNotification>(
                 onNotification: (n) {
                   _checkHeader();
-                  if (folds && n.depth == 0) _checkFold(n.metrics);
                   return false;
                 },
                 child: FillScrollView(
                   key: DisclosureKeys.overview,
                   scrollKey: DisclosureKeys.scrollView,
+                  controller: _scroll,
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: EdgeInsets.fromLTRB(
                     16 + insets.left,
-                    16 + insets.top,
+                    PartyHeader.top(insets),
                     16 + insets.right,
                     16 + insets.bottom,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [heading, ...list],
+                    children: [
+                      header,
+                      const SizedBox(height: 32),
+                      ..._dropFirstGap(list),
+                    ],
                   ),
                 ),
               ),
@@ -490,28 +482,6 @@ class _DisclosureOverviewPageState
           ),
         ) ??
         false;
-  }
-}
-
-/// The question, with who asks in it: the page's heading.
-class _Heading extends StatelessWidget {
-  final String text;
-  const _Heading(this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x4),
-      child: Semantics(
-        header: true,
-        child: Text(
-          text,
-          key: DisclosureKeys.title,
-          style: palette.titleStep.copyWith(color: palette.text),
-        ),
-      ),
-    );
   }
 }
 
@@ -814,58 +784,28 @@ class _KeepCard extends StatelessWidget {
   }
 }
 
-/// The bottom of the overview: who asks ([tile], folded away while
-/// [folded]); for a party nobody vouches for the reason in red and a sober
-/// "Deel toch"; else the red button.
+/// The bottom of the overview: for a party nobody vouches for the reason
+/// in red and a sober "Deel toch"; else the red button.
 class _ShareBar extends StatelessWidget {
-  final Widget tile;
-  final ValueListenable<bool> folded;
   final String? reason;
   final String label;
   final bool risky;
   final VoidCallback? onPressed;
 
   const _ShareBar({
-    required this.tile,
-    required this.folded,
     required this.reason,
     required this.label,
     required this.risky,
     required this.onPressed,
   });
 
-  static const _foldDuration = Duration(milliseconds: 260);
-
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final content = Column(
+    return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Its gap to what is under it folds away with it.
-        ValueListenableBuilder<bool>(
-          valueListenable: folded,
-          builder: (context, folded, _) => TweenAnimationBuilder<double>(
-            tween: Tween(end: folded ? 0 : 1),
-            duration: YiviMotion.duration(context, _foldDuration),
-            curve: YiviMotion.ease,
-            builder: (context, shown, child) =>
-                FlowBar.fold(shown: shown, child: child!),
-            child: IgnorePointer(
-              ignoring: folded,
-              child: ExcludeSemantics(
-                excluding: folded,
-                child: Padding(
-                  padding: const EdgeInsets.only(
-                    bottom: YiviSpace.x4 + YiviSpace.x8,
-                  ),
-                  child: tile,
-                ),
-              ),
-            ),
-          ),
-        ),
         if (reason case final r?) ...[
           Text(
             r,
@@ -890,6 +830,5 @@ class _ShareBar extends StatelessWidget {
         ),
       ],
     );
-    return content;
   }
 }

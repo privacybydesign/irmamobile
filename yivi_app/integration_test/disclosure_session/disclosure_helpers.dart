@@ -4,7 +4,7 @@ import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/screens/activity/activity_tab.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_flow.dart";
-import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
+import "package:yivi_core/src/screens/session/requestor/party_header.dart";
 import "package:yivi_core/src/screens/session/result/disclosure_feedback_screen.dart";
 import "package:yivi_core/src/screens/session/session_screen.dart";
 import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
@@ -155,12 +155,12 @@ Future<void> evaluateFeedback(
   expect(find.byType(SessionScreen), findsNothing);
 }
 
-/// Checks who asks on the share screen: on the overview the tile above the
-/// button ("{name} may ask for this data." or "This party is not known by
-/// Yivi."), elsewhere the requestor card (the name, "Registered with Yivi"
-/// or "Not known by Yivi"); and the red wash behind the page for a
+/// Checks who asks on the share screen: the header at the top of the add
+/// step and the overview ([PartyHeader]): the heading names the requestor,
+/// and its line says whether Yivi knows it ("Yivi knows this party", "Yivi
+/// does not know this party"); and the red wash behind the page for a
 /// requestor nobody vouches for. [requestorHeaderFinder] defaults to the
-/// one card on screen.
+/// one header on screen.
 Future<void> evaluateRequestorHeader(
   WidgetTester tester,
   Finder? requestorHeaderFinder, {
@@ -168,67 +168,22 @@ Future<void> evaluateRequestorHeader(
   required bool isVerified,
 }) async {
   if (onChangePage()) await toOverview(tester);
-  // The add step shows who asks in its bar, not as a card: the name, and
-  // the trust words after what they ask.
-  final bar = find.byKey(const Key("requestor_compact_bar"));
-  if (find.byKey(const Key("add_step")).evaluate().isNotEmpty &&
-      find.byType(RequestorCard).evaluate().isEmpty) {
-    expect(
-      find.descendant(of: bar, matching: find.text(localizedRequestorName)),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(
-        of: bar,
-        matching: find.textContaining(
-          isVerified ? "registered with Yivi" : "not known by Yivi",
-          findRichText: true,
-        ),
-      ),
-      findsOneWidget,
-    );
-    return;
-  }
-  final header = requestorHeaderFinder ?? find.byType(RequestorCard);
+  final header = requestorHeaderFinder ?? find.byType(PartyHeader);
   expect(header, findsOneWidget);
-  final sentence = find.descendant(
-    of: header,
-    matching: find.byKey(const Key("session_requestor_sentence")),
-  );
-  if (sentence.evaluate().isNotEmpty) {
-    expect(
-      tester
-          .widget<RichText>(
-            find.descendant(of: sentence, matching: find.byType(RichText)),
-          )
-          .text
-          .toPlainText(),
-      isVerified
-          ? "$localizedRequestorName may ask for this data."
-          : "This party is not known by Yivi.",
-    );
-    expect(
-      find.byKey(const Key("share_trust_wash")),
-      isVerified ? findsNothing : findsOneWidget,
-    );
-    return;
-  }
-  expect(
-    tester
-        .widget<Text>(
-          find.descendant(
-            of: header,
-            matching: find.byKey(const Key("session_requestor_name")),
-          ),
-        )
-        .data,
-    localizedRequestorName,
-  );
+  final heading = tester
+      .widget<Text>(
+        find.descendant(
+          of: header,
+          matching: find.byKey(const Key("share_title")),
+        ),
+      )
+      .data!;
+  expect(heading, contains(localizedRequestorName));
   expect(
     find.descendant(
-      of: header,
-      matching: find.text(
-        isVerified ? "Registered with Yivi" : "Not known by Yivi",
+      of: find.byKey(const Key("share_party_line")),
+      matching: find.textContaining(
+        isVerified ? "Yivi knows this party" : "Yivi does not know this party",
       ),
     ),
     findsOneWidget,
@@ -269,7 +224,9 @@ Finder activityScrollable() => find
 // ---------------------------------------------------------------------------
 
 /// The add-step row of requested item [i]: a required item that could not
-/// be answered when the request opened. Tapping it adds the card.
+/// be answered when the request opened. Tapping it adds the card. When it
+/// is the only one, its picture in a white block, with the card names and
+/// the issuer (or "Choose one to add.") under it, and the same key.
 Finder findEmptySpot(int i) => find.byKey(Key("add_step_row_$i"));
 
 /// The check on the add-step row of requested item [i], once a card was
@@ -297,10 +254,10 @@ String? shareReason(WidgetTester tester) {
   return null;
 }
 
-/// Checks that requested item [i] is an add-step row for [title] (the
-/// types it can be filled with, joined with " or "), with [hint] (the
-/// issuer of the one type, "One is enough. Choose one.", "Can't be added in
-/// Yivi. …") when given.
+/// Checks that requested item [i] is an add-step row (or the one card's
+/// picture) for [title] (the types it can be filled with, joined with
+/// " or "), with [hint] (the issuer of the one type, "Choose one to add.",
+/// "Can't be added in Yivi. …") when given.
 void expectEmptySpot(int i, String title, {String? hint}) {
   final spot = findEmptySpot(i);
   expect(spot, findsOneWidget, reason: "add-step row $i");
@@ -345,7 +302,8 @@ void expectEmptySpotRows(int i, List<String> labels) {
 
 /// Checks that the request waits for [name] (the first row's title): the
 /// add step shows, its button does the next row's action ("Add {name}",
-/// "Add {name} again", "Get {name} again", "Choose what to add"), and no
+/// "Add {name} again", "Get {name} again", "Choose what to add", "Choose a
+/// card" when the one row is drawn as a picture), and no
 /// line above it (the add step shows no progress).
 void expectShareWaitsFor(WidgetTester tester, String name) {
   expect(shareButtonEnabled(tester), isFalse, reason: "share button");
@@ -363,6 +321,7 @@ void expectShareWaitsFor(WidgetTester tester, String name) {
       startsWith("Add "),
       startsWith("Get "),
       "Choose what to add",
+      "Choose a card",
     ),
   );
 }
@@ -371,14 +330,21 @@ void expectShareWaitsFor(WidgetTester tester, String name) {
 /// another value than is asked ("In your app: …" with "Asked: …").
 Finder findNotCounted(int i) => findEmptySpot(i);
 
+/// What the add step says of a card Yivi cannot add: "Can't be added in
+/// Yivi. …" when it is the only one (or its issuer is not known), "Get it
+/// from {issuer} first." on its row among several.
+final cannotAddText = RegExp(
+  r"Can't be added in Yivi\.|Get it from .* first\.",
+);
+
 /// Checks that requested item [i] cannot be added from Yivi: the add step
-/// lists only what stops the request, the row says "Can't be added in Yivi.
-/// …", and the button is "Close" with "You share nothing" above it.
+/// shows only what stops the request, it says why ([cannotAddText]), and
+/// the button is "Close" with "You share nothing" above it.
 void expectCannotAdd(WidgetTester tester, int i) {
   expect(
     find.descendant(
       of: findEmptySpot(i),
-      matching: find.textContaining("Can't be added in Yivi."),
+      matching: find.textContaining(cannotAddText),
     ),
     findsOneWidget,
   );

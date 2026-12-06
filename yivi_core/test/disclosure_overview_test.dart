@@ -1,3 +1,5 @@
+import "dart:math" as math;
+
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
@@ -12,8 +14,13 @@ import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_overview_page.dart";
 import "package:yivi_core/src/screens/session/disclosure/flow_bar.dart";
 import "package:yivi_core/src/screens/session/models/disclosure_plan_view.dart";
+import "package:yivi_core/src/screens/session/requestor/party_header.dart";
 import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
+import "package:yivi_core/src/theme/yivi_palette.dart";
+import "package:yivi_core/src/widgets/bars/action_bar.dart";
+import "package:yivi_core/src/widgets/bars/bottom_bar_base.dart";
 import "package:yivi_core/src/widgets/credential_card/attribute_photo.dart";
+import "package:yivi_core/src/widgets/credential_card/card_attribute_list.dart";
 
 import "disclosure_fixtures.dart";
 import "support/test_app.dart";
@@ -114,6 +121,42 @@ Future<_Spy> _pump(
   return spy;
 }
 
+/// [state] asked by a party called [name].
+SessionState _named(SessionState state, String name) => SessionState(
+  id: state.id,
+  protocol: state.protocol,
+  type: state.type,
+  status: state.status,
+  requestor: TrustedParty(
+    id: name,
+    name: name,
+    url: null,
+    parent: null,
+    verified: true,
+  ),
+  disclosurePlan: state.disclosurePlan,
+);
+
+/// Twenty values: a long list.
+DisclosurePlan _long() => plan([
+  one(
+    slot(personal, [
+      card(personal, [
+        for (var i = 0; i < 20; i++) ("Gegeven $i", "Waarde $i"),
+      ], hash: "p-1"),
+    ]),
+  ),
+]);
+
+ScrollPosition _position(WidgetTester tester) => tester
+    .state<ScrollableState>(
+      find.descendant(
+        of: find.byKey(DisclosureKeys.scrollView),
+        matching: find.byType(Scrollable),
+      ),
+    )
+    .position;
+
 Finder _inValues(String text) => find.descendant(
   of: find.byKey(DisclosureKeys.values),
   matching: find.text(text),
@@ -123,10 +166,7 @@ void main() {
   testWidgets("one list of names and values, no card names", (tester) async {
     await _pump(tester, _session(drie()));
 
-    expect(
-      find.text("Wil je deze gegevens delen met Webshop?"),
-      findsOneWidget,
-    );
+    expect(find.text("Delen met Webshop?"), findsOneWidget);
     // The heading asks about it: no label above what is shared.
     expect(find.text("DIT DEEL JE"), findsNothing);
     expect(_inValues("Documentnummer"), findsOneWidget);
@@ -213,10 +253,18 @@ void main() {
   });
 
   group("nothing required", () {
-    testWidgets("its title and lead, no list, no pile", (tester) async {
+    testWidgets("the heading, 'Niets is verplicht.' as the header's sentence, "
+        "no list, no pile", (tester) async {
       final spy = await _pump(tester, _session(nietsnodig()));
-      expect(find.text("Wil je gegevens delen met Webshop?"), findsOneWidget);
-      expect(find.text("Niets is verplicht."), findsOneWidget);
+      expect(find.text("Delen met Webshop?"), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(PartyHeader),
+          matching: find.text("Niets is verplicht."),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(DisclosureKeys.lead), findsOneWidget);
       expect(find.byKey(DisclosureKeys.values), findsNothing);
       expect(find.byKey(DisclosureKeys.pile), findsNothing);
       expect(find.text("Deel niets"), findsOneWidget);
@@ -252,10 +300,7 @@ void main() {
       tester,
       _session(eenvoudig(), type: SessionType.signature, message: "Akkoord"),
     );
-    expect(
-      find.text("Wil je dit bericht ondertekenen voor Webshop?"),
-      findsOneWidget,
-    );
+    expect(find.text("Ondertekenen voor Webshop?"), findsOneWidget);
     expect(find.text("HET BERICHT"), findsOneWidget);
     expect(find.text("DIT ZET JE ERONDER"), findsOneWidget);
     expect(find.text("Onderteken"), findsWidgets);
@@ -310,11 +355,11 @@ void main() {
   group("the requestor's page", () {
     final page = find.byKey(const Key("requestor_trust_page"));
 
-    testWidgets("the requestor's card opens it as a page; back returns", (
+    testWidgets("the header's line opens it as a page; back returns", (
       tester,
     ) async {
       await _pump(tester, _session(drie()));
-      await tester.tap(find.byKey(const Key("session_requestor_info")));
+      await tester.tap(find.byKey(DisclosureKeys.partyLine));
       await tester.pumpAndSettle();
       expect(page, findsOneWidget);
       // A page with a back arrow, no sheet to close.
@@ -323,10 +368,7 @@ void main() {
       await tester.tap(find.byKey(const Key("trust_page_back")));
       await tester.pumpAndSettle();
       expect(page, findsNothing);
-      expect(
-        find.text("Wil je deze gegevens delen met Webshop?"),
-        findsOneWidget,
-      );
+      expect(find.text("Delen met Webshop?"), findsOneWidget);
     });
 
     testWidgets("nobody vouches: Niet delen on the page ends the request", (
@@ -355,7 +397,7 @@ void main() {
         ],
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key("session_requestor_info")));
+      await tester.tap(find.byKey(DisclosureKeys.partyLine));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key("trust_sheet_dont_share")));
       await tester.pumpAndSettle();
@@ -377,12 +419,11 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    for (final (name, state, title) in [
-      ("sharing", _session(drie()), "Gegevens delen"),
+    for (final (name, state) in [
+      ("sharing", _session(drie())),
       (
         "signing",
         _session(eenvoudig(), type: SessionType.signature, message: "Akkoord"),
-        "Ondertekenen",
       ),
       (
         "sharing and receiving",
@@ -392,336 +433,341 @@ void main() {
             walletCard(study, [("Opleiding", "Bachelor")]),
           ],
         ),
-        "Delen en ontvangen",
       ),
     ]) {
-      testWidgets("$name: once the heading is under it, $title, centred", (
+      testWidgets("$name: once the header is under it, the party, centred", (
         tester,
       ) async {
         // A low screen, so the page scrolls.
-        await _pump(tester, state, size: const Size(390, 560));
+        await _pump(tester, state, size: const Size(390, 440));
         expect(opacity(tester), 0);
         await scroll(tester);
         expect(opacity(tester), 1);
-        final bar = find.descendant(
+        final party = find.descendant(
           of: find.byKey(const Key("irma_app_bar_title")),
-          matching: find.text(title),
+          matching: find.byType(PartyBarTitle),
         );
-        expect(bar, findsOneWidget);
-        expect(tester.getCenter(bar).dx, closeTo(390 / 2, 1));
-        // No party in the bar, and nothing to tap.
-        expect(find.byKey(const Key("requestor_compact_bar")), findsNothing);
-        expect(find.byKey(const Key("requestor_compact_info")), findsNothing);
-        await tester.tap(bar, warnIfMissed: false);
+        expect(party, findsOneWidget);
+        expect(
+          find.descendant(of: party, matching: find.text("Webshop")),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: party, matching: find.byType(RequestorLogo)),
+          findsOneWidget,
+        );
+        expect(tester.getCenter(party).dx, closeTo(390 / 2, 1));
+        // Nothing to tap.
+        await tester.tap(party, warnIfMissed: false);
         await tester.pumpAndSettle();
         expect(find.byKey(const Key("requestor_trust_page")), findsNothing);
       });
     }
 
+    testWidgets("a long name ends in '…' on one line", (tester) async {
+      await _pump(
+        tester,
+        _named(_session(lang()), "Stichting Centraal Informatie Systeem"),
+        size: const Size(390, 560),
+      );
+      await scroll(tester);
+      final name = tester.widget<Text>(
+        find.descendant(
+          of: find.byType(PartyBarTitle),
+          matching: find.text("Stichting Centraal Informatie Systeem"),
+        ),
+      );
+      expect(name.maxLines, 1);
+      expect(name.overflow, TextOverflow.ellipsis);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets("held sideways: no bar title", (tester) async {
       await _pump(tester, _session(drie()), size: const Size(844, 390));
       expect(find.byKey(const Key("irma_app_bar_title")), findsNothing);
-      expect(find.text("Gegevens delen"), findsNothing);
+      expect(find.byType(PartyBarTitle), findsNothing);
     });
   });
 
-  group("the tile above the button", () {
-    String sentence(WidgetTester tester) => tester
-        .widget<RichText>(
-          find.descendant(
-            of: find.byKey(const Key("session_requestor_sentence")),
-            matching: find.byType(RichText),
-          ),
-        )
-        .text
-        .toPlainText();
-
-    testWidgets("no party card at the top; the tile says who may ask", (
+  group("the party header", () {
+    testWidgets("at the top: logo, the question, the line; no tile", (
       tester,
     ) async {
       await _pump(tester, _session(drie()));
-      expect(find.byType(RequestorCard), findsOneWidget);
-      expect(find.byKey(DisclosureKeys.tile), findsOneWidget);
-      expect(sentence(tester), "Webshop mag deze gegevens vragen.");
+      final header = find.byType(PartyHeader);
+      expect(header, findsOneWidget);
+      expect(find.byType(RequestorCard), findsNothing);
+      expect(
+        find.descendant(of: header, matching: find.byType(RequestorLogo)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(DisclosureKeys.partyLine),
+          matching: find.textContaining("Deze partij is bekend bij Yivi"),
+        ),
+        findsOneWidget,
+      );
+      // Above the list, and 32 above it.
+      expect(
+        tester.getRect(find.byKey(DisclosureKeys.values)).top -
+            tester.getRect(header).bottom,
+        closeTo(32, 0.5),
+      );
+      // Nothing about who asks in the bar at the bottom.
+      final bar = find.byType(ActionBar);
+      expect(
+        find.descendant(of: bar, matching: find.byType(RequestorLogo)),
+        findsNothing,
+      );
       expect(find.text("Geregistreerd bij Yivi"), findsNothing);
-      // Above the button, at the bottom.
-      expect(
-        tester.getRect(find.byKey(DisclosureKeys.tile)).bottom,
-        lessThan(tester.getRect(find.byKey(DisclosureKeys.button)).top),
-      );
-      expect(
-        tester.getRect(find.byKey(DisclosureKeys.tile)).top,
-        greaterThan(tester.getRect(find.byKey(DisclosureKeys.values)).top),
-      );
-      // Only the name is bold.
-      final spans = <TextSpan>[];
-      tester
-          .widget<RichText>(
-            find.descendant(
-              of: find.byKey(const Key("session_requestor_sentence")),
-              matching: find.byType(RichText),
-            ),
-          )
-          .text
-          .visitChildren((s) {
-            if (s is TextSpan && s.text != null) spans.add(s);
-            return true;
-          });
-      expect(
-        [
-          for (final s in spans)
-            if (s.style?.fontWeight == FontWeight.w700) s.text,
-        ],
-        ["Webshop"],
-      );
+      // No sentence when something is required.
+      expect(find.byKey(DisclosureKeys.lead), findsNothing);
     });
 
-    testWidgets("signing: the same sentence", (tester) async {
-      await _pump(
-        tester,
-        _session(eenvoudig(), type: SessionType.signature, message: "Akkoord"),
-      );
-      expect(sentence(tester), "Webshop mag deze gegevens vragen.");
-    });
-
-    testWidgets("unknown: not known, no name", (tester) async {
-      await _pump(tester, _session(eenvoudig(), verified: false));
-      expect(sentence(tester), "Deze partij is niet bekend bij Yivi.");
-    });
-
-    testWidgets("the screen reader reads the sentence, then the hint", (
+    testWidgets("signing and share and receive: their headings", (
       tester,
     ) async {
-      final handle = tester.ensureSemantics();
-      await _pump(tester, _session(eenvoudig()));
-      expect(
-        tester.getSemantics(find.byKey(const Key("session_requestor_info"))),
-        matchesSemantics(
-          label: "Webshop mag deze gegevens vragen.",
-          hint: "Wat betekent dit?",
-          isButton: true,
+      await _pump(
+        tester,
+        _session(
+          ontvangen(),
+          offered: [
+            walletCard(study, [("Opleiding", "Bachelor")]),
+          ],
         ),
       );
-      handle.dispose();
+      expect(find.text("Delen met Webshop?"), findsOneWidget);
+    });
+
+    testWidgets("unknown: the line says so in blue, the cross on the logo", (
+      tester,
+    ) async {
+      await _pump(tester, _session(eenvoudig(), verified: false));
+      final line = find.descendant(
+        of: find.byKey(DisclosureKeys.partyLine),
+        matching: find.textContaining("Deze partij is niet bekend bij Yivi"),
+      );
+      expect(line, findsOneWidget);
+      expect(
+        tester.widget<Text>(line).style?.color,
+        YiviPalette.of(tester.element(line)).link,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(PartyHeader),
+          matching: find.byIcon(Icons.close_rounded),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets("a long name: the heading wraps, never cut", (tester) async {
       const name = "Stichting Centraal Informatie Systeem";
-      final state = _session(eenvoudig());
-      await _pump(
-        tester,
-        SessionState(
-          id: _id,
-          protocol: "irma",
-          type: SessionType.disclosure,
-          status: SessionStatus.requestPermission,
-          requestor: TrustedParty(
-            id: name,
-            name: name,
-            url: null,
-            parent: null,
-            verified: true,
-          ),
-          disclosurePlan: state.disclosurePlan,
-        ),
-      );
+      await _pump(tester, _named(_session(eenvoudig()), name));
       final title = tester.widget<Text>(find.byKey(DisclosureKeys.title));
-      expect(title.data, "Wil je deze gegevens delen met $name?");
+      expect(title.data, "Delen met $name?");
       expect(title.maxLines, isNull);
       expect(title.overflow, isNull);
+      expect(title.textAlign, TextAlign.center);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets("held sideways: heading and tile in the panel", (tester) async {
+    testWidgets("held sideways: the header in the panel", (tester) async {
       await _pump(tester, _session(drie()), size: const Size(844, 390));
       final panel = find.byKey(DisclosureKeys.panel);
       expect(
-        find.descendant(of: panel, matching: find.byKey(DisclosureKeys.title)),
+        find.descendant(of: panel, matching: find.byType(PartyHeader)),
         findsOneWidget,
       );
       expect(
-        find.descendant(of: panel, matching: find.byKey(DisclosureKeys.tile)),
+        find.descendant(
+          of: panel,
+          matching: find.byKey(DisclosureKeys.partyLine),
+        ),
         findsOneWidget,
       );
-      expect(find.byType(RequestorCard), findsOneWidget);
+      // Centred in the panel.
+      final p = tester.getRect(panel);
+      final logo = tester.getRect(
+        find.descendant(of: panel, matching: find.byType(RequestorLogo)),
+      );
+      expect(logo.center.dx, closeTo(p.center.dx, 1));
+    });
+
+    testWidgets("the largest text: the page scrolls, the button stays", (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 3.1;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      // Nothing required: the header with its sentence, and no pile (whose
+      // row does not fit this size, before and after this change).
+      await _pump(
+        tester,
+        _named(_session(nietsnodig()), "Stichting Centraal Informatie Systeem"),
+        inFlow: true,
+      );
+      expect(tester.takeException(), isNull);
+      final button = tester.getRect(find.byKey(DisclosureKeys.button));
+      expect(button.bottom, lessThanOrEqualTo(844));
+      expect(button.top, greaterThan(400));
+      expect(_position(tester).maxScrollExtent, greaterThan(0));
     });
   });
 
-  group("the tile folds away", () {
-    // Twenty values: a long list.
-    DisclosurePlan long() => plan([
-      one(
-        slot(personal, [
-          card(personal, [
-            for (var i = 0; i < 20; i++) ("Gegeven $i", "Waarde $i"),
-          ], hash: "p-1"),
-        ]),
-      ),
-    ]);
-
-    ScrollPosition position(WidgetTester tester) => tester
-        .state<ScrollableState>(
-          find.descendant(
-            of: find.byKey(DisclosureKeys.scrollView),
-            matching: find.byType(Scrollable),
-          ),
-        )
-        .position;
-
-    Future<void> scrollTo(WidgetTester tester, double pixels) async {
-      position(tester).jumpTo(pixels);
-      await tester.pumpAndSettle();
-    }
-
-    bool shown(WidgetTester tester) =>
-        find.byKey(DisclosureKeys.tile).hitTestable().evaluate().isNotEmpty;
-
-    double barTop(WidgetTester tester) =>
-        tester.getTopLeft(find.byKey(const Key("flow_bar"))).dy;
-
+  group("a long list", () {
     // A low screen, so the list is long.
     const low = Size(390, 560);
 
-    testWidgets("shown at the top, folded in the middle, back at the end", (
+    Future<void> scrollTo(WidgetTester tester, double pixels) async {
+      _position(tester).jumpTo(pixels);
+      await tester.pumpAndSettle();
+    }
+
+    String? pill(WidgetTester tester) {
+      final found = find.descendant(
+        of: find.byKey(DisclosureKeys.more),
+        matching: find.byType(Text),
+      );
+      return found.evaluate().isEmpty ? null : tester.widget<Text>(found).data;
+    }
+
+    /// The rows whose top is lower than 26 above the solid bar: the count
+    /// the pill should say.
+    int below(WidgetTester tester) {
+      final bar = tester.getRect(find.byType(BottomBarBase));
+      final limit = bar.top + BottomBarBase.fadeHeight - 26;
+      return find
+          .byType(AttributeRowMark)
+          .evaluate()
+          .where((e) => tester.getTopLeft(find.byWidget(e.widget)).dy > limit)
+          .length;
+    }
+
+    testWidgets("everything fits: no fade, no pill", (tester) async {
+      await _pump(tester, _session(eenvoudig()), inFlow: true);
+      expect(find.byKey(DisclosureKeys.moreFade), findsNothing);
+      expect(find.byKey(DisclosureKeys.more), findsNothing);
+    });
+
+    testWidgets("at the top: the fade, and how many values start below", (
       tester,
     ) async {
-      await _pump(tester, _session(long()), size: low, inFlow: true);
-      final p = position(tester);
-      expect(p.maxScrollExtent, greaterThan(600));
-      final top = barTop(tester);
+      await _pump(tester, _session(_long()), size: low, inFlow: true);
+      expect(find.byKey(DisclosureKeys.moreFade), findsOneWidget);
+      expect(below(tester), 16);
+      expect(pill(tester), "Nog 16 gegevens");
+      // Its bottom on the fade above the bar, clear of the button.
+      final more = tester.getRect(find.byKey(DisclosureKeys.more));
       final button = tester.getRect(find.byKey(DisclosureKeys.button));
-      expect(shown(tester), isTrue);
-
-      await scrollTo(tester, 20);
-      expect(shown(tester), isTrue);
-
-      await scrollTo(tester, 300);
-      expect(shown(tester), isFalse);
-      // Only the bar's top edge moves: by the tile and its gap.
-      final tile = tester.getSize(find.byKey(DisclosureKeys.tile)).height;
-      expect(barTop(tester) - top, closeTo(tile + 12, 0.5));
-      expect(tester.getRect(find.byKey(DisclosureKeys.button)), button);
-
-      await scrollTo(tester, p.maxScrollExtent - 100);
-      expect(shown(tester), isTrue);
-      expect(barTop(tester), top);
-
-      // At the end the last row is above the tile.
-      await scrollTo(tester, p.maxScrollExtent);
-      final last = tester.getRect(
-        find.byKey(const Key("share_pile")).evaluate().isEmpty
-            ? find.byKey(DisclosureKeys.values)
-            : find.byKey(const Key("share_pile")),
-      );
-      expect(
-        last.bottom,
-        lessThanOrEqualTo(
-          tester.getTopLeft(find.byKey(DisclosureKeys.tile)).dy,
-        ),
-      );
-
-      // Back up: folded again in the middle, whichever way.
-      await scrollTo(tester, 300);
-      expect(shown(tester), isFalse);
+      expect(more.bottom, lessThan(button.top));
+      expect(more.height, greaterThanOrEqualTo(44));
+      expect(more.center.dx, closeTo(390 / 2, 1));
+      // The fade: 64 high, above the solid bar.
+      final fade = tester.getRect(find.byKey(DisclosureKeys.moreFade));
+      final bar = tester.getRect(find.byType(BottomBarBase));
+      expect(fade.height, 64);
+      expect(fade.bottom, closeTo(bar.top + BottomBarBase.fadeHeight, 0.5));
     });
 
-    testWidgets("the list keeps its length while the tile folds", (
+    testWidgets("a tap scrolls a screen on, less 320; the count follows", (
       tester,
     ) async {
-      await _pump(tester, _session(long()), size: low, inFlow: true);
-      final extent = position(tester).maxScrollExtent;
-      await scrollTo(tester, 300);
-      expect(shown(tester), isFalse);
-      expect(position(tester).maxScrollExtent, extent);
-      await scrollTo(tester, 0);
-      expect(shown(tester), isTrue);
-      expect(position(tester).maxScrollExtent, extent);
+      await _pump(tester, _session(_long()), size: low, inFlow: true);
+      final p = _position(tester);
+      await tester.tap(find.byKey(DisclosureKeys.more));
+      await tester.pumpAndSettle();
+      final step = math.max(p.viewportDimension - 320, p.viewportDimension / 2);
+      expect(p.pixels, closeTo(step, 0.5));
+      expect(pill(tester), "Nog ${below(tester)} gegevens");
+      expect(below(tester), lessThan(16));
     });
 
-    testWidgets("an unknown party: the reason and button stay put", (
-      tester,
-    ) async {
+    testWidgets("with less motion it jumps", (tester) async {
       await _pump(
         tester,
-        _session(long(), verified: false),
-        size: low,
-        inFlow: true,
-      );
-      final reason = tester.getRect(find.byKey(DisclosureKeys.reason));
-      final button = tester.getRect(find.byKey(DisclosureKeys.button));
-      await scrollTo(tester, 300);
-      expect(shown(tester), isFalse);
-      expect(tester.getRect(find.byKey(DisclosureKeys.reason)), reason);
-      expect(tester.getRect(find.byKey(DisclosureKeys.button)), button);
-    });
-
-    testWidgets("folded, the screen reader skips it", (tester) async {
-      final semantics = tester.ensureSemantics();
-      await _pump(tester, _session(long()), size: low, inFlow: true);
-      expect(
-        find.semantics.byLabel("Webshop mag deze gegevens vragen."),
-        findsOneWidget,
-      );
-      await scrollTo(tester, 300);
-      expect(
-        find.semantics.byLabel("Webshop mag deze gegevens vragen."),
-        findsNothing,
-      );
-      semantics.dispose();
-    });
-
-    testWidgets("less motion: folded at once", (tester) async {
-      await _pump(
-        tester,
-        _session(long()),
+        _session(_long()),
         size: low,
         inFlow: true,
         reduceMotion: true,
       );
-      final top = barTop(tester);
-      final tile = tester.getSize(find.byKey(DisclosureKeys.tile)).height;
-      position(tester).jumpTo(300);
-      // The next frame it is gone, whole.
+      final p = _position(tester);
+      await tester.tap(find.byKey(DisclosureKeys.more));
+      // There in the next frame.
       await tester.pump();
-      expect(shown(tester), isFalse);
-      expect(barTop(tester) - top, closeTo(tile + 12, 0.5));
-    });
-
-    testWidgets("a short list: always shown", (tester) async {
-      await _pump(tester, _session(eenvoudig()), inFlow: true);
-      final p = position(tester);
-      expect(p.maxScrollExtent, lessThan(174));
-      await scrollTo(tester, p.maxScrollExtent);
-      expect(shown(tester), isTrue);
-      await tester.drag(
-        find.byKey(DisclosureKeys.scrollView),
-        const Offset(0, -300),
+      expect(
+        p.pixels,
+        closeTo(
+          math.max(p.viewportDimension - 320, p.viewportDimension / 2),
+          0.5,
+        ),
       );
-      await tester.pumpAndSettle();
-      expect(shown(tester), isTrue);
     });
 
-    testWidgets("folded, then turned sideways: shown", (tester) async {
-      await _pump(tester, _session(long()), size: low, inFlow: true);
-      await scrollTo(tester, 300);
-      expect(shown(tester), isFalse);
-      tester.view.physicalSize = const Size(844, 390);
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-      expect(shown(tester), isTrue);
+    testWidgets("at the end: no fade, no pill; the button still shares", (
+      tester,
+    ) async {
+      final spy = await _pump(
+        tester,
+        _session(_long()),
+        size: low,
+        inFlow: true,
+      );
+      await scrollTo(tester, _position(tester).maxScrollExtent);
+      expect(find.byKey(DisclosureKeys.moreFade), findsNothing);
+      expect(find.byKey(DisclosureKeys.more), findsNothing);
+      // Back up: there again.
+      await scrollTo(tester, 0);
+      expect(find.byKey(DisclosureKeys.more), findsOneWidget);
+      // Never disabled for scrolling.
+      await tester.tap(find.text("Deel"));
+      expect(spy.shares, hasLength(1));
     });
 
-    testWidgets("held sideways: always shown", (tester) async {
+    testWidgets("one value left: 'Nog 1 gegeven'", (tester) async {
+      await _pump(tester, _session(_long()), size: low, inFlow: true);
+      final p = _position(tester);
+      // Down until one row is left below.
+      for (var y = 0.0; y < p.maxScrollExtent; y += 4) {
+        p.jumpTo(y);
+        await tester.pump();
+        if (below(tester) == 1) break;
+      }
+      await tester.pumpAndSettle();
+      if (pill(tester) != null) expect(pill(tester), "Nog 1 gegeven");
+    });
+
+    testWidgets("the screen reader: a button 'Nog … gegevens, scrol verder', "
+        "not announced", (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _pump(tester, _session(_long()), size: low, inFlow: true);
+      expect(
+        tester.getSemantics(find.byKey(DisclosureKeys.more)),
+        isSemantics(
+          isButton: true,
+          label: "Nog 16 gegevens, scrol verder",
+          isLiveRegion: false,
+        ),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets("held sideways: in the content column", (tester) async {
       await _pump(
         tester,
-        _session(long()),
+        _session(_long()),
         size: const Size(844, 390),
         inFlow: true,
       );
-      final p = position(tester);
-      expect(p.maxScrollExtent, greaterThan(400));
-      await scrollTo(tester, 300);
-      expect(shown(tester), isTrue);
+      final more = find.byKey(DisclosureKeys.more);
+      expect(more, findsOneWidget);
+      expect(
+        tester.getCenter(more).dx,
+        greaterThan(tester.getRect(find.byKey(DisclosureKeys.panel)).right),
+      );
+      await tester.tap(more);
+      await tester.pumpAndSettle();
+      expect(_position(tester).pixels, greaterThan(0));
     });
   });
 

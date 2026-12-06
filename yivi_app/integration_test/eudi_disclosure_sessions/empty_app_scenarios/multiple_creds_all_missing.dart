@@ -61,7 +61,7 @@ Future<void> multipleCredsAllMissingTest(
   expect(
     find.descendant(
       of: findEmptySpot(1),
-      matching: find.textContaining("Can't be added in Yivi."),
+      matching: find.textContaining(cannotAddText),
     ),
     findsOneWidget,
   );

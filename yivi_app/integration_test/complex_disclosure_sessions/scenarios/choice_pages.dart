@@ -109,7 +109,7 @@ Future<void> oneCardChoiceDoneTest(
   expect(_change, findsOneWidget);
 }
 
-/// The requestor's card on the overview opens their page, with a back
+/// The line under the overview's heading opens the requestor's page, with a back
 /// arrow; "Technical details" is a page over it; back twice returns.
 Future<void> partyPageTest(
   WidgetTester tester,
@@ -122,7 +122,7 @@ Future<void> partyPageTest(
   });
   final overview = find.byKey(const Key("share_overview"));
   expect(overview, findsOneWidget);
-  await tester.tapAndSettle(find.byKey(const Key("session_requestor_info")));
+  await tester.tapAndSettle(find.byKey(const Key("share_party_line")));
   final page = find.byKey(const Key("requestor_trust_page"));
   expect(page, findsOneWidget);
   expect(find.byKey(const Key("trust_page_back")), findsOneWidget);

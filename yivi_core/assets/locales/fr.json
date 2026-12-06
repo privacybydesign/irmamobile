@@ -1382,11 +1382,6 @@
       "used_up": "Épuisée",
       "not_revocable": "Non vérifiable"
     },
-    "bar": {
-      "share": "Partager des données",
-      "sign": "Signer",
-      "share_receive": "Partager et recevoir"
-    },
     "button": {
       "share": "Partager",
       "sign_and_share": "Signer",
@@ -1442,7 +1437,7 @@
     },
     "trust": {
       "pill": {
-        "yivi": "Enregistré auprès de Yivi",
+        "yivi": "Connu de Yivi",
         "eu": "Vérifié dans l'UE",
         "anchor": "Vérifié par {anchor}",
         "confirmed": "Identité confirmée",
@@ -1464,7 +1459,7 @@
       "sheet": {
         "name": "Organisations connues et inconnues",
         "yivi": {
-          "head": "Enregistré auprès de Yivi",
+          "head": "Connu de Yivi",
           "body": "Yivi a vérifié qui est {requestor}.",
           "fact_checked": "Yivi a vérifié qui ils sont",
           "fact_verified": "Leur nom et leur logo sont vérifiés",
@@ -1481,7 +1476,7 @@
           "fact_checked_anchor": "{anchor} a vérifié qui ils sont",
           "fact_checked_confirmed": "Une partie de confiance a vérifié qui ils sont",
           "fact_name": "Leur nom provient de cette vérification",
-          "fact_not_yivi": "Ils ne sont pas enregistrés auprès de Yivi lui-même"
+          "fact_not_yivi": "Ils ne sont pas connus de Yivi lui-même"
         },
         "unknown": {
           "head": "Inconnu de Yivi",
@@ -1506,11 +1501,6 @@
           "register": "Leur demander de s'enregistrer",
           "register_text": "Sur portal.yivi.app"
         }
-      },
-      "tile": {
-        "may_ask": "{requestor} peut demander ces données.",
-        "unknown": "Cette partie n'est pas connue de Yivi.",
-        "hint": "Qu'est-ce que cela signifie ?"
       }
     },
     "tech": {
@@ -1571,11 +1561,6 @@
         "unknown": "Format inconnu"
       }
     },
-    "ask": {
-      "share": "demande vos données",
-      "sign": "vous demande de signer quelque chose",
-      "share_receive": "demande vos données et vous donne une carte"
-    },
     "and": " et ",
     "optional": {
       "chip": "Facultatif",
@@ -1593,9 +1578,9 @@
       "stop": "Ne pas partager"
     },
     "title": {
-      "share": "Voulez-vous partager ces données avec {requestor} ?",
-      "sign": "Voulez-vous signer ce message pour {requestor} ?",
-      "share_receive": "Voulez-vous partager ces données avec {requestor} ?"
+      "share": "Partager avec {requestor} ?",
+      "sign": "Signer pour {requestor} ?",
+      "share_receive": "Partager avec {requestor} ?"
     },
     "offer": {
       "add": "Ajouter",
@@ -1618,7 +1603,11 @@
       "from_many": "Depuis {count} cartes dans votre appli",
       "change": "Modifier",
       "view": "Voir",
-      "not_in_app": "Pas encore dans votre appli"
+      "not_in_app": "Pas encore dans votre appli",
+      "more": "Encore {count} données",
+      "more_one": "Encore 1 donnée",
+      "more_label": "Encore {count} données, faites défiler",
+      "more_label_one": "Encore 1 donnée, faites défiler"
     },
     "values": {
       "bare": "Seulement que vous avez cette carte"
@@ -1633,7 +1622,6 @@
       "done_text": "{name} est maintenant dans votre appli. Vous le retrouverez dans Activité."
     },
     "nothing": {
-      "title": "Voulez-vous partager des données avec {requestor} ?",
       "lead": "Rien n'est obligatoire.",
       "lead_sign": "Vous n'avez pas besoin d'ajouter de données.",
       "button": "Continuer sans partager"
@@ -1645,15 +1633,10 @@
       "5": "cinq"
     },
     "addstep": {
-      "title_one": "Ajoutez d'abord une carte",
-      "title_many": "Ajoutez d'abord {count} cartes",
-      "title_things": "Ajoutez d'abord ce qui manque",
       "title_done": "Tout est ajouté",
-      "lead": "{requestor} demande des données qui ne sont pas encore dans votre appli. Ensuite, vous verrez exactement ce que vous partagez.",
-      "lead_sign": "{requestor} demande des données qui ne sont pas encore dans votre appli. Ensuite, vous verrez exactement ce que vous signez.",
       "lead_done": "Regardez maintenant ce que vous partagez avec {requestor}. Vous n'avez encore rien partagé.",
       "lead_done_sign": "Regardez maintenant ce que vous signez pour {requestor}. Vous n'avez encore rien signé.",
-      "one_enough": "Une seule suffit. Choisissez-en une.",
+      "one_enough": "Choisissez-en une à ajouter.",
       "ways": "Choisissez parmi {count} possibilités",
       "together": "Vont ensemble · {have} sur {total} dans votre appli",
       "added": "Maintenant dans votre appli",
@@ -1673,17 +1656,21 @@
       "fetch_again_short": "Récupérer à nouveau",
       "choose": "Choisir quoi ajouter",
       "review": "Voir ce que vous partagez",
-      "review_sign": "Voir ce que vous signez"
+      "review_sign": "Voir ce que vous signez",
+      "heading": "{requestor} demande des données qui vous manquent encore",
+      "choose_one": "Choisir une carte"
     },
     "blocked": {
-      "title": "Vous ne pouvez pas partager ceci maintenant",
-      "title_sign": "Vous ne pouvez pas signer ceci maintenant",
-      "lead": "{requestor} demande une carte que Yivi ne peut pas obtenir pour vous. Réglez cela d'abord avec l'émetteur, puis rouvrez cette demande.",
       "line": "Vous ne partagez rien",
       "line_sign": "Vous ne signez rien",
       "cant_add": "Ne peut pas être ajoutée dans Yivi. Obtenez-la d'abord auprès de {issuer}.",
       "cant_add_unknown": "Ne peut pas être ajoutée dans Yivi.",
-      "cant_renew": "{problem}. Yivi ne peut pas renouveler cette carte. Demandez-en une nouvelle à {issuer}."
+      "cant_renew": "{problem}. Yivi ne peut pas renouveler cette carte. Demandez-en une nouvelle à {issuer}.",
+      "heading_add": "{requestor} demande une carte que vous ne pouvez pas ajouter ici",
+      "heading_renew": "{requestor} demande une carte que vous ne pouvez pas renouveler ici",
+      "heading_many": "{requestor} demande des cartes que vous ne pouvez pas ajouter ici",
+      "reopen": "Rouvrez ensuite cette demande.",
+      "get_first": "Obtenez-la d'abord auprès de {issuer}."
     },
     "addpicker": {
       "title": "Choisir quoi ajouter",
@@ -1726,6 +1713,14 @@
       "title": "Partagé. Écrivez maintenant à {requestor}",
       "text": "Envoyez un e-mail pour continuer. Vous le retrouverez dans Activité.",
       "button": "Écrire à {requestor}"
+    },
+    "party_line": {
+      "yivi": "Yivi connaît cette partie",
+      "eu": "Cette partie est vérifiée dans l'UE",
+      "anchor": "Cette partie est vérifiée par {anchor}",
+      "confirmed": "L'identité de cette partie est confirmée",
+      "unknown": "Yivi ne connaît pas cette partie",
+      "unevaluated": "À propos de cette partie"
     }
   },
   "contact_sheet": {
