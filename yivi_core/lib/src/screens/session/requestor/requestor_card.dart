@@ -38,9 +38,9 @@ class RequestorTrustStyle {
     return switch (trust) {
       RequestorTrust.yivi => RequestorTrustStyle._(
         trust: trust,
-        badge: palette.successText,
+        badge: palette.successInk,
         pillFill: palette.successSurface,
-        pillInk: palette.successText,
+        pillInk: palette.successInk,
         label: context.tr("share.trust.pill.yivi"),
       ),
       RequestorTrust.elsewhere => RequestorTrustStyle._(

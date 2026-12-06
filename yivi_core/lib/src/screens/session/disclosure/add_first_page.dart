@@ -504,7 +504,7 @@ TextStyle _subStyle(YiviPalette palette, _Tone tone, double size) => palette
     .copyWith(
       color: switch (tone) {
         _Tone.plain => palette.secondaryText,
-        _Tone.ok => palette.successText,
+        _Tone.ok => palette.successInk,
         _Tone.bad => palette.errorText,
       },
     );
@@ -586,16 +586,14 @@ class _AddRow extends StatelessWidget {
         child: Row(
           spacing: 14,
           children: [
-            FlightSpot(
-              flightKey: landingKey,
-              child: _Fan(
-                arts: arts,
-                badge: row.state == AddRowState.blocked
-                    ? _Badge.blocked
-                    : row.todo
-                    ? _Badge.plus
-                    : null,
-              ),
+            _Fan(
+              arts: arts,
+              landingKey: landingKey,
+              badge: row.state == AddRowState.blocked
+                  ? _Badge.blocked
+                  : row.todo
+                  ? _Badge.plus
+                  : null,
             ),
             Expanded(
               child: Column(
@@ -626,7 +624,7 @@ class _AddRow extends StatelessWidget {
                 width: 26,
                 height: 26,
                 decoration: BoxDecoration(
-                  color: palette.successText,
+                  color: palette.successInk,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -1064,11 +1062,18 @@ class _Blank extends StatelessWidget {
 /// The badge on a row's pictures: a plus (to add), or "not possible".
 enum _Badge { plus, blocked }
 
-/// Up to three pictures, fanned, with a [badge] on the corner.
+/// Up to three pictures, fanned, with a [badge] on the corner. The first
+/// is the place an added card lands ([landingKey]): the card itself, at its
+/// own size, not the fan's box around it.
 class _Fan extends StatelessWidget {
   final List<Widget> arts;
+  final GlobalKey landingKey;
   final _Badge? badge;
-  const _Fan({required this.arts, required this.badge});
+  const _Fan({
+    required this.arts,
+    required this.landingKey,
+    required this.badge,
+  });
 
   static const _turns = [
     [0.0],
@@ -1093,8 +1098,17 @@ class _Fan extends StatelessWidget {
               top: 4 + i.toDouble(),
               child: Transform.rotate(
                 angle: turns[i] * 3.14159265 / 180,
-                child: art,
+                child: i == 0
+                    ? FlightSpot(flightKey: landingKey, child: art)
+                    : art,
               ),
+            ),
+          // Nothing to draw yet: the place is the fan's first card's.
+          if (shown.isEmpty)
+            Positioned(
+              left: 0,
+              top: 4,
+              child: FlightSpot(flightKey: landingKey, child: _Blank()),
             ),
           if (badge == _Badge.plus)
             Positioned(

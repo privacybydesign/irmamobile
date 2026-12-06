@@ -383,6 +383,31 @@ void main() {
       handle.dispose();
     });
 
+    for (final dark in [false, true]) {
+      testWidgets("Yivi knows it, ${dark ? "dark" : "light"}: the badge's "
+          "green", (tester) async {
+        final party = _party(level: "high");
+        await pumpTranslated(
+          tester,
+          testApp(
+            Scaffold(
+              body: PartyHeader(
+                requestor: party,
+                heading: "Share?",
+                onInfo: () {},
+              ),
+            ),
+            brightness: dark ? Brightness.dark : Brightness.light,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          badge(tester)!.fill,
+          dark ? YiviPalette.successMark : YiviPalette.light.successText,
+        );
+      });
+    }
+
     testWidgets("a long anchor wraps; it is never cut off", (tester) async {
       tester.view.physicalSize = const Size(320, 800);
       tester.view.devicePixelRatio = 1;

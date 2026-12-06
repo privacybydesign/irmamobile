@@ -610,6 +610,28 @@ class _PileRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     final shown = cards.take(4).toList();
+    final words = Text(
+      text,
+      style: palette.body(14).copyWith(height: 20 / 14, color: palette.text),
+    );
+    final change = Row(
+      key: DisclosureKeys.change,
+      mainAxisSize: MainAxisSize.min,
+      spacing: 7,
+      children: [
+        Flexible(
+          child: Text(
+            action,
+            style: palette
+                .body(15, weight: FontWeight.w600)
+                .copyWith(color: palette.link),
+          ),
+        ),
+        Icon(Icons.chevron_right_rounded, size: 18, color: palette.link),
+      ],
+    );
+    // With large text "Wijzig" goes under the words, not beside them.
+    final stacked = MediaQuery.textScalerOf(context).scale(14) / 14 > 1.6;
     return Semantics(
       button: onTap != null,
       label: "$text, $action",
@@ -651,32 +673,18 @@ class _PileRow extends StatelessWidget {
                     ],
                   ),
                 ),
-                Expanded(
-                  child: Text(
-                    text,
-                    style: palette
-                        .body(14)
-                        .copyWith(height: 20 / 14, color: palette.text),
-                  ),
-                ),
-                Row(
-                  key: DisclosureKeys.change,
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 7,
-                  children: [
-                    Text(
-                      action,
-                      style: palette
-                          .body(15, weight: FontWeight.w600)
-                          .copyWith(color: palette.link),
+                if (stacked)
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 4,
+                      children: [words, change],
                     ),
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      size: 18,
-                      color: palette.link,
-                    ),
-                  ],
-                ),
+                  )
+                else ...[
+                  Expanded(child: words),
+                  change,
+                ],
               ],
             ),
           ),

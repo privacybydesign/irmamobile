@@ -360,6 +360,12 @@ class YiviPalette {
 
   bool get isDark => brightness == Brightness.dark;
 
+  /// The green of a trust check or a done mark on a page (a badge, a tick,
+  /// "Staat nu in je app"): [successText] in light mode; in dark mode
+  /// [successMark], which reads as green there where [successText] is a
+  /// pale mint.
+  Color get successInk => isDark ? successMark : successText;
+
   /// Fill of a red button that cannot be pressed yet: a neutral step
   /// above the page, with [secondaryText] on it (4.3:1 light, 4.4:1 dark).
   /// Solid, so it still covers the button it replaces while sheet pages

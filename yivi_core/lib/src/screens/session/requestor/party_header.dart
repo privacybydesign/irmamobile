@@ -47,10 +47,17 @@ class PartyHeader extends StatelessWidget {
   });
 
   /// Where the header starts on a page that scrolls under the bars
-  /// ([BarInsets]): 16 under the status bar, between the bar's buttons, so
-  /// the logo is level with them.
+  /// ([BarInsets]): 16 under the row of the bar's buttons (the close
+  /// button), so the logo is clear of them.
   static double top(EdgeInsets insets) =>
-      insets.top - YiviAppBar.toolbarHeight + 16;
+      insets.top -
+      YiviAppBar.toolbarHeight +
+      YiviAppBar.buttonTop +
+      _barButton +
+      16;
+
+  /// The height of the bar's round buttons (the close button).
+  static const double _barButton = 44;
 
   @override
   Widget build(BuildContext context) {
@@ -77,6 +84,9 @@ class PartyHeader extends StatelessWidget {
             child: BalancedText(
               heading,
               textKey: headingKey,
+              // At the largest sizes it stays a heading, in whole words.
+              maxScale: 2,
+              keepWords: true,
               style: palette
                   .display(26, weight: FontWeight.w700)
                   .copyWith(height: 32 / 26, color: palette.text),

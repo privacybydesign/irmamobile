@@ -150,13 +150,14 @@ class _AddSheetState extends ConsumerState<AddSheet> {
   /// The picture at [from] rises into the card at the top of the details
   /// of [d] as its page comes in (2.8).
   void _rise(GlobalKey from, CredentialDescriptor d) {
-    Flight.hide([_keys.hero]);
+    final hero = _keys.heroOf(d.credentialId);
+    Flight.hide([hero]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final flew = Flight.start(
         context,
         from: from,
-        to: Flight.boxOf(_keys.hero),
+        to: Flight.boxOf(hero),
         keys: FlightKey.carry(startOpacity: 0.6),
         duration: const Duration(milliseconds: 620),
         lift: Flight.liftCarried,
@@ -164,12 +165,12 @@ class _AddSheetState extends ConsumerState<AddSheet> {
         // It lands as the card at the top of the details: the same card,
         // with its labels and empty slots, at the width it has there.
         radius: CredentialCardArt.radiusFor(AddDataDetailsContent.heroWidth),
-        hide: [_keys.hero],
+        hide: [hero],
         copy: (context, frame) =>
             CredentialTypeCard(descriptor: d, width: frame.size.width),
-        onLanded: () => Flight.show([_keys.hero]),
+        onLanded: () => Flight.show([hero]),
       );
-      if (!flew) Flight.show([_keys.hero]);
+      if (!flew) Flight.show([hero]);
     });
   }
 

@@ -13,6 +13,7 @@ import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
 import "package:yivi_core/src/screens/session/models/disclosure_plan_view.dart";
 import "package:yivi_core/src/screens/session/requestor/party_header.dart";
 import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
+import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
 import "package:yivi_core/src/widgets/credential_card/credential_type_thumbnail.dart";
 import "package:yivi_core/src/widgets/flight/flight.dart";
 import "package:yivi_core/src/widgets/surfaces/list_row.dart";
@@ -180,7 +181,10 @@ void main() {
       // Who asks: the header, no bar with the party at the top.
       expect(find.byType(PartyHeader), findsOneWidget);
       expect(find.text(_heading), findsOneWidget);
-      expect(find.textContaining("Deze partij is bekend bij Yivi"), findsOneWidget);
+      expect(
+        find.textContaining("Deze partij is bekend bij Yivi"),
+        findsOneWidget,
+      );
       expect(find.byKey(DisclosureKeys.lead), findsNothing);
       expect(find.byKey(const Key("requestor_compact_bar")), findsNothing);
       // The card drawn, the name and the issuer under it; no row.
@@ -393,7 +397,10 @@ void main() {
     ) async {
       await _pump(tester, _session(ontbreekt(), verified: false));
       expect(find.byKey(DisclosureKeys.trustWash), findsOneWidget);
-      expect(find.textContaining("Deze partij is niet bekend bij Yivi"), findsOneWidget);
+      expect(
+        find.textContaining("Deze partij is niet bekend bij Yivi"),
+        findsOneWidget,
+      );
       expect(
         find.descendant(
           of: find.byType(PartyHeader),
@@ -596,6 +603,80 @@ void main() {
       expect(find.byKey(DisclosureKeys.addStep), findsNothing);
       expect(find.byKey(DisclosureKeys.overview), findsOneWidget);
       expect(find.text("sanne@example.nl"), findsOneWidget);
+    });
+
+    testWidgets("the card lands on the row's card itself, at its size", (
+      tester,
+    ) async {
+      final run = await _pump(tester, _session(ontbreekt()));
+      run.emit(
+        _session(
+          plan([
+            one(slot(personal, [card(personal, id3.sublist(0, 2))])),
+            one(slot(email, [card(email, mail1, hash: "e-new")])),
+          ]),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final spots = find.descendant(
+        of: find.byKey(const Key("add_step_done_1")),
+        matching: find.byType(FlightSpot),
+      );
+      expect(spots, findsWidgets);
+      final art = tester.getSize(
+        find.descendant(
+          of: find.byKey(const Key("add_step_done_1")),
+          matching: find.byType(CredentialCardArt),
+        ),
+      );
+      for (final e in spots.evaluate()) {
+        expect((e.renderObject! as RenderBox).size, art);
+      }
+    });
+
+    testWidgets("the largest text, a long name: the heading in whole words", (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        SessionState(
+          id: _id,
+          protocol: "irma",
+          type: SessionType.disclosure,
+          status: SessionStatus.requestPermission,
+          requestor: TrustedParty(
+            id: "cis",
+            name: "Stichting Centraal Informatie Systeem",
+            url: null,
+            parent: null,
+            verified: true,
+          ),
+          disclosurePlan: ontbreekt(),
+        ),
+      );
+      tester.platformDispatcher.textScaleFactorTestValue = 3.1;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final heading = tester.widget<Text>(find.byKey(DisclosureKeys.title));
+      expect(heading.textScaler!.scale(26), lessThanOrEqualTo(52));
+      final width = tester.getSize(find.byKey(DisclosureKeys.title)).width;
+      for (final word in heading.data!.split(" ")) {
+        final painter = TextPainter(
+          text: TextSpan(text: word, style: heading.style),
+          textDirection: TextDirection.ltr,
+          textScaler: heading.textScaler!,
+        )..layout();
+        expect(painter.width, lessThanOrEqualTo(width), reason: word);
+        painter.dispose();
+      }
+    });
+
+    testWidgets("the header: 16 under the close button's row", (tester) async {
+      await _pump(tester, _session(ontbreekt()));
+      final close = tester.getRect(find.byKey(const Key("session_close")));
+      final header = tester.getRect(find.byType(PartyHeader));
+      expect(header.top - close.bottom, closeTo(16, 0.5));
     });
 
     testWidgets("nothing missing: straight to the overview", (tester) async {

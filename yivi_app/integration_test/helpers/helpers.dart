@@ -824,22 +824,43 @@ Future<void> evaluateCredentialCard(
         );
       }
 
-      // The validity chip follows the credential's status.
-      // As the detail screen decides it: a warning (expiring soon, or only a
-      // few uses left) shows the clock when there is an expiry date.
+      // One notice under the name when something is wrong, as the detail
+      // screen decides it: revoked (a barred circle), else expired, used
+      // up, expiring or a few shares left (a clock; expiry only with an
+      // expiry date). None when all is well.
       final hasExpiry = status.expiryDate != null;
-      final chipIcon = status.revoked
-          ? Icons.block
-          : status.isExpired && hasExpiry
-          ? Icons.warning_amber_rounded
-          : status.hasWarning && hasExpiry
-          ? Icons.schedule
-          : Icons.check;
-      expect(
-        find.descendant(of: rootFinder, matching: find.byIcon(chipIcon)),
-        findsWidgets,
-        reason: "validity chip icon $chipIcon",
+      final time = status.timeExpireState;
+      final shares = status.instanceExpireState;
+      final noticeIcon = status.revoked
+          ? Icons.block_rounded
+          : (time == ExpireState.expired && hasExpiry) ||
+                shares == ExpireState.expired ||
+                (time == ExpireState.almostExpired && hasExpiry) ||
+                shares == ExpireState.almostExpired
+          ? Icons.schedule_rounded
+          : null;
+      final notice = find.descendant(
+        of: rootFinder,
+        matching: find.byKey(const Key("credential_detail_notice")),
       );
+      if (noticeIcon == null) {
+        expect(notice, findsNothing, reason: "no notice on a valid card");
+      } else {
+        expect(
+          find.descendant(of: notice, matching: find.byIcon(noticeIcon)),
+          findsOneWidget,
+          reason: "notice icon $noticeIcon",
+        );
+      }
+      // The validity row of About this card: revoked, or until when.
+      final validity = find.descendant(
+        of: rootFinder,
+        matching: find.byKey(const Key("credential_detail_validity_value")),
+      );
+      expect(validity, findsOneWidget);
+      if (status.revoked) {
+        expect(tester.widget<Text>(validity).data, "Revoked");
+      }
 
     case CredentialCardArt():
       final credential = widget.credential;

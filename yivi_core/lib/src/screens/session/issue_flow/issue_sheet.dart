@@ -158,9 +158,14 @@ final class IssueSheetHost {
 /// pages are, for the flights between them and the titles in the bar. The
 /// sheet's state owns them.
 class IssueSheetKeys {
-  /// Where step 1's picture is: a card lifted from the share screen lands
-  /// there.
-  final hero = GlobalKey(debugLabel: "issue_hero");
+  final _heroes = <String, GlobalKey>{};
+
+  /// Where step 1's picture of the card [credentialId] is: a card lifted
+  /// from the share screen lands there. One per card: the details of the
+  /// next card of a set come in while those of the last are still there.
+  GlobalKey heroOf(String credentialId) => _heroes[credentialId] ??= GlobalKey(
+    debugLabel: "issue_hero_$credentialId",
+  );
 
   /// The hero tag of the issuer's logo on [page] ("details": the issuer
   /// card on the details; "issuance": on the question) and on the issuer's
@@ -173,7 +178,8 @@ class IssueSheetKeys {
   final _titles = <String, GlobalKey>{};
 
   /// The big heading of [page]: the bar's title shows once it has scrolled
-  /// under the bar.
+  /// under the bar. [page] names the page and what it is about (the card,
+  /// the session): two pages of one kind can be in the sheet at once.
   GlobalKey title(String page) =>
       _titles[page] ??= GlobalKey(debugLabel: "issue_title_$page");
 

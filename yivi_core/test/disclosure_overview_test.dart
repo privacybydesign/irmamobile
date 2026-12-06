@@ -573,6 +573,18 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets("16 under the close button's row", (tester) async {
+      await _pump(tester, _session(drie()), inFlow: true);
+      final close = tester.getRect(find.byKey(const Key("session_close")));
+      final logo = tester.getRect(
+        find.descendant(
+          of: find.byType(PartyHeader),
+          matching: find.byType(RequestorLogo),
+        ),
+      );
+      expect(logo.top - close.bottom, closeTo(16, 0.5));
+    });
+
     testWidgets("held sideways: the header in the panel", (tester) async {
       await _pump(tester, _session(drie()), size: const Size(844, 390));
       final panel = find.byKey(DisclosureKeys.panel);
@@ -612,6 +624,42 @@ void main() {
       expect(button.bottom, lessThanOrEqualTo(844));
       expect(button.top, greaterThan(400));
       expect(_position(tester).maxScrollExtent, greaterThan(0));
+    });
+  });
+
+  group("the largest text", () {
+    testWidgets("the pile row: 'Wijzig' under its words, nothing cut off", (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 3.1;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _pump(tester, _session(drie()), inFlow: true);
+      expect(tester.takeException(), isNull);
+      final words = tester.getRect(find.text("Uit twee kaartjes in je app"));
+      final change = tester.getRect(find.byKey(DisclosureKeys.change));
+      expect(change.top, greaterThanOrEqualTo(words.bottom));
+    });
+
+    testWidgets("the heading: at most twice as large, in whole words", (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 3.1;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      const name = "Stichting Centraal Informatie Systeem";
+      await _pump(tester, _named(_session(eenvoudig()), name), inFlow: true);
+      expect(tester.takeException(), isNull);
+      final heading = tester.widget<Text>(find.byKey(DisclosureKeys.title));
+      final scaler = heading.textScaler!;
+      expect(scaler.scale(26), lessThanOrEqualTo(52));
+      // Its longest word fits on a line.
+      final width = tester.getSize(find.byKey(DisclosureKeys.title)).width;
+      final painter = TextPainter(
+        text: TextSpan(text: "Informatie", style: heading.style),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+      )..layout();
+      expect(painter.width, lessThanOrEqualTo(width));
+      painter.dispose();
     });
   });
 

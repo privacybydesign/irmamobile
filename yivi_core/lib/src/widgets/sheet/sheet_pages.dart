@@ -503,15 +503,21 @@ class _SheetPageHostState extends State<_SheetPageHost> {
       ),
     );
     // A page with screens of its own takes the swipe also as the only page.
+    // The detector is always there, without handlers when the page takes
+    // no swipe: a wrapper that came and went as pages change would move the
+    // route's page to a new parent in the frame they change, which leaves
+    // the screen reader's tree pointing at the old one.
     final swipes = !route.isFirst || state._inner.containsKey(route.page.key);
-    if (!swipes) return role;
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
-      onHorizontalDragStart: (_) => _dragStart(pages),
-      onHorizontalDragUpdate: (d) => _dragUpdate(d, pages.width),
-      onHorizontalDragEnd: (d) =>
-          _dragEnd(d.velocity.pixelsPerSecond.dx, pages.width),
-      onHorizontalDragCancel: () => _dragEnd(0, pages.width),
+      onHorizontalDragStart: !swipes ? null : (_) => _dragStart(pages),
+      onHorizontalDragUpdate: !swipes
+          ? null
+          : (d) => _dragUpdate(d, pages.width),
+      onHorizontalDragEnd: !swipes
+          ? null
+          : (d) => _dragEnd(d.velocity.pixelsPerSecond.dx, pages.width),
+      onHorizontalDragCancel: !swipes ? null : () => _dragEnd(0, pages.width),
       child: role,
     );
   }

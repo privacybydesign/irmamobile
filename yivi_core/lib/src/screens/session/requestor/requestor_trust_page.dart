@@ -502,7 +502,7 @@ class _FactRow extends StatelessWidget {
     final (IconData icon, Color ink, Color tile) = switch (fact.kind) {
       _FactKind.yes => (
         Icons.check_rounded,
-        style.badge ?? palette.successText,
+        style.badge ?? palette.successInk,
         style.pillFill,
       ),
       _FactKind.no => (

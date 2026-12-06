@@ -313,8 +313,8 @@ class IssueDetailsPage extends StatelessWidget {
       credential: d,
       securesApp: mayOffer,
       faq: faq,
-      heroKey: keys.hero,
-      titleKey: keys.title("details"),
+      heroKey: keys.heroOf(d.credentialId),
+      titleKey: keys.title("details_${d.credentialId}"),
       howIntro: howIntro,
       part: part,
       onIssuer: flow.controller.openDetailsIssuer,
@@ -328,7 +328,7 @@ class IssueDetailsPage extends StatelessWidget {
       context.tr("data.add.details.title_add", {"name": d.name}),
       widget: _cardTitle(d),
       centred: true,
-      reveal: SheetTitleReveal.under(keys.title("details")),
+      reveal: SheetTitleReveal.under(keys.title("details_${d.credentialId}")),
     );
     // The sheet's first page has no back: its close button is the way out,
     // where back is on the pages after it. Otherwise left by back or by
@@ -427,7 +427,7 @@ class IssueDetailsInfoPage extends StatelessWidget {
     };
     final info = DetailsInfo.of(faq, howIntro: howIntro);
     final title = DetailsInfo.titleOf(context, kind);
-    final heading = flow.keys.title("details_info");
+    final heading = flow.keys.title("details_info_${d.credentialId}");
     return SheetPage.scroll(
       key: Key("details_info_page_${kind.name}"),
       // The card in the bar from the start.
@@ -630,7 +630,7 @@ class IssueOfferPage extends StatelessWidget {
     Widget part(AddDataDetailsPart part) => IssuanceOfferContent(
       offer: offerState,
       part: part,
-      titleKey: keys.title("issuance"),
+      titleKey: keys.title("issuance_$sessionId"),
       onIssuer: flow.controller.openIssuer,
       issuerLogoHeroTag: keys.issuerLogo("issuance"),
       after: dontAdd,
@@ -656,7 +656,7 @@ class IssueOfferPage extends StatelessWidget {
                   : first.name,
             ),
       centred: true,
-      reveal: SheetTitleReveal.under(keys.title("issuance")),
+      reveal: SheetTitleReveal.under(keys.title("issuance_$sessionId")),
     );
     // Back declines this issuance: on the details again, to try again.
     final exits = SheetExits(onBack: flow.back);
@@ -847,7 +847,7 @@ class IssueSuccessPage extends StatelessWidget {
       header: true,
       child: Text(
         context.tr("issuance.success_feedback.header"),
-        key: keys.title("done"),
+        key: keys.title("done_${cards.map((c) => c.hash).join("+")}"),
         style: palette.titleStep.copyWith(color: palette.text),
       ),
     );
@@ -858,7 +858,9 @@ class IssueSuccessPage extends StatelessWidget {
     );
     final title = SheetTitle(
       context.tr("issuance.success_feedback.header"),
-      reveal: SheetTitleReveal.under(keys.title("done")),
+      reveal: SheetTitleReveal.under(
+        keys.title("done_${cards.map((c) => c.hash).join("+")}"),
+      ),
     );
     // A phone held sideways: "Success", the words and the way on at the
     // left; the card with its check at the right.
