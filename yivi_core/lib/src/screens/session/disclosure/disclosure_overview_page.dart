@@ -22,7 +22,7 @@ import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/feedback/dialog.dart";
 import "../../../widgets/flight/flight.dart";
 import "../../../widgets/layout/fill_scroll_view.dart";
-import "../../../widgets/text/caps_label.dart";
+import "../../../widgets/text/section_header.dart";
 import "../issuance/received_card_tile.dart";
 import "../layout/session_layout.dart";
 import "../layout/session_scaffold.dart";
@@ -502,7 +502,7 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      CapsLabel(title, padding: const EdgeInsets.fromLTRB(4, 0, 4, 8));
+      SectionHeader(title, padding: const EdgeInsets.fromLTRB(4, 0, 4, 8));
 }
 
 class _WhiteCard extends StatelessWidget {

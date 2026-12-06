@@ -116,7 +116,7 @@ void main() {
           .textAlign,
       TextAlign.center,
     );
-    expect(find.text("THIS GOES IN YOUR APP"), findsOneWidget);
+    expect(find.text("This goes in your app"), findsOneWidget);
     final block = find.byKey(const Key("add_data_you_get"));
     expect(tester.getRect(block).top, greaterThan(title.bottom));
     // Only the names: no name row, no bars.
@@ -133,7 +133,7 @@ void main() {
     // Five or fewer: all of them, no row to open more.
     expect(find.byKey(const Key("add_data_more_fields")), findsNothing);
     // The issuer after the names.
-    expect(find.text("ISSUER"), findsOneWidget);
+    expect(find.text("Issuer"), findsOneWidget);
     final issuer = find.byKey(const Key("add_data_details_issuer"));
     expect(
       find.descendant(of: issuer, matching: find.text("Yivi")),
@@ -145,8 +145,8 @@ void main() {
     );
     // What is gone from step 1.
     expect(find.textContaining("Add your email address"), findsNothing);
-    expect(find.text("GOOD TO KNOW"), findsNothing);
-    expect(find.text("YOU GET THIS FROM"), findsNothing);
+    expect(find.text("Good to know"), findsNothing);
+    expect(find.text("You get this from"), findsNothing);
     expect(
       find.textContaining("You will add the following data"),
       findsNothing,

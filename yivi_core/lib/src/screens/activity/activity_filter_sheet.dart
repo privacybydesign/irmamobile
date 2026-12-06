@@ -18,6 +18,7 @@ import "../../widgets/sheet/sheet.dart";
 import "../../widgets/sheet/sheet_actions.dart";
 import "../../widgets/surfaces/inset_group.dart";
 import "../../widgets/surfaces/list_row.dart";
+import "../../widgets/surfaces/row_highlight.dart";
 import "../../widgets/text/section_header.dart";
 import "activity_entry.dart";
 import "activity_options.dart";
@@ -597,20 +598,24 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
             },
           ),
         if (!_allParties && parties.length > 5)
-          InkWell(
-            key: const Key("activity_filter_all_parties"),
-            onTap: () => setState(() => _allParties = true),
-            child: SizedBox(
-              height: 48,
-              child: Center(
-                child: Text(
-                  _t("sheet.all_parties", {"count": "${parties.length}"}),
-                  style: palette
-                      .body(15)
-                      .copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: palette.link,
-                      ),
+          Builder(
+            builder: (context) => InkWell(
+              key: const Key("activity_filter_all_parties"),
+              onTap: () => setState(() => _allParties = true),
+              // The line above it gives way while it is lit.
+              onHighlightChanged: RowHighlight.of(context),
+              child: SizedBox(
+                height: 48,
+                child: Center(
+                  child: Text(
+                    _t("sheet.all_parties", {"count": "${parties.length}"}),
+                    style: palette
+                        .body(15)
+                        .copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: palette.link,
+                        ),
+                  ),
                 ),
               ),
             ),

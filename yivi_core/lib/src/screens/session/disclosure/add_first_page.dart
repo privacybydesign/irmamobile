@@ -14,6 +14,7 @@ import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/bars/compact_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/buttons/press_scale.dart";
+import "../../../widgets/credential_card/add_plus_badge.dart";
 import "../../../widgets/credential_card/card_art/card_art_support.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/credential_card/credential_type_thumbnail.dart";
@@ -711,7 +712,7 @@ class _AddPicture extends StatelessWidget {
       flightKey: landingKey,
       child: card(cards.first, front: true),
     );
-    const plus = _PlusBadge();
+    const plus = AddPlusBadge();
     final Widget picture;
     if (!fanned) {
       picture = SizedBox(
@@ -721,7 +722,11 @@ class _AddPicture extends StatelessWidget {
           clipBehavior: Clip.none,
           children: [
             front,
-            const Positioned(right: -12, bottom: -12, child: plus),
+            const Positioned(
+              right: -AddPlusBadge.overhang,
+              bottom: -AddPlusBadge.overhang,
+              child: plus,
+            ),
           ],
         ),
       );
@@ -907,34 +912,6 @@ class _WhiteBlock extends StatelessWidget {
   );
 }
 
-/// The large plus on the picture's front card: what the plus on a row's
-/// thumbnail is, at 36.
-class _PlusBadge extends StatelessWidget {
-  const _PlusBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
-    return Container(
-      width: 36,
-      height: 36,
-      decoration: BoxDecoration(
-        color: palette.surface,
-        shape: BoxShape.circle,
-        boxShadow: const [
-          BoxShadow(color: Color(0x1A000000), spreadRadius: 1),
-          BoxShadow(
-            color: Color(0x2E000000),
-            blurRadius: 8,
-            offset: Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Icon(Icons.add_rounded, size: 22, color: palette.link),
-    );
-  }
-}
-
 /// "Not possible": a grey disc with a white ring and a barred circle, on a
 /// card that cannot be added.
 class _BlockedBadge extends StatelessWidget {
@@ -1026,16 +1003,14 @@ class _Help extends StatelessWidget {
   }
 }
 
-/// A card to add: its type's picture, faded.
+/// A card to add: its type's picture, drawn empty, solid.
 class _TypeArt extends StatelessWidget {
   final CredentialDescriptor descriptor;
   const _TypeArt({required this.descriptor});
 
   @override
-  Widget build(BuildContext context) => Opacity(
-    opacity: 0.45,
-    child: CredentialTypeThumbnail(descriptor: descriptor, width: 58),
-  );
+  Widget build(BuildContext context) =>
+      CredentialTypeThumbnail(descriptor: descriptor, width: 58);
 }
 
 /// A card in the app: its picture, solid.

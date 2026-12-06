@@ -105,6 +105,17 @@ class _DragToArrangeState extends State<DragToArrange> {
 
   ScrollPosition? get _scroll => Scrollable.maybeOf(context)?.position;
 
+  /// The card in the hand (and while it lands) is drawn over everything,
+  /// the bars too: in the overlay, following its place here. Its subtree
+  /// moves there and back under one key, so it keeps its state.
+  final _portal = OverlayPortalController();
+  final _link = LayerLink();
+  final _cardKeys = <String, GlobalKey>{};
+
+  /// The height of the card in the hand, measured when it is picked up:
+  /// its place keeps it while the card itself is in the overlay.
+  double? _liftedHeight;
+
   @override
   void didUpdateWidget(DragToArrange old) {
     super.didUpdateWidget(old);
@@ -128,12 +139,16 @@ class _DragToArrangeState extends State<DragToArrange> {
 
   void _start(int index, LongPressStartDetails details) {
     Haptics.pickUp();
+    _liftedHeight =
+        widget.slotHeight ??
+        _cardKeys[widget.keys[index]]?.currentContext?.size?.height;
     setState(() {
       _dragged = widget.keys[index];
       _from = _to = index;
       _pointerStart = _pointer = details.globalPosition;
       _scrollStart = _scroll?.pixels ?? 0;
     });
+    _portal.show();
     _autoScroll = Timer.periodic(
       const Duration(milliseconds: 16),
       (_) => _scrollAlong(),
@@ -210,6 +225,7 @@ class _DragToArrangeState extends State<DragToArrange> {
         _landing = null;
         _closing = true;
       });
+      if (_dragged == null) _portal.hide();
       _closed = Timer(DragToArrange.shift, () {
         if (mounted) setState(() => _closing = false);
       });
@@ -224,6 +240,9 @@ class _DragToArrangeState extends State<DragToArrange> {
     if (_dragged != null && (_from >= keys.length || keys[_from] != _dragged)) {
       _dragged = null;
       _autoScroll?.cancel();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _dragged == null && _landing == null) _portal.hide();
+      });
     }
     // The order while a card is in the hand: the others already make room.
     final order = [...keys];
@@ -252,6 +271,48 @@ class _DragToArrangeState extends State<DragToArrange> {
       return roomAfter != null && place > roomAfter ? at + widget.room : at;
     }
 
+    final lifted = onTop != null && indexOf.containsKey(onTop)
+        ? _cardKeys[onTop]
+        : null;
+    return OverlayPortal(
+      controller: _portal,
+      overlayLocation: OverlayChildLocation.rootOverlay,
+      overlayChildBuilder: (context) => lifted == null
+          ? const SizedBox.shrink()
+          : Positioned(
+              left: 0,
+              top: 0,
+              child: CompositedTransformFollower(
+                link: _link,
+                child: IgnorePointer(
+                  child: SizedBox(
+                    width: widget.slotWidth,
+                    height: _liftedHeight,
+                    child: KeyedSubtree(
+                      key: lifted,
+                      child: _card(onTop!, indexOf[onTop]!),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+      child: _stack(
+        drawn: drawn,
+        indexOf: indexOf,
+        busy: busy,
+        roomOpen: roomOpen,
+        slot: slot,
+      ),
+    );
+  }
+
+  Widget _stack({
+    required List<String> drawn,
+    required Map<String, int> indexOf,
+    required bool busy,
+    required bool roomOpen,
+    required Offset Function(String key) slot,
+  }) {
     return SizedBox.fromSize(
       // Taller while the room is open or closing, so the page's extent does
       // not jump under the last cards.
@@ -284,11 +345,49 @@ class _DragToArrangeState extends State<DragToArrange> {
     required Curve curve,
   }) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    Widget card = widget.builder(context, index);
+    final cardKey = _cardKeys.putIfAbsent(key, GlobalKey.new);
+    // In the hand or landing the card itself is in the overlay; here only
+    // its place, which the overlay follows.
+    final onTop = key == (_dragged ?? _landing);
+    Widget card = onTop
+        ? CompositedTransformTarget(
+            link: _link,
+            child: SizedBox(height: _liftedHeight),
+          )
+        : KeyedSubtree(key: cardKey, child: _card(key, index));
+    if (widget.enabled) {
+      card = GestureDetector(
+        onLongPressStart: (d) => _start(_indexOf(key), d),
+        onLongPressMoveUpdate: _move,
+        onLongPressEnd: (_) => _end(),
+        onLongPressCancel: _end,
+        child: card,
+      );
+    }
+    // Only the place moves: a new size (rows that make room for a search's
+    // match line) is there at once, never squeezing a row on the way.
+    return AnimatedPositioned(
+      key: ValueKey(key),
+      duration: reduceMotion && key != _dragged ? Duration.zero : duration,
+      curve: curve,
+      left: at.dx,
+      top: at.dy,
+      child: SizedBox(
+        width: widget.slotWidth,
+        height: widget.slotHeight,
+        child: card,
+      ),
+    );
+  }
+
+  /// The card at [index], lifted while it is in the hand.
+  Widget _card(String key, int index) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final Widget card = widget.builder(context, index);
     // Picked up as a card is everywhere: a little bigger, 4 up, a shadow
     // (160 ms); put down over the landing shift (260 ms).
     final lifted = key == _dragged;
-    card = TweenAnimationBuilder<double>(
+    return TweenAnimationBuilder<double>(
       tween: Tween(end: lifted ? 1 : 0),
       duration: reduceMotion
           ? Duration.zero
@@ -318,29 +417,6 @@ class _DragToArrangeState extends State<DragToArrange> {
                 ),
               ),
             ),
-    );
-    if (widget.enabled) {
-      card = GestureDetector(
-        onLongPressStart: (d) => _start(_indexOf(key), d),
-        onLongPressMoveUpdate: _move,
-        onLongPressEnd: (_) => _end(),
-        onLongPressCancel: _end,
-        child: card,
-      );
-    }
-    // Only the place moves: a new size (rows that make room for a search's
-    // match line) is there at once, never squeezing a row on the way.
-    return AnimatedPositioned(
-      key: ValueKey(key),
-      duration: reduceMotion && key != _dragged ? Duration.zero : duration,
-      curve: curve,
-      left: at.dx,
-      top: at.dy,
-      child: SizedBox(
-        width: widget.slotWidth,
-        height: widget.slotHeight,
-        child: card,
-      ),
     );
   }
 

@@ -10,7 +10,7 @@ import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/feedback/app_toast.dart";
 import "../../../widgets/sheet/sheet.dart";
 import "../../../widgets/surfaces/surface_card.dart";
-import "../../../widgets/text/caps_label.dart";
+import "../../../widgets/text/section_header.dart";
 import "../layout/session_scaffold.dart";
 import "../models/technical_details.dart";
 
@@ -76,7 +76,7 @@ class _TechnicalDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     List<Widget> group(TechGroup g) => [
-      CapsLabel(
+      SectionHeader(
         g.title,
         padding: const EdgeInsets.fromLTRB(
           YiviSpace.x8,

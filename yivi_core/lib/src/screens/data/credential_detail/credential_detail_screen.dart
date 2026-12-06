@@ -295,28 +295,39 @@ _watchCard(BuildContext context, WidgetRef ref, String hash) {
 /// The card's width in [room], at most [_maxWidth].
 double _cardWidth(double room) => room.clamp(0.0, _maxWidth);
 
-/// The card's name and issuer, its name in [size].
+/// The card's name and issuer, its name in [size]; [centred] under the
+/// card, at the start beside it.
 class _Title extends StatelessWidget {
   final Credential credential;
   final double size;
+  final bool centred;
 
-  const _Title({required this.credential, required this.size});
+  const _Title({
+    required this.credential,
+    required this.size,
+    this.centred = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
+    final align = centred ? TextAlign.center : TextAlign.start;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: centred
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
       children: [
         Semantics(
           header: true,
           child: Text(
             credential.name,
+            textAlign: align,
             style: palette.display(size, weight: FontWeight.w700),
           ),
         ),
         Text(
           credential.issuer.name,
+          textAlign: align,
           style: palette.body(14).copyWith(color: palette.secondaryText),
         ),
       ],
@@ -421,7 +432,7 @@ class _Details extends ConsumerWidget {
           const SizedBox(height: YiviSpace.x24),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x4),
-            child: _Title(credential: credential, size: 24),
+            child: _Title(credential: credential, size: 24, centred: true),
           ),
         ],
         // What is wrong with the card, if anything: one notice, no chips.

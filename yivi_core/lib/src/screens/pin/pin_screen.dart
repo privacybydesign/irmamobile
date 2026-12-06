@@ -250,10 +250,12 @@ class _PinScreenState extends ConsumerState<PinScreen>
           waiting: waiting,
           onBiometricUnlock: showBiometric ? _biometricUnlock : null,
           biometricGlyph: showBiometric
-              // Tinted as the keypad.
+              // Tinted as the keypad's delete key.
               ? BiometricGlyph(
                   type: biometricType,
-                  color: YiviPalette.of(context).heading,
+                  color: YiviPalette.of(context).isDark
+                      ? YiviPalette.of(context).heading
+                      : YiviPalette.of(context).text,
                 )
               : null,
         ),

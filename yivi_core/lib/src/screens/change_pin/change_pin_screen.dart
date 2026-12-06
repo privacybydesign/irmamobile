@@ -32,7 +32,7 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
     // Keyed by the wrong PINs: after one the page slides in again.
     EnterOldPin(:final feedback) && final enter => [
       MaterialPage(
-        key: ValueKey("enter#${feedback.wrongCount}"),
+        key: ValueKey("enter#${feedback.clearCount}"),
         child: _EnterOldPin(step: enter),
       ),
     ],

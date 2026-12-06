@@ -56,6 +56,13 @@ public class PrivacyScreenPlugin: NSObject, FlutterPlugin {
         notificationCenter.addObserver(self, selector: #selector(appWillResignActive(_:)), name: UIApplication.willResignActiveNotification, object: nil)
         notificationCenter.addObserver(self, selector: #selector(appDidEnterBackground(_:)), name: UIApplication.didEnterBackgroundNotification, object: nil)
         notificationCenter.addObserver(self, selector: #selector(appResumed(_:)), name: UIApplication.didBecomeActiveNotification, object: nil)
+        // The same moments for the scene, which the UIScene life cycle is
+        // built on: the blur does not depend on UIKit still bridging them to
+        // the application-level notifications. Whichever comes first adds the
+        // blur; the other finds it there already.
+        notificationCenter.addObserver(self, selector: #selector(appWillResignActive(_:)), name: UIScene.willDeactivateNotification, object: nil)
+        notificationCenter.addObserver(self, selector: #selector(appDidEnterBackground(_:)), name: UIScene.didEnterBackgroundNotification, object: nil)
+        notificationCenter.addObserver(self, selector: #selector(appResumed(_:)), name: UIScene.didActivateNotification, object: nil)
 
         // iOS has no way to keep an app out of a screen recording, AirPlay or a mirrored
         // display, like FLAG_SECURE does on Android. What it does tell us is when the
@@ -183,8 +190,7 @@ public class PrivacyScreenPlugin: NSObject, FlutterPlugin {
         // view for a temporary overlay, and FlutterView covers that view, so it
         // has nothing to show either way. Not something to restore.
         guard enabled, blurView == nil,
-              let application = notification.object as? UIApplication,
-              let v = application.keyWindow?.rootViewController?.view else { return }
+              let v = appWindow(for: notification)?.rootViewController?.view else { return }
         let blurEffect = UIBlurEffect(style: .light)
         let blurEffectView = UIVisualEffectView(effect: blurEffect)
         //always fill the view
@@ -192,6 +198,18 @@ public class PrivacyScreenPlugin: NSObject, FlutterPlugin {
         blurEffectView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         v.addSubview(blurEffectView)
         blurView = blurEffectView
+    }
+
+    /// The app's own window: of the scene the notification is about, or of
+    /// the scene the app is shown in. Not `keyWindow`, which is deprecated
+    /// under the UIScene life cycle and need not be the app's window while it
+    /// resigns; the capture cover's window is never the one to blur.
+    private static func appWindow(for notification: Notification) -> UIWindow? {
+        let scene = (notification.object as? UIWindowScene) ?? activeScene()
+        let windows = (scene?.windows ?? []).filter { $0 !== captureCoverWindow && !$0.isHidden }
+        return windows.first { $0.isKeyWindow }
+            ?? windows.first { $0.rootViewController is FlutterViewController }
+            ?? windows.first
     }
 
     @objc static func appResumed(_ notification:Notification) {

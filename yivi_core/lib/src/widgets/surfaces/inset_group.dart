@@ -5,12 +5,15 @@ import "../../theme/yivi_edges.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../text/section_header.dart";
+import "row_highlight.dart";
 import "surface_card.dart";
 
 /// A rounded group of rows on a surface, with thin dividers between them,
-/// like the groups in Settings and More. Flat: its colour sets it off from
-/// the page, an outline too with Increase Contrast ([YiviEdges.block]). An optional [header] sits above the
-/// group, outside it.
+/// like the groups in Settings and More. The dividers next to a row that is
+/// lit up under the finger give way ([RowHighlightGroup]). Flat: its colour
+/// sets it off from the page, an outline too with Increase Contrast
+/// ([YiviEdges.block]). An optional [header] sits above the group, outside
+/// it.
 class InsetGroup extends StatelessWidget {
   final List<Widget> children;
 
@@ -54,14 +57,17 @@ class InsetGroup extends StatelessWidget {
           ? const RoundedRectangleBorder()
           : Border.symmetric(horizontal: BorderSide(color: palette.divider)),
       clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < children.length; i++) ...[
-            children[i],
-            if (i < children.length - 1) _divider(palette, dividerIndent),
+      child: RowHighlightGroup(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < children.length; i++) ...[
+              RowHighlightSlot(index: i, child: children[i]),
+              if (i < children.length - 1)
+                RowLine(above: i, child: _divider(palette, dividerIndent)),
+            ],
           ],
-        ],
+        ),
       ),
     );
     if (header == null) return group;
@@ -110,45 +116,54 @@ class SliverInsetGroup extends StatelessWidget {
           SliverToBoxAdapter(
             child: _GroupHeader(header, inset: fullWidth ? 16 : 4),
           ),
-        DecoratedSliver(
-          decoration: fullWidth
-              ? BoxDecoration(
-                  color: palette.surface,
-                  border: palette.isDark
-                      ? null
-                      : Border.symmetric(
-                          horizontal: BorderSide(color: palette.divider),
-                        ),
-                )
-              : ShapeDecoration(
-                  color: palette.surface,
-                  shape: InsetGroup._shape(context),
-                ),
-          sliver: SliverList.separated(
-            itemCount: itemCount,
-            // Each row on a Material of its own over the group's surface:
-            // a pressed row lights up on top of it, not hidden under it.
-            // In a rounded group the first and last rows take its corners.
-            itemBuilder: (context, i) => fullWidth
-                ? Material(
-                    type: MaterialType.transparency,
-                    child: itemBuilder(context, i),
+        RowHighlightGroup(
+          child: DecoratedSliver(
+            decoration: fullWidth
+                ? BoxDecoration(
+                    color: palette.surface,
+                    border: palette.isDark
+                        ? null
+                        : Border.symmetric(
+                            horizontal: BorderSide(color: palette.divider),
+                          ),
                   )
-                : Material(
-                    type: MaterialType.transparency,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.vertical(
-                        top: i == 0 ? InsetGroup.radius.topLeft : Radius.zero,
-                        bottom: i == itemCount - 1
-                            ? InsetGroup.radius.bottomLeft
-                            : Radius.zero,
-                      ),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: itemBuilder(context, i),
+                : ShapeDecoration(
+                    color: palette.surface,
+                    shape: InsetGroup._shape(context),
                   ),
-            separatorBuilder: (_, _) =>
-                InsetGroup._divider(palette, dividerIndent),
+            sliver: SliverList.separated(
+              itemCount: itemCount,
+              // Each row on a Material of its own over the group's surface:
+              // a pressed row lights up on top of it, not hidden under it.
+              // In a rounded group the first and last rows take its corners.
+              itemBuilder: (context, i) => RowHighlightSlot(
+                index: i,
+                child: fullWidth
+                    ? Material(
+                        type: MaterialType.transparency,
+                        child: itemBuilder(context, i),
+                      )
+                    : Material(
+                        type: MaterialType.transparency,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.vertical(
+                            top: i == 0
+                                ? InsetGroup.radius.topLeft
+                                : Radius.zero,
+                            bottom: i == itemCount - 1
+                                ? InsetGroup.radius.bottomLeft
+                                : Radius.zero,
+                          ),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: itemBuilder(context, i),
+                      ),
+              ),
+              separatorBuilder: (_, i) => RowLine(
+                above: i,
+                child: InsetGroup._divider(palette, dividerIndent),
+              ),
+            ),
           ),
         ),
       ],
@@ -202,7 +217,7 @@ class InsetGroupHeader extends StatelessWidget {
     ),
     child: Semantics(
       header: true,
-      child: Text(text, style: YiviPalette.of(context).display(15)),
+      child: Text(text, style: YiviPalette.of(context).sectionHeader),
     ),
   );
 }

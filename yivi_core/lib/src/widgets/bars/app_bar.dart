@@ -18,10 +18,13 @@ class QrCodeBarButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The bar puts it 16 from the edges, like the other buttons.
+    // The bar puts it 16 from the edges, like the other buttons. Black in
+    // light mode, as the bar's other buttons.
+    final palette = YiviPalette.of(context);
     return YiviIconButton(
       icon: Icons.qr_code_scanner_rounded,
       iconSize: 28,
+      iconColor: palette.isDark ? null : palette.text,
       label: context.tr("home.nav_bar.scan_qr"),
       onTap: onTap ?? () {},
     );

@@ -360,6 +360,22 @@ void main() {
       });
     }
 
+    testWidgets("the logo is a button that opens the party's page too", (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpHeader(tester, _party(level: "high"));
+      final logo = find.byKey(const Key("party_header_logo"));
+      expect(
+        tester.getSemantics(logo),
+        isSemantics(isButton: true, label: "About this party"),
+      );
+      await tester.tap(logo);
+      await tester.pumpAndSettle();
+      expect(page, findsOneWidget);
+      handle.dispose();
+    });
+
     testWidgets("the heading is a header; the logo is not read out", (
       tester,
     ) async {

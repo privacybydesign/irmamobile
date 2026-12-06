@@ -16,7 +16,7 @@ import "../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../widgets/sheet/sheet.dart";
 import "../../widgets/sheet/sheet_actions.dart";
 import "../../widgets/surfaces/inset_group.dart";
-import "../../widgets/text/caps_label.dart";
+import "../../widgets/text/section_header.dart";
 import "../session/issue_flow/issue_sheet.dart";
 import "email_linking.dart";
 
@@ -192,7 +192,7 @@ class _SecureAppSheetState extends State<SecureAppSheet> {
             style: palette.body(16).copyWith(height: 24 / 16),
           ),
           const SizedBox(height: YiviSpace.x24),
-          CapsLabel(
+          SectionHeader(
             context.tr("secure.sheet.in_app"),
             padding: const EdgeInsets.fromLTRB(4, 0, 4, YiviSpace.x8),
           ),

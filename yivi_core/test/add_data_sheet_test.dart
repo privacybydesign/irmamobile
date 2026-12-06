@@ -951,7 +951,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text("THIS GOES IN YOUR APP"), findsOneWidget);
+      expect(find.text("This goes in your app"), findsOneWidget);
       expect(find.text("Anna"), findsOneWidget);
       expect(find.text("You get a card from"), findsNothing);
       expect(
@@ -1035,10 +1035,18 @@ void main() {
         findsOneWidget,
       );
       expect(find.text("Add 2 cards"), findsWidgets);
-      expect(find.text("THIS GOES IN YOUR APP"), findsNothing);
-      for (final (i, name) in ["PERSONAL DATA", "ADDRESS"].indexed) {
+      expect(find.text("This goes in your app"), findsNothing);
+      for (final (i, name) in ["Personal data", "Address"].indexed) {
         final card = find.byKey(Key("issuance_card_$i"));
-        expect(find.descendant(of: card, matching: find.text(name)), findsOne);
+        expect(
+          find.descendant(
+            of: card,
+            matching: find.byWidgetPredicate(
+              (w) => w is Text && w.data == name && w.style?.fontSize == 16,
+            ),
+          ),
+          findsOne,
+        );
       }
       // The pile's cards count as offered cards; the heads' pictures not.
       final big = find.descendant(

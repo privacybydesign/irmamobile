@@ -67,7 +67,7 @@ void main() {
     await pumpHome(tester, repo: repo, home: const EmptyDataPane());
     await tester.pump();
 
-    expect(find.text("GET STARTED"), findsOneWidget);
+    expect(find.text("Get started"), findsOneWidget);
     expect(
       find.text("Scan it with the Scan button on the left"),
       findsOneWidget,

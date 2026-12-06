@@ -12,7 +12,8 @@ import "requestor_card.dart";
 /// Who asks, at the top of the add step and the overview of a request:
 /// centred, the party's logo (64) with its trust badge, one heading that
 /// names the party ([heading]), one blue line that says whether the party
-/// is known and opens its page ([onInfo], see [partyLineOf]), and at most
+/// is known and opens its page ([onInfo], see [partyLineOf]; the logo opens
+/// it too), and at most
 /// one sentence ([sentence]).
 ///
 /// The heading is never cut off: a long name takes more lines, balanced
@@ -69,13 +70,26 @@ class PartyHeader extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // The logo opens the party's page too, as the line does.
           Center(
-            child: RequestorLogo(
-              requestor: requestor,
-              style: RequestorTrustStyle.of(context, requestor),
-              size: 64,
-              flightKey: logoKey,
-              heroTag: requestorLogoHeroTag(requestor),
+            child: Semantics(
+              key: const Key("party_header_logo"),
+              button: true,
+              label: context.tr("share.party_line.unevaluated"),
+              excludeSemantics: true,
+              child: PressScale(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onInfo,
+                  child: RequestorLogo(
+                    requestor: requestor,
+                    style: RequestorTrustStyle.of(context, requestor),
+                    size: 64,
+                    flightKey: logoKey,
+                    heroTag: requestorLogoHeroTag(requestor),
+                  ),
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 16),

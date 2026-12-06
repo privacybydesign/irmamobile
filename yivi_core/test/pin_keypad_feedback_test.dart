@@ -13,6 +13,7 @@ void main() {
     void Function(int)? onDigitCancelled,
     VoidCallback? onBackspace,
     Widget Function(Widget pad)? wrap,
+    bool enabled = true,
   }) async {
     await pumpTranslated(
       tester,
@@ -27,6 +28,7 @@ void main() {
                 onDigitReleased: onDigitReleased ?? (_) {},
                 onDigitCancelled: onDigitCancelled ?? (_) {},
                 onBackspace: onBackspace ?? () {},
+                enabled: enabled,
               ),
             ),
           ),
@@ -222,5 +224,29 @@ void main() {
       expect(pressed, isEmpty);
       expect(backspaces, 1);
     });
+  });
+
+  testWidgets("switched off (the PIN is being checked) the keys take no "
+      "touch: no digit, no backspace, no press light", (tester) async {
+    final pressed = <int>[];
+    var backspaces = 0;
+    await pumpKeypad(
+      tester,
+      enabled: false,
+      onDigitPressed: (digit, _) => pressed.add(digit),
+      onBackspace: () => backspaces++,
+    );
+    final key1 = find.byKey(const Key("number_pad_key_1"));
+    final gesture = await tester.startGesture(tester.getCenter(key1));
+    await tester.pump(const Duration(milliseconds: 10));
+    final t = tester.widget<Transform>(
+      find.descendant(of: key1, matching: find.byType(Transform)).first,
+    );
+    expect(t.transform.getColumn(0)[0], closeTo(1.0, 0.001));
+    await gesture.up();
+    await tester.tap(find.bySemanticsLabel("Backspace"), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(pressed, isEmpty);
+    expect(backspaces, 0);
   });
 }

@@ -19,7 +19,7 @@ import "../../../widgets/credential_card/card_tile.dart";
 import "../../../widgets/credential_card/credential_type_thumbnail.dart";
 import "../../../widgets/flight/flight.dart";
 import "../../../widgets/layout/fill_scroll_view.dart";
-import "../../../widgets/text/caps_label.dart";
+import "../../../widgets/text/section_header.dart";
 import "../layout/session_layout.dart";
 import "../layout/session_scaffold.dart";
 import "../models/disclosure_plan_view.dart";
@@ -153,7 +153,7 @@ class _DisclosureChangePageState extends ConsumerState<DisclosureChangePage> {
         items
           ..add(const SizedBox(height: 22))
           ..add(
-            CapsLabel(head, padding: const EdgeInsets.fromLTRB(4, 0, 4, 8)),
+            SectionHeader(head, padding: const EdgeInsets.fromLTRB(4, 0, 4, 8)),
           );
         heading = head;
       } else {

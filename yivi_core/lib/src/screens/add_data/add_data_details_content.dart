@@ -6,11 +6,12 @@ import "../../providers/email_linking_provider.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../../util/i18n.dart";
+import "../../widgets/credential_card/add_plus_badge.dart";
 import "../../widgets/credential_card/credential_type_thumbnail.dart";
 import "../../widgets/flight/flight.dart";
 import "../../widgets/surfaces/inset_group.dart";
 import "../../widgets/surfaces/list_row.dart";
-import "../../widgets/text/caps_label.dart";
+import "../../widgets/text/section_header.dart";
 import "../session/requestor/requestor_card.dart";
 import "add_data_row.dart";
 import "card_fields_preview.dart";
@@ -86,19 +87,30 @@ class AddDataDetailsContent extends StatelessWidget {
       for (final a in credential.attributes) a.effectiveDisplayName,
     ].where((n) => n.isNotEmpty).toList();
 
+    // The plus on its corner, as on a card to add on the share screen.
     final hero = Padding(
       padding: const EdgeInsets.only(top: YiviSpace.x4),
       child: LayoutBuilder(
         builder: (context, constraints) => Center(
-          child: FlightSpot.maybe(
-            heroKey,
-            CredentialTypeCard(
-              key: const Key("add_data_details_hero"),
-              descriptor: credential,
-              width: constraints.maxWidth < heroWidth
-                  ? constraints.maxWidth
-                  : heroWidth,
-            ),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              FlightSpot.maybe(
+                heroKey,
+                CredentialTypeCard(
+                  key: const Key("add_data_details_hero"),
+                  descriptor: credential,
+                  width: constraints.maxWidth < heroWidth
+                      ? constraints.maxWidth
+                      : heroWidth,
+                ),
+              ),
+              const Positioned(
+                right: -AddPlusBadge.overhang,
+                bottom: -AddPlusBadge.overhang,
+                child: ExcludeSemantics(child: AddPlusBadge()),
+              ),
+            ],
           ),
         ),
       ),
@@ -198,7 +210,7 @@ class AddDataDetailsContent extends StatelessWidget {
   }
 }
 
-/// The small uppercase label above a block.
+/// The section heading above a block.
 class _Label extends StatelessWidget {
   final String text;
   final double top;
@@ -206,6 +218,8 @@ class _Label extends StatelessWidget {
   const _Label(this.text, {this.top = YiviSpace.x24});
 
   @override
-  Widget build(BuildContext context) =>
-      CapsLabel(text, padding: EdgeInsets.fromLTRB(4, top, 4, YiviSpace.x8));
+  Widget build(BuildContext context) => SectionHeader(
+    text,
+    padding: EdgeInsets.fromLTRB(4, top, 4, YiviSpace.x8),
+  );
 }

@@ -170,7 +170,7 @@ void main() {
     // No lead sentence and no issuer block any more.
     expect(find.text("You get a card from"), findsNothing);
     expect(find.byKey(const Key("session_requestor_header")), findsNothing);
-    expect(find.text("THIS GOES IN YOUR APP"), findsOneWidget);
+    expect(find.text("This goes in your app"), findsOneWidget);
     expect(find.byKey(const Key("issuance_card_0")), findsOneWidget);
     expect(find.text("Add"), findsOneWidget);
     expect(find.byType(CardPile), findsNothing);
@@ -208,12 +208,21 @@ void main() {
         )
         .toList();
     expect(pile.last.credential, email);
-    // No "This goes in your app": per card its picture and name in caps.
-    expect(find.text("THIS GOES IN YOUR APP"), findsNothing);
-    for (final (i, name) in ["CARD EMAIL", "CARD PHONE", "CARD NAME"].indexed) {
+    // No "This goes in your app": per card its picture and name as a
+    // section heading.
+    expect(find.text("This goes in your app"), findsNothing);
+    for (final (i, name) in ["Card email", "Card phone", "Card name"].indexed) {
       final card = find.byKey(Key("issuance_card_$i"));
       expect(card, findsOneWidget);
-      expect(find.descendant(of: card, matching: find.text(name)), findsOne);
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.byWidgetPredicate(
+            (w) => w is Text && w.data == name && w.style?.fontSize == 16,
+          ),
+        ),
+        findsOne,
+      );
       final picture = tester.widget<CredentialCardArt>(
         find.descendant(of: card, matching: find.byType(CredentialCardArt)),
       );

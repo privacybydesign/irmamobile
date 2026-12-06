@@ -94,6 +94,18 @@ void main() {
     expect(state().pinInvalid, isFalse);
   });
 
+  test("an error clears the pad, as a wrong PIN does", () async {
+    answerWith(
+      () => AuthenticationErrorEvent(
+        error: SessionError(errorType: "transport", info: "offline"),
+      ),
+    );
+    final before = state().clearCount;
+    await notifier().unlock("12345");
+    expect(state().clearCount, before + 1);
+    expect(state().feedback.clearCount, before + 1);
+  });
+
   test("a second unlock while one runs is ignored", () async {
     final answer = Completer<void>();
     bridge.respond = (event) {

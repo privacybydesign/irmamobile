@@ -168,7 +168,7 @@ void main() {
 
     expect(find.text("Delen met Webshop?"), findsOneWidget);
     // The heading asks about it: no label above what is shared.
-    expect(find.text("DIT DEEL JE"), findsNothing);
+    expect(find.text("Dit deel je"), findsNothing);
     expect(_inValues("Documentnummer"), findsOneWidget);
     expect(_inValues("NX4R7K2P9"), findsOneWidget);
     expect(_inValues("E-mailadres"), findsOneWidget);
@@ -301,8 +301,8 @@ void main() {
       _session(eenvoudig(), type: SessionType.signature, message: "Akkoord"),
     );
     expect(find.text("Ondertekenen voor Webshop?"), findsOneWidget);
-    expect(find.text("HET BERICHT"), findsOneWidget);
-    expect(find.text("DIT ZET JE ERONDER"), findsOneWidget);
+    expect(find.text("Het bericht"), findsOneWidget);
+    expect(find.text("Dit zet je eronder"), findsOneWidget);
     expect(find.text("Onderteken"), findsWidgets);
   });
 
@@ -317,11 +317,11 @@ void main() {
       ),
     );
     await tester.scrollUntilVisible(
-      find.text("DIT KRIJG JE TERUG"),
+      find.text("Dit krijg je terug"),
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text("DIT KRIJG JE TERUG"), findsOneWidget);
+    expect(find.text("Dit krijg je terug"), findsOneWidget);
     expect(find.text("Deel en ontvang"), findsOneWidget);
   });
 

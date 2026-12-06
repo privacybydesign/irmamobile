@@ -769,7 +769,7 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
     ];
     if (_keypad != null && listEquals(keypadFor, _keypadFor)) return _keypad!;
     _keypadFor = keypadFor;
-    // Blocked: the keys are dimmed as well as off.
+    // Blocked or checking: the keys are dimmed as well as off.
     return _keypad = Opacity(
       opacity: enabled ? 1 : _dimmed,
       child: PinKeypad(
@@ -779,6 +779,7 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
         onBackspace: enabled ? () => _enterNumber(-1) : () {},
         onBiometricUnlock: widget.onBiometricUnlock,
         biometricGlyph: widget.biometricGlyph,
+        enabled: enabled,
       ),
     );
   }
@@ -1054,13 +1055,15 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
     String semanticLabelKey,
     VoidCallback fn,
   ) {
-    // 44 across, as every icon button: a 20 icon in the secondary colour.
+    // 44 across, as every icon button: a 20 icon, black in light mode, in
+    // the secondary colour in dark.
+    final palette = YiviPalette.of(context);
     return YiviIconButton(
       icon: icon,
       label: context.tr(semanticLabelKey),
       onTap: fn,
       iconSize: 20,
-      iconColor: YiviPalette.of(context).secondaryText,
+      iconColor: palette.isDark ? palette.secondaryText : palette.text,
     );
   }
 

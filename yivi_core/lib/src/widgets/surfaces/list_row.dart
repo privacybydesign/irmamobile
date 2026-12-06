@@ -2,6 +2,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
+import "row_highlight.dart";
 
 /// What stands at the end of a [ListRow].
 enum RowTrailing { chevron, check, none }
@@ -187,7 +188,12 @@ class ListRow extends StatelessWidget {
           ignoring: !enabled,
           child: Opacity(
             opacity: enabled ? 1 : 0.5,
-            child: InkWell(onTap: onTap, child: row),
+            child: InkWell(
+              onTap: onTap,
+              // The lines next to the row give way while it is lit.
+              onHighlightChanged: RowHighlight.of(context),
+              child: row,
+            ),
           ),
         ),
       ),

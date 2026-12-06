@@ -4,15 +4,15 @@ import "package:flutter/foundation.dart";
 @immutable
 class PinFeedback {
   const PinFeedback({
-    this.wrongCount = 0,
+    this.clearCount = 0,
     this.wrong = false,
     this.left,
     this.blockedUntil,
     this.busy = false,
   });
 
-  /// Goes up by one per wrong PIN: a change clears the pad.
-  final int wrongCount;
+  /// Goes up by one per wrong PIN, block or error: a change clears the pad.
+  final int clearCount;
 
   /// The last PIN was wrong.
   final bool wrong;
@@ -25,7 +25,7 @@ class PinFeedback {
   final bool busy;
 
   PinFeedback copyWith({bool? busy}) => PinFeedback(
-    wrongCount: wrongCount,
+    clearCount: clearCount,
     wrong: wrong,
     left: left,
     blockedUntil: blockedUntil,

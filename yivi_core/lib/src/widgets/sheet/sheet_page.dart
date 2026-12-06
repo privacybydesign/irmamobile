@@ -36,6 +36,11 @@ sealed class SheetTitleReveal {
   /// Once all of the page's own big [heading] has scrolled up under the bar
   /// (measured, so a heading that wraps is waited for).
   const factory SheetTitleReveal.under(GlobalKey heading) = _Under;
+
+  /// Never: the bar shows no title (the title still names the page for
+  /// screen readers), as on the PIN in a sheet, which says itself what it
+  /// is for.
+  const factory SheetTitleReveal.never() = _Never;
 }
 
 final class _Always extends SheetTitleReveal {
@@ -45,6 +50,10 @@ final class _Always extends SheetTitleReveal {
 final class _AfterScroll extends SheetTitleReveal {
   const _AfterScroll(this.offset);
   final double offset;
+}
+
+final class _Never extends SheetTitleReveal {
+  const _Never();
 }
 
 final class _Under extends SheetTitleReveal {

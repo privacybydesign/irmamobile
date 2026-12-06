@@ -13,6 +13,7 @@ import "../../../util/date_formatter.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/buttons/close_button.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
+import "../../../widgets/surfaces/row_highlight.dart";
 import "../../../widgets/surfaces/surface_card.dart";
 import "../../activity/activity_detail_screen.dart";
 import "../../activity/activity_entry.dart";
@@ -79,32 +80,38 @@ class CardActivitySection extends ConsumerWidget {
           const SizedBox(height: YiviSpace.x8),
         SurfaceCard(
           clipBehavior: Clip.antiAlias,
-          child: Column(
-            children: [
-              for (final (i, log) in entries.indexed)
-                ActivityCard(
-                  key: Key("card_activity_${logKey(log)}"),
-                  logEntry: log,
-                  focusCard: ActivityCardRef.of(credential),
-                  showCards: false,
-                  divider: i < entries.length - 1 || more,
-                  onTap: () => pushCardActivityEntry(context, log),
-                ),
-              if (more) _SeeAll(credential: credential, total: activity.total),
-              // A card whose issuance is not in the log: when it was added.
-              if (entries.isEmpty && issued != null)
-                _AddedRow(date: printableDate(issued, context.lang)),
-              if (entries.isEmpty && issued == null)
-                Padding(
-                  padding: const EdgeInsets.all(YiviSpace.x16),
-                  child: Text(
-                    context.tr("wallet.detail.activity_empty"),
-                    style: palette
-                        .body(13)
-                        .copyWith(color: palette.secondaryText),
+          child: RowHighlightGroup(
+            child: Column(
+              children: [
+                for (final (i, log) in entries.indexed)
+                  RowHighlightSlot(
+                    index: i,
+                    child: ActivityCard(
+                      key: Key("card_activity_${logKey(log)}"),
+                      logEntry: log,
+                      focusCard: ActivityCardRef.of(credential),
+                      showCards: false,
+                      divider: i < entries.length - 1 || more,
+                      onTap: () => pushCardActivityEntry(context, log),
+                    ),
                   ),
-                ),
-            ],
+                if (more)
+                  _SeeAll(credential: credential, total: activity.total),
+                // A card whose issuance is not in the log: when it was added.
+                if (entries.isEmpty && issued != null)
+                  _AddedRow(date: printableDate(issued, context.lang)),
+                if (entries.isEmpty && issued == null)
+                  Padding(
+                    padding: const EdgeInsets.all(YiviSpace.x16),
+                    child: Text(
+                      context.tr("wallet.detail.activity_empty"),
+                      style: palette
+                          .body(13)
+                          .copyWith(color: palette.secondaryText),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ],

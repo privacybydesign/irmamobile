@@ -64,6 +64,8 @@ class ChangePinFlow extends Notifier<ChangePinStep> {
     final before = state is EnterOldPin
         ? (state as EnterOldPin).feedback
         : const PinFeedback();
+    // While it is checked the keypad is off.
+    state = EnterOldPin(feedback: before.copyWith(busy: true));
     final event = await lock.unlock(pin);
     if (!ref.mounted) return;
     switch (event) {
@@ -84,7 +86,7 @@ class ChangePinFlow extends Notifier<ChangePinStep> {
           // The enter page again, saying it was wrong.
           state = EnterOldPin(
             feedback: PinFeedback(
-              wrongCount: before.wrongCount + 1,
+              clearCount: before.clearCount + 1,
               wrong: true,
               left: remainingAttempts,
             ),
@@ -92,7 +94,16 @@ class ChangePinFlow extends Notifier<ChangePinStep> {
         }
       case AuthenticationErrorEvent(:final error):
         Haptics.error();
-        state = ChangePinFailed(error, back: EnterOldPin(feedback: before));
+        // Back from the error, the pad is empty.
+        state = ChangePinFailed(
+          error,
+          back: EnterOldPin(
+            feedback: PinFeedback(
+              clearCount: before.clearCount + 1,
+              left: before.left,
+            ),
+          ),
+        );
       default:
         throw Exception("Unexpected subtype of AuthenticationResult");
     }

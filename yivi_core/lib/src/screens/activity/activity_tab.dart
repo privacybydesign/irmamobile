@@ -26,6 +26,7 @@ import "../../widgets/feedback/spinner.dart";
 import "../../widgets/input/search_input.dart";
 import "../../widgets/layout/tab_layout.dart";
 import "../../widgets/surfaces/corner_badge.dart";
+import "../../widgets/surfaces/row_highlight.dart";
 import "../home/widgets/home_tab_top.dart";
 import "../home/widgets/search_tab_controller.dart";
 import "../home/widgets/search_tab_scaffold.dart";
@@ -549,26 +550,31 @@ class _ActivityTabState extends ConsumerState<ActivityTab> {
                     joinsBar: joinBar,
                   ),
                 ),
-                DecoratedSliver(
-                  decoration: BoxDecoration(
-                    color: palette.surface,
-                    border: Border(top: bandEdge, bottom: bandEdge),
-                  ),
-                  sliver: SliverList.builder(
-                    itemCount: group.length,
-                    itemBuilder: (context, i) {
-                      final entry = group[i];
-                      return ActivityCard(
-                        key: ValueKey(logKey(entry)),
-                        logEntry: entry,
-                        focusCard: query.card,
-                        selected: open != null && sameLog(open, entry),
-                        divider: i < group.length - 1,
-                        // The day is in the header.
-                        timeOnly: true,
-                        onTap: () => _open(entry),
-                      );
-                    },
+                RowHighlightGroup(
+                  child: DecoratedSliver(
+                    decoration: BoxDecoration(
+                      color: palette.surface,
+                      border: Border(top: bandEdge, bottom: bandEdge),
+                    ),
+                    sliver: SliverList.builder(
+                      itemCount: group.length,
+                      itemBuilder: (context, i) {
+                        final entry = group[i];
+                        return RowHighlightSlot(
+                          index: i,
+                          child: ActivityCard(
+                            key: ValueKey(logKey(entry)),
+                            logEntry: entry,
+                            focusCard: query.card,
+                            selected: open != null && sameLog(open, entry),
+                            divider: i < group.length - 1,
+                            // The day is in the header.
+                            timeOnly: true,
+                            onTap: () => _open(entry),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ),
               ],

@@ -22,8 +22,9 @@ class PinUnlockState {
   final int? remainingAttempts;
   final SessionError? error;
 
-  /// One more with every wrong PIN: the pad starts empty again.
-  final int wrongCount;
+  /// One more with every wrong PIN and every error: the pad starts empty
+  /// again (also under the error's screen, so it is empty on the way back).
+  final int clearCount;
 
   const PinUnlockState({
     this.authenticated = false,
@@ -32,12 +33,12 @@ class PinUnlockState {
     this.blockedUntil,
     this.remainingAttempts,
     this.error,
-    this.wrongCount = 0,
+    this.clearCount = 0,
   });
 
   /// What the pad shows of this.
   PinFeedback get feedback => PinFeedback(
-    wrongCount: wrongCount,
+    clearCount: clearCount,
     wrong: pinInvalid,
     left: remainingAttempts,
     blockedUntil: blockedUntil,
@@ -57,7 +58,7 @@ class PinUnlockNotifier extends Notifier<PinUnlockState> {
       if (locked) {
         state = PinUnlockState(
           blockedUntil: state.blockedUntil,
-          wrongCount: state.wrongCount,
+          clearCount: state.clearCount,
         );
       }
     });
@@ -72,7 +73,7 @@ class PinUnlockNotifier extends Notifier<PinUnlockState> {
       if (blockedUntil != null && blockedUntil != state.blockedUntil) {
         state = PinUnlockState(
           blockedUntil: blockedUntil,
-          wrongCount: state.wrongCount,
+          clearCount: state.clearCount,
         );
       }
     });
@@ -87,17 +88,17 @@ class PinUnlockNotifier extends Notifier<PinUnlockState> {
     if (state.authenticateInProgress) return;
     final lock = ref.read(appLockProvider);
 
-    final wrongCount = state.wrongCount;
+    final clearCount = state.clearCount;
     state = PinUnlockState(
       authenticateInProgress: true,
-      wrongCount: wrongCount,
+      clearCount: clearCount,
     );
 
     final event = await lock.unlock(pin);
     state = switch (event) {
       AuthenticationSuccessEvent() => PinUnlockState(
         authenticated: true,
-        wrongCount: wrongCount,
+        clearCount: clearCount,
       ),
       // To have some timing slack we add some time to the blocked duration.
       AuthenticationFailedEvent(
@@ -111,16 +112,16 @@ class PinUnlockNotifier extends Notifier<PinUnlockState> {
           blockedUntil: DateTime.now().add(
             Duration(seconds: blockedDuration + 5),
           ),
-          wrongCount: wrongCount + 1,
+          clearCount: clearCount + 1,
         ),
       AuthenticationFailedEvent(:final remainingAttempts) => PinUnlockState(
         pinInvalid: true,
         remainingAttempts: remainingAttempts,
-        wrongCount: wrongCount + 1,
+        clearCount: clearCount + 1,
       ),
       AuthenticationErrorEvent(:final error) => PinUnlockState(
         error: error,
-        wrongCount: wrongCount,
+        clearCount: clearCount + 1,
       ),
       _ => throw Exception("Unexpected subtype of AuthenticationResult"),
     };

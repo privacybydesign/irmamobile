@@ -543,7 +543,7 @@ class _ContactOrganisation extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(org.name, style: palette.sectionHeader),
+                        Text(org.name, style: palette.display(16)),
                         // Only an e-mail address: a web address can be one
                         // guessed from a hostname, which says little.
                         if (email case final contact?)

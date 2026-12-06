@@ -15,7 +15,7 @@ import "../../../widgets/sheet/sheet_layout.dart";
 import "../../../widgets/surfaces/icon_square.dart";
 import "../../../widgets/surfaces/list_row.dart";
 import "../../../widgets/surfaces/surface_card.dart";
-import "../../../widgets/text/caps_label.dart";
+import "../../../widgets/text/section_header.dart";
 import "../layout/session_layout.dart";
 import "../layout/session_scaffold.dart";
 import "../models/technical_details.dart";
@@ -394,7 +394,7 @@ class _TrustSemantics extends StatelessWidget {
     _Group(
       children: [for (final f in facts) _FactRow(fact: f, style: style)],
     ),
-    CapsLabel(
+    SectionHeader(
       doLabel,
       padding: const EdgeInsets.fromLTRB(
         YiviSpace.x8,

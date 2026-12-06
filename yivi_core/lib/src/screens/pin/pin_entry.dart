@@ -100,7 +100,7 @@ const pinMismatchPause = Duration(milliseconds: 1400);
 
 /// The PIN pad with what every host needs around it: the tries left or the
 /// block under the title, a fresh pad after a wrong PIN
-/// ([PinFeedback.wrongCount]), the long or short PIN, and a short PIN sent
+/// ([PinFeedback.clearCount]), the long or short PIN, and a short PIN sent
 /// as soon as it is complete, once.
 class PinEntry extends ConsumerStatefulWidget {
   const PinEntry({
@@ -146,7 +146,7 @@ class _PinEntryState extends ConsumerState<PinEntry> {
   @override
   void didUpdateWidget(PinEntry old) {
     super.didUpdateWidget(old);
-    if (old.feedback.wrongCount != widget.feedback.wrongCount) {
+    if (old.feedback.clearCount != widget.feedback.clearCount) {
       _submitted = false;
     }
   }
@@ -205,7 +205,9 @@ class _PinEntryState extends ConsumerState<PinEntry> {
         instructionKey: "change_pin.enter_pin.instruction",
         lockIcon: true,
         maxPinSize: maxPinSize,
-        onSubmit: widget.onSubmit,
+        busy: feedback.busy,
+        enabled: !feedback.busy,
+        onSubmit: feedback.busy ? (_) {} : widget.onSubmit,
         onForgotPin: onForgotPin,
         detail: attempts.line,
         detailKind: PinDetailKind.error,
@@ -234,7 +236,7 @@ class _PinEntryState extends ConsumerState<PinEntry> {
       ConfirmEntry() && final mode => _confirm(mode, maxPinSize),
     };
     // A wrong PIN: a fresh pad, with an empty buffer.
-    return KeyedSubtree(key: ValueKey(feedback.wrongCount), child: pad);
+    return KeyedSubtree(key: ValueKey(feedback.clearCount), child: pad);
   }
 
   Widget _confirm(ConfirmEntry mode, int maxPinSize) {

@@ -14,6 +14,7 @@ import "../../../util/adaptive_layout.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/surfaces/corner_badge.dart";
+import "../../../widgets/surfaces/row_highlight.dart";
 import "../activity_entry.dart";
 import "activity_detail_parts.dart";
 
@@ -109,6 +110,8 @@ class ActivityCard extends ConsumerWidget {
             : Colors.transparent,
         child: InkWell(
           onTap: onTap,
+          // The lines next to the row give way while it is lit.
+          onHighlightChanged: RowHighlight.of(context),
           child: Stack(
             children: [
               Padding(
@@ -225,7 +228,9 @@ class ActivityCard extends ConsumerWidget {
                   start: dividerIndent,
                   end: 0,
                   bottom: 0,
-                  child: Divider(height: 1, color: palette.divider),
+                  child: RowLine.below(
+                    child: Divider(height: 1, color: palette.divider),
+                  ),
                 ),
             ],
           ),

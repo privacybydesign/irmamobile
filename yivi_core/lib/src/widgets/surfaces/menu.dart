@@ -6,6 +6,7 @@ import "../../theme/yivi_motion.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../../util/haptics.dart";
+import "row_highlight.dart";
 import "surface.dart";
 
 /// One choice in a [showYiviMenu].
@@ -209,53 +210,58 @@ class _Menu<T> extends StatelessWidget {
       child: Material(
         type: MaterialType.transparency,
         child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (i, item) in items.indexed) ...[
-                if (item.section case final section?) ...[
-                  if (i > 0) gap,
+          child: RowHighlightGroup(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, item) in items.indexed) ...[
+                  if (item.section case final section?) ...[
+                    if (i > 0) gap,
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        YiviSpace.x16,
+                        10,
+                        YiviSpace.x16,
+                        YiviSpace.x2,
+                      ),
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          section,
+                          style: palette
+                              .body(13, weight: FontWeight.w600)
+                              .copyWith(color: palette.secondaryText),
+                        ),
+                      ),
+                    ),
+                  ] else if (i > 0)
+                    RowLine(above: i - 1, child: divider),
+                  RowHighlightSlot(
+                    index: i,
+                    child: _Row(item: item, palette: palette),
+                  ),
+                ],
+                if (footnote != null) ...[
+                  gap,
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
                       YiviSpace.x16,
                       10,
                       YiviSpace.x16,
-                      YiviSpace.x2,
+                      YiviSpace.x12,
                     ),
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        section,
-                        style: palette
-                            .body(13, weight: FontWeight.w600)
-                            .copyWith(color: palette.secondaryText),
+                    child: Text(
+                      footnote!,
+                      style: palette.caption.copyWith(
+                        height: 16 / 12,
+                        color: palette.secondaryText,
                       ),
                     ),
                   ),
-                ] else if (i > 0)
-                  divider,
-                _Row(item: item, palette: palette),
+                ],
               ],
-              if (footnote != null) ...[
-                gap,
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    YiviSpace.x16,
-                    10,
-                    YiviSpace.x16,
-                    YiviSpace.x12,
-                  ),
-                  child: Text(
-                    footnote!,
-                    style: palette.caption.copyWith(
-                      height: 16 / 12,
-                      color: palette.secondaryText,
-                    ),
-                  ),
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),
@@ -278,6 +284,8 @@ class _Row<T> extends StatelessWidget {
       child: InkWell(
         key: item.key,
         onTap: () => Navigator.of(context).pop(item.value),
+        // The lines next to the row give way while it is lit.
+        onHighlightChanged: RowHighlight.of(context),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 46),
           child: Padding(

@@ -13,7 +13,7 @@ import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/credential_card/card_attribute_list.dart";
 import "../../../widgets/credential_card/received_check.dart";
 import "../../../widgets/surfaces/surface_card.dart";
-import "../../../widgets/text/caps_label.dart";
+import "../../../widgets/text/section_header.dart";
 import "../../add_data/add_data_details_content.dart";
 import "../../embedded_issuance_flows/documents/nfc_credentials.dart";
 import "../disclosure/disclosure_words.dart";
@@ -313,14 +313,14 @@ class YouGetLabel extends StatelessWidget {
   const YouGetLabel({super.key, this.top = YiviSpace.x24});
 
   @override
-  Widget build(BuildContext context) => CapsLabel(
+  Widget build(BuildContext context) => SectionHeader(
     context.tr("data.add.details.you_get"),
     padding: EdgeInsets.fromLTRB(YiviSpace.x8, top, YiviSpace.x8, YiviSpace.x8),
   );
 }
 
 /// Above a card's values when several cards are offered: its picture
-/// (36 wide) and its name in capitals.
+/// (36 wide) and its name, as a section heading.
 class _CardHead extends StatelessWidget {
   final Credential card;
   final double top;
@@ -344,10 +344,7 @@ class _CardHead extends StatelessWidget {
           Expanded(
             child: Semantics(
               header: true,
-              child: Text(
-                card.name.toUpperCase(),
-                style: CapsLabel.style(palette),
-              ),
+              child: Text(card.name, style: palette.sectionHeader),
             ),
           ),
         ],

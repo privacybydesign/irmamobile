@@ -43,6 +43,10 @@ class PinKeypad extends StatefulWidget {
   /// [onBiometricUnlock].
   final Widget? biometricGlyph;
 
+  /// Off (the PIN is being checked, or a block): the digit and delete keys
+  /// take no touch at all, so they neither light up nor buzz.
+  final bool enabled;
+
   const PinKeypad({
     super.key,
     required this.onDigitPressed,
@@ -51,6 +55,7 @@ class PinKeypad extends StatefulWidget {
     required this.onBackspace,
     this.onBiometricUnlock,
     this.biometricGlyph,
+    this.enabled = true,
   });
 
   /// The design's key size and the gaps between keys. The gaps still
@@ -105,6 +110,7 @@ class _PinKeypadState extends State<PinKeypad> {
     }
     final cell = _cellAt(event.localPosition);
     if (cell == _biometricCell && !_hasBiometric) return;
+    if (!widget.enabled && cell != _biometricCell) return;
     _fingers[event.pointer] = cell;
     _faces[cell].currentState?.press();
     Haptics.key();
@@ -135,6 +141,7 @@ class _PinKeypadState extends State<PinKeypad> {
 
   /// A screen reader's double tap: a whole press at once.
   void _semanticTap(int cell) {
+    if (!widget.enabled) return;
     _faces[cell].currentState?.flash();
     final digit = _digitOf(cell);
     if (digit == null) return;
@@ -154,7 +161,8 @@ class _PinKeypadState extends State<PinKeypad> {
         child: Semantics(
           label: "$number",
           button: true,
-          onTap: () => _semanticTap(cell),
+          enabled: widget.enabled,
+          onTap: widget.enabled ? () => _semanticTap(cell) : null,
           child: ExcludeSemantics(
             child: Text(
               "$number",
@@ -197,8 +205,15 @@ class _PinKeypadState extends State<PinKeypad> {
         child: Semantics(
           button: true,
           label: context.tr("pin_accessibility.backspace"),
-          onTap: widget.onBackspace,
-          child: _glyph(Icon(Icons.backspace_outlined, color: palette.heading)),
+          enabled: widget.enabled,
+          onTap: widget.enabled ? widget.onBackspace : null,
+          child: _glyph(
+            Icon(
+              Icons.backspace_outlined,
+              // Black in light mode, as the screen's other icon buttons.
+              color: palette.isDark ? palette.heading : palette.text,
+            ),
+          ),
         ),
       ),
     ];

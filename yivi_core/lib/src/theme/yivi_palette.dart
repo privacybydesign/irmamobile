@@ -228,7 +228,7 @@ class YiviPalette {
     tabBarShade: Color(0x00000000),
     tabPlatter: Color(0xFFEAF3F9),
     tabPlatterEdge: Color(0xFFCFE4EF),
-    tabInk: Color(0xFF484747),
+    tabInk: Color(0xFF000000),
     tabLensTint: Color(0x0AFFFFFF),
     tabLensGloss: Color(0x38FFFFFF),
     tabLensGlossRim: Color(0xFFFFFFFF),
@@ -275,8 +275,10 @@ class YiviPalette {
     tabBarEdge: Color(0xFF38383A),
     tabBarRim: Color(0x00FFFFFF),
     tabBarShade: Color(0x00000000),
-    tabPlatter: Color(0xFF3A3A3C),
-    tabPlatterEdge: Color(0xFF48484A),
+    // Black, darker than the bar.
+    tabPlatter: Color(0xFF000000),
+    // No visible edge round the black platter.
+    tabPlatterEdge: Color(0xFF000000),
     tabInk: Color(0xFFD9D6D4),
     tabLensTint: Color(0x1F242426),
     tabLensGloss: Color(0x1AFFFFFF),
@@ -444,7 +446,8 @@ class YiviPalette {
   /// A text button in a bar ("Done", "Edit"). 17, as iOS draws them.
   TextStyle get barAction => body(17);
 
-  /// The header above a group of rows.
+  /// The header above a group of rows or cards, in sentence case. The one
+  /// look for every section heading.
   TextStyle get sectionHeader => display(16);
 
   /// The title of a list row.

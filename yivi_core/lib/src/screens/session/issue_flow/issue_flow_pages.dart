@@ -24,7 +24,7 @@ import "../../../widgets/sheet/sheet_layout.dart";
 import "../../../widgets/surfaces/icon_square.dart";
 import "../../../widgets/surfaces/inset_group.dart";
 import "../../../widgets/surfaces/surface_card.dart";
-import "../../../widgets/text/caps_label.dart";
+import "../../../widgets/text/section_header.dart";
 import "../../add_data/add_data_details_content.dart";
 import "../../add_data/details_info.dart";
 import "../../add_data/secure_app.dart";
@@ -482,7 +482,7 @@ class AllowedValuesSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: YiviSpace.x8,
       children: [
-        CapsLabel(
+        SectionHeader(
           context.tr("share.addstep.asked_section", {"requestor": requestor}),
           padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x8),
         ),
@@ -771,7 +771,12 @@ class IssuePinPage extends StatelessWidget {
     // It keeps clear of the home indicator itself (YiviPinScreen), so the
     // link under the keypad sits as low as on the full-screen PIN.
     return SheetPage.fill(
-      title: SheetTitle(context.tr("issuance.title")),
+      // No title in the bar, as the other pages of the flow: the pad says
+      // what the PIN is for.
+      title: SheetTitle(
+        context.tr("issuance.title"),
+        reveal: const SheetTitleReveal.never(),
+      ),
       // Left by dragging its header down: no close button.
       exits: SheetExits(onBack: onCancel, close: SheetClose.none),
       padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),

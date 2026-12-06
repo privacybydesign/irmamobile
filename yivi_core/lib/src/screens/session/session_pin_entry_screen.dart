@@ -56,7 +56,7 @@ class _SessionPinEntryScreenState extends ConsumerState<SessionPinEntryScreen> {
   int? _previousRemainingAttempts;
   int? _previousBlockedTimeSeconds;
 
-  /// What the pad is told: one more [PinFeedback.wrongCount] per wrong PIN
+  /// What the pad is told: one more [PinFeedback.clearCount] per wrong PIN
   /// or block, the wrong PIN until the next try, and the block's end.
   PinFeedback _feedback = const PinFeedback();
 
@@ -70,7 +70,7 @@ class _SessionPinEntryScreenState extends ConsumerState<SessionPinEntryScreen> {
         _previousBlockedTimeSeconds == null) {
       Haptics.error();
       _feedback = PinFeedback(
-        wrongCount: _feedback.wrongCount + 1,
+        clearCount: _feedback.clearCount + 1,
         wrong: _feedback.wrong,
         left: widget.remainingAttempts,
         blockedUntil: DateTime.now().add(
@@ -85,7 +85,7 @@ class _SessionPinEntryScreenState extends ConsumerState<SessionPinEntryScreen> {
         widget.blockedTimeSeconds == null) {
       Haptics.error();
       _feedback = PinFeedback(
-        wrongCount: _feedback.wrongCount + 1,
+        clearCount: _feedback.clearCount + 1,
         wrong: true,
         left: widget.remainingAttempts,
         blockedUntil: _feedback.blockedUntil,
@@ -101,7 +101,7 @@ class _SessionPinEntryScreenState extends ConsumerState<SessionPinEntryScreen> {
     if (_feedback.wrong) {
       setState(
         () => _feedback = PinFeedback(
-          wrongCount: _feedback.wrongCount,
+          clearCount: _feedback.clearCount,
           left: _feedback.left,
           blockedUntil: _feedback.blockedUntil,
         ),
@@ -115,7 +115,7 @@ class _SessionPinEntryScreenState extends ConsumerState<SessionPinEntryScreen> {
     final pad = PinEntry(
       mode: SessionEntry(detail: widget.detail),
       feedback: PinFeedback(
-        wrongCount: _feedback.wrongCount,
+        clearCount: _feedback.clearCount,
         wrong: _feedback.wrong,
         left: widget.remainingAttempts,
         blockedUntil: _feedback.blockedUntil,
