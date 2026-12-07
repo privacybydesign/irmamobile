@@ -369,14 +369,18 @@ class YiviPalette {
   Color get successInk => isDark ? successMark : successText;
 
   /// Green text on a card, row or page ("Staat nu in je app", the "Known
-  /// to Yivi" line): [successText] in light mode; in dark mode a lighter
-  /// green than [successMark], which is only 4.45:1 on [surface]. 5.41:1 on
-  /// the dark surface, 4.80:1 on a raised card on a sheet.
-  Color get successTextInk => isDark ? const Color(0xFF00A83F) : successText;
+  /// to Yivi" line): [successText] in light mode; in dark mode the one text
+  /// green, brighter than [successMark] but of the same family: 9.6:1 on
+  /// black, 7.8:1 on the dark surface, 6.9:1 on a raised card on a sheet.
+  Color get successTextInk => isDark ? darkTextGreen : successText;
 
   /// Green text on a [successSurface] fill (the "Known to Yivi" pill):
-  /// [successText] in light mode; in dark mode 4.78:1 on the dark green.
-  Color get successPillInk => isDark ? const Color(0xFF00B044) : successText;
+  /// [successText] in light mode; in dark mode the same text green, 6.3:1
+  /// on the dark green.
+  Color get successPillInk => isDark ? darkTextGreen : successText;
+
+  /// The one green for text in dark mode; marks stay [successMark].
+  static const darkTextGreen = Color(0xFF30C86A);
 
   /// Fill of a red button that cannot be pressed yet: a neutral step
   /// above the page, with [secondaryText] on it (4.3:1 light, 4.4:1 dark).

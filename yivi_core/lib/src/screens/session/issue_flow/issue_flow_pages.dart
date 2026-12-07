@@ -992,7 +992,7 @@ class _SuccessOfferPage extends StatelessWidget {
                         context.tr("secure.added", {"name": card.name}),
                         style: palette
                             .body(16, weight: FontWeight.w600)
-                            .copyWith(color: palette.successText),
+                            .copyWith(color: palette.successTextInk),
                       ),
                       Text(
                         context.tr("secure.added_text"),

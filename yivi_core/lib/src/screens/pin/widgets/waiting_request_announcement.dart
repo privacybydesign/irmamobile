@@ -165,7 +165,7 @@ class _Avatar extends StatelessWidget {
                 icon: _badgeIcon(badge),
                 fill: switch (badge) {
                   _Badge.share => palette.link,
-                  _Badge.add => palette.successText,
+                  _Badge.add => palette.successInk,
                   _Badge.sign => palette.heading,
                 },
                 size: badgeSize,

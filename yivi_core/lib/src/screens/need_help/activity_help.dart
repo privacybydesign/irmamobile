@@ -67,8 +67,9 @@ class ActivityNeedHelp extends StatelessWidget {
         spacing: YiviSpace.x12,
         children: [
           if (disclosed && org != null && !org.isYivi)
+            // In line with the text in the row under it.
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x4),
+              padding: const EdgeInsets.symmetric(horizontal: ListRow.side),
               child: Text(
                 context.tr("need_help.context.activity_disclosure_note", {
                   "org": org.name,

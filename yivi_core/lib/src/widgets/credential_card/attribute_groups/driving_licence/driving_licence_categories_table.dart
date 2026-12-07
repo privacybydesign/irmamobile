@@ -446,6 +446,6 @@ Color _comparisonColor(
   AttributeComparison comparison,
 ) => switch (comparison) {
   AttributeComparison.none => AttributeColors.of(context).value,
-  AttributeComparison.match => YiviPalette.of(context).successText,
+  AttributeComparison.match => YiviPalette.of(context).successTextInk,
   AttributeComparison.mismatch => YiviPalette.of(context).danger,
 };

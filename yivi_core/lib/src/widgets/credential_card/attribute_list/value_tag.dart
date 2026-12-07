@@ -19,7 +19,7 @@ class ValueTag extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     final (fill, ink) = switch (tone) {
-      ValueTagTone.match => (palette.successSurface, palette.successText),
+      ValueTagTone.match => (palette.successSurface, palette.successPillInk),
       ValueTagTone.mismatch => (palette.errorSurface, palette.errorText),
       ValueTagTone.asked => (palette.infoSurface, palette.link),
     };

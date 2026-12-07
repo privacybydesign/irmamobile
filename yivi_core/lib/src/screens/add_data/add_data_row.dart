@@ -101,13 +101,13 @@ class SecuresAppChip extends StatelessWidget {
                 Icon(
                   Icons.shield_outlined,
                   size: 13,
-                  color: palette.successText,
+                  color: palette.successPillInk,
                 ),
                 Text(
                   context.tr("secure.chip"),
                   style: palette
                       .body(12, weight: FontWeight.w600)
-                      .copyWith(color: palette.successText),
+                      .copyWith(color: palette.successPillInk),
                 ),
               ],
             ),

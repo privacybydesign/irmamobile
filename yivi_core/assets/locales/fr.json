@@ -69,7 +69,6 @@
     "chip_new": "Nouveau",
     "not_checked": "Partie inconnue · {host}",
     "unknown_party": "Partie inconnue",
-    "all_with_party": "Toute l'activité avec {name}",
     "query": {
       "search_hint": "Rechercher par carte, partie ou donnée",
       "cancel": "Annuler",

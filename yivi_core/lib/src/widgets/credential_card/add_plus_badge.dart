@@ -4,21 +4,26 @@ import "../../theme/yivi_palette.dart";
 
 /// The large plus on the corner of a card that is not in the app yet (the
 /// share screen's card to add, the details of a card to add): a white disc
-/// of 36 with a soft shadow and a blue plus.
+/// of 36 with a soft shadow and a blue plus, in both themes.
 class AddPlusBadge extends StatelessWidget {
   const AddPlusBadge({super.key});
 
   /// How far it reaches past the card's right and bottom edges.
   static const double overhang = 12;
 
+  /// The disc and the plus of a plus on a card's corner: white with the
+  /// light theme's blue (8.4:1) also in dark mode, where the dark surface
+  /// with the light blue barely stood out from the card.
+  static const Color disc = Colors.white;
+  static final Color plus = YiviPalette.light.link;
+
   @override
   Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
     return Container(
       width: 36,
       height: 36,
       decoration: BoxDecoration(
-        color: palette.surface,
+        color: disc,
         shape: BoxShape.circle,
         boxShadow: const [
           BoxShadow(color: Color(0x1A000000), spreadRadius: 1),
@@ -29,7 +34,7 @@ class AddPlusBadge extends StatelessWidget {
           ),
         ],
       ),
-      child: Icon(Icons.add_rounded, size: 22, color: palette.link),
+      child: Icon(Icons.add_rounded, size: 22, color: plus),
     );
   }
 }

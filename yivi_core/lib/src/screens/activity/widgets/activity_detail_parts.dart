@@ -1,11 +1,7 @@
-import "package:collection/collection.dart";
-import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:intl/intl.dart";
 import "package:material_ui/material_ui.dart";
 
-import "../../../models/activity_query.dart";
 import "../../../models/log_entry.dart";
-import "../../../providers/activity_providers.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../theme/yivi_tone.dart";
@@ -28,7 +24,7 @@ import "../activity_entry.dart";
 /// The text colour of [kind] on a surface, in both themes.
 Color activityKindInk(YiviPalette palette, ActivityKind kind) => switch (kind) {
   ActivityKind.shared => palette.link,
-  ActivityKind.received => palette.successText,
+  ActivityKind.received => palette.successTextInk,
   ActivityKind.signed => palette.heading,
   ActivityKind.deleted => palette.danger,
 };
@@ -274,7 +270,7 @@ class ActivityHeroHeader extends StatelessWidget {
                           ? Icon(
                               Icons.verified_user_rounded,
                               size: 14,
-                              color: palette.successText,
+                              color: palette.successInk,
                               semanticLabel: host == null
                                   ? null
                                   : context.tr("missing_data.known_party"),
@@ -513,11 +509,12 @@ class ActivityFootnote extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     if (entry.kind == ActivityKind.received) return const SizedBox.shrink();
+    // In line with the text in the cards above it.
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        YiviSpace.x4,
+        ListRow.side,
         YiviSpace.x16,
-        YiviSpace.x4,
+        ListRow.side,
         0,
       ),
       child: Row(
@@ -548,51 +545,9 @@ class ActivityFootnote extends StatelessWidget {
   }
 }
 
-/// "All activity with {party}", with how many entries there are: asks the
-/// Activity tab about the party. Only when there is more than this one.
-class ActivityAllWithParty extends ConsumerWidget {
-  final ActivityEntry entry;
-  final void Function(ActivityQuery query) onAsk;
-
-  const ActivityAllWithParty({
-    super.key,
-    required this.entry,
-    required this.onAsk,
-  });
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final palette = YiviPalette.of(context);
-    final parties = ref.watch(activityPartiesProvider).value ?? const [];
-    final party = entry.party;
-    final summary = parties.firstWhereOrNull((p) {
-      final other = ActivityParty.of(p.party);
-      return other.name == party.name && other.host == party.host;
-    });
-    if (summary == null || summary.count < 2) return const SizedBox.shrink();
-    final label = context.tr("activity.all_with_party", {"name": party.name});
-    return Padding(
-      padding: const EdgeInsets.only(top: YiviSpace.x24),
-      child: SurfaceCard(
-        clipBehavior: Clip.antiAlias,
-        child: ListRow(
-          key: const Key("activity_all_with_party"),
-          leading: Icon(Icons.history_rounded, size: 20, color: palette.link),
-          title: label,
-          value: "${summary.count}",
-          semanticsLabel: "$label, ${summary.count}",
-          dense: true,
-          onTap: () => onAsk(ActivityQuery(party: summary)),
-        ),
-      ),
-    );
-  }
-}
-
 /// Everything about a log entry, top to bottom: the hero header from edge
 /// to edge, then (16 in, at most [maxWidth] wide) the signed message, the
-/// cards per section, the footnote, "All activity with …" and "Hulp
-/// nodig?".
+/// cards per section, the footnote and "Hulp nodig?".
 class ActivityDetailBody extends StatelessWidget {
   final ActivityEntry entry;
 
@@ -608,9 +563,6 @@ class ActivityDetailBody extends StatelessWidget {
 
   final double maxWidth;
 
-  /// Asks the Activity tab about the party.
-  final void Function(ActivityQuery query) onAsk;
-
   const ActivityDetailBody({
     super.key,
     required this.entry,
@@ -618,7 +570,6 @@ class ActivityDetailBody extends StatelessWidget {
     this.pictureKey,
     this.compactHeader = false,
     this.maxWidth = 460,
-    required this.onAsk,
   });
 
   @override
@@ -671,7 +622,6 @@ class ActivityDetailBody extends StatelessWidget {
                   ],
                 ],
                 ActivityFootnote(entry: entry),
-                ActivityAllWithParty(entry: entry, onAsk: onAsk),
                 ActivityNeedHelp(log: entry.log),
               ],
             ),

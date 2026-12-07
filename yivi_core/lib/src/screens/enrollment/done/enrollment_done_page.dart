@@ -266,7 +266,7 @@ class EnrollmentLock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final green = palette.successText;
+    final green = palette.successInk;
     final fill = const Interval(
       0.17,
       0.55,

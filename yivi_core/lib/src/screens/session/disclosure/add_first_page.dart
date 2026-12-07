@@ -1058,7 +1058,6 @@ class _Fan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
     final shown = arts.take(3).toList();
     final turns = shown.isEmpty ? const <double>[] : _turns[shown.length - 1];
     return SizedBox(
@@ -1092,10 +1091,10 @@ class _Fan extends StatelessWidget {
               child: Container(
                 width: 22,
                 height: 22,
-                decoration: BoxDecoration(
-                  color: palette.surface,
+                decoration: const BoxDecoration(
+                  color: AddPlusBadge.disc,
                   shape: BoxShape.circle,
-                  boxShadow: const [
+                  boxShadow: [
                     BoxShadow(
                       color: Color(0x33000000),
                       blurRadius: 3,
@@ -1103,7 +1102,11 @@ class _Fan extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: Icon(Icons.add_rounded, size: 16, color: palette.link),
+                child: Icon(
+                  Icons.add_rounded,
+                  size: 16,
+                  color: AddPlusBadge.plus,
+                ),
               ),
             )
           else if (badge == _Badge.blocked)

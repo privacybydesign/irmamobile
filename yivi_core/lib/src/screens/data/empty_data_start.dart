@@ -146,7 +146,7 @@ class EmptyDataOptions extends StatelessWidget {
           key: const Key("empty_data_add"),
           icon: Icons.add_rounded,
           tileColor: palette.successSurface,
-          iconColor: palette.successText,
+          iconColor: palette.successInk,
           titleKey: "data_tab.start.add_title",
           textKey: "data_tab.start.add_text",
           onTap: () => showAddDataSheet(context),

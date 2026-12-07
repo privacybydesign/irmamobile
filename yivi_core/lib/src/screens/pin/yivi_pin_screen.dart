@@ -907,7 +907,7 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
                 pinVisibilityValue: pinVisibilityValue,
                 pinState: _state,
                 ring: widget.againError != null ? palette.errorText : null,
-                ink: widget.sealed ? palette.successText : null,
+                ink: widget.sealed ? palette.successTextInk : null,
                 slots: widget.maxPinSize,
               ),
             ),

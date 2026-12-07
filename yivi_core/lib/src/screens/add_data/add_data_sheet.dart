@@ -607,7 +607,7 @@ class _AddDataListPageState extends ConsumerState<_AddDataListPage> {
                       Icon(
                         Icons.check_rounded,
                         size: 18,
-                        color: palette.successText,
+                        color: palette.successPillInk,
                       ),
                       Expanded(
                         child: Text(
@@ -616,7 +616,7 @@ class _AddDataListPageState extends ConsumerState<_AddDataListPage> {
                           }),
                           style: palette
                               .body(14, weight: FontWeight.w600)
-                              .copyWith(color: palette.successText),
+                              .copyWith(color: palette.successPillInk),
                         ),
                       ),
                     ],

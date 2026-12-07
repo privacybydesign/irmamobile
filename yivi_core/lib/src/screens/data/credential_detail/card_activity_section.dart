@@ -236,11 +236,6 @@ class _CardActivityEntryPage extends ConsumerWidget {
     return ActivityDetailPage(
       key: const Key("card_activity_entry"),
       log: log,
-      // Closes the entry and the card, and asks the Activity tab.
-      onAsk: (query) {
-        navigator.pop();
-        _askActivityTab(context, ref, query);
-      },
       leading: YiviIconButton(
         key: const Key("card_activity_entry_back"),
         label: context.tr("wallet.detail.back_to_card"),

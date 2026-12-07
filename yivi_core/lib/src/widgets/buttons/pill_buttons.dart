@@ -306,7 +306,8 @@ enum PillStyle { outlined, text, neutral, danger, dangerFilled }
 /// Secondary pill buttons:
 /// - [PillStyle.outlined]: a secondary action on its own.
 /// - [PillStyle.text]: Cancel, back out or "not now", next to a primary.
-/// - [PillStyle.neutral]: a filled neutral action ("Log out", "Reobtain").
+/// - [PillStyle.neutral]: a filled neutral action ("Log out", "Reobtain"):
+///   dark grey with a white label, in both themes.
 /// - [PillStyle.danger]: red text that starts a destructive action.
 /// - [PillStyle.dangerFilled]: red, confirms a destructive action.
 ///
@@ -366,7 +367,12 @@ class PillButton extends StatelessWidget {
         BorderSide.none,
       ),
       PillStyle.text => (Colors.transparent, palette.heading, BorderSide.none),
-      PillStyle.neutral => (palette.heading, palette.surface, BorderSide.none),
+      // The light theme's colours in dark mode too.
+      PillStyle.neutral => (
+        YiviPalette.light.heading,
+        YiviPalette.light.surface,
+        BorderSide.none,
+      ),
       PillStyle.danger => (Colors.transparent, palette.danger, BorderSide.none),
       PillStyle.dangerFilled => (
         palette.dangerFill,

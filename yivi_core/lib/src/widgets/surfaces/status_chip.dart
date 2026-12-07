@@ -30,11 +30,13 @@ class StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    // Chips differ from the dialog disc in three tones: neutral is white
-    // with an outline, info is the light tint, danger has the error text.
+    // Chips differ from the dialog disc in four tones: neutral is white
+    // with an outline, info is the light tint, success and danger have
+    // their text colours.
     final (fill, ink) = switch (tone) {
       YiviTone.neutral => (palette.surface, palette.heading),
       YiviTone.info => (palette.tint, palette.link),
+      YiviTone.success => (palette.successSurface, palette.successPillInk),
       YiviTone.danger => (palette.tone(tone).$1, palette.errorText),
       _ => palette.tone(tone),
     };

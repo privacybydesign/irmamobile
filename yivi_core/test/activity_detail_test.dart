@@ -140,10 +140,19 @@ void main() {
     expect(find.text("You shared"), findsNothing);
     expect(find.byType(ActivityCredentialTile), findsOneWidget);
     expect(find.text("s.devries@werk.example"), findsOneWidget);
-    expect(
-      find.text("Fields that are not listed stayed on your phone."),
-      findsOne,
-    );
+    final note = find.text("Fields that are not listed stayed on your phone.");
+    expect(note, findsOne);
+    // The note's line starts where the text in the tile above it starts:
+    // 16 in from the tile's edge.
+    final tileLeft = tester.getTopLeft(find.byType(ActivityCredentialTile)).dx;
+    final noteIcon = find.byIcon(Icons.shield_outlined);
+    expect(tester.getTopLeft(noteIcon).dx, tileLeft + 16);
+    // So does the note above "Need help?".
+    final helpNote = find.textContaining("Yivi only passed on your data.");
+    expect(helpNote, findsOne);
+    expect(tester.getTopLeft(helpNote).dx, tileLeft + 16);
+    // No link to all activity with the party.
+    expect(find.textContaining("All activity with"), findsNothing);
     // The tile does not open anything.
     expect(
       find.descendant(

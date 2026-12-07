@@ -75,7 +75,7 @@ class IssuerSourceLine extends StatelessWidget {
                     child: Icon(
                       Icons.memory_rounded,
                       size: 16,
-                      color: palette.successText,
+                      color: palette.successInk,
                     ),
                   ),
                 ),

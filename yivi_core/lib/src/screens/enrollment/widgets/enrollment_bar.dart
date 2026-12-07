@@ -140,7 +140,7 @@ class EnrollmentBar extends StatelessWidget {
                     builder: (context, value, _) => FractionallySizedBox(
                       alignment: AlignmentDirectional.centerStart,
                       widthFactor: value,
-                      child: ColoredBox(color: palette.successText),
+                      child: ColoredBox(color: palette.successInk),
                     ),
                   ),
                 ),

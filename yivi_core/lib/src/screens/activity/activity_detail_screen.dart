@@ -1,9 +1,7 @@
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
-import "../../models/activity_query.dart";
 import "../../models/log_entry.dart";
-import "../../providers/activity_providers.dart";
 import "../../providers/wallet_cards_provider.dart";
 import "../../theme/yivi_palette.dart";
 import "../../util/adaptive_layout.dart";
@@ -22,22 +20,16 @@ class ActivityDetailsScreenArgs {
 
 /// The details of one log entry, as an ordinary page: it slides in from
 /// the side with a back button, and the back swipe closes it.
-class ActivityDetailsScreen extends ConsumerWidget {
+class ActivityDetailsScreen extends StatelessWidget {
   final LogInfo logEntry;
 
   ActivityDetailsScreen({required ActivityDetailsScreenArgs args})
     : logEntry = args.logEntry;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ActivityDetailPage(
+  Widget build(BuildContext context) => ActivityDetailPage(
     key: const Key("activity_detail_screen"),
     log: logEntry,
-    // "All activity with …": back to the Activity tab, asking about the
-    // party.
-    onAsk: (query) {
-      ref.read(activityLogProvider.notifier).setFilter(query);
-      Navigator.of(context).maybePop();
-    },
   );
 }
 
@@ -47,14 +39,12 @@ class ActivityDetailsScreen extends ConsumerWidget {
 /// happened and when, with its band.
 class ActivityDetailPage extends ConsumerStatefulWidget {
   final LogInfo log;
-  final ValueChanged<ActivityQuery> onAsk;
   final Widget leading;
   final List<Widget> actions;
 
   const ActivityDetailPage({
     super.key,
     required this.log,
-    required this.onAsk,
     this.leading = const YiviBackButton(),
     this.actions = const [],
   });
@@ -123,7 +113,6 @@ class _ActivityDetailPageState extends ConsumerState<ActivityDetailPage> {
             entry: entry,
             top: padding.top + YiviAppBar.contentTop,
             pictureKey: _pictureKey,
-            onAsk: widget.onAsk,
           ),
         ],
       ),
@@ -153,8 +142,6 @@ class ActivityDetailPane extends ConsumerWidget {
           top: padding.top,
           maxWidth: 560,
           compactHeader: usePhoneLandscape(context),
-          onAsk: (query) =>
-              ref.read(activityLogProvider.notifier).setFilter(query),
         ),
       ],
     );

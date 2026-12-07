@@ -118,10 +118,10 @@ class _LeafContent extends StatelessWidget {
     YiviThemeData theme,
   ) {
     if (node.mismatch) return YiviPalette.of(context).danger;
-    if (node.match) return YiviPalette.of(context).successText;
+    if (node.match) return YiviPalette.of(context).successTextInk;
     if (!node.hasCompareTo) return AttributeColors.of(context).value;
     return attributeValuesEqual(val, node.compareToValue)
-        ? YiviPalette.of(context).successText
+        ? YiviPalette.of(context).successTextInk
         : YiviPalette.of(context).danger;
   }
 
@@ -353,15 +353,16 @@ class _AgeChip extends StatelessWidget {
   static const double gap = 6;
   static const double _height = 30;
 
-  // Colours of the pills on board F_AgeConfirm, which no theme token has.
-  static const _overText = Color(0xFF00602A);
+  // The fill of the "not over" pill on board F_AgeConfirm, which no theme
+  // token has.
   static const _notOverSurface = Color(0xFFF2F0EE);
 
   @override
   Widget build(BuildContext context) {
     // The board's neutralDark is 4.14:1 on _notOverSurface, below the 4.5:1 of
     // WCAG 1.4.3.
-    final textColor = entry.over ? _overText : YiviPalette.of(context).heading;
+    final palette = YiviPalette.of(context);
+    final textColor = entry.over ? palette.successPillInk : palette.heading;
     return Semantics(
       excludeSemantics: true,
       label: context.tr(
@@ -372,8 +373,12 @@ class _AgeChip extends StatelessWidget {
         height: _height,
         padding: const .symmetric(horizontal: YiviSpace.x8 + YiviSpace.x4 / 2),
         decoration: BoxDecoration(
+          // In dark mode the light fill would sit under light text: the
+          // dark tint instead (#D9D6D4 on #2C2C2E, 9.6:1).
           color: entry.over
-              ? YiviPalette.of(context).successSurface
+              ? palette.successSurface
+              : palette.isDark
+              ? palette.tint
               : _notOverSurface,
           borderRadius: .circular(_height / 2),
         ),

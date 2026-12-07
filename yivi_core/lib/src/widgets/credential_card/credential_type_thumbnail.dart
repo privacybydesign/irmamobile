@@ -77,7 +77,7 @@ class CredentialTypeThumbnail extends StatelessWidget {
                 top: -check * 0.3,
                 child: CornerBadge(
                   icon: Icons.check_rounded,
-                  fill: palette.successText,
+                  fill: palette.successInk,
                   size: check,
                   iconSize: check * 0.6,
                   ink: palette.surface,

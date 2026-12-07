@@ -28,7 +28,7 @@ class ScanPill extends StatelessWidget {
       ScanState.found => (
         "qr_scanner.success.message",
         CupertinoIcons.checkmark_circle_fill,
-        palette.successText,
+        palette.successTextInk,
       ),
       ScanState.error => (
         "qr_scanner.error.message",
