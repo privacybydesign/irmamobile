@@ -49,19 +49,27 @@ class _NestedList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (var i = 0; i < nodes.length; i++)
-          _row(
-            context,
-            nodes[i],
-            isFirst: i == 0,
-            divider:
-                ctx.showDividers && i + 1 < nodes.length && _lined(nodes[i]),
-          ),
-      ],
+    // A row that lights up under the finger hides the lines next to it.
+    return RowHighlightGroup(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < nodes.length; i++)
+            RowHighlightSlot(
+              index: i,
+              child: _row(
+                context,
+                nodes[i],
+                isFirst: i == 0,
+                divider:
+                    ctx.showDividers &&
+                    i + 1 < nodes.length &&
+                    _lined(nodes[i]),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -87,7 +95,12 @@ class _NestedList extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         row,
-        Container(height: 1, color: AttributeColors.of(context).divider),
+        RowLine.below(
+          child: Container(
+            height: 1,
+            color: AttributeColors.of(context).divider,
+          ),
+        ),
       ],
     );
   }
@@ -140,6 +153,10 @@ class _FoldState extends State<_Fold> {
           minHeight: 60,
           open: open,
           onTap: ctx.foldable ? () => setState(() => _open = !_open) : null,
+          // Lit out to the card's edges, past its 16 at the sides; open,
+          // its values are under it, not a line.
+          bleed: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
+          onHighlightChanged: RowHighlight.of(context, bottom: !open),
         ),
         if (open)
           Padding(
@@ -171,7 +188,12 @@ class _FoldState extends State<_Fold> {
           )
         // The list's own line, as under every other row.
         else if (widget.divider)
-          Container(height: 1, color: AttributeColors.of(context).divider),
+          RowLine.below(
+            child: Container(
+              height: 1,
+              color: AttributeColors.of(context).divider,
+            ),
+          ),
       ],
     );
   }
@@ -190,6 +212,12 @@ class _FoldHeader extends StatelessWidget {
   final bool open;
   final VoidCallback? onTap;
 
+  /// How far past the row its press highlight reaches: out to the edges of
+  /// what it lies in, in [inkRadius] corners.
+  final EdgeInsets bleed;
+  final BorderRadius? inkRadius;
+  final ValueChanged<bool>? onHighlightChanged;
+
   const _FoldHeader({
     required this.title,
     this.titleMuted = false,
@@ -200,6 +228,9 @@ class _FoldHeader extends StatelessWidget {
     required this.minHeight,
     required this.open,
     required this.onTap,
+    this.bleed = EdgeInsets.zero,
+    this.inkRadius,
+    this.onHighlightChanged,
   });
 
   /// Marks a fold's heading, so readers of the list (and tests) can tell it
@@ -260,7 +291,13 @@ class _FoldHeader extends StatelessWidget {
       expanded: open,
       label: [title, if (count != null) "$count", ?summary].join(", "),
       excludeSemantics: true,
-      child: InkWell(onTap: onTap, child: row),
+      child: RowInk(
+        onTap: onTap!,
+        onHighlightChanged: onHighlightChanged,
+        bleed: bleed,
+        borderRadius: inkRadius,
+        child: row,
+      ),
     );
   }
 }
@@ -273,6 +310,14 @@ class _Box extends StatelessWidget {
   final int level;
   final Widget child;
   const _Box({super.key, required this.level, required this.child});
+
+  static const corner = Radius.circular(8);
+
+  /// Between the box's edge and what it holds.
+  static EdgeInsets padding(int level) => EdgeInsets.symmetric(
+    horizontal: level == 0 ? YiviSpace.x16 : YiviSpace.x12,
+    vertical: YiviSpace.x12 - YiviSpace.x4,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -290,16 +335,10 @@ class _Box extends StatelessWidget {
                     : const Color(0xFFF2F7FA))
               : palette.surface,
           shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(8)),
+            borderRadius: BorderRadius.all(corner),
           ),
         ),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: level == 0 ? YiviSpace.x16 : YiviSpace.x12,
-            vertical: YiviSpace.x12 - YiviSpace.x4,
-          ),
-          child: child,
-        ),
+        child: Padding(padding: padding(level), child: child),
       ),
     );
   }
@@ -365,6 +404,17 @@ class _ItemBoxState extends State<_ItemBox> {
               minHeight: 36,
               open: open,
               onTap: foldable ? () => setState(() => _open = !_open) : null,
+              // Lit out to the box's edges, in its corners: the top ones,
+              // and the bottom ones too when nothing is under it.
+              bleed: EdgeInsets.fromLTRB(
+                _Box.padding(widget.level).left,
+                _Box.padding(widget.level).top,
+                _Box.padding(widget.level).right,
+                open && body.isNotEmpty ? 0 : _Box.padding(widget.level).bottom,
+              ),
+              inkRadius: open && body.isNotEmpty
+                  ? const BorderRadius.vertical(top: _Box.corner)
+                  : const BorderRadius.all(_Box.corner),
             ),
           if (open && body.isNotEmpty)
             _BoxBody(nodes: body, level: widget.level, ctx: ctx),
@@ -394,7 +444,12 @@ class _BoxBody extends StatelessWidget {
       children: [
         for (final n in nodes)
           if (!isNestedNode(n))
-            _FlatRow(node: n, isFirst: false, ctx: ctx)
+            _FlatRow(
+              node: n,
+              isFirst: false,
+              ctx: ctx,
+              side: _Box.padding(level).left,
+            )
           else
             ..._nested(context, n as GroupNode),
       ],

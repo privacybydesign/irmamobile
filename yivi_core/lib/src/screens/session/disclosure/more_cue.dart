@@ -218,8 +218,12 @@ class _MoreCueState extends State<MoreCue> {
   }
 }
 
-/// "Nog 4 gegevens ↓": white, in the link colour, with a soft shadow.
+/// "Nog 4 gegevens ↓": white, in the link colour, with a soft shadow. Its
+/// text grows at most to [maxTextScale], so at the largest text it stays a
+/// small pill above the button.
 class _Pill extends StatelessWidget {
+  static const maxTextScale = 1.5;
+
   final int count;
   final VoidCallback onTap;
 
@@ -260,25 +264,28 @@ class _Pill extends StatelessWidget {
                 ),
               ],
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 8,
-              children: [
-                Flexible(
-                  child: Text(
-                    text,
-                    textAlign: TextAlign.center,
-                    style: palette
-                        .body(14.5, weight: FontWeight.w600)
-                        .copyWith(height: 20 / 14.5, color: palette.link),
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: maxTextScale,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 8,
+                children: [
+                  Flexible(
+                    child: Text(
+                      text,
+                      textAlign: TextAlign.center,
+                      style: palette
+                          .body(14.5, weight: FontWeight.w600)
+                          .copyWith(height: 20 / 14.5, color: palette.link),
+                    ),
                   ),
-                ),
-                Icon(
-                  Icons.arrow_downward_rounded,
-                  size: 14,
-                  color: palette.link,
-                ),
-              ],
+                  Icon(
+                    Icons.arrow_downward_rounded,
+                    size: 14,
+                    color: palette.link,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

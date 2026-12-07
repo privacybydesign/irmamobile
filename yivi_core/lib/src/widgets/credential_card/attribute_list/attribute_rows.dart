@@ -5,10 +5,15 @@ class _FlatRow extends StatelessWidget {
   // The first row of the list: nothing is drawn above it.
   final bool isFirst;
   final _Ctx ctx;
+
+  /// How far the edge of what the row lies in (the card, a box) is past
+  /// its sides: where a pressable part of it lights up to.
+  final double side;
   const _FlatRow({
     required this.node,
     required this.isFirst,
     required this.ctx,
+    this.side = YiviSpace.x16,
   });
 
   // Space above and below a row in the document layout.
@@ -20,7 +25,7 @@ class _FlatRow extends StatelessWidget {
     return AttributeRowMark(
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: pad),
-        child: _RowContent(node: node, isFirst: isFirst, ctx: ctx),
+        child: _RowContent(node: node, isFirst: isFirst, ctx: ctx, side: side),
       ),
     );
   }
@@ -35,17 +40,19 @@ class _RowContent extends StatelessWidget {
   // The first row of the list: nothing is drawn above it.
   final bool isFirst;
   final _Ctx ctx;
+  final double side;
   const _RowContent({
     required this.node,
     required this.isFirst,
     required this.ctx,
+    required this.side,
   });
 
   @override
   Widget build(BuildContext context) {
     return switch (node) {
       RowNode n => _LeafContent(node: n, ctx: ctx),
-      AgeNode n => _AgeContent(node: n, layout: ctx.layout),
+      AgeNode n => _AgeContent(node: n, layout: ctx.layout, side: side),
       PrimArrayNode n => _PrimArrayContent(node: n),
       // Only a header without values gets here (see rowDrawsBorder).
       GroupNode n => Text(n.label ?? "", style: attributeLabelStyle(context)),
@@ -250,7 +257,12 @@ class _FoundRow extends StatelessWidget {
 class _AgeContent extends StatefulWidget {
   final AgeNode node;
   final CredentialCardLayout layout;
-  const _AgeContent({required this.node, required this.layout});
+  final double side;
+  const _AgeContent({
+    required this.node,
+    required this.layout,
+    required this.side,
+  });
 
   @override
   State<_AgeContent> createState() => _AgeContentState();
@@ -323,6 +335,7 @@ class _AgeContentState extends State<_AgeContent> {
         ],
         if (canExpand)
           _AgeToggle(
+            side: widget.side,
             expanded: _expanded,
             onTap: () => setState(() => _expanded = !_expanded),
           ),
@@ -383,7 +396,14 @@ class _AgeChip extends StatelessWidget {
 class _AgeToggle extends StatelessWidget {
   final bool expanded;
   final VoidCallback onTap;
-  const _AgeToggle({required this.expanded, required this.onTap});
+
+  /// How far past its sides the row's press highlight reaches.
+  final double side;
+  const _AgeToggle({
+    required this.expanded,
+    required this.onTap,
+    required this.side,
+  });
 
   static const double _minHeight = 44;
 
@@ -392,9 +412,14 @@ class _AgeToggle extends StatelessWidget {
     return Semantics(
       button: true,
       expanded: expanded,
-      child: InkWell(
+      // The whole width lights up, out to the card's edges, as a row; the
+      // end of the age's row: the line under it gives way meanwhile.
+      child: RowInk(
         onTap: onTap,
-        child: ConstrainedBox(
+        onHighlightChanged: RowHighlight.of(context, top: false),
+        bleed: EdgeInsets.symmetric(horizontal: side),
+        child: Container(
+          width: double.infinity,
           constraints: const BoxConstraints(minHeight: _minHeight),
           child: Row(
             mainAxisSize: .min,

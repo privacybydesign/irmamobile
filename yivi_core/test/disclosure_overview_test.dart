@@ -718,6 +718,25 @@ void main() {
       expect(fade.bottom, closeTo(bar.top + BottomBarBase.fadeHeight, 0.5));
     });
 
+    testWidgets("the largest text: the pill's text at most 1.5 times", (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 3.1;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _pump(tester, _session(_long()), size: low, inFlow: true);
+      expect(tester.takeException(), isNull);
+      final more = find.byKey(DisclosureKeys.more);
+      expect(more, findsOneWidget);
+      final text = find.descendant(of: more, matching: find.byType(Text));
+      final scaler = MediaQuery.textScalerOf(tester.element(text));
+      expect(scaler.scale(14.5), closeTo(14.5 * 1.5, 0.01));
+      // A small pill, one line high, above the button.
+      final rect = tester.getRect(more);
+      final button = tester.getRect(find.byKey(DisclosureKeys.button));
+      expect(rect.height, lessThanOrEqualTo(44));
+      expect(rect.bottom, lessThan(button.top));
+    });
+
     testWidgets("a tap scrolls a screen on, less 320; the count follows", (
       tester,
     ) async {

@@ -44,6 +44,15 @@ void main() {
     ) async {
       var toggleFinder = find.byKey(Key(key));
       await tester.scrollUntilVisible(toggleFinder.hitTestable(), 50);
+      // scrollUntilVisible ends with Scrollable.ensureVisible, which puts the
+      // row's top at the top of the scroll view: under the app bar that
+      // floats over the page, where a tap on its centre may hit the bar.
+      // Bring the row to the middle of the page instead.
+      await Scrollable.ensureVisible(
+        tester.element(toggleFinder),
+        alignment: 0.5,
+      );
+      await tester.pumpAndSettle();
 
       // Find the actual Switch in the ToggleTile
       var switchFinder = find.descendant(

@@ -9,6 +9,7 @@ import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../../util/i18n.dart";
 import "../surfaces/base64_image.dart";
+import "../surfaces/row_highlight.dart";
 import "../surfaces/status_chip.dart";
 import "../text/search_mark.dart";
 import "../text/translated_text.dart";

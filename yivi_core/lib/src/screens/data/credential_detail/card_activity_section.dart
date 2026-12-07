@@ -97,7 +97,13 @@ class CardActivitySection extends ConsumerWidget {
                     ),
                   ),
                 if (more)
-                  _SeeAll(credential: credential, total: activity.total),
+                  RowHighlightSlot(
+                    index: entries.length,
+                    child: _SeeAll(
+                      credential: credential,
+                      total: activity.total,
+                    ),
+                  ),
                 // A card whose issuance is not in the log: when it was added.
                 if (entries.isEmpty && issued != null)
                   _AddedRow(date: printableDate(issued, context.lang)),
@@ -131,13 +137,16 @@ class _SeeAll extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final palette = YiviPalette.of(context);
-    return InkWell(
+    // Lit on a Material of its own, over the card; the line above it gives
+    // way meanwhile.
+    return RowInk(
       key: const Key("card_activity_see_all"),
       onTap: () => _askActivityTab(
         context,
         ref,
         ActivityQuery(card: ActivityCardRef.of(credential)),
       ),
+      onHighlightChanged: RowHighlight.of(context),
       child: SizedBox(
         height: 48,
         child: Center(

@@ -149,6 +149,43 @@ void main() {
     expect(summary, findsOneWidget);
   });
 
+  testWidgets("held, the summary row lights up as a row, over the card", (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: DrivingLicenceCategoriesTable(view: view),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final toggle = find.byKey(_toggleKey);
+    // On a Material of its own, so the highlight is not hidden under a card
+    // without one; it reaches the card's edges, 16 past the row.
+    expect(
+      find.descendant(of: toggle, matching: find.byType(Material)),
+      findsOneWidget,
+    );
+    final ink = find.descendant(of: toggle, matching: find.byType(InkWell));
+    expect(tester.getSize(ink).width, tester.getSize(toggle).width + 32);
+    expect(tester.getRect(ink).left, tester.getRect(toggle).left - 16);
+    double line() => tester
+        .widget<AnimatedOpacity>(
+          find.descendant(of: toggle, matching: find.byType(AnimatedOpacity)),
+        )
+        .opacity;
+    expect(line(), 1);
+    final press = await tester.startGesture(tester.getCenter(toggle));
+    await tester.pump(const Duration(milliseconds: 300));
+    // Its line above gives way while it is lit, and comes back after.
+    expect(line(), 0);
+    await press.cancel();
+    await tester.pumpAndSettle();
+    expect(line(), 1);
+  });
+
   testWidgets("columns do not shift when expanding to longer codes", (
     tester,
   ) async {

@@ -40,7 +40,7 @@ class RequestorTrustStyle {
         trust: trust,
         badge: palette.successInk,
         pillFill: palette.successSurface,
-        pillInk: palette.successInk,
+        pillInk: palette.successPillInk,
         label: context.tr("share.trust.pill.yivi"),
       ),
       RequestorTrust.elsewhere => RequestorTrustStyle._(
@@ -352,7 +352,10 @@ class RequestorCard extends StatelessWidget {
     required bool chevron,
   }) {
     final palette = YiviPalette.of(context);
-    final ink = style.badge ?? palette.secondaryText;
+    // The label is text: in dark mode the badge green is too dark for it.
+    final ink = style.trust == RequestorTrust.yivi
+        ? palette.successTextInk
+        : style.badge ?? palette.secondaryText;
     return DecoratedBox(
       key: const Key("session_requestor_header"),
       decoration: SurfaceCard.decoration(context),

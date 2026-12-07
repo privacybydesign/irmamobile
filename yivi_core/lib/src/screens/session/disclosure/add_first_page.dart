@@ -505,7 +505,7 @@ TextStyle _subStyle(YiviPalette palette, _Tone tone, double size) => palette
     .copyWith(
       color: switch (tone) {
         _Tone.plain => palette.secondaryText,
-        _Tone.ok => palette.successInk,
+        _Tone.ok => palette.successTextInk,
         _Tone.bad => palette.errorText,
       },
     );

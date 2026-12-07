@@ -1,3 +1,6 @@
+import "dart:math" as math;
+
+import "package:flutter/rendering.dart";
 import "package:flutter/scheduler.dart";
 import "package:material_ui/material_ui.dart";
 
@@ -199,4 +202,145 @@ class _SlotScope extends InheritedWidget {
   @override
   bool updateShouldNotify(_SlotScope oldWidget) =>
       rows != oldWidget.rows || index != oldWidget.index;
+}
+
+/// A pressable row inside a card's padding that lights up as every other
+/// row: the theme's grey press highlight, on a Material of its own, so it is
+/// drawn over the card and not under it. The highlight reaches [bleed] past
+/// the row on each side, out to the card's edges, in [borderRadius] corners
+/// (where the card does not clip it itself); the row keeps its own size and
+/// place. [onHighlightChanged] is usually [RowHighlight.of], so the lines
+/// next to the row give way while it is lit.
+class RowInk extends StatelessWidget {
+  final VoidCallback onTap;
+  final ValueChanged<bool>? onHighlightChanged;
+  final EdgeInsets bleed;
+  final BorderRadius? borderRadius;
+  final Widget child;
+
+  const RowInk({
+    super.key,
+    required this.onTap,
+    this.onHighlightChanged,
+    this.bleed = EdgeInsets.zero,
+    this.borderRadius,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = Material(
+      type: MaterialType.transparency,
+      borderRadius: borderRadius,
+      clipBehavior: borderRadius == null ? Clip.none : Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        onHighlightChanged: onHighlightChanged,
+        child: Padding(padding: bleed, child: child),
+      ),
+    );
+    if (bleed == EdgeInsets.zero) return ink;
+    return _Bleed(bleed: bleed, child: ink);
+  }
+}
+
+/// Lays [child] out [bleed] larger than the room it is given and draws it
+/// that much further out, while taking only the room of the child less
+/// [bleed] itself: the child spills over its neighbours' padding.
+class _Bleed extends SingleChildRenderObjectWidget {
+  final EdgeInsets bleed;
+
+  const _Bleed({required this.bleed, required super.child});
+
+  @override
+  _RenderBleed createRenderObject(BuildContext context) => _RenderBleed(bleed);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderBleed renderObject) {
+    renderObject.bleed = bleed;
+  }
+}
+
+class _RenderBleed extends RenderProxyBox {
+  _RenderBleed(this._bleed);
+
+  EdgeInsets _bleed;
+  set bleed(EdgeInsets value) {
+    if (value == _bleed) return;
+    _bleed = value;
+    markNeedsLayout();
+  }
+
+  Offset get _shift => Offset(-_bleed.left, -_bleed.top);
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      math.max(0, super.computeMinIntrinsicWidth(height) - _bleed.horizontal);
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      math.max(0, super.computeMaxIntrinsicWidth(height) - _bleed.horizontal);
+
+  @override
+  double computeMinIntrinsicHeight(double width) => math.max(
+    0,
+    super.computeMinIntrinsicHeight(width + _bleed.horizontal) -
+        _bleed.vertical,
+  );
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => math.max(
+    0,
+    super.computeMaxIntrinsicHeight(width + _bleed.horizontal) -
+        _bleed.vertical,
+  );
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final child = this.child;
+    if (child == null) return constraints.smallest;
+    final size = child.getDryLayout(_inflate(constraints));
+    return constraints.constrain(_bleed.deflateSize(size));
+  }
+
+  BoxConstraints _inflate(BoxConstraints c) => BoxConstraints(
+    minWidth: c.minWidth + _bleed.horizontal,
+    maxWidth: c.maxWidth + _bleed.horizontal,
+    minHeight: c.minHeight + _bleed.vertical,
+    maxHeight: c.maxHeight + _bleed.vertical,
+  );
+
+  @override
+  void performLayout() {
+    final child = this.child;
+    if (child == null) {
+      size = constraints.smallest;
+      return;
+    }
+    child.layout(_inflate(constraints), parentUsesSize: true);
+    size = constraints.constrain(_bleed.deflateSize(child.size));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final child = this.child;
+    if (child != null) context.paintChild(child, offset + _shift);
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    final child = this.child;
+    if (child == null) return false;
+    return result.addWithPaintOffset(
+      offset: _shift,
+      position: position,
+      hitTest: (result, transformed) =>
+          child.hitTest(result, position: transformed),
+    );
+  }
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) {
+    transform.translateByDouble(_shift.dx, _shift.dy, 0, 1);
+  }
 }

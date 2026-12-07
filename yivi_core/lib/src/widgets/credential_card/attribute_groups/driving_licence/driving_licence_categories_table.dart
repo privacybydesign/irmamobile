@@ -10,6 +10,7 @@ import "../../../../theme/yivi_motion.dart";
 import "../../../../theme/yivi_palette.dart";
 import "../../../../theme/yivi_space.dart";
 import "../../../../util/i18n.dart";
+import "../../../surfaces/row_highlight.dart";
 import "../attribute_group.dart";
 import "../attribute_value_formatting.dart";
 import "driving_licence_categories_renderer.dart";
@@ -51,6 +52,9 @@ class _DrivingLicenceCategoriesTableState
 
   // Set by a toggle; consumed when the table has finished resizing.
   var _revealPending = false;
+
+  // The summary row is lit under the finger: the line above it gives way.
+  var _toggleLit = false;
 
   void _toggle() {
     setState(() {
@@ -167,41 +171,58 @@ class _DrivingLicenceCategoriesTableState
         ? t("show_less")
         : "+ ${context.plural("$_prefix.not_held_count", hidden)}";
 
+    // The end of the licence's row: the line under the row gives way while
+    // it is lit, and so does its own line above it.
+    final outer = RowHighlight.of(context, top: false);
     return Semantics(
       button: true,
       expanded: _expanded,
-      child: InkWell(
+      // Lit out to the card's edges, past its 16 at the sides.
+      child: RowInk(
         key: const Key("driving_licence_categories_toggle"),
         onTap: _toggle,
-        child: Container(
-          decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(color: AttributeColors.of(context).divider),
+        onHighlightChanged: (lit) {
+          if (lit != _toggleLit) setState(() => _toggleLit = lit);
+          outer?.call(lit);
+        },
+        bleed: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AnimatedOpacity(
+              opacity: _toggleLit ? 0 : 1,
+              duration: RowHighlight.fade,
+              child: Container(
+                height: 1,
+                color: AttributeColors.of(context).divider,
+              ),
             ),
-          ),
-          padding: const EdgeInsets.symmetric(vertical: YiviSpace.x8),
-          child: Row(
-            children: [
-              // In the link colour, so it reads as tappable.
-              Expanded(
-                child: Text(
-                  label,
-                  style: attributeLabelStyle(
-                    context,
-                  ).copyWith(color: YiviPalette.of(context).link),
-                ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: YiviSpace.x8),
+              child: Row(
+                children: [
+                  // In the link colour, so it reads as tappable.
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: attributeLabelStyle(
+                        context,
+                      ).copyWith(color: YiviPalette.of(context).link),
+                    ),
+                  ),
+                  AnimatedRotation(
+                    turns: _expanded ? 0.5 : 0,
+                    duration: YiviMotion.duration(context, _resizeDuration),
+                    child: Icon(
+                      Icons.expand_more,
+                      size: 20,
+                      color: YiviPalette.of(context).link,
+                    ),
+                  ),
+                ],
               ),
-              AnimatedRotation(
-                turns: _expanded ? 0.5 : 0,
-                duration: YiviMotion.duration(context, _resizeDuration),
-                child: Icon(
-                  Icons.expand_more,
-                  size: 20,
-                  color: YiviPalette.of(context).link,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
