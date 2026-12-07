@@ -157,9 +157,9 @@ void main() {
         duration: const Duration(milliseconds: 750),
       );
 
-      // Enter new PIN (again) and continue
+      // Enter new PIN again, on the same page: once every slot is filled it
+      // checks itself (there is no Next button).
       await enterPin(tester, longPin);
-      await tester.tapAndSettle(nextButtonFinder);
 
       // Expect confirm change pin dialog
       final confirmPinResetDialogFinder = find.byType(YiviDialog);
@@ -238,7 +238,7 @@ void main() {
       await enterPin(tester, shortPin);
       await tester.tapAndSettle(nextButtonFinder);
 
-      // Re-enter new pin and press next
+      // Re-enter new pin: it checks itself once full
       await enterPin(tester, shortPin);
 
       await tester.waitFor(confirmPinResetDialogFinder);
