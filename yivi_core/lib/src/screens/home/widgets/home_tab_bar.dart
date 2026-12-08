@@ -393,10 +393,9 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
   int get _selectedPlace =>
       _tabAt(homeTabs.indexWhere((t) => t.$1 == widget.selectedTab));
 
-  /// The labels, large text capped at twice the size, so icon and label
-  /// stay inside the bar.
-  TextScaler _scaler(BuildContext context) =>
-      MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 2);
+  /// The labels keep their size at any system text size, as iOS's own tab
+  /// bars do: the bar stays the same and the labels inside it.
+  TextScaler _scaler(BuildContext context) => TextScaler.noScaling;
 
   TextStyle _labelStyle(YiviPalette palette) => palette
       .body(_labelSize, weight: FontWeight.w600)
@@ -1731,6 +1730,8 @@ class _Tab extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
+              // The same size at any system text size, as iOS's tab bars.
+              textScaler: TextScaler.noScaling,
               style: palette
                   .body(
                     labelSize,

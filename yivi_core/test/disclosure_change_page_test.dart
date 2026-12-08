@@ -86,7 +86,8 @@ void main() {
     expect(_page, findsOneWidget);
     expect(find.text("Kies wat je deelt"), findsWidgets);
     expect(find.text("Uit deze kaartjes komen je gegevens."), findsOneWidget);
-    expect(find.text("Dit deel je"), findsOneWidget);
+    // No "Dit deel je" heading: the title says it.
+    expect(find.text("Dit deel je"), findsNothing);
     expect(find.byKey(const Key("change_card_0")), findsOneWidget);
     expect(find.byKey(const Key("change_card_1")), findsOneWidget);
     expect(find.text("Paspoort"), findsWidgets);

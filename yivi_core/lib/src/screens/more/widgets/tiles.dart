@@ -151,7 +151,8 @@ class ToggleTile extends StatelessWidget {
         trailing: CupertinoSwitch(
           value: value,
           onChanged: toggle,
-          activeTrackColor: YiviPalette.of(context).primary,
+          // On is green, as the app's other done marks, in both themes.
+          activeTrackColor: YiviPalette.successMark,
         ),
       ),
     );

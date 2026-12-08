@@ -18,6 +18,7 @@ import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/bars/compact_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/credential_card/attribute_groups/attribute_group.dart";
+import "../../../widgets/credential_card/attribute_groups/attribute_value_formatting.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/credential_card/card_attribute_list.dart";
 import "../../../widgets/credential_card/delete_credential_confirmation_dialog.dart";
@@ -546,7 +547,11 @@ class _Details extends ConsumerWidget {
                   context.tr("credential.sharable_count", {
                     "count": "$sharable",
                   }),
-                  style: palette.body(14, weight: FontWeight.w600),
+                  // As the values in the details above.
+                  style: attributeValueStyle(
+                    context,
+                    AttributeColors.of(context).value,
+                  ),
                 ),
                 Text(
                   context.tr("wallet.detail.sharable_explanation"),

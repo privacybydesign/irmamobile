@@ -140,6 +140,29 @@ void main() {
     expect(records.every((r) => r["read"] == true), isTrue);
   });
 
+  testWidgets("the tab labels keep their size at large system text", (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pump(tester);
+    final label = find.descendant(
+      of: find.byKey(const Key("nav_button_activity")),
+      matching: find.byType(Text),
+    );
+    final labels = [
+      ...tester.widgetList<Text>(label),
+      ...tester.widgetList<Text>(
+        find.byWidgetPredicate((w) => w is Text && w.data == "Activity"),
+      ),
+    ];
+    expect(labels, isNotEmpty);
+    for (final text in labels) {
+      expect(text.textScaler, TextScaler.noScaling);
+    }
+    await leave(tester);
+  });
+
   testWidgets("tapping the tab that is open keeps it open", (tester) async {
     await pump(tester);
     await tapTab(tester, "activity");

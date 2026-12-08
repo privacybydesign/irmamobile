@@ -2,6 +2,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
+import "../bars/app_bar.dart";
 import "../buttons/press_scale.dart";
 import "../layout/centred_max_width.dart";
 import "../layout/tab_layout.dart";
@@ -13,8 +14,9 @@ import "../surfaces/surface.dart";
 /// [ScaffoldMessenger], so it queues with other toasts and is announced by
 /// screen readers.
 ///
-/// [atTop]: under the status bar instead, for a screen whose bottom is full
-/// (the PIN screen, with its keypad and link).
+/// [atTop]: under the bar instead, for a screen whose bottom is full (the
+/// PIN screen, with its keypad and link). Under the bar's buttons, not over
+/// them: the PIN screen's QR scanner button stays free to tap.
 ///
 /// [action]: a link at its end, such as "Undo"; the toast then stays longer.
 void showAppToast(
@@ -46,11 +48,13 @@ void Function(String message, {Key? key, ToastAction? action}) appToastFor(
   // the bottom of the safe area (a floating snack bar already keeps out of
   // it).
   // At the top: a floating snack bar is placed from the bottom, so from
-  // there it is the screen less the status bar, a gap and its own height.
+  // there it is the screen less the status bar, the bar, a gap and its own
+  // height.
   final media = MediaQuery.of(context);
   final bottom = atTop
       ? media.size.height -
             media.padding.top -
+            YiviAppBar.toolbarHeight -
             media.padding.bottom -
             8 -
             _toastHeight

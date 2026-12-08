@@ -66,11 +66,10 @@
       "years-1": "{count} jaar geleden",
       "years-2": "{count} jaar geleden"
     },
-    "chip_new": "Nieuw",
     "not_checked": "Onbekende partij · {host}",
     "unknown_party": "Onbekende partij",
     "query": {
-      "search_hint": "Zoek op kaartje, partij of gegeven",
+      "search_hint": "Zoek op kaartje, gegeven of partij",
       "cancel": "Annuleer",
       "filter": "Filter",
       "filter_active": "Filter, {count} actief",
@@ -1307,7 +1306,7 @@
     }
   },
   "wallet": {
-    "search_placeholder": "Zoek op kaartjes, gegevens of uitgevers",
+    "search_placeholder": "Zoek op kaartje, gegeven of uitgever",
     "clear_search": "Wis zoekopdracht",
     "search_cancel": "Annuleer",
     "add_data": "Voeg gegevens toe",

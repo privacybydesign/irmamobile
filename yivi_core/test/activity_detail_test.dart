@@ -207,7 +207,8 @@ void main() {
   testWidgets("received and deleted read differently", (tester) async {
     await pump(tester, _log(LogType.issuance));
     expect(find.text("Received from"), findsOneWidget);
-    expect(find.text("New"), findsOneWidget);
+    // A received card carries no "New" chip: the header says it.
+    expect(find.text("New"), findsNothing);
     // No note: the header says it.
     expect(find.byIcon(Icons.shield_outlined), findsNothing);
 

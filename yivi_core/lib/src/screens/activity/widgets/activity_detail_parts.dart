@@ -406,7 +406,7 @@ class ActivitySectionLabel extends StatelessWidget {
 }
 
 /// One card of a log entry, as a share screen tile: small card art, its
-/// name and issuer, "New" or "Deleted", and the values in the log (only the
+/// name and issuer, "Deleted" when it was, and the values in the log (only the
 /// shared ones for a disclosure).
 class ActivityCredentialTile extends StatelessWidget {
   final LogCredential credential;
@@ -418,10 +418,6 @@ class ActivityCredentialTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final chip = switch (card.role) {
-      ActivityRole.received => StatusChip(
-        label: context.tr("activity.chip_new"),
-        tone: YiviTone.success,
-      ),
       ActivityRole.deleted => StatusChip(
         label: context.tr("activity.kind.deleted"),
         tone: YiviTone.danger,

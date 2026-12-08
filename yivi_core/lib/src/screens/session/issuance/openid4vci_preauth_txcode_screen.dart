@@ -153,6 +153,9 @@ class _OpenID4VCIPreAuthTxCodeScreenState
             style: palette.body(16).copyWith(height: 24 / 16),
           ),
         ),
+        // The room a label above the field had: the heading says what goes
+        // in it, as on the e-mail code step.
+        const SizedBox(height: YiviSpace.x24),
         _buildInput(context, length, codeInvalid),
         if (codeInvalid)
           FieldError(
@@ -160,7 +163,6 @@ class _OpenID4VCIPreAuthTxCodeScreenState
               "issuance.pre-authorized_code.tx_code_screen.invalid_code_error",
               remainingAttempts,
             ),
-            align: length != null ? TextAlign.center : TextAlign.start,
           ),
       ],
     );
@@ -213,61 +215,64 @@ class _OpenID4VCIPreAuthTxCodeScreenState
   }
 
   Widget _buildInput(BuildContext context, int? length, bool codeInvalid) {
+    // What a screen reader says of the field; no label is shown.
     const labelKey = "issuance.pre-authorized_code.tx_code_screen.label";
 
-    // A known length: a box per character, sent once all are in.
+    // A known length: a box per character from the left edge, sent once all
+    // are in.
     if (length != null) {
-      return ContactCodeField(
-        fieldKey: const Key("openid4vci_tx_code_input_field"),
-        controller: _textController,
-        focusNode: _focusNode,
-        length: length,
-        invalid: codeInvalid,
-        labelKey: labelKey,
-        keyboardType: _keyboardType,
-        inputFormatters: _inputFormatters,
-        onCompleted: widget.onSubmit,
+      return Semantics(
+        label: context.tr(labelKey),
+        child: ContactCodeField(
+          showLabel: false,
+          spread: true,
+          fieldKey: const Key("openid4vci_tx_code_input_field"),
+          controller: _textController,
+          focusNode: _focusNode,
+          length: length,
+          invalid: codeInvalid,
+          keyboardType: _keyboardType,
+          inputFormatters: _inputFormatters,
+          onCompleted: widget.onSubmit,
+        ),
       );
     }
 
     // Any length: one wide field, sent with Continue.
     final palette = YiviPalette.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const ContactFieldLabel(labelKey),
-        TextField(
-          controller: _textController,
-          key: const Key("openid4vci_tx_code_input_field"),
-          focusNode: _focusNode,
-          autocorrect: false,
-          autofocus: true,
-          keyboardType: _keyboardType,
-          inputFormatters: _inputFormatters,
-          cursorColor: palette.link,
-          style: palette
-              .display(26)
-              .copyWith(letterSpacing: 26 * 0.4, color: palette.heading),
-          decoration: InputDecoration(
-            filled: true,
-            fillColor: palette.surface,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 20,
-              vertical: YiviSpace.x16,
-            ),
-            enabledBorder: pillFieldBorder(
-              codeInvalid ? palette.danger : palette.outline,
-            ),
-            focusedBorder: pillFieldBorder(
-              codeInvalid ? palette.danger : palette.link,
-            ),
+    return Semantics(
+      label: context.tr(labelKey),
+      child: TextField(
+        controller: _textController,
+        key: const Key("openid4vci_tx_code_input_field"),
+        focusNode: _focusNode,
+        autocorrect: false,
+        autofocus: true,
+        keyboardType: _keyboardType,
+        inputFormatters: _inputFormatters,
+        cursorColor: palette.link,
+        style: palette
+            .display(26)
+            .copyWith(letterSpacing: 26 * 0.4, color: palette.heading),
+        decoration: InputDecoration(
+          filled: true,
+          fillColor: palette.surface,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 20,
+            vertical: YiviSpace.x16,
           ),
-          onChanged: (_) => setState(() {}),
-          onSubmitted: (value) {
-            if (value.isNotEmpty) widget.onSubmit(value);
-          },
+          enabledBorder: pillFieldBorder(
+            codeInvalid ? palette.danger : palette.outline,
+          ),
+          focusedBorder: pillFieldBorder(
+            codeInvalid ? palette.danger : palette.link,
+          ),
         ),
-      ],
+        onChanged: (_) => setState(() {}),
+        onSubmitted: (value) {
+          if (value.isNotEmpty) widget.onSubmit(value);
+        },
+      ),
     );
   }
 

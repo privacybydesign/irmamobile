@@ -229,8 +229,13 @@ class _SheetPageState extends State<SheetPage> {
           bar.localToGlobal(Offset(0, bar.size.height)).dy;
     }
     if (heading != null && bar != null) {
+      // As a page's bar ([headerUnderBar]): the title comes as the last of
+      // the heading goes under the bar, not once it has been gone a while.
       final bottom = heading.localToGlobal(Offset(0, heading.size.height)).dy;
-      _past.value = bottom < bar.localToGlobal(Offset(0, bar.size.height)).dy;
+      _past.value =
+          bottom <
+          bar.localToGlobal(Offset(0, bar.size.height)).dy +
+              headerUnderBarBelowBand;
       return false;
     }
     final afterScroll = switch (widget.title.reveal) {

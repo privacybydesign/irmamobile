@@ -163,6 +163,7 @@ class Flight {
     Curve curve = YiviMotion.carry,
     double lift = liftCard,
     BorderRadius radius = BorderRadius.zero,
+    BorderRadius Function(Size size)? shadowRadius,
     BoxShadow shadow = const BoxShadow(
       color: Color(0x38102846),
       blurRadius: 34,
@@ -207,6 +208,7 @@ class Flight {
         curve: curve,
         lift: lift,
         radius: radius,
+        shadowRadius: shadowRadius,
         shadow: shadow,
         copyKey: copyKey,
         wrap: wrap,
@@ -336,6 +338,11 @@ class _Flying extends StatefulWidget {
   final Curve curve;
   final double lift;
   final BorderRadius radius;
+
+  /// The corners of the shadow at the copy's size, for a copy with corners
+  /// of its own that grow with it (a card): the shadow then follows them,
+  /// not a square box round them. [radius] when null.
+  final BorderRadius Function(Size size)? shadowRadius;
   final BoxShadow shadow;
   final Key? copyKey;
   final VoidCallback onDone;
@@ -359,6 +366,7 @@ class _Flying extends StatefulWidget {
     required this.curve,
     required this.lift,
     required this.radius,
+    this.shadowRadius,
     required this.shadow,
     required this.copyKey,
     required this.onDone,
@@ -490,7 +498,9 @@ class _FlyingState extends State<_Flying> with SingleTickerProviderStateMixin {
                     scale: scale,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        borderRadius: widget.radius,
+                        borderRadius:
+                            widget.shadowRadius?.call(frame.rect.size) ??
+                            widget.radius,
                         boxShadow: up == 0 ? null : [widget.shadow.scale(up)],
                       ),
                       // Its corners rounded all round, also where a copy

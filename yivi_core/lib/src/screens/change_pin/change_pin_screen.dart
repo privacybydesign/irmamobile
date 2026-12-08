@@ -134,7 +134,7 @@ class _EnterOldPin extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return YiviPinScaffold(
       appBar: YiviAppBar(
-        titleString: "",
+        titleTranslationKey: "settings.change_pin",
         leading: YiviBackButton(onTap: context.goSettingsScreen),
       ),
       body: PinEntry(
@@ -175,7 +175,7 @@ class _NewPin extends StatelessWidget {
       },
       child: YiviPinScaffold(
         appBar: YiviAppBar(
-          titleString: "",
+          titleTranslationKey: "settings.change_pin",
           leading: YiviBackButton(onTap: onBack),
         ),
         body: PinEntry(

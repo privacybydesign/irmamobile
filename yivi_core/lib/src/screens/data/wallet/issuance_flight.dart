@@ -109,6 +109,9 @@ class IssuanceFlight {
       duration: duration,
       lift: Flight.liftCarried,
       shadow: Flight.shadowCarried,
+      // The shadow rounded as the card, at every size on the way: a square
+      // one showed round the corners as it landed.
+      shadowRadius: (size) => CredentialCardArt.radiusFor(size.width),
       copyKey: const Key("issuance_flight_card"),
       copy: (context, frame) =>
           CredentialCardArt(credential: card, width: frame.size.width),

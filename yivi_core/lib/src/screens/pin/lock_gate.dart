@@ -176,8 +176,14 @@ class _LockGateState extends ConsumerState<LockGate> with RebuildWhenSafe {
                           // on top of PinScreen, and the scanner queues
                           // the pointer for `PendingPointerListener` to
                           // pick up after PIN unlock.
-                          onTap: () =>
-                              openQrCodeScanner(innerCtx, lockScreen: true),
+                          // The logout confirmation goes: it would stay
+                          // over the scanner.
+                          onTap: () {
+                            ScaffoldMessenger.of(
+                              innerCtx,
+                            ).removeCurrentSnackBar();
+                            openQrCodeScanner(innerCtx, lockScreen: true);
+                          },
                         ),
                       ),
                     ),

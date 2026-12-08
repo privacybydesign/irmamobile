@@ -138,22 +138,27 @@ class _DisclosureChangePageState extends ConsumerState<DisclosureChangePage> {
     final items = <Widget>[];
     final drawn = <String>{};
     String? heading;
+    var first = true;
     for (final (i, choice) in plan.choices.indexed) {
       final card = cards[i];
       final item = optional[i];
       if (card == null && item == null) continue;
+      // What is shared has no heading here: the title says it.
       final head = choice.optional
           ? t("share.optional.heading")
-          : t(
-              signing
-                  ? "share.section.with_signature"
-                  : "share.section.you_share",
-            );
-      if (head != heading) {
+          : signing
+          ? t("share.section.with_signature")
+          : null;
+      if (first || head != heading) {
         // The first under the title as close as before; the others 32
         // under the cards above.
-        items.add(SectionHeader(head, top: heading == null ? 22 : 32));
+        items.add(
+          head == null
+              ? const SizedBox(height: YiviSpace.x24)
+              : SectionHeader(head, top: first ? 22 : 32),
+        );
         heading = head;
+        first = false;
       } else {
         items.add(const SizedBox(height: 8));
       }

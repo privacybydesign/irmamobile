@@ -23,6 +23,9 @@ class InsetGroup extends StatelessWidget {
 
   final String? header;
 
+  /// The room above [header] ([SectionHeader.top]).
+  final double headerTop;
+
   /// A band from edge to edge instead of a rounded group, as
   /// [SliverInsetGroup.fullWidth].
   final bool fullWidth;
@@ -32,6 +35,7 @@ class InsetGroup extends StatelessWidget {
     required this.children,
     this.dividerIndent = 16,
     this.header,
+    this.headerTop = YiviSpace.x32,
     this.fullWidth = false,
   });
 
@@ -73,7 +77,10 @@ class InsetGroup extends StatelessWidget {
     if (header == null) return group;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [SectionHeader(header!), group],
+      children: [
+        SectionHeader(header!, top: headerTop),
+        group,
+      ],
     );
   }
 }
@@ -84,6 +91,9 @@ class InsetGroup extends StatelessWidget {
 /// transparent [Material], so its ink shows on the fill.
 class SliverInsetGroup extends StatelessWidget {
   final String? header;
+
+  /// The room above [header] ([SectionHeader.top]).
+  final double headerTop;
   final int itemCount;
   final IndexedWidgetBuilder itemBuilder;
   final double dividerIndent;
@@ -97,6 +107,7 @@ class SliverInsetGroup extends StatelessWidget {
   const SliverInsetGroup({
     super.key,
     this.header,
+    this.headerTop = YiviSpace.x32,
     required this.itemCount,
     required this.itemBuilder,
     this.dividerIndent = 16,
@@ -109,7 +120,8 @@ class SliverInsetGroup extends StatelessWidget {
     final header = this.header;
     return SliverMainAxisGroup(
       slivers: [
-        if (header != null) SliverToBoxAdapter(child: SectionHeader(header)),
+        if (header != null)
+          SliverToBoxAdapter(child: SectionHeader(header, top: headerTop)),
         RowHighlightGroup(
           child: DecoratedSliver(
             decoration: fullWidth

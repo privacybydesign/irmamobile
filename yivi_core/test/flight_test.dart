@@ -176,6 +176,42 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets("a card's shadow is rounded as the card, at every size", (
+    tester,
+  ) async {
+    await pump(tester);
+    BorderRadius corners(Size size) => BorderRadius.circular(size.width / 10);
+    Flight.start(
+      page,
+      from: source,
+      to: Flight.boxOf(target),
+      copy: (context, frame) => SizedBox.fromSize(size: frame.size),
+      keys: FlightKey.carry(),
+      duration: const Duration(milliseconds: 620),
+      copyKey: _copy,
+      shadowRadius: corners,
+    );
+    await tester.pump();
+    for (final ms in [130, 200, 200]) {
+      await tester.pump(Duration(milliseconds: ms));
+      final box = tester.widget<DecoratedBox>(
+        find
+            .descendant(
+              of: find.byKey(_copy),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      final decoration = box.decoration as BoxDecoration;
+      expect(decoration.boxShadow, isNotEmpty);
+      expect(
+        decoration.borderRadius,
+        corners(tester.getSize(find.byKey(_copy))),
+      );
+    }
+    await tester.pumpAndSettle();
+  });
+
   testWidgets("with a clip, the copy is seen only inside it", (tester) async {
     await pump(tester);
     const box = Rect.fromLTWH(0, 80, 390, 300);

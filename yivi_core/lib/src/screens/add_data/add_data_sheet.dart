@@ -521,11 +521,17 @@ class _AddDataListPageState extends ConsumerState<_AddDataListPage> {
                 ),
               )
           else
-            for (final (group, items) in groups)
+            for (final (n, (group, items)) in groups.indexed)
               SliverInsetGroup(
                 // A credential without a category (irmago marshals it
                 // `omitempty`) gets no header.
                 header: title(group).isEmpty ? null : title(group),
+                // The first 24 under the search field (with its gap), as
+                // the Activity tab's first day under its field; the others
+                // 32 under the list before.
+                headerTop: n == 0 && !_inBar && widget.justAdded == null
+                    ? YiviSpace.x24 - _fieldGap
+                    : YiviSpace.x32,
                 fullWidth: true,
                 dividerIndent: AddDataRow.dividerIndent,
                 itemCount: items.length,

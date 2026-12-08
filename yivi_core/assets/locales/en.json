@@ -66,11 +66,10 @@
       "years-1": "{count} year ago",
       "years-2": "{count} years ago"
     },
-    "chip_new": "New",
     "not_checked": "Unknown party · {host}",
     "unknown_party": "Unknown party",
     "query": {
-      "search_hint": "Search by card, party or data",
+      "search_hint": "Search by card, data or party",
       "cancel": "Cancel",
       "filter": "Filter",
       "filter_active": "Filter, {count} on",
@@ -1304,7 +1303,7 @@
     }
   },
   "wallet": {
-    "search_placeholder": "Search cards, data or issuers",
+    "search_placeholder": "Search by card, data or issuer",
     "clear_search": "Clear search",
     "search_cancel": "Cancel",
     "add_data": "Add data",
