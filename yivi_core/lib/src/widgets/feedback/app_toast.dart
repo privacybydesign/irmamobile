@@ -68,6 +68,9 @@ void Function(String message, {Key? key, ToastAction? action}) appToastFor(
       behavior: SnackBarBehavior.floating,
       elevation: 0,
       backgroundColor: Colors.transparent,
+      // The pill's own shadow spills past the snack bar's box; a snack bar
+      // clips to that box, which showed as a square behind the pill.
+      clipBehavior: Clip.none,
       padding: EdgeInsets.zero,
       margin: EdgeInsets.fromLTRB(YiviSpace.x24, 0, YiviSpace.x24, bottom),
       content: CentredMaxWidth(

@@ -187,6 +187,48 @@ void main() {
     );
   });
 
+  // The enrollment is a page of the app's navigator with a navigator of its
+  // own, as change PIN is; the bars' rules for such a flow (RouteFixedBar)
+  // must not reach it: its own bar stays as it is in every frame and a step
+  // only moves its 30 pt, going on and back alike.
+  testWidgets("between steps the bar stays still in every frame and a step "
+      "moves only its shared-axis shift", (tester) async {
+    await pumpEnrollment(tester);
+    await tapVisible(tester, start);
+    await tester.ensureVisible(accept);
+    await settle(tester);
+    final bar = find.byKey(const Key("enrollment_bar"));
+    final barRest = tester.getRect(bar);
+    final backRest = tester.getRect(barBack);
+    final heading = find.text("Help improve Yivi?");
+
+    Future<void> follow(Future<void> Function() change) async {
+      await change();
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      double? left;
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(tester.getRect(bar), barRest, reason: "frame $i");
+        expect(tester.getRect(barBack), backRest, reason: "frame $i");
+        if (heading.evaluate().isEmpty) continue;
+        final x = tester.getRect(heading).left;
+        left ??= x;
+        expect((x - left).abs(), lessThanOrEqualTo(31), reason: "frame $i");
+      }
+      await settle(tester);
+    }
+
+    await follow(() => tester.tap(accept));
+    expect(label(tester), "Step 2 of 4");
+    final restLeft = tester.getRect(heading).left;
+    await follow(() => tester.tap(barBack));
+    expect(label(tester), "Step 1 of 4");
+    await tester.ensureVisible(accept);
+    await settle(tester);
+    await follow(() => tester.tap(accept));
+    expect(tester.getRect(heading).left, restLeft);
+  });
+
   testWidgets("the system back button goes back a step", (tester) async {
     await pumpEnrollment(tester);
     await tapVisible(tester, start);
