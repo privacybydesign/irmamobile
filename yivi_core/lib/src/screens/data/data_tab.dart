@@ -34,7 +34,7 @@ import "../../widgets/feedback/spinner.dart";
 import "../../widgets/input/search_input.dart";
 import "../../widgets/layout/tab_layout.dart";
 import "../../widgets/surfaces/menu.dart";
-import "../../widgets/surfaces/surface_card.dart";
+import "../../widgets/surfaces/row_highlight.dart";
 import "../../widgets/text/search_mark.dart";
 import "../../widgets/text/translated_text.dart";
 import "../add_data/add_data_sheet.dart";
@@ -505,6 +505,12 @@ class _CardList extends ConsumerWidget {
             ? EdgeInsets.only(left: side, right: side + _StackView.nudge)
             : EdgeInsets.symmetric(horizontal: side);
 
+        // Under the search field (or the count and view menu next to a
+        // pane): 16 above the list's band and the grid, 8 above the stack.
+        final underHeader = shownView == WalletView.stack
+            ? YiviSpace.x8
+            : YiviSpace.x16;
+
         Widget box(Widget child) => SliverPadding(
           padding: EdgeInsets.symmetric(horizontal: side),
           sliver: SliverToBoxAdapter(child: child),
@@ -531,7 +537,7 @@ class _CardList extends ConsumerWidget {
                 box(
                   CardTransitionFade(
                     child: Padding(
-                      padding: const EdgeInsets.only(bottom: YiviSpace.x8),
+                      padding: EdgeInsets.only(bottom: underHeader),
                       child: HomeTabHeader(
                         title: const TabLargeTitle("wallet.title"),
                         field: HomeTabSearchField(
@@ -549,7 +555,11 @@ class _CardList extends ConsumerWidget {
                 box(
                   // In line with the search field above it, in every view.
                   CardTransitionFade(
-                    child: _Header(count: cards.length, view: view),
+                    child: _Header(
+                      count: cards.length,
+                      view: view,
+                      bottom: underHeader,
+                    ),
                   ),
                 ),
               for (final pc in problematic)
@@ -561,13 +571,34 @@ class _CardList extends ConsumerWidget {
                     ),
                   ),
                 ),
+              // How many cards the search found, above them.
+              if (typed && visible.isNotEmpty)
+                box(
+                  Padding(
+                    padding: const EdgeInsets.only(
+                      top: YiviSpace.x16,
+                      bottom: YiviSpace.x8,
+                    ),
+                    child: Text(
+                      context.plural("wallet.count", visible.length),
+                      key: const Key("search_result_count"),
+                      style: palette
+                          .body(14, weight: FontWeight.w600)
+                          .copyWith(color: palette.heading),
+                    ),
+                  ),
+                ),
               if (visible.isEmpty)
                 box(_NoResults(palette: palette))
               else
                 SliverPadding(
-                  padding: shownView == WalletView.stack
-                      ? stackPadding
-                      : EdgeInsets.symmetric(horizontal: side),
+                  // The list's band runs from edge to edge; its rows keep
+                  // the column's side inside it.
+                  padding: switch (shownView) {
+                    WalletView.stack => stackPadding,
+                    WalletView.list => EdgeInsets.zero,
+                    WalletView.grid => EdgeInsets.symmetric(horizontal: side),
+                  },
                   sliver: switch (shownView) {
                     WalletView.stack => SliverToBoxAdapter(
                       child: _StackView(
@@ -582,7 +613,8 @@ class _CardList extends ConsumerWidget {
                       child: _ListView(
                         cards: visible,
                         hintTexts: hintTexts,
-                        width: contentWidth,
+                        width: constraints.maxWidth,
+                        inset: side,
                         arrangeable: arrangeable,
                         query: query,
                         results: {for (final r in results) r.hash: r},
@@ -614,13 +646,20 @@ class _Header extends StatelessWidget {
   final int count;
   final WalletView view;
 
-  const _Header({required this.count, required this.view});
+  /// The room under it, above the cards.
+  final double bottom;
+
+  const _Header({
+    required this.count,
+    required this.view,
+    this.bottom = YiviSpace.x8,
+  });
 
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     return Padding(
-      padding: const EdgeInsets.only(top: YiviSpace.x8, bottom: YiviSpace.x8),
+      padding: EdgeInsets.only(top: YiviSpace.x8, bottom: bottom),
       child: Row(
         children: [
           Expanded(

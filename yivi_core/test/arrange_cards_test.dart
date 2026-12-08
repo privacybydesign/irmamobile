@@ -210,6 +210,33 @@ void main() {
       expect(tester.getCenter(tile(_delta)), to);
     });
 
+    testWidgets("list: rows touch, and the one in the hand is square", (
+      tester,
+    ) async {
+      await pump(tester);
+      await pickView(tester, "list");
+      await tester.pumpAndSettle();
+      // One band: no gap between the rows.
+      expect(
+        tester.getBottomLeft(tile(_delta)).dy,
+        tester.getTopLeft(tile(_alpha)).dy,
+      );
+
+      final gesture = await tester.startGesture(tester.getCenter(tile(_delta)));
+      await tester.pump(const Duration(milliseconds: 600));
+      await gesture.moveBy(const Offset(0, 20));
+      await tester.pump(const Duration(milliseconds: 300));
+      final lifted = tester
+          .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+          .map((b) => b.decoration)
+          .whereType<BoxDecoration>()
+          .where((d) => d.boxShadow?.isNotEmpty ?? false);
+      expect(lifted.map((d) => d.borderRadius), contains(BorderRadius.zero));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      await settle(tester);
+    });
+
     testWidgets("grid: a card dragged to the other corner goes last", (
       tester,
     ) async {

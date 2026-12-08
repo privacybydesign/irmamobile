@@ -168,14 +168,19 @@ class _Nudge extends StatelessWidget {
 String? _paneCardHash(String? selected, List<Credential> cards) =>
     cards.any((c) => c.hash == selected) ? selected : cards.firstOrNull?.hash;
 
-/// A row a card: its picture, name, hint and issuer. Hold a row to drag it
-/// to another place.
+/// The cards as rows of one band from edge to edge, as the Add data sheet's
+/// list: a row a card, its picture, name and hint, with a line between the
+/// rows. Hold a row to drag it to another place.
 class _ListView extends ConsumerWidget {
-  static const double gap = 8;
-
   final List<Credential> cards;
   final Map<String, String> hintTexts;
+
+  /// The band's width: the whole scroll view's.
   final double width;
+
+  /// Where the rows' content starts and ends: the content column's side, so
+  /// the text lines up with the search field above it.
+  final double inset;
   final bool arrangeable;
 
   /// While searching: the query, and why each card matched (by hash).
@@ -189,19 +194,18 @@ class _ListView extends ConsumerWidget {
     required this.cards,
     required this.hintTexts,
     required this.width,
+    required this.inset,
     required this.arrangeable,
     this.query = "",
     this.results = const {},
     this.openHash,
   });
 
-  /// The height of every row: its picture, or its three lines of text when
-  /// they are taller (large text), and its padding. One height for all, so
-  /// the rows have fixed places to be dragged between; a row without a hint
-  /// has its text in the middle. With [matchLine] there is room for the
-  /// line that says why a search found the card.
+  /// The height of every row: its picture, or its lines of text when they
+  /// are taller (large text), and its padding. One height for all, so the
+  /// rows have fixed places to be dragged between. With [matchLine] there
+  /// is room for the line that says why a search found the card.
   static double rowHeight(BuildContext context, {bool matchLine = false}) {
-    final palette = YiviPalette.of(context);
     final scaler = MediaQuery.textScalerOf(context);
     double line(TextStyle style) => (TextPainter(
       text: TextSpan(text: "Ag", style: style),
@@ -210,10 +214,9 @@ class _ListView extends ConsumerWidget {
       maxLines: 1,
     )..layout()).height;
     final text =
-        line(palette.display(16)) +
-        line(palette.body(14)) +
-        line(palette.body(12)) +
-        (matchLine ? line(palette.body(13)) : 0);
+        line(_ListRow.nameStyle(context)) +
+        line(_ListRow.secondStyle(context)) +
+        (matchLine ? line(_MatchLine.style(context)) : 0);
     return 2 * _ListRow.padding +
         max(
           _ListRow.picture / CredentialCardArt.aspectRatio,
@@ -223,60 +226,98 @@ class _ListView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final palette = YiviPalette.of(context);
     final onMove = _reorder(ref);
     final row = rowHeight(
       context,
       matchLine: results.values.any(_ListRow.hasMatchLine),
     );
-    return DragToArrange(
-      keys: [for (final c in cards) c.hash],
-      size: Size(width, cards.length * (row + gap) - gap),
-      slotWidth: width,
-      slotHeight: row,
-      slot: (i) => Offset(0, i * (row + gap)),
-      indexAt: (at) => (at.dy / (row + gap)).round(),
-      enabled: arrangeable,
-      slide: _slideForFlight(),
-      curve: IssuanceFlight.curve,
-      onMove: onMove,
-      builder: (context, i) {
-        final c = cards[i];
-        return CardSlot(
-          hash: c.hash,
-          view: CardSlotView.list,
-          // Nothing lands in a search result.
-          flightTarget: i == 0 && results.isEmpty,
-          child: IssuanceFlightHidden(
-            hash: c.hash,
-            child: _ListRow(
-              credential: c,
-              hintText: hintTexts[c.hash],
-              selected: c.hash == openHash,
-              query: query,
-              result: results[c.hash],
-              moves: arrangeable
-                  ? moveActions(
-                      context,
-                      index: i,
-                      count: cards.length,
-                      onMove: onMove,
-                    )
-                  : null,
-            ),
+    // A hairline above and below the band in light mode, as the Add data
+    // sheet's (SliverInsetGroup.fullWidth); the rows paint inside them.
+    final edge = palette.isDark ? 0.0 : 1.0;
+    return RowHighlightGroup(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: palette.surface,
+          border: palette.isDark
+              ? null
+              : Border.symmetric(
+                  horizontal: BorderSide(color: palette.divider),
+                ),
+        ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: edge),
+          child: DragToArrange(
+            keys: [for (final c in cards) c.hash],
+            size: Size(width, cards.length * row),
+            slotWidth: width,
+            slotHeight: row,
+            slot: (i) => Offset(0, i * row),
+            indexAt: (at) => (at.dy / row).round(),
+            enabled: arrangeable,
+            slide: _slideForFlight(),
+            curve: IssuanceFlight.curve,
+            onMove: onMove,
+            // A row lifts square, as wide as the band.
+            liftRadius: BorderRadius.zero,
+            builder: (context, i) {
+              final c = cards[i];
+              return CardSlot(
+                hash: c.hash,
+                view: CardSlotView.list,
+                // Nothing lands in a search result.
+                flightTarget: i == 0 && results.isEmpty,
+                child: IssuanceFlightHidden(
+                  hash: c.hash,
+                  child: RowHighlightSlot(
+                    index: i,
+                    child: _ListRow(
+                      credential: c,
+                      hintText: hintTexts[c.hash],
+                      inset: inset,
+                      last: i == cards.length - 1,
+                      selected: c.hash == openHash,
+                      query: query,
+                      result: results[c.hash],
+                      moves: arrangeable
+                          ? moveActions(
+                              context,
+                              index: i,
+                              count: cards.length,
+                              onMove: onMove,
+                            )
+                          : null,
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }
 
+/// A row of the [_ListView]: the card's picture, its name, and under it its
+/// hint (the issuer for a card without one), with a chevron at the end and
+/// a line under it that starts past the picture. It lights up grey under
+/// the finger, as every list row.
 class _ListRow extends StatelessWidget {
-  /// The width of its card picture, and the room around it.
+  /// The width of its card picture, the room above and below it, and the
+  /// gap between its parts.
   static const double picture = 88;
-  static const double padding = 8;
+  static const double padding = YiviSpace.x12;
+  static const double gap = YiviSpace.x16;
 
   final Credential credential;
   final String? hintText;
+
+  /// Where its content starts and ends ([_ListView.inset]).
+  final double inset;
+
+  /// The last row has no line under it.
+  final bool last;
 
   /// Whether the detail pane shows this card.
   final bool selected;
@@ -290,6 +331,8 @@ class _ListRow extends StatelessWidget {
 
   const _ListRow({
     required this.credential,
+    required this.inset,
+    required this.last,
     this.hintText,
     this.selected = false,
     this.moves,
@@ -297,8 +340,24 @@ class _ListRow extends StatelessWidget {
     this.result,
   });
 
-  /// Whether the row says why the search found it: only when its name,
-  /// hint and issuer don't already show it.
+  /// The name, as the Add data sheet's rows have it.
+  static TextStyle nameStyle(BuildContext context) {
+    final palette = YiviPalette.of(context);
+    return palette
+        .body(16, weight: FontWeight.w600)
+        .copyWith(color: palette.text);
+  }
+
+  /// The hint, or the issuer.
+  static TextStyle secondStyle(BuildContext context) {
+    final palette = YiviPalette.of(context);
+    return palette
+        .body(14)
+        .copyWith(height: 20 / 14, color: palette.secondaryText);
+  }
+
+  /// Whether the row says why the search found it: only when its name and
+  /// hint (or issuer) don't already show it.
   static bool hasMatchLine(CardSearchResult r) =>
       !r.byName && r.hits.isNotEmpty;
 
@@ -329,9 +388,22 @@ class _ListRow extends StatelessWidget {
             );
     }
 
+    final hint = hintText ?? "";
+    final issuer = credential.issuer.name;
+    // The second line is the hint; the issuer when there is no hint, or
+    // when the search found the card by its issuer alone (the row would
+    // not show why otherwise).
+    final byIssuerOnly =
+        mark(credential.name) == null &&
+        (hint.isEmpty || mark(hint) == null) &&
+        mark(issuer) != null;
+    final second = hint.isEmpty || byIssuerOnly ? issuer : hint;
+
     final match = result != null && hasMatchLine(result)
         ? _MatchLine(result: result)
         : null;
+    // In the hand, the row floats over the others without its line.
+    final lifted = DragToArrange.isLifted(context);
     return _CardButton(
       credential: credential,
       // Results are list rows; they open on the field found.
@@ -341,42 +413,56 @@ class _ListRow extends StatelessWidget {
       hintText: hintText,
       matchText: match?.plainText(context),
       found: result?.hits.firstOrNull?.field.claimKey,
-      pressDepth: 4,
+      pressDepth: 0,
+      rowFill: selected ? palette.tint : palette.surface,
       moves: moves,
-      child: SurfaceCard(
-        selected: selected,
-        padding: const EdgeInsets.all(padding),
-        child: Row(
-          spacing: YiviSpace.x16,
-          children: [
-            CardSlotPicture(
-              child: CredentialCardArt(
-                credential: credential,
-                width: picture,
-                hintText: hintText,
-              ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              inset,
+              padding,
+              YiviSpace.x12,
+              padding,
             ),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  line(
-                    credential.name,
-                    palette.display(16).copyWith(color: palette.text),
+            child: Row(
+              spacing: gap,
+              children: [
+                CardSlotPicture(
+                  child: CredentialCardArt(
+                    credential: credential,
+                    width: picture,
+                    hintText: hintText,
                   ),
-                  if ((hintText ?? "").isNotEmpty)
-                    line(hintText!, palette.body(14)),
-                  line(
-                    credential.issuer.name,
-                    palette.body(12).copyWith(color: palette.heading),
+                ),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      line(credential.name, nameStyle(context)),
+                      line(second, secondStyle(context)),
+                      ?match,
+                    ],
                   ),
-                  ?match,
-                ],
-              ),
+                ),
+                Icon(
+                  Icons.chevron_right,
+                  color: selected ? palette.link : palette.faint,
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+          if (!last && !lifted)
+            PositionedDirectional(
+              start: inset + picture + gap,
+              end: 0,
+              bottom: 0,
+              height: 1,
+              child: RowLine.below(child: ColoredBox(color: palette.divider)),
+            ),
+        ],
       ),
     );
   }
@@ -536,6 +622,10 @@ class _CardButton extends StatefulWidget {
   /// The field a search found it by (a claim path key): the card opens on it.
   final String? found;
 
+  /// A list row: it lights up grey under the finger on this fill, as every
+  /// list row, instead of giving way ([pressDepth] is not used).
+  final Color? rowFill;
+
   const _CardButton({
     required this.credential,
     required this.origin,
@@ -545,6 +635,7 @@ class _CardButton extends StatefulWidget {
     this.found,
     required this.pressDepth,
     this.moves,
+    this.rowFill,
   });
 
   @override
@@ -567,6 +658,33 @@ class _CardButtonState extends State<_CardButton> {
       credential.issuer.name,
       if ((widget.matchText ?? "").isNotEmpty) widget.matchText,
     ].join(", ");
+    void open() => openCard(
+      context,
+      credential,
+      origin: widget.origin,
+      found: widget.found,
+    );
+    final rowFill = widget.rowFill;
+    if (rowFill != null) {
+      // A list row: the theme's grey highlight (no splash), on a fill of
+      // its own so it stays opaque while it is in the hand; the lines next
+      // to it give way while it is lit.
+      return Semantics(
+        button: true,
+        label: label,
+        customSemanticsActions: widget.moves,
+        excludeSemantics: true,
+        child: Material(
+          color: rowFill,
+          child: InkWell(
+            key: Key("${credential.credentialId}_tile"),
+            onTap: open,
+            onHighlightChanged: RowHighlight.of(context),
+            child: widget.child,
+          ),
+        ),
+      );
+    }
     final depth = widget.pressDepth;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return Semantics(
@@ -582,12 +700,7 @@ class _CardButtonState extends State<_CardButton> {
         onTapDown: (_) => _press(true),
         onTapUp: (_) => _press(false),
         onTapCancel: () => _press(false),
-        onTap: () => openCard(
-          context,
-          credential,
-          origin: widget.origin,
-          found: widget.found,
-        ),
+        onTap: open,
         child: TweenAnimationBuilder<double>(
           tween: Tween(end: _pressed && !reduceMotion ? depth : 0),
           duration: Duration(milliseconds: _pressed ? 90 : 260),
@@ -610,6 +723,11 @@ class _MatchLine extends StatelessWidget {
   const _MatchLine({required this.result});
 
   FieldHit get _hit => result.hits.first;
+
+  static TextStyle style(BuildContext context) {
+    final palette = YiviPalette.of(context);
+    return palette.body(13).copyWith(color: palette.heading);
+  }
 
   String _more(BuildContext context) => result.hits.length > 1
       ? " · ${context.tr("wallet.search.more", {"count": "${result.hits.length - 1}"})}"
@@ -660,7 +778,7 @@ class _MatchLine extends StatelessWidget {
       ),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: palette.body(13).copyWith(color: palette.heading),
+      style: style(context),
     );
   }
 }

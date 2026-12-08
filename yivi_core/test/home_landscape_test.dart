@@ -692,6 +692,35 @@ void main() {
       expect(left("address") - left("personal"), closeTo(16, 0.5));
     });
 
+    iosTest("in the list, the row in the pane is tinted", (tester) async {
+      await pump(tester);
+      container(tester).read(walletViewProvider.notifier).set(WalletView.list);
+      await tester.pumpAndSettle();
+      Color? fill(String hash) => tester
+          .widget<Material>(
+            find
+                .ancestor(of: tile(hash), matching: find.byType(Material))
+                .first,
+          )
+          .color;
+      Color? chevron(String hash) => tester
+          .widget<Icon>(
+            find.descendant(
+              of: tile(hash),
+              matching: find.byIcon(Icons.chevron_right),
+            ),
+          )
+          .color;
+      container(tester).read(selectedCardProvider.notifier).select("address");
+      await tester.pumpAndSettle();
+      expect(fill("address"), isNot(fill("personal")));
+      expect(chevron("address"), isNot(chevron("personal")));
+
+      container(tester).read(selectedCardProvider.notifier).select("personal");
+      await tester.pumpAndSettle();
+      expect(fill("personal"), isNot(fill("address")));
+    });
+
     iosTest("the open card tilts a little to the right", (tester) async {
       await pump(tester);
       final turned = tester

@@ -52,6 +52,10 @@ class DragToArrange extends StatefulWidget {
   final Widget Function(BuildContext context, int index) builder;
   final void Function(int from, int to) onMove;
 
+  /// The corners of the shadow under the card in the hand: a card's, or
+  /// none for a row of a list.
+  final BorderRadius liftRadius;
+
   const DragToArrange({
     super.key,
     required this.keys,
@@ -67,7 +71,14 @@ class DragToArrange extends StatefulWidget {
     required this.curve,
     required this.builder,
     required this.onMove,
+    this.liftRadius = YiviCorners.cardRadius,
   });
+
+  /// Whether the card built under [context] is in the hand or landing: a
+  /// row then hides its divider, as it floats over the others.
+  static bool isLifted(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_LiftedScope>()?.lifted ??
+      false;
 
   /// How long a card takes to make room, or to land where it is let go.
   static const shift = Duration(milliseconds: 260);
@@ -383,7 +394,10 @@ class _DragToArrangeState extends State<DragToArrange> {
   /// The card at [index], lifted while it is in the hand.
   Widget _card(String key, int index) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final Widget card = widget.builder(context, index);
+    final Widget card = _LiftedScope(
+      lifted: key == _dragged || key == _landing,
+      child: widget.builder(context, index),
+    );
     // Picked up as a card is everywhere: a little bigger, 4 up, a shadow
     // (160 ms); put down over the landing shift (260 ms).
     final lifted = key == _dragged;
@@ -402,7 +416,7 @@ class _DragToArrangeState extends State<DragToArrange> {
                 scale: 1 + (DragToArrange.lift - 1) * t,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    borderRadius: YiviCorners.cardRadius,
+                    borderRadius: widget.liftRadius,
                     boxShadow: [
                       BoxShadow(
                         color: const Color(
@@ -421,6 +435,15 @@ class _DragToArrangeState extends State<DragToArrange> {
   }
 
   int _indexOf(String key) => widget.keys.indexOf(key);
+}
+
+class _LiftedScope extends InheritedWidget {
+  final bool lifted;
+
+  const _LiftedScope({required this.lifted, required super.child});
+
+  @override
+  bool updateShouldNotify(_LiftedScope old) => old.lifted != lifted;
 }
 
 /// The screen reader's way to move a card: "Move earlier" and "Move later",

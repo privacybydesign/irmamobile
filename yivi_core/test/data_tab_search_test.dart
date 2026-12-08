@@ -12,6 +12,7 @@ import "package:yivi_core/src/screens/data/card_transition/card_transition_layer
 import "package:yivi_core/src/screens/data/credential_detail/credential_detail_screen.dart";
 import "package:yivi_core/src/screens/data/data_tab.dart";
 import "package:yivi_core/src/widgets/credential_card/attribute_groups/attribute_group.dart";
+import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
 
 import "helpers/credential_factory.dart";
 import "support/card_details_host.dart";
@@ -515,6 +516,79 @@ void main() {
       await search(tester, "ut");
       // Only the issuer word "Utrecht": too short for a value.
       expect(shown(tester), [_student]);
+    });
+
+    testWidgets("results sit under a count, as rows in one band", (
+      tester,
+    ) async {
+      await pump(tester);
+      await search(tester, "utrecht");
+      expect(shown(tester), hasLength(3));
+
+      final count = find.byKey(const Key("search_result_count"));
+      expect(tester.widget<Text>(count).data, "3 cards");
+      expect(
+        tester.getBottomLeft(count).dy,
+        lessThanOrEqualTo(tester.getTopLeft(tile(shown(tester).first)).dy),
+      );
+
+      // Each row ends in a chevron; the lines between them start past the
+      // card picture (16 + 88 + 16), and the last row has none.
+      for (final c in shown(tester)) {
+        expect(
+          find.descendant(
+            of: tile(c),
+            matching: find.byIcon(Icons.chevron_right),
+          ),
+          findsOneWidget,
+        );
+      }
+      Finder line(Credential c) => find.descendant(
+        of: tile(c),
+        matching: find.byWidgetPredicate(
+          (w) => w is PositionedDirectional && w.height == 1,
+        ),
+      );
+      final rows = shown(tester);
+      for (final c in rows.take(rows.length - 1)) {
+        expect(line(c), findsOneWidget);
+        expect(tester.getTopLeft(line(c)).dx, 120);
+        expect(tester.getTopRight(line(c)).dx, 390);
+      }
+      expect(line(rows.last), findsNothing);
+
+      // Full width: the band runs from edge to edge.
+      expect(tester.getTopLeft(tile(rows.first)).dx, 0);
+      expect(tester.getTopRight(tile(rows.first)).dx, 390);
+    });
+
+    testWidgets("two lines: the hint, or the issuer when only it was found", (
+      tester,
+    ) async {
+      // How often the row's own lines (not the card picture) show s.
+      int text(Credential c, String s) => find
+          .descendant(
+            of: tile(c),
+            matching: find.byWidgetPredicate(
+              (w) => w is RichText && w.text.toPlainText() == s,
+            ),
+          )
+          .evaluate()
+          .where(
+            (e) => e.findAncestorWidgetOfExactType<CredentialCardArt>() == null,
+          )
+          .length;
+
+      await pump(tester);
+      await search(tester, "student");
+      expect(text(_student, "Uni"), 1);
+      expect(text(_student, "Utrecht University"), 0);
+
+      // "ut" finds the student card by its issuer alone: the row says so.
+      await search(tester, "ut");
+      expect(shown(tester), [_student]);
+      expect(text(_student, "Utrecht University"), 1);
+      expect(text(_student, "Uni"), 0);
     });
 
     testWidgets("a screen reader hears why it matched", (tester) async {
