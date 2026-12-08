@@ -403,6 +403,112 @@ void main() {
     );
 
     testWidgets(
+      "a title both pages have stays exactly as it is, as a shared button: "
+      "pushed, popped and swiped back",
+      (tester) async {
+        await _pumpHome(tester);
+        // Page A's title is "A": a page "A" over it has the same title.
+        final titles = find.text("A");
+        final rest = _seen(tester, titles).rect;
+        final restPixels = await _pixels(tester, rest);
+        var ink = 0;
+        for (var i = 0; i < restPixels.length; i += 4) {
+          if (restPixels[i] < 40) ink++;
+        }
+        expect(ink, greaterThan(10), reason: "the title is drawn there");
+        final w = rest.width.round();
+        var frames = 0, core = 0;
+        var halves = 0.0;
+
+        /// Every frame: exactly one of the two titles shows, fully, at its
+        /// place, with the same pixels; its left and right half alike.
+        Future<void> check() async {
+          frames++;
+          final shown = [
+            for (final e in titles.evaluate())
+              _seen(tester, find.byElementPredicate((x) => x == e)),
+          ].where((s) => s.opacity > 0).toList();
+          expect(shown, hasLength(1), reason: "frame $frames");
+          expect(shown.single.opacity, 1, reason: "frame $frames");
+          expect(shown.single.rect, rest, reason: "frame $frames");
+          final now = await _pixels(tester, rest);
+          var l = 0.0, r = 0.0, lr = 0.0, rr = 0.0;
+          for (var i = 0; i < now.length; i += 4) {
+            final was = restPixels[i];
+            if (was >= 128) continue;
+            // Its solid strokes exactly; its soft edges, which let the
+            // page through, within what the page under them changes.
+            for (var c = 0; c < 4; c++) {
+              final change = (now[i + c] - restPixels[i + c]).abs();
+              if (was < 40 && change > core) core = change;
+              expect(
+                change,
+                lessThanOrEqualTo(was < 40 ? 0 : 3),
+                reason: "frame $frames, byte ${i + c}",
+              );
+            }
+            final a = 128.0 - was, b = (128.0 - now[i]).clamp(0.0, a);
+            if ((i ~/ 4) % w < w / 2) {
+              l += b;
+              lr += a;
+            } else {
+              r += b;
+              rr += a;
+            }
+          }
+          final half = (l / lr - r / rr).abs();
+          if (half > halves) halves = half;
+          expect(half, lessThan(0.01), reason: "frame $frames");
+        }
+
+        Future<void> run(void Function() change) async {
+          change();
+          await tester.pump();
+          await check();
+          while (tester.binding.hasScheduledFrame) {
+            await tester.pump(const Duration(milliseconds: 16));
+            await check();
+          }
+        }
+
+        Widget pageB() => _page(
+          "A",
+          leading: YiviBackButton(key: const Key("b_back"), onTap: () {}),
+        );
+        await run(() => _push(pageB()));
+        await run(
+          () => Navigator.of(
+            tester.element(find.byKey(const Key("b_back"))),
+          ).pop(),
+        );
+        expect(frames, greaterThan(40));
+
+        // A back swipe, called off halfway and then carried through.
+        _push(pageB());
+        await tester.pumpAndSettle();
+        for (final distance in [150.0, 300.0]) {
+          final g = await tester.startGesture(const Offset(5, 400));
+          for (var moved = 0.0; moved < distance; moved += 15) {
+            await g.moveBy(const Offset(15, 0));
+            await tester.pump(const Duration(milliseconds: 16));
+            await check();
+          }
+          await g.up();
+          while (tester.binding.hasScheduledFrame) {
+            await tester.pump(const Duration(milliseconds: 16));
+            await check();
+          }
+        }
+        expect(find.byKey(const Key("b_back")), findsNothing);
+        debugPrint(
+          "shared title: $frames frames, solid core changed at most $core "
+          "of 255, halves differ at most $halves",
+        );
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
+    testWidgets(
       "another button at the same spot: the two cross-fade in place",
       (tester) async {
         await _pumpHome(tester);
@@ -581,6 +687,69 @@ void main() {
         expect(hidden.onScreen, isFalse);
         expect(hidden.ghost, isNull);
       }
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets(
+    "a sheet over a page is no page change: the page's title and buttons "
+    "stay as they are while it comes up and goes",
+    (tester) async {
+      await _pumpHome(tester);
+      // A plain page route under the sheet, as home is when it comes in at
+      // once: one that a sheet would move along with it.
+      late BuildContext page;
+      Navigator.of(_home).push(
+        PageRouteBuilder<void>(
+          transitionDuration: Duration.zero,
+          reverseTransitionDuration: Duration.zero,
+          pageBuilder: (context, _, _) => Builder(
+            builder: (context) {
+              page = context;
+              return _page(
+                "C",
+                leading: null,
+                actions: [
+                  YiviCloseButton(key: const Key("c_close"), onTap: () {}),
+                ],
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final title = find.text("C");
+      final close = find.byKey(const Key("c_close"));
+      final restTitle = _seen(tester, title).rect;
+      final restClose = _seen(tester, close).rect;
+      var frames = 0;
+
+      Future<void> run(void Function() change) async {
+        change();
+        do {
+          await tester.pump(const Duration(milliseconds: 16));
+          // Fully open the sheet takes the page offstage (it draws the
+          // strip above it itself).
+          if (title.evaluate().isEmpty) continue;
+          frames++;
+          for (final (f, rest) in [(title, restTitle), (close, restClose)]) {
+            final seen = _seen(tester, f);
+            expect(seen.opacity, 1, reason: "frame $frames");
+            expect(seen.rect, rest, reason: "frame $frames");
+          }
+        } while (tester.binding.hasScheduledFrame);
+      }
+
+      await run(
+        () => showSheet<void>(
+          context: page,
+          builder: (_) => const SizedBox(height: 300, child: Text("sheet")),
+        ),
+      );
+      expect(find.text("sheet"), findsOneWidget);
+      await run(() => Navigator.of(tester.element(find.text("sheet"))).pop());
+      expect(find.text("sheet"), findsNothing);
+      expect(frames, greaterThan(20));
     },
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );

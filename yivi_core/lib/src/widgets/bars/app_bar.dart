@@ -189,15 +189,19 @@ class YiviAppBar extends StatelessWidget implements PreferredSizeWidget {
     // While its page is pushed or covered by a push the bar's buttons stay
     // where they are: a button the other page has too stays as it is, the
     // others fade in or out where they are. The title stays in the bar and
-    // hands over to the other page's, as on iOS 18.
+    // hands over to the other page's, as on iOS 18; the same plain title on
+    // both pages stays as it is, as a shared button does.
     final leading = this.leading;
     final trailing = actions.reversed.toList();
+    final plain =
+        title == null && visibility == null && startBar == null && !edgeActions;
     return RouteFixedBar(
       buttons: {
         if (leading != null) BarSpot.start: barButtonLook(context, leading),
         for (final (i, a) in trailing.indexed)
           BarSpot.end(i): barButtonLook(context, a),
       },
+      title: plain ? (#barTitle, titleTranslationKey, titleString) : null,
       builder: (context, role) {
         return _bar(
           context,

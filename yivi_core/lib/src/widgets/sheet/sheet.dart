@@ -193,6 +193,10 @@ class _FormSheetRoute<T> extends PageRoute<T> {
   @override
   Color get barrierColor => sheetDim;
 
+  // The page under it stays where it is: no page change for its bar.
+  @override
+  bool canTransitionFrom(TransitionRoute<dynamic> previousRoute) => false;
+
   @override
   bool get maintainState => true;
 
@@ -582,6 +586,11 @@ class _SheetRoute<T> extends PageRoute<T> {
 
   @override
   Color get barrierColor => barrier;
+
+  // The page under it stays where it is (under the dim): a sheet coming up
+  // is no page change, so the page's bar keeps its title and buttons.
+  @override
+  bool canTransitionFrom(TransitionRoute<dynamic> previousRoute) => false;
 
   @override
   bool get maintainState => true;

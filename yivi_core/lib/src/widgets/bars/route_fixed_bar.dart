@@ -125,13 +125,15 @@ class BarButtonMotion {
   String toString() => "BarButtonMotion($opacity, $scale)";
 }
 
-/// One bar of a page in the registry: what it has at each spot, and where
-/// each of those buttons is drawn.
+/// One bar of a page in the registry: what it has at each spot, where each
+/// of those buttons is drawn, and what its title is (null: never the same
+/// as another's).
 class _BarEntry {
   final Map<BarSpot, Object> looks;
   final Map<BarSpot, BarButtonSource> sources;
+  final Object? title;
 
-  const _BarEntry(this.looks, this.sources);
+  const _BarEntry(this.looks, this.sources, this.title);
 }
 
 /// What each page of a navigator has in its bar while it is shown: its
@@ -178,6 +180,13 @@ class _BarRegistry {
     }
     return out;
   }
+
+  /// What the titles of [route]'s bars are.
+  static Set<Object> titlesOf(NavigatorState navigator, Route<dynamic> route) =>
+      {
+        for (final bar in _of(navigator)[route]?.values ?? const <_BarEntry>[])
+          ?bar.title,
+      };
 
   /// Every button of [route]'s bars: its spot, what it is, and where it is
   /// drawn.
@@ -250,6 +259,10 @@ class BarRole {
   final double _tick;
   final Map<BarSpot, BarButtonSource> _sources;
 
+  /// Whether the title sits on whole pixels at rest ([RouteFixedBar.title]):
+  /// one both pages have then shows the same in every frame.
+  final bool _snapTitle;
+
   /// The buttons of the page under this one that this bar draws while this
   /// page comes or goes (see [BarGhost]).
   final List<Widget> _ghosts;
@@ -262,7 +275,9 @@ class BarRole {
     RenderBox? overlay,
     double tick = 0,
     (double, double) Function()? title,
+    bool snapTitle = false,
   }) : _motion = motion,
+       _snapTitle = snapTitle,
        _title = title,
        _ghosts = ghosts,
        _anchor = anchor,
@@ -293,13 +308,15 @@ class BarRole {
   /// The bar's title ([child]) as it shows now, as on iOS 18: in the bar,
   /// not moved with its page; the first page's goes 83 pt left and fades
   /// by 40 %, the second page's comes from 150 pt to the right from 35 %
-  /// ([BarProgress]).
+  /// ([BarProgress]). A title both pages have ([RouteFixedBar.title]) stays
+  /// as it is, as a shared button does: one of the two shows, unmoved.
   Widget title(Widget child) {
     final (opacity, shift) = _title?.call() ?? (1.0, 0.0);
     return _Unmoved(
       anchor: _anchor,
       overlay: _overlay,
       tick: _tick,
+      snap: _snapTitle,
       child: Opacity(
         opacity: opacity,
         child: Transform.translate(offset: Offset(shift, 0), child: child),
@@ -314,6 +331,7 @@ class BarRole {
     Object bar,
     Map<BarSpot, Object> buttons,
     Map<BarSpot, BarButtonSource> sources, {
+    required Object? titleLook,
     required RenderBox? anchor,
     required RenderBox? overlay,
   }) {
@@ -366,10 +384,20 @@ class BarRole {
       sources,
       anchor: anchor,
       overlay: overlay,
+      snapTitle: titleLook != null,
       tick: animation.value + 2 * secondary.value,
       ghosts: ghosts,
       title: () {
         final at = q();
+        final partner = titleLook == null || !navigator.mounted
+            ? null
+            : _BarRegistry.partner(navigator, route, over: !top);
+        // The other page has the same title: as a shared button, the page
+        // on top's once it has moved at all, the other's before.
+        if (partner != null &&
+            _BarRegistry.titlesOf(navigator, partner).contains(titleLook)) {
+          return (top == at > 0 ? 1.0 : 0.0, 0.0);
+        }
         return top
             ? (
                 BarProgress.arrivingTitleOpacity(at),
@@ -658,17 +686,24 @@ class RenderBarGhost extends RenderBox {
 /// `==`: see `barButtonLook`), so that a button both pages have stays as it
 /// is, and the others fade in or out where they are ([BarButtonMotion]).
 /// The page on top draws the other page's buttons too, over both pages.
+/// Likewise [title] says what its title is: a title both pages have stays
+/// as it is, as a shared button does, instead of handing over.
 ///
 /// Not on a tablet (pages there are sheets), with Reduce motion (pages
 /// cross-fade: a button on both looks the same throughout), or while the
 /// page rises as a flow of its own.
 class RouteFixedBar extends StatefulWidget {
   final Map<BarSpot, Object> buttons;
+
+  /// What the bar's title is (compared with `==`), or null for one that is
+  /// never the same as another page's.
+  final Object? title;
   final Widget Function(BuildContext context, BarRole role) builder;
 
   const RouteFixedBar({
     super.key,
     this.buttons = const {},
+    this.title,
     required this.builder,
   });
 
@@ -716,7 +751,7 @@ class _RouteFixedBarState extends State<RouteFixedBar> {
         navigator,
         route,
         this,
-        _BarEntry(widget.buttons, _sources),
+        _BarEntry(widget.buttons, _sources, widget.title),
       );
     }
   }
@@ -760,7 +795,7 @@ class _RouteFixedBarState extends State<RouteFixedBar> {
       context,
     ).where((l) => l.$1.animation != null && l.$1.secondaryAnimation != null);
     _register(levels.toList());
-    final still = BarRole._(_sources);
+    final still = BarRole._(_sources, snapTitle: widget.title != null);
     if (_levels.isEmpty ||
         isExpandedLayout(context) ||
         MediaQuery.disableAnimationsOf(context)) {
@@ -792,6 +827,7 @@ class _RouteFixedBarState extends State<RouteFixedBar> {
           this,
           widget.buttons,
           _sources,
+          titleLook: widget.title,
           anchor: anchor is RenderBox ? anchor : null,
           overlay: overlay is RenderBox ? overlay : null,
         );
@@ -804,32 +840,49 @@ class _RouteFixedBarState extends State<RouteFixedBar> {
 /// Draws its child where it would be if [anchor] (the page) were not moved
 /// by its route's transition: at rest the page fills [overlay], the
 /// navigator's. Its own layer, so redrawing it on every frame of a push
-/// does not redraw the page.
+/// does not redraw the page. With [snap] its child sits on whole pixels of
+/// the screen at its place at rest, at rest and while the page moves alike:
+/// text a fraction of a pixel off is drawn a little differently, so a title
+/// both pages have would not show quite the same in every frame.
 class _Unmoved extends SingleChildRenderObjectWidget {
   final RenderBox? anchor;
   final RenderBox? overlay;
   final double tick;
+  final bool snap;
 
   const _Unmoved({
     required this.anchor,
     required this.overlay,
     required this.tick,
+    this.snap = false,
     super.child,
   });
 
+  double _pixel(BuildContext context) =>
+      snap ? 1 / (View.maybeOf(context)?.devicePixelRatio ?? 1) : 0;
+
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderUnmoved(anchor, overlay, tick);
+      _RenderUnmoved(anchor, overlay, tick, _pixel(context));
 
   @override
   void updateRenderObject(BuildContext context, _RenderUnmoved render) => render
     ..anchor = anchor
     ..overlay = overlay
-    ..tick = tick;
+    ..tick = tick
+    ..pixel = _pixel(context);
 }
 
 class _RenderUnmoved extends RenderProxyBox {
-  _RenderUnmoved(this._anchor, this._overlay, this._tick);
+  _RenderUnmoved(this._anchor, this._overlay, this._tick, this._pixel);
+
+  /// The size of a pixel of the screen to snap to, or 0 not to.
+  double _pixel;
+  set pixel(double value) {
+    if (value == _pixel) return;
+    _pixel = value;
+    markNeedsPaint();
+  }
 
   RenderBox? _anchor;
   set anchor(RenderBox? value) {
@@ -870,20 +923,33 @@ class _RenderUnmoved extends RenderProxyBox {
     return now..multiply(atRest);
   }
 
+  /// How far the child is moved to sit on whole pixels at its place at
+  /// rest ([_Unmoved.snap]).
+  Offset _nudge(Matrix4? correction) {
+    final pixel = _pixel;
+    if (pixel <= 0 || !attached) return Offset.zero;
+    final toScreen = getTransformTo(null);
+    if (correction != null) toScreen.multiply(correction);
+    final at = MatrixUtils.transformPoint(toScreen, Offset.zero);
+    double snap(double x) => (x / pixel).roundToDouble() * pixel - x;
+    return Offset(snap(at.dx), snap(at.dy));
+  }
+
   @override
   void paint(PaintingContext context, Offset offset) {
     final child = this.child;
     if (child == null) return;
     final correction = _correction();
+    final nudge = _nudge(correction);
     if (correction == null) {
-      context.paintChild(child, offset);
+      context.paintChild(child, offset + nudge);
       return;
     }
     context.pushTransform(
       needsCompositing,
       offset,
       correction,
-      (context, offset) => context.paintChild(child, offset),
+      (context, offset) => context.paintChild(child, offset + nudge),
     );
   }
 
@@ -892,6 +958,10 @@ class _RenderUnmoved extends RenderProxyBox {
   void applyPaintTransform(RenderBox child, Matrix4 transform) {
     final correction = _correction();
     if (correction != null) transform.multiply(correction);
+    final nudge = _nudge(correction);
+    if (nudge != Offset.zero) {
+      transform.translateByDouble(nudge.dx, nudge.dy, 0, 1);
+    }
   }
 
   // Not while the page moves under it.

@@ -230,6 +230,7 @@ void main() {
 
     await tester.pumpAndSettle();
     expect(tester.getRect(back.last), rest);
-    expect(tester.getCenter(find.text("Two")).dx, 195);
+    // Centred, on whole pixels.
+    expect(tester.getCenter(find.text("Two")).dx, closeTo(195, 0.5));
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }

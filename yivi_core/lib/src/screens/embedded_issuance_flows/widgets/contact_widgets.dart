@@ -69,6 +69,10 @@ class ContactCodeField extends StatelessWidget {
   /// last at the end (with the left-aligned page around them).
   final bool spread;
 
+  /// The boxes at their own width and spacing, from the start (with the
+  /// left-aligned page around them), instead of centred.
+  final bool start;
+
   /// The boxes' height (60; 56 held sideways).
   final double boxHeight;
 
@@ -87,6 +91,7 @@ class ContactCodeField extends StatelessWidget {
     this.inputFormatters,
     this.showLabel = true,
     this.spread = false,
+    this.start = false,
     this.boxHeight = 60,
   });
 
@@ -132,7 +137,7 @@ class ContactCodeField extends StatelessWidget {
               textCapitalization: .characters,
               autofocus: true,
               length: length,
-              mainAxisAlignment: spread ? .start : .center,
+              mainAxisAlignment: spread || start ? .start : .center,
               separatorBuilder: (_) => SizedBox(width: gap),
               defaultPinTheme: box(
                 invalid ? palette.danger : palette.outline,

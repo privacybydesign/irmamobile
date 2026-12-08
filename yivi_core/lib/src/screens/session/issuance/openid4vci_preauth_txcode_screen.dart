@@ -218,14 +218,14 @@ class _OpenID4VCIPreAuthTxCodeScreenState
     // What a screen reader says of the field; no label is shown.
     const labelKey = "issuance.pre-authorized_code.tx_code_screen.label";
 
-    // A known length: a box per character from the left edge, sent once all
-    // are in.
+    // A known length: a box per character, together from the left edge,
+    // sent once all are in.
     if (length != null) {
       return Semantics(
         label: context.tr(labelKey),
         child: ContactCodeField(
           showLabel: false,
-          spread: true,
+          start: true,
           fieldKey: const Key("openid4vci_tx_code_input_field"),
           controller: _textController,
           focusNode: _focusNode,

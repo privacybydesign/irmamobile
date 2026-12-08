@@ -53,17 +53,12 @@ class NeedHelpStep {
   /// Overrides the problem's route, after the user answered "about what?".
   final HelpRoute? route;
 
-  /// The translation key of the section the problem was picked from ("Bij
-  /// een organisatie"): the bar's title on every step after the first.
-  final String? sectionKey;
-
   const NeedHelpStep({
     required this.problem,
     this.organisation,
     this.errorCode,
     this.errorReport,
     this.route,
-    this.sectionKey,
   });
 
   NeedHelpStep copyWith({SupportParty? organisation, HelpRoute? route}) =>
@@ -73,7 +68,6 @@ class NeedHelpStep {
         errorCode: errorCode,
         errorReport: errorReport,
         route: route ?? this.route,
-        sectionKey: sectionKey,
       );
 
   /// Who helps further: the problem's route, or the user's answer. Yivi's
@@ -150,7 +144,6 @@ class NeedHelpScreen extends StatelessWidget {
 
     void open(
       HelpProblem problem, {
-      required String sectionKey,
       SupportParty? organisation,
       String? errorCode,
     }) => _openAnswer(
@@ -162,7 +155,6 @@ class NeedHelpScreen extends StatelessWidget {
         // An error report stays with the request, whichever problem the
         // user picks: if it ends at Yivi, the report helps.
         errorReport: known?.errorReport,
-        sectionKey: sectionKey,
       ),
     );
 
@@ -189,7 +181,6 @@ class NeedHelpScreen extends StatelessWidget {
                 subtitle: known.subtitle,
                 onTap: () => open(
                   known.problem,
-                  sectionKey: known.sectionKey,
                   organisation: known.organisation,
                   errorCode: known.errorCode,
                 ),
@@ -210,7 +201,7 @@ class NeedHelpScreen extends StatelessWidget {
                   subtitle: problem.hasSubtitle
                       ? _tr(context, problem.subtitleKey)
                       : null,
-                  onTap: () => open(problem, sectionKey: headerKey),
+                  onTap: () => open(problem),
                 ),
             ],
           ),
@@ -220,11 +211,7 @@ class NeedHelpScreen extends StatelessWidget {
               key: const Key("need_help_problem_other"),
               icon: HelpProblems.other.icon,
               title: _tr(context, HelpProblems.other.titleKey),
-              // Not in a section: its own name in the bar.
-              onTap: () => open(
-                HelpProblems.other,
-                sectionKey: HelpProblems.other.titleKey,
-              ),
+              onTap: () => open(HelpProblems.other),
             ),
           ],
         ),
@@ -248,7 +235,6 @@ class NeedHelpAnswerScreen extends StatelessWidget {
 
     return _NeedHelpPage(
       key: const Key("need_help_answer"),
-      titleKey: step.sectionKey,
       title: tr(problem.titleKey),
       children: [
         if (problem.hasLead) _Paragraph(tr(problem.leadKey)),
@@ -357,14 +343,12 @@ class _ContactAsk extends StatelessWidget {
         problem: step.problem,
         errorReport: step.errorReport,
         route: route,
-        sectionKey: step.sectionKey,
       ),
     );
 
     final problem = step.problem;
     return _NeedHelpPage(
       key: const Key("need_help_ask"),
-      titleKey: step.sectionKey,
       title: _tr(context, problem.askKey("title")),
       children: [
         InsetGroup(
@@ -404,7 +388,6 @@ class _ContactChooseOrganisation extends ConsumerWidget {
 
     return _NeedHelpPage(
       key: const Key("need_help_choose_organisation"),
-      titleKey: step.sectionKey,
       title: context.tr("need_help.organisation.choose_title"),
       children: [
         _Paragraph(_tr(context, step.problem.chooseOrganisationKey)),
@@ -497,7 +480,6 @@ class _NeedHelpOrganisationSearchScreenState
 
     return _NeedHelpPage(
       key: const Key("need_help_search"),
-      titleKey: "need_help.organisation.search",
       children: [
         SearchInput(
           fieldKey: const Key("need_help_search_field"),
@@ -549,7 +531,6 @@ class _ContactOrganisation extends ConsumerWidget {
 
     return _NeedHelpPage(
       key: const Key("need_help_organisation"),
-      titleKey: step.sectionKey,
       title: tr("need_help.organisation.title"),
       children: [
         if (step.problem.hasHandover) _Paragraph(tr(step.problem.handoverKey)),
@@ -679,7 +660,6 @@ class _ContactYivi extends StatelessWidget {
 
     return _NeedHelpPage(
       key: const Key("need_help_yivi"),
-      titleKey: step.sectionKey,
       title: context.tr("need_help.yivi.title"),
       children: [
         _Paragraph(
@@ -739,16 +719,12 @@ class _NeedHelpPage extends StatelessWidget {
   final bool embedded;
   final String? title;
 
-  /// The bar's title instead of "Hulp": the section the user is in, or the
-  /// page's own name (with no [title] on the page).
-  final String? titleKey;
   final List<Widget> children;
 
   const _NeedHelpPage({
     super.key,
     this.embedded = false,
     this.title,
-    this.titleKey,
     required this.children,
   });
 
@@ -757,7 +733,7 @@ class _NeedHelpPage extends StatelessWidget {
     final palette = YiviPalette.of(context);
     return MoreSubpage(
       embedded: embedded,
-      titleKey: titleKey ?? "need_help.bar_title",
+      titleKey: "need_help.bar_title",
       top: 8,
       children: [
         Column(
