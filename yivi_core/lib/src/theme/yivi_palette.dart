@@ -53,6 +53,11 @@ class YiviPalette {
   /// Dividers inside groups.
   final Color divider;
 
+  /// Dividers between rows that lie right on the page, with no group under
+  /// them (the Data list): a cool grey on the light page's blue, where the
+  /// warm [divider] (made for white rows) looks muddy.
+  final Color pageDivider;
+
   /// Outlines of chips, segmented controls and source chips.
   final Color outline;
 
@@ -154,6 +159,7 @@ class YiviPalette {
     required this.secondaryText,
     required this.faint,
     required this.divider,
+    required this.pageDivider,
     required this.outline,
     required this.handle,
     required this.link,
@@ -203,6 +209,7 @@ class YiviPalette {
     secondaryText: Color(0xFF6B696B),
     faint: Color(0xFF9F9A9A),
     divider: Color(0xFFEAE5E2),
+    pageDivider: Color(0xFFD3DFE9),
     outline: Color(0xFFCFE4EF),
     handle: Color(0xFFD7D2CD),
     link: Color(0xFF1D4E89),
@@ -252,6 +259,7 @@ class YiviPalette {
     secondaryText: Color(0xFFA3A0A2),
     faint: Color(0xFF6F6C6E),
     divider: Color(0xFF38383A),
+    pageDivider: Color(0xFF38383A),
     outline: Color(0xFF3A3A3C),
     handle: Color(0xFF48484A),
     link: Color(0xFF8DBBF2),
@@ -325,6 +333,7 @@ class YiviPalette {
     secondaryText: secondaryText,
     faint: faint,
     divider: divider,
+    pageDivider: pageDivider,
     outline: outline,
     handle: handle,
     link: link,

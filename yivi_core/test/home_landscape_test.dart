@@ -18,6 +18,7 @@ import "package:yivi_core/src/screens/home/widgets/home_navigation.dart";
 import "package:yivi_core/src/screens/home/widgets/home_tab.dart";
 import "package:yivi_core/src/screens/need_help/need_help_screen.dart";
 import "package:yivi_core/src/screens/settings/settings_screen.dart";
+import "package:yivi_core/src/theme/yivi_palette.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
 import "package:yivi_core/src/widgets/credential_card/card_attribute_list.dart";
 import "package:yivi_core/src/widgets/input/search_input.dart";
@@ -692,7 +693,9 @@ void main() {
       expect(left("address") - left("personal"), closeTo(16, 0.5));
     });
 
-    iosTest("in the list, the row in the pane is tinted", (tester) async {
+    iosTest("in the list, rows lie on the page; the one in the pane is white", (
+      tester,
+    ) async {
       await pump(tester);
       container(tester).read(walletViewProvider.notifier).set(WalletView.list);
       await tester.pumpAndSettle();
@@ -713,12 +716,14 @@ void main() {
           .color;
       container(tester).read(selectedCardProvider.notifier).select("address");
       await tester.pumpAndSettle();
-      expect(fill("address"), isNot(fill("personal")));
+      expect(fill("address"), YiviPalette.light.surface);
+      expect(fill("personal"), YiviPalette.light.background);
       expect(chevron("address"), isNot(chevron("personal")));
 
       container(tester).read(selectedCardProvider.notifier).select("personal");
       await tester.pumpAndSettle();
-      expect(fill("personal"), isNot(fill("address")));
+      expect(fill("personal"), YiviPalette.light.surface);
+      expect(fill("address"), YiviPalette.light.background);
     });
 
     iosTest("the open card tilts a little to the right", (tester) async {
