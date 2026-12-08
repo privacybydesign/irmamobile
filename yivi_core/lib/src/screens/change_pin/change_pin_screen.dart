@@ -1,4 +1,5 @@
 import "package:flutter_riverpod/flutter_riverpod.dart";
+import "package:go_router/go_router.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../routing/navigation.dart";
@@ -28,12 +29,20 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
 
   ChangePinFlow get _flow => ref.read(changePinFlowProvider.notifier);
 
+  /// Back to Settings: popped, so the screen slides out as any pushed page
+  /// does. Going to Settings by location instead would drop the screen at
+  /// once while the dialog over it still fades out (a page the router
+  /// removes together with a dialog on it goes without its transition).
+  /// Gone to only when nothing is under it.
+  void _leave() =>
+      context.canPop() ? context.pop() : context.goSettingsScreen();
+
   List<Page<void>>? _pagesOf(ChangePinStep step) => switch (step) {
     // Keyed by the wrong PINs: after one the page slides in again.
     EnterOldPin(:final feedback) && final enter => [
       MaterialPage(
         key: ValueKey("enter#${feedback.clearCount}"),
-        child: _EnterOldPin(step: enter),
+        child: _EnterOldPin(step: enter, onBack: _leave),
       ),
     ],
     // The new PIN, then the same again, on one page: the chosen PIN moves
@@ -44,7 +53,7 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
         child: _NewPin(
           chosen: null,
           previous: previous,
-          onBack: context.goSettingsScreen,
+          onBack: _leave,
           onChosen: _flow.choose,
           onMismatch: _flow.mismatch,
           onConfirmed: _confirm,
@@ -87,7 +96,7 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
     if (confirmed) {
       _flow.commit(pin);
     } else {
-      context.goSettingsScreen();
+      _leave();
     }
   }
 
@@ -106,7 +115,7 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
     ref.listen(changePinFlowProvider, (_, step) {
       switch (step) {
         case ChangePinDone():
-          context.goSettingsScreen();
+          _leave();
           showAppToast(context, context.tr("change_pin.toast"));
         case ChangePinBlocked():
           context.goHomeScreenWithoutTransition();
@@ -119,7 +128,14 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
 
     return HeroControllerScope(
       controller: MaterialApp.createMaterialHeroController(),
-      child: Navigator(pages: _pages, onDidRemovePage: _removed),
+      // Not clipped: while this screen is pushed or popped, its bar's back
+      // button and title stay where they are on the screen, outside the
+      // page as it slides (see RouteFixedBar).
+      child: Navigator(
+        pages: _pages,
+        onDidRemovePage: _removed,
+        clipBehavior: Clip.none,
+      ),
     );
   }
 }
@@ -127,15 +143,16 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
 /// The current PIN; after a wrong one it says how many tries are left.
 class _EnterOldPin extends ConsumerWidget {
   final EnterOldPin step;
+  final VoidCallback onBack;
 
-  const _EnterOldPin({required this.step});
+  const _EnterOldPin({required this.step, required this.onBack});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return YiviPinScaffold(
       appBar: YiviAppBar(
         titleTranslationKey: "settings.change_pin",
-        leading: YiviBackButton(onTap: context.goSettingsScreen),
+        leading: YiviBackButton(onTap: onBack),
       ),
       body: PinEntry(
         mode: const VerifyOldEntry(),

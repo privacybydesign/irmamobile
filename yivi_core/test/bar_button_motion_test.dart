@@ -429,6 +429,86 @@ void main() {
       variant: TargetPlatformVariant.only(TargetPlatform.iOS),
     );
 
+    testWidgets(
+      "a page with a navigator of its own (change PIN): its back button "
+      "stays and its title hands over, as for any pushed page",
+      (tester) async {
+        await _pumpHome(tester);
+        final aBack = find.byKey(const Key("a_back"));
+        final bBack = find.byKey(const Key("b_back"));
+        final rest = _seen(tester, aBack).rect;
+        final restPixels = await _pixels(tester, rest);
+        final restTitle = tester.getCenter(find.text("A")).dx;
+        var frames = 0;
+
+        Future<void> check() async {
+          frames++;
+          // Drawn, not only placed: the flow's own navigator does not cut
+          // it off where its page has not come yet.
+          final now = await _pixels(tester, rest);
+          for (var i = 0; i < now.length; i += 4) {
+            if (restPixels[i] >= 40) continue;
+            expect(
+              (now[i] - restPixels[i]).abs(),
+              lessThanOrEqualTo(3),
+              reason: "frame $frames, byte $i",
+            );
+          }
+          final shown = [
+            for (final f in [aBack, bBack])
+              if (f.evaluate().isNotEmpty) _seen(tester, f),
+          ].where((s) => s.opacity > 0).toList();
+          expect(shown, hasLength(1), reason: "frame $frames");
+          expect(shown.single.opacity, 1, reason: "frame $frames");
+          expect(shown.single.rect, rest, reason: "frame $frames");
+          final b = find.text("B");
+          if (b.evaluate().isNotEmpty) {
+            // In the bar: at most 150 pt right of its place, never with
+            // the page (which starts 400 pt right).
+            expect(
+              tester.getCenter(b).dx - restTitle,
+              lessThanOrEqualTo(150.5),
+              reason: "frame $frames",
+            );
+          }
+        }
+
+        Future<void> run(void Function() change) async {
+          change();
+          await tester.pump();
+          await check();
+          while (tester.binding.hasScheduledFrame) {
+            await tester.pump(const Duration(milliseconds: 16));
+            await check();
+          }
+        }
+
+        await run(
+          () => _push(
+            Navigator(
+              // As change PIN's: a navigator that clips would cut the
+              // button off where its page has not come yet.
+              clipBehavior: Clip.none,
+              onGenerateRoute: (_) => MaterialPageRoute<void>(
+                builder: (_) => _page(
+                  "B",
+                  leading: YiviBackButton(
+                    key: const Key("b_back"),
+                    onTap: () {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(_seen(tester, bBack).opacity, 1);
+        await run(() => Navigator.of(_home).pop());
+        expect(bBack, findsNothing);
+        expect(frames, greaterThan(40));
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
     testWidgets("with reduced motion nothing scales; a shared button stays", (
       tester,
     ) async {

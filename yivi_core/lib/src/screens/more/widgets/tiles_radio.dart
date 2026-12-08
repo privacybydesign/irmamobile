@@ -45,7 +45,7 @@ class _RadioTilesCardState extends State<RadioTilesCard> {
 
   @override
   Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
+    final check = YiviPalette.of(context).checkMark;
     return InsetGroup(
       header: widget.header,
       children: widget.options
@@ -58,7 +58,7 @@ class _RadioTilesCardState extends State<RadioTilesCard> {
                 labelTranslationKey: option,
                 onTap: () => _onChangeOptions(i),
                 trailing: i == _selectedIndex
-                    ? Icon(Icons.check_rounded, color: palette.primary)
+                    ? Icon(Icons.check_rounded, color: check)
                     : const SizedBox(width: YiviSpace.x24),
               ),
             ),

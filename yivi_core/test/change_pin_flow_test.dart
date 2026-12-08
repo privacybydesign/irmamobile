@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:flutter/services.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:go_router/go_router.dart";
@@ -44,7 +46,7 @@ void main() {
   });
   tearDown(() => repo.close());
 
-  Future<GoRouter> pump(WidgetTester tester) async {
+  Future<GoRouter> pump(WidgetTester tester, {bool pushed = false}) async {
     tester.view
       ..devicePixelRatio = 1
       ..physicalSize = const Size(390, 844);
@@ -52,7 +54,7 @@ void main() {
     final router = await pumpRoutes(
       tester,
       repo: repo,
-      initialLocation: "/change_pin",
+      initialLocation: pushed ? "/home/settings" : "/change_pin",
       routes: [
         GoRoute(
           path: "/home",
@@ -71,6 +73,11 @@ void main() {
       ],
     );
     await settle(tester);
+    if (pushed) {
+      // As from Settings: pushed over it.
+      unawaited(router.push("/change_pin"));
+      await settle(tester);
+    }
     return router;
   }
 
@@ -185,6 +192,31 @@ void main() {
     expect(currentLocation(router), "/home/settings");
   });
 
+  for (final button in ["Change", "Cancel"]) {
+    testWidgets("pushed from Settings, the dialog's $button: the screen "
+        "slides back out as a pushed page does, not dropped at once while "
+        "the dialog fades", (tester) async {
+      final router = await pump(tester, pushed: true);
+      await type(tester, right);
+      await type(tester, "58193");
+      await type(tester, "58193");
+      await tester.tap(find.text(button));
+      // Every frame until it is gone: where it is.
+      final screen = find.byType(ChangePinScreen);
+      final seen = <double>[];
+      for (var i = 0; i < 200 && screen.evaluate().isNotEmpty; i++) {
+        seen.add(tester.getTopLeft(screen).dx);
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(screen, findsNothing);
+      expect(currentLocation(router), "/home/settings");
+      // It slid out to the right, through the middle of the screen.
+      expect(seen.where((dx) => dx > 100 && dx < 290), isNotEmpty);
+      await tester.pump(const Duration(seconds: 5));
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+  }
+
   testWidgets("an error from the server: the error screen; its close goes "
       "back to choose", (tester) async {
     changeAnswer = ChangePinErrorEvent(
@@ -221,6 +253,18 @@ void main() {
     await tester.tap(find.byKey(const Key("irma_app_bar_leading")).last);
     await idle(tester);
     expect(currentLocation(router), "/home/settings");
+  });
+
+  testWidgets("its navigator does not clip: the bar's back button and title "
+      "can stay in place while the screen slides in or out", (tester) async {
+    await pump(tester);
+    final navigator = tester.widget<Navigator>(
+      find.descendant(
+        of: find.byType(ChangePinScreen),
+        matching: find.byType(Navigator),
+      ),
+    );
+    expect(navigator.clipBehavior, Clip.none);
   });
 
   testWidgets("closing an error on the old-PIN step goes back to it", (

@@ -741,10 +741,15 @@ class _RouteFixedBarState extends State<RouteFixedBar> {
   );
 
   /// Whether [route] moves now: its own push or pop, or a page over it
-  /// coming or going. A route further out ([inner] false) only counts the
-  /// latter: its own coming (a flow rising, a sheet) moves the bar with it.
+  /// coming or going. A route further out ([inner] false) counts its own
+  /// push or pop only when it slides in as a page (a flow with a navigator
+  /// of its own pushed as a page, as change PIN); its own coming as a flow
+  /// rising or a sheet moves the bar with it.
   static bool _moving(ModalRoute<dynamic> route, {required bool inner}) {
-    final pushed = inner && route is PageRoute && !route.fullscreenDialog;
+    final pushed =
+        route is PageRoute &&
+        !route.fullscreenDialog &&
+        (inner || route is MaterialRouteTransitionMixin);
     return (pushed && route.animation!.value < 1) ||
         route.secondaryAnimation!.value > 0;
   }

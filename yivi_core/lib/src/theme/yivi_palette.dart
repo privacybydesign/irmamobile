@@ -382,6 +382,12 @@ class YiviPalette {
   /// The one green for text in dark mode; marks stay [successMark].
   static const darkTextGreen = Color(0xFF30C86A);
 
+  /// The tick by the chosen option of a list (language, appearance):
+  /// [successText] in light mode, as the other ticks on a page
+  /// ([successInk]); in dark mode [darkTextGreen], as [successMark] is too
+  /// dim for a thin tick on a dark row.
+  Color get checkMark => isDark ? darkTextGreen : successText;
+
   /// Fill of a red button that cannot be pressed yet: a neutral step
   /// above the page, with [secondaryText] on it (4.3:1 light, 4.4:1 dark).
   /// Solid, so it still covers the button it replaces while sheet pages
