@@ -30,7 +30,7 @@ void main() {
       await tester.tapAndSettle(find.byKey(const Key("nav_button_data")));
 
       expect(find.text("No data yet"), findsOneWidget);
-      expect(find.byKey(const Key("empty_data_qr")), findsOneWidget);
+      expect(find.byKey(const Key("empty_data_unsure")), findsOneWidget);
     });
 
     testWidgets("empty-app-has-no-search", (tester) async {

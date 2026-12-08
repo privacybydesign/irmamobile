@@ -614,16 +614,30 @@
   "data_tab": {
     "start": {
       "title": "Pas encore de données",
-      "website_text": "Appuyez sur « Ouvrir l'appli Yivi » sur ce site",
-      "qr_title": "Vous avez un code QR ?",
-      "text": "Des données s'ajoutent quand une organisation les demande, ou quand vous les ajoutez vous-même.",
-      "get_started": "Commencer",
-      "qr_text_bar": "Scannez-le avec le bouton Scanner en bas",
-      "qr_text_rail": "Scannez-le avec le bouton Scanner à gauche",
-      "website_title_phone": "Sur un site web, sur ce téléphone ?",
-      "website_title_tablet": "Sur un site web, sur cette tablette ?",
-      "add_title": "Ajouter des données vous-même",
-      "add_text": "Votre adresse e-mail, numéro de téléphone, passeport…"
+      "lead": "Scannez un code QR ou appuyez sur « Ouvrir l’appli Yivi » sur un site web.",
+      "unsure": "Vous ne savez pas quoi faire ?",
+      "guide": {
+        "ask": "Où un site web a-t-il demandé Yivi ?",
+        "title": "Aide pour la suite",
+        "screen": "Sur un autre écran",
+        "screen_sub": "Comme un ordinateur portable ou fixe",
+        "phone": "Sur ce téléphone",
+        "phone_sub": "Dans le navigateur ou dans une appli",
+        "tablet": "Sur cette tablette",
+        "self": "Nulle part",
+        "self_sub": "J’ai téléchargé l’appli moi-même",
+        "screen_title": "Scannez le code QR sur l’autre appareil",
+        "screen_body": "Yivi montre alors ce que le site demande. Votre appli peut encore être vide : vous ajoutez ce qu’il faut en chemin.",
+        "screen_note": "Plus de code QR à l’écran ? Rechargez la page là-bas.",
+        "screen_button": "Scanner le code QR",
+        "phone_title": "Retournez sur le site web",
+        "phone_body": "Appuyez de nouveau sur « Ouvrir l’appli Yivi » sur ce site. Yivi montre alors ce que le site demande.",
+        "phone_note": "Yivi ne sait pas de quel site il s’agissait et ne peut donc pas l’ouvrir pour vous.",
+        "phone_button": "Compris",
+        "self_title": "Ajoutez vos premières données",
+        "self_body": "Par exemple votre adresse e-mail, votre numéro de téléphone ou votre passeport. Elles sont alors prêtes quand un site les demande.",
+        "self_button": "Ajouter des données"
+      }
     }
   },
   "back_to_website": {

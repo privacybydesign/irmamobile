@@ -617,16 +617,30 @@
   "data_tab": {
     "start": {
       "title": "Noch keine Daten",
-      "website_text": "Tippen Sie dort auf „Yivi-App öffnen“",
-      "qr_title": "Haben Sie einen QR-Code?",
-      "text": "Daten kommen hinzu, wenn eine Organisation danach fragt oder wenn Sie sie selbst hinzufügen.",
-      "get_started": "Los geht's",
-      "qr_text_bar": "Scannen Sie ihn mit der Scan-Taste unten",
-      "qr_text_rail": "Scannen Sie ihn mit der Scan-Taste links",
-      "website_title_phone": "Auf einer Website auf diesem Handy?",
-      "website_title_tablet": "Auf einer Website auf diesem Tablet?",
-      "add_title": "Daten selbst hinzufügen",
-      "add_text": "Ihre E-Mail-Adresse, Telefonnummer, Ihr Reisepass…"
+      "lead": "Scannen Sie einen QR-Code oder tippen Sie auf einer Website auf „Yivi-App öffnen“.",
+      "unsure": "Nicht sicher, was Sie jetzt tun sollen?",
+      "guide": {
+        "ask": "Wo hat eine Website nach Yivi gefragt?",
+        "title": "Hilfe beim nächsten Schritt",
+        "screen": "Auf einem anderen Bildschirm",
+        "screen_sub": "Etwa auf einem Laptop oder Computer",
+        "phone": "Auf diesem Handy",
+        "phone_sub": "Im Browser oder in einer App",
+        "tablet": "Auf diesem Tablet",
+        "self": "Nirgends",
+        "self_sub": "Ich habe die App selbst heruntergeladen",
+        "screen_title": "Scannen Sie den QR-Code auf dem anderen Gerät",
+        "screen_body": "Yivi zeigt dann, was die Website fragt. Ihre App darf noch leer sein: Was nötig ist, fügen Sie unterwegs hinzu.",
+        "screen_note": "Kein QR-Code mehr zu sehen? Laden Sie die Seite dort neu.",
+        "screen_button": "QR-Code scannen",
+        "phone_title": "Gehen Sie zurück zur Website",
+        "phone_body": "Tippen Sie dort noch einmal auf „Yivi-App öffnen“. Yivi zeigt dann, was die Website fragt.",
+        "phone_note": "Yivi weiß nicht, welche Website es war, und kann sie daher nicht für Sie öffnen.",
+        "phone_button": "Verstanden",
+        "self_title": "Fügen Sie Ihre ersten Daten hinzu",
+        "self_body": "Zum Beispiel Ihre E-Mail-Adresse, Telefonnummer oder Ihren Reisepass. Sie liegen dann bereit, wenn eine Website danach fragt.",
+        "self_button": "Daten hinzufügen"
+      }
     }
   },
   "back_to_website": {

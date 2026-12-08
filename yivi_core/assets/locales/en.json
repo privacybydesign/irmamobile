@@ -614,16 +614,30 @@
   "data_tab": {
     "start": {
       "title": "No data yet",
-      "website_text": "Tap “Open Yivi app” there",
-      "qr_title": "Got a QR code?",
-      "text": "Data gets added when an organisation asks for it, or when you add it yourself.",
-      "get_started": "Get started",
-      "qr_text_bar": "Scan it with the Scan button at the bottom",
-      "qr_text_rail": "Scan it with the Scan button on the left",
-      "website_title_phone": "On a website on this phone?",
-      "website_title_tablet": "On a website on this tablet?",
-      "add_title": "Add data yourself",
-      "add_text": "Your email address, phone number, passport…"
+      "lead": "Scan a QR code or tap “Open Yivi app” on a website.",
+      "unsure": "Not sure what to do next?",
+      "guide": {
+        "ask": "Where did a website ask for Yivi?",
+        "title": "Help with the next step",
+        "screen": "On another screen",
+        "screen_sub": "Such as a laptop or computer",
+        "phone": "On this phone",
+        "phone_sub": "In the browser or in an app",
+        "tablet": "On this tablet",
+        "self": "Nowhere",
+        "self_sub": "I downloaded the app myself",
+        "screen_title": "Scan the QR code on the other device",
+        "screen_body": "Yivi then shows what the website asks. Your app may still be empty: you add what is needed along the way.",
+        "screen_note": "No QR code there any more? Reload the page there.",
+        "screen_button": "Scan QR code",
+        "phone_title": "Go back to the website",
+        "phone_body": "Tap “Open Yivi app” there again. Yivi then shows what the website asks.",
+        "phone_note": "Yivi does not know which website it was, so it cannot open it for you.",
+        "phone_button": "Got it",
+        "self_title": "Put your first data in the app",
+        "self_body": "Your email address, phone number or passport, for example. It is then ready when a website asks for it.",
+        "self_button": "Add data"
+      }
     }
   },
   "back_to_website": {

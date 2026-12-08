@@ -216,7 +216,8 @@ class _DataTabState extends ConsumerState<DataTab> {
         onStartSearch: panes ? null : _startSearching,
       ),
       // The details of the open card: the first until the user picks one.
-      placeholder: const EmptyDataPane(),
+      // With no cards the pane stays empty; the list column has the
+      // empty app's picture and its guide.
       detail: hash == null
           ? null
           : _paneFor(hash, switch (ref.watch(foundCardFieldProvider)) {
@@ -385,18 +386,13 @@ class _Content extends ConsumerWidget {
                 child: Column(
                   children: [
                     Expanded(
-                      // Next to the pane only the title; the pane has the
-                      // ways to get started.
+                      // Next to the pane: the same quiet start in the list
+                      // column, in its middle.
                       child: useHomePanes(context)
-                          // In the upper half: the Scan tip shows beside the
-                          // rail's Scan button, low in the column.
                           ? const Align(
-                              alignment: Alignment(0, -0.5),
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: YiviSpace.x16,
-                                ),
-                                child: EmptyDataTitle(),
+                              child: SingleChildScrollView(
+                                padding: EdgeInsets.all(YiviSpace.x16),
+                                child: EmptyDataQuiet(),
                               ),
                             )
                           : const EmptyDataStart(),

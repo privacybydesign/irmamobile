@@ -617,16 +617,30 @@
   "data_tab": {
     "start": {
       "title": "Nog geen gegevens",
-      "website_text": "Tik daar op ‘Open Yivi-app’",
-      "qr_title": "Heb je een QR-code?",
-      "text": "Gegevens komen erbij als een organisatie erom vraagt, of als je ze zelf toevoegt.",
-      "get_started": "Aan de slag",
-      "qr_text_bar": "Scan hem met de Scan-knop onderaan",
-      "qr_text_rail": "Scan hem met de Scan-knop links",
-      "website_title_phone": "Op een website op deze telefoon?",
-      "website_title_tablet": "Op een website op deze tablet?",
-      "add_title": "Zelf gegevens toevoegen",
-      "add_text": "Je e-mailadres, telefoonnummer, paspoort…"
+      "lead": "Scan een QR-code of tik op een website op ‘Open Yivi-app’.",
+      "unsure": "Niet zeker wat je nu moet doen?",
+      "guide": {
+        "ask": "Waar vroeg een website om Yivi?",
+        "title": "Hulp bij de volgende stap",
+        "screen": "Op een ander scherm",
+        "screen_sub": "Zoals een laptop of computer",
+        "phone": "Op deze telefoon",
+        "phone_sub": "In de browser of in een app",
+        "tablet": "Op deze tablet",
+        "self": "Nergens",
+        "self_sub": "Ik heb de app zelf gedownload",
+        "screen_title": "Scan de QR-code op het andere apparaat",
+        "screen_body": "Yivi laat dan zien wat de website vraagt. Je app mag nog leeg zijn: wat nodig is, voeg je onderweg toe.",
+        "screen_note": "Geen QR-code meer te zien? Laad de pagina daar opnieuw.",
+        "screen_button": "Scan QR-code",
+        "phone_title": "Ga terug naar de website",
+        "phone_body": "Tik daar opnieuw op ‘Open Yivi-app’. Yivi laat dan zien wat de website vraagt.",
+        "phone_note": "Yivi weet niet welke website het was, en kan hem dus niet voor je openen.",
+        "phone_button": "Begrepen",
+        "self_title": "Zet je eerste gegevens in de app",
+        "self_body": "Bijvoorbeeld je e-mailadres, telefoonnummer of paspoort. Die liggen dan klaar als een website erom vraagt.",
+        "self_button": "Gegevens toevoegen"
+      }
     }
   },
   "back_to_website": {
