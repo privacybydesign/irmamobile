@@ -7,6 +7,7 @@ import "package:material_ui/material_ui.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../widgets/bars/app_bar.dart";
+import "../../../widgets/bars/route_fixed_bar.dart";
 import "../../../widgets/bars/scroll_edge.dart";
 import "../../../widgets/bars/title_scroll_edge.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
@@ -186,9 +187,16 @@ class _HomeTabTopState extends State<HomeTabTop> {
           right: 16 + padding.right,
           top: padding.top,
           height: HomeTabTop.barHeight,
-          child: searching
-              ? _handoff(opacity: _barGoes, widget.searchRow)
-              : _Bar(scrolled: _scrolled, top: widget),
+          // While a page is pushed over the tab the bar's buttons stay where
+          // they are: they fade where they are, or stay when the page has
+          // the same one there ([RouteFixedBar]); the small title hands over
+          // in the bar. The search row moves with the tab.
+          child: RouteFixedBar(
+            buttons: searching ? const {} : _Bar.buttons(context, widget),
+            builder: (context, role) => searching
+                ? _handoff(opacity: _barGoes, widget.searchRow)
+                : _Bar(scrolled: _scrolled, top: widget, role: role),
+          ),
         ),
         if (below != null)
           Positioned(
@@ -256,8 +264,19 @@ double _iv(double value, double a, double b) =>
 class _Bar extends StatelessWidget {
   final ValueListenable<double> scrolled;
   final HomeTabTop top;
+  final BarRole role;
 
-  const _Bar({required this.scrolled, required this.top});
+  const _Bar({required this.scrolled, required this.top, required this.role});
+
+  /// What [top]'s bar has at each spot: the search button next to the
+  /// trailing one (shown once the field has scrolled away).
+  static Map<BarSpot, Object> buttons(BuildContext context, HomeTabTop top) => {
+    if (top.leading case final leading?)
+      BarSpot.start: barButtonLook(context, leading),
+    if (top.trailing case final trailing?)
+      BarSpot.end(0): barButtonLook(context, trailing),
+    BarSpot.end(top.trailing == null ? 0 : 1): #search,
+  };
 
   /// Two buttons and the gap between them on either side: the small title
   /// stays centred.
@@ -284,25 +303,30 @@ class _Bar extends StatelessWidget {
                 alignment: AlignmentDirectional.centerStart,
                 child: top.leading == null
                     ? null
-                    : _handoff(opacity: _barGoes, top.leading!),
+                    : role.button(
+                        BarSpot.start,
+                        _handoff(opacity: _barGoes, top.leading!),
+                      ),
               ),
             ),
             Expanded(
-              child: _handoff(
-                opacity: _barGoes,
-                ExcludeSemantics(
-                  // The large title says the same on the page.
-                  child: Opacity(
-                    key: const Key("tab_small_title"),
-                    opacity: title,
-                    child: Transform.translate(
-                      offset: Offset(0, (1 - title) * 8),
-                      child: Text(
-                        top.title,
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: palette.barTitle.copyWith(color: palette.text),
+              child: role.title(
+                _handoff(
+                  opacity: _barGoes,
+                  ExcludeSemantics(
+                    // The large title says the same on the page.
+                    child: Opacity(
+                      key: const Key("tab_small_title"),
+                      opacity: title,
+                      child: Transform.translate(
+                        offset: Offset(0, (1 - title) * 8),
+                        child: Text(
+                          top.title,
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: palette.barTitle.copyWith(color: palette.text),
+                        ),
                       ),
                     ),
                   ),
@@ -317,22 +341,25 @@ class _Bar extends StatelessWidget {
                 children: [
                   // Not there, for a finger or a screen reader, until it
                   // has mostly come in.
-                  _handoff(
-                    opacity: _barGoes,
-                    IgnorePointer(
-                      ignoring: search < 0.5,
-                      child: ExcludeSemantics(
-                        excluding: search < 0.5,
-                        child: Opacity(
-                          opacity: search,
-                          child: Transform.scale(
-                            scale: 0.8 + 0.2 * search,
-                            child: YiviIconButton(
-                              key: top.searchButtonKey,
-                              icon: CupertinoIcons.search,
-                              label: top.searchLabel,
-                              onTap: top.onSearch,
-                              look: IconButtonLook.bar,
+                  role.button(
+                    BarSpot.end(top.trailing == null ? 0 : 1),
+                    _handoff(
+                      opacity: _barGoes,
+                      IgnorePointer(
+                        ignoring: search < 0.5,
+                        child: ExcludeSemantics(
+                          excluding: search < 0.5,
+                          child: Opacity(
+                            opacity: search,
+                            child: Transform.scale(
+                              scale: 0.8 + 0.2 * search,
+                              child: YiviIconButton(
+                                key: top.searchButtonKey,
+                                icon: CupertinoIcons.search,
+                                label: top.searchLabel,
+                                onTap: top.onSearch,
+                                look: IconButtonLook.bar,
+                              ),
                             ),
                           ),
                         ),
@@ -340,23 +367,27 @@ class _Bar extends StatelessWidget {
                     ),
                   ),
                   if (top.trailing case final trailing?)
-                    _handoff(
-                      // The + turns 45° into the close button and stays: the
-                      // details cover it with their ✕ in the same place once
-                      // they are there (fading, there was a moment without a
-                      // button). Another button turns away and fades.
-                      opacity: turnsIntoClose
-                          ? null
-                          : (open) => 1 - _iv(open, 0.2, 0.6),
-                      turn: reduceMotion
-                          ? null
-                          : (open) => turnsIntoClose ? open : _iv(open, 0, 0.6),
-                      scale: turnsIntoClose && !reduceMotion
-                          // As large as the ✕ it turns into.
-                          ? (open) =>
-                                1 + (YiviIconButton.plusAsClose - 1) * open
-                          : null,
-                      trailing,
+                    role.button(
+                      BarSpot.end(0),
+                      _handoff(
+                        // The + turns 45° into the close button and stays: the
+                        // details cover it with their ✕ in the same place once
+                        // they are there (fading, there was a moment without a
+                        // button). Another button turns away and fades.
+                        opacity: turnsIntoClose
+                            ? null
+                            : (open) => 1 - _iv(open, 0.2, 0.6),
+                        turn: reduceMotion
+                            ? null
+                            : (open) =>
+                                  turnsIntoClose ? open : _iv(open, 0, 0.6),
+                        scale: turnsIntoClose && !reduceMotion
+                            // As large as the ✕ it turns into.
+                            ? (open) =>
+                                  1 + (YiviIconButton.plusAsClose - 1) * open
+                            : null,
+                        trailing,
+                      ),
                     ),
                 ],
               ),

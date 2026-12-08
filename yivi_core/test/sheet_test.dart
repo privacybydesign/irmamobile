@@ -1,6 +1,7 @@
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/theme/back_swipe_transitions.dart";
+import "package:yivi_core/src/widgets/bars/route_fixed_bar.dart";
 import "package:yivi_core/src/widgets/buttons/close_button.dart";
 import "package:yivi_core/src/widgets/sheet/sheet.dart";
 import "package:yivi_core/src/widgets/sheet/sheet_actions.dart";
@@ -796,34 +797,39 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets("only the body slides; the bar stays and the titles fade", (
+    testWidgets("the titles hand over in the bar; the buttons stay", (
       tester,
     ) async {
       await tester.pumpWidget(_app());
       await tester.pumpAndSettle();
       openPages();
       await tester.pumpAndSettle();
+      final close = find.byType(YiviCloseButton);
+      final closeAtRest = tester.getRect(close.last);
       push(() => pages = 2);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 120));
-      final titleMid = tester.getRect(find.text("Second"));
-      final bodyMid = tester.getTopLeft(find.text("second page"));
-      final fades = tester.widgetList<FadeTransition>(
-        find.ancestor(
-          of: find.text("Second"),
-          matching: find.byType(FadeTransition),
-        ),
-      );
-      expect(fades.any((f) => f.opacity.value < 1), isTrue);
+      final titleMid = tester.getCenter(find.text("Second")).dx;
+      final opacityMid = tester
+          .widgetList<Opacity>(
+            find.ancestor(
+              of: find.text("Second"),
+              matching: find.byType(Opacity),
+            ),
+          )
+          .fold(1.0, (o, w) => o * w.opacity);
+      expect(tester.getRect(close.last), closeAtRest);
       await tester.pumpAndSettle();
-      expect(tester.getRect(find.text("Second")), titleMid);
-      expect(
-        tester.getTopLeft(find.text("second page")).dx,
-        lessThan(bodyMid.dx),
-      );
+      // It came in from the right, as iOS 18's: 150 pt at the start, and
+      // as visible as that place says.
+      final shift = titleMid - tester.getCenter(find.text("Second")).dx;
+      expect(shift, inExclusiveRange(0, 150));
+      final q = 1 - shift / 150;
+      expect(opacityMid, closeTo(BarProgress.arrivingTitleOpacity(q), 0.02));
+      expect(tester.getRect(close.last), closeAtRest);
     });
 
-    testWidgets("what only one bar has fades, the old before the new", (
+    testWidgets("a button only one bar fades; the titles hand over", (
       tester,
     ) async {
       late StateSetter setPages;
@@ -861,25 +867,44 @@ void main() {
       await tester.pumpAndSettle();
 
       /// How visible [finder] is: its fades multiplied.
-      double shown(Finder finder) => tester
-          .widgetList<FadeTransition>(
-            find.ancestor(of: finder, matching: find.byType(FadeTransition)),
-          )
-          .fold(1.0, (o, f) => o * f.opacity.value);
+      double shown(Finder finder) =>
+          tester
+              .widgetList<FadeTransition>(
+                find.ancestor(
+                  of: finder,
+                  matching: find.byType(FadeTransition),
+                ),
+              )
+              .fold(1.0, (o, f) => o * f.opacity.value) *
+          tester
+              .widgetList<Opacity>(
+                find.ancestor(of: finder, matching: find.byType(Opacity)),
+              )
+              .fold(1.0, (o, f) => o * f.opacity) *
+          tester
+              .renderObjectList<RenderBarButton>(
+                find.ancestor(
+                  of: finder,
+                  matching: find.byType(BarButtonPaint),
+                ),
+              )
+              .fold(1.0, (o, r) => o * r.shown.opacity);
       final back = find.byKey(const Key("irma_app_bar_leading"));
 
       setPages(() => two = true);
       await tester.pump();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 30));
-      // Early: the field is going, the new page's parts are not there yet.
-      expect(shown(find.text("field")), inExclusiveRange(0, 1));
-      expect(shown(find.text("Second")), 0);
-      expect(shown(back), 0);
+      // Early: the old title is still mostly there, the new one and the
+      // back button not yet.
+      expect(shown(find.text("field")), greaterThan(0.5));
+      expect(shown(find.text("Second")), lessThan(0.1));
+      expect(shown(back), lessThan(0.1));
 
       await tester.pump(const Duration(milliseconds: 150));
-      // Later: the field is gone; the new ones are coming.
+      // Later: the old title is gone; the new one and the back button come.
       expect(shown(find.text("field")), 0);
+      expect(shown(find.text("Second")), greaterThan(0));
       expect(shown(back), greaterThan(0));
 
       await tester.pumpAndSettle();

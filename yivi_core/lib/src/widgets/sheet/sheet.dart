@@ -16,6 +16,7 @@ import "../../util/i18n.dart";
 import "../../util/laid_out_box.dart";
 import "../bars/app_bar.dart";
 import "../bars/compact_bar.dart";
+import "../bars/route_fixed_bar.dart";
 import "../bars/scroll_edge.dart";
 import "../buttons/close_button.dart";
 import "../feedback/spinner.dart";
@@ -1113,6 +1114,12 @@ abstract interface class SheetInnerSwipe {
   /// the right.
   void end(double velocity);
 }
+
+/// How a sheet page shows each button of its bar while pages change: the
+/// button at [spot] ([child]), which is [look] (compared with the other
+/// page's at the same spot).
+typedef SheetButtonHold =
+    Widget Function(BarSpot spot, Object look, Widget child);
 
 /// [child], hidden while not [visible] but still laid out, animated and
 /// holding its state (a page's buttons under the top page's own).

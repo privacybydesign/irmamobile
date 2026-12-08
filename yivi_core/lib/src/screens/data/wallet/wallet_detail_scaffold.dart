@@ -6,6 +6,7 @@ import "package:material_ui/material_ui.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/bars/app_bar.dart";
+import "../../../widgets/bars/route_fixed_bar.dart";
 import "../../../widgets/bars/scroll_edge.dart";
 import "../../../widgets/buttons/close_button.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
@@ -252,10 +253,19 @@ class _WalletDetailScaffoldState extends State<WalletDetailScaffold>
                     height: YiviIconButton.size,
                     left: WalletDetailScaffold.titleInset + sideInset,
                     right: WalletDetailScaffold.titleInset + sideInset,
-                    child: AnimatedBuilder(
-                      animation: chrome,
-                      builder: (context, _) => Center(
-                        child: widget.titleBuilder!(context, chromeOpacity()),
+                    // In the bar while a page is pushed over the card: it
+                    // hands over to that page's title, as on iOS 18.
+                    child: RouteFixedBar(
+                      builder: (context, role) => role.title(
+                        AnimatedBuilder(
+                          animation: chrome,
+                          builder: (context, _) => Center(
+                            child: widget.titleBuilder!(
+                              context,
+                              chromeOpacity(),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -265,35 +275,36 @@ class _WalletDetailScaffoldState extends State<WalletDetailScaffold>
                   top: padding.top + YiviAppBar.buttonTop,
                   left: 16 + padding.left,
                   right: 16 + padding.right,
-                  // Faded by the surface itself (Surface.opacity).
-                  child: AnimatedBuilder(
-                    animation: chrome,
-                    builder: (context, _) => Row(
-                      children: [
-                        const Spacer(),
-                        Builder(
-                          builder: (context) {
-                            // Opened from a notification or a search: no +
-                            // turned into it; the transition turned this ✕
-                            // in.
-                            if (!transition.origin.plusTurnsIntoClose) {
-                              return YiviCloseButton(
-                                key: widget.closeKey,
-                                onTap: _close,
-                                opacity: chromeOpacity(),
-                              );
-                            }
-                            // Opened from the Data tab: the bar's + turned is
-                            // the close button, here where the bar's was.
-                            return _PlusAsClose(
+                  // Faded by the surface itself (Surface.opacity). Where it
+                  // is while a page is pushed over the card: a page with a
+                  // ✕ there too keeps it as it is ([RouteFixedBar]).
+                  child: RouteFixedBar(
+                    buttons: {
+                      const BarSpot.end(0): CardCloseButton.lookOf(
+                        context,
+                        turnedPlus: transition.origin.plusTurnsIntoClose,
+                      ),
+                    },
+                    builder: (context, role) => AnimatedBuilder(
+                      animation: chrome,
+                      builder: (context, _) => Row(
+                        children: [
+                          const Spacer(),
+                          role.button(
+                            BarSpot.end(0),
+                            // Opened from the Data tab: the bar's + turned
+                            // is the close button, here where the bar's was;
+                            // from a notification or a search: the ✕ the
+                            // transition turned in.
+                            CardCloseButton(
                               closeKey: widget.closeKey,
                               onTap: _close,
                               opacity: chromeOpacity(),
-                              still: MediaQuery.disableAnimationsOf(context),
-                            );
-                          },
-                        ),
-                      ],
+                              turnedPlus: transition.origin.plusTurnsIntoClose,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -335,26 +346,39 @@ class _WalletDetailScaffoldState extends State<WalletDetailScaffold>
   }
 }
 
-/// The close button of a page opened from a bar with a + (the Data tab):
-/// that + turned 45° ([YiviIconButton.plusAsClose]), the same button the
-/// bar's + has turned into, so taking over from it shows nothing. With
-/// reduced motion the + does not turn: there it is the ✕.
-class _PlusAsClose extends StatelessWidget {
-  final Key closeKey;
+/// The close button of an open card. With [turnedPlus] (opened from a bar
+/// with a +, the Data tab) that + turned 45° ([YiviIconButton.plusAsClose]),
+/// the same button the bar's + has turned into, so taking over from it
+/// shows nothing; a page pushed over the card puts the same one at the same
+/// place, so it stays as it is. With reduced motion the + does not turn:
+/// there it is the ✕.
+class CardCloseButton extends StatelessWidget implements BarButtonWithLook {
+  final Key? closeKey;
   final VoidCallback onTap;
   final double opacity;
-  final bool still;
+  final bool turnedPlus;
 
-  const _PlusAsClose({
-    required this.closeKey,
+  const CardCloseButton({
+    super.key,
+    this.closeKey,
     required this.onTap,
-    required this.opacity,
-    required this.still,
+    this.opacity = 1,
+    required this.turnedPlus,
   });
+
+  /// What it is in a bar (see `barButtonLook`): the ✕, or the + turned.
+  static Object lookOf(BuildContext context, {required bool turnedPlus}) =>
+      turnedPlus && !MediaQuery.disableAnimationsOf(context)
+      ? #turnedPlus
+      : #close;
+
+  @override
+  Object barLook(BuildContext context) =>
+      lookOf(context, turnedPlus: turnedPlus);
 
   @override
   Widget build(BuildContext context) {
-    if (still) {
+    if (lookOf(context, turnedPlus: turnedPlus) == #close) {
       return YiviCloseButton(key: closeKey, onTap: onTap, opacity: opacity);
     }
     return Transform.rotate(

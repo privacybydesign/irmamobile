@@ -5,6 +5,7 @@ import "package:material_ui/material_ui.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../../util/i18n.dart";
+import "../buttons/close_button.dart";
 import "../buttons/pill_buttons.dart";
 import "../text/translated_text.dart";
 import "route_fixed_bar.dart";
@@ -30,6 +31,20 @@ class QrCodeBarButton extends StatelessWidget {
     );
   }
 }
+
+/// What a bar's button is, to tell whether two pages have the same button
+/// at a spot ([RouteFixedBar]): back, close and the QR button by kind, a
+/// round button by its icon (and count), anything else by its type and key,
+/// or never the same without a key.
+Object barButtonLook(BuildContext context, Widget button) => switch (button) {
+  YiviBackButton() => #back,
+  YiviCloseButton() => #close,
+  BarButtonWithLook() => button.barLook(context),
+  QrCodeBarButton() => #qr,
+  YiviIconButton(:final icon, :final count, :final look) => (icon, count, look),
+  Widget(:final key?) => (button.runtimeType, key),
+  _ => Object(),
+};
 
 /// The round back button ([YiviIconButton]) at the start of an app bar.
 class YiviBackButton extends StatelessWidget {
@@ -171,28 +186,29 @@ class YiviAppBar extends StatelessWidget implements PreferredSizeWidget {
     // screen's rounded corner: further in than the 16 elsewhere.
     final corner = edgeActions && cornerIsFree(context);
 
-    // While its page is pushed or covered by a push the bar stays where it
-    // is: its buttons hand over in place, its title slides and fades.
+    // While its page is pushed or covered by a push the bar's buttons stay
+    // where they are: a button the other page has too stays as it is, the
+    // others fade in or out where they are. The title stays in the bar and
+    // hands over to the other page's, as on iOS 18.
+    final leading = this.leading;
+    final trailing = actions.reversed.toList();
     return RouteFixedBar(
+      buttons: {
+        if (leading != null) BarSpot.start: barButtonLook(context, leading),
+        for (final (i, a) in trailing.indexed)
+          BarSpot.end(i): barButtonLook(context, a),
+      },
       builder: (context, role) {
-        Widget fade(double opacity, Widget child) =>
-            opacity >= 1 ? child : Opacity(opacity: opacity, child: child);
-        Widget title(Widget child) => fade(
-          role.titleOpacity,
-          role.titleShift == 0
-              ? child
-              : Transform.translate(
-                  offset: Offset(role.titleShift, 0),
-                  child: child,
-                ),
-        );
         return _bar(
           context,
           corner: corner,
-          titleWidget: title(titleWidget),
-          startBar: startBar == null ? null : title(startBar!),
-          leading: leading == null ? null : fade(role.buttons, leading!),
-          actions: [for (final a in actions) fade(role.buttons, a)],
+          titleWidget: role.title(titleWidget),
+          startBar: startBar == null ? null : role.title(startBar!),
+          leading: leading == null ? null : role.button(BarSpot.start, leading),
+          actions: [
+            for (final (i, a) in actions.indexed)
+              role.button(BarSpot.end(actions.length - 1 - i), a),
+          ],
         );
       },
     );

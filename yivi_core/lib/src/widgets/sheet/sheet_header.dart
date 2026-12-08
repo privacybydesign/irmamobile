@@ -40,21 +40,20 @@ class SheetHeader extends StatelessWidget {
   /// Without [onBack] only.
   final bool closeAtStart;
 
-  /// The title fades while pages of [SheetPages] change (the bar
-  /// itself stays put); null when it simply shows.
+  /// The title fades while pages of [SheetPages] change with Reduce
+  /// motion; null when it simply shows.
   final Animation<double>? titleOpacity;
 
-  /// The back button fades in or out while pages change, when the page it
-  /// comes from or goes back to has none; null when it simply shows.
-  final Animation<double>? backOpacity;
+  /// How what is not a button (the title, its widget, [extra]) shows while
+  /// pages of [SheetPages] change: it hands over to the other page's in the
+  /// bar. Null: it simply shows.
+  final Widget Function(Widget child)? titleMotion;
 
-  /// [action] fades in or out while pages change, when the other page has
-  /// none; null when it simply shows.
-  final Animation<double>? actionOpacity;
-
-  /// Off for the page under the top one: its buttons sit under the top
-  /// page's own.
-  final bool buttons;
+  /// Each button of the bar, as it shows while pages of [SheetPages]
+  /// change: given its spot, what it is, and the button. A button the other
+  /// page has too stays as it is (the top page's), the others fade where
+  /// they are ([BarButtonMotion]). Null: they simply show.
+  final SheetButtonHold? hold;
 
   /// [titleWidget] stays centred between the buttons on a phone held
   /// sideways too, as upright (a tag, or nothing while the title waits for
@@ -77,9 +76,8 @@ class SheetHeader extends StatelessWidget {
     this.closable = true,
     this.closeAtStart = false,
     this.titleOpacity,
-    this.backOpacity,
-    this.actionOpacity,
-    this.buttons = true,
+    this.titleMotion,
+    this.hold,
     this.titleWidgetCentred = false,
     this.extra,
   });
@@ -123,33 +121,34 @@ class SheetHeader extends StatelessWidget {
         ),
       ),
     );
-    final heading = FadeTransition(
-      opacity: titleOpacity ?? kAlwaysCompleteAnimation,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          AnimatedOpacity(
-            // Gone while a widget takes its place; it still names the page,
-            // also for screen readers.
-            opacity: titleWidget == null ? 1 : 0,
-            alwaysIncludeSemantics: true,
-            duration: _switch(context),
-            child: text,
-          ),
-          AnimatedSwitcher(
-            duration: _switch(context),
-            child: titleWidget == null
-                ? const SizedBox.shrink()
-                : KeyedSubtree(
-                    key: const ValueKey("glass_sheet_title_widget"),
-                    child: titleWidget,
-                  ),
-          ),
-        ],
+    final heading = _moved(
+      FadeTransition(
+        opacity: titleOpacity ?? kAlwaysCompleteAnimation,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            AnimatedOpacity(
+              // Gone while a widget takes its place; it still names the page,
+              // also for screen readers.
+              opacity: titleWidget == null ? 1 : 0,
+              alwaysIncludeSemantics: true,
+              duration: _switch(context),
+              child: text,
+            ),
+            AnimatedSwitcher(
+              duration: _switch(context),
+              child: titleWidget == null
+                  ? const SizedBox.shrink()
+                  : KeyedSubtree(
+                      key: const ValueKey("glass_sheet_title_widget"),
+                      child: titleWidget,
+                    ),
+            ),
+          ],
+        ),
       ),
     );
 
-    Widget shown(Widget child) => _kept(buttons, child);
     // Through closeSheet, so a [SheetConfirmDismiss] can ask first.
     void close() => Sheet.of(context).close();
     final keepsClose = SheetKeepsClose.of(context);
@@ -162,10 +161,12 @@ class SheetHeader extends StatelessWidget {
     final closeStart =
         !floating && closable && closeAtStart && onBack == null && !keepsClose;
     final Widget? start = closeStart
-        ? _closeButton(context)
+        ? _closeButton(context, BarSpot.start)
         : floating
         ? (onBack != null || closable
-              ? shown(
+              ? _held(
+                  BarSpot.start,
+                  (#text, onBack != null),
                   _BarTextButton(
                     key: const Key("glass_sheet_text_back"),
                     label: context.tr(
@@ -177,12 +178,14 @@ class SheetHeader extends StatelessWidget {
                 )
               : null)
         : (onBack != null ? _backButton(onBack) : null);
+    final endClose = !floating && closable && !closeStart;
     final end = <Widget>[
       if (action != null)
         Flexible(
-          child: shown(
-            FadeTransition(
-              opacity: actionOpacity ?? kAlwaysCompleteAnimation,
+          child: _held(
+            BarSpot.end(endClose ? 1 : 0),
+            (#action, action.label),
+            KeyedSubtree(
               // Changes in place (a new label, the spinner, greyed out or not),
               // as the button at the bottom does; only its width eases. A
               // cross-fade showed two capsules at once.
@@ -198,7 +201,7 @@ class SheetHeader extends StatelessWidget {
             ),
           ),
         ),
-      if (!floating && closable && !closeStart) _closeButton(context),
+      if (endClose) _closeButton(context, const BarSpot.end(0)),
     ];
     return Padding(
       // A little room under the buttons, for the band once content scrolls
@@ -234,19 +237,24 @@ class SheetHeader extends StatelessWidget {
     );
   }
 
-  /// The round back button, faded with [backOpacity] while pages change.
-  Widget _backButton(VoidCallback onBack) => _kept(
-    buttons,
-    FadeTransition(
-      opacity: backOpacity ?? kAlwaysCompleteAnimation,
-      child: YiviBackButton(onTap: onBack),
-    ),
-  );
+  /// [child], not a button, as [titleMotion] shows it.
+  Widget _moved(Widget child) => titleMotion?.call(child) ?? child;
 
-  /// The round close button. Through [closeSheet], so a
+  /// [child], the button at [spot], as [hold] shows it.
+  Widget _held(BarSpot spot, Object look, Widget child) =>
+      hold?.call(spot, look, child) ?? child;
+
+  /// The round back button.
+  Widget _backButton(VoidCallback onBack) =>
+      _held(BarSpot.start, #back, YiviBackButton(onTap: onBack));
+
+  /// The round close button at [spot]. Through [closeSheet], so a
   /// [SheetConfirmDismiss] can ask first.
-  Widget _closeButton(BuildContext context) =>
-      _kept(buttons, YiviCloseButton(onTap: () => Sheet.of(context).close()));
+  Widget _closeButton(BuildContext context, BarSpot spot) => _held(
+    spot,
+    #close,
+    YiviCloseButton(onTap: () => Sheet.of(context).close()),
+  );
 
   /// A phone held sideways with [extra]: one row from the start, the back
   /// button (or the close button on a first page), [titleWidget], [extra],
@@ -255,11 +263,10 @@ class SheetHeader extends StatelessWidget {
   Widget _startRow(BuildContext context) {
     final action = Sheet.actionInBar(context) ? this.action : null;
     final onBack = this.onBack;
-    Widget shown(Widget child) => _kept(buttons, child);
     final Widget? start = onBack != null
         ? _backButton(onBack)
         : closeAtStart || closable
-        ? _closeButton(context)
+        ? _closeButton(context, BarSpot.start)
         : null;
     final titleWidget = this.titleWidget;
     return Padding(
@@ -278,36 +285,41 @@ class SheetHeader extends StatelessWidget {
             if (titleWidget != null)
               Flexible(
                 flex: 3,
-                child: FadeTransition(
-                  opacity: titleOpacity ?? kAlwaysCompleteAnimation,
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: titleWidget,
+                child: _moved(
+                  FadeTransition(
+                    opacity: titleOpacity ?? kAlwaysCompleteAnimation,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: titleWidget,
+                    ),
                   ),
                 ),
               ),
             Flexible(
               flex: 2,
-              child: Padding(
-                padding: const EdgeInsetsDirectional.only(start: YiviSpace.x4),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: extra,
+              child: _moved(
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    start: YiviSpace.x4,
+                  ),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: extra,
+                  ),
                 ),
               ),
             ),
             if (action != null)
-              shown(
-                FadeTransition(
-                  opacity: actionOpacity ?? kAlwaysCompleteAnimation,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 250),
-                    child: SheetBarButton(action: action, onTap: onAction),
-                  ),
+              _held(
+                const BarSpot.end(0),
+                (#action, action.label),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 250),
+                  child: SheetBarButton(action: action, onTap: onAction),
                 ),
               )
             else if (onBack != null)
-              _closeButton(context),
+              _closeButton(context, const BarSpot.end(0)),
           ],
         ),
       ),
@@ -331,9 +343,11 @@ class SheetHeader extends StatelessWidget {
         style: palette.barTitle.copyWith(height: 20 / 17, color: palette.text),
       ),
     );
-    final heading = FadeTransition(
-      opacity: titleOpacity ?? kAlwaysCompleteAnimation,
-      child: text,
+    final heading = _moved(
+      FadeTransition(
+        opacity: titleOpacity ?? kAlwaysCompleteAnimation,
+        child: text,
+      ),
     );
     return Padding(
       // A little room under the buttons, for the band once content scrolls
@@ -352,12 +366,14 @@ class SheetHeader extends StatelessWidget {
             if (onBack case final onBack?) _backButton(onBack),
             heading,
             Expanded(
-              child: FadeTransition(
-                opacity: titleOpacity ?? kAlwaysCompleteAnimation,
-                child: titleWidget,
+              child: _moved(
+                FadeTransition(
+                  opacity: titleOpacity ?? kAlwaysCompleteAnimation,
+                  child: titleWidget,
+                ),
               ),
             ),
-            if (closable) _closeButton(context),
+            if (closable) _closeButton(context, const BarSpot.end(0)),
           ],
         ),
       ),

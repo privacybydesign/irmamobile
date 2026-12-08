@@ -191,6 +191,9 @@ class SheetPage extends StatefulWidget {
 
 class _SheetPageState extends State<SheetPage> {
   final _under = ScrollEdgeNotifier();
+
+  /// Where each button of the bar is drawn (see [_Chrome.sources]).
+  final _sources = <BarSpot, BarButtonSource>{};
   final _slot = SheetActionSlot();
 
   /// Whether the page has scrolled past [SheetPage.titleAfterScroll].
@@ -255,11 +258,10 @@ class _SheetPageState extends State<SheetPage> {
         !widget._scrolls &&
         !inBar &&
         !useSheetColumns(context);
-    role?.chrome[role.pageKey] = (
-      back: onBack != null,
-      action: inBar && (action != null || _slot.action != null),
-      title: widget.title.widget?.key,
-    );
+    // What the bar has, by spot: filled as the header builds its buttons.
+    final chrome = _Chrome(widget.title.widget?.key, _sources);
+    final buttons = chrome.buttons;
+    role?.chrome[role.pageKey] = chrome;
     // While pages change, what only one of the two pages has fades; what
     // both have stays put (the top page's stands in for the other's).
     final moving = role != null && role.otherKey != null;
@@ -278,15 +280,43 @@ class _SheetPageState extends State<SheetPage> {
     if (report != null && !widget.fit) {
       afterFrame(() => report(null));
     }
-    // A title widget both pages have (same key) does not fade out and in:
-    // the top page's stays, the one underneath is hidden under it.
+    // A title widget both pages have (same key) does not hand over: the
+    // top page's stays, the one underneath is hidden under it.
     final titleKey = widget.title.widget?.key;
     final sharedTitle =
         moving && other != null && titleKey != null && other.title == titleKey;
+    // On top while pages change, this page draws the other's buttons.
+    final ghostsOf = moving && top ? other : null;
+    if (ghostsOf != null) chrome.drawsFor = role!.otherKey;
+    // Each button of the bar: noted, and while pages change shown as
+    // [BarButtonMotion] says. Under the top page, and at rest, a page's
+    // buttons are hidden (the page is offstage at rest).
+    Widget hold(BarSpot spot, Object look, Widget child) {
+      buttons[spot] = look;
+      if (role == null) return child;
+      final source = chrome.sources[spot] ??= BarButtonSource();
+      if (!moving) {
+        return _kept(
+          top,
+          BarButtonPaint(
+            motion: () => BarButtonMotion.still,
+            source: source,
+            child: child,
+          ),
+        );
+      }
+      return _HeldButton(
+        role: role,
+        shared: () => role.other?.buttons[spot] == look,
+        source: source,
+        child: child,
+      );
+    }
+
     final head = <Widget>[
-      // In pages the bar stays put while pages change; only the titles fade
-      // into each other. The way on in the bar comes from the page, or from
-      // a screen inside it (the slot).
+      // In pages the bar's buttons stay put while pages change; the title
+      // hands over to the other page's in the bar. The way on in the bar
+      // comes from the page, or from a screen inside it (the slot).
       ListenableBuilder(
         listenable: Listenable.merge([_slot, _past]),
         builder: (context, _) {
@@ -315,16 +345,19 @@ class _SheetPageState extends State<SheetPage> {
                 : () => _slot.action?.onTap?.call(),
             closable: widget.exits.close != SheetClose.none,
             closeAtStart: widget.exits.close == SheetClose.start,
-            buttons: top,
-            titleOpacity: sharedTitle
+            hold: hold,
+            // The title moves with its page; with Reduce motion the two
+            // fade into each other (one both pages have stays put).
+            titleOpacity: role == null
+                ? null
+                : sharedTitle
                 ? (top ? null : kAlwaysDismissedAnimation)
-                : role?.titleOpacity,
-            backOpacity: moving && other != null && !other.back
-                ? role.ownOpacity
+                : role.reduce
+                ? role.titleOpacity
                 : null,
-            actionOpacity: moving && other != null && !other.action
-                ? role.ownOpacity
-                : null,
+            titleMotion: role == null || role.reduce || sharedTitle
+                ? null
+                : (child) => _BarTitleMotion(role: role, child: child),
             extra: bottomUp ? widget.bottom : null,
           );
         },
@@ -385,6 +418,16 @@ class _SheetPageState extends State<SheetPage> {
                 ),
             ],
           ),
+          // On top while pages change: the other page's buttons, over both
+          // pages, where they are.
+          if (ghostsOf != null)
+            Positioned(
+              left: 0,
+              top: 0,
+              width: 0,
+              height: 0,
+              child: _Ghosts(role: role!, other: ghostsOf, mine: buttons),
+            ),
         ],
       ),
     );

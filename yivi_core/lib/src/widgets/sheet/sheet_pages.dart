@@ -11,9 +11,9 @@ part of "sheet.dart";
 /// way or with a flick it calls [onBack], which removes it. Heroes fly
 /// between the pages, also with the finger.
 ///
-/// A [SheetPage] slides only its body: its bar (the titles fade into each
-/// other) stays where it is, so the sheet's top does not move between
-/// steps. Any other page slides as a whole when it is wrapped in a
+/// A [SheetPage] slides its body; its bar's buttons stay where they are
+/// (one both pages have stays as it is, the others fade there) and its
+/// title hands over to the other page's in the bar, as on iOS 18. Any other page slides as a whole when it is wrapped in a
 /// [SheetPageMotion].
 class SheetPages extends StatefulWidget {
   final List<Widget> pages;
@@ -479,6 +479,11 @@ class _SheetPageHostState extends State<_SheetPageHost> {
       inner: state._inner,
       pageKey: route.page.key,
       otherKey: !moving ? null : _keyOf(top ? route.below : route.above),
+      time: top ? widget.animation : widget.secondary,
+      linear: _linear,
+      linearChanges: _navigator == null
+          ? null
+          : BackSwipe.linearListenable(_navigator!),
       // The top page is a route of its own for screen readers, so a new
       // step is announced by its title and focused.
       child: Semantics(
@@ -571,6 +576,23 @@ class _SheetPageRole extends InheritedWidget {
   /// The page this one changes with while [moving]; null otherwise.
   final Key? otherKey;
 
+  /// The page on top's own animation, in the transition's time (not on a
+  /// curve): this page's own on top, the one over it underneath. The bar's
+  /// buttons follow it ([BarButtonMotion]).
+  final Animation<double> time;
+
+  /// Whether a finger moves the pages (or they land after one let go).
+  final bool Function() linear;
+
+  /// Where the two pages are now, 0 on the first and 1 on the second
+  /// ([BarProgress]).
+  double get progress => BarProgress.of(
+    time.value,
+    reverse: time.status == AnimationStatus.reverse,
+    linear: linear(),
+  );
+  final Listenable? linearChanges;
+
   const _SheetPageRole({
     required this.top,
     required this.animation,
@@ -588,6 +610,9 @@ class _SheetPageRole extends InheritedWidget {
     required this.inner,
     required this.pageKey,
     required this.otherKey,
+    required this.time,
+    required this.linear,
+    required this.linearChanges,
     required super.child,
   });
 
@@ -650,7 +675,8 @@ class _SheetPageRole extends InheritedWidget {
     return top ? 1 - t : -t * shift;
   }
 
-  /// How the title of this page shows: fading in on top, out underneath.
+  /// How the title of this page shows with Reduce motion: fading in on
+  /// top, out underneath.
   Animation<double>? get titleOpacity => !moving ? null : ownOpacity;
 
   static _SheetPageRole? maybeOf(BuildContext context) =>
@@ -668,10 +694,140 @@ class _SheetPageRole extends InheritedWidget {
       otherKey != old.otherKey;
 }
 
-/// What a [SheetPage] has in its bar; [title] is the key of its title
-/// widget, so two pages with the same one keep it in place instead of
-/// fading it.
-typedef _Chrome = ({bool back, bool action, Key? title});
+/// What a [SheetPage] has in its bar: its buttons by spot (see
+/// [SheetButtonHold]), and [title], the key of its title widget, so two
+/// pages with the same one keep it in place instead of fading it.
+class _Chrome {
+  final Map<BarSpot, Object> buttons = {};
+
+  /// Where each of those buttons is drawn, for the page over it: the
+  /// page's own, kept as it builds again.
+  final Map<BarSpot, BarButtonSource> sources;
+  final Key? title;
+
+  /// The page whose buttons this page draws over both pages while they
+  /// change ([BarGhost]); that page does not draw them itself meanwhile.
+  Object? drawsFor;
+
+  _Chrome(this.title, this.sources);
+}
+
+/// A button of a [SheetPage]'s bar while pages change, as
+/// [BarButtonMotion] says: the same button as the other page's at its spot
+/// stays (shown by the page on top), another fades where it is.
+class _HeldButton extends StatelessWidget {
+  final _SheetPageRole role;
+
+  /// Whether the other page has the same button at its spot: asked when
+  /// the button is painted, once both pages have built in the frame.
+  final bool Function() shared;
+  final Widget child;
+
+  const _HeldButton({
+    required this.role,
+    required this.shared,
+    required this.source,
+    required this.child,
+  });
+
+  /// Where this button is drawn, for the page over it.
+  final BarButtonSource source;
+
+  BarButtonMotion _motion() {
+    final time = role.time;
+    // Under the page on top, once it has moved: that page draws this one.
+    if (!role.top && time.value > 0 && role.other?.drawsFor == role.pageKey) {
+      return BarButtonMotion.hidden;
+    }
+    return BarButtonMotion.of(
+      top: role.top,
+      shared: shared(),
+      q: role.progress,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    ignoring: !role.top,
+    child: AnimatedBuilder(
+      animation: Listenable.merge([role.time, role.linearChanges]),
+      builder: (context, child) =>
+          BarButtonPaint(motion: _motion, source: source, child: child!),
+      child: child,
+    ),
+  );
+}
+
+/// What of a [SheetPage]'s bar is not a button (its title) while pages
+/// change, as on iOS 18: it stays in the bar; the first page's goes 83 pt
+/// left and fades by 40 %, the second page's comes from 150 pt to the right
+/// from 35 % ([BarProgress]).
+class _BarTitleMotion extends StatelessWidget {
+  final _SheetPageRole role;
+  final Widget child;
+
+  const _BarTitleMotion({required this.role, required this.child});
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: Listenable.merge([role.time, role.linearChanges]),
+    builder: (context, child) {
+      if (!role.moving) return child!;
+      final q = role.progress;
+      final (opacity, shift) = role.top
+          ? (
+              BarProgress.arrivingTitleOpacity(q),
+              BarProgress.arrivingTitleShift(q),
+            )
+          : (
+              BarProgress.leavingTitleOpacity(q),
+              BarProgress.leavingTitleShift(q),
+            );
+      return Opacity(
+        opacity: opacity,
+        child: Transform.translate(offset: Offset(shift, 0), child: child),
+      );
+    },
+    child: child,
+  );
+}
+
+/// The buttons of the page under the top one ([other]), drawn by the top
+/// page over both pages while they change, where they are: no page's edge
+/// passes over them. [mine] is what the top page has itself.
+class _Ghosts extends StatelessWidget {
+  final _SheetPageRole role;
+  final _Chrome other;
+  final Map<BarSpot, Object> mine;
+
+  const _Ghosts({required this.role, required this.other, required this.mine});
+
+  BarButtonMotion _motion(BarSpot spot) {
+    final time = role.time;
+    final t = time.value;
+    if (t <= 0) return BarButtonMotion.hidden;
+    // A button this page has too: this page's own shows.
+    final theirs = (role.other ?? other).buttons[spot];
+    if (theirs == null || mine[spot] == theirs) return BarButtonMotion.hidden;
+    return BarButtonMotion.of(top: false, shared: false, q: role.progress);
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: Listenable.merge([role.time, role.linearChanges]),
+    builder: (context, _) => Stack(
+      clipBehavior: Clip.none,
+      children: [
+        for (final MapEntry(key: spot, value: source) in other.sources.entries)
+          Positioned(
+            left: 0,
+            top: 0,
+            child: BarGhost(source: source, motion: () => _motion(spot)),
+          ),
+      ],
+    ),
+  );
+}
 
 /// [child] on the sheet's colour while [coloured]; see-through otherwise,
 /// with the same widgets either way (see [_SheetPageRole.slide]).

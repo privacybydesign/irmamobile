@@ -11,7 +11,6 @@ import "../../../theme/yivi_space.dart";
 import "../../../util/adaptive_layout.dart";
 import "../../../util/date_formatter.dart";
 import "../../../util/i18n.dart";
-import "../../../widgets/buttons/close_button.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/surfaces/row_highlight.dart";
 import "../../../widgets/surfaces/surface_card.dart";
@@ -244,8 +243,11 @@ class _CardActivityEntryPage extends ConsumerWidget {
         look: IconButtonLook.bar,
       ),
       actions: [
-        YiviCloseButton(
-          key: const Key("card_activity_entry_close"),
+        // The card's own ✕, at its place: it stays as it is while this
+        // page comes over the card.
+        CardCloseButton(
+          closeKey: const Key("card_activity_entry_close"),
+          turnedPlus: _openCard(context)?.origin.plusTurnsIntoClose ?? false,
           // Closes the card under it too. Next to a pane the card is the
           // pane's pick, not a page: only the entry closes.
           onTap: () {
