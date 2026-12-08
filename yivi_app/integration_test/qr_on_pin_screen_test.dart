@@ -210,11 +210,18 @@ Future<void> testIssuance(
   await tester.tapAndSettle(add);
   final done = find.byKey(const Key("sheet_done"));
   await tester.waitFor(done.hitTestable());
-  await tester.tapAndSettle(done);
+  await tester.tap(done);
 
-  // The sheet is gone, on the home screen.
+  // The card flies from "Success" into the Data tab while the sheet goes,
+  // as from Add data.
+  await tester.pump(const Duration(milliseconds: 100));
+  expect(find.byKey(const Key("issuance_flight_card")), findsOneWidget);
+  await tester.pumpAndSettle();
+
+  // The sheet is gone, on the home screen, the card landed.
   await tester.waitFor(find.byType(DataTab).hitTestable());
   expect(find.byType(LockScannerSheet), findsNothing);
+  expect(find.byKey(const Key("issuance_flight_card")), findsNothing);
 }
 
 // The PIN page of the scanner sheet says who the request is from and what

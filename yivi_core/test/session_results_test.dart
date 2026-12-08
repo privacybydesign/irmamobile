@@ -340,7 +340,7 @@ void main() {
     ];
 
     testWidgets("five cards: all five in the stack, then all five handed "
-        "over, the front one first", (tester) async {
+        "over, the front one first, and all five back small", (tester) async {
       await pump(tester, shared: five, settle: false);
       final handover = find.byKey(const Key("share_done_handover"));
       List<String> left() => [
@@ -364,14 +364,41 @@ void main() {
       expect(_smallCards(), findsNothing);
       await tester.pumpAndSettle();
       expect(find.byKey(const Key("share_done_check")), findsOneWidget);
-      // The first three come back small on the logo's corner, the front one
-      // on top.
+      // All five come back small on the logo's corner, the front one on
+      // top, each a little further up and to the right than the one before.
       final small = [
         for (final e in _smallCards().evaluate())
           (e.widget as CredentialCardArt).credential.name,
       ];
-      expect(small, ["three", "two", "one"]);
+      expect(small, ["five", "four", "three", "two", "one"]);
+      final lefts = [
+        for (final e in _smallCards().evaluate())
+          tester.getRect(find.byWidget(e.widget)).center.dx,
+      ];
+      for (var i = 1; i < lefts.length; i++) {
+        expect(lefts[i], lessThan(lefts[i - 1]));
+      }
       expect(find.textContaining("5 cards"), findsOneWidget);
+    });
+
+    test("the small cards: three as drawn; more each further up and to "
+        "the right, within 30 of the front card", () {
+      const three = [(0.0, 0.0, -8.0), (6.0, -6.0, -1.0), (11.0, -11.0, 6.0)];
+      for (var i = 0; i < 3; i++) {
+        final p = miniPlace(three, i, 3);
+        expect((p.dx, p.dy, p.turn), three[i]);
+      }
+      for (final count in [5, 8, 12]) {
+        final places = [
+          for (var i = 0; i < count; i++) miniPlace(three, i, count),
+        ];
+        expect(places.first.dx, 0);
+        for (var i = 1; i < count; i++) {
+          expect(places[i].dx, greaterThan(places[i - 1].dx));
+          expect(places[i].dy, lessThan(places[i - 1].dy));
+        }
+        expect(places.last.dx, lessThanOrEqualTo(30));
+      }
     });
 
     testWidgets("five cards on a signed message: all five in the stack on "

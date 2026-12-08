@@ -223,6 +223,10 @@ Future<void> testIssueEmailOpenID4VCIWithTxCode(
   );
   // Pinput auto-submits on completion.
   await tester.pumpUntilFound(find.byType(IssuancePermission));
+  // The offer slides in over the code's page: wait until it is in place.
+  await tester.pumpUntilFound(
+    find.byKey(const Key("bottom_bar_primary")).hitTestable(),
+  );
   await evaluateCredentialCard(
     tester,
     findIssuanceCards().first,
@@ -444,6 +448,10 @@ Future<void> testWrongThenCorrectTxCode(
     offer.txCode!,
   );
   await tester.pumpUntilFound(find.byType(IssuancePermission));
+  // The offer slides in over the code's page: wait until it is in place.
+  await tester.pumpUntilFound(
+    find.byKey(const Key("bottom_bar_primary")).hitTestable(),
+  );
   await tester.tapAndSettle(find.byKey(const Key("bottom_bar_primary")));
 
   await tester.waitFor(find.byType(IssuanceSuccessScreen));
@@ -489,6 +497,10 @@ Future<void> testTwoWrongAttemptsThenCorrect(
     offer.txCode!,
   );
   await tester.pumpUntilFound(find.byType(IssuancePermission));
+  // The offer slides in over the code's page: wait until it is in place.
+  await tester.pumpUntilFound(
+    find.byKey(const Key("bottom_bar_primary")).hitTestable(),
+  );
   await tester.tapAndSettle(find.byKey(const Key("bottom_bar_primary")));
 
   await tester.waitFor(find.byType(IssuanceSuccessScreen));

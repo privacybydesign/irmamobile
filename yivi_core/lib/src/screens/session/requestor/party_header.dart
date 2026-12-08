@@ -30,6 +30,10 @@ class PartyHeader extends StatelessWidget {
   /// Where the logo is, for the flight into the done screen.
   final GlobalKey? logoKey;
 
+  /// Where the heading is, for the bar: its title comes once the heading
+  /// has gone under the bar ([headerUnderBar]).
+  final GlobalKey? headingBoxKey;
+
   /// The keys of the heading's and the sentence's [Text], and of the line.
   final Key? headingKey;
   final Key? sentenceKey;
@@ -42,6 +46,7 @@ class PartyHeader extends StatelessWidget {
     required this.onInfo,
     this.sentence,
     this.logoKey,
+    this.headingBoxKey,
     this.headingKey,
     this.sentenceKey,
     this.lineKey,
@@ -94,6 +99,7 @@ class PartyHeader extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Semantics(
+            key: headingBoxKey,
             header: true,
             child: BalancedText(
               heading,
@@ -205,9 +211,10 @@ class PartyLine extends StatelessWidget {
   }
 }
 
-/// The party in the top bar once the header has scrolled under it: its
-/// logo (30) with the badge, and its name on one line, ending in "…" when
-/// it is too long for the room between the bar's buttons.
+/// The party in the top bar once its name has scrolled under it: its logo
+/// (30) with the badge, its name on one line, ending in "…" when it is too
+/// long for the room between the bar's buttons, and under the name, small,
+/// whether Yivi knows it ("Bekend bij Yivi"), as the header's line says.
 class PartyBarTitle extends StatelessWidget {
   final TrustedParty requestor;
 
@@ -216,24 +223,38 @@ class PartyBarTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
+    final style = RequestorTrustStyle.of(context, requestor);
+    final trust = style.label;
     return Row(
       key: const Key("party_bar_title"),
       mainAxisSize: MainAxisSize.min,
       spacing: 8,
       children: [
-        RequestorLogo(
-          requestor: requestor,
-          style: RequestorTrustStyle.of(context, requestor),
-          size: 30,
-        ),
+        RequestorLogo(requestor: requestor, style: style, size: 30),
         Flexible(
-          child: Text(
-            requestor.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: palette
-                .display(15, weight: FontWeight.w600)
-                .copyWith(height: 20 / 15, color: palette.text),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                requestor.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: palette
+                    .display(15, weight: FontWeight.w600)
+                    .copyWith(height: 20 / 15, color: palette.text),
+              ),
+              if (trust != null)
+                Text(
+                  trust,
+                  key: const Key("party_bar_trust"),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: palette
+                      .body(12)
+                      .copyWith(height: 16 / 12, color: palette.secondaryText),
+                ),
+            ],
           ),
         ),
       ],

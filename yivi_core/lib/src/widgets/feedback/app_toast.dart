@@ -75,8 +75,11 @@ void Function(String message, {Key? key, ToastAction? action}) appToastFor(
       margin: EdgeInsets.fromLTRB(YiviSpace.x24, 0, YiviSpace.x24, bottom),
       content: CentredMaxWidth(
         maxWidth: 440,
-        // What floats over the page, as the tab bar and the menus.
+        // What floats over the page, as the tab bar and the menus. Its soft
+        // shadow evenly round the pill: dropped below it, the shadow drew a
+        // dark copy of the pill under it, like a reflection.
         child: Surface(
+          shadowDrop: 0,
           padding: const EdgeInsets.symmetric(
             horizontal: 20,
             vertical: YiviSpace.x12,

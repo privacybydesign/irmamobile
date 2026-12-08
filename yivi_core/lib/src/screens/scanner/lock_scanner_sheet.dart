@@ -9,6 +9,7 @@ import "../../providers/waiting_request_provider.dart";
 import "../../theme/yivi_space.dart";
 import "../../util/i18n.dart";
 import "../../widgets/sheet/sheet.dart";
+import "../data/wallet/issuance_flight.dart";
 import "../pin/pin_entry.dart";
 import "../pin/providers/pin_unlock_provider.dart";
 import "../pin/widgets/waiting_request_announcement.dart";
@@ -60,8 +61,21 @@ class _LockScannerSheetState extends ConsumerState<LockScannerSheet> {
 
   @override
   void dispose() {
-    lockScannerSheetHolds.value = false;
+    _letGoOfOverlay();
     super.dispose();
+  }
+
+  /// The lock overlay need not stay for the sheet: at once, or once the
+  /// card that flies from "Success" has landed (it flies in the overlay).
+  static void _letGoOfOverlay() {
+    void landed() {
+      if (IssuanceFlight.state.value != null) return;
+      IssuanceFlight.state.removeListener(landed);
+      lockScannerSheetHolds.value = false;
+    }
+
+    IssuanceFlight.state.addListener(landed);
+    landed();
   }
 
   /// The lock overlay has no router; a session handed over full screen goes
@@ -91,6 +105,24 @@ class _LockScannerSheetState extends ConsumerState<LockScannerSheet> {
   void _close() {
     if (!mounted) return;
     _letGo();
+    Navigator.of(context).pop();
+  }
+
+  /// "Done" on "Success": the sheet goes down over the Data tab while the
+  /// new card flies from "Success" into the first slot, as from Add data.
+  /// The lock overlay (the sheet's home) stays until the sheet has gone and
+  /// the card has landed ([dispose]); letting go of it at once took the
+  /// sheet away in one frame, and the card never flew.
+  void _done() {
+    if (!mounted) return;
+    final cards = ref.read(issueFlowProvider(_config)).added ?? const [];
+    IssuanceFlight.startFirstOf(
+      context,
+      received: cards,
+      sources: _keys.added(cards),
+      curtain: false,
+    );
+    _flow.releaseSession();
     Navigator.of(context).pop();
   }
 
@@ -146,7 +178,7 @@ class _LockScannerSheetState extends ConsumerState<LockScannerSheet> {
       keys: _keys,
       host: IssueSheetHost.standalone(
         context,
-        onDone: _close,
+        onDone: _done,
         onSessionEnded: _close,
         routeContext: _routeContext,
       ),

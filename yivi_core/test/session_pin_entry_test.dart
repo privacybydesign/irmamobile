@@ -3,8 +3,10 @@ import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/screens/pin/yivi_pin_screen.dart";
+import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
 import "package:yivi_core/src/screens/session/session_pin_entry_screen.dart";
 
+import "missing_data_fixtures.dart";
 import "support/onboarding_v2_harness.dart";
 
 /// A session's PIN page as the session screen drives it today: the tries
@@ -149,5 +151,35 @@ void main() {
       findsNothing,
     );
     expect(find.byType(YiviPinScreen), findsOneWidget);
+  });
+
+  testWidgets("confirming a share: the requestor's logo with its badge "
+      "instead of the lock, and back", (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    var back = 0;
+    await pumpHome(
+      tester,
+      repo: repo,
+      home: SessionPinEntryScreen(
+        title: "disclosure.title",
+        requestor: testParty("Webshop"),
+        onPinEntered: (_) {},
+        onCancel: () {},
+        onBack: () => back++,
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    final logo = find.byKey(const Key("session_pin_requestor"));
+    expect(logo, findsOneWidget);
+    expect(
+      find.descendant(of: logo, matching: find.byType(RequestorTrustBadge)),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.lock_outline_rounded), findsNothing);
+    await tester.tap(find.byKey(const Key("irma_app_bar_leading")));
+    expect(back, 1);
   });
 }

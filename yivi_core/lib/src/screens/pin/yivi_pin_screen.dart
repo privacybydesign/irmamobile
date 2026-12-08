@@ -111,6 +111,10 @@ class YiviPinScreen extends ConsumerStatefulWidget {
   /// choosing, confirming and changing a PIN.
   final bool lockIcon;
 
+  /// In the place of the logo (or lock): who the PIN confirms a request
+  /// for, as their logo with its trust badge.
+  final Widget? mark;
+
   /// Shows the logo (or lock) at all.
   final bool showMark;
   final String? instructionKey;
@@ -198,6 +202,7 @@ class YiviPinScreen extends ConsumerStatefulWidget {
     this.onTogglePinSize,
     this.checkSecurePin = false,
     this.lockIcon = false,
+    this.mark,
     this.showMark = true,
     this.submitLabel = "choose_pin.next",
     this.enabled = true,
@@ -1100,6 +1105,7 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
   /// The Yivi logo when unlocking, a lock on a disc when choosing or
   /// confirming a PIN ([YiviPinScreen.lockIcon]).
   Widget _buildHeaderMark(BuildContext context) {
+    if (widget.mark case final mark?) return mark;
     if (!widget.lockIcon) {
       return SvgPicture.asset(
         YiviPalette.of(context).logoAsset,

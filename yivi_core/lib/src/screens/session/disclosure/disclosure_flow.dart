@@ -38,12 +38,18 @@ class DisclosureFlow extends ConsumerStatefulWidget {
   )
   onShare;
 
+  /// The answer was sent already and its PIN was left with back: the
+  /// overview as it was shared, with nothing to change (irmago keeps the
+  /// answer it has); sharing goes to the PIN again.
+  final bool sent;
+
   const DisclosureFlow({
     super.key,
     required this.session,
     required this.onDismiss,
     required this.onClose,
     required this.onShare,
+    this.sent = false,
   });
 
   @override
@@ -54,7 +60,7 @@ enum _Phase { add, overview }
 
 class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
   /// "Bekijk wat je deelt" was tapped: the add step is done with.
-  bool _reviewed = false;
+  late bool _reviewed = widget.sent;
 
   /// "Kies wat je deelt", while it is open.
   Route<void>? _changeRoute;
@@ -358,7 +364,7 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
         onDismiss: widget.onDismiss,
         onClose: widget.onClose,
         onShare: widget.onShare,
-        onChange: _openChange,
+        onChange: widget.sent ? null : _openChange,
         spots: _spots,
         routes: _routes,
       ),

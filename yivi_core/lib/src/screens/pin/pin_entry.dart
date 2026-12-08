@@ -3,11 +3,13 @@ import "dart:async";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../models/credential.dart";
 import "../../providers/preferences_provider.dart";
 import "../../providers/waiting_request_provider.dart";
 import "../../routing/navigation.dart";
 import "../../util/haptics.dart";
 import "../../util/i18n.dart";
+import "../session/requestor/requestor_card.dart";
 import "pin_feedback.dart";
 import "providers/pin_countdown_provider.dart";
 import "widgets/waiting_request_announcement.dart";
@@ -39,10 +41,14 @@ final class UnlockEntry extends PinEntryMode {
 
 /// Confirming a session: [detail] says what the PIN is for.
 final class SessionEntry extends PinEntryMode {
-  const SessionEntry({this.detail});
+  const SessionEntry({this.detail, this.requestor});
 
   /// "to share your data with …".
   final String? detail;
+
+  /// Who the request is from: their logo with its trust badge instead of the
+  /// lock.
+  final TrustedParty? requestor;
 }
 
 /// Checking the current PIN before choosing a new one.
@@ -359,8 +365,18 @@ class _PinEntryState extends ConsumerState<PinEntry> {
       instruction: context.tr(
         blocked ? "pin.blocked_title" : "session_pin.subtitle",
       ),
-      // A lock, not the logo: this PIN confirms a request.
+      // A lock, not the logo: this PIN confirms a request. Who asks, when
+      // known: their logo with its trust badge, as on the share screen.
       lockIcon: true,
+      mark: switch (mode.requestor) {
+        final requestor? => RequestorLogo(
+          key: const Key("session_pin_requestor"),
+          requestor: requestor,
+          style: RequestorTrustStyle.of(context, requestor),
+          size: 64,
+        ),
+        null => null,
+      },
       detail: attempts.line ?? mode.detail,
       detailKind: attempts.detailKind,
       detailClock: blocked,

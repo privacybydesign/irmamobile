@@ -64,6 +64,7 @@ Future<_Spy> _pump(
   Size size = const Size(390, 844),
   bool inFlow = false,
   bool reduceMotion = false,
+  bool changeable = true,
 }) async {
   final spy = _Spy();
   Widget page = DisclosureOverviewPage(
@@ -71,7 +72,7 @@ Future<_Spy> _pump(
     onDismiss: () {},
     onClose: () {},
     onShare: (c, s) => spy.shares.add((c, s)),
-    onChange: spy.changes.add,
+    onChange: changeable ? spy.changes.add : null,
   );
   // In the flow's bar, as the request shows it.
   if (inFlow) {
@@ -221,6 +222,14 @@ void main() {
       );
       await tester.tap(find.byKey(DisclosureKeys.optionalHint));
       expect(spy.changes, [2]);
+    });
+
+    testWidgets("nothing to change (back from the PIN): no hint, and the "
+        "pile without Wijzig", (tester) async {
+      await _pump(tester, _session(hotel()), changeable: false);
+      expect(find.byKey(DisclosureKeys.optionalHint), findsNothing);
+      expect(find.byKey(DisclosureKeys.pile), findsOneWidget);
+      expect(find.byKey(DisclosureKeys.change), findsNothing);
     });
 
     testWidgets("shared: its own card with the chip, counted in the pile", (
@@ -461,6 +470,67 @@ void main() {
         await tester.tap(party, warnIfMissed: false);
         await tester.pumpAndSettle();
         expect(find.byKey(const Key("requestor_trust_page")), findsNothing);
+      });
+    }
+
+    testWidgets("comes as the party's name goes under the bar, while the "
+        "line under it is still in sight", (tester) async {
+      await _pump(tester, _session(drie()), size: const Size(390, 440));
+      // Where the bar's buttons end (no status bar here).
+      const under = 16 + 44;
+      bool shown() =>
+          find.byKey(const Key("irma_app_bar_title")).evaluate().isNotEmpty &&
+          opacity(tester) == 1;
+      final position = tester
+          .state<ScrollableState>(
+            find
+                .descendant(
+                  of: find.byKey(DisclosureKeys.scrollView),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          )
+          .position;
+      for (var i = 1; i <= 60 && !shown(); i++) {
+        position.jumpTo(i * 4.0);
+        await tester.pumpAndSettle();
+      }
+      expect(shown(), isTrue);
+      expect(
+        tester.getRect(find.byKey(DisclosureKeys.title)).bottom,
+        lessThan(under + 6),
+      );
+      expect(
+        tester.getRect(find.byKey(DisclosureKeys.partyLine)).bottom,
+        greaterThan(under),
+      );
+    });
+
+    for (final (verified, trust) in [
+      (true, "Bekend bij Yivi"),
+      (false, "Niet bekend bij Yivi"),
+    ]) {
+      testWidgets("under the name, small: '$trust'", (tester) async {
+        await _pump(
+          tester,
+          _session(drie(), verified: verified),
+          size: const Size(390, 440),
+        );
+        await scroll(tester);
+        final line = find.descendant(
+          of: find.byType(PartyBarTitle),
+          matching: find.byKey(const Key("party_bar_trust")),
+        );
+        expect(tester.widget<Text>(line).data, trust);
+        final name = find.descendant(
+          of: find.byType(PartyBarTitle),
+          matching: find.text("Webshop"),
+        );
+        expect(
+          tester.getRect(line).top,
+          greaterThanOrEqualTo(tester.getRect(name).bottom),
+        );
+        expect(tester.takeException(), isNull);
       });
     }
 

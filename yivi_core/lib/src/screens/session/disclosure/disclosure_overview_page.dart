@@ -94,8 +94,8 @@ class DisclosureOverviewPage extends ConsumerStatefulWidget {
 
 class _DisclosureOverviewPageState
     extends ConsumerState<DisclosureOverviewPage> {
-  /// The header, and whether it has scrolled under the bar (the bar then
-  /// shows the party).
+  /// The header's heading (the party's name), and whether it has
+  /// scrolled under the bar (the bar then shows the party).
   final _headerKey = GlobalKey(debugLabel: "share_heading");
   final _scrolledPast = ValueNotifier(false);
   final _scroll = ScrollController();
@@ -161,7 +161,7 @@ class _DisclosureOverviewPageState
 
     // When nothing is required, the header says so.
     final header = PartyHeader(
-      key: _headerKey,
+      headingBoxKey: _headerKey,
       requestor: session.requestor,
       heading: t("share.title.$kind", {"requestor": requestor}),
       sentence: nothing
@@ -226,7 +226,8 @@ class _DisclosureOverviewPageState
               : t("share.overview.view"),
           onTap: change == null ? null : () => change(null),
         ),
-      if (hint.isNotEmpty)
+      // Nothing to change (the answer was sent): no way to add more either.
+      if (hint.isNotEmpty && change != null)
         // Keyed by each optional choice it counts, for tests that look one
         // up by its index.
         hint.reversed.fold<Widget>(
@@ -236,7 +237,7 @@ class _DisclosureOverviewPageState
               "${signing ? "_sign" : ""}",
               {"count": countWord(context, hint.length)},
             ),
-            onTap: change == null ? null : () => change(hint.first),
+            onTap: () => change(hint.first),
           ),
           (child, i) =>
               KeyedSubtree(key: Key("share_add_optional_$i"), child: child),
@@ -633,7 +634,7 @@ class _PileRow extends StatelessWidget {
     final stacked = MediaQuery.textScalerOf(context).scale(14) / 14 > 1.6;
     return Semantics(
       button: onTap != null,
-      label: "$text, $action",
+      label: onTap == null ? text : "$text, $action",
       excludeSemantics: true,
       child: GestureDetector(
         key: DisclosureKeys.pile,
@@ -677,12 +678,13 @@ class _PileRow extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: 4,
-                      children: [words, change],
+                      children: [words, if (onTap != null) change],
                     ),
                   )
                 else ...[
                   Expanded(child: words),
-                  change,
+                  // Nothing to change: no link.
+                  if (onTap != null) change,
                 ],
               ],
             ),

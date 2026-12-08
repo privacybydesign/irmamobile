@@ -84,8 +84,8 @@ class AddFirstPage extends ConsumerStatefulWidget {
 }
 
 class _AddFirstPageState extends ConsumerState<AddFirstPage> {
-  /// The header, and whether it has scrolled under the bar (the bar then
-  /// shows the party).
+  /// The header's heading (the party's name), and whether it has
+  /// scrolled under the bar (the bar then shows the party).
   final _headerKey = GlobalKey(debugLabel: "add_step_header");
   final _scrolledPast = ValueNotifier(false);
 
@@ -216,7 +216,7 @@ class _AddFirstPageState extends ConsumerState<AddFirstPage> {
       ],
     );
     final top = PartyHeader(
-      key: _headerKey,
+      headingBoxKey: _headerKey,
       requestor: session.requestor,
       heading: heading,
       sentence: sentence,

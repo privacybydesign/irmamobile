@@ -20,6 +20,10 @@ class Surface extends StatelessWidget {
   /// Fades the surface in or out: its fill, edge and shadow, and [child].
   final double opacity;
 
+  /// How far the soft shadow drops below the surface: 8, as something that
+  /// floats over the page; zero spreads it evenly round the edge.
+  final double shadowDrop;
+
   const Surface({
     super.key,
     required this.child,
@@ -27,6 +31,7 @@ class Surface extends StatelessWidget {
     this.padding,
     this.fill,
     this.opacity = 1,
+    this.shadowDrop = 8,
   });
 
   @override
@@ -49,7 +54,7 @@ class Surface extends StatelessWidget {
           BoxShadow(
             color: fade(palette.glassShadow),
             blurRadius: 24,
-            offset: const Offset(0, 8),
+            offset: Offset(0, shadowDrop),
           ),
           BoxShadow(
             color: palette.glassShadow.withValues(alpha: 0.06 * a),

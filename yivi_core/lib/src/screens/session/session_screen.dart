@@ -100,6 +100,23 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
   /// user closes it; the close handler then skips the silent reopen.
   SessionError? _returnUrlError;
 
+  /// The transaction code the issuer asked for, once asked: from there to
+  /// "Do you want to add this data?" is a page change under one bar
+  /// ([_txCodePages]), not a cut through a blank spinner page.
+  SessionTxCode? _txCode;
+
+  /// The offer came after the transaction code: what follows is shown as
+  /// usual.
+  bool _offered = false;
+
+  /// The pages of the transaction code and the offer.
+  final _txCodeNavigator = GlobalKey<NavigatorState>(debugLabel: "tx_code");
+
+  /// Back from the PIN of a share or a signature: the share screen again,
+  /// as it was shared, while the session waits for the PIN. Sharing again
+  /// goes back to the PIN.
+  bool _backFromPin = false;
+
   /// True once the user closed an error on a session that has no way back to
   /// its caller other than the iOS status-bar back link. Replaces the session
   /// body with [ArrowBack] until they leave the app.
@@ -122,6 +139,10 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
   /// What runs once when the session comes to a new view: build only draws.
   void _onView(SessionView? previous, SessionView next) {
     if (previous?.runtimeType == next.runtimeType) return;
+    // Past the PIN (or the session ended): the PIN's back is over.
+    if (next is! SessionPin) _backFromPin = false;
+    if (next is SessionTxCode) _txCode = next;
+    if (next is SessionOffer && _txCode != null) _offered = true;
     switch (next) {
       case SessionSucceeded(:final state):
         Haptics.success();
@@ -216,6 +237,20 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
       return const ArrowBack(type: ArrowBackType.error);
     }
 
+    // The transaction code, and the offer after it: one page pushed over
+    // the other, as every page is. While the code is checked the code's
+    // page stays.
+    if (_txCode case final txCode?) {
+      final offer = view is SessionOffer ? view : null;
+      final checking = view is SessionWaiting && !_offered;
+      if (view is SessionTxCode || checking || offer != null) {
+        return _txCodePages(
+          view is SessionTxCode ? view : txCode,
+          offer: offer,
+        );
+      }
+    }
+
     return switch (view) {
       // No state yet, waiting for Go after a tap, or an OpenID4VCI code
       // being granted.
@@ -233,13 +268,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
       ),
       // An issuance that asks for data first: one screen with what is shared
       // and the card that is received, and one button for both.
-      SessionOffer(:final state) => IssuancePermission(
-        issuedCredentials: state.offeredCredentials!,
-        forRequest: _underlying,
-        session: state,
-        onDismiss: _dismissSession,
-        onGivePermission: () => _grantPermission(const []),
-      ),
+      SessionOffer(:final state) => _offerOf(state),
       // The whole request at once; a card that is not in the app yet is an
       // empty spot, added in the Change sheet.
       SessionShare(:final state) => DisclosureFlow(
@@ -248,7 +277,22 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
         onClose: _dismissSession,
         onShare: _share,
       ),
-      SessionPin() => SessionPinPage(sessionId: widget.sessionId),
+      // Back from the PIN: the share screen as it was shared; sharing again
+      // shows the PIN again, the answer irmago has unchanged.
+      SessionPin(:final state) when _backFromPin => DisclosureFlow(
+        key: const ValueKey("disclosure_sent"),
+        session: state,
+        sent: true,
+        onDismiss: _showDismissDialog,
+        onClose: _dismissSession,
+        onShare: (_, _) => setState(() => _backFromPin = false),
+      ),
+      SessionPin(:final state) => SessionPinPage(
+        sessionId: widget.sessionId,
+        onBack: state.type == SessionType.issuance
+            ? null
+            : () => setState(() => _backFromPin = true),
+      ),
       SessionTxLockout() => TxCodeLockoutScreen(onTapClose: _closeSession),
       SessionFailed(:final error, :final state) => _buildError(
         error,
@@ -274,6 +318,40 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
       ),
     };
   }
+
+  /// The transaction code's page, and [offer] pushed over it once the code
+  /// was right: the offer slides in, the close button stays and the titles
+  /// hand over in the bar. The code's page is gone for Go, so there is no
+  /// way back to it.
+  Widget _txCodePages(SessionTxCode txCode, {SessionOffer? offer}) {
+    final txCodeScreen = OpenID4VCIPreAuthTxCodeScreen(
+      sessionId: widget.sessionId,
+      issuedCredentials: txCode.state.offeredCredentialTypes!,
+      transactionCodeParameters: txCode.parameters,
+      onSubmit: _flow.grantPreAuthorizedCode,
+      onDismiss: _dismissSession,
+    );
+    return Navigator(
+      key: _txCodeNavigator,
+      pages: [
+        MaterialPage<void>(key: const ValueKey("tx_code"), child: txCodeScreen),
+        if (offer != null)
+          MaterialPage<void>(
+            key: const ValueKey("offer"),
+            child: PopScope(canPop: false, child: _offerOf(offer.state)),
+          ),
+      ],
+      onDidRemovePage: (_) {},
+    );
+  }
+
+  Widget _offerOf(SessionState state) => IssuancePermission(
+    issuedCredentials: state.offeredCredentials!,
+    forRequest: _underlying,
+    session: state,
+    onDismiss: _dismissSession,
+    onGivePermission: () => _grantPermission(const []),
+  );
 
   void _dismissSession() => _flow.dismiss();
 

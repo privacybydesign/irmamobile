@@ -419,6 +419,36 @@ class _CheckPop extends StatelessWidget {
   return (dx: lastX * f, dy: lastY * f, turn: turn);
 }
 
+/// Where small card [i] of [count] goes on the logo's corner ([three]: as
+/// drawn for three, the front card first). Up to three, as drawn. More go on
+/// the same way behind them, each a little further up and to the right, so
+/// every card shows: the step of the drawn three (5.5) while the stack stays
+/// within 30 of the front card, closer for more; the turns spread from the
+/// second's to past the third's.
+({double dx, double dy, double turn}) miniPlace(
+  List<(double, double, double)> three,
+  int i,
+  int count,
+) {
+  if (count <= 3) {
+    final (dx, dy, turn) = three[i];
+    return (dx: dx, dy: dy, turn: turn);
+  }
+  if (i == 0) {
+    final (dx, dy, turn) = three[0];
+    return (dx: dx, dy: dy, turn: turn);
+  }
+  final step = math.min(5.5, 30 / (count - 1));
+  final (_, _, second) = three[1];
+  final (_, _, third) = three[2];
+  final last = third + 4;
+  return (
+    dx: step * i,
+    dy: -step * i,
+    turn: second + (last - second) * (i - 1) / (count - 2),
+  );
+}
+
 /// The shared cards handed to who asked: the cards as a pile (300 × 200:
 /// pictures 260 wide, the first on top turned −3°, the next 12 right and 10
 /// up turned 2°, the third 22 right and 18 up turned 6°; more share that
@@ -427,9 +457,9 @@ class _CheckPop extends StatelessWidget {
 /// one first, is lifted, rises into the logo while it tilts away and shrinks,
 /// and is gone; the logo takes each in with a small swell. Then the logo
 /// settles in the middle where the pile was, a ring goes out from it, the
-/// green check pops on, and the cards come back small on the logo's bottom
-/// left corner (up to three, the back one first). With reduce motion: the
-/// logo with the check and the small cards.
+/// green check pops on, and all the cards come back small on the logo's
+/// bottom left corner, the back one first ([miniPlace]). With reduce motion:
+/// the logo with the check and the small cards.
 class _Handover extends StatefulWidget {
   final TrustedParty requestor;
   final List<Credential> cards;
@@ -475,8 +505,8 @@ class _Handover extends StatefulWidget {
   static const _miniGap = 80;
   static const _mini = 420;
 
-  /// The small cards on the logo's corner, the front one first: right,
-  /// down, and turn in degrees.
+  /// The small cards on the logo's corner as drawn for three, the front one
+  /// first: right, down, and turn in degrees ([miniPlace]).
   static const _minis = [
     (0.0, 0.0, -8.0),
     (6.0, -6.0, -1.0),
@@ -500,8 +530,14 @@ class _HandoverState extends State<_Handover>
   late final int _lastIn =
       _start + (_count == 0 ? 0 : (_count - 1) * _gap + _Handover._cardGoes);
 
-  /// How many come back small.
-  late final int _small = math.min(_count, 3);
+  /// How many come back small: all of them.
+  late final int _small = _count;
+
+  /// Between two small cards coming back: as drawn for up to three; more
+  /// share the time two gaps take.
+  late final int _miniGap = _small <= 3
+      ? _Handover._miniGap
+      : 2 * _Handover._miniGap ~/ (_small - 1);
 
   late final int _total =
       _lastIn +
@@ -509,7 +545,7 @@ class _HandoverState extends State<_Handover>
         _Handover._settles,
         300 + _Handover._ring,
         _Handover._miniAt +
-            (_small - 1).clamp(0, 2) * _Handover._miniGap +
+            math.max(0, _small - 1) * _miniGap +
             _Handover._mini,
       ].reduce(math.max);
 
@@ -730,12 +766,12 @@ class _HandoverState extends State<_Handover>
     final order = _small - 1 - i;
     final t = _through(
       ms,
-      _lastIn + _Handover._miniAt + order * _Handover._miniGap,
+      _lastIn + _Handover._miniAt + order * _miniGap,
       _Handover._mini,
     );
     if (t <= 0) return null;
     final e = YiviMotion.ease.transform(t);
-    final (dx, dy, turn) = _Handover._minis[i];
+    final (:dx, :dy, :turn) = miniPlace(_Handover._minis, i, _small);
     final palette = YiviPalette.of(context);
     return Positioned(
       left: 0,

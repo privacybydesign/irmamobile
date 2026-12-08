@@ -231,6 +231,47 @@ void main() {
       expect(h.of(UserInteractionType.dismiss).single.sessionId, _id);
     });
 
+    testWidgets("an issuance's PIN: no back button, no requestor", (
+      tester,
+    ) async {
+      final h = await pumpSessionScreen(tester, sessionId: _id);
+      h.emit(_state(SessionStatus.requestPin, type: SessionType.issuance));
+      await _settle(tester);
+      final pin = tester.widget<SessionPinEntryScreen>(
+        find.byType(SessionPinEntryScreen),
+      );
+      expect(pin.onBack, isNull);
+      expect(pin.requestor, isNull);
+    });
+
+    testWidgets("a share's PIN: who asks; back shows the share screen as it "
+        "was shared, the session going on; sharing again shows the PIN", (
+      tester,
+    ) async {
+      final h = await pumpSessionScreen(tester, sessionId: _id);
+      h.emit(_disclosure(SessionStatus.requestPin));
+      await _settle(tester);
+      final pin = tester.widget<SessionPinEntryScreen>(
+        find.byType(SessionPinEntryScreen),
+      );
+      expect(pin.requestor?.name, "Webshop");
+      expect(pin.onBack, isNotNull);
+
+      pin.onBack!();
+      await _settle(tester);
+      expect(find.byType(SessionPinEntryScreen), findsNothing);
+      final flow = tester.widget<DisclosureFlow>(find.byType(DisclosureFlow));
+      expect(flow.sent, isTrue);
+      // Nothing went to Go: the session waits for the PIN.
+      expect(h.of(UserInteractionType.dismiss), isEmpty);
+      expect(h.of(UserInteractionType.permission), isEmpty);
+
+      flow.onShare(const [], const []);
+      await _settle(tester);
+      expect(find.byType(SessionPinEntryScreen), findsOneWidget);
+      expect(h.of(UserInteractionType.permission), isEmpty);
+    });
+
     testWidgets("an issuance with nothing to share first: the permission", (
       tester,
     ) async {
@@ -287,6 +328,33 @@ void main() {
       expect(sent.payload?["transaction_code"], "1234");
       screen.onDismiss();
       expect(h.of(UserInteractionType.dismiss), hasLength(1));
+    });
+
+    testWidgets("a right transaction code: its page stays while it is "
+        "checked, then the offer slides in over it", (tester) async {
+      final h = await pumpSessionScreen(tester, sessionId: _id);
+      h.emit(_preAuth(txCode: _txCode));
+      await _settle(tester);
+      tester
+          .widget<OpenID4VCIPreAuthTxCodeScreen>(
+            find.byType(OpenID4VCIPreAuthTxCodeScreen),
+          )
+          .onSubmit("1234");
+      await _settle(tester);
+      // No blank page with a spinner while the code is checked.
+      expect(find.byType(OpenID4VCIPreAuthTxCodeScreen), findsOneWidget);
+      expect(_spinner, findsNothing);
+
+      h.emit(_issuance(SessionStatus.requestPermission));
+      await pumpFrames(tester, const Duration(milliseconds: 150));
+      // Halfway: both pages, the offer coming in from the side.
+      expect(find.byType(IssuancePermission), findsOneWidget);
+      expect(find.byType(OpenID4VCIPreAuthTxCodeScreen), findsOneWidget);
+      final x = tester.getTopLeft(find.byType(IssuancePermission)).dx;
+      expect(x, greaterThan(0));
+      await _settle(tester);
+      expect(tester.getTopLeft(find.byType(IssuancePermission)).dx, 0);
+      expect(find.byType(OpenID4VCIPreAuthTxCodeScreen), findsNothing);
     });
 
     testWidgets("an authorization code: its screen; open logs in", (

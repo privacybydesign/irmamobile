@@ -168,6 +168,29 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
     final single =
         sheet.rows.isNotEmpty &&
         sheet.rows.every((r) => r.group.first.attributes.length == 1);
+    // The card and its name over rows of one kind; no line under it: the
+    // gap to the first row is the separation.
+    final head = sheet.oneKind && first != null
+        ? Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+            child: CardHead(
+              // The place of the card picked on the page: after "Kies" it
+              // flies from here to its place on "Kies wat je deelt".
+              art: FlightSpot.maybe(
+                widget.spots?.of(
+                  "choice",
+                  pick.hash ?? (inUse.firstOrNull ?? first).group.first.hash,
+                ),
+                CredentialCardArt(
+                  credential: sharedCardFor(first.group.first, wallet),
+                  width: CardHead.artWidth,
+                ),
+              ),
+              name: first.group.first.name,
+              issuer: first.group.first.issuer.name,
+            ),
+          )
+        : null;
     final children = <Widget>[
       if (sheet.nothingRow)
         _PickRow(
@@ -183,26 +206,7 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
                 .copyWith(color: palette.text),
           ),
         ),
-      if (sheet.oneKind && first != null)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-          child: CardHead(
-            // The place of the card picked on the page: after "Kies" it
-            // flies from here to its place on "Kies wat je deelt".
-            art: FlightSpot.maybe(
-              widget.spots?.of(
-                "choice",
-                pick.hash ?? (inUse.firstOrNull ?? first).group.first.hash,
-              ),
-              CredentialCardArt(
-                credential: sharedCardFor(first.group.first, wallet),
-                width: CardHead.artWidth,
-              ),
-            ),
-            name: first.group.first.name,
-            issuer: first.group.first.issuer.name,
-          ),
-        ),
+      ?head,
       for (final r in sheet.rows)
         _PickRow(
           key: Key("which_card_row_${r.group.first.hash}"),
@@ -331,7 +335,7 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final (n, c) in children.indexed)
-                n == 0 || c is Padding
+                n == 0 || c is Padding || identical(children[n - 1], head)
                     ? c
                     : DecoratedBox(
                         decoration: BoxDecoration(

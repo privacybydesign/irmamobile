@@ -1,6 +1,7 @@
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../models/credential.dart";
 import "../../models/session_state.dart";
 import "../../providers/session_flow_provider.dart";
 import "../../theme/yivi_palette.dart";
@@ -31,6 +32,13 @@ class SessionPinEntryScreen extends ConsumerStatefulWidget {
   final ValueChanged<String> onPinEntered;
   final VoidCallback onCancel;
 
+  /// Who the request is from: their logo with its trust badge over the PIN.
+  final TrustedParty? requestor;
+
+  /// Back to what the PIN confirms (the share screen), without stopping the
+  /// session; no back button when null.
+  final VoidCallback? onBack;
+
   /// Only the PIN pad, without the screen around it: for a page in a sheet,
   /// which has its own title bar and close button.
   final bool inSheet;
@@ -45,6 +53,8 @@ class SessionPinEntryScreen extends ConsumerStatefulWidget {
     this.blockedTimeSeconds,
     this.submitting = false,
     this.inSheet = false,
+    this.requestor,
+    this.onBack,
   });
 
   @override
@@ -113,7 +123,7 @@ class _SessionPinEntryScreenState extends ConsumerState<SessionPinEntryScreen> {
   @override
   Widget build(BuildContext context) {
     final pad = PinEntry(
-      mode: SessionEntry(detail: widget.detail),
+      mode: SessionEntry(detail: widget.detail, requestor: widget.requestor),
       feedback: PinFeedback(
         clearCount: _feedback.clearCount,
         wrong: _feedback.wrong,
@@ -129,7 +139,10 @@ class _SessionPinEntryScreenState extends ConsumerState<SessionPinEntryScreen> {
       extendBodyBehindAppBar: true,
       appBar: YiviAppBar(
         titleTranslationKey: widget.title,
-        leading: const SizedBox.shrink(),
+        leading: switch (widget.onBack) {
+          final onBack? => YiviBackButton(onTap: onBack),
+          null => const SizedBox.shrink(),
+        },
         actions: [YiviCloseButton(onTap: widget.onCancel)],
       ),
       backgroundColor: YiviPalette.of(context).background,
@@ -157,11 +170,16 @@ class SessionPinPage extends ConsumerWidget {
   /// Instead of dismissing the session.
   final VoidCallback? onCancel;
 
+  /// Back to the share screen the PIN confirms, the session going on; no
+  /// back button when null.
+  final VoidCallback? onBack;
+
   const SessionPinPage({
     super.key,
     required this.sessionId,
     this.inSheet = false,
     this.onCancel,
+    this.onBack,
   });
 
   @override
@@ -191,6 +209,9 @@ class SessionPinPage extends ConsumerWidget {
       submitting: view is SessionPin && view.submitting,
       onPinEntered: flow.enterPin,
       onCancel: onCancel ?? flow.dismiss,
+      // Sharing or signing: who asks, as on the share screen.
+      requestor: type == SessionType.issuance ? null : state?.requestor,
+      onBack: onBack,
     );
   }
 }

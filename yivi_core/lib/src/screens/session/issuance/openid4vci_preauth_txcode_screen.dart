@@ -60,6 +60,13 @@ class _OpenID4VCIPreAuthTxCodeScreenState
     super.dispose();
   }
 
+  /// Sends [code]; the keyboard goes down while it is checked, so it is
+  /// gone as the next page comes in. A wrong code brings it back.
+  void _submit(String code) {
+    _focusNode.unfocus();
+    widget.onSubmit(code);
+  }
+
   bool get _isNumeric =>
       widget.transactionCodeParameters.inputMode == "numeric";
 
@@ -186,7 +193,7 @@ class _OpenID4VCIPreAuthTxCodeScreenState
                 key: const Key("sheet_openid4vci_tx_code_continue"),
                 label: continueLabel,
                 onTap: _textController.text.isNotEmpty
-                    ? () => widget.onSubmit(_textController.text)
+                    ? () => _submit(_textController.text)
                     : null,
               ),
         child: Padding(
@@ -233,7 +240,7 @@ class _OpenID4VCIPreAuthTxCodeScreenState
           invalid: codeInvalid,
           keyboardType: _keyboardType,
           inputFormatters: _inputFormatters,
-          onCompleted: widget.onSubmit,
+          onCompleted: _submit,
         ),
       );
     }
@@ -270,7 +277,7 @@ class _OpenID4VCIPreAuthTxCodeScreenState
         ),
         onChanged: (_) => setState(() {}),
         onSubmitted: (value) {
-          if (value.isNotEmpty) widget.onSubmit(value);
+          if (value.isNotEmpty) _submit(value);
         },
       ),
     );
@@ -283,7 +290,7 @@ class _OpenID4VCIPreAuthTxCodeScreenState
     return ActionBar.single(
       label: context.tr("issuance.pre-authorized_code.tx_code_screen.continue"),
       onTap: _textController.text.isNotEmpty
-          ? () => widget.onSubmit(_textController.text)
+          ? () => _submit(_textController.text)
           : null,
     );
   }
