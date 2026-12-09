@@ -245,11 +245,10 @@ class IssuanceOfferContent extends StatelessWidget {
     final until = _validUntil(context, card);
     if (card.attributes.isEmpty && until == null) return null;
     final colors = AttributeColors.of(context);
+    // As Details on a card's own page: the rows keep their own room above
+    // and below.
     return SurfaceCard(
-      padding: const EdgeInsets.symmetric(
-        horizontal: YiviSpace.x16,
-        vertical: YiviSpace.x8,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -273,9 +272,11 @@ class IssuanceOfferContent extends StatelessWidget {
             MergeSemantics(
               key: const Key("issuance_valid_until"),
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: YiviSpace.x4),
+                // As a row of the list above it.
+                padding: const EdgeInsets.symmetric(vertical: YiviSpace.x8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: YiviSpace.x2,
                   children: [
                     Text(
                       context.tr("credential.valid_until"),

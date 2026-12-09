@@ -295,7 +295,7 @@ void main() {
       // A row: the label, the value and the line between the rows.
       final first = tester.getTopLeft(find.text("Documentnummer")).dy;
       final second = tester.getTopLeft(find.text("Voornaam")).dy;
-      expect(second - first, 55);
+      expect(second - first, 61);
 
       expect(find.text("Geldig tot"), findsOneWidget);
       expect(find.text("2 augustus 2031"), findsOneWidget);

@@ -1,6 +1,7 @@
 import "package:material_ui/material_ui.dart";
 
 import "../../../models/credential.dart";
+import "../../../theme/yivi_space.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/credential_card/card_attribute_list.dart";
 import "../../../widgets/credential_card/card_tile.dart";
@@ -43,6 +44,7 @@ class ReceivedCardTile extends StatelessWidget {
       title: card.name,
       subtitle: subtitle,
       headKey: headKey,
+      bottomPadding: card.attributes.isEmpty ? YiviSpace.x12 : 0,
       body: [
         if (card.attributes.isNotEmpty)
           CardAttributeList(

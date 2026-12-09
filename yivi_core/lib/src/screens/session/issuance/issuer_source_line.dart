@@ -171,13 +171,14 @@ class IssuerSourceLine extends StatelessWidget {
     // On a card's details: "Issued by" on the line when the whole line
     // fits, else small and grey above the logo and the name (it labels
     // them, close above, as the label over a value in the details).
-    // Without the logo: one line of text, the name after "Issued by" in
-    // the text colour, or the name alone in grey.
-    Widget textLine() => Text.rich(
+    // Without the logo: the name after "Issued by" in the text colour (or
+    // under it, as with the logo, when that does not fit), or the name
+    // alone in grey.
+    Widget textLine({bool withFrom = true}) => Text.rich(
       TextSpan(
         children: [
           if (look == IssuedLook.text) ...[
-            TextSpan(text: "${context.tr(_fromKey)} "),
+            if (withFrom) TextSpan(text: "${context.tr(_fromKey)} "),
             TextSpan(
               text: tap == null ? issuer.name : "${issuer.name}\u2060",
               style: nameStyle,
@@ -203,11 +204,12 @@ class IssuerSourceLine extends StatelessWidget {
     );
 
     Widget issuedLine(double maxWidth) {
+      final withLogo = look == IssuedLook.logo;
       final measure = TextPainter(
         text: TextSpan(
           style: textStyle,
           children: [
-            TextSpan(text: context.tr(_fromKey)),
+            TextSpan(text: "${context.tr(_fromKey)}${withLogo ? "" : " "}"),
             TextSpan(text: issuer.name, style: nameStyle),
           ],
         ),
@@ -217,11 +219,12 @@ class IssuerSourceLine extends StatelessWidget {
       )..layout();
       final width =
           measure.width +
-          2 * logoGap +
-          logoSize +
-          (tap == null ? 0 : chevronWidth);
+          (withLogo ? 2 * logoGap + logoSize : 0) +
+          (tap == null ? 0 : (withLogo ? chevronWidth : 22));
       measure.dispose();
-      if (width <= maxWidth) return line(withFrom: true);
+      if (width <= maxWidth) {
+        return withLogo ? line(withFrom: true) : textLine();
+      }
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: centred
@@ -237,7 +240,7 @@ class IssuerSourceLine extends StatelessWidget {
                 .body(13)
                 .copyWith(height: 18 / 13, color: palette.secondaryText),
           ),
-          line(withFrom: false),
+          if (withLogo) line(withFrom: false) else textLine(withFrom: false),
         ],
       );
     }
@@ -266,7 +269,7 @@ class IssuerSourceLine extends StatelessWidget {
           widthFactor: 1,
           child: !issued
               ? line(withFrom: true)
-              : look != IssuedLook.logo
+              : look == IssuedLook.name
               ? textLine()
               : LayoutBuilder(
                   builder: (context, constraints) =>

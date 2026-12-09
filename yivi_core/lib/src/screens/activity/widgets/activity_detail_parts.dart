@@ -210,7 +210,7 @@ class ActivityHeroHeader extends StatelessWidget {
           YiviSpace.x16,
           top,
           YiviSpace.x16,
-          YiviSpace.x32,
+          YiviSpace.x16,
         ),
         child: Column(
           children: [
@@ -434,6 +434,7 @@ class ActivityCredentialTile extends StatelessWidget {
       title: credential.name,
       subtitle: credential.issuer.name,
       chip: chip,
+      bottomPadding: credential.attributes.isEmpty ? YiviSpace.x12 : 0,
       body: [
         if (credential.attributes.isNotEmpty)
           Opacity(

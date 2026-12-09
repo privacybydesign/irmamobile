@@ -47,6 +47,10 @@ class CardTile extends StatelessWidget {
   /// scrolled away.
   final Key? headKey;
 
+  /// The room under [body]: none for a [CardAttributeList], whose rows keep
+  /// their own.
+  final double bottomPadding;
+
   const CardTile({
     super.key,
     required this.art,
@@ -60,6 +64,7 @@ class CardTile extends StatelessWidget {
     this.titleMaxLines = 1,
     this.subtitleMaxLines = 1,
     this.headKey,
+    this.bottomPadding = YiviSpace.x12,
   });
 
   static const _shape = RoundedRectangleBorder(
@@ -97,7 +102,7 @@ class CardTile extends StatelessWidget {
               YiviSpace.x16,
               YiviSpace.x16,
               YiviSpace.x16,
-              YiviSpace.x12,
+              bottomPadding,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

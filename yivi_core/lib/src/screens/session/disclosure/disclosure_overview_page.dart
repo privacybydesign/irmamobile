@@ -546,7 +546,8 @@ class _ValueBlock extends StatelessWidget {
               border: Border(top: BorderSide(color: palette.divider)),
             )
           : null,
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      // The list's rows keep their own room above and below.
+      padding: EdgeInsets.fromLTRB(16, chip ? 12 : 8, 16, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -554,7 +555,6 @@ class _ValueBlock extends StatelessWidget {
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: Container(
-                margin: const EdgeInsets.only(bottom: 4),
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
                 decoration: BoxDecoration(
                   color: palette.tint,

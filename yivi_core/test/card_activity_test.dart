@@ -223,6 +223,39 @@ void main() {
     expect(line.textSpan!.toPlainText(), isNot(contains("Issued by")));
   });
 
+  testWidgets("the text look too: when Issued by and the name don't fit on "
+      "one line, Issued by goes above the name", (tester) async {
+    await pumpHome(
+      tester,
+      repo: repo,
+      home: Center(
+        child: SizedBox(
+          width: 120,
+          child: IssuerSourceLine.issuer(
+            issuer: _card.issuer,
+            issued: true,
+            look: IssuedLook.text,
+            onTap: () {},
+          ),
+        ),
+      ),
+    );
+    await settle(tester);
+    final label = find.byKey(const Key("issuance_source_issued_label"));
+    expect(label, findsOneWidget);
+    final name = find.byWidgetPredicate(
+      (w) => w is RichText && w.text.toPlainText().contains("Test issuer"),
+    );
+    expect(
+      tester.getRect(label).bottom,
+      lessThanOrEqualTo(tester.getRect(name).top),
+    );
+    expect(
+      tester.widget<RichText>(name).text.toPlainText(),
+      isNot(contains("Issued by")),
+    );
+  });
+
   for (final (look, text) in [
     (IssuedLook.text, "Issued by Test issuer"),
     (IssuedLook.name, "Test issuer"),

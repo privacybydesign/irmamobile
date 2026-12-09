@@ -553,7 +553,6 @@ class _Details extends ConsumerWidget {
               credentialId: credential.credentialId,
               namespaced: credential.isMdoc,
               showDividers: true,
-              grouped: true,
               found: foundLabel == null ? null : found,
               foundQuery: foundQuery,
               foundKey: key,

@@ -257,7 +257,6 @@ class _OptionBlock extends StatelessWidget {
                     name: card.name,
                     issuer: card.issuer.name,
                   ),
-                  const SizedBox(height: 4),
                   DisclosureValueList(card: card, requestor: requestor),
                 ],
               )

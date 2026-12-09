@@ -32,9 +32,11 @@ class DisclosureValueList extends StatelessWidget {
       final palette = YiviPalette.of(context);
       return AttributeRowMark(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+          // As a row of the list.
+          padding: const EdgeInsets.symmetric(vertical: 8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 2,
             children: [
               Text(card.name, style: attributeLabelStyle(context)),
               Text(

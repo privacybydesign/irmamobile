@@ -10,8 +10,10 @@ class _FlatRow extends StatelessWidget {
   /// its sides: where a pressable part of it lights up to.
   final double side;
 
-  /// A row of the list itself (not in a box) of a [CardAttributeList.grouped]
-  /// list: iOS grouped-list spacing.
+  /// A row of the list itself (not in a box): iOS inset-grouped spacing
+  /// (Settings, Contacts), at least 44 high, a label over its value about
+  /// 60 (8 above and below), 2 between a label and its value. What holds
+  /// the list has no padding of its own above and below it.
   final bool grouped;
 
   const _FlatRow({

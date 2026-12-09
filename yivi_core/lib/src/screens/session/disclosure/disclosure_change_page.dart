@@ -345,12 +345,19 @@ class _ChoiceCard extends ConsumerWidget {
               : BoxDecoration(
                   border: Border(top: BorderSide(color: palette.divider)),
                 ),
-          padding: EdgeInsets.fromLTRB(n == 0 ? 16 : 0, 14, 16, 6),
+          // The list's rows keep their own room below: 4 less than under
+          // a link row.
+          padding: EdgeInsets.fromLTRB(
+            n == 0 ? 16 : 0,
+            14,
+            16,
+            change.slotLinks[slot.id] == null ? 2 : 6,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final (k, card) in shown.indexed) ...[
-                if (k > 0) const SizedBox(height: 12),
+                if (k > 0) const SizedBox(height: 8),
                 SharedCardBlock(
                   card: card,
                   children: [
@@ -365,7 +372,7 @@ class _ChoiceCard extends ConsumerWidget {
                       name: card.name,
                       issuer: card.issuer.name,
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 2),
                     DisclosureValueList(
                       card: card,
                       requestor: requestor,

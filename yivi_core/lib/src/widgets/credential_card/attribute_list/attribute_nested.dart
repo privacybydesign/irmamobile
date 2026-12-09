@@ -25,9 +25,6 @@ class _Ctx {
   /// markers.
   final String? keptLabel;
 
-  /// See [CardAttributeList.grouped].
-  final bool grouped;
-
   const _Ctx({
     required this.foldable,
     required this.showDividers,
@@ -37,7 +34,6 @@ class _Ctx {
     this.mismatchedTag,
     this.hideLabel,
     this.keptLabel,
-    this.grouped = false,
   });
 }
 
@@ -92,12 +88,7 @@ class _NestedList extends StatelessWidget {
         divider: divider,
       );
     }
-    final row = _FlatRow(
-      node: node,
-      isFirst: isFirst,
-      ctx: ctx,
-      grouped: ctx.grouped,
-    );
+    final row = _FlatRow(node: node, isFirst: isFirst, ctx: ctx, grouped: true);
     if (!divider) return row;
     return Column(
       mainAxisSize: MainAxisSize.min,

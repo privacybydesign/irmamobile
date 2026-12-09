@@ -773,8 +773,8 @@ void main() {
     ) async {
       await _pump(tester, _session(_long()), size: low, inFlow: true);
       expect(find.byKey(DisclosureKeys.moreFade), findsOneWidget);
-      expect(below(tester), 16);
-      expect(pill(tester), "Nog 16 gegevens");
+      expect(below(tester), 17);
+      expect(pill(tester), "Nog 17 gegevens");
       // Its bottom on the fade above the bar, clear of the button.
       final more = tester.getRect(find.byKey(DisclosureKeys.more));
       final button = tester.getRect(find.byKey(DisclosureKeys.button));
@@ -882,7 +882,7 @@ void main() {
         tester.getSemantics(find.byKey(DisclosureKeys.more)),
         isSemantics(
           isButton: true,
-          label: "Nog 16 gegevens, scrol verder",
+          label: "Nog 17 gegevens, scrol verder",
           isLiveRegion: false,
         ),
       );

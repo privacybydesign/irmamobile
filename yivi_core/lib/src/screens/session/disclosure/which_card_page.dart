@@ -215,6 +215,10 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
           multiple: sheet.multiple,
           selected: picked(r),
           muted: r.problem != null,
+          // The list's rows keep their own room above and below: 4 less
+          // where a row is the first or the last thing.
+          top: sheet.oneKind ? 10 : 14,
+          bottom: r.group.count > 1 || r.problem != null ? 14 : 10,
           onTap: r.problem != null || !sheet.radios ? null : () => tap(r),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -231,7 +235,7 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
                   name: r.group.first.name,
                   issuer: r.group.first.issuer.name,
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 2),
               ],
               DisclosureValueList(card: r.group.first, requestor: requestor),
               if (r.group.count > 1)
@@ -368,6 +372,10 @@ class PickRow extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget child;
 
+  /// The room above and below [child].
+  final double top;
+  final double bottom;
+
   const PickRow({
     super.key,
     required this.radio,
@@ -377,13 +385,15 @@ class PickRow extends StatelessWidget {
     this.centred = false,
     required this.onTap,
     required this.child,
+    this.top = 14,
+    this.bottom = 14,
   });
 
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     final row = Padding(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      padding: EdgeInsets.fromLTRB(16, top, 16, bottom),
       child: Row(
         crossAxisAlignment: centred
             ? CrossAxisAlignment.center

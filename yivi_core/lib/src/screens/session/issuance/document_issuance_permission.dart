@@ -36,11 +36,12 @@ class DocumentIssuanceData extends StatelessWidget {
         children: [
           if (credential.attributes.isNotEmpty)
             Padding(
+              // The rows keep their own room above and below.
               padding: const EdgeInsets.fromLTRB(
                 YiviSpace.x16,
-                YiviSpace.x2,
+                0,
                 YiviSpace.x16,
-                YiviSpace.x4,
+                YiviSpace.x2,
               ),
               child: CardAttributeList(
                 credential.attributes,
