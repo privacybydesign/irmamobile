@@ -5,16 +5,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [8.6.0] - 2026-12-03
 ### Changed
 - A new flow for adding a passport, ID card, residence permit or driving licence ([#748](https://github.com/privacybydesign/irmamobile/issues/748)). Tapping the document in the list of data to add goes straight to a screen that shows how to hold it, without the page about the data first; Start then opens the camera, or manual entry in a build without text recognition. Reading the chip keeps one layout from start to end: put the phone on the document, a ring with the progress while it is read, and a check when it is done, without texts that change while reading. On Android the reading starts as soon as the screen opens; on iOS one tap on Start opens Apple's NFC sheet, which shows the same text and the progress. With NFC turned off, also when it is switched off during the read, Android offers to open the NFC settings and carries on once NFC is on. The face check intro shows a still picture and one button, and the screen that adds the document shows only the document's card
 - Age attributes (`over12`, `over18` and so on) are one row on a credential card, such as "Age: Older than 21, not older than 65". "Show all ages" shows a pill for every age. A card that compares the data with what an organisation asks for keeps a row per age
 - The Dutch texts of the document screens say "je" instead of "u", and the NFC screen titles all start with "Lees", such as "Lees identiteitskaart"
 - Upgrade vcmrtd to v5.2.0: the progress of reading the chip moves along while the photo is read, instead of standing still and then jumping. A chip that is lost during a read is reported as such, so the app can ask to put the phone back, and the reader leaves its NFC-off state once NFC is switched on again
 - On iOS a reading survives the chip dropping out, which happens often while the photo is read. When iOS ends the NFC session, the screen keeps the progress and offers to carry on with "Continue reading"; while iOS keeps NFC to itself after that, it shows "Waiting for NFC…" and tries again in the background. Apple's NFC sheet asks the same on every attempt. Upgrades vcmrtd to v5.3.0 with its iOS session recovery ([vcmrtd#268](https://github.com/privacybydesign/vcmrtd/pull/268)) and flutter_nfc_kit to yivi-3.7.0-1
+- Upgrade irmago to v1.7.0, which tells the app which credential types are no longer issued. The other Go modules move with it, among them `golang.org/x/crypto` 0.57.0 to 0.59.0 and `github.com/bwesterb/go-atum` 1.1.6 to 1.1.7
 
 ### Fixed
 - When the connection with the chip dropped while reading a document, an ID card in particular, the app showed a red and grey error screen instead of the reading: it did not know vcmrtd's reconnecting state. Now the progress stays where it was, the screen says it looks for the document again and asks to put the phone back, and the reading carries on. A reading that fails after losing the chip asks the same, with a retry. A reader state the app does not know shows the reading screen instead of an error
-- Upgrade irmago to v1.7.0, which tells the app which credential types are no longer issued. The other Go modules move with it, among them `golang.org/x/crypto` 0.57.0 to 0.59.0 and `github.com/bwesterb/go-atum` 1.1.6 to 1.1.7
 - Data the scheme no longer issues (a past `DeprecatedSince` on the credential type or its issuer, such as iDIN's "Bank data" and "Age") no longer offers "Reobtain", which sent users to an issuer that is gone. irmago now marks such data as deprecated and sends no issue URL for it, and leaves it out of Add data and of what a disclosure offers to obtain, also for OpenID4VP requests. When the data is about to expire, has expired or is revoked, its card says it is no longer issued and cannot be renewed, and points to Add data ([#602](https://github.com/privacybydesign/irmamobile/issues/602))
 - A disclosure that asks for data the user neither holds nor can obtain, for instance because it is no longer issued, no longer leaves the app on a loading spinner that cannot be closed. It says the request cannot be completed because the organisation asks for data that cannot be obtained; closing it cancels the session ([#844](https://github.com/privacybydesign/irmamobile/issues/844))
 
@@ -891,7 +893,8 @@ This release only includes iOS changes.
 - Log screen now shows all log items
 - Various bug fixes
 
-[Unreleased]: https://github.com/privacybydesign/irmamobile/compare/v8.5.1...HEAD
+[Unreleased]: https://github.com/privacybydesign/irmamobile/compare/v8.6.0...HEAD
+[8.6.0]: https://github.com/privacybydesign/irmamobile/compare/v8.5.1...v8.6.0
 [8.5.1]: https://github.com/privacybydesign/irmamobile/compare/v8.5.0...v8.5.1
 [8.5.0]: https://github.com/privacybydesign/irmamobile/compare/v8.4.0...v8.5.0
 [8.4.0]: https://github.com/privacybydesign/irmamobile/compare/v8.3.3...v8.4.0
