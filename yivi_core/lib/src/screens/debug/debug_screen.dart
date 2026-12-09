@@ -17,7 +17,6 @@ import "debug_schemes.dart";
 import "scheme_management/scheme_management_screen.dart";
 import "session/session_helper_screen.dart";
 import "util/snackbar.dart";
-import "widgets/card_motion_sliders.dart";
 import "widgets/local_backends_tile.dart";
 
 class DebugScreen extends ConsumerStatefulWidget {
@@ -185,8 +184,6 @@ class _DebugScreenState extends ConsumerState<DebugScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: YiviSpace.x24),
-            const InsetGroup(children: [CardMotionSliders()]),
             const SizedBox(height: YiviSpace.x24),
             InsetGroup(
               children: [

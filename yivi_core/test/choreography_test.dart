@@ -119,14 +119,6 @@ void main() {
     expect(pose.opacity, 1);
   });
 
-  test("motion settings from before Wallet give the defaults", () {
-    expect(
-      CardMotion.decode("0.6,0.5,14,30").encode(),
-      CardMotion.defaults.encode(),
-    );
-    expect(CardMotion.decode(motion.encode()).encode(), motion.encode());
-  });
-
   test("the header goes and comes with the uppermost card", () {
     expect(c.headerOpacity(picked: 0.5, top: 0.8), closeTo(0.2, 1e-9));
     expect(c.headerOpacity(picked: 0.9, top: 0), 1);

@@ -197,10 +197,6 @@ class Choreography {
 /// How a card opening from the stack moves (Wallet depth).
 @immutable
 class CardMotion {
-  /// How a card opening from the stack moves now ([CardTransitions]): set
-  /// from the preferences at app start, adjustable in the debug settings.
-  static final current = ValueNotifier<CardMotion>(CardMotion.defaults);
-
   /// Of the spring, as iOS sets it: seconds it takes (the card and the
   /// cards below).
   final double duration;
@@ -237,35 +233,4 @@ class CardMotion {
 
   /// The spring's damping ratio (1 settles without a bounce).
   double get damping => 1 - bounce;
-
-  CardMotion copyWith({
-    double? duration,
-    double? bounce,
-    double? aboveDuration,
-    double? fallStagger,
-    double? sinkStagger,
-  }) => CardMotion(
-    duration: duration ?? this.duration,
-    bounce: bounce ?? this.bounce,
-    aboveDuration: aboveDuration ?? this.aboveDuration,
-    fallStagger: fallStagger ?? this.fallStagger,
-    sinkStagger: sinkStagger ?? this.sinkStagger,
-  );
-
-  /// For the preferences: "duration,bounce,above,fall,sink".
-  String encode() =>
-      "$duration,$bounce,$aboveDuration,$fallStagger,$sinkStagger";
-
-  /// Settings saved in another form (before "Wallet") give the defaults.
-  static CardMotion decode(String text) {
-    final v = text.split(",").map(double.tryParse).toList();
-    if (v.length != 5 || v.contains(null)) return defaults;
-    return CardMotion(
-      duration: v[0]!,
-      bounce: v[1]!,
-      aboveDuration: v[2]!,
-      fallStagger: v[3]!,
-      sinkStagger: v[4]!,
-    );
-  }
 }

@@ -81,11 +81,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             final biometricAvailable =
                 ref.watch(biometricAvailableProvider).value ?? false;
             final biometricEnabled = ref.watch(biometricEnabledProvider);
+            final palette = YiviPalette.of(context);
             return InsetGroup(
+              dividerIndent: 68,
               children: [
                 if (biometricAvailable) ...[
                   ToggleTile(
                     key: const Key("biometric_toggle"),
+                    iconData: Icons.fingerprint_rounded,
+                    iconFill: palette.squareTeal,
                     labelTranslationKey: "settings.biometric_unlock",
                     subtitleTranslationKey:
                         "settings.biometric_unlock_explanation",
@@ -116,6 +120,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   // until it is re-enabled).
                   ToggleTile(
                     key: const Key("biometric_immediate_toggle"),
+                    iconData: Icons.bolt_rounded,
+                    iconFill: palette.squareTeal,
                     labelTranslationKey: "settings.biometric_immediate",
                     subtitleTranslationKey:
                         "settings.biometric_immediate_explanation",
@@ -127,6 +133,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ],
                 ToggleTile(
                   key: const Key("report_toggle"),
+                  iconData: Icons.bug_report_outlined,
+                  iconFill: palette.squareAmber,
                   labelTranslationKey: "settings.report_errors",
                   subtitleTranslationKey: "settings.report_errors_explanation",
                   onChanged: repo.preferences.reportErrors.set,
@@ -138,6 +146,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 // that says what it does on the platform at hand.
                 ToggleTile(
                   key: const Key("screenshot_toggle"),
+                  iconData: Icons.screenshot_outlined,
+                  iconFill: palette.squareBlue,
                   labelTranslationKey: Platform.isIOS
                       ? "settings.enable_screen_recording"
                       : "settings.enable_screenshots",
@@ -151,6 +161,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 // place to the next.
                 ToggleTile(
                   key: const Key("card_movement_toggle"),
+                  iconData: Icons.animation_rounded,
+                  iconFill: palette.squarePurple,
                   labelTranslationKey: "settings.card_movement",
                   subtitleTranslationKey: "settings.card_movement_explanation",
                   onChanged: repo.preferences.cardMovement.set,
@@ -159,6 +171,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 if (showDeveloperModeToggle)
                   ToggleTile(
                     key: const Key("dev_mode_toggle"),
+                    iconData: Icons.code_rounded,
+                    iconFill: palette.squareGrey,
                     labelTranslationKey: "settings.developer_mode",
                     onChanged: repo.setDeveloperMode,
                     value: ref.watch(developerModeProvider),

@@ -616,7 +616,7 @@ class CardTransitionsState extends State<CardTransitions>
     if (busy) return false;
     late final CardTransition transition;
     transition = CardTransition(
-      choreography: Choreography(snapshot, CardMotion.current.value),
+      choreography: Choreography(snapshot, CardMotion.defaults),
       details: details,
       vsync: this,
       list: list,

@@ -18,7 +18,6 @@ import "src/providers/regula_face_service_provider.dart";
 import "src/providers/store_review_provider.dart";
 import "src/providers/wallet_cards_provider.dart";
 import "src/routing/navigation.dart";
-import "src/screens/data/card_transition/choreography.dart";
 import "src/sentry/sentry.dart";
 import "src/widgets/credential_card/card_art/card_font_licenses.dart";
 import "src/widgets/text/preferred_language_builder.dart";
@@ -110,11 +109,6 @@ Future<void> runYiviApp({
       );
 
       await initSentry(preferences: preferences);
-      // How a card opens from the stack, as set in the debug settings.
-      final motion = preferences.cardMotion.value;
-      if (motion.isNotEmpty) {
-        CardMotion.current.value = CardMotion.decode(motion);
-      }
       SecurityContextBinding.ensureInitialized();
 
       const passportIssuanceError = String.fromEnvironment(

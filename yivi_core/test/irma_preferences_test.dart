@@ -117,12 +117,6 @@ void main() {
           "list",
         ),
         (
-          "card motion",
-          (p) => p.cardMotion.set("fly"),
-          "preference.card_motion",
-          "fly",
-        ),
-        (
           "appearance, by name",
           (p) => p.appearance.set(Appearance.dark),
           "preference.appearance",

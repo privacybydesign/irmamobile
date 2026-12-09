@@ -100,9 +100,6 @@ class IrmaPreferences {
        walletView = Pref.of(
          p.getString("preference.wallet_view", defaultValue: ""),
        ),
-       cardMotion = Pref.of(
-         p.getString("preference.card_motion", defaultValue: ""),
-       ),
        // Until the user picks one, the appearance follows the system, or
        // stays dark for those who turned on the old dark mode preview.
        appearance = Pref.mapped<String, Appearance>(
@@ -256,10 +253,6 @@ class IrmaPreferences {
   /// How the data tab shows the cards: "stack", "list" or "grid"; empty
   /// means the default for the screen size.
   final Pref<String> walletView;
-
-  /// How a card opening from the stack moves (debug settings), encoded;
-  /// empty for the defaults.
-  final Pref<String> cardMotion;
 
   /// Light, dark or the system's; stored by name.
   final Pref<Appearance> appearance;
