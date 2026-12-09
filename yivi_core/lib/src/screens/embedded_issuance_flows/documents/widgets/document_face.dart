@@ -210,8 +210,8 @@ class DocumentFaces {
     }
   }
 
-  /// The half of the open passport with the photo page, its spine along the
-  /// top edge, at [passportHalf].
+  /// The half of the open passport with the photo page (the inside of the
+  /// front cover), its spine along the top edge, at [passportHalf].
   static void paintPassportDataHalf(
     Canvas canvas, {
     ScanZoneLook zone = ScanZoneLook.waiting,
@@ -225,8 +225,8 @@ class DocumentFaces {
     _dataPage(canvas, const Rect.fromLTWH(4, 4, 132, 92), zone);
   }
 
-  /// The half across from the photo page (the inside of the front cover),
-  /// nearly empty, at [passportHalf].
+  /// The half across from the photo page (the first of the pages), nearly
+  /// empty, at [passportHalf].
   static void paintPassportInsideHalf(Canvas canvas) {
     _rounded(
       canvas,

@@ -404,7 +404,7 @@ class DocumentStagePainter extends CustomPainter {
       fw = cw + (doc.size.width - cw) * p[Pose.turn];
       fdp =
           doc.size.width + (2 * q - doc.size.width) * p[Pose.turn] + 2 * q * k;
-      off = q * p[Pose.turn] * (1 - k);
+      off = -q * p[Pose.turn] * (1 - k);
     } else {
       // A card turning over is as wide as its shadow: never quite nothing.
       final flat = math.max(0.1, math.cos(p[Pose.flip] * degree).abs());
@@ -649,9 +649,11 @@ class DocumentStagePainter extends CustomPainter {
     }
   }
 
-  /// The passport as a booklet: its back cover, the block of pages, the
-  /// photo page on top, and the front cover hinged at the spine, with its
-  /// outside and its inside as two faces.
+  /// The passport as a booklet: its back cover, the block of pages, a
+  /// nearly empty page on top, and the front cover hinged at the spine, with
+  /// its outside and its inside (the photo page) as two faces. Lying, its
+  /// spine is in the middle with the pages beyond it, and the cover opens
+  /// towards the viewer.
   void _paintPassport(Canvas canvas, Matrix4 d, StagePose p) {
     final doc = scene.document;
     final q = doc.quarter, w = doc.size.width, thick = doc.thick;
@@ -661,8 +663,8 @@ class DocumentStagePainter extends CustomPainter {
     final scale = w / DocumentFaces.passportHalf.width;
     final half = Rect.fromLTWH(x, -q, w, 2 * q);
     final book = d.clone()
-      ..translateByDouble(0, q * p[Pose.turn], 0, 1)
-      ..rotateZ(-90 * (1 - p[Pose.turn]) * degree);
+      ..translateByDouble(0, -q * p[Pose.turn], 0, 1)
+      ..rotateZ(-90 * (1 + p[Pose.turn]) * degree);
     final zone = _zone(p);
 
     void flat(double z, void Function() draw) {
@@ -716,7 +718,16 @@ class DocumentStagePainter extends CustomPainter {
       } else {
         slab();
         if (facesViewer(inside)) {
-          halfFace(inside, DocumentFaces.paintPassportInsideHalf);
+          // The booklet lies with its spine towards the viewer, so the
+          // photo page is drawn turned round to read the right way up.
+          halfFace(inside, (c) {
+            c.translate(
+              DocumentFaces.passportHalf.width,
+              DocumentFaces.passportHalf.height,
+            );
+            c.rotate(math.pi);
+            DocumentFaces.paintPassportDataHalf(c, zone: zone);
+          });
         }
       }
     }
@@ -776,7 +787,7 @@ class DocumentStagePainter extends CustomPainter {
     enterPlane(canvas, top..translateByDouble(0, -q, 0, 1));
     canvas.translate(x, 0);
     canvas.scale(scale);
-    DocumentFaces.paintPassportDataHalf(canvas, zone: zone);
+    DocumentFaces.paintPassportInsideHalf(canvas);
     canvas.restore();
     // Straight under the cover: it shortens as the cover stands up, and
     // falls on the other side once it is past upright.
