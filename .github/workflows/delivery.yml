@@ -19,6 +19,9 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+          # On a Pods cache miss, setup-build-environment runs pod install,
+          # which stops when the schemes are not checked out.
+          submodules: true
       - name: Setup build environment
         uses: ./.github/actions/setup-build-environment
       - run: bundle exec fastlane ios_build_irmagobridge
