@@ -34,6 +34,8 @@ final idCardReaderProvider = NotifierProvider.autoDispose
         nfc: nfc,
         config: DocumentReaderConfig(
           readIfAvailable: {.dg1, .dg2, .dg11, .dg15},
+          // The NFC screen offers a button to carry on when iOS ends the session.
+          askToResumeAfterSessionEnded: true,
         ),
       );
 
@@ -73,6 +75,8 @@ final passportReaderProvider = NotifierProvider.autoDispose
         nfc: nfc,
         config: DocumentReaderConfig(
           readIfAvailable: {.dg1, .dg2, .dg11, .dg15},
+          // The NFC screen offers a button to carry on when iOS ends the session.
+          askToResumeAfterSessionEnded: true,
         ),
       );
 
@@ -112,6 +116,8 @@ final drivingLicenceReaderProvider = NotifierProvider.autoDispose
         config: DocumentReaderConfig(
           // Skipping DG5 due to bad signature image quality
           readIfAvailable: {.dg1, .dg6, .dg11, .dg12, .dg13},
+          // The NFC screen offers a button to carry on when iOS ends the session.
+          askToResumeAfterSessionEnded: true,
         ),
       );
 
