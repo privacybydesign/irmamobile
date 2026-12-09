@@ -279,7 +279,7 @@ void main() {
           find.byKey(const Key("credential_detail_format_value")),
         );
         final context = tester.element(row);
-        expect(value.style?.color, YiviPalette.of(context).secondaryText);
+        expect(value.style?.color, YiviPalette.of(context).heading);
         // At the end of the row, beside its label.
         final valueRect = tester.getRect(
           find.byKey(const Key("credential_detail_validity_value")),
@@ -289,7 +289,8 @@ void main() {
         );
         expect(
           valueRect.right,
-          moreOrLessEquals(tester.getRect(row).right, epsilon: 0.5),
+          // The row keeps 16 at its sides, as the cards' text.
+          moreOrLessEquals(tester.getRect(row).right - 16, epsilon: 0.5),
         );
         expect(valueRect.top, moreOrLessEquals(labelRect.top, epsilon: 4));
         expect(value.style?.color, format.style?.color);

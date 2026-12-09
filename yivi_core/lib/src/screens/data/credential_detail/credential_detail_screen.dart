@@ -441,8 +441,9 @@ class _Details extends ConsumerWidget {
     Widget heading(
       String key, {
       Map<String, String>? params,
+      double top = YiviSpace.x32,
       double below = 6,
-    }) => SectionHeader(context.tr(key, params), below: below);
+    }) => SectionHeader(context.tr(key, params), top: top, below: below);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -532,7 +533,14 @@ class _Details extends ConsumerWidget {
             ),
           ),
         ],
-        heading("wallet.detail.details"),
+        // Right under the title it belongs with the title, 20 below it as
+        // a notice; after a notice or the siblings a section's usual gap.
+        heading(
+          "wallet.detail.details",
+          top: showTitle && notice == null && siblings.length <= 1
+              ? 20
+              : YiviSpace.x32,
+        ),
         SurfaceCard(
           clipBehavior: Clip.antiAlias,
           // The rows keep their own room above and below (an iOS grouped
@@ -585,31 +593,23 @@ class _Details extends ConsumerWidget {
         // keeps the usual gap itself when there is none.
         heading("wallet.detail.activity", below: 2),
         CardActivitySection(credential: credential),
-        heading("wallet.detail.about"),
-        SurfaceCard(
-          clipBehavior: Clip.antiAlias,
-          padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _validityRow(context, status, lang),
-              if (issued != null)
-                _AboutRow(
-                  label: context.tr("wallet.detail.added"),
-                  value: printableDate(issued, lang),
-                ),
-              _AboutRow(
-                key: const Key("credential_detail_format"),
-                valueKey: const Key("credential_detail_format_value"),
-                label: context.tr("wallet.detail.format"),
-                value: format,
-              ),
-              _AboutRow(
-                label: context.tr("wallet.detail.card_design"),
-                value: source,
-              ),
-            ],
+        // About this card, faint on the page: no heading, no card.
+        const SizedBox(height: YiviSpace.x24),
+        _validityRow(context, status, lang),
+        if (issued != null)
+          _AboutRow(
+            label: context.tr("wallet.detail.added"),
+            value: printableDate(issued, lang),
           ),
+        _AboutRow(
+          key: const Key("credential_detail_format"),
+          valueKey: const Key("credential_detail_format_value"),
+          label: context.tr("wallet.detail.format"),
+          value: format,
+        ),
+        _AboutRow(
+          label: context.tr("wallet.detail.card_design"),
+          value: source,
         ),
         const SizedBox(height: YiviSpace.x24),
         // A card with a notice gets it again from the notice.
@@ -750,7 +750,6 @@ class _Details extends ConsumerWidget {
       valueKey: const Key("credential_detail_validity_value"),
       label: label,
       value: value,
-      first: true,
     );
   }
 
@@ -866,68 +865,48 @@ class _FoundFieldState extends State<_FoundField> {
   Widget build(BuildContext context) => widget.builder(_key);
 }
 
-/// A row of About this card, as iOS's About in Settings: the label at the
-/// start in the text colour, the value at the end in grey, both the size of
-/// a row's title and regular; at least 44 high, with a divider above all
-/// but the first.
+/// A row of About this card, faint on the page: the label in grey at the
+/// start, the value at the end.
 class _AboutRow extends StatelessWidget {
   final String label;
   final String value;
   final Key? valueKey;
-  final bool first;
 
   const _AboutRow({
     super.key,
     required this.label,
     required this.value,
     this.valueKey,
-    this.first = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: first ? null : Border(top: BorderSide(color: palette.divider)),
+    return Padding(
+      // In line with the text in the cards and the headings above.
+      padding: const EdgeInsets.symmetric(
+        horizontal: YiviSpace.x16,
+        vertical: YiviSpace.x4,
       ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 11),
-          child: LayoutBuilder(
-            builder: (context, constraints) => Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: YiviSpace.x16,
-              children: [
-                Expanded(
-                  child: Text(
-                    label,
-                    style: palette.rowTitle.copyWith(
-                      height: 22 / 16,
-                      color: palette.text,
-                    ),
-                  ),
-                ),
-                // At most half the row: the label keeps room at large text.
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: constraints.maxWidth / 2,
-                  ),
-                  child: Text(
-                    value,
-                    key: valueKey,
-                    textAlign: TextAlign.end,
-                    style: palette.rowTitle.copyWith(
-                      height: 22 / 16,
-                      color: palette.secondaryText,
-                    ),
-                  ),
-                ),
-              ],
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: YiviSpace.x16,
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: palette.body(14).copyWith(color: palette.secondaryText),
             ),
           ),
-        ),
+          Expanded(
+            child: Text(
+              value,
+              key: valueKey,
+              textAlign: TextAlign.right,
+              style: palette.body(14).copyWith(color: palette.heading),
+            ),
+          ),
+        ],
       ),
     );
   }

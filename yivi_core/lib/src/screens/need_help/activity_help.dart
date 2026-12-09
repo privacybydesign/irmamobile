@@ -5,6 +5,7 @@ import "../../models/log_entry.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../../util/i18n.dart";
+import "../../widgets/surfaces/icon_square.dart";
 import "../../widgets/surfaces/list_row.dart";
 import "../../widgets/surfaces/surface_card.dart";
 import "help_problem.dart";
@@ -83,10 +84,12 @@ class ActivityNeedHelp extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             child: ListRow(
               key: const Key("activity_need_help_button"),
-              leading: Icon(
-                Icons.support_outlined,
-                size: 20,
-                color: palette.link,
+              // The square of Need help on the More page.
+              leading: IconSquare(
+                icon: Icons.support_outlined,
+                fill: palette.squareAmber,
+                ink: Colors.white,
+                iconSize: 22,
               ),
               title: context.tr("more_tab.need_help"),
               dense: true,
