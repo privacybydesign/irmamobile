@@ -193,11 +193,22 @@ void main() {
     expect(find.text("See all (7)"), findsOneWidget);
   });
 
-  testWidgets("the card's rows show no card pictures (the card is the "
-      "page); the same row on the Activity tab does", (tester) async {
+  testWidgets("the card's rows say only what happened, no fields or card "
+      "pictures (the card is the page), with a chevron; the same row on the "
+      "Activity tab shows both, without one", (tester) async {
     await pump(tester);
     expect(find.byType(ActivityCard), findsWidgets);
     expect(find.byType(ActivityCardThumbs), findsNothing);
+    expect(find.text("Shared", findRichText: true), findsNWidgets(5));
+    expect(find.textContaining(" · ", findRichText: true), findsNothing);
+    // Among rows that only show something, the chevron says these open.
+    expect(
+      find.descendant(
+        of: find.byType(ActivityCard),
+        matching: find.byIcon(Icons.chevron_right_rounded),
+      ),
+      findsNWidgets(5),
+    );
 
     await pumpHome(
       tester,
@@ -211,6 +222,11 @@ void main() {
     );
     await settle(tester);
     expect(find.byType(ActivityCardThumbs), findsOneWidget);
+    expect(
+      find.textContaining("Shared · ", findRichText: true),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
   });
 
   testWidgets("a row opens the entry over the card; back returns", (

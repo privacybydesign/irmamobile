@@ -40,9 +40,11 @@ class ActivityCard extends ConsumerWidget {
   /// Only the time, not the day: in a list with a header per day.
   final bool timeOnly;
 
-  /// The small pictures of the cards that went along, under the text: on
-  /// the Activity tab, not on a card's own details (that card is the page).
-  final bool showCards;
+  /// Whether the row is on a card's own details, that card being the page:
+  /// it then says only what happened, without the fields or cards that went
+  /// along or their pictures (the entry itself lists them), and has a
+  /// chevron.
+  final bool onCard;
 
   /// Opens the entry: on the Activity tab, or over the card for a card's
   /// activity.
@@ -55,7 +57,7 @@ class ActivityCard extends ConsumerWidget {
     this.focusCard,
     this.divider = false,
     this.timeOnly = false,
-    this.showCards = true,
+    this.onCard = false,
     required this.onTap,
   });
 
@@ -115,9 +117,11 @@ class ActivityCard extends ConsumerWidget {
           child: Stack(
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: YiviSpace.x16,
-                  vertical: YiviSpace.x12,
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  YiviSpace.x16,
+                  YiviSpace.x12,
+                  onCard ? 40 : YiviSpace.x16,
+                  YiviSpace.x12,
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -185,7 +189,7 @@ class ActivityCard extends ConsumerWidget {
                                   // it in colour.
                                   text: context.tr(kind.labelKey),
                                 ),
-                                if (cardsText.isNotEmpty)
+                                if (!onCard && cardsText.isNotEmpty)
                                   TextSpan(text: " · $cardsText"),
                               ],
                             ),
@@ -195,7 +199,7 @@ class ActivityCard extends ConsumerWidget {
                                 .body(14)
                                 .copyWith(color: palette.heading),
                           ),
-                          if (showCards && entry.cards.isNotEmpty)
+                          if (!onCard && entry.cards.isNotEmpty)
                             Padding(
                               padding: const EdgeInsets.only(top: YiviSpace.x4),
                               child: ActivityCardThumbs(entry: entry),
@@ -206,6 +210,22 @@ class ActivityCard extends ConsumerWidget {
                   ],
                 ),
               ),
+              // On a card's details, among rows that only show something,
+              // the chevron says this one opens; on the Activity tab every
+              // row does.
+              if (onCard)
+                PositionedDirectional(
+                  end: 12,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: Icon(
+                      Icons.chevron_right_rounded,
+                      size: 22,
+                      color: palette.faint,
+                    ),
+                  ),
+                ),
               if (divider)
                 PositionedDirectional(
                   start: dividerIndent,
