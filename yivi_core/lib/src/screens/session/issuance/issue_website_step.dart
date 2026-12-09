@@ -400,6 +400,9 @@ class _AppAndBrowser extends StatelessWidget {
 
   static const double _size = 76;
 
+  /// The arrows between them: long, so the two read as far apart.
+  static const double _arrowLength = 48;
+
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
@@ -423,8 +426,10 @@ class _AppAndBrowser extends StatelessWidget {
         ],
       ),
     );
-    Widget arrow(IconData icon) =>
-        Icon(icon, size: 26, color: palette.secondaryText);
+    Widget arrow({required bool back}) => CustomPaint(
+      size: const Size(_arrowLength, 26),
+      painter: _ArrowPainter(color: palette.secondaryText, back: back),
+    );
 
     return ExcludeSemantics(
       child: Row(
@@ -445,12 +450,7 @@ class _AppAndBrowser extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.only(top: 18),
-            child: Column(
-              children: [
-                arrow(Icons.arrow_forward_rounded),
-                arrow(Icons.arrow_back_rounded),
-              ],
-            ),
+            child: Column(children: [arrow(back: false), arrow(back: true)]),
           ),
           item(
             Stack(
@@ -497,4 +497,42 @@ class _AppAndBrowser extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A long arrow across its box, at mid-height: to the end, or [back] to the
+/// start. As thick as a rounded arrow icon's line.
+class _ArrowPainter extends CustomPainter {
+  final Color color;
+  final bool back;
+
+  const _ArrowPainter({required this.color, required this.back});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    const inset = 2.0;
+    const head = 7.0;
+    final y = size.height / 2;
+    final from = back ? size.width - inset : inset;
+    final to = back ? inset : size.width - inset;
+    final dir = back ? 1.0 : -1.0;
+    canvas
+      ..drawLine(Offset(from, y), Offset(to, y), paint)
+      ..drawPath(
+        Path()
+          ..moveTo(to + dir * head, y - head)
+          ..lineTo(to, y)
+          ..lineTo(to + dir * head, y + head),
+        paint,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_ArrowPainter old) =>
+      old.color != color || old.back != back;
 }
