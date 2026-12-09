@@ -45,7 +45,6 @@ class HelpProblem {
   final int steps;
   final bool hasSubtitle;
   final bool hasLead;
-  final bool hasNote;
 
   /// Shown above the contact options, to say why this party helps.
   final bool hasHandover;
@@ -66,7 +65,6 @@ class HelpProblem {
     this.steps = 0,
     this.hasSubtitle = false,
     this.hasLead = true,
-    this.hasNote = false,
     this.hasHandover = false,
     this.hasAsk = false,
     this.link,
@@ -80,7 +78,6 @@ class HelpProblem {
   String get subtitleKey => "$_base.subtitle";
   String get leadKey => "$_base.lead";
   String stepKey(int index) => "$_base.step_${index + 1}";
-  String get noteKey => "$_base.note";
   String get handoverKey => "$_base.handover";
   String get linkKey => "$_base.link";
 
@@ -98,9 +95,8 @@ abstract final class HelpProblems {
     icon: Icons.account_balance_outlined,
     tone: HelpTone.blue,
     route: HelpRoute.organisation,
-    steps: 4,
+    steps: 3,
     hasSubtitle: true,
-    hasNote: true,
     hasHandover: true,
   );
 
@@ -111,7 +107,6 @@ abstract final class HelpProblems {
     route: HelpRoute.organisation,
     steps: 2,
     hasSubtitle: true,
-    hasNote: true,
     hasHandover: true,
   );
 
@@ -124,7 +119,6 @@ abstract final class HelpProblems {
     route: HelpRoute.ask,
     steps: 3,
     hasSubtitle: true,
-    hasNote: true,
     hasAsk: true,
   );
 
@@ -133,7 +127,7 @@ abstract final class HelpProblems {
     icon: Icons.checklist_rounded,
     tone: HelpTone.purple,
     route: HelpRoute.yivi,
-    steps: 3,
+    steps: 2,
     hasSubtitle: true,
     hasHandover: true,
   );
@@ -143,7 +137,7 @@ abstract final class HelpProblems {
     icon: Icons.lock_outline_rounded,
     tone: HelpTone.teal,
     route: HelpRoute.yivi,
-    steps: 3,
+    steps: 4,
   );
 
   static const phone = HelpProblem(
@@ -151,7 +145,7 @@ abstract final class HelpProblems {
     icon: Icons.phone_iphone_rounded,
     tone: HelpTone.grey,
     route: HelpRoute.yivi,
-    steps: 3,
+    steps: 2,
     // Where a lost phone's app is blocked.
     link: "https://my.yivi.app",
   );
@@ -162,7 +156,8 @@ abstract final class HelpProblems {
     tone: HelpTone.red,
     route: HelpRoute.yivi,
     steps: 3,
-    hasNote: true,
+    // The steps are the whole answer.
+    hasLead: false,
   );
 
   static const other = HelpProblem(
@@ -197,7 +192,7 @@ abstract final class HelpProblems {
     icon: Icons.error_outline_rounded,
     tone: HelpTone.red,
     route: HelpRoute.organisation,
-    steps: 2,
+    steps: 1,
     hasHandover: true,
   );
 

@@ -428,10 +428,9 @@
       "group_app": "De Yivi-app"
     },
     "answer": {
-      "question": "Is je probleem opgelost?",
-      "solved": "Ja, opgelost",
-      "not_solved": "Nee, ik kom er niet uit",
-      "error_code": "Foutcode: {code}"
+      "question": "Opgelost?",
+      "solved": "Ja",
+      "not_solved": "Nee, help me verder"
     },
     "ask": {
       "title": "Waar gaat je vraag over?",
@@ -488,33 +487,29 @@
     },
     "problems": {
       "arrange": {
-        "title": "Ik moet iets regelen bij een organisatie",
+        "title": "Iets regelen bij een organisatie",
         "subtitle": "Zoals schadevrije jaren opvragen of inloggen",
-        "lead": "Dat regel je op de website van {org}, niet in Yivi. Yivi bewaart je gegevens en geeft ze door als jij dat goedkeurt.",
-        "step_1": "Ga naar de website van {org} en start daar je aanvraag.",
-        "step_2": "Kies op de website voor Yivi. De app opent vanzelf, of je scant een QR-code.",
-        "step_3": "Kijk welke gegevens er gevraagd worden en keur het delen goed.",
-        "step_4": "Daarna verwerkt {org} je aanvraag en laat je weten hoe het verder gaat.",
-        "note": "Mis je gegevens? Yivi laat tijdens het delen zien welke je nog moet toevoegen, en hoe.",
+        "lead": "Dat doe je op hun website, niet in Yivi.",
+        "step_1": "Start je aanvraag op hun website.",
+        "step_2": "Kies daar voor *Yivi*.",
+        "step_3": "Keur het delen goed in de app.",
         "handover": "Alleen {org} kan je aanvraag inzien en je verder helpen. Yivi kan dat niet."
       },
       "outcome": {
         "title": "Ik wacht op een uitkomst",
         "subtitle": "Je deelde je gegevens, maar hoort niets",
-        "lead": "De uitkomst krijg je van {org}, niet van Yivi. Yivi geeft alleen je gegevens door en ziet niet wat er daarna gebeurt.",
-        "step_1": "Kijk in je mail en op de website van {org}. Daar komt de uitkomst.",
-        "step_2": "Wil je weten wat je wanneer deelde? Dat staat onder Activiteit.",
-        "note": "Hoe lang het duurt, bepaalt {org}.",
+        "lead": "De uitkomst krijg je van {org}, niet van Yivi.",
+        "step_1": "Kijk in je mail en op de website van {org}.",
+        "step_2": "Wat je deelde, zie je onder *Activiteit*.",
         "handover": "Alleen {org} kan je aanvraag inzien en je verder helpen. Yivi kan dat niet."
       },
       "add_data": {
         "title": "Gegevens toevoegen lukt niet",
         "subtitle": "E-mailadres, telefoonnummer, paspoort of ID-kaart",
-        "lead": "Deze gegevens geeft Yivi zelf uit. Dit lost het meestal op:",
-        "step_1": "Zorg dat je de nieuwste versie van Yivi hebt.",
-        "step_2": "Geen mail of sms gekregen? Kijk in je spam en controleer het adres of nummer.",
-        "step_3": "Paspoort of ID-kaart: haal je telefoon uit de hoes en houd hem stil tegen het document.",
-        "note": "Haal je gegevens op bij een andere organisatie dan Yivi? Dan helpt die organisatie je.",
+        "lead": "Deze gegevens geeft Yivi zelf uit.",
+        "step_1": "Update Yivi.",
+        "step_2": "Geen mail of sms? Kijk in je spam.",
+        "step_3": "Paspoort of ID-kaart? Haal je telefoon uit de hoes.",
         "ask": {
           "title": "Waar haal je de gegevens op?",
           "organisation": "Bij een andere organisatie",
@@ -527,72 +522,68 @@
       "data_wrong": {
         "title": "Mijn gegevens kloppen niet",
         "subtitle": "Een naam, adres of ander gegeven is fout of oud",
-        "lead": "Yivi neemt je gegevens over van de bron en kan ze niet aanpassen. Pas ze aan bij de bron en haal ze daarna opnieuw op.",
-        "step_1": "Persoonsgegevens en adres komen van je gemeente. Laat ze daar aanpassen.",
-        "step_2": "Nieuw e-mailadres of telefoonnummer? Voeg het nieuwe toe in Yivi.",
-        "step_3": "Aangepast? Open de gegevens in Yivi en kies Opnieuw ophalen.",
+        "lead": "Yivi kan je gegevens niet aanpassen.",
+        "step_1": "Laat ze aanpassen bij de bron, zoals je gemeente.",
+        "step_2": "Kies daarna *Haal opnieuw op* in Yivi.",
         "handover": "Aangepast bij de bron, maar klopt het na opnieuw ophalen nog steeds niet? Dan helpt Yivi je verder."
       },
       "pin": {
-        "title": "Pincode vergeten of app geblokkeerd",
-        "lead": "Niemand kent je pincode, ook Yivi niet. We kunnen hem dus niet voor je terugzetten.",
-        "step_1": "Kies op het pincodescherm ‘Pincode vergeten’.",
-        "step_2": "Begin opnieuw: kies een nieuwe pincode en voeg je gegevens opnieuw toe.",
-        "step_3": "Is je app geblokkeerd? Installeer Yivi opnieuw en begin opnieuw."
+        "title": "Pincode vergeten",
+        "lead": "Niemand kent je pincode, ook Yivi niet.",
+        "step_1": "Tik op *Pincode vergeten*.",
+        "step_2": "Kies een nieuwe pincode.",
+        "step_3": "Voeg je gegevens opnieuw toe.",
+        "step_4": "App geblokkeerd? Installeer Yivi opnieuw."
       },
       "phone": {
-        "title": "Nieuwe telefoon of telefoon kwijt",
-        "lead": "Je gegevens staan alleen op je telefoon. Er is geen back-up en geen cloud.",
-        "step_1": "Nieuwe telefoon: installeer Yivi en voeg je gegevens opnieuw toe.",
-        "step_2": "Telefoon kwijt: zonder je pincode kan niemand in je Yivi-app.",
-        "step_3": "Gaf je je e-mailadres op? Dan kun je de app op afstand blokkeren via Mijn Yivi.",
+        "title": "Telefoon nieuw of kwijt",
+        "lead": "Je gegevens staan alleen op je telefoon.",
+        "step_1": "*Nieuw:* installeer Yivi en voeg je gegevens opnieuw toe.",
+        "step_2": "*Kwijt:* blokkeer de app via Mijn Yivi.",
         "link": "Naar Mijn Yivi"
       },
       "app_broken": {
-        "title": "De app werkt niet of geeft een foutmelding",
-        "lead": "Dit lost het vaak op:",
-        "step_1": "Controleer je internetverbinding. Zonder verbinding werkt Yivi niet.",
-        "step_2": "Zorg dat je de nieuwste versie van Yivi hebt.",
-        "step_3": "Sluit de app helemaal af en open hem opnieuw.",
-        "note": "Kreeg je een foutmelding? Kies daar ‘Hulp nodig?’, dan sturen we het foutrapport mee."
+        "title": "De app werkt niet",
+        "step_1": "Check je internet.",
+        "step_2": "Update Yivi.",
+        "step_3": "Sluit de app en open hem opnieuw."
       },
       "other": {
         "title": "Iets anders"
       },
       "data_from_organisation": {
         "title": "Vraag over je gegevens van {org}",
-        "lead": "Deze gegevens komen van {org}. Yivi bewaart ze alleen en kan ze niet aanpassen.",
-        "step_1": "Klopt er iets niet? Laat het aanpassen bij {org}.",
-        "step_2": "Open daarna de gegevens in Yivi en kies Opnieuw ophalen.",
+        "lead": "Yivi kan deze gegevens niet aanpassen.",
+        "step_1": "Laat ze aanpassen bij {org}.",
+        "step_2": "Kies daarna *Haal opnieuw op* in Yivi.",
         "handover": "Alleen {org} kan je gegevens inzien en aanpassen. Yivi kan dat niet."
       },
       "error_yivi": {
         "title": "Foutmelding in de Yivi-app",
-        "lead": "Deze fout zit in Yivi zelf, niet bij {org}.",
-        "step_1": "Zorg dat je de nieuwste versie van Yivi hebt.",
-        "step_2": "Probeer het over een paar minuten opnieuw vanaf de website van {org}.",
+        "lead": "De fout zit in Yivi, niet bij {org}.",
+        "step_1": "Update Yivi.",
+        "step_2": "Probeer het later opnieuw via {org}.",
         "handover": "Yivi bekijkt je foutrapport en helpt je verder."
       },
       "error_organisation": {
         "title": "Foutmelding bij {org}",
-        "lead": "Het ging mis bij {org}, niet in je Yivi-app.",
-        "step_1": "Probeer het later opnieuw vanaf de website van {org}.",
-        "step_2": "Lukt het weer niet? Neem contact op met {org}.",
+        "lead": "Het ging mis bij {org}, niet in Yivi.",
+        "step_1": "Probeer het later opnieuw via {org}.",
         "handover": "Alleen {org} kan dit oplossen. Yivi kan niet bij hun systemen."
       },
       "error_unknown": {
         "title": "Er ging iets mis",
-        "lead": "Aan deze foutmelding zien we niet of het aan de app ligt of aan {org}. Daarom kijkt Yivi eerst.",
-        "step_1": "Controleer je internetverbinding.",
-        "step_2": "Zorg dat je de nieuwste versie van Yivi hebt.",
-        "step_3": "Probeer het opnieuw vanaf de website van {org}.",
+        "lead": "We weten nog niet waar het misging.",
+        "step_1": "Check je internet.",
+        "step_2": "Update Yivi.",
+        "step_3": "Probeer het opnieuw via {org}.",
         "handover": "Yivi bekijkt je foutrapport en zoekt uit waar het misging. Ligt het bij {org}? Dan laten we je dat weten."
       },
       "error_expired": {
         "title": "De sessie is verlopen",
-        "lead": "Dat gebeurt als je er lang over deed, of als je een oude link of QR-code gebruikte.",
-        "step_1": "Ga terug naar de website van {org}.",
-        "step_2": "Begin daar opnieuw en rond het in één keer af.",
+        "lead": "Je deed er te lang over, of de link was oud.",
+        "step_1": "Ga terug naar {org}.",
+        "step_2": "Begin opnieuw en rond het in één keer af.",
         "handover": "Verloopt de sessie steeds? Dan zoekt Yivi uit waar het misgaat."
       }
     },

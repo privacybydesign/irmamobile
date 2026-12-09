@@ -109,6 +109,7 @@ flutter:
     - assets/reset/
     - assets/non-free/
     - assets/ui/
+    - assets/ui/issuers/
     - assets/vehicles/
 
   shaders:

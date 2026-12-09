@@ -425,10 +425,9 @@
       "group_app": "The Yivi app"
     },
     "answer": {
-      "question": "Did this solve your problem?",
-      "solved": "Yes, solved",
-      "not_solved": "No, I'm still stuck",
-      "error_code": "Error code: {code}"
+      "question": "Solved?",
+      "solved": "Yes",
+      "not_solved": "No, help me further"
     },
     "ask": {
       "title": "What is your question about?",
@@ -485,33 +484,29 @@
     },
     "problems": {
       "arrange": {
-        "title": "I need to arrange something with an organization",
+        "title": "Arrange something with an organization",
         "subtitle": "Such as requesting your claim-free years or logging in",
-        "lead": "You arrange that on the website of {org}, not in Yivi. Yivi stores your data and passes it on when you approve.",
-        "step_1": "Go to the website of {org} and start your request there.",
-        "step_2": "Choose Yivi on the website. The app opens by itself, or you scan a QR code.",
-        "step_3": "Check which data is requested and approve sharing it.",
-        "step_4": "Your request is then handled by {org}, who will tell you what happens next.",
-        "note": "Missing data? While sharing, Yivi shows which data you still need to add, and how.",
+        "lead": "You do that on their website, not in Yivi.",
+        "step_1": "Start your request on their website.",
+        "step_2": "Choose *Yivi* there.",
+        "step_3": "Approve sharing in the app.",
         "handover": "Only {org} can look into your request and help you further. Yivi can't."
       },
       "outcome": {
         "title": "I'm waiting for an outcome",
         "subtitle": "You shared your data, but haven't heard anything",
-        "lead": "The outcome comes from {org}, not from Yivi. Yivi only passes on your data and doesn't see what happens next.",
-        "step_1": "Check your email and the website of {org}. That is where the outcome will appear.",
-        "step_2": "Want to know what you shared and when? You can find that under Activity.",
-        "note": "How long it takes is up to {org}.",
+        "lead": "{org} gives you the outcome, not Yivi.",
+        "step_1": "Check your email and the website of {org}.",
+        "step_2": "What you shared is under *Activity*.",
         "handover": "Only {org} can look into your request and help you further. Yivi can't."
       },
       "add_data": {
         "title": "Adding data doesn't work",
         "subtitle": "Email address, phone number, passport or ID card",
-        "lead": "Yivi issues this data itself. This usually fixes it:",
-        "step_1": "Make sure you have the latest version of Yivi.",
-        "step_2": "No email or text message? Check your spam folder and the address or number you entered.",
-        "step_3": "Passport or ID card: take your phone out of its case and hold it still against the document.",
-        "note": "Getting data from an organization other than Yivi? Then that organization can help you.",
+        "lead": "Yivi issues this data itself.",
+        "step_1": "Update Yivi.",
+        "step_2": "No email or text message? Check your spam.",
+        "step_3": "Passport or ID card? Take your phone out of its case.",
         "ask": {
           "title": "Where do you get the data from?",
           "organisation": "From another organization",
@@ -524,72 +519,68 @@
       "data_wrong": {
         "title": "My data is incorrect",
         "subtitle": "A name, address or other detail is wrong or outdated",
-        "lead": "Yivi copies your data from the source and can't change it. Have it changed at the source, then obtain it again.",
-        "step_1": "Personal details and address come from your municipality. Have them changed there.",
-        "step_2": "New email address or phone number? Add the new one in Yivi.",
-        "step_3": "Changed? Open the data in Yivi and choose Reobtain.",
+        "lead": "Yivi can’t change your data.",
+        "step_1": "Have it changed at the source, such as your municipality.",
+        "step_2": "Then choose *Reobtain* in Yivi.",
         "handover": "Changed at the source, but still incorrect after obtaining it again? Then Yivi can help you further."
       },
       "pin": {
-        "title": "Forgot my PIN or the app is blocked",
-        "lead": "Nobody knows your PIN, not even Yivi. So we can't reset it for you.",
-        "step_1": "Choose “I forgot my PIN” on the PIN screen.",
-        "step_2": "Start over: choose a new PIN and add your data again.",
-        "step_3": "Is your app blocked? Reinstall Yivi and start over."
+        "title": "Forgot my PIN",
+        "lead": "Nobody knows your PIN, not even Yivi.",
+        "step_1": "Tap *I forgot my PIN*.",
+        "step_2": "Choose a new PIN.",
+        "step_3": "Add your data again.",
+        "step_4": "App blocked? Reinstall Yivi."
       },
       "phone": {
-        "title": "New phone or lost phone",
-        "lead": "Your data is only stored on your phone. There is no backup and no cloud.",
-        "step_1": "New phone: install Yivi and add your data again.",
-        "step_2": "Lost phone: without your PIN nobody can get into your Yivi app.",
-        "step_3": "Did you add your email address? Then you can block the app remotely via MyYivi.",
+        "title": "New or lost phone",
+        "lead": "Your data is only on your phone.",
+        "step_1": "*New:* install Yivi and add your data again.",
+        "step_2": "*Lost:* block the app via MyYivi.",
         "link": "Go to MyYivi"
       },
       "app_broken": {
-        "title": "The app doesn't work or shows an error",
-        "lead": "This often fixes it:",
-        "step_1": "Check your internet connection. Yivi doesn't work without one.",
-        "step_2": "Make sure you have the latest version of Yivi.",
-        "step_3": "Close the app completely and open it again.",
-        "note": "Did you get an error message? Choose “Need help?” there, and we'll send the error report along."
+        "title": "The app doesn’t work",
+        "step_1": "Check your internet.",
+        "step_2": "Update Yivi.",
+        "step_3": "Close the app and open it again."
       },
       "other": {
         "title": "Something else"
       },
       "data_from_organisation": {
         "title": "Question about your data from {org}",
-        "lead": "This data comes from {org}. Yivi only stores it and can't change it.",
-        "step_1": "Something incorrect? Have it changed at {org}.",
-        "step_2": "Then open the data in Yivi and choose Reobtain.",
+        "lead": "Yivi can’t change this data.",
+        "step_1": "Have it changed at {org}.",
+        "step_2": "Then choose *Reobtain* in Yivi.",
         "handover": "Only {org} can look into and change your data. Yivi can't."
       },
       "error_yivi": {
         "title": "Error in the Yivi app",
-        "lead": "This error is in Yivi itself, not at {org}.",
-        "step_1": "Make sure you have the latest version of Yivi.",
-        "step_2": "Try again in a few minutes from the website of {org}.",
+        "lead": "The error is in Yivi, not at {org}.",
+        "step_1": "Update Yivi.",
+        "step_2": "Try again later via {org}.",
         "handover": "Yivi will look at your error report and help you further."
       },
       "error_organisation": {
         "title": "Error at {org}",
-        "lead": "Something went wrong at {org}, not in your Yivi app.",
-        "step_1": "Try again later from the website of {org}.",
-        "step_2": "Still not working? Contact {org}.",
+        "lead": "It went wrong at {org}, not in Yivi.",
+        "step_1": "Try again later via {org}.",
         "handover": "This can only be solved by {org}. Yivi has no access to their systems."
       },
       "error_unknown": {
         "title": "Something went wrong",
-        "lead": "From this error we can't tell whether the cause is the app or {org}. That's why Yivi looks first.",
-        "step_1": "Check your internet connection.",
-        "step_2": "Make sure you have the latest version of Yivi.",
-        "step_3": "Try again from the website of {org}.",
+        "lead": "We don’t know yet where it went wrong.",
+        "step_1": "Check your internet.",
+        "step_2": "Update Yivi.",
+        "step_3": "Try again via {org}.",
         "handover": "Yivi will look at your error report and find out where it went wrong. If it turns out to be at {org}, we'll let you know."
       },
       "error_expired": {
         "title": "The session has expired",
-        "lead": "That happens when it took a while, or when you used an old link or QR code.",
-        "step_1": "Go back to the website of {org}.",
-        "step_2": "Start again there and finish in one go.",
+        "lead": "It took too long, or the link was old.",
+        "step_1": "Go back to {org}.",
+        "step_2": "Start again and finish in one go.",
         "handover": "Does the session keep expiring? Then Yivi will find out what goes wrong."
       }
     },

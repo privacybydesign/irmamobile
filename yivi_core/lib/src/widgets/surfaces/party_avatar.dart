@@ -59,6 +59,24 @@ class PartyInitial extends StatelessWidget {
   }
 }
 
+/// Our own drawing of a scheme issuer's logo, for the issuers whose
+/// logo.png (in the signed scheme, so not ours to change) reads poorly in a
+/// circle: by the issuer's directory in the scheme, `<scheme>/<issuer>`.
+const _builtInIssuerLogos = {
+  "pbdf/pbdf": "pbdf.svg",
+  "pbdf/gemeente": "gemeente.svg",
+};
+
+/// The asset of our drawing of the logo at [imagePath], if we have one.
+String? builtInIssuerLogo(String? imagePath) {
+  if (imagePath == null) return null;
+  final parts = imagePath.replaceAll(r"\", "/").split("/");
+  if (parts.length < 3 || parts.last != "logo.png") return null;
+  final dir = "${parts[parts.length - 3]}/${parts[parts.length - 2]}";
+  final name = _builtInIssuerLogos[dir];
+  return name == null ? null : yiviAsset("ui/issuers/$name");
+}
+
 /// A party's logo as a circle: the share screen's requestor, the other
 /// party in Activity. Without a logo its initial on [partyInitialFill]. A
 /// logo has a thin ring, so a logo on white still reads as a circle on a
@@ -86,6 +104,16 @@ class PartyAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final image = this.image;
+    if (builtInIssuerLogo(imagePath) case final asset?) {
+      return ClipOval(
+        child: SvgPicture.asset(
+          asset,
+          width: size,
+          height: size,
+          semanticsLabel: name,
+        ),
+      );
+    }
     if (image == null && imagePath == null) {
       final fill = partyInitialFill(name);
       final dark = YiviPalette.of(context).isDark;

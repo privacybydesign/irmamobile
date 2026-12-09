@@ -24,10 +24,8 @@ import "../../widgets/input/search_input.dart";
 import "../../widgets/surfaces/icon_square.dart";
 import "../../widgets/surfaces/inset_group.dart";
 import "../../widgets/surfaces/list_row.dart";
-import "../../widgets/surfaces/numbered_step.dart";
 import "../../widgets/surfaces/party_avatar.dart";
 import "../../widgets/surfaces/surface_card.dart";
-import "../../widgets/text/section_header.dart";
 import "../more/widgets/more_subpage.dart";
 import "help_problem.dart";
 import "need_help_providers.dart";
@@ -238,82 +236,162 @@ class NeedHelpAnswerScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     final problem = step.problem;
+    final tone = problem.tone.fill(palette);
     String tr(String key) => _tr(context, key, org: step.organisation);
 
     return _NeedHelpPage(
       key: const Key("need_help_answer"),
-      title: tr(problem.titleKey),
       children: [
-        if (problem.hasLead) _Paragraph(tr(problem.leadKey)),
+        // The problem's square, its title and the answer in a line, in line
+        // with the page's other titles.
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              IconSquare(
+                icon: problem.icon,
+                fill: tone,
+                ink: Colors.white,
+                size: 60,
+                iconSize: 34,
+                radius: 14,
+              ),
+              const SizedBox(height: 14),
+              Semantics(
+                header: true,
+                child: Text(tr(problem.titleKey), style: palette.titleStep),
+              ),
+              if (problem.hasLead)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    tr(problem.leadKey),
+                    style: palette.paragraph.copyWith(
+                      height: 21 / 15,
+                      color: palette.secondaryText,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
         if (problem.steps > 0)
           SurfaceCard(
-            padding: const EdgeInsets.symmetric(
-              horizontal: YiviSpace.x16,
-              vertical: YiviSpace.x4,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var i = 0; i < problem.steps; i++) ...[
                   if (i > 0) Divider(height: 1, color: palette.divider),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: YiviSpace.x12,
-                    ),
-                    child: NumberedStep(
-                      number: i + 1,
-                      child: Text(tr(problem.stepKey(i))),
-                    ),
+                  _AnswerStep(
+                    number: i + 1,
+                    text: tr(problem.stepKey(i)),
+                    tone: tone,
                   ),
                 ],
               ],
             ),
           ),
         if (problem.link case final link?)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextLink(
-              key: const Key("need_help_answer_link"),
-              label: tr(problem.linkKey),
-              onPressed: () => _openExternally(context, Uri.parse(link)),
-            ),
+          InsetGroup(
+            children: [
+              ListRow(
+                key: const Key("need_help_answer_link"),
+                title: tr(problem.linkKey),
+                link: true,
+                trailing: RowTrailing.none,
+                trailingWidget: Icon(
+                  Icons.open_in_new_rounded,
+                  size: 20,
+                  color: palette.link,
+                ),
+                onTap: () => _openExternally(context, Uri.parse(link)),
+              ),
+            ],
           ),
-        if (problem.hasNote) _Paragraph(tr(problem.noteKey)),
-        if (step.errorCode case final code?)
-          _Paragraph(
-            _tr(context, "need_help.answer.error_code", params: {"code": code}),
-            small: true,
-          ),
-        // 32 under the answer (the page keeps 24), close above its
-        // buttons. The buttons' labels are centred: in line with the page's
-        // text instead.
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        // With 8 above its header, 32 under the steps (the page keeps 24).
+        InsetGroup(
+          header: context.tr("need_help.answer.question"),
+          headerTop: YiviSpace.x8,
+          dividerIndent: 68,
           children: [
-            SectionHeader(
-              context.tr("need_help.answer.question"),
-              top: YiviSpace.x8,
-              inset: YiviSpace.x4,
+            _HelpRow(
+              key: const Key("need_help_solved_button"),
+              icon: Icons.check_rounded,
+              tone: HelpTone.green,
+              title: context.tr("need_help.answer.solved"),
+              trailing: RowTrailing.none,
+              onTap: () => closeNeedHelp(context),
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: YiviSpace.x12,
-              children: [
-                PrimaryPillButton(
-                  key: const Key("need_help_solved_button"),
-                  label: context.tr("need_help.answer.solved"),
-                  onPressed: () => closeNeedHelp(context),
-                ),
-                PillButton(
-                  key: const Key("need_help_not_solved_button"),
-                  label: context.tr("need_help.answer.not_solved"),
-                  size: PillSize.large,
-                  onPressed: () => _openContact(context, step),
-                ),
-              ],
+            _HelpRow(
+              key: const Key("need_help_not_solved_button"),
+              icon: Icons.chat_bubble_outline_rounded,
+              tone: HelpTone.rose,
+              title: context.tr("need_help.answer.not_solved"),
+              onTap: () => _openContact(context, step),
             ),
           ],
         ),
       ],
+    );
+  }
+}
+
+/// A step of an answer: its number in a circle of the problem's colour,
+/// and the text, with the names on screen (between asterisks) in bold.
+class _AnswerStep extends StatelessWidget {
+  final int number;
+  final String text;
+  final Color tone;
+
+  const _AnswerStep({
+    required this.number,
+    required this.text,
+    required this.tone,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YiviPalette.of(context);
+    final style = palette.rowTitle.copyWith(height: 24 / 16);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 14,
+        children: [
+          Container(
+            width: 26,
+            height: 26,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
+            child: Text(
+              "$number",
+              style: palette
+                  .display(13, weight: FontWeight.w700)
+                  .copyWith(color: Colors.white, height: 1),
+            ),
+          ),
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  for (final (i, part) in text.split("*").indexed)
+                    if (part.isNotEmpty)
+                      TextSpan(
+                        text: part,
+                        style: i.isOdd
+                            ? const TextStyle(fontWeight: FontWeight.w700)
+                            : null,
+                      ),
+                ],
+              ),
+              style: style,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -745,6 +823,8 @@ class _NeedHelpPage extends StatelessWidget {
     return MoreSubpage(
       embedded: embedded,
       titleKey: "need_help.bar_title",
+      // Each step has its own title on the page.
+      barTitle: false,
       top: 8,
       children: [
         Column(
@@ -769,17 +849,18 @@ class _NeedHelpPage extends StatelessWidget {
 
 class _Paragraph extends StatelessWidget {
   final String text;
-  final bool small;
 
-  const _Paragraph(this.text, {this.small = false});
+  const _Paragraph(this.text);
 
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final style = small ? palette.paragraphSmall : palette.paragraph;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x4),
-      child: Text(text, style: style.copyWith(color: palette.secondaryText)),
+      child: Text(
+        text,
+        style: palette.paragraph.copyWith(color: palette.secondaryText),
+      ),
     );
   }
 }
@@ -794,6 +875,7 @@ class _HelpRow extends StatelessWidget {
   final HelpTone tone;
   final String title;
   final String? subtitle;
+  final RowTrailing trailing;
   final VoidCallback onTap;
 
   const _HelpRow({
@@ -803,6 +885,7 @@ class _HelpRow extends StatelessWidget {
     this.tone = HelpTone.grey,
     required this.title,
     this.subtitle,
+    this.trailing = RowTrailing.chevron,
     required this.onTap,
   });
 
@@ -813,6 +896,7 @@ class _HelpRow extends StatelessWidget {
       title: title,
       subtitle: subtitle,
       subtitleMaxLines: 99,
+      trailing: trailing,
       leading:
           leading ??
           (icon == null

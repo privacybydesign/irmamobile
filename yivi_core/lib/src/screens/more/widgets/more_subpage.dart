@@ -13,6 +13,10 @@ class MoreSubpage extends StatelessWidget {
   final bool embedded;
   final String titleKey;
 
+  /// Whether the bar shows [titleKey]; off for pages that say what they
+  /// are in a title of their own.
+  final bool barTitle;
+
   /// The room above [children] on a page of its own.
   final double top;
   final ScrollController? controller;
@@ -26,6 +30,7 @@ class MoreSubpage extends StatelessWidget {
     super.key,
     required this.embedded,
     required this.titleKey,
+    this.barTitle = true,
     required this.top,
     this.controller,
     this.physics,
@@ -59,7 +64,10 @@ class MoreSubpage extends StatelessWidget {
     return Scaffold(
       extendBodyBehindAppBar: true,
       backgroundColor: YiviPalette.of(context).background,
-      appBar: YiviAppBar(titleTranslationKey: titleKey),
+      appBar: YiviAppBar(
+        titleTranslationKey: titleKey,
+        titleVisibility: barTitle ? null : const AlwaysStoppedAnimation(false),
+      ),
       body: fillHeight
           ? SizedBox(height: double.infinity, child: scroll)
           : scroll,

@@ -280,10 +280,8 @@ void main() {
       ),
     );
     await _tap(tester, _contextOption);
-    expect(
-      find.text(t("need_help.answer.error_code", {"code": "NEXT_SESSION"})),
-      findsOneWidget,
-    );
+    // The code is for the organisation: it waits for the next step.
+    expect(find.textContaining("NEXT_SESSION"), findsNothing);
 
     await _tap(tester, _notSolved);
     expect(
@@ -634,6 +632,52 @@ void main() {
     // Data Yivi issues goes to Yivi.
     await _tap(tester, find.text(t(problem.askKey("app"))));
     expect(_mailYivi, findsOneWidget);
+  });
+
+  testWidgets("an answer: the problem's square on top, then short steps", (
+    tester,
+  ) async {
+    const problem = HelpProblems.pin;
+    await _pump(tester, const NeedHelpScreen());
+    await _tap(tester, find.text(t(problem.titleKey)));
+
+    final answer = find.byKey(const Key("need_help_answer"));
+    final square = tester.widget<IconSquare>(
+      find.descendant(of: answer, matching: find.byType(IconSquare)).first,
+    );
+    expect(square.fill, YiviPalette.light.squareTeal);
+    expect(square.size, 60);
+    expect(find.text(t(problem.leadKey)), findsOneWidget);
+
+    // Every step, numbered; a name on screen in bold, without its asterisks.
+    for (var i = 0; i < problem.steps; i++) {
+      expect(find.text("${i + 1}"), findsOneWidget);
+    }
+    final first = t(problem.stepKey(0));
+    final bold = first.split("*")[1];
+    final rich = tester.widget<RichText>(
+      find.byWidgetPredicate(
+        (w) =>
+            w is RichText && w.text.toPlainText() == first.replaceAll("*", ""),
+      ),
+    );
+    final spans = <TextSpan>[];
+    rich.text.visitChildren((span) {
+      if (span is TextSpan && span.text != null) spans.add(span);
+      return true;
+    });
+    expect(
+      spans.singleWhere((s) => s.text == bold).style?.fontWeight,
+      FontWeight.w700,
+    );
+
+    // Solved closes; not solved goes on, with a chevron.
+    Finder chevronIn(String key) => find.descendant(
+      of: find.byKey(Key(key)),
+      matching: find.byIcon(Icons.chevron_right),
+    );
+    expect(chevronIn("need_help_solved_button"), findsNothing);
+    expect(chevronIn("need_help_not_solved_button"), findsOneWidget);
   });
 
   testWidgets("a lost phone links to MyYivi", (tester) async {
