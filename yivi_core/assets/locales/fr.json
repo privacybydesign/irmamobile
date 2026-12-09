@@ -697,6 +697,8 @@
     "source": {
       "from": "De",
       "semantics": "De {issuer}, {status}. En savoir plus sur cette partie",
+      "issued_by": "Émise par",
+      "issued_semantics": "Émise par {issuer}, {status}. En savoir plus sur cette partie",
       "chip": {
         "passport": "Lu sur la puce de votre passeport",
         "idcard": "Lu sur la puce de votre carte d'identité",
@@ -1356,7 +1358,6 @@
       "siblings": "Vos {count} cartes de ce type",
       "valid_until": "Valable jusqu'au {date}",
       "sharable_explanation": "Chaque partage utilise une nouvelle copie, pour que les vérificateurs ne puissent pas relier vos partages entre eux.",
-      "issued_by": "Émise par",
       "format": "Format",
       "card_design": "Design de la carte",
       "added": "Ajoutée",

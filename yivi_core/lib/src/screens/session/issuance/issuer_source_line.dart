@@ -32,6 +32,10 @@ class IssuerSourceLine extends StatelessWidget {
   /// Centred (under a centred title); else at the start, beside a card.
   final bool centred;
 
+  /// On a card's details: only the logo and the name, read out as "Issued
+  /// by" (an offer says "From" before them).
+  final bool issued;
+
   /// The line for cards from [issuer].
   const IssuerSourceLine.issuer({
     super.key,
@@ -39,6 +43,7 @@ class IssuerSourceLine extends StatelessWidget {
     this.onTap,
     this.logoHeroTag,
     this.centred = true,
+    this.issued = false,
   }) : documentCredentialId = null;
 
   /// The line for a document read from its chip ([documentCredentialId]).
@@ -48,7 +53,8 @@ class IssuerSourceLine extends StatelessWidget {
   }) : issuer = null,
        onTap = null,
        logoHeroTag = null,
-       centred = true;
+       centred = true,
+       issued = false;
 
   /// The logo's size.
   static const double logoSize = 28;
@@ -97,6 +103,9 @@ class IssuerSourceLine extends StatelessWidget {
     );
   }
 
+  String get _fromKey =>
+      issued ? "issuance.source.issued_by" : "issuance.source.from";
+
   Widget _issuer(BuildContext context, TrustedParty issuer) {
     final palette = YiviPalette.of(context);
     final style = RequestorTrustStyle.of(context, issuer);
@@ -105,11 +114,14 @@ class IssuerSourceLine extends StatelessWidget {
     final line = Text.rich(
       TextSpan(
         children: [
-          TextSpan(text: context.tr("issuance.source.from")),
+          if (!issued) TextSpan(text: context.tr(_fromKey)),
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 7),
+              padding: EdgeInsetsDirectional.only(
+                start: issued ? 0 : 7,
+                end: 7,
+              ),
               child: logo,
             ),
           ),
@@ -137,10 +149,12 @@ class IssuerSourceLine extends StatelessWidget {
           .body(15)
           .copyWith(height: 20 / 15, color: palette.secondaryText),
     );
-    final from = context.tr("issuance.source.from");
+    final from = context.tr(_fromKey);
     final label = switch (style.label) {
       final status? when tap != null => context.tr(
-        "issuance.source.semantics",
+        issued
+            ? "issuance.source.issued_semantics"
+            : "issuance.source.semantics",
         {"issuer": issuer.name, "status": status},
       ),
       _ => "$from ${issuer.name}",

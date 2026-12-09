@@ -126,8 +126,8 @@ void main() {
     await settle(tester);
   }
 
-  testWidgets("who issued the card: its logo with the trust badge, and the "
-      "issuer's page behind its card", (tester) async {
+  testWidgets("who issued the card: under its name the issuer's logo, its "
+      "trust badge and the name, the issuer's page behind it", (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 2400);
     addTearDown(tester.view.reset);
@@ -147,25 +147,28 @@ void main() {
     );
     await settle(tester);
 
-    final issuer = find.byKey(const Key("credential_detail_issuer"));
+    expect(find.byKey(const Key("credential_detail_issuer")), findsNothing);
+    final issuer = find.byKey(const Key("credential_detail_issuer_line"));
     expect(issuer, findsOneWidget);
+    final line = tester.widget<Text>(
+      find.descendant(of: issuer, matching: find.byType(Text)).first,
+    );
+    final text = line.textSpan!.toPlainText();
+    expect(text, isNot(contains("Issued by")));
+    expect(text, contains(_card.issuer.name));
+    // Read out as who issued it.
     expect(
-      find.descendant(of: issuer, matching: find.text(_card.issuer.name)),
-      findsOneWidget,
+      tester.getSemantics(find.byKey(const Key("issuance_source"))).label,
+      startsWith("Issued by ${_card.issuer.name}"),
     );
     expect(
       find.descendant(
         of: issuer,
-        matching: find.byKey(const Key("session_requestor_trust")),
+        matching: find.byKey(const Key("issuance_source_badge")),
       ),
       findsOneWidget,
     );
-    await tester.tap(
-      find.descendant(
-        of: issuer,
-        matching: find.byKey(const Key("session_requestor_info")),
-      ),
-    );
+    await tester.tap(issuer);
     await tester.pumpAndSettle();
     // The issuer's page, pushed over the card's details.
     expect(find.byKey(const Key("requestor_trust_page")), findsOneWidget);

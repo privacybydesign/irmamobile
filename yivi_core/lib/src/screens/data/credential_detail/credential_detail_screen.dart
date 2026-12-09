@@ -329,15 +329,20 @@ class _Title extends StatelessWidget {
         ),
         // Who issued it, as the question whether to add it says: the logo
         // with its trust badge and the name; a button to the issuer's page.
-        // No hero: the issuer's card further down has the page's own.
+        // The logo grows into that page and back. Its tag is this page's
+        // own: the details can be on screen twice in a route (turning to
+        // the side pane).
         IssuerSourceLine.issuer(
           key: const Key("credential_detail_issuer_line"),
           issuer: credential.issuer,
           centred: centred,
+          issued: true,
+          logoHeroTag: (requestorLogoHeroTag(credential.issuer), context),
           onTap: () => pushRequestorTrustPage(
             context: context,
             requestor: credential.issuer,
             issuer: true,
+            logoHeroTag: (requestorLogoHeroTag(credential.issuer), context),
           ),
         ),
       ],
@@ -576,28 +581,12 @@ class _Details extends ConsumerWidget {
         // keeps the usual gap itself when there is none.
         heading("wallet.detail.activity", below: 2),
         CardActivitySection(credential: credential),
-        // Who issued it, as the share screen shows who asks: the logo with
-        // its trust badge and who vouches for it; the card opens its page.
-        heading("wallet.detail.issued_by"),
-        RequestorCard.compact(
-          key: const Key("credential_detail_issuer"),
-          requestor: credential.issuer,
-          // The logo grows into the issuer's page and back. Its tag is this
-          // page's own: the details can be on screen twice in a route
-          // (turning to the side pane).
-          logoHeroTag: (requestorLogoHeroTag(credential.issuer), context),
-          onInfo: () => pushRequestorTrustPage(
-            context: context,
-            requestor: credential.issuer,
-            issuer: true,
-            logoHeroTag: (requestorLogoHeroTag(credential.issuer), context),
-          ),
-        ),
         heading("wallet.detail.about"),
         SurfaceCard(
           clipBehavior: Clip.antiAlias,
           padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _validityRow(context, status, lang),
               if (issued != null)
@@ -873,8 +862,8 @@ class _FoundFieldState extends State<_FoundField> {
   Widget build(BuildContext context) => widget.builder(_key);
 }
 
-/// A row of About this card: the label at the start in grey, the value at
-/// the end in the text colour, with a divider above all but the first.
+/// A row of About this card, as a row of the details above: the label in
+/// grey over the value, with a divider above all but the first.
 class _AboutRow extends StatelessWidget {
   final String label;
   final String value;
@@ -892,46 +881,30 @@ class _AboutRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
+    // The room of a details row (CardAttributeRow, grouped): 8 above and
+    // below, at least 44 high, 2 between the label and the value.
     return DecoratedBox(
       decoration: BoxDecoration(
         border: first ? null : Border(top: BorderSide(color: palette.divider)),
       ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 46),
+        constraints: const BoxConstraints(minHeight: 44),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: LayoutBuilder(
-            builder: (context, constraints) => Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: YiviSpace.x16,
-              children: [
-                // At most half the row: the value keeps room at large text.
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: constraints.maxWidth / 2,
-                  ),
-                  child: Text(
-                    label,
-                    style: palette
-                        .body(15)
-                        .copyWith(
-                          height: 21 / 15,
-                          color: palette.secondaryText,
-                        ),
-                  ),
+          padding: const EdgeInsets.symmetric(vertical: YiviSpace.x8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 2,
+            children: [
+              Text(label, style: attributeLabelStyle(context)),
+              Text(
+                value,
+                key: valueKey,
+                style: attributeValueStyle(
+                  context,
+                  AttributeColors.of(context).value,
                 ),
-                Expanded(
-                  child: Text(
-                    value,
-                    key: valueKey,
-                    textAlign: TextAlign.end,
-                    style: palette
-                        .body(15, weight: FontWeight.w600)
-                        .copyWith(height: 21 / 15, color: palette.text),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

@@ -280,15 +280,15 @@ void main() {
         );
         final context = tester.element(row);
         expect(value.style?.color, YiviPalette.of(context).text);
-        // At the end of the row, as the other values.
-        expect(
-          tester
-              .getRect(
-                find.byKey(const Key("credential_detail_validity_value")),
-              )
-              .right,
-          moreOrLessEquals(tester.getRect(row).right, epsilon: 0.5),
+        // Under its label at the start, as the details above.
+        final valueRect = tester.getRect(
+          find.byKey(const Key("credential_detail_validity_value")),
         );
+        final labelRect = tester.getRect(
+          find.descendant(of: row, matching: find.text(label)),
+        );
+        expect(valueRect.left, moreOrLessEquals(tester.getRect(row).left));
+        expect(valueRect.top, greaterThan(labelRect.bottom - 0.5));
         expect(value.style?.color, format.style?.color);
       });
     }

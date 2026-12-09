@@ -700,6 +700,8 @@
     "source": {
       "from": "Von",
       "semantics": "Von {issuer}, {status}. Mehr über diese Partei",
+      "issued_by": "Ausgestellt von",
+      "issued_semantics": "Ausgestellt von {issuer}, {status}. Mehr über diese Partei",
       "chip": {
         "passport": "Aus dem Chip deines Reisepasses gelesen",
         "idcard": "Aus dem Chip deines Personalausweises gelesen",
@@ -1359,7 +1361,6 @@
       "siblings": "Deine {count} Karten dieses Typs",
       "valid_until": "Gültig bis {date}",
       "sharable_explanation": "Bei jedem Teilen wird eine neue Kopie verwendet, damit Prüfer deine Weitergaben nicht miteinander verknüpfen können.",
-      "issued_by": "Ausgestellt von",
       "format": "Format",
       "card_design": "Kartendesign",
       "added": "Hinzugefügt",

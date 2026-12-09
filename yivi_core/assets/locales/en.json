@@ -697,6 +697,8 @@
     "source": {
       "from": "From",
       "semantics": "From {issuer}, {status}. More about this party",
+      "issued_by": "Issued by",
+      "issued_semantics": "Issued by {issuer}, {status}. More about this party",
       "chip": {
         "passport": "Read from your passport's chip",
         "idcard": "Read from your ID card's chip",
@@ -1356,7 +1358,6 @@
       "siblings": "Your {count} cards of this type",
       "valid_until": "Valid until {date}",
       "sharable_explanation": "Each share uses a fresh copy, so verifiers cannot link your shares to each other.",
-      "issued_by": "Issued by",
       "format": "Format",
       "card_design": "Card design",
       "added": "Added",

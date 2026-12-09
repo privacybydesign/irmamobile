@@ -700,6 +700,8 @@
     "source": {
       "from": "Van",
       "semantics": "Van {issuer}, {status}. Meer over deze partij",
+      "issued_by": "Uitgegeven door",
+      "issued_semantics": "Uitgegeven door {issuer}, {status}. Meer over deze partij",
       "chip": {
         "passport": "Gelezen uit de chip van je paspoort",
         "idcard": "Gelezen uit de chip van je identiteitskaart",
@@ -1359,7 +1361,6 @@
       "siblings": "Je {count} kaartjes van dit type",
       "valid_until": "Geldig tot {date}",
       "sharable_explanation": "Bij elke keer delen wordt een nieuwe kopie gebruikt, zodat verifiers je deelacties niet aan elkaar kunnen koppelen.",
-      "issued_by": "Uitgegeven door",
       "format": "Formaat",
       "card_design": "Kaartontwerp",
       "added": "Toegevoegd",
