@@ -124,7 +124,11 @@ class ActivityCard extends ConsumerWidget {
                   YiviSpace.x12,
                 ),
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  // On a card's details the time sits in the middle of the
+                  // row, by the chevron.
+                  crossAxisAlignment: onCard
+                      ? CrossAxisAlignment.center
+                      : CrossAxisAlignment.start,
                   spacing: YiviSpace.x12,
                   children: [
                     ExcludeSemantics(
@@ -173,12 +177,13 @@ class ActivityCard extends ConsumerWidget {
                                       .copyWith(color: palette.text),
                                 ),
                               ),
-                              Text(
-                                timestamp,
-                                style: palette
-                                    .body(13)
-                                    .copyWith(color: palette.secondaryText),
-                              ),
+                              if (!onCard)
+                                Text(
+                                  timestamp,
+                                  style: palette
+                                      .body(13)
+                                      .copyWith(color: palette.secondaryText),
+                                ),
                             ],
                           ),
                           Text.rich(
@@ -207,6 +212,13 @@ class ActivityCard extends ConsumerWidget {
                         ],
                       ),
                     ),
+                    if (onCard)
+                      Text(
+                        timestamp,
+                        style: palette
+                            .body(13)
+                            .copyWith(color: palette.secondaryText),
+                      ),
                   ],
                 ),
               ),

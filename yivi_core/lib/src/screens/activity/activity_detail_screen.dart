@@ -34,9 +34,10 @@ class ActivityDetailsScreen extends StatelessWidget {
 }
 
 /// A log entry's details on a page of their own (from the Activity tab, or
-/// from a card's details). The hero header runs up under the bar; once the
-/// party's name has scrolled under the bar, the bar shows the party, what
-/// happened and when, with its band.
+/// from a card's details). The hero header runs up under the bar, its band
+/// coming in with the first scroll as on any page; as a large title on iOS,
+/// once the party's name has gone under the bar the bar shows the party,
+/// what happened and when.
 class ActivityDetailPage extends ConsumerStatefulWidget {
   final LogInfo log;
   final Widget leading;
@@ -56,11 +57,11 @@ class ActivityDetailPage extends ConsumerStatefulWidget {
 class _ActivityDetailPageState extends ConsumerState<ActivityDetailPage> {
   final _scroll = ScrollController();
 
-  /// Whether half the header's picture has scrolled under the bar: the bar
-  /// then shows the party, with its band.
+  /// Whether the party's name has scrolled under the bar: the bar then
+  /// shows the party.
   final _nameUnderBar = ValueNotifier(false);
 
-  final _pictureKey = GlobalKey();
+  final _nameKey = GlobalKey();
 
   @override
   void initState() {
@@ -72,7 +73,7 @@ class _ActivityDetailPageState extends ConsumerState<ActivityDetailPage> {
 
   void _checkName() {
     if (!mounted) return;
-    final under = headerUnderBar(context, _pictureKey, part: 0.5);
+    final under = headerUnderBar(context, _nameKey);
     if (under != null) _nameUnderBar.value = under;
   }
 
@@ -99,7 +100,6 @@ class _ActivityDetailPageState extends ConsumerState<ActivityDetailPage> {
       appBar: YiviAppBar(
         title: ActivityBarTitle(entry: entry),
         titleVisibility: _nameUnderBar,
-        edgeShown: _nameUnderBar,
         leading: widget.leading,
         actions: widget.actions,
       ),
@@ -112,7 +112,7 @@ class _ActivityDetailPageState extends ConsumerState<ActivityDetailPage> {
           ActivityDetailBody(
             entry: entry,
             top: padding.top + YiviAppBar.contentTop,
-            pictureKey: _pictureKey,
+            nameKey: _nameKey,
           ),
         ],
       ),

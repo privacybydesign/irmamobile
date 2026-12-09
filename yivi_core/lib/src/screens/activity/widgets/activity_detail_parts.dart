@@ -177,15 +177,15 @@ class ActivityHeroHeader extends StatelessWidget {
   /// status bar.
   final double top;
 
-  /// On the picture (the pile), so the page can tell when it has gone
-  /// under the bar (and show the party there).
-  final Key? pictureKey;
+  /// On the party's name, the page's large title, so the page can tell
+  /// when it has gone under the bar (and show the party there).
+  final Key? nameKey;
 
   const ActivityHeroHeader({
     super.key,
     required this.entry,
     required this.top,
-    this.pictureKey,
+    this.nameKey,
   });
 
   @override
@@ -214,7 +214,7 @@ class ActivityHeroHeader extends StatelessWidget {
         ),
         child: Column(
           children: [
-            ActivityHeroPile(key: pictureKey, entry: entry),
+            ActivityHeroPile(entry: entry),
             const SizedBox(height: YiviSpace.x24),
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -243,6 +243,7 @@ class ActivityHeroHeader extends StatelessWidget {
               header: true,
               child: Text(
                 party.name,
+                key: nameKey,
                 textAlign: TextAlign.center,
                 style: palette.titleStep.copyWith(color: palette.text),
               ),
@@ -267,20 +268,25 @@ class ActivityHeroHeader extends StatelessWidget {
                       padding: const EdgeInsetsDirectional.only(
                         end: YiviSpace.x4,
                       ),
-                      child: party.verified
-                          ? Icon(
-                              Icons.verified_user_rounded,
-                              size: 14,
-                              color: palette.successInk,
-                              semanticLabel: host == null
-                                  ? null
-                                  : context.tr("missing_data.known_party"),
-                            )
-                          : Icon(
-                              Icons.shield_outlined,
-                              size: 14,
-                              color: palette.secondaryText,
-                            ),
+                      // The share screen's badge on a requestor's logo: a
+                      // check when Yivi knows the party, a cross when not.
+                      child: Semantics(
+                        label: party.verified && host != null
+                            ? context.tr("missing_data.known_party")
+                            : null,
+                        child: ExcludeSemantics(
+                          child: CornerBadge(
+                            icon: party.verified
+                                ? Icons.check_rounded
+                                : Icons.close_rounded,
+                            fill: party.verified
+                                ? palette.successInk
+                                : palette.dangerFill,
+                            size: 14,
+                            iconSize: 10,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                   TextSpan(text: website),
@@ -552,8 +558,8 @@ class ActivityDetailBody extends StatelessWidget {
   /// The room above the hero's pile (it runs up under the bar).
   final double top;
 
-  /// On the header's picture ([ActivityHeroHeader.pictureKey]).
-  final Key? pictureKey;
+  /// On the header's party name ([ActivityHeroHeader.nameKey]).
+  final Key? nameKey;
 
   /// The compact bar as the only header, instead of the hero: in the low
   /// detail pane of a phone held sideways.
@@ -565,7 +571,7 @@ class ActivityDetailBody extends StatelessWidget {
     super.key,
     required this.entry,
     required this.top,
-    this.pictureKey,
+    this.nameKey,
     this.compactHeader = false,
     this.maxWidth = 460,
   });
@@ -585,7 +591,7 @@ class ActivityDetailBody extends StatelessWidget {
             ),
           )
         else
-          ActivityHeroHeader(entry: entry, top: top, pictureKey: pictureKey),
+          ActivityHeroHeader(entry: entry, top: top, nameKey: nameKey),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
           child: CentredMaxWidth(

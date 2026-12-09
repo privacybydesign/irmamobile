@@ -10,10 +10,13 @@ import "../../util/haptics.dart";
 import "../../util/i18n.dart";
 import "../../widgets/bars/app_bar.dart";
 import "../../widgets/buttons/close_button.dart";
+import "../../widgets/flight/flight.dart";
 import "../pin/pin_entry.dart";
 import "../pin/pin_feedback.dart";
 import "../pin/yivi_pin_screen.dart";
 import "models/session_view.dart";
+import "requestor/requestor_card.dart";
+import "result/done_flight.dart";
 
 /// Session PIN entry. A thin wrapper around the shared [YiviPinScreen]: it owns
 /// only the session-specific bits (close button, submitting spinner, and the
@@ -70,6 +73,35 @@ class _SessionPinEntryScreenState extends ConsumerState<SessionPinEntryScreen> {
   /// or block, the wrong PIN until the next try, and the block's end.
   PinFeedback _feedback = const PinFeedback();
 
+  /// On the requestor's logo: the share screen's flies here, and the done
+  /// screen's from here.
+  final _logoKey = GlobalKey(debugLabel: "session_pin_logo");
+
+  @override
+  void initState() {
+    super.initState();
+    // The logo the user just shared with flies over the switch from the
+    // share screen; the place stays hidden until it lands.
+    final requestor = widget.requestor;
+    if (requestor != null) {
+      Flight.hide([_logoKey]);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted ||
+            !DoneFlight.flyLogo(
+              context,
+              logo: _logoKey,
+              copy: RequestorLogo(
+                requestor: requestor,
+                style: RequestorTrustStyle.of(context, requestor),
+                size: 64,
+              ),
+            )) {
+          Flight.show([_logoKey]);
+        }
+      });
+    }
+  }
+
   @override
   void didUpdateWidget(SessionPinEntryScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -117,13 +149,19 @@ class _SessionPinEntryScreenState extends ConsumerState<SessionPinEntryScreen> {
         ),
       );
     }
+    // Into the done screen from here, once the PIN is right.
+    DoneFlight.moveLogo(context, _logoKey);
     widget.onPinEntered(pin);
   }
 
   @override
   Widget build(BuildContext context) {
     final pad = PinEntry(
-      mode: SessionEntry(detail: widget.detail, requestor: widget.requestor),
+      mode: SessionEntry(
+        detail: widget.detail,
+        requestor: widget.requestor,
+        logoKey: _logoKey,
+      ),
       feedback: PinFeedback(
         clearCount: _feedback.clearCount,
         wrong: _feedback.wrong,
@@ -138,7 +176,9 @@ class _SessionPinEntryScreenState extends ConsumerState<SessionPinEntryScreen> {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: YiviAppBar(
+        // The logo and the line under it say what this is: no title.
         titleTranslationKey: widget.title,
+        titleVisibility: const AlwaysStoppedAnimation(false),
         leading: switch (widget.onBack) {
           final onBack? => YiviBackButton(onTap: onBack),
           null => const SizedBox.shrink(),

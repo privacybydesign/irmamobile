@@ -171,14 +171,14 @@ void main() {
       _log(LogType.disclosure, verified: false, url: "https://shop.example"),
     );
     expect(heroLine(tester), endsWith("\uFFFCUnknown party · shop.example"));
-    expect(find.byIcon(Icons.verified_user_rounded), findsNothing);
-    expect(
-      find.descendant(
-        of: find.byKey(const Key("activity_hero")),
-        matching: find.byIcon(Icons.shield_outlined),
-      ),
-      findsOneWidget,
+    // The share screen's cross, not a shield.
+    Finder inHero(IconData icon) => find.descendant(
+      of: find.byKey(const Key("activity_hero")),
+      matching: find.byIcon(icon),
     );
+    expect(inHero(Icons.close_rounded), findsOneWidget);
+    expect(inHero(Icons.check_rounded), findsNothing);
+    expect(inHero(Icons.shield_outlined), findsNothing);
   });
 
   testWidgets("a party Yivi does not know, without a website: unknown", (

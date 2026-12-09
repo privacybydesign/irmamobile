@@ -171,6 +171,49 @@ class DoneFlight {
     return flying;
   }
 
+  /// Flies the captured logo to [logo], a page on the way to the done
+  /// screen (the PIN that confirms the share), drawn as [copy]. The done
+  /// screen's logo then comes from there once [moveLogo] notes it again.
+  /// False when there is no logo to fly.
+  static bool flyLogo(
+    BuildContext context, {
+    required GlobalKey logo,
+    required Widget copy,
+  }) {
+    final captured = _captured;
+    final from = captured?.logo;
+    if (captured == null || from == null) return false;
+    _captured = captured.withLogo(null);
+    return Flight.start(
+      context,
+      card: false,
+      fromRect: from,
+      to: Flight.boxOf(logo),
+      keys: const [FlightKey(0, FlightKey.start), FlightKey(1, FlightKey.end)],
+      duration: const Duration(milliseconds: 480),
+      curve: YiviMotion.carry,
+      hide: [logo],
+      z: 20,
+      copyKey: const Key("pin_logo_flight"),
+      copy: (context, frame) => SizedBox.fromSize(
+        size: frame.size,
+        child: FittedBox(fit: BoxFit.fill, child: copy),
+      ),
+    );
+  }
+
+  /// Notes the logo at [logoKey] as where the done screen's logo flies
+  /// from: the PIN's, after the share screen's flew there.
+  static void moveLogo(BuildContext context, GlobalKey logoKey) {
+    final captured = _captured;
+    if (captured == null) return;
+    final overlay =
+        Overlay.of(context, rootOverlay: true).context.findRenderObject()
+            as RenderBox?;
+    if (overlay == null || !overlay.hasSize) return;
+    _captured = captured.withLogo(logoKey.currentContext.rectIn(overlay));
+  }
+
   /// Whether something was captured to land.
   static bool get pending => _captured != null;
 
@@ -189,4 +232,7 @@ class _Captured {
     required this.message,
     required this.logo,
   });
+
+  _Captured withLogo(Rect? logo) =>
+      _Captured(cards: cards, message: message, logo: logo);
 }

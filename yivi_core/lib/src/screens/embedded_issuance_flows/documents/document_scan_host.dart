@@ -667,8 +667,10 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
             size.height * 0.62,
           ].reduce(math.min),
         )
+      // On an iPhone large and high: right under the words, above the
+      // system's sheet.
       : _start == ChipStart.onTap
-      ? (middle: Offset(size.width / 2, 240), diameter: 204)
+      ? (middle: Offset(size.width / 2, 204), diameter: 256)
       : (
           middle: Offset(size.width / 2, math.min(336, size.height * 0.56)),
           diameter: 240,

@@ -41,7 +41,7 @@ final class UnlockEntry extends PinEntryMode {
 
 /// Confirming a session: [detail] says what the PIN is for.
 final class SessionEntry extends PinEntryMode {
-  const SessionEntry({this.detail, this.requestor});
+  const SessionEntry({this.detail, this.requestor, this.logoKey});
 
   /// "to share your data with …".
   final String? detail;
@@ -49,6 +49,10 @@ final class SessionEntry extends PinEntryMode {
   /// Who the request is from: their logo with its trust badge instead of the
   /// lock.
   final TrustedParty? requestor;
+
+  /// On the logo: where the share screen's logo flies to, and the done
+  /// screen's from ([FlightSpot]).
+  final GlobalKey? logoKey;
 }
 
 /// Checking the current PIN before choosing a new one.
@@ -374,6 +378,7 @@ class _PinEntryState extends ConsumerState<PinEntry> {
           requestor: requestor,
           style: RequestorTrustStyle.of(context, requestor),
           size: 64,
+          flightKey: mode.logoKey,
         ),
         null => null,
       },

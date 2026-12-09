@@ -4,6 +4,7 @@ import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/screens/pin/yivi_pin_screen.dart";
 import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
+import "package:yivi_core/src/screens/session/result/done_flight.dart";
 import "package:yivi_core/src/screens/session/session_pin_entry_screen.dart";
 
 import "missing_data_fixtures.dart";
@@ -181,5 +182,61 @@ void main() {
     expect(find.byIcon(Icons.lock_outline_rounded), findsNothing);
     await tester.tap(find.byKey(const Key("irma_app_bar_leading")));
     expect(back, 1);
+  });
+
+  testWidgets("from the share screen the logo flies to the PIN's, which has "
+      "no title", (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    addTearDown(DoneFlight.reset);
+    final shareLogo = GlobalKey();
+    final shared = ValueNotifier(false);
+    await pumpHome(
+      tester,
+      repo: repo,
+      home: ValueListenableBuilder(
+        valueListenable: shared,
+        builder: (_, pin, _) => pin
+            ? SessionPinEntryScreen(
+                title: "disclosure.title",
+                requestor: testParty("Webshop"),
+                onPinEntered: (_) {},
+                onCancel: () {},
+              )
+            : Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox.square(key: shareLogo, dimension: 52),
+              ),
+      ),
+    );
+    // Share: where the logo is, noted; then the PIN.
+    DoneFlight.capture(
+      tester.element(find.byKey(shareLogo)),
+      logoKey: shareLogo,
+    );
+    shared.value = true;
+    await tester.pump();
+    await tester.pump();
+    final copy = find.byKey(const Key("pin_logo_flight"));
+    expect(copy, findsOneWidget);
+    // It starts where the share screen's was.
+    expect(tester.getTopLeft(copy), Offset.zero);
+    await tester.pump(const Duration(milliseconds: 800));
+    // The copy goes two frames after the place shows.
+    await tester.pump();
+    await tester.pump();
+    expect(copy, findsNothing);
+    final logo = find.byKey(const Key("session_pin_requestor"));
+    expect(logo, findsOneWidget);
+    // The bar's title is not shown.
+    final title = tester.widget<AnimatedOpacity>(
+      find.ancestor(
+        of: find.text("Data request"),
+        matching: find.byType(AnimatedOpacity),
+      ),
+    );
+    expect(title.opacity, 0);
   });
 }
