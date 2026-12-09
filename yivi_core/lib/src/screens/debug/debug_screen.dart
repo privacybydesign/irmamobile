@@ -3,6 +3,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../data/irma_repository.dart";
 import "../../providers/irma_repository_provider.dart";
+import "../../providers/preferences_provider.dart";
 import "../../providers/wallet_cards_provider.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
@@ -10,7 +11,9 @@ import "../../util/i18n.dart";
 import "../../widgets/bars/app_bar.dart";
 import "../../widgets/feedback/dialog.dart";
 import "../../widgets/surfaces/inset_group.dart";
+import "../../widgets/surfaces/list_row.dart";
 import "../more/widgets/tiles.dart";
+import "../session/issuance/issuer_source_line.dart";
 import "cert_management/cert_management_screen.dart";
 import "debug_helper.dart";
 import "debug_schemes.dart";
@@ -183,6 +186,32 @@ class _DebugScreenState extends ConsumerState<DebugScreen> {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: YiviSpace.x24),
+            // To compare how a card's details say who issued it.
+            Consumer(
+              builder: (context, ref, _) {
+                final look = ref.watch(issuedLookProvider);
+                return InsetGroup(
+                  header: "Issuer on card details",
+                  children: [
+                    for (final (option, title) in [
+                      (IssuedLook.logo, "Issued by, logo and name"),
+                      (IssuedLook.text, "Issued by and name, no logo"),
+                      (IssuedLook.name, "Only the name, grey"),
+                    ])
+                      ListRow(
+                        key: Key("debug_issued_look_${option.name}"),
+                        title: title,
+                        trailing: look == option
+                            ? RowTrailing.check
+                            : RowTrailing.none,
+                        onTap: () =>
+                            repo.preferences.issuedLook.set(option.name),
+                      ),
+                  ],
+                );
+              },
             ),
             const SizedBox(height: YiviSpace.x24),
             InsetGroup(

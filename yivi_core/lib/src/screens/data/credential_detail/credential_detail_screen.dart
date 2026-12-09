@@ -5,6 +5,7 @@ import "package:material_ui/material_ui.dart";
 import "../../../models/credential.dart";
 import "../../../models/log_entry.dart";
 import "../../../providers/irma_repository_provider.dart";
+import "../../../providers/preferences_provider.dart";
 import "../../../providers/search_query_provider.dart";
 import "../../../providers/wallet_cards_provider.dart";
 import "../../../theme/yivi_motion.dart";
@@ -332,17 +333,20 @@ class _Title extends StatelessWidget {
         // The logo grows into that page and back. Its tag is this page's
         // own: the details can be on screen twice in a route (turning to
         // the side pane).
-        IssuerSourceLine.issuer(
-          key: const Key("credential_detail_issuer_line"),
-          issuer: credential.issuer,
-          centred: centred,
-          issued: true,
-          logoHeroTag: (requestorLogoHeroTag(credential.issuer), context),
-          onTap: () => pushRequestorTrustPage(
-            context: context,
-            requestor: credential.issuer,
-            issuer: true,
+        Consumer(
+          builder: (context, ref, _) => IssuerSourceLine.issuer(
+            key: const Key("credential_detail_issuer_line"),
+            issuer: credential.issuer,
+            centred: centred,
+            issued: true,
+            look: ref.watch(issuedLookProvider),
             logoHeroTag: (requestorLogoHeroTag(credential.issuer), context),
+            onTap: () => pushRequestorTrustPage(
+              context: context,
+              requestor: credential.issuer,
+              issuer: true,
+              logoHeroTag: (requestorLogoHeroTag(credential.issuer), context),
+            ),
           ),
         ),
       ],
@@ -862,8 +866,10 @@ class _FoundFieldState extends State<_FoundField> {
   Widget build(BuildContext context) => widget.builder(_key);
 }
 
-/// A row of About this card, as a row of the details above: the label in
-/// grey over the value, with a divider above all but the first.
+/// A row of About this card, as iOS's About in Settings: the label at the
+/// start in the text colour, the value at the end in grey, both the size of
+/// a row's title and regular; at least 44 high, with a divider above all
+/// but the first.
 class _AboutRow extends StatelessWidget {
   final String label;
   final String value;
@@ -881,8 +887,6 @@ class _AboutRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    // The room of a details row (CardAttributeRow, grouped): 8 above and
-    // below, at least 44 high, 2 between the label and the value.
     return DecoratedBox(
       decoration: BoxDecoration(
         border: first ? null : Border(top: BorderSide(color: palette.divider)),
@@ -890,21 +894,38 @@ class _AboutRow extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 44),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: YiviSpace.x8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 2,
-            children: [
-              Text(label, style: attributeLabelStyle(context)),
-              Text(
-                value,
-                key: valueKey,
-                style: attributeValueStyle(
-                  context,
-                  AttributeColors.of(context).value,
+          padding: const EdgeInsets.symmetric(vertical: 11),
+          child: LayoutBuilder(
+            builder: (context, constraints) => Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: YiviSpace.x16,
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    style: palette.rowTitle.copyWith(
+                      height: 22 / 16,
+                      color: palette.text,
+                    ),
+                  ),
                 ),
-              ),
-            ],
+                // At most half the row: the label keeps room at large text.
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: constraints.maxWidth / 2,
+                  ),
+                  child: Text(
+                    value,
+                    key: valueKey,
+                    textAlign: TextAlign.end,
+                    style: palette.rowTitle.copyWith(
+                      height: 22 / 16,
+                      color: palette.secondaryText,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

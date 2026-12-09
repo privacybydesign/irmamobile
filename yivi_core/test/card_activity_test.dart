@@ -7,6 +7,7 @@ import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/log_entry.dart";
 import "package:yivi_core/src/models/protocol.dart";
 import "package:yivi_core/src/providers/activity_providers.dart";
+import "package:yivi_core/src/providers/preferences_provider.dart";
 import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 import "package:yivi_core/src/screens/activity/widgets/activity_card.dart";
 import "package:yivi_core/src/screens/data/credential_detail/card_activity_section.dart";
@@ -139,6 +140,8 @@ void main() {
       tester,
       repo: repo,
       overrides: <Override>[
+        // Not the default: the logo line, to see it.
+        issuedLookProvider.overrideWithValue(IssuedLook.logo),
         credentialOrderControllerProvider.overrideWith(
           () => _FixedOrder([_card]),
         ),
@@ -219,6 +222,37 @@ void main() {
     );
     expect(line.textSpan!.toPlainText(), isNot(contains("Issued by")));
   });
+
+  for (final (look, text) in [
+    (IssuedLook.text, "Issued by Test issuer"),
+    (IssuedLook.name, "Test issuer"),
+  ]) {
+    testWidgets("the ${look.name} look (debugging): one line of text, no "
+        "logo", (tester) async {
+      await pumpHome(
+        tester,
+        repo: repo,
+        home: Center(
+          child: IssuerSourceLine.issuer(
+            issuer: _card.issuer,
+            issued: true,
+            look: look,
+            onTap: () {},
+          ),
+        ),
+      );
+      await settle(tester);
+      final line = tester.widget<Text>(
+        find.byWidgetPredicate((w) => w is Text && w.textSpan != null),
+      );
+      expect(line.textSpan!.toPlainText(), startsWith(text));
+      expect(find.byKey(const Key("issuance_source_logo")), findsNothing);
+      expect(
+        find.byKey(const Key("issuance_source_issued_label")),
+        findsNothing,
+      );
+    });
+  }
 
   testWidgets("a card lists its newest five, with a summary", (tester) async {
     await pump(tester);

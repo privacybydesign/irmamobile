@@ -195,8 +195,8 @@ github.com/pquerna/cachecontrol v0.2.0 h1:vBXSNuE5MYP9IJ5kjsdo8uq+w41jSPgvba2DEn
 github.com/pquerna/cachecontrol v0.2.0/go.mod h1:NrUG3Z7Rdu85UNR3vm7SOsl1nFIeSiQnrHV5K9mBcUI=
 github.com/privacybydesign/gabi v0.0.0-20221212095008-68a086907750 h1:3RuYOQTlArQ6Uw2TgySusmZGluP+18WdQL56YSfkM3Q=
 github.com/privacybydesign/gabi v0.0.0-20221212095008-68a086907750/go.mod h1:QZI8hX8Ff2GfZ7UJuxyWw3nAGgt2s5+U4hxY6rmwQvs=
-github.com/privacybydesign/irmago v1.7.1-0.20261203163245-e27ceca6a242 h1:3pb4ksBjwZnXlZgF5XQiGkrOQ28P+PPKv2xk+8kOLS0=
-github.com/privacybydesign/irmago v1.7.1-0.20261203163245-e27ceca6a242/go.mod h1:hZijGuuUjeTwYk/SmLb1MFgDyOGjkzxeuTWk64WiO/I=
+github.com/privacybydesign/irmago v1.7.1-0.20261209142332-8aa5785641ef h1:jqvF4sSfzPq5ZMlO+iUwJEz6wolQrUBTN1waG7vOve0=
+github.com/privacybydesign/irmago v1.7.1-0.20261209142332-8aa5785641ef/go.mod h1:hZijGuuUjeTwYk/SmLb1MFgDyOGjkzxeuTWk64WiO/I=
 github.com/robfig/cron/v3 v3.0.1 h1:WdRxkvbJztn8LMz/QEvLN5sBU+xKpSqwwUO1Pjr4qDs=
 github.com/robfig/cron/v3 v3.0.1/go.mod h1:eQICP3HwyT7UooqI/z+Ov+PtYAWygg1TEWWzGIFLtro=
 github.com/rogpeppe/go-internal v1.6.1/go.mod h1:xXDCJY+GAPziupqXw64V24skbSoqbTEfhy4qGm1nDQc=

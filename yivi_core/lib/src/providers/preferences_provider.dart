@@ -2,6 +2,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../data/irma_preferences.dart";
 import "../data/pref.dart";
+import "../screens/session/issuance/issuer_source_line.dart";
 
 final preferencesProvider = Provider<IrmaPreferences>(
   (ref) => throw UnimplementedError(
@@ -71,6 +72,14 @@ final screenshotsEnabledProvider = prefProvider((p) => p.screenshotsEnabled);
 
 /// Whether cards move between places (Settings, "Card movement").
 final cardMovementProvider = prefProvider((p) => p.cardMovement);
+
+/// How a card's details say who issued it (debugging, to compare).
+final issuedLookProvider = Provider<IssuedLook>(
+  (ref) =>
+      IssuedLook.values.asNameMap()[ref.watch(_issuedLookPrefProvider)] ??
+      IssuedLook.text,
+);
+final _issuedLookPrefProvider = prefProvider((p) => p.issuedLook);
 
 /// Light, dark or the system's.
 final appearanceProvider = prefProvider((p) => p.appearance);

@@ -16,6 +16,11 @@ import "../requestor/requestor_card.dart";
 ///
 /// For a document read from its chip there is no issuer: a chip icon and
 /// "Gelezen uit de chip van je {document}" instead, not a button.
+/// How a card's details say who issued it: [logo] "Issued by", the logo
+/// and the name on one line when it fits, else "Issued by" above them;
+/// [text] "Issued by" and the name, no logo; [name] only the name, grey.
+enum IssuedLook { logo, text, name }
+
 class IssuerSourceLine extends StatelessWidget {
   final TrustedParty? issuer;
 
@@ -37,6 +42,9 @@ class IssuerSourceLine extends StatelessWidget {
   /// "From" before them).
   final bool issued;
 
+  /// With [issued]: how.
+  final IssuedLook look;
+
   /// The line for cards from [issuer].
   const IssuerSourceLine.issuer({
     super.key,
@@ -45,6 +53,7 @@ class IssuerSourceLine extends StatelessWidget {
     this.logoHeroTag,
     this.centred = true,
     this.issued = false,
+    this.look = IssuedLook.logo,
   }) : documentCredentialId = null;
 
   /// The line for a document read from its chip ([documentCredentialId]).
@@ -55,7 +64,8 @@ class IssuerSourceLine extends StatelessWidget {
        onTap = null,
        logoHeroTag = null,
        centred = true,
-       issued = false;
+       issued = false,
+       look = IssuedLook.logo;
 
   /// The logo's size.
   static const double logoSize = 28;
@@ -161,6 +171,37 @@ class IssuerSourceLine extends StatelessWidget {
     // On a card's details: "Issued by" on the line when the whole line
     // fits, else small and grey above the logo and the name (it labels
     // them, close above, as the label over a value in the details).
+    // Without the logo: one line of text, the name after "Issued by" in
+    // the text colour, or the name alone in grey.
+    Widget textLine() => Text.rich(
+      TextSpan(
+        children: [
+          if (look == IssuedLook.text) ...[
+            TextSpan(text: "${context.tr(_fromKey)} "),
+            TextSpan(
+              text: tap == null ? issuer.name : "${issuer.name}\u2060",
+              style: nameStyle,
+            ),
+          ] else
+            TextSpan(text: tap == null ? issuer.name : "${issuer.name}\u2060"),
+          if (tap != null)
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(start: 2),
+                child: Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: palette.faint,
+                ),
+              ),
+            ),
+        ],
+      ),
+      textAlign: centred ? TextAlign.center : TextAlign.start,
+      style: textStyle,
+    );
+
     Widget issuedLine(double maxWidth) {
       final measure = TextPainter(
         text: TextSpan(
@@ -225,6 +266,8 @@ class IssuerSourceLine extends StatelessWidget {
           widthFactor: 1,
           child: !issued
               ? line(withFrom: true)
+              : look != IssuedLook.logo
+              ? textLine()
               : LayoutBuilder(
                   builder: (context, constraints) =>
                       issuedLine(constraints.maxWidth),
