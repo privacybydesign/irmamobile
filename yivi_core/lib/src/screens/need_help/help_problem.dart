@@ -1,10 +1,36 @@
 import "package:material_ui/material_ui.dart";
 
 import "../../sentry/sentry.dart";
+import "../../theme/yivi_palette.dart";
 import "support_party.dart";
 
 /// Who helps when the answer was not enough. [ask] lets the user say.
 enum HelpRoute { organisation, yivi, ask }
+
+/// The colour of a help entry's square, by the kind of problem: an
+/// organisation blue, waiting amber, adding data green, wrong data purple,
+/// the PIN teal, the phone grey, errors red, anything else rose.
+enum HelpTone {
+  blue,
+  amber,
+  green,
+  purple,
+  teal,
+  grey,
+  red,
+  rose;
+
+  Color fill(YiviPalette palette) => switch (this) {
+    blue => palette.squareBlue,
+    amber => palette.squareAmber,
+    green => palette.squareGreen,
+    purple => palette.squarePurple,
+    teal => palette.squareTeal,
+    grey => palette.squareGrey,
+    red => palette.squareDanger,
+    rose => palette.squareRose,
+  };
+}
 
 /// A problem with its short answer. All texts live under
 /// `need_help.problems.<id>` and may use `{org}`: the organisation's name,
@@ -12,6 +38,9 @@ enum HelpRoute { organisation, yivi, ask }
 class HelpProblem {
   final String id;
   final IconData icon;
+
+  /// Its square's colour, with [icon] in white.
+  final HelpTone tone;
   final HelpRoute route;
   final int steps;
   final bool hasSubtitle;
@@ -32,6 +61,7 @@ class HelpProblem {
   const HelpProblem({
     required this.id,
     required this.icon,
+    required this.tone,
     required this.route,
     this.steps = 0,
     this.hasSubtitle = false,
@@ -66,6 +96,7 @@ abstract final class HelpProblems {
   static const arrange = HelpProblem(
     id: "arrange",
     icon: Icons.account_balance_outlined,
+    tone: HelpTone.blue,
     route: HelpRoute.organisation,
     steps: 4,
     hasSubtitle: true,
@@ -76,6 +107,7 @@ abstract final class HelpProblems {
   static const outcome = HelpProblem(
     id: "outcome",
     icon: Icons.hourglass_empty_rounded,
+    tone: HelpTone.amber,
     route: HelpRoute.organisation,
     steps: 2,
     hasSubtitle: true,
@@ -88,6 +120,7 @@ abstract final class HelpProblems {
   static const addData = HelpProblem(
     id: "add_data",
     icon: Icons.add_circle_outline_rounded,
+    tone: HelpTone.green,
     route: HelpRoute.ask,
     steps: 3,
     hasSubtitle: true,
@@ -97,7 +130,8 @@ abstract final class HelpProblems {
 
   static const dataWrong = HelpProblem(
     id: "data_wrong",
-    icon: Icons.rule_rounded,
+    icon: Icons.checklist_rounded,
+    tone: HelpTone.purple,
     route: HelpRoute.yivi,
     steps: 3,
     hasSubtitle: true,
@@ -107,6 +141,7 @@ abstract final class HelpProblems {
   static const pin = HelpProblem(
     id: "pin",
     icon: Icons.lock_outline_rounded,
+    tone: HelpTone.teal,
     route: HelpRoute.yivi,
     steps: 3,
   );
@@ -114,6 +149,7 @@ abstract final class HelpProblems {
   static const phone = HelpProblem(
     id: "phone",
     icon: Icons.phone_iphone_rounded,
+    tone: HelpTone.grey,
     route: HelpRoute.yivi,
     steps: 3,
     // Where a lost phone's app is blocked.
@@ -123,6 +159,7 @@ abstract final class HelpProblems {
   static const appBroken = HelpProblem(
     id: "app_broken",
     icon: Icons.error_outline_rounded,
+    tone: HelpTone.red,
     route: HelpRoute.yivi,
     steps: 3,
     hasNote: true,
@@ -131,6 +168,7 @@ abstract final class HelpProblems {
   static const other = HelpProblem(
     id: "other",
     icon: Icons.chat_bubble_outline_rounded,
+    tone: HelpTone.rose,
     route: HelpRoute.ask,
     hasLead: false,
   );
@@ -138,7 +176,8 @@ abstract final class HelpProblems {
   /// Data an organisation issued: only that organisation can change it.
   static const dataFromOrganisation = HelpProblem(
     id: "data_from_organisation",
-    icon: Icons.rule_rounded,
+    icon: Icons.checklist_rounded,
+    tone: HelpTone.purple,
     route: HelpRoute.organisation,
     steps: 2,
     hasHandover: true,
@@ -147,6 +186,7 @@ abstract final class HelpProblems {
   static const errorYivi = HelpProblem(
     id: "error_yivi",
     icon: Icons.error_outline_rounded,
+    tone: HelpTone.red,
     route: HelpRoute.yivi,
     steps: 2,
     hasHandover: true,
@@ -155,6 +195,7 @@ abstract final class HelpProblems {
   static const errorOrganisation = HelpProblem(
     id: "error_organisation",
     icon: Icons.error_outline_rounded,
+    tone: HelpTone.red,
     route: HelpRoute.organisation,
     steps: 2,
     hasHandover: true,
@@ -163,6 +204,7 @@ abstract final class HelpProblems {
   static const errorUnknown = HelpProblem(
     id: "error_unknown",
     icon: Icons.error_outline_rounded,
+    tone: HelpTone.red,
     route: HelpRoute.yivi,
     steps: 3,
     hasHandover: true,
@@ -171,6 +213,7 @@ abstract final class HelpProblems {
   static const errorExpired = HelpProblem(
     id: "error_expired",
     icon: Icons.timer_off_outlined,
+    tone: HelpTone.amber,
     route: HelpRoute.yivi,
     steps: 2,
     hasHandover: true,

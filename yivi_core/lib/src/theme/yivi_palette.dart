@@ -381,17 +381,19 @@ class YiviPalette {
   /// on the dark green.
   Color get successPillInk => isDark ? darkTextGreen : successText;
 
-  /// The coloured squares of the More tab and Settings rows (as iOS
-  /// Settings), each with a white icon: grey (the Increase Contrast edge),
-  /// amber, rose (the brand red; in dark [selectedTab]), green
-  /// ([successMark]), blue (the light [link]) and danger red (the light
-  /// [danger]; in dark [dangerFill]).
+  /// The coloured squares of the More tab, Settings and the help pages (as
+  /// iOS Settings), each with a white icon: grey (the Increase Contrast
+  /// edge), amber, rose (the brand red; in dark [selectedTab]), green
+  /// ([successMark]), blue (the light [link]), danger red (the light
+  /// [danger]; in dark [dangerFill]), purple and teal.
   Color get squareGrey => const Color(0xFF7F8387);
   Color get squareAmber => const Color(0xFFEBA73B);
   Color get squareRose => isDark ? selectedTab : primary;
   Color get squareGreen => successMark;
   Color get squareBlue => light.link;
   Color get squareDanger => isDark ? dangerFill : light.danger;
+  Color get squarePurple => const Color(0xFF6D55B5);
+  Color get squareTeal => const Color(0xFF00838F);
 
   /// The one green for text in dark mode; marks stay [successMark].
   static const darkTextGreen = Color(0xFF30C86A);

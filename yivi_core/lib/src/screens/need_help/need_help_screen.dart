@@ -158,10 +158,10 @@ class NeedHelpScreen extends StatelessWidget {
       ),
     );
 
-    // The first section close under the title, as "Is je probleem
-    // opgelost?" under the answer (the page keeps 24 between its parts);
-    // the sections after it 32 apart, as before.
-    double headerTop(bool first) => first ? YiviSpace.x8 : YiviSpace.x32;
+    // The page keeps 24 between its parts; with 8 above each header the
+    // sections are 32 apart, as in More, and so is the first one from the
+    // title.
+    const headerTop = YiviSpace.x8;
 
     return _NeedHelpPage(
       key: const Key("need_help_start"),
@@ -171,12 +171,13 @@ class NeedHelpScreen extends StatelessWidget {
         if (known != null)
           InsetGroup(
             header: context.tr(known.sectionKey),
-            headerTop: headerTop(true),
+            headerTop: headerTop,
             dividerIndent: 68,
             children: [
               _HelpRow(
                 key: const Key("need_help_context_option"),
                 icon: known.problem.icon,
+                tone: known.problem.tone,
                 title: _tr(context, known.labelKey, org: known.organisation),
                 subtitle: known.subtitle,
                 onTap: () => open(
@@ -187,16 +188,17 @@ class NeedHelpScreen extends StatelessWidget {
               ),
             ],
           ),
-        for (final (i, (headerKey, problems)) in HelpProblems.groups.indexed)
+        for (final (headerKey, problems) in HelpProblems.groups)
           InsetGroup(
             header: context.tr(headerKey),
-            headerTop: headerTop(i == 0 && known == null),
+            headerTop: headerTop,
             dividerIndent: 68,
             children: [
               for (final problem in problems)
                 _HelpRow(
                   key: Key("need_help_problem_${problem.id}"),
                   icon: problem.icon,
+                  tone: problem.tone,
                   title: _tr(context, problem.titleKey),
                   subtitle: problem.hasSubtitle
                       ? _tr(context, problem.subtitleKey)
@@ -205,15 +207,20 @@ class NeedHelpScreen extends StatelessWidget {
                 ),
             ],
           ),
-        InsetGroup(
-          children: [
-            _HelpRow(
-              key: const Key("need_help_problem_other"),
-              icon: HelpProblems.other.icon,
-              title: _tr(context, HelpProblems.other.titleKey),
-              onTap: () => open(HelpProblems.other),
-            ),
-          ],
+        // Without a header: the same 32 above it.
+        Padding(
+          padding: const EdgeInsets.only(top: headerTop),
+          child: InsetGroup(
+            children: [
+              _HelpRow(
+                key: const Key("need_help_problem_other"),
+                icon: HelpProblems.other.icon,
+                tone: HelpProblems.other.tone,
+                title: _tr(context, HelpProblems.other.titleKey),
+                onTap: () => open(HelpProblems.other),
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -357,6 +364,7 @@ class _ContactAsk extends StatelessWidget {
             _HelpRow(
               key: const Key("need_help_ask_organisation"),
               icon: Icons.account_balance_outlined,
+              tone: HelpTone.blue,
               title: _tr(context, problem.askKey("organisation")),
               subtitle: _tr(context, problem.askKey("organisation_subtitle")),
               onTap: () => go(HelpRoute.organisation),
@@ -364,6 +372,8 @@ class _ContactAsk extends StatelessWidget {
             _HelpRow(
               key: const Key("need_help_ask_app"),
               icon: Icons.phone_iphone_rounded,
+              // The app itself: the brand's colour.
+              tone: HelpTone.rose,
               title: _tr(context, problem.askKey("app")),
               subtitle: _tr(context, problem.askKey("app_subtitle")),
               onTap: () => go(HelpRoute.yivi),
@@ -413,6 +423,7 @@ class _ContactChooseOrganisation extends ConsumerWidget {
             _HelpRow(
               key: const Key("need_help_search_organisation"),
               icon: Icons.search_rounded,
+              tone: HelpTone.grey,
               title: context.tr(
                 recent.isEmpty
                     ? "need_help.organisation.search"
@@ -778,6 +789,9 @@ class _Paragraph extends StatelessWidget {
 class _HelpRow extends StatelessWidget {
   final Widget? leading;
   final IconData? icon;
+
+  /// The colour of [icon]'s square, the icon white in it.
+  final HelpTone tone;
   final String title;
   final String? subtitle;
   final VoidCallback onTap;
@@ -786,6 +800,7 @@ class _HelpRow extends StatelessWidget {
     super.key,
     this.leading,
     this.icon,
+    this.tone = HelpTone.grey,
     required this.title,
     this.subtitle,
     required this.onTap,
@@ -804,8 +819,8 @@ class _HelpRow extends StatelessWidget {
               ? null
               : IconSquare(
                   icon: icon!,
-                  fill: palette.tint,
-                  ink: palette.heading,
+                  fill: tone.fill(palette),
+                  ink: Colors.white,
                   iconSize: 22,
                 )),
       onTap: onTap,

@@ -15,6 +15,8 @@ import "package:yivi_core/src/screens/need_help/need_help_providers.dart";
 import "package:yivi_core/src/screens/need_help/need_help_screen.dart";
 import "package:yivi_core/src/screens/need_help/support_party.dart";
 import "package:yivi_core/src/screens/need_help/yivi_support_mail.dart";
+import "package:yivi_core/src/theme/yivi_palette.dart";
+import "package:yivi_core/src/widgets/surfaces/icon_square.dart";
 
 import "support/onboarding_v2_harness.dart";
 
@@ -214,6 +216,32 @@ void main() {
         .getTopLeft(find.text(t(HelpProblems.arrange.titleKey)))
         .dy;
     expect(contextTop, lessThan(firstProblemTop));
+  });
+
+  testWidgets("each problem has a square in its own colour, the icon white", (
+    tester,
+  ) async {
+    await _pump(tester, const NeedHelpScreen());
+    final palette = YiviPalette.light;
+    IconSquare square(HelpProblem problem) => tester.widget(
+      find.descendant(
+        of: find.byKey(Key("need_help_problem_${problem.id}")),
+        matching: find.byType(IconSquare),
+      ),
+    );
+    for (final (problem, fill) in [
+      (HelpProblems.arrange, palette.squareBlue),
+      (HelpProblems.outcome, palette.squareAmber),
+      (HelpProblems.addData, palette.squareGreen),
+      (HelpProblems.dataWrong, palette.squarePurple),
+      (HelpProblems.pin, palette.squareTeal),
+      (HelpProblems.phone, palette.squareGrey),
+      (HelpProblems.appBroken, palette.squareDanger),
+      (HelpProblems.other, palette.squareRose),
+    ]) {
+      expect(square(problem).fill, fill, reason: problem.id);
+      expect(square(problem).ink, Colors.white, reason: problem.id);
+    }
   });
 
   testWidgets("without context there is no context option", (tester) async {

@@ -28,8 +28,10 @@ class DebugScreen extends ConsumerStatefulWidget {
 }
 
 class _DebugScreenState extends ConsumerState<DebugScreen> {
+  /// A row with [icon] white on a square in [fill], as More and Settings.
   Widget _buildListTile(
     IconData icon,
+    Color fill,
     String translationKey, {
     required Function() onTap,
     bool danger = false,
@@ -38,6 +40,7 @@ class _DebugScreenState extends ConsumerState<DebugScreen> {
     key: key,
     isLink: false,
     iconData: icon,
+    iconFill: fill,
     labelTranslationKey: translationKey,
     danger: danger,
     onTap: onTap,
@@ -107,10 +110,11 @@ class _DebugScreenState extends ConsumerState<DebugScreen> {
   @override
   Widget build(BuildContext context) {
     final repo = repositoryOf(context);
+    final palette = YiviPalette.of(context);
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      backgroundColor: YiviPalette.of(context).background,
+      backgroundColor: palette.background,
       appBar: YiviAppBar(titleTranslationKey: "debug.title"),
       body: BarInsetsBuilder(
         builder: (context, insets) => ListView(
@@ -128,11 +132,13 @@ class _DebugScreenState extends ConsumerState<DebugScreen> {
               children: [
                 _buildListTile(
                   Icons.list_alt,
+                  palette.squareBlue,
                   "debug.scheme_management.title",
                   onTap: _onOpenSchemeManagement,
                 ),
                 _buildListTile(
                   Icons.verified_outlined,
+                  palette.squareGreen,
                   "debug.cert_management.title",
                   onTap: _onOpenCertManagement,
                 ),
@@ -145,6 +151,7 @@ class _DebugScreenState extends ConsumerState<DebugScreen> {
               children: [
                 _buildListTile(
                   Icons.badge,
+                  palette.squarePurple,
                   "debug.issue_digid",
                   onTap: () async {
                     final digidIssuanceRequest = await _issuanceRequest(
@@ -155,6 +162,7 @@ class _DebugScreenState extends ConsumerState<DebugScreen> {
                 ),
                 _buildListTile(
                   Icons.exposure_plus_2,
+                  palette.squareAmber,
                   "debug.random_issuance",
                   onTap: () async {
                     final randomIssuanceRequest = await _issuanceRequest(
@@ -165,6 +173,7 @@ class _DebugScreenState extends ConsumerState<DebugScreen> {
                 ),
                 _buildListTile(
                   Icons.share,
+                  palette.squareRose,
                   "debug.start_session",
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(
@@ -183,6 +192,7 @@ class _DebugScreenState extends ConsumerState<DebugScreen> {
               children: [
                 _buildListTile(
                   Icons.delete_outline_rounded,
+                  palette.squareDanger,
                   "debug.delete_credentials.delete",
                   danger: true,
                   onTap: () => _deleteAllDeletableCards(repo),

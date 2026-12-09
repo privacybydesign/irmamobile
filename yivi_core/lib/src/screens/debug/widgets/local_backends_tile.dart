@@ -69,6 +69,7 @@ class LocalBackendsTile extends ConsumerWidget {
       key: const Key("local_backends_tile"),
       isLink: false,
       iconData: Icons.dns_outlined,
+      iconFill: YiviPalette.of(context).squareTeal,
       labelTranslationKey: "Local backends",
       onTap: () => _edit(context, ref),
       trailing: Text(
