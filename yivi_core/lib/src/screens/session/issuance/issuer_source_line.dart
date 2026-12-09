@@ -32,8 +32,9 @@ class IssuerSourceLine extends StatelessWidget {
   /// Centred (under a centred title); else at the start, beside a card.
   final bool centred;
 
-  /// On a card's details: only the logo and the name, read out as "Issued
-  /// by" (an offer says "From" before them).
+  /// On a card's details: "Issued by" before the logo and the name when
+  /// that fits on one line, else small and grey above them (an offer says
+  /// "From" before them).
   final bool issued;
 
   /// The line for cards from [issuer].
@@ -111,24 +112,33 @@ class IssuerSourceLine extends StatelessWidget {
     final style = RequestorTrustStyle.of(context, issuer);
     final tap = style.trust == RequestorTrust.unevaluated ? null : onTap;
     final logo = _logo(context, issuer, style);
-    final line = Text.rich(
+    final textStyle = palette
+        .body(15)
+        .copyWith(height: 20 / 15, color: palette.secondaryText);
+    final nameStyle = TextStyle(
+      fontWeight: FontWeight.w600,
+      color: palette.text,
+    );
+    const logoGap = 7.0;
+    const chevronWidth = 24.0;
+    Widget line({required bool withFrom}) => Text.rich(
       TextSpan(
         children: [
-          if (!issued) TextSpan(text: context.tr(_fromKey)),
+          if (withFrom) TextSpan(text: context.tr(_fromKey)),
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,
             child: Padding(
               padding: EdgeInsetsDirectional.only(
-                start: issued ? 0 : 7,
-                end: 7,
+                start: withFrom ? logoGap : 0,
+                end: logoGap,
               ),
               child: logo,
             ),
           ),
           TextSpan(
             // A word joiner keeps the chevron on the name's last line.
-            text: tap == null ? issuer.name : "${issuer.name}⁠",
-            style: TextStyle(fontWeight: FontWeight.w600, color: palette.text),
+            text: tap == null ? issuer.name : "${issuer.name}\u2060",
+            style: nameStyle,
           ),
           if (tap != null)
             WidgetSpan(
@@ -145,10 +155,52 @@ class IssuerSourceLine extends StatelessWidget {
         ],
       ),
       textAlign: centred ? TextAlign.center : TextAlign.start,
-      style: palette
-          .body(15)
-          .copyWith(height: 20 / 15, color: palette.secondaryText),
+      style: textStyle,
     );
+
+    // On a card's details: "Issued by" on the line when the whole line
+    // fits, else small and grey above the logo and the name (it labels
+    // them, close above, as the label over a value in the details).
+    Widget issuedLine(double maxWidth) {
+      final measure = TextPainter(
+        text: TextSpan(
+          style: textStyle,
+          children: [
+            TextSpan(text: context.tr(_fromKey)),
+            TextSpan(text: issuer.name, style: nameStyle),
+          ],
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      final width =
+          measure.width +
+          2 * logoGap +
+          logoSize +
+          (tap == null ? 0 : chevronWidth);
+      measure.dispose();
+      if (width <= maxWidth) return line(withFrom: true);
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: centred
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.start,
+        spacing: 2,
+        children: [
+          Text(
+            context.tr(_fromKey),
+            key: const Key("issuance_source_issued_label"),
+            textAlign: centred ? TextAlign.center : TextAlign.start,
+            style: palette
+                .body(13)
+                .copyWith(height: 18 / 13, color: palette.secondaryText),
+          ),
+          line(withFrom: false),
+        ],
+      );
+    }
+
     final from = context.tr(_fromKey);
     final label = switch (style.label) {
       final status? when tap != null => context.tr(
@@ -171,7 +223,12 @@ class IssuerSourceLine extends StatelessWidget {
               ? Alignment.center
               : AlignmentDirectional.centerStart,
           widthFactor: 1,
-          child: line,
+          child: !issued
+              ? line(withFrom: true)
+              : LayoutBuilder(
+                  builder: (context, constraints) =>
+                      issuedLine(constraints.maxWidth),
+                ),
         ),
       ),
     );
