@@ -19,10 +19,10 @@ import "../activity_entry.dart";
 import "activity_detail_parts.dart";
 
 /// One log entry as a row of the Activity tab: the other party's logo with
-/// a badge for what happened, the party and when, what happened (in its
-/// colour) and to which cards, the cards' pictures under that, and a
-/// chevron. Rows sit edge to edge on a white band, a divider between them;
-/// pressed, a row turns grey.
+/// a badge for what happened (the row's one colour), the party and when,
+/// what happened and to which cards, and the cards' pictures under that.
+/// Rows sit edge to edge on a white band, a divider between them; pressed,
+/// a row turns grey.
 class ActivityCard extends ConsumerWidget {
   final LogInfo logEntry;
 
@@ -115,11 +115,9 @@ class ActivityCard extends ConsumerWidget {
           child: Stack(
             children: [
               Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(
-                  YiviSpace.x16,
-                  YiviSpace.x12,
-                  40,
-                  YiviSpace.x12,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: YiviSpace.x16,
+                  vertical: YiviSpace.x12,
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -183,11 +181,9 @@ class ActivityCard extends ConsumerWidget {
                             TextSpan(
                               children: [
                                 TextSpan(
+                                  // In the line's grey: the badge alone says
+                                  // it in colour.
                                   text: context.tr(kind.labelKey),
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    color: activityKindInk(palette, kind),
-                                  ),
                                 ),
                                 if (cardsText.isNotEmpty)
                                   TextSpan(text: " · $cardsText"),
@@ -208,19 +204,6 @@ class ActivityCard extends ConsumerWidget {
                       ),
                     ),
                   ],
-                ),
-              ),
-              // The chevron, centred on the row.
-              PositionedDirectional(
-                end: 12,
-                top: 0,
-                bottom: 0,
-                child: Center(
-                  child: Icon(
-                    Icons.chevron_right_rounded,
-                    size: 22,
-                    color: palette.faint,
-                  ),
                 ),
               ),
               if (divider)

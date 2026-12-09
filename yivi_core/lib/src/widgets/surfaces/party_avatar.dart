@@ -29,12 +29,18 @@ Color partyInitialFill(String name) {
 }
 
 /// The first letter of a party without a logo, white, for a [size] disc or
-/// tile in [partyInitialFill].
+/// tile in [partyInitialFill]; or in [color].
 class PartyInitial extends StatelessWidget {
   final String name;
   final double size;
+  final Color color;
 
-  const PartyInitial({super.key, required this.name, required this.size});
+  const PartyInitial({
+    super.key,
+    required this.name,
+    required this.size,
+    this.color = Colors.white,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +53,7 @@ class PartyInitial extends StatelessWidget {
         fontWeight: FontWeight.w700,
         fontSize: size * 0.44,
         height: 1,
-        color: Colors.white,
+        color: color,
       ),
     );
   }
@@ -63,18 +69,26 @@ class PartyAvatar extends StatelessWidget {
   final String? imagePath;
   final double size;
 
+  /// Without a logo, a pale tint of the party's colour with the initial in
+  /// that colour, instead of a deep disc with a white initial: quiet, in a
+  /// list of many (Activity).
+  final bool pale;
+
   const PartyAvatar({
     super.key,
     required this.name,
     required this.size,
     this.image,
     this.imagePath,
+    this.pale = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final image = this.image;
     if (image == null && imagePath == null) {
+      final fill = partyInitialFill(name);
+      final dark = YiviPalette.of(context).isDark;
       return Semantics(
         label: name,
         child: Container(
@@ -82,11 +96,19 @@ class PartyAvatar extends StatelessWidget {
           height: size,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: partyInitialFill(name),
+            color: pale ? fill.withValues(alpha: dark ? 0.45 : 0.14) : fill,
             shape: BoxShape.circle,
           ),
           child: ExcludeSemantics(
-            child: PartyInitial(name: name, size: size),
+            child: PartyInitial(
+              name: name,
+              size: size,
+              color: !pale
+                  ? Colors.white
+                  : dark
+                  ? Color.lerp(fill, Colors.white, 0.6)!
+                  : fill,
+            ),
           ),
         ),
       );

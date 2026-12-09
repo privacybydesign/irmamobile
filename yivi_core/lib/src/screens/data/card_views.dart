@@ -168,14 +168,14 @@ class _Nudge extends StatelessWidget {
 String? _paneCardHash(String? selected, List<Credential> cards) =>
     cards.any((c) => c.hash == selected) ? selected : cards.firstOrNull?.hash;
 
-/// The cards as rows from edge to edge, right on the page: a row a card,
-/// its picture, name and hint, with a line between the rows. Hold a row to
-/// drag it to another place.
+/// The cards as rows of one band from edge to edge, as the Add data sheet's
+/// list: a row a card, its picture, name and hint, with a line between the
+/// rows. Hold a row to drag it to another place.
 class _ListView extends ConsumerWidget {
   final List<Credential> cards;
   final Map<String, String> hintTexts;
 
-  /// The rows' width: the whole scroll view's.
+  /// The band's width: the whole scroll view's.
   final double width;
 
   /// Where the rows' content starts and ends: the content column's side, so
@@ -226,58 +226,74 @@ class _ListView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final palette = YiviPalette.of(context);
     final onMove = _reorder(ref);
     final row = rowHeight(
       context,
       matchLine: results.values.any(_ListRow.hasMatchLine),
     );
-    // The rows lie right on the page: no band, no hairlines round it.
+    // A hairline above and below the band in light mode, as the Add data
+    // sheet's (SliverInsetGroup.fullWidth); the rows paint inside them.
+    final edge = palette.isDark ? 0.0 : 1.0;
     return RowHighlightGroup(
-      child: DragToArrange(
-        keys: [for (final c in cards) c.hash],
-        size: Size(width, cards.length * row),
-        slotWidth: width,
-        slotHeight: row,
-        slot: (i) => Offset(0, i * row),
-        indexAt: (at) => (at.dy / row).round(),
-        enabled: arrangeable,
-        slide: _slideForFlight(),
-        curve: IssuanceFlight.curve,
-        onMove: onMove,
-        // A row lifts square, as wide as the list.
-        liftRadius: BorderRadius.zero,
-        builder: (context, i) {
-          final c = cards[i];
-          return CardSlot(
-            hash: c.hash,
-            view: CardSlotView.list,
-            // Nothing lands in a search result.
-            flightTarget: i == 0 && results.isEmpty,
-            child: IssuanceFlightHidden(
-              hash: c.hash,
-              child: RowHighlightSlot(
-                index: i,
-                child: _ListRow(
-                  credential: c,
-                  hintText: hintTexts[c.hash],
-                  inset: inset,
-                  last: i == cards.length - 1,
-                  selected: c.hash == openHash,
-                  query: query,
-                  result: results[c.hash],
-                  moves: arrangeable
-                      ? moveActions(
-                          context,
-                          index: i,
-                          count: cards.length,
-                          onMove: onMove,
-                        )
-                      : null,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: palette.surface,
+          border: palette.isDark
+              ? null
+              : Border.symmetric(
+                  horizontal: BorderSide(color: palette.divider),
                 ),
-              ),
-            ),
-          );
-        },
+        ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: edge),
+          child: DragToArrange(
+            keys: [for (final c in cards) c.hash],
+            size: Size(width, cards.length * row),
+            slotWidth: width,
+            slotHeight: row,
+            slot: (i) => Offset(0, i * row),
+            indexAt: (at) => (at.dy / row).round(),
+            enabled: arrangeable,
+            slide: _slideForFlight(),
+            curve: IssuanceFlight.curve,
+            onMove: onMove,
+            // A row lifts square, as wide as the band.
+            liftRadius: BorderRadius.zero,
+            builder: (context, i) {
+              final c = cards[i];
+              return CardSlot(
+                hash: c.hash,
+                view: CardSlotView.list,
+                // Nothing lands in a search result.
+                flightTarget: i == 0 && results.isEmpty,
+                child: IssuanceFlightHidden(
+                  hash: c.hash,
+                  child: RowHighlightSlot(
+                    index: i,
+                    child: _ListRow(
+                      credential: c,
+                      hintText: hintTexts[c.hash],
+                      inset: inset,
+                      last: i == cards.length - 1,
+                      selected: c.hash == openHash,
+                      query: query,
+                      result: results[c.hash],
+                      moves: arrangeable
+                          ? moveActions(
+                              context,
+                              index: i,
+                              count: cards.length,
+                              onMove: onMove,
+                            )
+                          : null,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
       ),
     );
   }
@@ -398,9 +414,7 @@ class _ListRow extends StatelessWidget {
       matchText: match?.plainText(context),
       found: result?.hits.firstOrNull?.field.claimKey,
       pressDepth: 0,
-      // On the page's own colour; the card in the pane lifts to the
-      // surface colour (the tint is the page colour in light mode).
-      rowFill: selected ? palette.surface : palette.background,
+      rowFill: selected ? palette.tint : palette.surface,
       moves: moves,
       child: Stack(
         fit: StackFit.expand,
@@ -446,9 +460,7 @@ class _ListRow extends StatelessWidget {
               end: 0,
               bottom: 0,
               height: 1,
-              child: RowLine.below(
-                child: ColoredBox(color: palette.pageDivider),
-              ),
+              child: RowLine.below(child: ColoredBox(color: palette.divider)),
             ),
         ],
       ),

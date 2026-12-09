@@ -86,6 +86,7 @@ class ActivityPartyLogo extends StatelessWidget {
       image: party.logo,
       imagePath: party.logoPath,
       size: ring == null ? size : size - 4,
+      pale: true,
     );
     if (ring == null) return avatar;
     return Container(
