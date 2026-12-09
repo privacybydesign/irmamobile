@@ -9,6 +9,7 @@ import "../../theme/yivi_motion.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../../util/text_fit.dart";
+import "../feedback/spinner.dart";
 import "../surfaces/count_badge.dart";
 import "press_scale.dart";
 
@@ -151,7 +152,8 @@ class PrimaryPillButton extends StatelessWidget {
                       mainAxisSize: bar ? MainAxisSize.min : MainAxisSize.max,
                       spacing: YiviSpace.x8,
                       children: [
-                        ?leading,
+                        if (leading case final leading?)
+                          ButtonLabelColor(color: style.color!, child: leading),
                         Flexible(child: text),
                       ],
                     ),

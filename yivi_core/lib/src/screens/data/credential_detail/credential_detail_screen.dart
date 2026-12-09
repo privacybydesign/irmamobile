@@ -31,6 +31,7 @@ import "../../../widgets/surfaces/card_notice.dart";
 import "../../../widgets/surfaces/surface_card.dart";
 import "../../../widgets/text/section_header.dart";
 import "../../add_data/add_data_sheet.dart";
+import "../../session/issuance/issuer_source_line.dart";
 import "../../session/issuance/sheet_card_title.dart";
 import "../../session/requestor/requestor_card.dart";
 import "../../session/requestor/requestor_trust_page.dart";
@@ -326,10 +327,18 @@ class _Title extends StatelessWidget {
             style: palette.display(size, weight: FontWeight.w700),
           ),
         ),
-        Text(
-          credential.issuer.name,
-          textAlign: align,
-          style: palette.body(14).copyWith(color: palette.secondaryText),
+        // Who issued it, as the question whether to add it says: the logo
+        // with its trust badge and the name; a button to the issuer's page.
+        // No hero: the issuer's card further down has the page's own.
+        IssuerSourceLine.issuer(
+          key: const Key("credential_detail_issuer_line"),
+          issuer: credential.issuer,
+          centred: centred,
+          onTap: () => pushRequestorTrustPage(
+            context: context,
+            requestor: credential.issuer,
+            issuer: true,
+          ),
         ),
       ],
     );
@@ -517,10 +526,9 @@ class _Details extends ConsumerWidget {
         heading("wallet.detail.details"),
         SurfaceCard(
           clipBehavior: Clip.antiAlias,
-          padding: const EdgeInsets.symmetric(
-            horizontal: YiviSpace.x16,
-            vertical: YiviSpace.x4,
-          ),
+          // The rows keep their own room above and below (an iOS grouped
+          // list).
+          padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
           child: _FoundField(
             found: foundLabel == null ? null : found,
             builder: (key) => CardAttributeList(
@@ -528,6 +536,7 @@ class _Details extends ConsumerWidget {
               credentialId: credential.credentialId,
               namespaced: credential.isMdoc,
               showDividers: true,
+              grouped: true,
               found: foundLabel == null ? null : found,
               foundQuery: foundQuery,
               foundKey: key,

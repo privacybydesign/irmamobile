@@ -12,6 +12,7 @@ import "../../providers/email_linking_provider.dart";
 import "../../providers/irma_repository_provider.dart";
 import "../../providers/preferences_provider.dart";
 import "../../routing/navigation.dart";
+import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_tone.dart";
 import "../../util/i18n.dart";
 import "../../util/language.dart";
@@ -193,6 +194,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 InternalLinkTile(
                   key: const Key("link_email_link"),
                   iconData: Icons.mail_outline_rounded,
+                  iconFill: YiviPalette.of(context).squareBlue,
                   labelTranslationKey: "settings.link_email",
                   onTap: () => secureApp(context),
                 ),
@@ -200,6 +202,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 key: const Key("change_language_link"),
                 isLink: false,
                 iconData: Icons.language_rounded,
+                iconFill: YiviPalette.of(context).squareGreen,
                 labelTranslationKey: "settings.language",
                 value: language,
                 onTap: context.pushLanguageSettingsScreen,
@@ -207,6 +210,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               InternalLinkTile(
                 key: const Key("change_pin_link"),
                 iconData: Icons.lock_outline_rounded,
+                iconFill: YiviPalette.of(context).squareRose,
                 labelTranslationKey: "settings.change_pin",
                 onTap: context.pushChangePinScreen,
               ),
@@ -214,6 +218,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 isLink: false,
                 key: const Key("delete_link"),
                 iconData: Icons.delete_outline_rounded,
+                iconFill: YiviPalette.of(context).squareDanger,
                 danger: true,
                 labelTranslationKey: "settings.delete",
                 onTap: () => showConfirmDeleteDialog(context),

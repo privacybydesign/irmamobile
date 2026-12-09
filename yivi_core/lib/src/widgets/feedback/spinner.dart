@@ -14,12 +14,19 @@ class Spinner extends StatelessWidget {
   /// A faint ring behind the arc, for a spinner that stands alone.
   final bool track;
 
-  const Spinner({super.key, this.size, this.color, this.track = false});
+  /// In the colour of the label of the button it is on.
+  final bool _onButton;
 
-  /// White, for on a filled pill button.
+  const Spinner({super.key, this.size, this.color, this.track = false})
+    : _onButton = false;
+
+  /// For on a pill button, in its label's colour: white on the red, the
+  /// grey of the label on a button that is busy (and so not pressable),
+  /// where white vanished into the light fill.
   const Spinner.onButton({super.key, this.size = 18})
-    : color = const Color(0xFFFFFFFF),
-      track = false;
+    : color = null,
+      track = false,
+      _onButton = true;
 
   /// The stroke for a spinner [size] wide.
   static double strokeFor(double size) => size < 16
@@ -32,7 +39,11 @@ class Spinner extends StatelessWidget {
   Widget build(BuildContext context) {
     final spinner = CircularProgressIndicator(
       strokeWidth: strokeFor(size ?? 36),
-      color: color,
+      color:
+          color ??
+          (_onButton
+              ? ButtonLabelColor.maybeOf(context) ?? const Color(0xFFFFFFFF)
+              : null),
       backgroundColor: track ? YiviPalette.of(context).outline : null,
     );
     final side = size;
@@ -40,4 +51,22 @@ class Spinner extends StatelessWidget {
         ? spinner
         : SizedBox.square(dimension: side, child: spinner);
   }
+}
+
+/// The colour of a button's label, for a [Spinner.onButton] beside it.
+class ButtonLabelColor extends InheritedWidget {
+  final Color color;
+
+  const ButtonLabelColor({
+    super.key,
+    required this.color,
+    required super.child,
+  });
+
+  static Color? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ButtonLabelColor>()?.color;
+
+  @override
+  bool updateShouldNotify(ButtonLabelColor oldWidget) =>
+      color != oldWidget.color;
 }

@@ -341,9 +341,15 @@ void main() {
           )
           .onSubmit("1234");
       await _settle(tester);
-      // No blank page with a spinner while the code is checked.
+      // No blank page with a spinner while the code is checked: the page
+      // stays, its button turning (the only spinner).
       expect(find.byType(OpenID4VCIPreAuthTxCodeScreen), findsOneWidget);
-      expect(_spinner, findsNothing);
+      final inButton = find.descendant(
+        of: find.byKey(const Key("openid4vci_tx_code_continue")),
+        matching: _spinner,
+      );
+      expect(inButton, findsOneWidget);
+      expect(_spinner, findsOneWidget);
 
       h.emit(_issuance(SessionStatus.requestPermission));
       await pumpFrames(tester, const Duration(milliseconds: 150));

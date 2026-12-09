@@ -14,7 +14,7 @@ class YiviPalette {
   /// variant black. Under a [YiviPaletteScope] of a sheet: the sheet.
   ///
   /// In the dark variant every layer is lighter than the one it lies on:
-  /// [background] < [surface] = [sheet] < [raised], [surface] < [tint],
+  /// [background] < [sheet] < [surface] = [raised], [surface] < [tint],
   /// [raised] < [raisedTint]. A sheet's content gets the raised levels
   /// through [YiviPaletteScope] ([darkOnSheet]). In the light variant the
   /// sheet is the page colour, white cards on both, so nothing needs a
@@ -252,7 +252,9 @@ class YiviPalette {
     tint: Color(0xFF2C2C2E),
     surface: Color(0xFF1C1C1E),
     sheet: Color(0xFF141416),
-    raised: Color(0xFF262628),
+    // iOS's secondary grouped background, as [surface]: a card on a sheet
+    // is one step above the sheet's own colour.
+    raised: Color(0xFF1C1C1E),
     raisedTint: Color(0xFF3A3A3C),
     text: Color(0xFFF2F2F4),
     heading: Color(0xFFD9D6D4),
@@ -387,6 +389,18 @@ class YiviPalette {
   /// [successText] in light mode; in dark mode the same text green, 6.3:1
   /// on the dark green.
   Color get successPillInk => isDark ? darkTextGreen : successText;
+
+  /// The coloured squares of the More tab and Settings rows (as iOS
+  /// Settings), each with a white icon: grey (the Increase Contrast edge),
+  /// amber, rose (the brand red; in dark [selectedTab]), green
+  /// ([successMark]), blue (the light [link]) and danger red (the light
+  /// [danger]; in dark [dangerFill]).
+  Color get squareGrey => const Color(0xFF7F8387);
+  Color get squareAmber => const Color(0xFFEBA73B);
+  Color get squareRose => isDark ? selectedTab : primary;
+  Color get squareGreen => successMark;
+  Color get squareBlue => light.link;
+  Color get squareDanger => isDark ? dangerFill : light.danger;
 
   /// The one green for text in dark mode; marks stay [successMark].
   static const darkTextGreen = Color(0xFF30C86A);

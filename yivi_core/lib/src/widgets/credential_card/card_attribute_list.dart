@@ -99,6 +99,13 @@ class CardAttributeList extends StatelessWidget {
   // element, not a part of the credential, so it never gets a level.
   final bool namespaced;
 
+  /// The rows as an iOS inset-grouped list (Settings, Contacts): at least
+  /// 44 high, a label over its value about 60 (8 above and below), 2
+  /// between a label and its value.
+  /// The card around the list then has no padding of its own above and
+  /// below. Off: the tighter rows of the share and add screens.
+  final bool grouped;
+
   const CardAttributeList(
     this.attributes, {
     this.compareTo,
@@ -119,6 +126,7 @@ class CardAttributeList extends StatelessWidget {
     this.foundQuery = "",
     this.foundKey,
     this.namespaced = false,
+    this.grouped = false,
   });
 
   @override
@@ -145,6 +153,7 @@ class CardAttributeList extends StatelessWidget {
       mismatchedTag: mismatchedTag,
       hideLabel: attributes.length == 1 ? hideLabel : null,
       keptLabel: keptLabel,
+      grouped: grouped,
     );
     return _NestedList(nodes: nodes, ctx: ctx);
   }

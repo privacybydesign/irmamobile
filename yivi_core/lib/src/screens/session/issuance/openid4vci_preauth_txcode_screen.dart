@@ -10,6 +10,8 @@ import "../../../theme/yivi_space.dart";
 import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/bars/action_bar.dart";
+import "../../../widgets/buttons/pill_buttons.dart";
+import "../../../widgets/feedback/spinner.dart";
 import "../../../widgets/input/pill_text_field.dart";
 import "../../../widgets/sheet/sheet.dart";
 import "../../../widgets/sheet/sheet_actions.dart";
@@ -61,10 +63,35 @@ class _OpenID4VCIPreAuthTxCodeScreenState
   }
 
   /// Sends [code]; the keyboard goes down while it is checked, so it is
-  /// gone as the next page comes in. A wrong code brings it back.
+  /// gone as the next page comes in. A wrong code brings it back. Not again
+  /// while one is being checked.
   void _submit(String code) {
+    if (_checking) return;
     _focusNode.unfocus();
+    setState(() => _sent = true);
     widget.onSubmit(code);
+  }
+
+  /// A code was sent and no answer came yet: from the tap itself, before Go
+  /// marks the session as waiting.
+  bool _sent = false;
+
+  /// The code sent is being checked: the button shows a spinner.
+  bool _checking = false;
+
+  /// The code can be sent: complete when its length is known, else not
+  /// empty.
+  bool get _ready {
+    final length = widget.transactionCodeParameters.length;
+    final text = _textController.text;
+    return length == null ? text.isNotEmpty : text.length == length;
+  }
+
+  /// The button follows the typing only when it turns ready or not: the
+  /// digits themselves don't rebuild the page.
+  bool _wasReady = false;
+  void _onChanged(String _) {
+    if (_ready != _wasReady) setState(() => _wasReady = _ready);
   }
 
   bool get _isNumeric =>
@@ -112,6 +139,8 @@ class _OpenID4VCIPreAuthTxCodeScreenState
       final nextAttempts = next.value?.remainingTxCodeAttempts;
       if (nextAttempts != null && nextAttempts != prevAttempts) {
         _textController.clear();
+        _wasReady = false;
+        _sent = false;
         _focusNode.requestFocus();
       }
     });
@@ -134,6 +163,15 @@ class _OpenID4VCIPreAuthTxCodeScreenState
         .value
         ?.remainingTxCodeAttempts;
     final codeInvalid = remainingAttempts != null;
+    _checking =
+        _sent ||
+        ref.watch(sessionAwaitingInteractionProvider(widget.sessionId));
+    final continueLabel = context.tr(
+      "issuance.pre-authorized_code.tx_code_screen.continue",
+    );
+    final onContinue = _ready && !_checking
+        ? () => _submit(_textController.text)
+        : null;
 
     final form = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -175,27 +213,23 @@ class _OpenID4VCIPreAuthTxCodeScreenState
     );
 
     if (widget.inSheet) {
-      final continueLabel = context.tr(
-        "issuance.pre-authorized_code.tx_code_screen.continue",
-      );
       return SheetPage.scroll(
         key: const Key("sheet_openid4vci_tx_code"),
         title: SheetTitle(
           context.tr("issuance.pre-authorized_code.tx_code_screen.title"),
         ),
-        // Left by dragging its header down: no close button.
-        exits: SheetExits(onBack: widget.onDismiss, close: SheetClose.none),
+        // The close button, as on the offer that comes in over this page:
+        // it stays put while the offer slides in.
+        exits: SheetExits(onBack: widget.onDismiss),
         padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
-        // A code of a known length is sent once it is complete.
-        action: length != null
-            ? null
-            : SheetAction(
-                key: const Key("sheet_openid4vci_tx_code_continue"),
-                label: continueLabel,
-                onTap: _textController.text.isNotEmpty
-                    ? () => _submit(_textController.text)
-                    : null,
-              ),
+        // A code of a known length is also sent by itself once complete;
+        // while it is checked the button turns, as on the e-mail code step.
+        action: SheetAction(
+          key: const Key("sheet_openid4vci_tx_code_continue"),
+          label: continueLabel,
+          busy: _checking,
+          onTap: onContinue,
+        ),
         child: Padding(
           padding: const EdgeInsets.only(top: YiviSpace.x16),
           child: form,
@@ -206,7 +240,16 @@ class _OpenID4VCIPreAuthTxCodeScreenState
     return SessionScaffold(
       appBarTitle: "issuance.pre-authorized_code.tx_code_screen.title",
       onDismiss: widget.onDismiss,
-      bottomNavigationBar: _buildBottomBar(context, length),
+      bottomNavigationBar: ActionBar(
+        actions: [
+          PrimaryPillButton(
+            key: const Key("openid4vci_tx_code_continue"),
+            label: continueLabel,
+            onPressed: onContinue,
+            leading: _checking ? const Spinner.onButton() : null,
+          ),
+        ],
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
@@ -240,7 +283,12 @@ class _OpenID4VCIPreAuthTxCodeScreenState
           invalid: codeInvalid,
           keyboardType: _keyboardType,
           inputFormatters: _inputFormatters,
+          onChanged: _onChanged,
           onCompleted: _submit,
+          // Enter on a hardware keyboard.
+          onSubmitted: (code) {
+            if (_ready) _submit(code);
+          },
         ),
       );
     }
@@ -275,23 +323,11 @@ class _OpenID4VCIPreAuthTxCodeScreenState
             codeInvalid ? palette.danger : palette.link,
           ),
         ),
-        onChanged: (_) => setState(() {}),
+        onChanged: _onChanged,
         onSubmitted: (value) {
           if (value.isNotEmpty) _submit(value);
         },
       ),
-    );
-  }
-
-  /// A code of a known length is sent once it is complete: no button.
-  /// Leaving is the close button's.
-  Widget? _buildBottomBar(BuildContext context, int? length) {
-    if (length != null) return null;
-    return ActionBar.single(
-      label: context.tr("issuance.pre-authorized_code.tx_code_screen.continue"),
-      onTap: _textController.text.isNotEmpty
-          ? () => _submit(_textController.text)
-          : null,
     );
   }
 }

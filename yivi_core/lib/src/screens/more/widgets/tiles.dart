@@ -11,11 +11,16 @@ import "../../../widgets/surfaces/list_row.dart";
 
 class ShareLinkTile extends StatelessWidget {
   final IconData iconData;
+
+  /// The colour of the icon's square, with a white icon (as iOS Settings);
+  /// null: the quiet tinted square.
+  final Color? iconFill;
   final String labelTranslationKey;
   final String shareTextKey;
 
   const ShareLinkTile({
     super.key,
+    this.iconFill,
     required this.iconData,
     required this.labelTranslationKey,
     required this.shareTextKey,
@@ -25,6 +30,7 @@ class ShareLinkTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Tile(
       iconData: iconData,
+      iconFill: iconFill,
       labelTranslationKey: labelTranslationKey,
       onTap: () {
         final RenderBox box = context.findRenderObject() as RenderBox;
@@ -41,11 +47,16 @@ class ShareLinkTile extends StatelessWidget {
 
 class ExternalLinkTile extends StatelessWidget {
   final IconData? iconData;
+
+  /// The colour of the icon's square, with a white icon (as iOS Settings);
+  /// null: the quiet tinted square.
+  final Color? iconFill;
   final String labelTranslationKey;
   final String urlLinkKey;
 
   const ExternalLinkTile({
     super.key,
+    this.iconFill,
     this.iconData,
     required this.labelTranslationKey,
     required this.urlLinkKey,
@@ -55,6 +66,7 @@ class ExternalLinkTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Tile(
       iconData: iconData,
+      iconFill: iconFill,
       labelTranslationKey: labelTranslationKey,
       onTap: () {
         try {
@@ -70,6 +82,10 @@ class ExternalLinkTile extends StatelessWidget {
 
 class InternalLinkTile extends StatelessWidget {
   final IconData? iconData;
+
+  /// The colour of the icon's square, with a white icon (as iOS Settings);
+  /// null: the quiet tinted square.
+  final Color? iconFill;
   final String labelTranslationKey;
   final Function() onTap;
 
@@ -78,6 +94,7 @@ class InternalLinkTile extends StatelessWidget {
 
   const InternalLinkTile({
     super.key,
+    this.iconFill,
     this.iconData,
     required this.labelTranslationKey,
     required this.onTap,
@@ -89,6 +106,7 @@ class InternalLinkTile extends StatelessWidget {
     return Tile(
       isLink: false,
       iconData: iconData,
+      iconFill: iconFill,
       labelTranslationKey: labelTranslationKey,
       onTap: onTap,
       selected: selected,
@@ -98,6 +116,10 @@ class InternalLinkTile extends StatelessWidget {
 
 class ToggleTile extends StatelessWidget {
   final IconData? iconData;
+
+  /// The colour of the icon's square, with a white icon (as iOS Settings);
+  /// null: the quiet tinted square.
+  final Color? iconFill;
   final String labelTranslationKey;
 
   /// Grey text under the label that explains the setting.
@@ -113,6 +135,7 @@ class ToggleTile extends StatelessWidget {
 
   const ToggleTile({
     super.key,
+    this.iconFill,
     this.iconData,
     required this.labelTranslationKey,
     this.subtitleTranslationKey,
@@ -139,6 +162,7 @@ class ToggleTile extends StatelessWidget {
       child: Tile(
         isLink: false,
         iconData: iconData,
+        iconFill: iconFill,
         labelTranslationKey: labelTranslationKey,
         subtitleTranslationKey: subtitleTranslationKey,
         indent: indent,
@@ -161,6 +185,10 @@ class ToggleTile extends StatelessWidget {
 
 class Tile extends StatelessWidget {
   final IconData? iconData;
+
+  /// The colour of the icon's square, with a white icon (as iOS Settings);
+  /// null: the quiet tinted square.
+  final Color? iconFill;
   final String labelTranslationKey;
 
   /// Grey text under the label.
@@ -188,6 +216,7 @@ class Tile extends StatelessWidget {
 
   const Tile({
     super.key,
+    this.iconFill,
     this.iconData,
     required this.labelTranslationKey,
     this.subtitleTranslationKey,
@@ -204,7 +233,11 @@ class Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final (Color squareFill, Color iconColor) = danger
+    final fill = iconFill;
+    final (Color squareFill, Color iconColor) = fill != null
+        // Its own colour, also on a selected row.
+        ? (fill, const Color(0xFFFFFFFF))
+        : danger
         ? (palette.errorSurface, palette.danger)
         // On the tinted row the icon square is white; in dark one step
         // lighter than the row.

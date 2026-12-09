@@ -58,6 +58,9 @@ class ContactCodeField extends StatelessWidget {
   final SmsRetriever? smsRetriever;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onCompleted;
+
+  /// Enter (on a hardware keyboard) or the keyboard's done key.
+  final ValueChanged<String>? onSubmitted;
   final String labelKey;
   final TextInputType keyboardType;
   final List<TextInputFormatter>? inputFormatters;
@@ -86,6 +89,7 @@ class ContactCodeField extends StatelessWidget {
     this.smsRetriever,
     this.onChanged,
     this.onCompleted,
+    this.onSubmitted,
     this.labelKey = "embedded_issuance.code_label",
     this.keyboardType = TextInputType.text,
     this.inputFormatters,
@@ -127,40 +131,102 @@ class ContactCodeField extends StatelessWidget {
                 ? ((constraints.maxWidth - width * length) / (length - 1))
                       .clamp(_gap, double.infinity)
                 : _gap;
-            return Pinput(
-              key: fieldKey,
-              controller: controller,
-              focusNode: focusNode,
-              smsRetriever: smsRetriever,
-              keyboardType: keyboardType,
-              inputFormatters: inputFormatters ?? const [],
-              textCapitalization: .characters,
-              autofocus: true,
-              length: length,
-              mainAxisAlignment: spread || start ? .start : .center,
-              separatorBuilder: (_) => SizedBox(width: gap),
-              defaultPinTheme: box(
-                invalid ? palette.danger : palette.outline,
-                width,
+            return Focus(
+              // Only listens: the boxes' own field keeps the focus.
+              canRequestFocus: false,
+              skipTraversal: true,
+              onKeyEvent: (_, event) => _onKey(event),
+              child: Pinput(
+                key: fieldKey,
+                controller: controller,
+                focusNode: focusNode,
+                smsRetriever: smsRetriever,
+                keyboardType: keyboardType,
+                inputFormatters: inputFormatters ?? const [],
+                textCapitalization: .characters,
+                autofocus: true,
+                length: length,
+                mainAxisAlignment: spread || start ? .start : .center,
+                separatorBuilder: (_) => SizedBox(width: gap),
+                defaultPinTheme: box(
+                  invalid ? palette.danger : palette.outline,
+                  width,
+                ),
+                focusedPinTheme: box(
+                  invalid ? palette.danger : palette.link,
+                  width,
+                ),
+                errorPinTheme: box(palette.danger, width),
+                forceErrorState: invalid,
+                cursor: Container(width: 2, height: 26, color: palette.link),
+                onChanged: onChanged,
+                onCompleted: onCompleted,
+                onSubmitted: onSubmitted,
+                // A digit shows the moment it is typed, as in the system's
+                // code fields: no growing in, no fading outline.
+                pinAnimationType: .none,
+                animationDuration: Duration.zero,
+                // The keyboard already gives feedback on every key; Pinput's
+                // own on top of it made each digit buzz twice.
+                hapticFeedbackType: .disabled,
               ),
-              focusedPinTheme: box(
-                invalid ? palette.danger : palette.link,
-                width,
-              ),
-              errorPinTheme: box(palette.danger, width),
-              forceErrorState: invalid,
-              cursor: Container(width: 2, height: 26, color: palette.link),
-              onChanged: onChanged,
-              onCompleted: onCompleted,
-              pinAnimationType: .scale,
-              // The keyboard already gives feedback on every key; Pinput's
-              // own on top of it made each digit buzz twice.
-              hapticFeedbackType: .disabled,
             );
           },
         ),
       ],
     );
+  }
+}
+
+extension on ContactCodeField {
+  /// Whether [char] can go in the boxes: a digit in a numeric code, else a
+  /// letter or a digit.
+  bool _takes(String char) {
+    final numeric =
+        keyboardType == TextInputType.number ||
+        (inputFormatters?.contains(FilteringTextInputFormatter.digitsOnly) ??
+            false);
+    return numeric
+        ? RegExp(r"^[0-9]$").hasMatch(char)
+        : RegExp(r"^[A-Za-z0-9]$").hasMatch(char);
+  }
+
+  /// A hardware keyboard (an iPad's, a simulator's, Bluetooth): a digit
+  /// goes in the next box, Backspace empties the last, Enter sends a
+  /// complete code. Done here, on the key itself, so a key never depends
+  /// on the platform's text input reaching the hidden field under the
+  /// boxes (on iOS it did not); handled keys don't reach it as well, so
+  /// nothing is typed twice. With a modifier (paste, select all) the key
+  /// goes on as usual.
+  KeyEventResult _onKey(KeyEvent event) {
+    if (event is KeyUpEvent) return KeyEventResult.ignored;
+    final keyboard = HardwareKeyboard.instance;
+    if (keyboard.isMetaPressed ||
+        keyboard.isControlPressed ||
+        keyboard.isAltPressed) {
+      return KeyEventResult.ignored;
+    }
+    final text = controller.text;
+    final key = event.logicalKey;
+    void set(String next) => controller.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: next.length),
+    );
+    if (key == LogicalKeyboardKey.backspace) {
+      if (text.isNotEmpty) set(text.substring(0, text.length - 1));
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter) {
+      if (text.length == length) onSubmitted?.call(text);
+      return KeyEventResult.handled;
+    }
+    final char = event.character;
+    if (char == null || char.length != 1 || !_takes(char)) {
+      return KeyEventResult.ignored;
+    }
+    if (text.length < length) set(text + char);
+    return KeyEventResult.handled;
   }
 }
 

@@ -113,6 +113,15 @@ final class IssueFlowState {
   /// OpenID4VCI sessions whose login page in the browser was opened.
   final Set<int> authOpened;
 
+  /// The transaction code the issuance asked for, while its page is shown:
+  /// also while the code is checked, and under the offer until the offer
+  /// has slid in over it ([IssueFlowController.txCodeCovered]).
+  final SessionTxCode? txCode;
+
+  /// The offer has slid in over the transaction code's page, which has
+  /// gone: the code is used.
+  final bool txCodeGone;
+
   const IssueFlowState({
     this.stack = const [],
     this.direct = false,
@@ -120,6 +129,8 @@ final class IssueFlowState {
     this.granted = false,
     this.lastOffer,
     this.authOpened = const {},
+    this.txCode,
+    this.txCodeGone = false,
   });
 
   T? _last<T extends IssueStep>() => stack.whereType<T>().lastOrNull;
@@ -182,6 +193,8 @@ final class IssueFlowState {
     bool? granted,
     SessionState? Function()? lastOffer,
     Set<int>? authOpened,
+    SessionTxCode? Function()? txCode,
+    bool? txCodeGone,
   }) => IssueFlowState(
     stack: stack ?? this.stack,
     direct: direct ?? this.direct,
@@ -189,6 +202,8 @@ final class IssueFlowState {
     granted: granted ?? this.granted,
     lastOffer: lastOffer == null ? this.lastOffer : lastOffer(),
     authOpened: authOpened ?? this.authOpened,
+    txCode: txCode == null ? this.txCode : txCode(),
+    txCodeGone: txCodeGone ?? this.txCodeGone,
   );
 }
 
@@ -372,6 +387,8 @@ class IssueFlowController extends Notifier<IssueFlowState>
     stack: _below<IssueSessionStep>(s.stack),
     granted: false,
     lastOffer: () => null,
+    txCode: () => null,
+    txCodeGone: false,
   );
 
   /// Only the details are left of the steps: none of the steps that prove
@@ -631,8 +648,18 @@ class IssueFlowController extends Notifier<IssueFlowState>
         ],
         granted: false,
         lastOffer: () => null,
+        txCode: () => null,
+        txCodeGone: false,
       ),
     );
+  }
+
+  /// The offer has slid in over the transaction code's page: that page
+  /// goes, so back from the offer (or a swipe) does not show it again; the
+  /// code is used.
+  void txCodeCovered() {
+    if (!ref.mounted || state.txCode == null || state.txCodeGone) return;
+    _set(state.copyWith(txCodeGone: true));
   }
 
   /// "Add" on the offer, once.
@@ -665,6 +692,10 @@ class IssueFlowController extends Notifier<IssueFlowState>
   void _onSession(SessionView? previous, SessionView next) {
     if (next is SessionOffer) {
       _set(state.copyWith(lastOffer: () => next.state));
+    }
+    // The code's page, kept as it was while the code is checked.
+    if (next is SessionTxCode) {
+      _set(state.copyWith(txCode: () => next));
     }
     // Only what a state of the session says: not before the first one, and
     // not while a tap waits for Go's answer (the page stays as it was).

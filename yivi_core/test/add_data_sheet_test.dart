@@ -1,6 +1,7 @@
 import "dart:async";
 
 import "package:flutter/cupertino.dart" show CupertinoIcons;
+import "package:flutter/services.dart" show LogicalKeyboardKey;
 import "package:flutter_i18n/flutter_i18n_delegate.dart";
 import "package:flutter_i18n/loaders/file_translation_loader.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
@@ -762,14 +763,20 @@ void main() {
       final add = find.byKey(const Key("sheet_issue_add"));
       final before = calls.interactions.length;
       await tester.tap(add);
-      // irmago is adding the card: the page does not change.
+      // irmago is adding the card: the page does not change, only Add is
+      // under way (its spinner is the only one).
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 16));
         expect(find.byKey(const Key("issuance_title")), findsOneWidget);
         expect(add, findsOneWidget);
+        final inAdd = find
+            .descendant(of: add, matching: find.byType(Spinner))
+            .evaluate()
+            .length;
+        expect(inAdd, greaterThan(0));
         expect(
           find.descendant(of: _sheet, matching: find.byType(Spinner)),
-          findsNothing,
+          findsNWidgets(inAdd),
         );
       }
       await tester.tap(add);
@@ -777,8 +784,72 @@ void main() {
       expect(calls.interactions.length, before + 1);
 
       nested.add(issuance(SessionStatus.success));
+      // Go's answer: Add stays under way, not back to Add for a moment.
+      await tester.pump();
+      expect(
+        find.descendant(of: add, matching: find.byType(Spinner)),
+        findsWidgets,
+      );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key("sheet_added_text")), findsOneWidget);
+    });
+
+    testWidgets("the offer's card is the card as it will be: its template "
+        "filled with the offered values, no empty slots", (tester) async {
+      final (_, nested) = await openWebsite(tester);
+      comeBack(tester);
+      nested.add(issuance(SessionStatus.requestPermission));
+      await tester.pumpAndSettle();
+      final hero = tester.widget<CredentialCardArt>(
+        find.byKey(const Key("issuance_hero")),
+      );
+      expect(hero.placeholders, isFalse);
+      expect(hero.credential.attributes, personalCard.attributes);
+      expect(hero.credential.attributes.every((a) => a.value != null), isTrue);
+    });
+
+    testWidgets("no PIN: Success comes in over the offer in one move, Add "
+        "fading out and Success's button in", (tester) async {
+      final (_, nested) = await openWebsite(tester);
+      comeBack(tester);
+      nested.add(issuance(SessionStatus.requestPermission));
+      await tester.pumpAndSettle();
+      final add = find.byKey(const Key("sheet_issue_add"));
+      await tester.tap(add);
+      await tester.pump();
+      nested.add(issuance(SessionStatus.success));
+      await tester.pump();
+      // Through the slide: the offer with Add (still under way) fades its
+      // button out, Success's fades in; never Success's in Add's place at
+      // once.
+      Iterable<double> fadesOf(Finder f) => tester
+          .widgetList<FadeTransition>(
+            find.ancestor(of: f, matching: find.byType(FadeTransition)),
+          )
+          .map((t) => t.opacity.value);
+      var addFaded = false;
+      var doneFaded = false;
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+        if (add.evaluate().isNotEmpty &&
+            fadesOf(add.last).any((o) => o > 0 && o < 1)) {
+          addFaded = true;
+          expect(
+            find.descendant(of: add.last, matching: find.byType(Spinner)),
+            findsWidgets,
+          );
+        }
+        final done = find.byKey(const Key("sheet_done"));
+        if (done.evaluate().isNotEmpty &&
+            fadesOf(done.last).any((o) => o > 0 && o < 1)) {
+          doneFaded = true;
+        }
+      }
+      expect(addFaded, isTrue);
+      expect(doneFaded, isTrue);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key("issuance_title")), findsNothing);
+      expect(find.byKey(const Key("sheet_done")).hitTestable(), findsOneWidget);
     });
 
     testWidgets("scrolled, no issuer row under the bar", (tester) async {
@@ -1473,6 +1544,128 @@ void main() {
         await tester.tap(find.bySemanticsLabel("Go back").last);
         await _pumpFor(tester);
         expect(ofType(calls, UserInteractionType.dismiss), hasLength(1));
+      });
+
+      testWidgets("a transaction code: each digit shows at once; while the "
+          "code is checked the button spins", (tester) async {
+        await start(
+          tester,
+          openId(SessionStatus.requestPreAuthorizedCode, txCode: txCode),
+        );
+        final field = find.byKey(const Key("openid4vci_tx_code_input_field"));
+        final button = find.byKey(
+          const Key("sheet_openid4vci_tx_code_continue"),
+        );
+        Finder spinnerIn(Finder f) =>
+            find.descendant(of: f, matching: find.byType(Spinner));
+        expect(button, findsWidgets);
+        await tester.enterText(field, "12");
+        // The very next frame: the digit at full size, not growing in.
+        await tester.pump();
+        expect(
+          find.descendant(of: field, matching: find.byType(ScaleTransition)),
+          findsNothing,
+        );
+        expect(find.descendant(of: field, matching: find.text("2")), findsOne);
+        expect(spinnerIn(button), findsNothing);
+        await tester.enterText(field, "1234");
+        await _pumpFor(tester, const Duration(milliseconds: 200));
+        expect(spinnerIn(button), findsWidgets);
+      });
+
+      testWidgets("a transaction code typed on a hardware keyboard: digits "
+          "go in, Backspace takes one out, the complete code is sent", (
+        tester,
+      ) async {
+        final (calls, _) = await start(
+          tester,
+          openId(SessionStatus.requestPreAuthorizedCode, txCode: txCode),
+        );
+        final field = find.byKey(const Key("openid4vci_tx_code_input_field"));
+        Future<void> key(LogicalKeyboardKey k) async {
+          await tester.sendKeyEvent(k);
+          await tester.pump();
+        }
+
+        await key(LogicalKeyboardKey.digit1);
+        await key(LogicalKeyboardKey.digit2);
+        await key(LogicalKeyboardKey.keyA); // not in a numeric code
+        await key(LogicalKeyboardKey.digit9);
+        await key(LogicalKeyboardKey.backspace);
+        expect(find.descendant(of: field, matching: find.text("1")), findsOne);
+        expect(find.descendant(of: field, matching: find.text("2")), findsOne);
+        expect(
+          find.descendant(of: field, matching: find.text("9")),
+          findsNothing,
+        );
+        expect(ofType(calls, UserInteractionType.preAuthorizedCode), isEmpty);
+        await key(LogicalKeyboardKey.digit3);
+        await key(LogicalKeyboardKey.digit4);
+        await _pumpFor(tester);
+        final sent = ofType(calls, UserInteractionType.preAuthorizedCode);
+        expect(sent.single.payload?["transaction_code"], "1234");
+      });
+
+      testWidgets("a right transaction code: the offer slides in over the "
+          "code's page, buttons crossing over; then the code's page is gone, "
+          "back declines", (tester) async {
+        final (calls, nested) = await start(
+          tester,
+          openId(SessionStatus.requestPreAuthorizedCode, txCode: txCode),
+        );
+        final codePage = find.byKey(const Key("sheet_openid4vci_tx_code"));
+        await tester.enterText(
+          find.byKey(const Key("openid4vci_tx_code_input_field")),
+          "1234",
+        );
+        await _pumpFor(tester, const Duration(milliseconds: 200));
+        // Being checked: the page stays, Continue turning.
+        expect(codePage, findsOneWidget);
+        final offered = testCredential(
+          type: "pbdf.gemeente.personalData",
+          hash: "offered-personal",
+          name: "Personal data",
+          issuerName: "Your Municipality",
+        );
+        nested.add(
+          SessionState(
+            id: _nestedId,
+            protocol: "openid4vci",
+            type: SessionType.issuance,
+            status: SessionStatus.requestPermission,
+            requestor: _party("Your Municipality"),
+            offeredCredentials: [offered],
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+        // Mid-slide: both pages, the offer coming in from the side; the
+        // code's page still there under it with its Continue fading out.
+        final offer = find.byKey(const Key("sheet_issuance"));
+        expect(codePage, findsOneWidget);
+        expect(offer, findsOneWidget);
+        final sheetLeft = tester.getTopLeft(_sheet).dx;
+        expect(tester.getTopLeft(offer).dx, greaterThan(sheetLeft + 20));
+        final fades = tester
+            .widgetList<FadeTransition>(
+              find.ancestor(
+                of: find
+                    .byKey(const Key("sheet_openid4vci_tx_code_continue"))
+                    .last,
+                matching: find.byType(FadeTransition),
+              ),
+            )
+            .map((f) => f.opacity.value);
+        expect(fades.any((o) => o < 1), isTrue);
+        await _pumpFor(tester);
+        // In place: the code's page is gone (the code is used).
+        expect(codePage, findsNothing);
+        expect(find.byKey(const Key("sheet_issue_add")), findsOneWidget);
+        // Back from the offer declines, not back to the code.
+        await tester.tap(find.bySemanticsLabel("Go back").last);
+        await _pumpFor(tester);
+        expect(ofType(calls, UserInteractionType.dismiss), hasLength(1));
+        expect(codePage, findsNothing);
       });
 
       testWidgets("an authorization code: the website page with its host; "

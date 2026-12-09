@@ -70,6 +70,7 @@ class _MoreTabState extends ConsumerState<MoreTab> {
             key: Key("open_settings_screen_button"),
             labelTranslationKey: "more_tab.settings",
             iconData: Icons.settings_outlined,
+            iconFill: palette.squareGrey,
             selected: withPane && page == MorePage.settings,
             onTap: () => open(MorePage.settings, context.goSettingsScreen),
           ),
@@ -77,6 +78,7 @@ class _MoreTabState extends ConsumerState<MoreTab> {
             key: const Key("open_need_help_button"),
             labelTranslationKey: "more_tab.need_help",
             iconData: Icons.support_outlined,
+            iconFill: palette.squareAmber,
             selected: withPane && page == MorePage.needHelp,
             onTap: () => open(MorePage.needHelp, context.goNeedHelpScreen),
           ),
@@ -84,6 +86,7 @@ class _MoreTabState extends ConsumerState<MoreTab> {
             InternalLinkTile(
               labelTranslationKey: "more_tab.debugging",
               iconData: Icons.code_rounded,
+              iconFill: palette.squareGrey,
               onTap: context.goDebugScreen,
             ),
         ],
@@ -91,25 +94,28 @@ class _MoreTabState extends ConsumerState<MoreTab> {
     ];
     final about = <Widget>[
       buildHeaderText("help.about_irma"),
-      const TilesCard(
+      TilesCard(
         children: [
           ExternalLinkTile(
             labelTranslationKey: "more_tab.website",
             iconData: Icons.info_outline_rounded,
+            iconFill: palette.squareRose,
             urlLinkKey: "more_tab.irma_website_link",
           ),
         ],
       ),
       buildHeaderText("more_tab.slogan"),
-      const TilesCard(
+      TilesCard(
         children: [
           ShareLinkTile(
             iconData: Icons.share_outlined,
+            iconFill: palette.squareGreen,
             labelTranslationKey: "more_tab.share",
             shareTextKey: "more_tab.share_text",
           ),
           ExternalLinkTile(
             iconData: Icons.description_outlined,
+            iconFill: palette.squareBlue,
             labelTranslationKey: "more_tab.privacy_policy",
             urlLinkKey: "more_tab.privacy_policy_link",
           ),

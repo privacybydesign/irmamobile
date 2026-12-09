@@ -9,24 +9,58 @@ class _FlatRow extends StatelessWidget {
   /// How far the edge of what the row lies in (the card, a box) is past
   /// its sides: where a pressable part of it lights up to.
   final double side;
+
+  /// A row of the list itself (not in a box) of a [CardAttributeList.grouped]
+  /// list: iOS grouped-list spacing.
+  final bool grouped;
+
   const _FlatRow({
     required this.node,
     required this.isFirst,
     required this.ctx,
     this.side = YiviSpace.x16,
+    this.grouped = false,
   });
 
   // Space above and below a row in the document layout.
   static const _documentRowPadding = 6.0;
 
+  // An iOS grouped row: at least 44 high; a label over its value about 60
+  // (8 above and below: the label and value lines here are taller than
+  // iOS's 15 and 17 pt text, so its 11 would make them 69).
+  static const _groupedRowPadding = 8.0;
+  static const _groupedMinHeight = 44.0;
+
   @override
   Widget build(BuildContext context) {
-    final pad = ctx.layout == .document ? _documentRowPadding : YiviSpace.x4;
-    return AttributeRowMark(
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: pad),
-        child: _RowContent(node: node, isFirst: isFirst, ctx: ctx, side: side),
+    // The room above and below for every row; the least height and the gap
+    // under the label only for rows of values (an attribute group draws its
+    // own layout).
+    final asGrouped =
+        grouped &&
+        (node is RowNode || node is PrimArrayNode || node is AgeNode);
+    final pad = grouped
+        ? _groupedRowPadding
+        : ctx.layout == .document
+        ? _documentRowPadding
+        : YiviSpace.x4;
+    final content = Padding(
+      padding: EdgeInsets.symmetric(vertical: pad),
+      child: _RowContent(
+        node: node,
+        isFirst: isFirst,
+        ctx: ctx,
+        side: side,
+        labelGap: asGrouped ? 2 : 0,
       ),
+    );
+    return AttributeRowMark(
+      child: !asGrouped
+          ? content
+          : ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: _groupedMinHeight),
+              child: content,
+            ),
     );
   }
 }
@@ -41,17 +75,22 @@ class _RowContent extends StatelessWidget {
   final bool isFirst;
   final _Ctx ctx;
   final double side;
+
+  /// Between a label and its value.
+  final double labelGap;
+
   const _RowContent({
     required this.node,
     required this.isFirst,
     required this.ctx,
     required this.side,
+    this.labelGap = 0,
   });
 
   @override
   Widget build(BuildContext context) {
     return switch (node) {
-      RowNode n => _LeafContent(node: n, ctx: ctx),
+      RowNode n => _LeafContent(node: n, ctx: ctx, labelGap: labelGap),
       AgeNode n => _AgeContent(node: n, layout: ctx.layout, side: side),
       PrimArrayNode n => _PrimArrayContent(node: n),
       // Only a header without values gets here (see rowDrawsBorder).
@@ -74,7 +113,15 @@ class _RowContent extends StatelessWidget {
 class _LeafContent extends StatelessWidget {
   final RowNode node;
   final _Ctx ctx;
-  const _LeafContent({required this.node, required this.ctx});
+
+  /// Between the label and the value.
+  final double labelGap;
+
+  const _LeafContent({
+    required this.node,
+    required this.ctx,
+    this.labelGap = 0,
+  });
 
   CredentialCardLayout get layout => ctx.layout;
 
@@ -106,6 +153,8 @@ class _LeafContent extends StatelessWidget {
             ),
             style: attributeLabelStyle(context, layout: layout),
           ),
+        if (labelGap > 0 && !(found == null && label == ctx.hideLabel))
+          SizedBox(height: labelGap),
         _buildValue(context, theme),
       ],
     );

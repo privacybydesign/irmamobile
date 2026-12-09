@@ -66,6 +66,9 @@ class _SheetPagesState extends State<SheetPages> {
   /// The pages with buttons held in place (see [SheetHold]).
   final _held = <Object?>{};
 
+  /// The pages whose buttons fade instead (see [SheetButtonsFade]).
+  final _fading = <Object?>{};
+
   /// The pages that take the back swipe themselves, by page key (see
   /// [SheetPageInfo.setInnerSwipe]).
   final _inner = <Object?, SheetInnerSwipe>{};
@@ -476,6 +479,7 @@ class _SheetPageHostState extends State<_SheetPageHost> {
       fadeOut: fadeOut,
       chrome: state._chrome,
       held: state._held,
+      fading: state._fading,
       inner: state._inner,
       pageKey: route.page.key,
       otherKey: !moving ? null : _keyOf(top ? route.below : route.above),
@@ -568,6 +572,10 @@ class _SheetPageRole extends InheritedWidget {
   /// The pages with buttons held in place (see [SheetHold]).
   final Set<Object?> held;
 
+  /// The pages whose buttons fade out or in, also when the other page has
+  /// buttons too (see [SheetButtonsFade]).
+  final Set<Object?> fading;
+
   /// The pages that take the back swipe themselves (see
   /// [SheetPageInfo.setInnerSwipe]).
   final Map<Object?, SheetInnerSwipe> inner;
@@ -607,6 +615,7 @@ class _SheetPageRole extends InheritedWidget {
     required this.fadeOut,
     required this.chrome,
     required this.held,
+    required this.fading,
     required this.inner,
     required this.pageKey,
     required this.otherKey,
@@ -887,6 +896,7 @@ class _SheetHoldState extends State<SheetHold> {
   @override
   void dispose() {
     _role?.held.remove(_role?.pageKey);
+    _role?.fading.remove(_role?.pageKey);
     super.dispose();
   }
 
@@ -895,10 +905,17 @@ class _SheetHoldState extends State<SheetHold> {
     final role = _role = _SheetPageRole.maybeOf(context);
     if (role == null) return widget.child;
     role.held.add(role.pageKey);
+    if (SheetButtonsFade._isIn(context)) {
+      role.fading.add(role.pageKey);
+    } else {
+      role.fading.remove(role.pageKey);
+    }
     final otherKey = role.otherKey;
     if (otherKey == null) return widget.child;
-    final otherHeld = role.held.contains(otherKey);
-    if (!otherHeld && !role.top) {
+    final fades =
+        role.fading.contains(role.pageKey) || role.fading.contains(otherKey);
+    final otherHeld = role.held.contains(otherKey) && !fades;
+    if (!otherHeld && !role.top && !fades) {
       // The new page builds after this one: look again once it has
       // noted its buttons.
       afterFrame(() {
@@ -921,6 +938,27 @@ class _SheetHoldState extends State<SheetHold> {
       ),
     );
   }
+}
+
+/// Around a page of [SheetPages]: its buttons fade out (or in) as the
+/// other page comes, also when that page has buttons, instead of the other
+/// page's taking their place at once ([SheetHold]). For a page that is
+/// done with its buttons, as an offer once "Success" comes over it: the
+/// new page's buttons fade in as when the page under had none.
+///
+/// Always there around such a page, [fade] saying when: a wrapper that
+/// came and went would build the page anew.
+class SheetButtonsFade extends InheritedWidget {
+  final bool fade;
+
+  const SheetButtonsFade({super.key, required this.fade, required super.child});
+
+  static bool _isIn(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SheetButtonsFade>()?.fade ??
+      false;
+
+  @override
+  bool updateShouldNotify(SheetButtonsFade oldWidget) => fade != oldWidget.fade;
 }
 
 /// A page of [SheetPages] that is not a [SheetPage] (e.g. screens

@@ -29,12 +29,16 @@ class IssuerSourceLine extends StatelessWidget {
   /// ([RequestorLogo.heroTag]).
   final Object? logoHeroTag;
 
+  /// Centred (under a centred title); else at the start, beside a card.
+  final bool centred;
+
   /// The line for cards from [issuer].
   const IssuerSourceLine.issuer({
     super.key,
     required TrustedParty this.issuer,
     this.onTap,
     this.logoHeroTag,
+    this.centred = true,
   }) : documentCredentialId = null;
 
   /// The line for a document read from its chip ([documentCredentialId]).
@@ -43,7 +47,8 @@ class IssuerSourceLine extends StatelessWidget {
     required String this.documentCredentialId,
   }) : issuer = null,
        onTap = null,
-       logoHeroTag = null;
+       logoHeroTag = null,
+       centred = true;
 
   /// The logo's size.
   static const double logoSize = 28;
@@ -127,7 +132,7 @@ class IssuerSourceLine extends StatelessWidget {
             ),
         ],
       ),
-      textAlign: TextAlign.center,
+      textAlign: centred ? TextAlign.center : TextAlign.start,
       style: palette
           .body(15)
           .copyWith(height: 20 / 15, color: palette.secondaryText),
@@ -143,11 +148,17 @@ class IssuerSourceLine extends StatelessWidget {
     final body = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 44),
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: YiviSpace.x4,
+        padding: EdgeInsets.symmetric(
+          horizontal: centred ? YiviSpace.x4 : 0,
           vertical: YiviSpace.x4,
         ),
-        child: Center(widthFactor: 1, child: line),
+        child: Align(
+          alignment: centred
+              ? Alignment.center
+              : AlignmentDirectional.centerStart,
+          widthFactor: 1,
+          child: line,
+        ),
       ),
     );
     return Semantics(
@@ -155,7 +166,10 @@ class IssuerSourceLine extends StatelessWidget {
       button: tap != null,
       label: label,
       excludeSemantics: true,
-      child: Center(
+      child: Align(
+        alignment: centred
+            ? Alignment.center
+            : AlignmentDirectional.centerStart,
         child: tap == null
             ? body
             : PressScale(

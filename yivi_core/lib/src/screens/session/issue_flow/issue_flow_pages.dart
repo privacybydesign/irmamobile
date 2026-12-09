@@ -10,6 +10,7 @@ import "../../../providers/session_state_provider.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/adaptive_layout.dart";
+import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/credential_card/attribute_groups/attribute_value_formatting.dart";
@@ -146,12 +147,7 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
         ),
       ),
     ],
-    IssueSessionStep(:final sessionId) => [
-      KeyedSubtree(
-        key: ValueKey(("issue", sessionId)),
-        child: _issuancePage(flow, sessionId),
-      ),
-    ],
+    IssueSessionStep(:final sessionId) => _sessionPages(flow, sessionId),
     // The issuer's details, from the trust label on the question (back
     // returns to the question), and their technical details over them.
     IssuerStep(technical: false) when issuer != null => [
@@ -210,6 +206,108 @@ Faq? _faqFor(WidgetRef ref, String credentialId) {
     }
   }
   return null;
+}
+
+/// The pages of the issuance [sessionId]: while a transaction code is
+/// asked and checked, its page; once the code was right, the offer slides
+/// in over it as a page of its own, as between any two pages of the sheet
+/// (Continue, still turning, crossing over to the offer's Add). Once the
+/// offer is in place the code's page goes: the code is used, back from the
+/// offer does not lead to it. Otherwise the issuance as one page
+/// ([_issuancePage]).
+List<Widget> _sessionPages(IssueSheetFlow flow, int sessionId) {
+  final s = flow.now;
+  final view = flow.ref.watch(sessionFlowProvider(sessionId));
+  // The first page keeps its key from the wait to the code, as before; the
+  // offer after a code is a new page over it.
+  final first = ValueKey(("issue", sessionId));
+  Widget codePage(SessionTxCode step, {bool covered = false}) => KeyedSubtree(
+    key: first,
+    child: SheetButtonsFade(
+      fade: covered,
+      child: _GoneOnceCovered(
+        covered: covered,
+        onGone: flow.controller.txCodeCovered,
+        child: IssueOpenIdPage(
+          flow: flow,
+          step: step,
+          sessionId: sessionId,
+          opened: false,
+        ),
+      ),
+    ),
+  );
+  Widget offerPage(Key key) =>
+      KeyedSubtree(key: key, child: _issuancePage(flow, sessionId));
+  if (_openIdStepOf(view) case final SessionTxCode live) {
+    return [codePage(live)];
+  }
+  final code = s.txCode;
+  if (code == null) return [offerPage(first)];
+  // Still being checked: the code's page stays as it was.
+  if (s.lastOffer == null) return [codePage(code)];
+  final offer = ValueKey(("offer", sessionId));
+  if (s.txCodeGone) return [offerPage(offer)];
+  return [codePage(code, covered: true), offerPage(offer)];
+}
+
+/// Tells [onGone] once the page over this one has come in all the way
+/// ([covered]): its route's secondary animation has completed.
+class _GoneOnceCovered extends StatefulWidget {
+  final bool covered;
+  final VoidCallback onGone;
+  final Widget child;
+
+  const _GoneOnceCovered({
+    required this.covered,
+    required this.onGone,
+    required this.child,
+  });
+
+  @override
+  State<_GoneOnceCovered> createState() => _GoneOnceCoveredState();
+}
+
+class _GoneOnceCoveredState extends State<_GoneOnceCovered> {
+  Animation<double>? _over;
+  bool _told = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final over = ModalRoute.of(context)?.secondaryAnimation;
+    if (over == _over) return;
+    _over?.removeStatusListener(_status);
+    _over = over?..addStatusListener(_status);
+    _check();
+  }
+
+  @override
+  void didUpdateWidget(_GoneOnceCovered old) {
+    super.didUpdateWidget(old);
+    _check();
+  }
+
+  @override
+  void dispose() {
+    _over?.removeStatusListener(_status);
+    super.dispose();
+  }
+
+  void _status(AnimationStatus _) => _check();
+
+  void _check() {
+    if (_told || !widget.covered) return;
+    if (!(_over?.isCompleted ?? true)) return;
+    _told = true;
+    // Not while the sheet builds: the flow changes the pages.
+    afterFrame(() {
+      if (mounted) widget.onGone();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// Step 3: the issuance that came back (the offer, or OpenID4VCI's own
@@ -569,6 +667,14 @@ class IssueOfferPage extends StatelessWidget {
     );
     final grant = offer == null ? null : flow.controller.grant;
     final risky = offerState.risky;
+    // Under way from the tap on Add until "Success" covers the page: not
+    // back to Add for a moment when Go's answer comes in.
+    final busy = awaiting || state.granted;
+    // "Success" comes in over this page: Add fades out and Success's button
+    // in as the page slides over, as after the PIN, instead of taking the
+    // place of Add at once.
+    final covered = state.added != null;
+    Widget fading(Widget page) => SheetButtonsFade(fade: covered, child: page);
     final action = switch (offerState.primary) {
       IssuancePrimary.addOther || IssuancePrimary.replaceOther => SheetAction(
         key: const Key("sheet_issue_add"),
@@ -578,7 +684,7 @@ class IssueOfferPage extends StatelessWidget {
               : "share.offer.add_anyway",
         ),
         neutral: true,
-        busy: awaiting,
+        busy: busy,
         onTap: grant,
       ),
       IssuancePrimary.add || IssuancePrimary.addAnyway => SheetAction(
@@ -586,7 +692,7 @@ class IssueOfferPage extends StatelessWidget {
         label: issuanceAddLabel(context, cards.length),
         neutral: risky,
         // Under way once tapped, until "Success" comes in.
-        busy: awaiting,
+        busy: busy,
         onTap: grant,
       ),
     };
@@ -595,7 +701,7 @@ class IssueOfferPage extends StatelessWidget {
         child: TextLink(
           key: const Key("add_offer_dont_add"),
           label: context.tr("share.offer.dont_add"),
-          onPressed: awaiting ? null : flow.close,
+          onPressed: busy ? null : flow.close,
         ),
       ),
       null => null,
@@ -661,34 +767,38 @@ class IssueOfferPage extends StatelessWidget {
     // Back declines this issuance: on the details again, to try again.
     final exits = SheetExits(onBack: flow.back);
     if (sideways) {
-      return SheetPage.split(
-        title: title,
-        exits: exits,
-        action: action,
-        // The warning stays with the button.
-        bottom: bottom,
-        // A phone held sideways: the card, the title and where it comes
-        // from at the left with the button under them; the values at the
-        // right.
-        child: SheetSplit(
-          key: ready ? const Key("sheet_issuance") : null,
-          start: [if (ready) part(AddDataDetailsPart.start)],
-          end: ready ? part(AddDataDetailsPart.end) : loading,
+      return fading(
+        SheetPage.split(
+          title: title,
+          exits: exits,
+          action: action,
+          // The warning stays with the button.
+          bottom: bottom,
+          // A phone held sideways: the card, the title and where it comes
+          // from at the left with the button under them; the values at the
+          // right.
+          child: SheetSplit(
+            key: ready ? const Key("sheet_issuance") : null,
+            start: [if (ready) part(AddDataDetailsPart.start)],
+            end: ready ? part(AddDataDetailsPart.end) : loading,
+          ),
         ),
       );
     }
-    return SheetPage.scroll(
-      title: title,
-      exits: exits,
-      padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
-      action: action,
-      bottom: bottom,
-      child: !ready
-          ? loading
-          : KeyedSubtree(
-              key: const Key("sheet_issuance"),
-              child: part(AddDataDetailsPart.all),
-            ),
+    return fading(
+      SheetPage.scroll(
+        title: title,
+        exits: exits,
+        padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
+        action: action,
+        bottom: bottom,
+        child: !ready
+            ? loading
+            : KeyedSubtree(
+                key: const Key("sheet_issuance"),
+                child: part(AddDataDetailsPart.all),
+              ),
+      ),
     );
   }
 }
