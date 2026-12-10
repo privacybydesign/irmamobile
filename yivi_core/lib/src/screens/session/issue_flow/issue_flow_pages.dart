@@ -738,7 +738,6 @@ class IssueOfferPage extends StatelessWidget {
       part: part,
       titleKey: keys.title("issuance_$sessionId"),
       onIssuer: flow.controller.openIssuer,
-      issuerLogoHeroTag: keys.issuerLogo("issuance"),
       after: dontAdd,
     );
     final loading = _loading();

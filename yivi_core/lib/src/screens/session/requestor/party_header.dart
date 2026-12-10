@@ -218,13 +218,21 @@ class PartyLine extends StatelessWidget {
 class PartyBarTitle extends StatelessWidget {
   final TrustedParty requestor;
 
-  const PartyBarTitle({super.key, required this.requestor});
+  /// Whether the line under the name says who vouches for the party. Without
+  /// it the name sits in the middle, by the logo.
+  final bool showTrust;
+
+  const PartyBarTitle({
+    super.key,
+    required this.requestor,
+    this.showTrust = true,
+  });
 
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     final style = RequestorTrustStyle.of(context, requestor);
-    final trust = style.label;
+    final trust = showTrust ? style.label : null;
     return Row(
       key: const Key("party_bar_title"),
       mainAxisSize: MainAxisSize.min,

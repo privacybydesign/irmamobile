@@ -269,7 +269,7 @@ void main() {
     testWidgets("a credential that is no document: its values", (tester) async {
       await pumpPermission(tester, id: "pbdf.pbdf.email");
       expect(find.byKey(const Key("issuance_source")), findsOneWidget);
-      expect(find.textContaining("Van"), findsOneWidget);
+      expect(find.textContaining("Uitgegeven door"), findsOneWidget);
       expect(find.byKey(const Key("issuance_read_check")), findsNothing);
       expect(find.byType(DocumentIssuanceData), findsNothing);
     });

@@ -12,13 +12,11 @@ import "package:yivi_core/src/data/session_repository.dart";
 import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/credential_store.dart";
 import "package:yivi_core/src/models/event.dart";
-import "package:yivi_core/src/models/requestor_trust.dart";
 import "package:yivi_core/src/models/session_state.dart";
 import "package:yivi_core/src/providers/irma_repository_provider.dart";
 import "package:yivi_core/src/providers/preferences_provider.dart";
 import "package:yivi_core/src/providers/session_state_provider.dart";
 import "package:yivi_core/src/screens/session/issuance/issuance_permission.dart";
-import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
 import "package:yivi_core/src/screens/session/requestor/requestor_trust_page.dart";
 import "package:yivi_core/src/screens/session/result/card_pile.dart";
 import "package:yivi_core/src/screens/session/session_screen.dart";
@@ -136,8 +134,8 @@ void main() {
     );
 
     // The same page as in the Change sheet: the card large at the top, the
-    // title under it, then "From", the issuer's logo with its badge and
-    // the name.
+    // title under it, then "Issued by" and the issuer's name, as a card's
+    // details say it: no logo.
     final hero = find.byKey(const Key("issuance_hero"));
     expect(hero, findsOneWidget);
     expect(tester.getSize(hero).width, 312);
@@ -150,20 +148,12 @@ void main() {
     final line = tester.widget<RichText>(
       find.descendant(of: source, matching: find.byType(RichText)).first,
     );
-    expect(line.text.toPlainText(), contains("From"));
+    expect(line.text.toPlainText(), contains("Issued by"));
     expect(line.text.toPlainText(), contains("Gemeente"));
-    expect(
-      tester.getSize(find.byKey(const Key("issuance_source_logo"))),
-      const Size(28, 28),
-    );
-    final badge = tester.widget<RequestorTrustBadge>(
-      find.byKey(const Key("issuance_source_badge")),
-    );
-    expect(badge.style.trust, RequestorTrust.yivi);
-    expect(badge.size, 13);
+    expect(find.byKey(const Key("issuance_source_logo")), findsNothing);
     expect(
       find.bySemanticsLabel(
-        "From Gemeente, Known to Yivi. More about this party",
+        "Issued by Gemeente, Known to Yivi. More about this party",
       ),
       findsOneWidget,
     );
@@ -327,8 +317,7 @@ void main() {
     expect(band, findsNothing);
   });
 
-  testWidgets("the source line opens the issuer's page, its logo a hero into "
-      "it", (tester) async {
+  testWidgets("the source line opens the issuer's page", (tester) async {
     await _pump(
       tester,
       IssuancePermission(
@@ -337,29 +326,9 @@ void main() {
         onGivePermission: () {},
       ),
     );
-    final logo = find.byWidgetPredicate(
-      (w) => w is Hero && w.tag == requestorLogoHeroTag(testParty("Gemeente")),
-    );
-    expect(logo, findsOneWidget);
     await tester.tap(find.byKey(const Key("issuance_source")));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
-    // In flight: the logo goes from the card into the page.
-    expect(
-      find.descendant(of: find.byType(Overlay), matching: logo),
-      findsWidgets,
-    );
     await tester.pumpAndSettle();
     expect(find.byType(RequestorTrustPage), findsOneWidget);
-    // On the page, and back in the line under it (offstage) to fly back to.
-    expect(
-      find.byWidgetPredicate(
-        (w) =>
-            w is Hero && w.tag == requestorLogoHeroTag(testParty("Gemeente")),
-        skipOffstage: false,
-      ),
-      findsNWidgets(2),
-    );
   });
 
   final phone = _card(
@@ -510,7 +479,7 @@ void main() {
   });
 
   testWidgets("nobody vouches for the issuer: a neutral Add, with the "
-      "unknown-issuer text above it and a red badge", (tester) async {
+      "unknown-issuer text above it", (tester) async {
     var granted = 0;
     await _pump(
       tester,
@@ -550,13 +519,8 @@ void main() {
       ),
     );
     expect(
-      tester
-          .widget<RequestorTrustBadge>(
-            find.byKey(const Key("issuance_source_badge")),
-          )
-          .style
-          .trust,
-      RequestorTrust.unknown,
+      tester.getSemantics(find.byKey(const Key("issuance_source"))).label,
+      contains("Not known by Yivi"),
     );
     // No red wash, no confirmation.
     expect(find.byKey(const Key("issuance_trust_wash")), findsNothing);
@@ -567,7 +531,7 @@ void main() {
   });
 
   testWidgets("an unknown issuer whose card does not count: the mismatch "
-      "note wins, the badge stays red", (tester) async {
+      "note wins, the line still says the issuer is unknown", (tester) async {
     final bank = Credential(
       credentialId: "bank",
       hash: "hash-bank",
@@ -613,13 +577,8 @@ void main() {
     expect(find.byKey(const Key("issuance_mismatch")), findsOneWidget);
     expect(find.byKey(const Key("issuance_unknown_issuer")), findsNothing);
     expect(
-      tester
-          .widget<RequestorTrustBadge>(
-            find.byKey(const Key("issuance_source_badge")),
-          )
-          .style
-          .trust,
-      RequestorTrust.unknown,
+      tester.getSemantics(find.byKey(const Key("issuance_source"))).label,
+      contains("Not known by Yivi"),
     );
   });
 

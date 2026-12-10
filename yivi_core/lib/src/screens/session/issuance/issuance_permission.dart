@@ -112,7 +112,6 @@ class _IssuancePermissionState extends State<IssuancePermission> {
       part: part,
       titleKey: _titleKey,
       onIssuer: issuer == null ? null : () => _openIssuer(issuer),
-      issuerLogoHeroTag: issuer == null ? null : requestorLogoHeroTag(issuer),
       note: IssuanceMismatchNote.maybe(offer),
     );
     final button = _button(risky: risky);

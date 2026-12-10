@@ -15,7 +15,6 @@ import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/credential_store.dart";
 import "package:yivi_core/src/models/protocol.dart";
-import "package:yivi_core/src/models/requestor_trust.dart";
 import "package:yivi_core/src/models/session.dart";
 import "package:yivi_core/src/models/session_state.dart";
 import "package:yivi_core/src/models/session_user_interaction.dart";
@@ -39,7 +38,6 @@ import "package:yivi_core/src/screens/error/session_error_screen.dart";
 import "package:yivi_core/src/screens/error/tx_code_lockout_screen.dart";
 import "package:yivi_core/src/screens/session/issuance/document_issuance_permission.dart";
 import "package:yivi_core/src/screens/session/issue_flow/issue_sheet.dart";
-import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
 import "package:yivi_core/src/screens/session/result/card_pile.dart";
 import "package:yivi_core/src/theme/theme.dart";
 import "package:yivi_core/src/widgets/buttons/close_button.dart";
@@ -52,7 +50,6 @@ import "package:yivi_core/src/widgets/input/unfocus_on_tap_outside.dart";
 import "package:yivi_core/src/widgets/layout/legacy_material_bridge.dart";
 import "package:yivi_core/src/widgets/sheet/sheet.dart";
 import "package:yivi_core/src/widgets/sheet/sheet_layout.dart";
-import "package:yivi_core/src/widgets/surfaces/party_avatar.dart";
 
 import "helpers/credential_factory.dart";
 import "support/onboarding_v2_harness.dart";
@@ -876,30 +873,19 @@ void main() {
       expect(find.byKey(const Key("requestor_compact_bar")), findsNothing);
     });
 
-    testWidgets("the issuer's page comes in as a page of the sheet, the "
-        "issuer's logo growing into it as a hero, and goes back with it", (
-      tester,
-    ) async {
+    testWidgets("the issuer's page comes in as a page of the sheet and goes "
+        "back with it", (tester) async {
       final (_, nested) = await openWebsite(tester);
       comeBack(tester);
       nested.add(issuance(SessionStatus.requestPermission));
       await tester.pumpAndSettle();
-      final card = find.descendant(
-        of: _sheet,
-        matching: find.byKey(const Key("issuance_source")),
-      );
-      final small = _logoWidths(tester).single;
-      await tester.tap(card);
-      // Half way: the logo is between the card's size and the page's.
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 16));
-      await tester.pump(SheetPages.slideDuration ~/ 2);
-      expect(
-        _logoWidths(tester),
-        contains(allOf(greaterThan(small), lessThan(88))),
+      await tester.tap(
+        find.descendant(
+          of: _sheet,
+          matching: find.byKey(const Key("issuance_source")),
+        ),
       );
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key("issuer_trust_page")), findsOneWidget);
       // Inside the sheet: not a page of the app over it.
       expect(
         find.descendant(
@@ -908,30 +894,19 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(_logoWidths(tester), [88]);
 
-      // Back: the logo shrinks into the card again.
       await tester.tap(find.bySemanticsLabel("Go back").last);
-      await tester.pump();
-      await tester.pump(SheetPages.slideDuration ~/ 2);
-      expect(
-        _logoWidths(tester),
-        contains(allOf(greaterThan(small), lessThan(88))),
-      );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key("issuer_trust_page")), findsNothing);
-      expect(_logoWidths(tester), [small]);
+      expect(find.byKey(const Key("issuance_title")), findsOneWidget);
     });
 
     testWidgets("a swipe back on the issuer's details goes back to the "
-        "offer, not the step before it, the logo following the finger", (
-      tester,
-    ) async {
+        "offer, not the step before it", (tester) async {
       final (_, nested) = await openWebsite(tester);
       comeBack(tester);
       nested.add(issuance(SessionStatus.requestPermission));
       await tester.pumpAndSettle();
-      final small = _logoWidths(tester).single;
       await tester.tap(
         find.descendant(
           of: _sheet,
@@ -949,11 +924,6 @@ void main() {
         await swipe.moveBy(Offset(sheet.width * 0.04, 0));
         await tester.pump(const Duration(milliseconds: 16));
       }
-      // Held part of the way: the logo is part of the way back too.
-      expect(
-        _logoWidths(tester),
-        contains(allOf(greaterThan(small), lessThan(88))),
-      );
       for (var i = 0; i < 5; i++) {
         await swipe.moveBy(Offset(sheet.width * 0.04, 0));
         await tester.pump(const Duration(milliseconds: 16));
@@ -964,7 +934,6 @@ void main() {
       expect(find.byKey(const Key("issuer_trust_page")), findsNothing);
       expect(find.byKey(const Key("issuance_title")), findsOneWidget);
       expect(find.byKey(const Key("sheet_issue_add")), findsOneWidget);
-      expect(_logoWidths(tester), [small]);
     });
 
     /// The offer of [cards] in the sheet, after the website.
@@ -985,7 +954,7 @@ void main() {
     }
 
     testWidgets("the offer as step 1 with the values: the card, its title, "
-        "From and the issuer, what goes in the app; no issuer block", (
+        "Issued by and the issuer, what goes in the app; no issuer block", (
       tester,
     ) async {
       await toOffer(tester, [
@@ -1012,7 +981,7 @@ void main() {
         matching: find.byKey(const Key("issuance_source")),
       );
       expect(
-        find.descendant(of: source, matching: find.textContaining("From")),
+        find.descendant(of: source, matching: find.textContaining("Issued by")),
         findsOneWidget,
       );
       expect(
@@ -1038,7 +1007,7 @@ void main() {
       expect(tester.widget(add), isA<PrimaryPillButton>());
     });
 
-    testWidgets("an issuer Yivi does not know: the red badge, the text above "
+    testWidgets("an issuer Yivi does not know: the text above "
         "the button, and a neutral Add", (tester) async {
       final card = testCredential(
         type: "pbdf.gemeente.personalData",
@@ -1065,15 +1034,7 @@ void main() {
           issueUrl: null,
         ),
       ]);
-      expect(
-        tester
-            .widget<RequestorTrustBadge>(
-              find.byKey(const Key("issuance_source_badge")),
-            )
-            .style
-            .trust,
-        RequestorTrust.unknown,
-      );
+      expect(find.byKey(const Key("issuance_source_badge")), findsNothing);
       final unknown = find.byKey(const Key("issuance_unknown_issuer"));
       expect(tester.widget<Text>(unknown).data, "Issuer not known to Yivi");
       final add = find.byKey(const Key("sheet_issue_add"));
@@ -2339,10 +2300,3 @@ void _closingInADocument() {
     }
   });
 }
-
-/// The widths of the party logos on screen: the one of a page that is
-/// hidden while its hero flies is not counted, the one in flight is.
-List<double> _logoWidths(WidgetTester tester) => [
-  for (var i = 0; i < find.byType(PartyAvatar).evaluate().length; i++)
-    tester.getRect(find.byType(PartyAvatar).at(i)).width,
-];

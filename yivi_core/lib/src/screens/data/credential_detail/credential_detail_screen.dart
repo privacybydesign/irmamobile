@@ -30,7 +30,6 @@ import "../../../widgets/credential_card/models/credential_card_status.dart";
 import "../../../widgets/feedback/app_toast.dart";
 import "../../../widgets/layout/centred_max_width.dart";
 import "../../../widgets/layout/two_pane.dart";
-import "../../../widgets/surfaces/about_row.dart";
 import "../../../widgets/surfaces/card_notice.dart";
 import "../../../widgets/surfaces/surface_card.dart";
 import "../../../widgets/text/section_header.dart";
@@ -597,21 +596,34 @@ class _Details extends ConsumerWidget {
         // keeps the usual gap itself when there is none.
         heading("wallet.detail.activity", below: 2),
         CardActivitySection(credential: credential),
-        // About this card, faint on the page: no heading, no card.
-        const SizedBox(height: YiviSpace.x24),
-        _validityRow(context, status, lang),
-        if (issued != null)
-          AboutRow(
-            label: context.tr("wallet.detail.added"),
-            value: printableDate(issued, lang),
+        // About this card, as the details above: a label over its value in
+        // a card of its own.
+        heading("wallet.detail.about"),
+        SurfaceCard(
+          key: const Key("credential_detail_about"),
+          padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _validityFact(context, status, lang),
+              if (issued != null)
+                _AboutFact(
+                  label: context.tr("wallet.detail.added"),
+                  value: printableDate(issued, lang),
+                ),
+              _AboutFact(
+                key: const Key("credential_detail_format"),
+                valueKey: const Key("credential_detail_format_value"),
+                label: context.tr("wallet.detail.format"),
+                value: format,
+              ),
+              _AboutFact(
+                label: context.tr("wallet.detail.card_design"),
+                value: source,
+              ),
+            ],
           ),
-        AboutRow(
-          key: const Key("credential_detail_format"),
-          valueKey: const Key("credential_detail_format_value"),
-          label: context.tr("wallet.detail.format"),
-          value: format,
         ),
-        AboutRow(label: context.tr("wallet.detail.card_design"), value: source),
         const SizedBox(height: YiviSpace.x24),
         // A card with a notice gets it again from the notice.
         if (canReobtain && !credential.deprecated && notice == null)
@@ -727,7 +739,7 @@ class _Details extends ConsumerWidget {
   /// The first row of About this card: until when it is valid, since when
   /// it is expired, or that it is revoked. Never tinted: the notice says
   /// what is wrong.
-  Widget _validityRow(
+  Widget _validityFact(
     BuildContext context,
     CredentialCardStatus status,
     String lang,
@@ -746,7 +758,7 @@ class _Details extends ConsumerWidget {
                 ? context.tr("wallet.detail.no_end_date")
                 : printableDate(expiry, lang),
           );
-    return AboutRow(
+    return _AboutFact(
       key: const Key("credential_detail_validity"),
       valueKey: const Key("credential_detail_validity_value"),
       label: label,
@@ -766,6 +778,47 @@ class _Details extends ConsumerWidget {
     if (!deleted) return;
     onDeleted();
     toast(message);
+  }
+}
+
+/// A fact in About this card, as a field in the details: its label over its
+/// value, at least 44 high.
+class _AboutFact extends StatelessWidget {
+  final String label;
+  final String value;
+  final Key? valueKey;
+
+  const _AboutFact({
+    super.key,
+    required this.label,
+    required this.value,
+    this.valueKey,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 44),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: YiviSpace.x8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          spacing: 2,
+          children: [
+            Text(label, style: attributeLabelStyle(context)),
+            Text(
+              value,
+              key: valueKey,
+              style: attributeValueStyle(
+                context,
+                AttributeColors.of(context).value,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

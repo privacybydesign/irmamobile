@@ -252,7 +252,7 @@ void main() {
       );
     });
 
-    testWidgets("the bar shows the party and who vouches once the name has "
+    testWidgets("the bar shows only the party's name once the name has "
         "scrolled under it", (tester) async {
       await pump(
         tester,
@@ -272,8 +272,9 @@ void main() {
       );
       expect(
         find.descendant(of: bar, matching: find.text("Known to Yivi")),
-        findsOneWidget,
+        findsNothing,
       );
+      expect(find.byKey(const Key("party_bar_trust")), findsNothing);
       await tester.drag(find.byType(ListView), const Offset(0, 500));
       await tester.pumpAndSettle();
       expect(title(), 0);

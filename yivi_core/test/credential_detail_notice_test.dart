@@ -6,7 +6,7 @@ import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/log_entry.dart";
 import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 import "package:yivi_core/src/screens/data/credential_detail/credential_detail_screen.dart";
-import "package:yivi_core/src/theme/yivi_palette.dart";
+import "package:yivi_core/src/widgets/credential_card/attribute_groups/attribute_value_formatting.dart";
 import "package:yivi_core/src/widgets/surfaces/card_notice.dart";
 
 import "helpers/credential_factory.dart";
@@ -279,20 +279,16 @@ void main() {
           find.byKey(const Key("credential_detail_format_value")),
         );
         final context = tester.element(row);
-        expect(value.style?.color, YiviPalette.of(context).heading);
-        // At the end of the row, beside its label.
+        // In the value colour of the details, under its label.
+        expect(value.style?.color, AttributeColors.of(context).value);
         final valueRect = tester.getRect(
           find.byKey(const Key("credential_detail_validity_value")),
         );
         final labelRect = tester.getRect(
           find.descendant(of: row, matching: find.text(label)),
         );
-        expect(
-          valueRect.right,
-          // The row keeps 16 at its sides, as the cards' text.
-          moreOrLessEquals(tester.getRect(row).right - 16, epsilon: 0.5),
-        );
-        expect(valueRect.top, moreOrLessEquals(labelRect.top, epsilon: 4));
+        expect(valueRect.left, moreOrLessEquals(labelRect.left, epsilon: 0.5));
+        expect(valueRect.top, greaterThanOrEqualTo(labelRect.bottom));
         expect(value.style?.color, format.style?.color);
       });
     }

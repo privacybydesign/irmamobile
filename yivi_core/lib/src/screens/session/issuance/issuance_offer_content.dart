@@ -51,9 +51,6 @@ class IssuanceOfferContent extends StatelessWidget {
   /// from.
   final VoidCallback? onIssuer;
 
-  /// The issuer's logo is a hero into the issuer's page.
-  final Object? issuerLogoHeroTag;
-
   /// Above the values: that a card does not count for the request.
   final Widget? note;
 
@@ -66,7 +63,6 @@ class IssuanceOfferContent extends StatelessWidget {
     this.part = AddDataDetailsPart.all,
     this.titleKey,
     this.onIssuer,
-    this.issuerLogoHeroTag,
     this.note,
     this.after,
   });
@@ -172,10 +168,12 @@ class IssuanceOfferContent extends StatelessWidget {
           )
         : issuer == null
         ? null
+        // As a card's details say it: "Issued by" and the name, no logo.
         : IssuerSourceLine.issuer(
             issuer: issuer,
+            issued: true,
+            look: IssuedLook.text,
             onTap: onIssuer,
-            logoHeroTag: issuerLogoHeroTag,
           );
     return [
       hero,
