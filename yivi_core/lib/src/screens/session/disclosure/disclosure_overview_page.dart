@@ -18,7 +18,7 @@ import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/bars/bottom_bar_base.dart";
 import "../../../widgets/bars/compact_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
-import "../../../widgets/credential_card/card_art/credential_card_art.dart";
+import "../../../widgets/credential_card/card_pile_row.dart";
 import "../../../widgets/feedback/dialog.dart";
 import "../../../widgets/flight/flight.dart";
 import "../../../widgets/layout/fill_scroll_view.dart";
@@ -213,7 +213,9 @@ class _DisclosureOverviewPageState
         ),
       ],
       if (cards.isNotEmpty)
-        _PileRow(
+        CardPileRow(
+          tapKey: DisclosureKeys.pile,
+          actionKey: DisclosureKeys.change,
           cards: [for (final c in cards) sharedCardFor(c, wallet)],
           keyOf: _pileKey,
           text: cards.length == 1
@@ -418,7 +420,7 @@ class _DisclosureOverviewPageState
         );
     return [
       if (required.isNotEmpty)
-        _WhiteCard(
+        DisclosureValueCard(
           key: DisclosureKeys.values,
           children: [
             for (final (n, b) in required.indexed) block(b, line: n > 0),
@@ -429,7 +431,7 @@ class _DisclosureOverviewPageState
           padding: EdgeInsets.only(
             top: required.isEmpty && n == 0 ? 0 : YiviSpace.x8,
           ),
-          child: _WhiteCard(
+          child: DisclosureValueCard(
             key: DisclosureKeys.optionalCard(b.choice),
             children: [block(b, line: false, chip: true)],
           ),
@@ -505,23 +507,6 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) => SectionHeader(title, top: 0);
 }
 
-class _WhiteCard extends StatelessWidget {
-  final List<Widget> children;
-  const _WhiteCard({super.key, required this.children});
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: YiviPalette.of(context).surface,
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: children,
-    ),
-  );
-}
-
 /// One block of the list: the values of its cards, a hairline above it
 /// ([line]), and for shared optional data the "Niet verplicht" chip.
 class _ValueBlock extends StatelessWidget {
@@ -576,120 +561,6 @@ class _ValueBlock extends StatelessWidget {
               foldable: true,
             ),
         ],
-      ),
-    );
-  }
-}
-
-/// "Uit 2 kaartjes in je app · Wijzig ›": the cards the values come from,
-/// fanned, and the one way to change.
-class _PileRow extends StatelessWidget {
-  final List<Credential> cards;
-  final GlobalKey Function(String hash) keyOf;
-  final String text;
-  final String action;
-  final VoidCallback? onTap;
-
-  const _PileRow({
-    required this.cards,
-    required this.keyOf,
-    required this.text,
-    required this.action,
-    required this.onTap,
-  });
-
-  /// Where each of up to four cards lies: offset and turn (degrees).
-  static const _fan = [
-    (Offset(-7, 1), -9.0),
-    (Offset(-1, 0), -2.0),
-    (Offset(5, 1), 5.0),
-    (Offset(10, 2), 11.0),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
-    final shown = cards.take(4).toList();
-    final words = Text(
-      text,
-      style: palette.body(14).copyWith(height: 20 / 14, color: palette.text),
-    );
-    final change = Row(
-      key: DisclosureKeys.change,
-      mainAxisSize: MainAxisSize.min,
-      spacing: 7,
-      children: [
-        Flexible(
-          child: Text(
-            action,
-            style: palette
-                .body(15, weight: FontWeight.w600)
-                .copyWith(color: palette.link),
-          ),
-        ),
-        Icon(Icons.chevron_right_rounded, size: 18, color: palette.link),
-      ],
-    );
-    // With large text "Wijzig" goes under the words, not beside them.
-    final stacked = MediaQuery.textScalerOf(context).scale(14) / 14 > 1.6;
-    return Semantics(
-      button: onTap != null,
-      label: onTap == null ? text : "$text, $action",
-      excludeSemantics: true,
-      child: GestureDetector(
-        key: DisclosureKeys.pile,
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 14, 4, 8),
-            child: Row(
-              spacing: YiviSpace.x12,
-              children: [
-                SizedBox(
-                  width: 60,
-                  height: 38,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    // The first card on top, as in the done screen's
-                    // stack the cards fly into: none changes places.
-                    children: [
-                      for (final (i, card) in shown.indexed.toList().reversed)
-                        Positioned(
-                          left: 8 + _fan[i].$1.dx,
-                          top: 6 + _fan[i].$1.dy,
-                          child: Transform.rotate(
-                            angle: _fan[i].$2 * 3.14159265 / 180,
-                            child: FlightSpot(
-                              flightKey: keyOf(card.hash),
-                              child: CredentialCardArt(
-                                credential: card,
-                                width: 40,
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                if (stacked)
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 4,
-                      children: [words, if (onTap != null) change],
-                    ),
-                  )
-                else ...[
-                  Expanded(child: words),
-                  // Nothing to change: no link.
-                  if (onTap != null) change,
-                ],
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

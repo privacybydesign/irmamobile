@@ -23,7 +23,6 @@
     "data_deleted_semantics": "Données supprimées de {issuerName} le {date}",
     "data_received_semantics": "Données reçues de {otherParty} le {date}",
     "data_shared_semantics": "Données partagées avec {otherParty} le {date}",
-    "signed_message": "Message signé",
     "signed_message_semantics": "Message signé pour {otherParty} le {date}",
     "shared_with": "Partagé avec",
     "received_from": "Reçu de",
@@ -32,10 +31,7 @@
     "deleted_from": "Données supprimées de",
     "signed_for": "Message signé pour",
     "note": {
-      "shared": "Les champs qui ne figurent pas ici sont restés sur votre téléphone.",
-      "received": "Les nouvelles cartes ont été ajoutées à votre appli Yivi.",
-      "deleted": "Cette action est irréversible.",
-      "signed": "Les champs qui ne figurent pas ici sont restés sur votre téléphone."
+      "deleted": "Cette action est irréversible."
     },
     "kind": {
       "all": "Tout",
@@ -51,6 +47,9 @@
       "signed_with": "Vous avez signé avec",
       "deleted": "Vous avez supprimé"
     },
+    "card_count-0": "{count} cartes",
+    "card_count-1": "{count} carte",
+    "card_count-2": "{count} cartes",
     "ago": {
       "today": "Aujourd'hui",
       "days-0": "Il y a {count} jour",
@@ -66,7 +65,6 @@
       "years-1": "Il y a {count} an",
       "years-2": "Il y a {count} ans"
     },
-    "not_checked": "Partie inconnue · {host}",
     "unknown_party": "Partie inconnue",
     "query": {
       "search_hint": "Rechercher par carte, partie ou donnée",
@@ -126,6 +124,29 @@
       "results-0": "{count} résultat",
       "results-1": "1 résultat",
       "results-2": "{count} résultats"
+    },
+    "values": {
+      "shared": "Ce que {party} a reçu",
+      "signed": "Ce avec quoi vous avez signé"
+    },
+    "cards": {
+      "title_one": "Carte",
+      "title_many": "Cartes",
+      "lead_shared": "C'est d'ici que vient ce que {party} a reçu.",
+      "lead_signed": "C'est d'ici que vient ce avec quoi vous avez signé."
+    },
+    "tech": {
+      "intro": "Pour les curieux. Voici ce que votre activité en conserve.",
+      "shared": {
+        "who": "Qui a demandé",
+        "how": "Comment vous avez partagé",
+        "what": "Ce qu'ils ont reçu"
+      },
+      "received": {
+        "who": "Qui l'a délivré",
+        "how": "Comment vous l'avez reçu",
+        "what": "Ce que vous avez reçu"
+      }
     }
   },
   "arrow_back": {
@@ -672,9 +693,6 @@
       "pending": {
         "title": "Ajouter des données"
       }
-    },
-    "trust": {
-      "fact_responsibility": "Vous l'ajoutez sous votre propre responsabilité"
     },
     "tech": {
       "group": {
@@ -1373,9 +1391,6 @@
     "count-1": "1 carte",
     "count-2": "{count} cartes"
   },
-  "missing_data": {
-    "known_party": "Partie connue"
-  },
   "share": {
     "problem": {
       "revoked": "Révoquée",
@@ -1464,53 +1479,43 @@
       "sheet": {
         "name": "Organisations connues et inconnues",
         "yivi": {
-          "head": "Connu de Yivi",
-          "body": "Yivi a vérifié qui est {requestor}.",
-          "fact_checked": "Yivi a vérifié qui ils sont",
           "fact_verified": "Leur nom et leur logo sont vérifiés",
           "fact_listed": "Ils figurent sur le portail Yivi"
         },
         "elsewhere": {
-          "head_eu": "Vérifié par un service de confiance de l'UE",
-          "head_anchor": "Vérifié par {anchor}",
-          "head_confirmed": "Identité confirmée",
-          "body_eu": "Un service de confiance de la liste de confiance de l'UE a vérifié qui est {requestor}.",
-          "body_anchor": "{anchor} a vérifié qui est {requestor}.",
-          "body_confirmed": "Une partie de confiance autre que Yivi a vérifié qui est {requestor}.",
-          "fact_checked_eu": "Un service de confiance a vérifié qui ils sont",
-          "fact_checked_anchor": "{anchor} a vérifié qui ils sont",
-          "fact_checked_confirmed": "Une partie de confiance a vérifié qui ils sont",
           "fact_name": "Leur nom provient de cette vérification",
           "fact_not_yivi": "Ils ne sont pas connus de Yivi lui-même"
         },
         "unknown": {
-          "head": "Inconnu de Yivi",
-          "body": "Personne ne se porte garant de {requestor}.",
           "fact_unchecked": "Personne n'a vérifié qui ils sont",
-          "fact_self": "Leur nom et leur logo viennent d'eux-mêmes",
-          "fact_responsibility": "Vous partagez sous votre propre responsabilité"
+          "fact_self": "Leur nom et leur logo viennent d'eux-mêmes"
         },
         "do": {
           "good_to_know": "Bon à savoir",
           "unsure": "Un doute ? Ce que vous pouvez faire",
           "decide": "C'est toujours vous qui décidez",
           "decide_text": "Ne partagez que ce avec quoi vous êtes à l'aise.",
-          "portal": "Voir toutes les organisations enregistrées",
-          "portal_text": "Sur le portail Yivi",
+          "portal": "Toutes les organisations enregistrées",
           "eu_list": "Qu'est-ce que la liste de confiance de l'UE ?",
-          "eu_list_text": "Les services de confiance supervisés par les pays de l'UE",
           "dont_share": "Ne pas partager",
           "dont_share_text": "Fermez cette demande. Rien n'est envoyé.",
           "contact": "Contacter {requestor}",
           "contact_text": "Demandez-leur par un canal auquel vous faites déjà confiance.",
           "register": "Leur demander de s'enregistrer",
           "register_text": "Sur portal.yivi.app"
+        },
+        "means": "Ce que cela signifie",
+        "means_unknown": "Ce que vous devez savoir",
+        "about": {
+          "checked_by": "Vérifié par",
+          "website": "Site web",
+          "trust_service": "Service de confiance",
+          "nobody": "Personne"
         }
       }
     },
     "tech": {
       "link": "Détails techniques",
-      "link_text": "Comment cette demande est construite, pour les curieux",
       "title": "Détails techniques",
       "intro": "Pour les curieux. Vous n'avez besoin de rien de tout cela pour décider.",
       "copy": "Copier tous les détails",

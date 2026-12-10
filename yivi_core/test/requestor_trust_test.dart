@@ -1,7 +1,9 @@
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/models/credential.dart";
-import "package:yivi_core/src/models/log_entry.dart" show CredentialFormat;
+import "package:yivi_core/src/models/log_entry.dart"
+    show CredentialFormat, LogCredential;
+import "package:yivi_core/src/models/protocol.dart";
 import "package:yivi_core/src/models/requestor_trust.dart";
 import "package:yivi_core/src/models/session_state.dart";
 import "package:yivi_core/src/screens/session/models/technical_details.dart";
@@ -84,8 +86,15 @@ SelectableCredentialInstance _card(String name, CredentialFormat format) =>
 class _Host extends StatelessWidget {
   final TrustedParty party;
   final List<TechGroup>? groups;
+  final bool past;
+  final bool issuer;
 
-  const _Host({required this.party, this.groups});
+  const _Host({
+    required this.party,
+    this.groups,
+    this.past = false,
+    this.issuer = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -93,6 +102,9 @@ class _Host extends StatelessWidget {
       context: context,
       requestor: party,
       technicalDetails: groups,
+      past: past,
+      issuer: issuer,
+      onDontShare: past ? null : () {},
       logoHeroTag: requestorLogoHeroTag(party),
     );
     return Scaffold(
@@ -115,8 +127,13 @@ Future<void> _pumpHost(
   WidgetTester tester,
   TrustedParty party, {
   List<TechGroup>? groups,
+  bool past = false,
+  bool issuer = false,
 }) async {
-  await pumpTranslated(tester, testApp(_Host(party: party, groups: groups)));
+  await pumpTranslated(
+    tester,
+    testApp(_Host(party: party, groups: groups, past: past, issuer: issuer)),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -239,7 +256,7 @@ void main() {
       expect(page, findsOneWidget);
       final head = tester.getRect(find.byKey(const Key("trust_sheet_head")));
       final facts = tester.getRect(
-        find.text("Yivi checked who they are", skipOffstage: false),
+        find.text("Their name and logo are verified", skipOffstage: false),
       );
       expect(head.center.dx, lessThan(422));
       expect(facts.left, greaterThan(422));
@@ -255,6 +272,224 @@ void main() {
       await tester.tap(find.byKey(const Key("session_requestor_header")));
       await tester.pumpAndSettle();
       expect(page, findsNothing);
+    });
+  });
+
+  group("the party's page", () {
+    final tile = find.byKey(const Key("session_requestor_info"));
+    final facts = find.byKey(const Key("trust_sheet_facts"));
+
+    Future<void> open(
+      WidgetTester tester,
+      TrustedParty party, {
+      bool past = false,
+      bool issuer = false,
+      List<TechGroup>? groups,
+    }) async {
+      tester.view.physicalSize = const Size(390, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pumpHost(
+        tester,
+        party,
+        past: past,
+        issuer: issuer,
+        groups: groups,
+      );
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+    }
+
+    String trustLine(WidgetTester tester) => tester
+        .widget<Text>(find.byKey(const Key("trust_sheet_trust")))
+        .textSpan!
+        .toPlainText();
+
+    Color? factsFill(WidgetTester tester) =>
+        (tester.widget<Container>(facts).decoration as ShapeDecoration?)?.color;
+
+    testWidgets("Yivi knows it: the name as the title, who vouches, two "
+        "facts on a white card, decide, the portal as a link", (tester) async {
+      await open(
+        tester,
+        _party(
+          level: "high",
+          evidence: TrustEvidence(registrationId: "reg.1"),
+        ),
+      );
+      final page = tester.element(facts);
+      expect(
+        tester.widget<Text>(find.byKey(const Key("trust_sheet_head"))).data,
+        "Webshop Noord",
+      );
+      expect(trustLine(tester), "Known to Yivi");
+      expect(find.text("What that means"), findsOneWidget);
+      for (final fact in [
+        "Their name and logo are verified",
+        "They are listed on the Yivi Portal",
+      ]) {
+        expect(
+          find.descendant(of: facts, matching: find.text(fact)),
+          findsOneWidget,
+        );
+      }
+      expect(
+        find.descendant(of: facts, matching: find.byIcon(Icons.check_rounded)),
+        findsNWidgets(2),
+      );
+      expect(factsFill(tester), YiviPalette.of(page).surface);
+      expect(find.text("You still decide"), findsOneWidget);
+      // About the party, faint on the page.
+      expect(find.text("Checked by"), findsOneWidget);
+      expect(find.text("Yivi"), findsOneWidget);
+      expect(find.text("Registered as"), findsOneWidget);
+      expect(find.text("reg.1"), findsOneWidget);
+      expect(find.byKey(const Key("trust_sheet_website")), findsNothing);
+      // The link, last, with the open-in icon.
+      final portal = find.byKey(const Key("trust_sheet_portal"));
+      expect(
+        find.descendant(
+          of: portal,
+          matching: find.text("All registered organisations"),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: portal,
+          matching: find.byIcon(Icons.open_in_new_rounded),
+        ),
+        findsOneWidget,
+      );
+      // The old verdict heading and sentence are gone.
+      expect(find.text("Yivi checked who Webshop Noord is."), findsNothing);
+      expect(
+        find.byKey(const Key("trust_sheet_technical_details")),
+        findsNothing,
+      );
+    });
+
+    testWidgets("someone else vouches: its facts, the EU list as a link, the "
+        "anchor as who checked", (tester) async {
+      await open(
+        tester,
+        _party(level: "medium", source: "eu_trusted_list", anchor: "QTSP"),
+      );
+      expect(trustLine(tester), "Verified in the EU");
+      expect(find.text("What that means"), findsOneWidget);
+      expect(find.text("Their name comes from that check"), findsOneWidget);
+      expect(find.text("They are not known to Yivi itself"), findsOneWidget);
+      expect(
+        find.descendant(
+          of: facts,
+          matching: find.byIcon(Icons.info_outline_rounded),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text("QTSP"), findsOneWidget);
+      expect(find.byKey(const Key("trust_sheet_eu_list")), findsOneWidget);
+      expect(find.byKey(const Key("trust_sheet_portal")), findsNothing);
+      expect(find.text("You still decide"), findsOneWidget);
+    });
+
+    testWidgets("nobody vouches: a red card with two crosses, Don't share, "
+        "contact, register; nobody checked them", (tester) async {
+      await open(tester, _party(level: "low"));
+      final page = tester.element(facts);
+      expect(trustLine(tester), "Not known by Yivi");
+      expect(find.text("What you should know"), findsOneWidget);
+      expect(factsFill(tester), YiviPalette.of(page).errorSurface);
+      expect(
+        find.descendant(of: facts, matching: find.byIcon(Icons.close_rounded)),
+        findsNWidgets(2),
+      );
+      expect(find.text("Nobody checked who they are"), findsOneWidget);
+      expect(
+        find.text("Their name and logo come from themselves"),
+        findsOneWidget,
+      );
+      expect(find.text("Sharing is your own responsibility"), findsNothing);
+      expect(find.byKey(const Key("trust_sheet_dont_share")), findsOneWidget);
+      expect(find.byKey(const Key("trust_sheet_contact")), findsOneWidget);
+      expect(find.byKey(const Key("trust_sheet_register")), findsOneWidget);
+      expect(find.text("Nobody"), findsOneWidget);
+      expect(find.byKey(const Key("trust_sheet_portal")), findsNothing);
+    });
+
+    testWidgets("from the activity (past): no decide and no Don't share", (
+      tester,
+    ) async {
+      await open(tester, _party(level: "high"), past: true);
+      expect(find.text("You still decide"), findsNothing);
+      expect(find.text("Good to know"), findsNothing);
+      expect(find.byKey(const Key("trust_sheet_portal")), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key("trust_page_back")));
+      await tester.pumpAndSettle();
+      await open(tester, _party(level: "low"), past: true);
+      expect(find.byKey(const Key("trust_sheet_dont_share")), findsNothing);
+      expect(find.byKey(const Key("trust_sheet_contact")), findsOneWidget);
+      expect(find.byKey(const Key("trust_sheet_register")), findsOneWidget);
+    });
+
+    testWidgets("an issuer nobody vouches for, from the activity: only "
+        "contact", (tester) async {
+      await open(tester, _party(level: "low"), past: true, issuer: true);
+      expect(find.byKey(const Key("trust_sheet_dont_share")), findsNothing);
+      expect(find.byKey(const Key("trust_sheet_register")), findsNothing);
+      expect(find.byKey(const Key("trust_sheet_contact")), findsOneWidget);
+    });
+
+    testWidgets("the website after who vouches, and on its own row", (
+      tester,
+    ) async {
+      await open(
+        tester,
+        TrustedParty(
+          id: "p",
+          name: "Webshop Noord",
+          url: "https://www.webshopnoord.nl/x",
+          parent: null,
+          verified: true,
+        ),
+      );
+      expect(trustLine(tester), "Known to Yivi · webshopnoord.nl");
+      expect(
+        find.descendant(
+          of: find.byKey(const Key("trust_sheet_website")),
+          matching: find.text("webshopnoord.nl"),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets("the technical details: a plain row with a chevron, in the "
+        "links card", (tester) async {
+      await open(
+        tester,
+        _party(level: "high"),
+        groups: technicalDetailsOf(
+          _session(_party(level: "high")),
+          const [],
+          _t,
+        ),
+      );
+      final row = find.byKey(const Key("trust_sheet_technical_details"));
+      expect(
+        find.descendant(of: row, matching: find.text("Technical details")),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: row, matching: find.byIcon(Icons.chevron_right)),
+        findsOneWidget,
+      );
+      // Under the portal, in the same card.
+      expect(
+        tester.getTopLeft(row).dy,
+        greaterThan(
+          tester.getTopLeft(find.byKey(const Key("trust_sheet_portal"))).dy,
+        ),
+      );
     });
   });
 
@@ -575,6 +810,51 @@ void main() {
       expect(how["share.tech.row.response"], "direct_post.jwt");
     });
 
+    test("from a log entry: who, the protocol only, and each card with a "
+        "format; the past tense", () {
+      LogCredential card(String name, List<CredentialFormat> formats) =>
+          LogCredential(
+            credentialId: name,
+            formats: formats,
+            name: name,
+            issuer: _party(verified: true, id: "issuer"),
+            attributes: const [],
+            revoked: false,
+            revocationSupported: false,
+          );
+      final groups = loggedTechnicalDetailsOf(
+        party: _party(verified: true),
+        protocol: Protocol.openid4vp,
+        cards: [
+          card("Email address", [CredentialFormat.sdjwtvc]),
+          card("No format", const []),
+        ],
+        received: false,
+        t: _t,
+      );
+      expect(groups.map((g) => g.title), [
+        "activity.tech.shared.who",
+        "activity.tech.shared.how",
+        "activity.tech.shared.what",
+      ]);
+      expect(groups[0].rows.first.value, "Webshop Noord");
+      expect(groups[1].rows.single.value, "share.tech.protocol.openid4vp");
+      // A card whose format the log lacks is left out.
+      expect(groups[2].rows.single.label, "Email address");
+
+      final received = loggedTechnicalDetailsOf(
+        party: _party(verified: true),
+        protocol: Protocol.irma,
+        cards: [card("No format", const [])],
+        received: true,
+        t: _t,
+      );
+      expect(received.map((g) => g.title), [
+        "activity.tech.received.who",
+        "activity.tech.received.how",
+      ]);
+    });
+
     test("the copied text holds no personal values", () {
       final text = technicalDetailsText(
         technicalDetailsOf(_session(_party(verified: true)), [
@@ -746,9 +1026,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     final flying = tester.getRect(logo).width;
     expect(flying, greaterThan(small));
-    expect(flying, lessThan(84));
+    expect(flying, lessThan(88));
     await tester.pump(const Duration(seconds: 1));
     expect(find.byKey(const Key("requestor_trust_page")), findsOneWidget);
-    expect(tester.getRect(logo).width, 84);
+    expect(tester.getRect(logo).width, 88);
   });
 }

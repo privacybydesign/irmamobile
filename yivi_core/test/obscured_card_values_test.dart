@@ -1,30 +1,8 @@
 import "package:flutter_test/flutter_test.dart";
-import "package:yivi_core/src/models/credential.dart";
-import "package:yivi_core/src/models/log_entry.dart";
-import "package:yivi_core/src/screens/activity/activity_entry.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/card_art_support.dart";
 
-import "helpers/credential_factory.dart";
-
-// The large card at the top of an activity entry shows what was shared;
-// what was not is a smear, and the real value never goes into the picture.
-
-LogCredential _logged(List<Attribute> attributes) => LogCredential(
-  credentialId: "pbdf.gemeente.address",
-  formats: const [CredentialFormat.idemix],
-  name: "Address",
-  issuer: TrustedParty(
-    id: "gemeente",
-    name: "Gemeente",
-    url: null,
-    parent: null,
-    verified: true,
-  ),
-  attributes: attributes,
-  revoked: false,
-  revocationSupported: false,
-  hash: "address",
-);
+// A card's hidden values become a smear; the real value never goes into the
+// picture.
 
 void main() {
   group("obscureHiddenValues", () {
@@ -65,46 +43,6 @@ void main() {
     test("a template without hidden values is left as it is", () {
       const svg = '<svg><text fill="#000">Jan</text></svg>';
       expect(obscureHiddenValues(svg), svg);
-    });
-  });
-
-  group("ActivityEntryCard", () {
-    final wallet = testCredential(
-      type: "pbdf.gemeente.address",
-      hash: "address",
-      name: "Address",
-      attributes: [
-        stringAttr("street", "Kade"),
-        stringAttr("houseNumber", "12"),
-        stringAttr("city", "Almere"),
-      ],
-    );
-
-    test("shared: what did not go along is obscured, the rest as logged", () {
-      final card = ActivityEntryCard(
-        credential: _logged([stringAttr("city", "Amsterdam")]),
-        role: ActivityRole.shared,
-        art: wallet,
-      );
-      expect(card.unshared, {
-        Attribute.pathKey(["street"]),
-        Attribute.pathKey(["houseNumber"]),
-      });
-      final city = card.heroArt.attributes.singleWhere(
-        (a) => a.claimPath.last == "city",
-      );
-      // As it was shared, not as the card has it now.
-      expect(city.value?.string, "Amsterdam");
-    });
-
-    test("received: nothing obscured, the card as it is", () {
-      final card = ActivityEntryCard(
-        credential: _logged([stringAttr("city", "Amsterdam")]),
-        role: ActivityRole.received,
-        art: wallet,
-      );
-      expect(card.unshared, isEmpty);
-      expect(card.heroArt, same(wallet));
     });
   });
 }

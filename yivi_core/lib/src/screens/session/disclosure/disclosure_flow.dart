@@ -1,6 +1,7 @@
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../../models/credential.dart";
 import "../../../models/session_state.dart";
 import "../../../models/session_user_interaction.dart";
 import "../../../providers/last_shared_provider.dart";
@@ -80,19 +81,20 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
   Future<void> _push(Route<void> route) =>
       _navigator.currentState?.push(route) ?? Future<void>.value();
 
+  /// The card with [hash] as it is drawn in flight: as the pages draw it.
+  Credential? _artOf(String hash) {
+    final card = candidateOf(widget.session.disclosurePlan, hash);
+    return card == null
+        ? null
+        : sharedCardFor(card, ref.read(walletCardsProvider));
+  }
+
   /// Changes the page with [change], carrying the cards drawn on [from] to
   /// their places on [to] (2.8).
   void _carry(String from, String to, VoidCallback change) {
     final boxes = _spots.boxes(context, from);
     setState(change);
-    _spots.carry(
-      context,
-      from: boxes,
-      page: to,
-      fromPage: from,
-      card: (h) => candidateOf(widget.session.disclosurePlan, h),
-      wallet: ref.read(walletCardsProvider),
-    );
+    _spots.carry(context, from: boxes, page: to, fromPage: from, art: _artOf);
   }
 
   /// Opens "Kies wat je deelt" as a page of its own, brought to [choice]
@@ -142,8 +144,7 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
     page: to,
     fromPage: from,
     settled: true,
-    card: (h) => candidateOf(widget.session.disclosurePlan, h),
-    wallet: ref.read(walletCardsProvider),
+    art: _artOf,
   );
 
   @override

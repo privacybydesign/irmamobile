@@ -62,7 +62,7 @@ class ActivityNeedHelp extends StatelessWidget {
     final helpContext = activityHelpContext(log.type, org, when);
 
     return Padding(
-      padding: const EdgeInsets.only(top: YiviSpace.x24),
+      padding: const EdgeInsets.only(top: YiviSpace.x32),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: YiviSpace.x12,

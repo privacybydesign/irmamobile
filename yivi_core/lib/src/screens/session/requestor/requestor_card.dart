@@ -32,6 +32,12 @@ class RequestorTrustStyle {
     required this.label,
   });
 
+  /// The colour of [label] as text: in dark mode the badge's green is too
+  /// dark for it.
+  Color labelInk(YiviPalette palette) => trust == RequestorTrust.yivi
+      ? palette.successTextInk
+      : badge ?? palette.secondaryText;
+
   factory RequestorTrustStyle.of(BuildContext context, TrustedParty party) {
     final palette = YiviPalette.of(context);
     final trust = requestorTrustOf(party);
@@ -141,6 +147,11 @@ class RequestorLogo extends StatelessWidget {
   /// screen twice.
   final Object? heroTag;
 
+  /// The badge as on the activity details' header: 32 on a logo of 88,
+  /// 4 past its corner, in a 3 pt ring of this colour (the page's). Null for
+  /// the card's badge.
+  final Color? badgeRing;
+
   const RequestorLogo({
     super.key,
     required this.requestor,
@@ -149,6 +160,7 @@ class RequestorLogo extends StatelessWidget {
     this.showBadge = true,
     this.flightKey,
     this.heroTag,
+    this.badgeRing,
   });
 
   static const double _drawn = 84;
@@ -166,11 +178,23 @@ class RequestorLogo extends StatelessWidget {
               children: [
                 requestorAvatar(requestor, size: _drawn),
                 if (showBadge)
-                  Positioned(
-                    right: -8,
-                    bottom: -8,
-                    child: RequestorTrustBadge(style: style, size: 36),
-                  ),
+                  if (badgeRing case final ring?)
+                    Positioned(
+                      right: -4 * _drawn / 88,
+                      bottom: -4 * _drawn / 88,
+                      child: RequestorTrustBadge(
+                        style: style,
+                        size: 32 * _drawn / 88,
+                        ring: ring,
+                        ringWidth: 3 * _drawn / 88,
+                      ),
+                    )
+                  else
+                    Positioned(
+                      right: -8,
+                      bottom: -8,
+                      child: RequestorTrustBadge(style: style, size: 36),
+                    ),
               ],
             ),
           ),
@@ -352,10 +376,7 @@ class RequestorCard extends StatelessWidget {
     required bool chevron,
   }) {
     final palette = YiviPalette.of(context);
-    // The label is text: in dark mode the badge green is too dark for it.
-    final ink = style.trust == RequestorTrust.yivi
-        ? palette.successTextInk
-        : style.badge ?? palette.secondaryText;
+    final ink = style.labelInk(palette);
     return DecoratedBox(
       key: const Key("session_requestor_header"),
       decoration: SurfaceCard.decoration(context),

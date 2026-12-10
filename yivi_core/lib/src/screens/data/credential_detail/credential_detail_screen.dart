@@ -28,6 +28,7 @@ import "../../../widgets/credential_card/models/credential_card_status.dart";
 import "../../../widgets/feedback/app_toast.dart";
 import "../../../widgets/layout/centred_max_width.dart";
 import "../../../widgets/layout/two_pane.dart";
+import "../../../widgets/surfaces/about_row.dart";
 import "../../../widgets/surfaces/card_notice.dart";
 import "../../../widgets/surfaces/surface_card.dart";
 import "../../../widgets/text/section_header.dart";
@@ -596,20 +597,17 @@ class _Details extends ConsumerWidget {
         const SizedBox(height: YiviSpace.x24),
         _validityRow(context, status, lang),
         if (issued != null)
-          _AboutRow(
+          AboutRow(
             label: context.tr("wallet.detail.added"),
             value: printableDate(issued, lang),
           ),
-        _AboutRow(
+        AboutRow(
           key: const Key("credential_detail_format"),
           valueKey: const Key("credential_detail_format_value"),
           label: context.tr("wallet.detail.format"),
           value: format,
         ),
-        _AboutRow(
-          label: context.tr("wallet.detail.card_design"),
-          value: source,
-        ),
+        AboutRow(label: context.tr("wallet.detail.card_design"), value: source),
         const SizedBox(height: YiviSpace.x24),
         // A card with a notice gets it again from the notice.
         if (canReobtain && !credential.deprecated && notice == null)
@@ -744,7 +742,7 @@ class _Details extends ConsumerWidget {
                 ? context.tr("wallet.detail.no_end_date")
                 : printableDate(expiry, lang),
           );
-    return _AboutRow(
+    return AboutRow(
       key: const Key("credential_detail_validity"),
       valueKey: const Key("credential_detail_validity_value"),
       label: label,
@@ -862,53 +860,6 @@ class _FoundFieldState extends State<_FoundField> {
 
   @override
   Widget build(BuildContext context) => widget.builder(_key);
-}
-
-/// A row of About this card, faint on the page: the label in grey at the
-/// start, the value at the end.
-class _AboutRow extends StatelessWidget {
-  final String label;
-  final String value;
-  final Key? valueKey;
-
-  const _AboutRow({
-    super.key,
-    required this.label,
-    required this.value,
-    this.valueKey,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
-    return Padding(
-      // In line with the text in the cards and the headings above.
-      padding: const EdgeInsets.symmetric(
-        horizontal: YiviSpace.x16,
-        vertical: YiviSpace.x4,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: YiviSpace.x16,
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: palette.body(14).copyWith(color: palette.secondaryText),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              key: valueKey,
-              textAlign: TextAlign.right,
-              style: palette.body(14).copyWith(color: palette.heading),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 /// The horizontal row of the cards of a type, opening with the one at

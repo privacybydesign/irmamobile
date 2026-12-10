@@ -9,3 +9,13 @@ extension StringFormattingExtension on String {
   /// A host name as people say it: without "www.".
   String withoutWww() => startsWith("www.") ? substring(4) : this;
 }
+
+/// The host of [url] as people say it (without "www."), also for a URL
+/// without a scheme; null when there is none.
+String? hostOfUrl(String? url) {
+  if (url == null || url.isEmpty) return null;
+  final uri = Uri.tryParse(url.contains("://") ? url : "https://$url");
+  final host = uri?.host ?? "";
+  if (host.isEmpty) return null;
+  return host.withoutWww();
+}

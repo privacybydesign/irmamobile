@@ -1,5 +1,6 @@
 import "package:material_ui/material_ui.dart";
 
+import "../../../models/credential.dart";
 import "../../../models/log_entry.dart";
 import "../../../models/session_state.dart";
 import "../../../theme/yivi_palette.dart";
@@ -12,23 +13,43 @@ import "../../../widgets/credential_card/card_attribute_list.dart";
 /// card shared without values is one row: its name above "Alleen dat je dit
 /// kaartje hebt". A value [requestor] keeps gets a marker.
 class DisclosureValueList extends StatelessWidget {
-  final SelectableCredentialInstance card;
+  final String name;
+  final String credentialId;
+  final List<Attribute> attributes;
+
+  /// An mdoc's values are in namespaces.
+  final bool namespaced;
   final String requestor;
 
   /// Whether nested values fold (the overview and the change page); never in
   /// a sheet, where cards are compared.
   final bool foldable;
 
-  const DisclosureValueList({
+  DisclosureValueList({
     super.key,
-    required this.card,
+    required SelectableCredentialInstance card,
     required this.requestor,
     this.foldable = false,
-  });
+  }) : name = card.name,
+       credentialId = card.credentialId,
+       attributes = card.attributes,
+       namespaced = card.format == CredentialFormat.msoMdoc;
+
+  /// The values of a card as the log kept them, for a past request's
+  /// details: the same rows as when they were shared.
+  DisclosureValueList.logged({
+    super.key,
+    required LogCredential card,
+    required this.requestor,
+    this.foldable = false,
+  }) : name = card.name,
+       credentialId = card.credentialId,
+       attributes = card.attributes,
+       namespaced = card.formats.contains(CredentialFormat.msoMdoc);
 
   @override
   Widget build(BuildContext context) {
-    if (card.attributes.isEmpty) {
+    if (attributes.isEmpty) {
       final palette = YiviPalette.of(context);
       return AttributeRowMark(
         child: Padding(
@@ -38,7 +59,7 @@ class DisclosureValueList extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 2,
             children: [
-              Text(card.name, style: attributeLabelStyle(context)),
+              Text(name, style: attributeLabelStyle(context)),
               Text(
                 context.tr("share.values.bare"),
                 style: attributeValueStyle(context, palette.text),
@@ -49,9 +70,9 @@ class DisclosureValueList extends StatelessWidget {
       );
     }
     return CardAttributeList(
-      card.attributes,
-      credentialId: card.credentialId,
-      namespaced: card.format == CredentialFormat.msoMdoc,
+      attributes,
+      credentialId: credentialId,
+      namespaced: namespaced,
       disclosure: true,
       foldable: foldable,
       ageDisplay: AgeDisplay.collapsed,
@@ -60,4 +81,23 @@ class DisclosureValueList extends StatelessWidget {
       }),
     );
   }
+}
+
+/// The white card the values are listed in (the share screen's, and a past
+/// request's in its activity): the surface colour, 12 round.
+class DisclosureValueCard extends StatelessWidget {
+  final List<Widget> children;
+  const DisclosureValueCard({super.key, required this.children});
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: YiviPalette.of(context).surface,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    ),
+  );
 }

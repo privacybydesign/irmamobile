@@ -7,7 +7,6 @@ import "../../../util/laid_out_box.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/flight/card_movement.dart";
 import "../../../widgets/flight/flight.dart";
-import "../models/disclosure_plan_view.dart";
 
 /// The places of the disclosure screens where a card's picture is drawn,
 /// per page and card hash, so one card is seen to travel between them
@@ -128,15 +127,14 @@ class CardSpots {
   /// other in the order they are drawn there. Call [boxes] for [fromPage]
   /// first. Call before the change that builds [page]; the flights
   /// start once it has laid out. A card without a place on [page] does not
-  /// fly. Whether any card flies.
+  /// fly. [art]: the card to draw in flight, by hash. Whether any card flies.
   bool carry(
     BuildContext context, {
     required Map<String, Rect> from,
     required String page,
     String? fromPage,
     bool settled = false,
-    required SelectableCredentialInstance? Function(String hash) card,
-    required List<Credential> wallet,
+    required Credential? Function(String hash) art,
     Duration duration = const Duration(milliseconds: 560),
   }) {
     if (from.isEmpty || CardMovement.stillIn(context)) return false;
@@ -165,7 +163,7 @@ class CardSpots {
 
       for (final MapEntry(key: hash, value: rect) in from.entries) {
         final to = keys[hash]!;
-        final c = card(hash);
+        final c = art(hash);
         if (c == null || to.currentContext == null || !context.mounted) {
           Flight.show([to, ?leaving[hash]]);
           continue;
@@ -192,10 +190,8 @@ class CardSpots {
           clip: Flight.contentOf(to),
           z: zOf(to),
           copyKey: Key("spot_flight_$hash"),
-          copy: (context, frame) => CredentialCardArt(
-            credential: sharedCardFor(c, wallet),
-            width: frame.size.width,
-          ),
+          copy: (context, frame) =>
+              CredentialCardArt(credential: c, width: frame.size.width),
         );
       }
     });

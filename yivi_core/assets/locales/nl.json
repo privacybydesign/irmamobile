@@ -23,7 +23,6 @@
     "data_deleted_semantics": "Gegevens verwijderd van {issuerName} op {date}",
     "data_received_semantics": "Gegevens ontvangen van {otherParty} op {date}",
     "data_shared_semantics": "Gegevens gedeeld met {otherParty} op {date}",
-    "signed_message": "Getekend bericht",
     "signed_message_semantics": "Bericht getekend van {otherParty} op {date}",
     "shared_with": "Gedeeld met",
     "received_from": "Ontvangen van",
@@ -32,10 +31,7 @@
     "deleted_from": "Gegevens verwijderd van",
     "signed_for": "Bericht ondertekend voor",
     "note": {
-      "shared": "Gegevens die hier niet staan, bleven op je telefoon.",
-      "received": "De nieuwe kaartjes zijn toegevoegd aan je Yivi-app.",
-      "deleted": "Dit kan niet ongedaan worden gemaakt.",
-      "signed": "Gegevens die hier niet staan, bleven op je telefoon."
+      "deleted": "Dit kan niet ongedaan worden gemaakt."
     },
     "kind": {
       "all": "Alles",
@@ -51,6 +47,9 @@
       "signed_with": "Je ondertekende met",
       "deleted": "Je verwijderde"
     },
+    "card_count-0": "{count} kaartjes",
+    "card_count-1": "{count} kaartje",
+    "card_count-2": "{count} kaartjes",
     "ago": {
       "today": "Vandaag",
       "days-0": "{count} dagen geleden",
@@ -66,7 +65,6 @@
       "years-1": "{count} jaar geleden",
       "years-2": "{count} jaar geleden"
     },
-    "not_checked": "Onbekende partij · {host}",
     "unknown_party": "Onbekende partij",
     "query": {
       "search_hint": "Zoek op kaartje, gegeven of partij",
@@ -126,6 +124,29 @@
       "results-0": "{count} resultaten",
       "results-1": "1 resultaat",
       "results-2": "{count} resultaten"
+    },
+    "values": {
+      "shared": "Wat {party} kreeg",
+      "signed": "Waarmee je ondertekende"
+    },
+    "cards": {
+      "title_one": "Kaartje",
+      "title_many": "Kaartjes",
+      "lead_shared": "Hieruit kwam wat {party} kreeg.",
+      "lead_signed": "Hieruit kwam waarmee je ondertekende."
+    },
+    "tech": {
+      "intro": "Voor wie het wil weten. Dit is wat je activiteit hierover bewaart.",
+      "shared": {
+        "who": "Wie vroeg",
+        "how": "Hoe je deelde",
+        "what": "Wat ze kregen"
+      },
+      "received": {
+        "who": "Wie gaf",
+        "how": "Hoe je het kreeg",
+        "what": "Wat je kreeg"
+      }
     }
   },
   "arrow_back": {
@@ -282,9 +303,6 @@
     "call": {
       "title": "Bel via Yivi"
     }
-  },
-  "missing_data": {
-    "known_party": "Bekende partij"
   },
   "enrollment": {
     "failed": {
@@ -675,9 +693,6 @@
       "pending": {
         "title": "Gegevens toevoegen"
       }
-    },
-    "trust": {
-      "fact_responsibility": "Toevoegen is je eigen verantwoordelijkheid"
     },
     "tech": {
       "group": {
@@ -1464,53 +1479,43 @@
       "sheet": {
         "name": "Bekende en onbekende organisaties",
         "yivi": {
-          "head": "Bekend bij Yivi",
-          "body": "Yivi heeft gecontroleerd wie {requestor} is.",
-          "fact_checked": "Yivi heeft gecontroleerd wie dit is",
           "fact_verified": "Hun naam en logo zijn geverifieerd",
           "fact_listed": "Ze staan op het Yivi Portal"
         },
         "elsewhere": {
-          "head_eu": "Geverifieerd door een Europese vertrouwensdienst",
-          "head_anchor": "Geverifieerd door {anchor}",
-          "head_confirmed": "Identiteit bevestigd",
-          "body_eu": "Een vertrouwensdienst op de Europese vertrouwenslijst heeft gecontroleerd wie {requestor} is.",
-          "body_anchor": "{anchor} heeft gecontroleerd wie {requestor} is.",
-          "body_confirmed": "Een vertrouwde partij anders dan Yivi heeft gecontroleerd wie {requestor} is.",
-          "fact_checked_eu": "Een vertrouwensdienst heeft gecontroleerd wie dit is",
-          "fact_checked_anchor": "{anchor} heeft gecontroleerd wie dit is",
-          "fact_checked_confirmed": "Een vertrouwde partij heeft gecontroleerd wie dit is",
           "fact_name": "Hun naam komt uit die controle",
           "fact_not_yivi": "Ze zijn niet bekend bij Yivi zelf"
         },
         "unknown": {
-          "head": "Onbekend bij Yivi",
-          "body": "Niemand staat in voor {requestor}.",
           "fact_unchecked": "Niemand heeft gecontroleerd wie dit is",
-          "fact_self": "Hun naam en logo komen van henzelf",
-          "fact_responsibility": "Delen is je eigen verantwoordelijkheid"
+          "fact_self": "Hun naam en logo komen van henzelf"
         },
         "do": {
           "good_to_know": "Goed om te weten",
           "unsure": "Twijfel je? Dit kun je doen",
           "decide": "Jij beslist",
           "decide_text": "Deel alleen waar je je prettig bij voelt.",
-          "portal": "Bekijk alle geregistreerde organisaties",
-          "portal_text": "Op het Yivi Portal",
+          "portal": "Alle geregistreerde organisaties",
           "eu_list": "Wat is de Europese vertrouwenslijst?",
-          "eu_list_text": "Vertrouwensdiensten waar EU-landen toezicht op houden",
           "dont_share": "Deel niet",
           "dont_share_text": "Sluit dit verzoek. Er wordt niets verstuurd.",
           "contact": "Neem contact op met {requestor}",
           "contact_text": "Vraag het via een kanaal dat je al vertrouwt.",
           "register": "Vraag ze zich te registreren",
           "register_text": "Op portal.yivi.app"
+        },
+        "means": "Wat dat betekent",
+        "means_unknown": "Wat je moet weten",
+        "about": {
+          "checked_by": "Gecontroleerd door",
+          "website": "Website",
+          "trust_service": "Vertrouwensdienst",
+          "nobody": "Niemand"
         }
       }
     },
     "tech": {
       "link": "Technische details",
-      "link_text": "Hoe dit verzoek in elkaar zit, voor wie het wil weten",
       "title": "Technische details",
       "intro": "Voor wie het wil weten. Je hebt dit niet nodig om te beslissen.",
       "copy": "Kopieer alle details",

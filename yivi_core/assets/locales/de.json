@@ -23,7 +23,6 @@
     "data_deleted_semantics": "Daten von {issuerName} am {date} gelöscht",
     "data_received_semantics": "Daten von {otherParty} am {date} empfangen",
     "data_shared_semantics": "Daten mit {otherParty} am {date} geteilt",
-    "signed_message": "Signierte Nachricht",
     "signed_message_semantics": "Nachricht von {otherParty} am {date} signiert",
     "shared_with": "Geteilt mit",
     "received_from": "Empfangen von",
@@ -32,10 +31,7 @@
     "deleted_from": "Daten gelöscht von",
     "signed_for": "Nachricht signiert für",
     "note": {
-      "shared": "Nicht aufgeführte Angaben blieben auf deinem Telefon.",
-      "received": "Die neuen Karten wurden deiner Yivi-App hinzugefügt.",
-      "deleted": "Das lässt sich nicht rückgängig machen.",
-      "signed": "Nicht aufgeführte Angaben blieben auf deinem Telefon."
+      "deleted": "Das lässt sich nicht rückgängig machen."
     },
     "kind": {
       "all": "Alle",
@@ -51,6 +47,9 @@
       "signed_with": "Du hast signiert mit",
       "deleted": "Du hast gelöscht"
     },
+    "card_count-0": "{count} Karten",
+    "card_count-1": "{count} Karte",
+    "card_count-2": "{count} Karten",
     "ago": {
       "today": "Heute",
       "days-0": "vor {count} Tagen",
@@ -66,7 +65,6 @@
       "years-1": "vor {count} Jahr",
       "years-2": "vor {count} Jahren"
     },
-    "not_checked": "Unbekannte Partei · {host}",
     "unknown_party": "Unbekannte Partei",
     "query": {
       "search_hint": "Nach Karte, Partei oder Daten suchen",
@@ -126,6 +124,29 @@
       "results-0": "{count} Ergebnisse",
       "results-1": "1 Ergebnis",
       "results-2": "{count} Ergebnisse"
+    },
+    "values": {
+      "shared": "Was {party} bekommen hat",
+      "signed": "Womit du signiert hast"
+    },
+    "cards": {
+      "title_one": "Karte",
+      "title_many": "Karten",
+      "lead_shared": "Hieraus kam, was {party} bekommen hat.",
+      "lead_signed": "Hieraus kam, womit du signiert hast."
+    },
+    "tech": {
+      "intro": "Für Interessierte. Das ist, was deine Aktivität dazu speichert.",
+      "shared": {
+        "who": "Wer gefragt hat",
+        "how": "Wie du geteilt hast",
+        "what": "Was sie bekommen haben"
+      },
+      "received": {
+        "who": "Wer es ausgegeben hat",
+        "how": "Wie du es bekommen hast",
+        "what": "Was du bekommen hast"
+      }
     }
   },
   "arrow_back": {
@@ -282,9 +303,6 @@
     "call": {
       "title": "Anruf über Yivi"
     }
-  },
-  "missing_data": {
-    "known_party": "Bekannte Partei"
   },
   "enrollment": {
     "failed": {
@@ -675,9 +693,6 @@
       "pending": {
         "title": "Daten hinzufügen"
       }
-    },
-    "trust": {
-      "fact_responsibility": "Das Hinzufügen liegt in deiner eigenen Verantwortung"
     },
     "tech": {
       "group": {
@@ -1464,53 +1479,43 @@
       "sheet": {
         "name": "Bekannte und unbekannte Organisationen",
         "yivi": {
-          "head": "Yivi bekannt",
-          "body": "Yivi hat geprüft, wer {requestor} ist.",
-          "fact_checked": "Yivi hat geprüft, wer das ist",
           "fact_verified": "Name und Logo sind verifiziert",
           "fact_listed": "Sie stehen im Yivi-Portal"
         },
         "elsewhere": {
-          "head_eu": "Von einem EU-Vertrauensdienst verifiziert",
-          "head_anchor": "Verifiziert von {anchor}",
-          "head_confirmed": "Identität bestätigt",
-          "body_eu": "Ein Vertrauensdienst auf der EU-Vertrauensliste hat geprüft, wer {requestor} ist.",
-          "body_anchor": "{anchor} hat geprüft, wer {requestor} ist.",
-          "body_confirmed": "Eine vertrauenswürdige Partei außer Yivi hat geprüft, wer {requestor} ist.",
-          "fact_checked_eu": "Ein Vertrauensdienst hat geprüft, wer das ist",
-          "fact_checked_anchor": "{anchor} hat geprüft, wer das ist",
-          "fact_checked_confirmed": "Eine vertrauenswürdige Partei hat geprüft, wer das ist",
           "fact_name": "Ihr Name stammt aus dieser Prüfung",
           "fact_not_yivi": "Sie sind Yivi selbst nicht bekannt"
         },
         "unknown": {
-          "head": "Yivi unbekannt",
-          "body": "Niemand bürgt für {requestor}.",
           "fact_unchecked": "Niemand hat geprüft, wer das ist",
-          "fact_self": "Name und Logo stammen von ihnen selbst",
-          "fact_responsibility": "Teilen ist deine eigene Verantwortung"
+          "fact_self": "Name und Logo stammen von ihnen selbst"
         },
         "do": {
           "good_to_know": "Gut zu wissen",
           "unsure": "Unsicher? Das kannst du tun",
           "decide": "Du entscheidest",
           "decide_text": "Teile nur, womit du dich wohlfühlst.",
-          "portal": "Alle registrierten Organisationen ansehen",
-          "portal_text": "Im Yivi-Portal",
+          "portal": "Alle registrierten Organisationen",
           "eu_list": "Was ist die EU-Vertrauensliste?",
-          "eu_list_text": "Vertrauensdienste, die EU-Länder beaufsichtigen",
           "dont_share": "Nicht teilen",
           "dont_share_text": "Schließe diese Anfrage. Es wird nichts gesendet.",
           "contact": "{requestor} kontaktieren",
           "contact_text": "Frag über einen Kanal, dem du schon vertraust.",
           "register": "Bitte sie, sich zu registrieren",
           "register_text": "Auf portal.yivi.app"
+        },
+        "means": "Was das bedeutet",
+        "means_unknown": "Was du wissen solltest",
+        "about": {
+          "checked_by": "Geprüft von",
+          "website": "Website",
+          "trust_service": "Vertrauensdienst",
+          "nobody": "Niemand"
         }
       }
     },
     "tech": {
       "link": "Technische Details",
-      "link_text": "Wie diese Anfrage aufgebaut ist, für Neugierige",
       "title": "Technische Details",
       "intro": "Für Neugierige. Du brauchst nichts davon, um zu entscheiden.",
       "copy": "Alle Details kopieren",

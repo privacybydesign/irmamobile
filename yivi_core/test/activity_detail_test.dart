@@ -6,7 +6,9 @@ import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/log_entry.dart";
 import "package:yivi_core/src/models/protocol.dart";
 import "package:yivi_core/src/screens/activity/activity_detail_screen.dart";
+import "package:yivi_core/src/screens/activity/activity_entry.dart";
 import "package:yivi_core/src/screens/activity/widgets/activity_detail_parts.dart";
+import "package:yivi_core/src/screens/session/disclosure/signed_message.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
 
 import "helpers/credential_factory.dart";
@@ -40,6 +42,7 @@ LogInfo _log(
   String? url,
   bool sharedToReceive = false,
   List<LogCredential>? cards,
+  DateTime? time,
 }) {
   final credentials =
       cards ??
@@ -51,7 +54,7 @@ LogInfo _log(
   final party = _party(verifier, verified: verified, url: url);
   return LogInfo(
     type: type,
-    time: DateTime.utc(2026, 10, 11, 14, 32),
+    time: time ?? DateTime.utc(2026, 10, 11, 14, 32),
     issuanceLog: type == LogType.issuance
         ? IssuanceLog(
             protocol: Protocol.irma,
@@ -63,7 +66,7 @@ LogInfo _log(
                     ]),
                   ]
                 : const [],
-            issuer: _party("Yivi"),
+            issuer: _party("Yivi", url: url),
           )
         : null,
     disclosureLog: type == LogType.disclosure
@@ -87,11 +90,18 @@ LogInfo _log(
   );
 }
 
-/// The hero's line under the name: when, and whether Yivi knows the party.
-String heroLine(WidgetTester tester) => tester
-    .widget<Text>(find.byKey(const Key("activity_hero_date")))
-    .textSpan!
-    .toPlainText();
+String _plain(WidgetTester tester, String key) =>
+    tester.widget<Text>(find.byKey(Key(key))).textSpan!.toPlainText();
+
+/// The hero's line under the name: what happened, how many cards, when.
+String heroLine(WidgetTester tester) => _plain(tester, "activity_hero_date");
+
+/// The hero's line under that: who vouches for the party.
+String trustLine(WidgetTester tester) => _plain(tester, "activity_hero_trust");
+
+final _hero = find.byKey(const Key("activity_hero"));
+final _partyPage = find.byKey(const Key("requestor_trust_page"));
+final _cardsPage = find.byKey(const Key("activity_cards_page"));
 
 void main() {
   late IrmaRepository repo;
@@ -119,163 +129,442 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets("shared: the hero, the tile and the note, each fact once", (
-    tester,
-  ) async {
-    await pump(tester, _log(LogType.disclosure));
-
-    expect(find.byKey(const Key("activity_hero")), findsOneWidget);
-    expect(find.text("Shared with"), findsOneWidget);
-    // The name in the hero; the bar's title waits until it scrolls away.
-    expect(find.text("Webshop Noord"), findsWidgets);
-    // When, once, and whether Yivi knows the party, on one line.
-    final time = DateTime.utc(2026, 10, 11, 14, 32).toLocal();
-    expect(
-      heroLine(tester),
-      "${DateFormat.yMMMd("en").format(time)}, "
-      "${DateFormat.jm("en").format(time)}  ·  \uFFFCKnown party",
-    );
-    expect(find.textContaining("ago"), findsNothing);
-    // One kind of card: no section heading, the header says it.
-    expect(find.text("You shared"), findsNothing);
-    expect(find.byType(ActivityCredentialTile), findsOneWidget);
-    expect(find.text("s.devries@werk.example"), findsOneWidget);
-    final note = find.text("Fields that are not listed stayed on your phone.");
-    expect(note, findsOne);
-    // The note's line starts where the text in the tile above it starts:
-    // 16 in from the tile's edge.
-    final tileLeft = tester.getTopLeft(find.byType(ActivityCredentialTile)).dx;
-    final noteIcon = find.byIcon(Icons.shield_outlined);
-    expect(tester.getTopLeft(noteIcon).dx, tileLeft + 16);
-    // So does the note above "Need help?".
-    final helpNote = find.textContaining("Yivi only passed on your data.");
-    expect(helpNote, findsOne);
-    expect(tester.getTopLeft(helpNote).dx, tileLeft + 16);
-    // No link to all activity with the party.
-    expect(find.textContaining("All activity with"), findsNothing);
-    // The tile does not open anything.
-    expect(
-      find.descendant(
-        of: find.byType(ActivityCredentialTile),
-        matching: find.byType(InkWell),
-      ),
-      findsNothing,
-    );
-  });
-
-  testWidgets("a party Yivi does not know: unknown, with its website", (
-    tester,
-  ) async {
-    await pump(
-      tester,
-      _log(LogType.disclosure, verified: false, url: "https://shop.example"),
-    );
-    expect(heroLine(tester), endsWith("\uFFFCUnknown party · shop.example"));
-    // The share screen's cross, not a shield.
-    Finder inHero(IconData icon) => find.descendant(
-      of: find.byKey(const Key("activity_hero")),
-      matching: find.byIcon(icon),
-    );
-    expect(inHero(Icons.close_rounded), findsOneWidget);
-    expect(inHero(Icons.check_rounded), findsNothing);
-    expect(inHero(Icons.shield_outlined), findsNothing);
-  });
-
-  testWidgets("a party Yivi does not know, without a website: unknown", (
-    tester,
-  ) async {
-    await pump(tester, _log(LogType.disclosure, verified: false));
-    expect(heroLine(tester), endsWith("\uFFFCUnknown party"));
-  });
-
-  testWidgets("signed: the message above the data, without a footer", (
-    tester,
-  ) async {
-    await pump(
-      tester,
-      _log(LogType.signature, message: "I apply for a parking permit."),
-    );
-
-    expect(find.text("Message signed for"), findsOneWidget);
-    expect(find.text("You signed with"), findsNothing);
-    expect(find.textContaining("Signed by you"), findsNothing);
-    final message = tester.getRect(find.text("I apply for a parking permit."));
-    final card = tester.getRect(find.byType(ActivityCredentialTile));
-    expect(message.top, lessThan(card.top));
-  });
-
-  testWidgets("received and deleted read differently", (tester) async {
-    await pump(tester, _log(LogType.issuance));
-    expect(find.text("Received from"), findsOneWidget);
-    // A received card carries no "New" chip: the header says it.
-    expect(find.text("New"), findsNothing);
-    // No note: the header says it.
-    expect(find.byIcon(Icons.shield_outlined), findsNothing);
-
-    await pump(tester, _log(LogType.removal));
-    expect(find.text("Data deleted from"), findsOneWidget);
-    expect(find.text("Deleted"), findsOneWidget);
-    expect(find.text("This cannot be undone."), findsOneWidget);
-  });
-
-  testWidgets("five cards: all five in the hero's pile, in its room", (
-    tester,
-  ) async {
-    await pump(
-      tester,
-      _log(
-        LogType.disclosure,
-        cards: [
-          for (final n in ["One", "Two", "Three", "Four", "Five"])
-            _credential(n, [stringAttr("v", n)]),
-        ],
-      ),
-    );
-    final pile = find.byType(ActivityHeroPile);
-    final arts = find.descendant(
-      of: pile,
-      matching: find.byType(CredentialCardArt),
-    );
-    expect(arts, findsNWidgets(5));
-    // Where three would be: none higher than the third of three (16 × 2
-    // above the front card).
-    final front = tester.getRect(arts.last).top;
-    for (final e in arts.evaluate()) {
-      final top = tester.getRect(find.byWidget(e.widget)).top;
-      expect(top, greaterThanOrEqualTo(front - 32.5));
-    }
-  });
-
-  testWidgets("two kinds of card: a heading for each", (tester) async {
-    await pump(tester, _log(LogType.issuance, sharedToReceive: true));
-    expect(find.text("You received"), findsOneWidget);
-    expect(find.text("You shared to receive it"), findsOneWidget);
-  });
-
-  testWidgets("the bar shows the name, what happened and when once the name "
-      "has scrolled under it", (tester) async {
-    await pump(
-      tester,
-      _log(LogType.signature, message: List.filled(600, "word").join(" ")),
-    );
-    double title() => tester
-        .widget<AnimatedOpacity>(find.byKey(const Key("irma_app_bar_title")))
-        .opacity;
-    expect(title(), 0);
-    await tester.drag(find.byType(ListView), const Offset(0, -500));
+  Future<void> openParty(WidgetTester tester) async {
+    await tester.tap(find.byKey(const Key("activity_hero_party")));
     await tester.pumpAndSettle();
-    expect(title(), 1);
-    final bar = find.byKey(const Key("activity_bar_title"));
-    expect(
-      find.descendant(of: bar, matching: find.text("Webshop Noord")),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: bar, matching: find.textContaining("Signed · ")),
-      findsOneWidget,
-    );
-    await tester.drag(find.byType(ListView), const Offset(0, 500));
-    await tester.pumpAndSettle();
-    expect(title(), 0);
+    expect(_partyPage, findsOneWidget);
+  }
+
+  group("the header", () {
+    testWidgets("what happened, how many cards and when; who vouches; no "
+        "web address", (tester) async {
+      await pump(tester, _log(LogType.disclosure, url: "https://shop.example"));
+      expect(_hero, findsOneWidget);
+      final time = DateTime.utc(2026, 10, 11, 14, 32).toLocal();
+      expect(
+        heroLine(tester),
+        "Shared · 1 card · ${DateFormat.yMMMd("en").format(time)}, "
+        "${DateFormat.jm("en").format(time)}",
+      );
+      expect(trustLine(tester), "￼Known to Yivi");
+      expect(find.textContaining("ago"), findsNothing);
+      // The web address is on the party's page only.
+      expect(find.textContaining("shop.example"), findsNothing);
+    });
+
+    testWidgets("a party Yivi does not know: the cross and 'Not known'", (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        _log(LogType.disclosure, verified: false, url: "https://shop.example"),
+      );
+      expect(trustLine(tester), "￼Not known by Yivi");
+      expect(find.textContaining("shop.example"), findsNothing);
+      Finder inHero(IconData icon) =>
+          find.descendant(of: _hero, matching: find.byIcon(icon));
+      expect(inHero(Icons.close_rounded), findsOneWidget);
+      expect(inHero(Icons.check_rounded), findsNothing);
+    });
+
+    testWidgets("one button, named for the party and who vouches, with a "
+        "chevron after the name; it opens the party's page", (tester) async {
+      final handle = tester.ensureSemantics();
+      await pump(tester, _log(LogType.disclosure));
+      expect(
+        find.descendant(
+          of: _hero,
+          matching: find.byKey(const Key("activity_hero_chevron")),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.semantics.byPredicate(
+          (n) =>
+              n.label == "Webshop Noord, Known to Yivi" &&
+              n.getSemanticsData().flagsCollection.isButton,
+        ),
+        findsOneWidget,
+      );
+      // Anywhere on it: here the date line.
+      await tester.tap(find.byKey(const Key("activity_hero_date")));
+      await tester.pumpAndSettle();
+      expect(_partyPage, findsOneWidget);
+      expect(
+        find.descendant(
+          of: _partyPage,
+          matching: find.byKey(const Key("trust_sheet_head")),
+        ),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
+
+    testWidgets("a deletion has no party: no button, no chevron", (
+      tester,
+    ) async {
+      await pump(tester, _log(LogType.removal));
+      expect(find.byKey(const Key("activity_hero_party")), findsNothing);
+      expect(find.byKey(const Key("activity_hero_chevron")), findsNothing);
+    });
+
+    testWidgets("the party's logo, large, with what happened on its corner; "
+        "no card art in the header", (tester) async {
+      await pump(
+        tester,
+        _log(
+          LogType.disclosure,
+          cards: [
+            for (final n in ["One", "Two", "Three"])
+              _credential(n, [stringAttr("v", n)]),
+          ],
+        ),
+      );
+      final logo = find.byKey(const Key("activity_hero_logo"));
+      expect(tester.getSize(logo), const Size.square(88));
+      expect(
+        find.descendant(
+          of: logo,
+          matching: find.byIcon(ActivityKind.shared.icon),
+        ),
+        findsOneWidget,
+      );
+      expect(heroLine(tester), startsWith("Shared · 3 cards · "));
+      expect(
+        find.descendant(of: _hero, matching: find.byType(CredentialCardArt)),
+        findsNothing,
+      );
+    });
+
+    testWidgets("today and yesterday by name", (tester) async {
+      final now = DateTime.now();
+      await pump(tester, _log(LogType.disclosure, time: now.toUtc()));
+      expect(
+        heroLine(tester),
+        "Shared · 1 card · Today ${DateFormat.jm("en").format(now)}",
+      );
+      final yesterday = now.subtract(const Duration(days: 1));
+      await pump(tester, _log(LogType.disclosure, time: yesterday.toUtc()));
+      expect(
+        heroLine(tester),
+        "Shared · 1 card · Yesterday ${DateFormat.jm("en").format(yesterday)}",
+      );
+    });
+
+    testWidgets("the bar shows the party and who vouches once the name has "
+        "scrolled under it", (tester) async {
+      await pump(
+        tester,
+        _log(LogType.signature, message: List.filled(600, "word").join(" ")),
+      );
+      double title() => tester
+          .widget<AnimatedOpacity>(find.byKey(const Key("irma_app_bar_title")))
+          .opacity;
+      expect(title(), 0);
+      await tester.drag(find.byType(ListView), const Offset(0, -500));
+      await tester.pumpAndSettle();
+      expect(title(), 1);
+      final bar = find.byKey(const Key("party_bar_title"));
+      expect(
+        find.descendant(of: bar, matching: find.text("Webshop Noord")),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: bar, matching: find.text("Known to Yivi")),
+        findsOneWidget,
+      );
+      await tester.drag(find.byType(ListView), const Offset(0, 500));
+      await tester.pumpAndSettle();
+      expect(title(), 0);
+    });
+  });
+
+  group("shared and signed: the values, flat", () {
+    testWidgets("one white card with every value, the cards they came from "
+        "under it; no tiles, no note", (tester) async {
+      await pump(
+        tester,
+        _log(
+          LogType.disclosure,
+          cards: [
+            _credential("Email address", [
+              stringAttr("email", "s.devries@werk.example"),
+            ]),
+            _credential("Mobile number", [
+              stringAttr("mobilenumber", "+31612345678"),
+            ]),
+          ],
+        ),
+      );
+      expect(find.text("What Webshop Noord got"), findsOneWidget);
+      final values = find.byKey(const Key("activity_values"));
+      for (final v in ["s.devries@werk.example", "+31612345678"]) {
+        expect(
+          find.descendant(of: values, matching: find.text(v)),
+          findsOneWidget,
+        );
+      }
+      expect(find.byType(ActivityCredentialTile), findsNothing);
+      // The share screen's row: the fan, the words, "View".
+      final pile = find.byKey(const Key("activity_pile"));
+      expect(
+        find.descendant(of: pile, matching: find.byType(CredentialCardArt)),
+        findsNWidgets(2),
+      );
+      expect(
+        find.descendant(
+          of: pile,
+          matching: find.text("From two cards in your app"),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: pile, matching: find.text("View")),
+        findsOneWidget,
+      );
+      expect(
+        tester.getTopLeft(pile).dy,
+        greaterThan(tester.getRect(values).bottom - 1),
+      );
+      // The note that what is not listed stayed on the phone is gone.
+      expect(find.textContaining("stayed on your phone"), findsNothing);
+    });
+
+    testWidgets("'View' opens the cards, each with its values; they open "
+        "nothing", (tester) async {
+      await pump(
+        tester,
+        _log(
+          LogType.disclosure,
+          cards: [
+            for (final n in ["One", "Two", "Three"])
+              _credential(n, [stringAttr("v", "value $n")]),
+          ],
+        ),
+      );
+      expect(find.text("From three cards in your app"), findsOneWidget);
+      await tester.tap(find.byKey(const Key("activity_view_cards")));
+      await tester.pumpAndSettle();
+      expect(_cardsPage, findsOneWidget);
+      expect(find.text("Cards"), findsOneWidget);
+      expect(
+        find.text("This is where the data Webshop Noord got came from."),
+        findsOneWidget,
+      );
+      final tiles = find.descendant(
+        of: _cardsPage,
+        matching: find.byType(ActivityCredentialTile),
+      );
+      expect(tiles, findsNWidgets(3));
+      expect(
+        find.descendant(of: _cardsPage, matching: find.text("value Two")),
+        findsOneWidget,
+      );
+      // No way into a card's details from here, and nothing says there is.
+      for (final type in [InkWell, GestureDetector]) {
+        expect(
+          find.descendant(of: tiles, matching: find.byType(type)),
+          findsNothing,
+        );
+      }
+      expect(
+        find.descendant(of: tiles, matching: find.byIcon(Icons.chevron_right)),
+        findsNothing,
+      );
+      await tester.tap(find.text("value One"));
+      await tester.pumpAndSettle();
+      expect(_cardsPage, findsOneWidget);
+    });
+
+    testWidgets("'View' and back: the cards fly between the pile and their "
+        "tiles, as on the share screen", (tester) async {
+      await pump(
+        tester,
+        _log(
+          LogType.disclosure,
+          cards: [
+            for (final n in ["One", "Two"])
+              _credential(n, [stringAttr("v", "value $n")]),
+          ],
+        ),
+      );
+      final flying = find.byWidgetPredicate(
+        (w) => switch (w.key) {
+          final ValueKey<String> k => k.value.startsWith("spot_flight_"),
+          _ => false,
+        },
+      );
+      expect(flying, findsNothing);
+      await tester.tap(find.byKey(const Key("activity_view_cards")));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(flying, findsNWidgets(2));
+      await tester.pumpAndSettle();
+      expect(flying, findsNothing);
+      expect(_cardsPage, findsOneWidget);
+
+      await tester.tap(find.byKey(const Key("irma_app_bar_leading")).last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(flying, findsNWidgets(2));
+      await tester.pumpAndSettle();
+      expect(flying, findsNothing);
+      expect(_cardsPage, findsNothing);
+    });
+
+    testWidgets("the badge is part of the logo's hero: it flies with it", (
+      tester,
+    ) async {
+      await pump(tester, _log(LogType.disclosure));
+      final hero = find.descendant(
+        of: find.byKey(const Key("activity_hero_logo")),
+        matching: find.byType(Hero),
+      );
+      expect(hero, findsOneWidget);
+      expect(
+        find.descendant(
+          of: hero,
+          matching: find.byIcon(ActivityKind.shared.icon),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets("one card: 'Card' and 'From 1 card'", (tester) async {
+      await pump(tester, _log(LogType.disclosure));
+      expect(find.text("From 1 card in your app"), findsOneWidget);
+      await tester.tap(find.byKey(const Key("activity_pile")));
+      await tester.pumpAndSettle();
+      expect(find.text("Card"), findsOneWidget);
+    });
+
+    testWidgets("signed: the message, then what you signed with", (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        _log(LogType.signature, message: "I apply for a parking permit."),
+      );
+      expect(heroLine(tester), startsWith("Signed · 1 card · "));
+      expect(find.text("The message"), findsOneWidget);
+      expect(find.byType(SignedMessage), findsOneWidget);
+      expect(find.text("What you signed with"), findsOneWidget);
+      final message = tester.getRect(find.byType(SignedMessage));
+      final values = tester.getRect(find.byKey(const Key("activity_values")));
+      expect(message.bottom, lessThan(values.top));
+      await tester.tap(find.byKey(const Key("activity_view_cards")));
+      await tester.pumpAndSettle();
+      expect(
+        find.text("This is where the data you signed with came from."),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group("received and deleted: the cards as tiles", () {
+    testWidgets("received: the card as a tile, not a way into it", (
+      tester,
+    ) async {
+      await pump(tester, _log(LogType.issuance));
+      expect(heroLine(tester), startsWith("Received · 1 card · "));
+      expect(find.byType(ActivityCredentialTile), findsOneWidget);
+      expect(find.byKey(const Key("activity_values")), findsNothing);
+      expect(find.byKey(const Key("activity_pile")), findsNothing);
+      expect(find.text("New"), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(ActivityCredentialTile),
+          matching: find.byType(InkWell),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets("two kinds of card: a heading for each", (tester) async {
+      await pump(tester, _log(LogType.issuance, sharedToReceive: true));
+      expect(find.text("You received"), findsOneWidget);
+      expect(find.text("You shared to receive it"), findsOneWidget);
+      expect(find.byType(ActivityCredentialTile), findsNWidgets(2));
+    });
+
+    testWidgets("deleted: the tile and that it cannot be undone", (
+      tester,
+    ) async {
+      await pump(tester, _log(LogType.removal));
+      expect(heroLine(tester), startsWith("Deleted · 1 card · "));
+      expect(find.text("Deleted"), findsOneWidget);
+      expect(find.text("This cannot be undone."), findsOneWidget);
+    });
+  });
+
+  group("the party's page from the activity", () {
+    testWidgets("the request is over: no 'You still decide'; the portal "
+        "and the technical details as rows", (tester) async {
+      await pump(tester, _log(LogType.disclosure, url: "https://shop.example"));
+      await openParty(tester);
+      expect(find.text("You still decide"), findsNothing);
+      expect(find.byKey(const Key("trust_sheet_portal")), findsOneWidget);
+      // The web address is here.
+      expect(
+        tester
+            .widget<Text>(find.byKey(const Key("trust_sheet_trust")))
+            .textSpan!
+            .toPlainText(),
+        "Known to Yivi · shop.example",
+      );
+      expect(
+        find.byKey(const Key("trust_sheet_technical_details")),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets("nobody vouches: contact and register, but no 'Don't "
+        "share'", (tester) async {
+      await pump(tester, _log(LogType.disclosure, verified: false));
+      await openParty(tester);
+      expect(find.byKey(const Key("trust_sheet_dont_share")), findsNothing);
+      expect(find.byKey(const Key("trust_sheet_contact")), findsOneWidget);
+      expect(find.byKey(const Key("trust_sheet_register")), findsOneWidget);
+    });
+
+    testWidgets("the technical details: what the log keeps, in the past "
+        "tense", (tester) async {
+      await pump(tester, _log(LogType.disclosure));
+      await openParty(tester);
+      final row = find.byKey(const Key("trust_sheet_technical_details"));
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key("technical_details_page")), findsOneWidget);
+      expect(
+        find.text(
+          "For the curious. This is what your activity keeps about it.",
+        ),
+        findsOneWidget,
+      );
+      for (final title in ["Who asked", "How you shared", "What they got"]) {
+        expect(find.text(title), findsOneWidget);
+      }
+      expect(find.text("IRMA"), findsOneWidget);
+      expect(find.text("Idemix · from Yivi"), findsOneWidget);
+      // No session or response: the log does not keep them.
+      expect(find.text("Session"), findsNothing);
+      expect(find.text("Response"), findsNothing);
+      expect(find.byKey(const Key("technical_details_copy")), findsOneWidget);
+    });
+
+    testWidgets("received: about the issuer, 'Who gave it'", (tester) async {
+      await pump(tester, _log(LogType.issuance, verified: false));
+      await openParty(tester);
+      final row = find.byKey(const Key("trust_sheet_technical_details"));
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      for (final title in ["Who gave it", "How you got it", "What you got"]) {
+        expect(find.text(title), findsOneWidget);
+      }
+    });
   });
 }

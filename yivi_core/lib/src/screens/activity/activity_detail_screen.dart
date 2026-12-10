@@ -9,6 +9,7 @@ import "../../util/after_frame.dart";
 import "../../widgets/bars/app_bar.dart";
 import "../../widgets/bars/compact_bar.dart";
 import "../../widgets/layout/two_pane.dart";
+import "../session/requestor/party_header.dart";
 import "activity_entry.dart";
 import "widgets/activity_detail_parts.dart";
 
@@ -36,8 +37,8 @@ class ActivityDetailsScreen extends StatelessWidget {
 /// A log entry's details on a page of their own (from the Activity tab, or
 /// from a card's details). The hero header runs up under the bar, its band
 /// coming in with the first scroll as on any page; as a large title on iOS,
-/// once the party's name has gone under the bar the bar shows the party,
-/// what happened and when.
+/// once the party's name has gone under the bar the bar shows the party and
+/// who vouches for it.
 class ActivityDetailPage extends ConsumerStatefulWidget {
   final LogInfo log;
   final Widget leading;
@@ -98,7 +99,12 @@ class _ActivityDetailPageState extends ConsumerState<ActivityDetailPage> {
       extendBodyBehindAppBar: true,
       backgroundColor: palette.background,
       appBar: YiviAppBar(
-        title: ActivityBarTitle(entry: entry),
+        // The party, as the share screen's bar shows it; without one in
+        // the log, what happened and when.
+        title: switch (entry.party.trusted) {
+          final party? => PartyBarTitle(requestor: party),
+          null => ActivityBarTitle(entry: entry),
+        },
         titleVisibility: _nameUnderBar,
         leading: widget.leading,
         actions: widget.actions,

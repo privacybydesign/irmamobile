@@ -1,5 +1,5 @@
 import "../../../models/credential.dart";
-import "../../../models/log_entry.dart" show CredentialFormat;
+import "../../../models/log_entry.dart" show CredentialFormat, LogCredential;
 import "../../../models/protocol.dart";
 import "../../../models/session_state.dart";
 
@@ -82,6 +82,38 @@ List<TechGroup> issuanceTechnicalDetailsOf(
   ];
 }
 
+/// The technical details of a past request, from what its log entry
+/// keeps: who asked (or gave, when [received]), the protocol, and each
+/// card's format and issuer. The log keeps no session or response mode, so
+/// those rows are left out, as is a card whose format the log lacks.
+List<TechGroup> loggedTechnicalDetailsOf({
+  required TrustedParty party,
+  required Protocol protocol,
+  required List<LogCredential> cards,
+  required bool received,
+  required Translate t,
+}) {
+  final words = received ? "activity.tech.received" : "activity.tech.shared";
+  final what = [
+    for (final c in cards)
+      if (c.formats.firstOrNull case final format?)
+        TechRow(
+          c.name,
+          t("share.tech.card", {
+            "format": _format(format, t),
+            "issuer": c.issuer.name,
+          }),
+        ),
+  ];
+  return [
+    TechGroup(t("$words.who"), _partyRows(party, t)),
+    TechGroup(t("$words.how"), [
+      TechRow(t("share.tech.row.protocol"), _protocol(protocol, t)),
+    ]),
+    if (what.isNotEmpty) TechGroup(t("$words.what"), what),
+  ];
+}
+
 /// Who a party is and where the trust in it comes from.
 List<TechRow> _partyRows(TrustedParty party, Translate t) {
   final evidence = party.evidence;
@@ -136,9 +168,7 @@ List<TechRow> _partyRows(TrustedParty party, Translate t) {
 /// How the data travels: protocol, session, response.
 List<TechRow> _howRows(SessionState session, Translate t) => [
   TechRow(t("share.tech.row.protocol"), switch (session.knownProtocol) {
-    Protocol.irma => t("share.tech.protocol.irma"),
-    Protocol.openid4vp => t("share.tech.protocol.openid4vp"),
-    Protocol.openid4vci => t("share.tech.protocol.openid4vci"),
+    final known? => _protocol(known, t),
     null => session.protocol,
   }),
   TechRow(
@@ -148,6 +178,12 @@ List<TechRow> _howRows(SessionState session, Translate t) => [
   if (session.responseMode case final mode? when mode.isNotEmpty)
     TechRow(t("share.tech.row.response"), mode, mono: true),
 ];
+
+String _protocol(Protocol protocol, Translate t) => switch (protocol) {
+  Protocol.irma => t("share.tech.protocol.irma"),
+  Protocol.openid4vp => t("share.tech.protocol.openid4vp"),
+  Protocol.openid4vci => t("share.tech.protocol.openid4vci"),
+};
 
 /// All details as plain text, for "Copy all details".
 String technicalDetailsText(List<TechGroup> groups) => [

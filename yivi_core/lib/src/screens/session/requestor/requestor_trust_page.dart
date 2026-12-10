@@ -9,9 +9,11 @@ import "../../../theme/yivi_space.dart";
 import "../../../util/adaptive_layout.dart";
 import "../../../util/i18n.dart";
 import "../../../util/pushed_routes.dart";
+import "../../../util/string.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/sheet/sheet.dart";
 import "../../../widgets/sheet/sheet_layout.dart";
+import "../../../widgets/surfaces/about_row.dart";
 import "../../../widgets/surfaces/icon_square.dart";
 import "../../../widgets/surfaces/list_row.dart";
 import "../../../widgets/surfaces/surface_card.dart";
@@ -34,7 +36,9 @@ const _euTrustedList =
 ///
 /// [onDontShare] is "Don't share" for a party nobody vouches for: it closes
 /// the request. [issuer]: about the issuer of a card being added (see
-/// [RequestorTrustPage.issuer]).
+/// [RequestorTrustPage.issuer]). [past]: opened from the activity, about a
+/// request that is over (see [RequestorTrustPage.past]); [technicalIntro]
+/// is then the technical details' own first line.
 ///
 /// With [logoHeroTag] the logo is a hero from the card's logo
 /// ([RequestorLogo.heroTag]): it grows into the page as it slides in, and
@@ -48,6 +52,8 @@ Future<void> pushRequestorTrustPage({
   VoidCallback? onDontShare,
   List<TechGroup>? technicalDetails,
   bool issuer = false,
+  bool past = false,
+  String? technicalIntro,
   Object? logoHeroTag,
   PushedRoutes? routes,
 }) {
@@ -56,7 +62,9 @@ Future<void> pushRequestorTrustPage({
       requestor: requestor,
       onDontShare: onDontShare,
       technicalDetails: technicalDetails,
+      technicalIntro: technicalIntro,
       issuer: issuer,
+      past: past,
       logoHeroTag: logoHeroTag,
       routes: routes,
     ),
@@ -64,9 +72,10 @@ Future<void> pushRequestorTrustPage({
   return routes?.push(context, route) ?? Navigator.of(context).push(route);
 }
 
-/// The party's page: who it is, what it means that someone vouches for
-/// them (or nobody does), and what you can do. One page wherever it opens,
-/// with the logo as a hero from the card that was tapped ([logoHeroTag]).
+/// The party's page: who it is (the logo, the name, who vouches and the
+/// website), what that means in two facts, what you can do, a few faint
+/// facts about the party, and the links. One page wherever it opens, with
+/// the logo as a hero from the card that was tapped ([logoHeroTag]).
 ///
 /// Pushed as a page of its own ([pushRequestorTrustPage]) it has a back
 /// arrow; upright it scrolls under the bar; held sideways and on a tablet
@@ -85,6 +94,15 @@ class RequestorTrustPage extends StatelessWidget {
   /// what you take responsibility for is adding, and there is no request
   /// to stop or a registration to ask for.
   final bool issuer;
+
+  /// About a request that is over (opened from its activity): nothing to
+  /// decide and no request to stop, so no "You still decide" and no "Don't
+  /// share".
+  final bool past;
+
+  /// The technical details' first line, in place of the one for a request
+  /// in progress.
+  final String? technicalIntro;
   final Object? logoHeroTag;
   final PushedRoutes? routes;
 
@@ -100,7 +118,9 @@ class RequestorTrustPage extends StatelessWidget {
     required this.requestor,
     this.onDontShare,
     this.technicalDetails,
+    this.technicalIntro,
     this.issuer = false,
+    this.past = false,
     this.logoHeroTag,
     this.routes,
     this.onBack,
@@ -115,13 +135,18 @@ class RequestorTrustPage extends StatelessWidget {
       context,
       requestor: requestor,
       issuer: issuer,
+      past: past,
+      split: inSheet
+          ? useSheetColumns(context)
+          : SessionLayout.of(context).split,
       onDontShare: onDontShare,
       logoHeroTag: logoHeroTag,
       onTechnicalDetails: inSheet || groups == null
           ? onTechnicalDetails
           : () {
               final route = MaterialPageRoute<void>(
-                builder: (_) => TechnicalDetailsPage(groups: groups),
+                builder: (_) =>
+                    TechnicalDetailsPage(groups: groups, intro: technicalIntro),
               );
               routes?.push(context, route) ?? Navigator.of(context).push(route);
             },
@@ -168,11 +193,7 @@ class RequestorTrustPage extends StatelessWidget {
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      ...who,
-                      const SizedBox(height: YiviSpace.x16),
-                      ...facts,
-                    ],
+                    children: [...who, ...facts],
                   ),
                 );
               },
@@ -206,16 +227,12 @@ class RequestorTrustPage extends StatelessWidget {
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ...who,
-              const SizedBox(height: YiviSpace.x16),
-              ...facts,
-            ],
+            children: [...who, ...facts],
           ),
         );
 }
 
-/// The bar has no title: the verdict is the heading. Screen readers still
+/// The bar has no title: the party's name is the heading. Screen readers still
 /// hear what the page is.
 class _TrustSemantics extends StatelessWidget {
   final Widget child;
@@ -232,12 +249,16 @@ class _TrustSemantics extends StatelessWidget {
   );
 }
 
-/// The party's page in two parts, for its two frames to lay out:
-/// who it is (logo, verdict, sentence) and the facts with what to do.
-(List<Widget> who, List<Widget> facts) _trustContent(
+/// The party's page in two parts, for its two frames to lay out: who it
+/// is (the logo, the name, who vouches and the website), and the rest: what
+/// that means, what you can do, about the party, and the links. [split]:
+/// the rest is a column of its own, starting at its top.
+(List<Widget> who, List<Widget> rest) _trustContent(
   BuildContext context, {
   required TrustedParty requestor,
   required bool issuer,
+  required bool past,
+  required bool split,
   VoidCallback? onDontShare,
   VoidCallback? onTechnicalDetails,
   Object? logoHeroTag,
@@ -245,173 +266,199 @@ class _TrustSemantics extends StatelessWidget {
   final palette = YiviPalette.of(context);
   final style = RequestorTrustStyle.of(context, requestor);
   final name = requestor.name;
+  final trust = style.trust;
+  final risky = !trust.vouched;
   void open(String url) => browserOf(context).openLink(url);
 
-  final anchor = requestor.trustAnchor ?? "";
   final source = elsewhereSourceOf(requestor);
-  final elsewhereKey = switch (source) {
-    ElsewhereSource.euTrustedList => "eu",
-    ElsewhereSource.namedAnchor => "anchor",
-    ElsewhereSource.unspecified => "confirmed",
-  };
-  final params = {"requestor": name, "anchor": anchor};
+  final anchor = requestor.trustAnchor ?? "";
+  final host = hostOfUrl(requestor.url);
+  final registration = requestor.evidence?.registrationId ?? "";
+  final params = {"requestor": name};
 
-  final (String head, String body, List<_Fact> facts) = switch (style.trust) {
-    RequestorTrust.yivi => (
-      context.tr("share.trust.sheet.yivi.head"),
-      context.tr("share.trust.sheet.yivi.body", params),
-      [
-        _Fact.yes(context.tr("share.trust.sheet.yivi.fact_checked")),
-        _Fact.yes(context.tr("share.trust.sheet.yivi.fact_verified")),
-        _Fact.yes(context.tr("share.trust.sheet.yivi.fact_listed")),
-      ],
-    ),
-    RequestorTrust.elsewhere => (
-      context.tr("share.trust.sheet.elsewhere.head_$elsewhereKey", params),
-      context.tr("share.trust.sheet.elsewhere.body_$elsewhereKey", params),
-      [
-        _Fact.yes(
-          context.tr(
-            "share.trust.sheet.elsewhere.fact_checked_$elsewhereKey",
-            params,
-          ),
-        ),
-        _Fact.yes(context.tr("share.trust.sheet.elsewhere.fact_name")),
-        _Fact.info(context.tr("share.trust.sheet.elsewhere.fact_not_yivi")),
-      ],
-    ),
-    _ => (
-      context.tr("share.trust.sheet.unknown.head"),
-      context.tr("share.trust.sheet.unknown.body", params),
-      [
-        _Fact.no(context.tr("share.trust.sheet.unknown.fact_unchecked")),
-        _Fact.no(context.tr("share.trust.sheet.unknown.fact_self")),
-        _Fact.no(
-          context.tr(
-            issuer
-                ? "issuance.trust.fact_responsibility"
-                : "share.trust.sheet.unknown.fact_responsibility",
-          ),
-        ),
-      ],
-    ),
+  // Two facts: what the line under the name means.
+  final facts = switch (trust) {
+    RequestorTrust.yivi => [
+      _Fact.yes(context.tr("share.trust.sheet.yivi.fact_verified")),
+      _Fact.yes(context.tr("share.trust.sheet.yivi.fact_listed")),
+    ],
+    RequestorTrust.elsewhere => [
+      _Fact.yes(context.tr("share.trust.sheet.elsewhere.fact_name")),
+      _Fact.info(context.tr("share.trust.sheet.elsewhere.fact_not_yivi")),
+    ],
+    _ => [
+      _Fact.no(context.tr("share.trust.sheet.unknown.fact_unchecked")),
+      _Fact.no(context.tr("share.trust.sheet.unknown.fact_self")),
+    ],
   };
 
-  final decide = _Do(
-    icon: Icons.shield_outlined,
-    title: context.tr("share.trust.sheet.do.decide"),
-    subtitle: context.tr("share.trust.sheet.do.decide_text"),
-  );
-  final (String doLabel, List<_Do> dos) = switch (style.trust) {
-    RequestorTrust.yivi => (
-      context.tr("share.trust.sheet.do.good_to_know"),
-      [
-        decide,
-        _Do(
-          key: const Key("trust_sheet_portal"),
-          icon: Icons.open_in_new_rounded,
-          title: context.tr("share.trust.sheet.do.portal"),
-          subtitle: context.tr("share.trust.sheet.do.portal_text"),
-          onTap: () => open(_portalOrganisations),
-        ),
-      ],
-    ),
-    RequestorTrust.elsewhere => (
-      context.tr("share.trust.sheet.do.good_to_know"),
-      [
-        decide,
-        if (source == ElsewhereSource.euTrustedList)
-          _Do(
-            key: const Key("trust_sheet_eu_list"),
-            icon: Icons.open_in_new_rounded,
-            title: context.tr("share.trust.sheet.do.eu_list"),
-            subtitle: context.tr("share.trust.sheet.do.eu_list_text"),
-            onTap: () => open(_euTrustedList),
-          ),
-      ],
-    ),
-    _ => (
-      context.tr("share.trust.sheet.do.unsure"),
-      [
-        if (!issuer)
-          _Do(
-            key: const Key("trust_sheet_dont_share"),
-            icon: Icons.shield_outlined,
-            title: context.tr("share.trust.sheet.do.dont_share"),
-            subtitle: context.tr("share.trust.sheet.do.dont_share_text"),
-            onTap: onDontShare == null
-                ? null
-                : () {
-                    Navigator.of(context).pop();
-                    onDontShare();
-                  },
-          ),
-        _Do(
-          icon: Icons.call_outlined,
-          title: context.tr("share.trust.sheet.do.contact", params),
-          subtitle: context.tr("share.trust.sheet.do.contact_text"),
-        ),
-        if (!issuer)
-          _Do(
-            key: const Key("trust_sheet_register"),
-            icon: Icons.open_in_new_rounded,
-            title: context.tr("share.trust.sheet.do.register"),
-            subtitle: context.tr("share.trust.sheet.do.register_text"),
-            onTap: () => open(_portal),
-          ),
-      ],
-    ),
-  };
+  // What you can do: while a request is open, decide (or not share with a
+  // party nobody vouches for); afterwards only reach out to the party.
+  final (String doLabel, List<_Do> dos) = trust.vouched
+      ? (
+          context.tr("share.trust.sheet.do.good_to_know"),
+          [
+            if (!past)
+              _Do(
+                icon: Icons.shield_outlined,
+                title: context.tr("share.trust.sheet.do.decide"),
+                subtitle: context.tr("share.trust.sheet.do.decide_text"),
+              ),
+          ],
+        )
+      : (
+          context.tr("share.trust.sheet.do.unsure"),
+          [
+            if (!issuer && !past)
+              _Do(
+                key: const Key("trust_sheet_dont_share"),
+                icon: Icons.shield_outlined,
+                title: context.tr("share.trust.sheet.do.dont_share"),
+                subtitle: context.tr("share.trust.sheet.do.dont_share_text"),
+                onTap: onDontShare == null
+                    ? null
+                    : () {
+                        Navigator.of(context).pop();
+                        onDontShare();
+                      },
+              ),
+            _Do(
+              key: const Key("trust_sheet_contact"),
+              icon: Icons.call_outlined,
+              title: context.tr("share.trust.sheet.do.contact", params),
+              subtitle: context.tr("share.trust.sheet.do.contact_text"),
+            ),
+            if (!issuer)
+              _Do(
+                key: const Key("trust_sheet_register"),
+                icon: Icons.open_in_new_rounded,
+                title: context.tr("share.trust.sheet.do.register"),
+                subtitle: context.tr("share.trust.sheet.do.register_text"),
+                onTap: () => open(_portal),
+              ),
+          ],
+        );
 
+  // Who checked them, faint on the page with the website and registration.
+  final checkedBy = switch (trust) {
+    RequestorTrust.yivi => "Yivi",
+    RequestorTrust.elsewhere =>
+      anchor.isNotEmpty
+          ? anchor
+          : context.tr("share.trust.sheet.about.trust_service"),
+    RequestorTrust.unknown => context.tr("share.trust.sheet.about.nobody"),
+    RequestorTrust.unevaluated => null,
+  };
+  final about = [
+    if (checkedBy != null)
+      AboutRow(
+        key: const Key("trust_sheet_checked_by"),
+        label: context.tr("share.trust.sheet.about.checked_by"),
+        value: checkedBy,
+      ),
+    if (host != null)
+      AboutRow(
+        key: const Key("trust_sheet_website"),
+        label: context.tr("share.trust.sheet.about.website"),
+        value: host,
+      ),
+    if (registration.isNotEmpty)
+      AboutRow(
+        key: const Key("trust_sheet_registration"),
+        label: context.tr("share.tech.row.registration"),
+        value: registration,
+      ),
+  ];
+
+  // The links, last: where the party is listed, and the technical details.
+  final links = <Widget>[
+    if (trust == RequestorTrust.yivi)
+      _LinkRow(
+        key: const Key("trust_sheet_portal"),
+        title: context.tr("share.trust.sheet.do.portal"),
+        external: true,
+        onTap: () => open(_portalOrganisations),
+      )
+    else if (trust == RequestorTrust.elsewhere &&
+        source == ElsewhereSource.euTrustedList)
+      _LinkRow(
+        key: const Key("trust_sheet_eu_list"),
+        title: context.tr("share.trust.sheet.do.eu_list"),
+        external: true,
+        onTap: () => open(_euTrustedList),
+      ),
+    if (onTechnicalDetails case final details?)
+      _LinkRow(
+        key: const Key("trust_sheet_technical_details"),
+        title: context.tr("share.tech.link"),
+        onTap: details,
+      ),
+  ];
+
+  final label = style.label;
   final who = <Widget>[
     // The card's logo flies in here.
     Center(
       child: RequestorLogo(
         requestor: requestor,
         style: style,
-        size: 84,
+        size: 88,
         heroTag: logoHeroTag,
+        badgeRing: palette.background,
       ),
     ),
     const SizedBox(height: YiviSpace.x16),
     Semantics(
       header: true,
       child: Text(
-        head,
+        name,
         key: const Key("trust_sheet_head"),
         textAlign: TextAlign.center,
-        style: palette.titleCompact.copyWith(color: palette.text),
+        style: palette.titleStep.copyWith(color: palette.text),
       ),
     ),
-    const SizedBox(height: YiviSpace.x4),
-    Text(
-      body,
-      textAlign: TextAlign.center,
-      style: palette.body(15).copyWith(height: 22 / 15, color: palette.heading),
-    ),
+    if (label != null || host != null) ...[
+      const SizedBox(height: 6),
+      // Who vouches, in its colour, and the website.
+      Text.rich(
+        key: const Key("trust_sheet_trust"),
+        TextSpan(
+          children: [
+            if (label != null)
+              TextSpan(
+                text: label,
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: style.labelInk(palette),
+                ),
+              ),
+            if (host != null) TextSpan(text: label == null ? host : " · $host"),
+          ],
+        ),
+        textAlign: TextAlign.center,
+        style: palette
+            .body(15)
+            .copyWith(height: 20 / 15, color: palette.heading),
+      ),
+    ],
   ];
+
   final rest = <Widget>[
-    _Group(
-      children: [for (final f in facts) _FactRow(fact: f, style: style)],
-    ),
-    SectionHeader(doLabel),
-    _Group(children: [for (final d in dos) _DoRow(item: d)]),
-    // For the curious, last and out of the way.
-    if (onTechnicalDetails case final open?) ...[
-      const SizedBox(height: YiviSpace.x24),
-      _Group(
-        children: [
-          _DoRow(
-            item: _Do(
-              key: const Key("trust_sheet_technical_details"),
-              icon: Icons.code_rounded,
-              title: context.tr("share.tech.link"),
-              subtitle: context.tr("share.tech.link_text"),
-              onTap: open,
-            ),
-          ),
-        ],
+    SectionHeader(
+      context.tr(
+        risky ? "share.trust.sheet.means_unknown" : "share.trust.sheet.means",
       ),
+      top: split ? 0 : YiviSpace.x32,
+    ),
+    _FactCard(facts: facts, warning: risky),
+    if (dos.isNotEmpty) ...[
+      SectionHeader(doLabel),
+      _Group(children: [for (final d in dos) _DoRow(item: d)]),
+    ],
+    if (about.isNotEmpty) ...[const SizedBox(height: YiviSpace.x24), ...about],
+    if (links.isNotEmpty) ...[
+      const SizedBox(height: YiviSpace.x24),
+      _Group(indent: ListRow.side, children: links),
     ],
   ];
   return (who, rest);
@@ -444,11 +491,13 @@ class _Do {
   });
 }
 
-/// A rounded group of rows on a surface card, with lines between them.
+/// A rounded group of rows on a surface card, with lines between them,
+/// [indent] in from the start (where the rows' text starts).
 class _Group extends StatelessWidget {
   final List<Widget> children;
+  final double indent;
 
-  const _Group({required this.children});
+  const _Group({required this.children, this.indent = 66});
 
   @override
   Widget build(BuildContext context) {
@@ -470,7 +519,7 @@ class _Group extends StatelessWidget {
                 Divider(
                   height: 1,
                   thickness: 1,
-                  indent: 66,
+                  indent: indent,
                   color: palette.divider,
                 ),
               child,
@@ -482,38 +531,78 @@ class _Group extends StatelessWidget {
   }
 }
 
-class _FactRow extends StatelessWidget {
-  final _Fact fact;
-  final RequestorTrustStyle style;
+/// The two facts in a card: a small check, cross or "i" in the fact's
+/// colour before each. For a party nobody vouches for the card is a
+/// warning: red, with red lines.
+class _FactCard extends StatelessWidget {
+  final List<_Fact> facts;
+  final bool warning;
 
-  const _FactRow({required this.fact, required this.style});
+  const _FactCard({required this.facts, required this.warning});
 
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final (IconData icon, Color ink, Color tile) = switch (fact.kind) {
-      _FactKind.yes => (
-        Icons.check_rounded,
-        style.badge ?? palette.successInk,
-        style.pillFill,
+    final line = warning
+        ? palette.danger.withValues(alpha: palette.isDark ? 0.35 : 0.22)
+        : palette.divider;
+    return Container(
+      key: const Key("trust_sheet_facts"),
+      decoration: warning
+          ? ShapeDecoration(
+              color: palette.errorSurface,
+              shape: const RoundedRectangleBorder(
+                borderRadius: YiviCorners.cardRadius,
+              ),
+            )
+          : SurfaceCard.decoration(context),
+      padding: const EdgeInsets.symmetric(horizontal: ListRow.side),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, fact) in facts.indexed) ...[
+            if (i > 0) Divider(height: 1, thickness: 1, color: line),
+            _FactRow(fact: fact),
+          ],
+        ],
       ),
-      _FactKind.no => (
-        Icons.close_rounded,
-        palette.danger,
-        palette.errorSurface,
-      ),
-      _FactKind.info => (
-        Icons.info_outline_rounded,
-        palette.secondaryText,
-        palette.tint,
-      ),
+    );
+  }
+}
+
+class _FactRow extends StatelessWidget {
+  final _Fact fact;
+
+  const _FactRow({required this.fact});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YiviPalette.of(context);
+    final (IconData icon, Color ink) = switch (fact.kind) {
+      _FactKind.yes => (Icons.check_rounded, palette.successInk),
+      _FactKind.no => (Icons.close_rounded, palette.danger),
+      _FactKind.info => (Icons.info_outline_rounded, palette.link),
     };
-    return ListRow(
-      leading: ExcludeSemantics(
-        child: IconSquare(icon: icon, fill: tile, ink: ink),
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 44),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: YiviSpace.x8),
+        child: Row(
+          spacing: YiviSpace.x12,
+          children: [
+            ExcludeSemantics(child: Icon(icon, size: 18, color: ink)),
+            Expanded(
+              child: Text(
+                fact.text,
+                style: palette.rowTitle.copyWith(
+                  height: 22 / 16,
+                  color: palette.text,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
-      title: fact.text,
-      trailing: RowTrailing.none,
     );
   }
 }
@@ -541,6 +630,35 @@ class _DoRow extends StatelessWidget {
       subtitleMaxLines: 3,
       trailing: tap == null ? RowTrailing.none : RowTrailing.chevron,
       onTap: tap,
+    );
+  }
+}
+
+/// A plain row of the links card: a website ([external], with the open-in
+/// icon) or a further page (a chevron).
+class _LinkRow extends StatelessWidget {
+  final String title;
+  final bool external;
+  final VoidCallback onTap;
+
+  const _LinkRow({
+    super.key,
+    required this.title,
+    this.external = false,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YiviPalette.of(context);
+    return ListRow(
+      title: title,
+      dense: true,
+      link: external,
+      trailingWidget: external
+          ? Icon(Icons.open_in_new_rounded, size: 18, color: palette.faint)
+          : null,
+      onTap: onTap,
     );
   }
 }

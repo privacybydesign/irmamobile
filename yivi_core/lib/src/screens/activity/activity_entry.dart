@@ -12,7 +12,6 @@ enum ActivityKind {
     labelKey: "activity.kind.shared",
     semanticsKey: "activity.data_shared_semantics",
     relationKey: "activity.shared_with",
-    noteKey: "activity.note.shared",
     icon: Icons.arrow_upward_rounded,
     badge: Color(0xFF1D4E89),
   ),
@@ -20,7 +19,6 @@ enum ActivityKind {
     labelKey: "activity.kind.received",
     semanticsKey: "activity.data_received_semantics",
     relationKey: "activity.received_from",
-    noteKey: "activity.note.received",
     icon: Icons.arrow_downward_rounded,
     badge: YiviPalette.successMark,
   ),
@@ -28,7 +26,6 @@ enum ActivityKind {
     labelKey: "activity.kind.signed",
     semanticsKey: "activity.signed_message_semantics",
     relationKey: "activity.signed_for",
-    noteKey: "activity.note.signed",
     icon: Icons.edit_rounded,
     badge: Color(0xFF484747),
   ),
@@ -36,7 +33,6 @@ enum ActivityKind {
     labelKey: "activity.kind.deleted",
     semanticsKey: "activity.data_deleted_semantics",
     relationKey: "activity.deleted_from",
-    noteKey: "activity.note.deleted",
     icon: Icons.delete_outline_rounded,
     badge: Color(0xFFBD1919),
   );
@@ -47,7 +43,6 @@ enum ActivityKind {
 
   /// "Shared with", above the other party's name.
   final String relationKey;
-  final String noteKey;
   final IconData icon;
 
   /// The badge colour; white icons on it, in both themes.
@@ -57,7 +52,6 @@ enum ActivityKind {
     required this.labelKey,
     required this.semanticsKey,
     required this.relationKey,
-    required this.noteKey,
     required this.icon,
     required this.badge,
   });
@@ -108,12 +102,17 @@ class ActivityParty {
   /// The host of the party's website, when the log has one.
   final String? host;
 
+  /// The party as the log kept it, for its page; null when the log has no
+  /// party (a deletion, or an issuance without its issuer).
+  final TrustedParty? trusted;
+
   const ActivityParty({
     required this.name,
     this.logo,
     this.logoPath,
     this.verified = false,
     this.host,
+    this.trusted,
   });
 
   factory ActivityParty.of(TrustedParty party) => ActivityParty(
@@ -121,16 +120,9 @@ class ActivityParty {
     logo: party.image,
     logoPath: party.imagePath,
     verified: party.verified,
-    host: _host(party.url),
+    host: hostOfUrl(party.url),
+    trusted: party,
   );
-
-  static String? _host(String? url) {
-    if (url == null || url.isEmpty) return null;
-    final uri = Uri.tryParse(url.contains("://") ? url : "https://$url");
-    final host = uri?.host ?? "";
-    if (host.isEmpty) return null;
-    return host.withoutWww();
-  }
 }
 
 /// One card in a log entry, with what to draw it as.
@@ -152,34 +144,6 @@ class ActivityEntryCard {
 
   /// Only the shared values are in the log (a disclosure or signature).
   bool get disclosure => role != ActivityRole.received && !deleted;
-
-  /// The values of [heroArt] that were not shared, to obscure on it.
-  Set<String> get unshared {
-    if (!disclosure) return const {};
-    final shared = {
-      for (final a in credential.attributes) Attribute.pathKey(a.claimPath),
-    };
-    return {
-      for (final a in art.attributes)
-        if (!shared.contains(Attribute.pathKey(a.claimPath)))
-          Attribute.pathKey(a.claimPath),
-    };
-  }
-
-  /// The card as it was shared, for the large picture at the top of the
-  /// details: [art] with the values that went along as the log has them
-  /// (the card in the app may hold others by now, or be another one of the
-  /// type); the rest stays, for [unshared] to obscure.
-  Credential get heroArt {
-    if (!disclosure) return art;
-    final logged = {
-      for (final a in credential.attributes) Attribute.pathKey(a.claimPath): a,
-    };
-    return art.withAttributes([
-      for (final a in art.attributes)
-        logged[Attribute.pathKey(a.claimPath)] ?? a,
-    ]);
-  }
 }
 
 class ActivityEntrySection {

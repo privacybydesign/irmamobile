@@ -26,7 +26,16 @@ class TechnicalDetailsPage extends StatelessWidget {
   /// In a sheet: back to the issuer's page.
   final VoidCallback? onBack;
 
-  const TechnicalDetailsPage({super.key, required this.groups, this.onBack});
+  /// The line above the groups, in place of the one for a request in
+  /// progress (a past one's, from its activity).
+  final String? intro;
+
+  const TechnicalDetailsPage({
+    super.key,
+    required this.groups,
+    this.onBack,
+    this.intro,
+  });
 
   @override
   Widget build(BuildContext context) => KeyedSubtree(
@@ -41,7 +50,7 @@ class TechnicalDetailsPage extends StatelessWidget {
               YiviSpace.x16,
               YiviSpace.x24,
             ),
-            child: _TechnicalDetails(groups: groups),
+            child: _TechnicalDetails(groups: groups, intro: intro),
           )
         : SessionScaffold(
             appBarTitle: "share.tech.title",
@@ -57,7 +66,7 @@ class TechnicalDetailsPage extends StatelessWidget {
                     YiviSpace.x16 + insets.right,
                     YiviSpace.x24 + insets.bottom,
                   ),
-                  child: _TechnicalDetails(groups: groups),
+                  child: _TechnicalDetails(groups: groups, intro: intro),
                 );
               },
             ),
@@ -69,8 +78,9 @@ class TechnicalDetailsPage extends StatelessWidget {
 /// columns on a phone held sideways), and a button that copies them.
 class _TechnicalDetails extends StatelessWidget {
   final List<TechGroup> groups;
+  final String? intro;
 
-  const _TechnicalDetails({required this.groups});
+  const _TechnicalDetails({required this.groups, this.intro});
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +107,7 @@ class _TechnicalDetails extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x8),
           child: Text(
-            context.tr("share.tech.intro"),
+            intro ?? context.tr("share.tech.intro"),
             style: palette
                 .body(14)
                 .copyWith(height: 20 / 14, color: palette.secondaryText),

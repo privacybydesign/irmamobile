@@ -896,7 +896,7 @@ void main() {
       await tester.pump(SheetPages.slideDuration ~/ 2);
       expect(
         _logoWidths(tester),
-        contains(allOf(greaterThan(small), lessThan(84))),
+        contains(allOf(greaterThan(small), lessThan(88))),
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key("issuer_trust_page")), findsOneWidget);
@@ -908,7 +908,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(_logoWidths(tester), [84]);
+      expect(_logoWidths(tester), [88]);
 
       // Back: the logo shrinks into the card again.
       await tester.tap(find.bySemanticsLabel("Go back").last);
@@ -916,7 +916,7 @@ void main() {
       await tester.pump(SheetPages.slideDuration ~/ 2);
       expect(
         _logoWidths(tester),
-        contains(allOf(greaterThan(small), lessThan(84))),
+        contains(allOf(greaterThan(small), lessThan(88))),
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key("issuer_trust_page")), findsNothing);
@@ -952,7 +952,7 @@ void main() {
       // Held part of the way: the logo is part of the way back too.
       expect(
         _logoWidths(tester),
-        contains(allOf(greaterThan(small), lessThan(84))),
+        contains(allOf(greaterThan(small), lessThan(88))),
       );
       for (var i = 0; i < 5; i++) {
         await swipe.moveBy(Offset(sheet.width * 0.04, 0));

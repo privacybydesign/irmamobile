@@ -23,7 +23,6 @@
     "data_deleted_semantics": "Data deleted from {issuerName} on {date}",
     "data_received_semantics": "Data received from {otherParty} on {date}",
     "data_shared_semantics": "Data shared with {otherParty} on {date}",
-    "signed_message": "Signed message",
     "signed_message_semantics": "Message signed from {otherParty} on {date}",
     "shared_with": "Shared with",
     "received_from": "Received from",
@@ -32,10 +31,7 @@
     "deleted_from": "Data deleted from",
     "signed_for": "Message signed for",
     "note": {
-      "shared": "Fields that are not listed stayed on your phone.",
-      "received": "The new cards were added to your Yivi app.",
-      "deleted": "This cannot be undone.",
-      "signed": "Fields that are not listed stayed on your phone."
+      "deleted": "This cannot be undone."
     },
     "kind": {
       "all": "All",
@@ -51,6 +47,9 @@
       "signed_with": "You signed with",
       "deleted": "You deleted"
     },
+    "card_count-0": "{count} cards",
+    "card_count-1": "{count} card",
+    "card_count-2": "{count} cards",
     "ago": {
       "today": "Today",
       "days-0": "{count} days ago",
@@ -66,7 +65,6 @@
       "years-1": "{count} year ago",
       "years-2": "{count} years ago"
     },
-    "not_checked": "Unknown party · {host}",
     "unknown_party": "Unknown party",
     "query": {
       "search_hint": "Search by card, data or party",
@@ -126,6 +124,29 @@
       "results-0": "{count} results",
       "results-1": "1 result",
       "results-2": "{count} results"
+    },
+    "values": {
+      "shared": "What {party} got",
+      "signed": "What you signed with"
+    },
+    "cards": {
+      "title_one": "Card",
+      "title_many": "Cards",
+      "lead_shared": "This is where the data {party} got came from.",
+      "lead_signed": "This is where the data you signed with came from."
+    },
+    "tech": {
+      "intro": "For the curious. This is what your activity keeps about it.",
+      "shared": {
+        "who": "Who asked",
+        "how": "How you shared",
+        "what": "What they got"
+      },
+      "received": {
+        "who": "Who gave it",
+        "how": "How you got it",
+        "what": "What you got"
+      }
     }
   },
   "arrow_back": {
@@ -672,9 +693,6 @@
       "pending": {
         "title": "Add data"
       }
-    },
-    "trust": {
-      "fact_responsibility": "Adding it is your own responsibility"
     },
     "tech": {
       "group": {
@@ -1373,9 +1391,6 @@
     "count-1": "1 card",
     "count-2": "{count} cards"
   },
-  "missing_data": {
-    "known_party": "Known party"
-  },
   "share": {
     "problem": {
       "revoked": "Revoked",
@@ -1464,53 +1479,43 @@
       "sheet": {
         "name": "Known and unknown organisations",
         "yivi": {
-          "head": "Known to Yivi",
-          "body": "Yivi checked who {requestor} is.",
-          "fact_checked": "Yivi checked who they are",
           "fact_verified": "Their name and logo are verified",
           "fact_listed": "They are listed on the Yivi Portal"
         },
         "elsewhere": {
-          "head_eu": "Verified by an EU trust service",
-          "head_anchor": "Verified by {anchor}",
-          "head_confirmed": "Identity confirmed",
-          "body_eu": "A trust service on the EU trusted list checked who {requestor} is.",
-          "body_anchor": "{anchor} checked who {requestor} is.",
-          "body_confirmed": "A trusted party other than Yivi checked who {requestor} is.",
-          "fact_checked_eu": "A trust service checked who they are",
-          "fact_checked_anchor": "{anchor} checked who they are",
-          "fact_checked_confirmed": "A trusted party checked who they are",
           "fact_name": "Their name comes from that check",
           "fact_not_yivi": "They are not known to Yivi itself"
         },
         "unknown": {
-          "head": "Unknown to Yivi",
-          "body": "Nobody vouches for {requestor}.",
           "fact_unchecked": "Nobody checked who they are",
-          "fact_self": "Their name and logo come from themselves",
-          "fact_responsibility": "Sharing is your own responsibility"
+          "fact_self": "Their name and logo come from themselves"
         },
         "do": {
           "good_to_know": "Good to know",
           "unsure": "Unsure? What you can do",
           "decide": "You still decide",
           "decide_text": "Share only what you are comfortable with.",
-          "portal": "See all registered organisations",
-          "portal_text": "On the Yivi Portal",
+          "portal": "All registered organisations",
           "eu_list": "What is the EU trusted list?",
-          "eu_list_text": "Trust services that EU countries supervise",
           "dont_share": "Don't share",
           "dont_share_text": "Close this request. Nothing is sent.",
           "contact": "Contact {requestor}",
           "contact_text": "Ask them through a channel you already trust.",
           "register": "Ask them to register",
           "register_text": "At portal.yivi.app"
+        },
+        "means": "What that means",
+        "means_unknown": "What you should know",
+        "about": {
+          "checked_by": "Checked by",
+          "website": "Website",
+          "trust_service": "Trust service",
+          "nobody": "Nobody"
         }
       }
     },
     "tech": {
       "link": "Technical details",
-      "link_text": "How this request is put together, for the curious",
       "title": "Technical details",
       "intro": "For the curious. You don't need any of this to decide.",
       "copy": "Copy all details",

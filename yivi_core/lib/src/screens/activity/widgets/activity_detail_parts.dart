@@ -1,15 +1,21 @@
 import "package:intl/intl.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../../models/credential.dart";
 import "../../../models/log_entry.dart";
+import "../../../models/requestor_trust.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../theme/yivi_tone.dart";
 import "../../../util/i18n.dart";
+import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/bars/compact_bar.dart";
+import "../../../widgets/buttons/press_scale.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/credential_card/card_attribute_list.dart";
+import "../../../widgets/credential_card/card_pile_row.dart";
 import "../../../widgets/credential_card/card_tile.dart";
+import "../../../widgets/flight/flight.dart";
 import "../../../widgets/layout/centred_max_width.dart";
 import "../../../widgets/surfaces/corner_badge.dart";
 import "../../../widgets/surfaces/list_row.dart";
@@ -19,6 +25,13 @@ import "../../../widgets/surfaces/surface_card.dart";
 import "../../../widgets/text/section_header.dart";
 import "../../../widgets/text/translated_text.dart";
 import "../../need_help/activity_help.dart";
+import "../../session/disclosure/card_spots.dart";
+import "../../session/disclosure/disclosure_value_list.dart";
+import "../../session/disclosure/disclosure_words.dart";
+import "../../session/disclosure/signed_message.dart";
+import "../../session/models/technical_details.dart";
+import "../../session/requestor/requestor_card.dart";
+import "../../session/requestor/requestor_trust_page.dart";
 import "../activity_entry.dart";
 
 /// The text colour of [kind] on a surface, in both themes.
@@ -36,6 +49,17 @@ String activityShortDate(BuildContext context, DateTime time) =>
 /// The time of day ("14:05").
 String activityTime(BuildContext context, DateTime time) =>
     DateFormat.jm(context.lang).format(time);
+
+/// When, for the header of an entry's details: "Today 14:05", "Yesterday
+/// 14:05", else "11 Oct 2026, 14:05".
+String activityWhen(BuildContext context, DateTime time) {
+  final at = activityTime(context, time);
+  return switch (activityDaysAgo(time)) {
+    <= 0 => "${context.tr("activity.ago.today")} $at",
+    1 => "${context.tr("activity.yesterday")} $at",
+    _ => "${DateFormat.yMMMd(context.lang).format(time)}, $at",
+  };
+}
 
 /// How many days before today [time] was (0 today, 1 yesterday).
 int activityDaysAgo(DateTime time) {
@@ -166,130 +190,255 @@ class ActivityBarTitle extends StatelessWidget {
   }
 }
 
-/// The top of an entry's details, on the page colour: the entry's cards as
-/// a large pile and the other party's logo on its corner; under it what
-/// happened ("Shared with", after its icon), the party, the date and time,
-/// and whether Yivi knows the party (with its website). Each fact once.
+/// Opens the party of [entry] on its page, as it was then: the request is
+/// over, so there is nothing to decide ([RequestorTrustPage.past]), and the
+/// technical details are what the log keeps. Null when the log has no party
+/// to show (a deletion), or its trust was not evaluated.
+VoidCallback? activityPartyOpener(
+  BuildContext context,
+  ActivityEntry entry, {
+  Object? logoHeroTag,
+}) {
+  final party = entry.party.trusted;
+  if (party == null) return null;
+  if (requestorTrustOf(party) == RequestorTrust.unevaluated) return null;
+  final log = entry.log;
+  final received = entry.kind == ActivityKind.received;
+  final DisclosureLog? disclosure = log.disclosureLog ?? log.signedMessageLog;
+  final issuance = log.issuanceLog;
+  final protocol = issuance?.protocol ?? disclosure?.protocol;
+  final cards = issuance?.credentials ?? disclosure?.credentials ?? const [];
+  return () => pushRequestorTrustPage(
+    context: context,
+    requestor: party,
+    issuer: received,
+    past: true,
+    logoHeroTag: logoHeroTag,
+    technicalDetails: protocol == null
+        ? null
+        : loggedTechnicalDetailsOf(
+            party: party,
+            protocol: protocol,
+            cards: cards,
+            received: received,
+            t: context.tr,
+          ),
+    technicalIntro: context.tr("activity.tech.intro"),
+  );
+}
+
+/// The top of an entry's details, on the page colour: the other party's
+/// logo, large, with what happened as a badge on its corner; the party's
+/// name; one line with what happened, how many cards and when; and who
+/// vouches for the party. Each fact once: the cards themselves are under
+/// it.
+///
+/// With [onParty] the whole header is one button that opens the party's
+/// page, and a grey chevron after the name says so.
 class ActivityHeroHeader extends StatelessWidget {
   final ActivityEntry entry;
 
-  /// The band's room above the pile: it runs up under the bar and the
-  /// status bar.
+  /// The room above the logo: it runs up under the bar and the status bar.
   final double top;
 
   /// On the party's name, the page's large title, so the page can tell
   /// when it has gone under the bar (and show the party there).
   final Key? nameKey;
 
+  /// Opens the party's page ([activityPartyOpener]).
+  final VoidCallback? onParty;
+
+  /// The logo's hero tag into the party's page.
+  final Object? logoHeroTag;
+
   const ActivityHeroHeader({
     super.key,
     required this.entry,
     required this.top,
     this.nameKey,
+    this.onParty,
+    this.logoHeroTag,
   });
+
+  static const double logoSize = 88;
+  static const double badgeSize = 32;
+
+  /// The chevron after the name, and the room it takes.
+  static const double _chevron = 22;
+  static const double _chevronGap = 2;
 
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final lang = context.lang;
     final kind = entry.kind;
     final party = entry.party;
-    final time = entry.localTime;
-    final ink = activityKindInk(palette, kind);
-    final host = party.host;
-    final website = party.verified
-        ? (host ?? context.tr("missing_data.known_party"))
-        : host == null
+    final trusted = party.trusted;
+    final style = trusted == null
+        ? null
+        : RequestorTrustStyle.of(context, trusted);
+    // Who vouches, as the share screen's card says it; without a party in
+    // the log, that it is unknown.
+    final trust = style == null
         ? context.tr("activity.unknown_party")
-        : context.tr("activity.not_checked", {"host": host});
+        : style.label;
+    final badge = style == null ? palette.dangerFill : style.badge;
+    final vouched = style?.trust.vouched ?? false;
+    final count = entry.cards.length;
+    final onParty = this.onParty;
+    final heroTag = logoHeroTag;
 
-    return KeyedSubtree(
-      key: const Key("activity_hero"),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          YiviSpace.x16,
-          top,
-          YiviSpace.x16,
-          YiviSpace.x16,
+    // The logo with what happened on its corner. As one hero into the
+    // party's page: the badge flies with the logo, so it is never under it
+    // on the way back.
+    Widget logo = SizedBox.square(
+      dimension: logoSize,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          ActivityPartyLogo(party: party, size: logoSize),
+          Positioned(
+            right: -4,
+            bottom: -4,
+            child: CornerBadge(
+              icon: kind.icon,
+              fill: kind.badge,
+              size: badgeSize,
+              iconSize: 18,
+              ring: palette.background,
+              ringWidth: 3,
+            ),
+          ),
+        ],
+      ),
+    );
+    if (heroTag != null) {
+      logo = Hero(
+        tag: heroTag,
+        transitionOnUserGestures: true,
+        flightShuttleBuilder: (_, _, _, _, to) => Material(
+          type: MaterialType.transparency,
+          child: (to.widget as Hero).child,
         ),
-        child: Column(
-          children: [
-            ActivityHeroPile(entry: entry),
-            const SizedBox(height: YiviSpace.x24),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: YiviSpace.x8,
+        child: logo,
+      );
+    }
+
+    final nameStyle = palette.titleStep.copyWith(color: palette.text);
+    final name = onParty == null
+        ? Text(
+            party.name,
+            key: nameKey,
+            textAlign: TextAlign.center,
+            style: nameStyle,
+          )
+        // The chevron hangs after the name; as much room before the name
+        // keeps the name itself in the middle.
+        : Text.rich(
+            key: nameKey,
+            TextSpan(
               children: [
-                ExcludeSemantics(
-                  child: CornerBadge(
-                    icon: kind.icon,
-                    fill: kind.badge,
-                    size: 20,
-                    iconSize: 12,
-                  ),
+                const WidgetSpan(
+                  child: SizedBox(width: _chevron + _chevronGap),
                 ),
-                Flexible(
-                  child: Text(
-                    context.tr(kind.relationKey),
-                    style: palette
-                        .body(14, weight: FontWeight.w600)
-                        .copyWith(color: ink),
+                TextSpan(text: party.name),
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.middle,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: _chevronGap,
+                    ),
+                    child: Icon(
+                      Icons.chevron_right_rounded,
+                      key: const Key("activity_hero_chevron"),
+                      size: _chevron,
+                      color: palette.faint,
+                    ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: YiviSpace.x2),
-            Semantics(
-              header: true,
-              child: Text(
-                party.name,
-                key: nameKey,
-                textAlign: TextAlign.center,
-                style: palette.titleStep.copyWith(color: palette.text),
+            textAlign: TextAlign.center,
+            style: nameStyle,
+          );
+
+    final column = Column(
+      children: [
+        ExcludeSemantics(
+          child: SizedBox.square(
+            key: const Key("activity_hero_logo"),
+            dimension: logoSize,
+            child: logo,
+          ),
+        ),
+        const SizedBox(height: YiviSpace.x16),
+        // The page's title; as a button, named for the party and who
+        // vouches for it.
+        Semantics(
+          header: true,
+          button: onParty != null,
+          label: onParty == null ? null : [party.name, ?trust].join(", "),
+          excludeSemantics: onParty != null,
+          onTap: onParty,
+          child: name,
+        ),
+        const SizedBox(height: 6),
+        // What happened, how many cards and when, on one line.
+        Text.rich(
+          key: const Key("activity_hero_date"),
+          TextSpan(
+            children: [
+              TextSpan(
+                text: context.tr(kind.labelKey),
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: activityKindInk(palette, kind),
+                ),
               ),
-            ),
-            const SizedBox(height: YiviSpace.x4),
-            // When, and whether Yivi knows the party, on one line (two when
-            // it does not fit).
-            Text.rich(
-              key: const Key("activity_hero_date"),
+              if (count > 0)
+                TextSpan(
+                  text: " · ${context.plural("activity.card_count", count)}",
+                ),
+              TextSpan(text: " · ${activityWhen(context, entry.localTime)}"),
+            ],
+          ),
+          textAlign: TextAlign.center,
+          style: palette
+              .body(15)
+              .copyWith(height: 20 / 15, color: palette.heading),
+        ),
+        // Who vouches for the party: the share screen's badge on a
+        // requestor's logo, a check when someone does, a cross when not.
+        // No web address: it can differ from the name and confuse; the
+        // party's page has it.
+        if (trust != null) ...[
+          const SizedBox(height: YiviSpace.x4),
+          // Read out with the name, as the button's label.
+          ExcludeSemantics(
+            excluding: onParty != null,
+            child: Text.rich(
+              key: const Key("activity_hero_trust"),
               TextSpan(
                 children: [
-                  TextSpan(
-                    text:
-                        "${DateFormat.yMMMd(lang).format(time)}, "
-                        "${activityTime(context, time)}",
-                    style: palette.body(14).copyWith(color: palette.heading),
-                  ),
-                  const TextSpan(text: "  ·  "),
-                  WidgetSpan(
-                    alignment: PlaceholderAlignment.middle,
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        end: YiviSpace.x4,
-                      ),
-                      // The share screen's badge on a requestor's logo: a
-                      // check when Yivi knows the party, a cross when not.
-                      child: Semantics(
-                        label: party.verified && host != null
-                            ? context.tr("missing_data.known_party")
-                            : null,
+                  if (badge != null)
+                    WidgetSpan(
+                      alignment: PlaceholderAlignment.middle,
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          end: YiviSpace.x4,
+                        ),
                         child: ExcludeSemantics(
                           child: CornerBadge(
-                            icon: party.verified
+                            icon: vouched
                                 ? Icons.check_rounded
                                 : Icons.close_rounded,
-                            fill: party.verified
-                                ? palette.successInk
-                                : palette.dangerFill,
+                            fill: badge,
                             size: 14,
                             iconSize: 10,
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  TextSpan(text: website),
+                  TextSpan(text: trust),
                 ],
               ),
               textAlign: TextAlign.center,
@@ -297,69 +446,32 @@ class ActivityHeroHeader extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: palette.body(13).copyWith(color: palette.secondaryText),
             ),
-          ],
-        ),
-      ),
+          ),
+        ],
+      ],
     );
-  }
-}
 
-/// An entry's cards as a large pile, each card behind a little higher and
-/// smaller, with the other party's logo on its corner. Three as drawn (16
-/// higher and 10 % smaller each); more share the same room, from the front
-/// card to where the third is.
-class ActivityHeroPile extends StatelessWidget {
-  final ActivityEntry entry;
-
-  const ActivityHeroPile({super.key, required this.entry});
-
-  static const double width = 220;
-  static const double height = 158;
-  static const double cardWidth = 200;
-  static const double logoSize = 64;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
-    final cards = entry.cards;
-    final shown = cards.length;
-    // How far back card [i] is: 0 in front, 2 where the third of three is.
-    double back(int i) => shown <= 3 ? i.toDouble() : 2 * i / (shown - 1);
-    return ExcludeSemantics(
-      child: SizedBox(
-        width: width,
-        height: height,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            // Back to front: the first card is on top.
-            for (var i = shown - 1; i >= 0; i--)
-              Positioned(
-                left: (width - cardWidth) / 2,
-                top: 32 - 16.0 * back(i),
-                child: Transform.scale(
-                  scale: 1 - 0.1 * back(i),
-                  alignment: Alignment.topCenter,
-                  // As shared: what did not go along is a blur.
-                  child: CredentialCardArt(
-                    credential: cards[i].heroArt,
-                    width: cardWidth,
-                    greyedOut: cards[i].deleted,
-                    obscured: cards[i].unshared,
-                  ),
+    return KeyedSubtree(
+      key: const Key("activity_hero"),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          YiviSpace.x16,
+          top + YiviSpace.x4,
+          YiviSpace.x16,
+          YiviSpace.x16,
+        ),
+        child: onParty == null
+            ? column
+            : PressScale(
+                scale: PressScale.card,
+                child: GestureDetector(
+                  key: const Key("activity_hero_party"),
+                  behavior: HitTestBehavior.opaque,
+                  excludeFromSemantics: true,
+                  onTap: onParty,
+                  child: column,
                 ),
               ),
-            Positioned(
-              right: -14,
-              bottom: -12,
-              child: ActivityPartyLogo(
-                party: entry.party,
-                size: logoSize,
-                ring: palette.surface,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -419,7 +531,11 @@ class ActivityCredentialTile extends StatelessWidget {
   final LogCredential credential;
   final ActivityEntryCard card;
 
-  ActivityCredentialTile({super.key, required this.card})
+  /// Where the card's art is drawn, for flights to and from it
+  /// ([FlightSpot]).
+  final GlobalKey? artKey;
+
+  ActivityCredentialTile({super.key, required this.card, this.artKey})
     : credential = card.credential;
 
   @override
@@ -432,10 +548,13 @@ class ActivityCredentialTile extends StatelessWidget {
       _ => null,
     };
     return CardTile(
-      art: CredentialCardArt(
-        credential: card.art,
-        width: CardTile.miniWidth,
-        greyedOut: card.deleted,
+      art: FlightSpot.maybe(
+        artKey,
+        CredentialCardArt(
+          credential: card.art,
+          width: CardTile.miniWidth,
+          greyedOut: card.deleted,
+        ),
       ),
       title: credential.name,
       subtitle: credential.issuer.name,
@@ -458,61 +577,214 @@ class ActivityCredentialTile extends StatelessWidget {
   }
 }
 
-/// The signed message, as a quote (when it was signed is in the header).
-class ActivitySignedMessage extends StatelessWidget {
+/// What went along in a shared or signed entry, as the share screen lists
+/// it: one white card with all values, flat, and under it the cards they
+/// came from ("Uit twee kaartjes in je app · Bekijk ›"), which opens them on
+/// a page of their own ([ActivityCardsPage]).
+class ActivityValues extends StatefulWidget {
   final ActivityEntry entry;
 
-  const ActivitySignedMessage({super.key, required this.entry});
+  const ActivityValues({super.key, required this.entry});
+
+  @override
+  State<ActivityValues> createState() => _ActivityValuesState();
+}
+
+class _ActivityValuesState extends State<ActivityValues> {
+  /// Where the cards are drawn, in the pile ("overview") and on their page
+  /// ("change"): they fly between the two as on the share screen
+  /// ([CardSpots.carry]).
+  final _spots = CardSpots();
+
+  /// The cards' page, while it is open.
+  Route<void>? _cardsRoute;
+
+  Credential? _artOf(String hash) {
+    for (final card in widget.entry.cards) {
+      if (card.art.hash == hash) return card.art;
+    }
+    return null;
+  }
+
+  /// The cards at [boxes] on [from] fly to their places on [to] while the
+  /// pages slide.
+  void _carry(
+    Map<String, Rect> boxes, {
+    required String from,
+    required String to,
+  }) => _spots.carry(
+    context,
+    from: boxes,
+    page: to,
+    fromPage: from,
+    settled: true,
+    art: _artOf,
+  );
+
+  /// "Bekijk": the cards' page slides in, the cards flying from the pile to
+  /// their places on it.
+  void _open() {
+    if (_cardsRoute?.isActive ?? false) return;
+    final boxes = _spots.boxes(context, "overview");
+    final route = MaterialPageRoute<void>(
+      builder: (_) =>
+          ActivityCardsPage(entry: widget.entry, spots: _spots, onBack: _close),
+    );
+    _cardsRoute = route;
+    Navigator.of(context).push(route).whenComplete(() {
+      if (_cardsRoute == route) _cardsRoute = null;
+    });
+    _carry(boxes, from: "overview", to: "change");
+  }
+
+  /// Back on the cards' page: it goes and its cards fly back into the
+  /// pile. A swipe takes the page away under the finger, its cards with it.
+  void _close() {
+    final route = _cardsRoute;
+    if (route == null || !route.isCurrent) return;
+    final boxes = _spots.boxes(context, "change");
+    route.navigator?.pop();
+    _carry(boxes, from: "change", to: "overview");
+  }
 
   @override
   Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
+    final entry = widget.entry;
+    final cards = entry.cards;
+    final n = cards.length;
+    // A card drawn twice in the pile has one place.
+    final drawn = <String>{};
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(context.tr("activity.signed_message")),
-        SurfaceCard(
-          padding: const EdgeInsets.fromLTRB(
-            YiviSpace.x16,
-            YiviSpace.x16,
-            YiviSpace.x16,
-            YiviSpace.x16,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                Icons.format_quote_rounded,
-                size: 32,
-                color: palette.outline,
+        DisclosureValueCard(
+          key: const Key("activity_values"),
+          children: [
+            Padding(
+              // As the share screen's block; its rows keep their own room.
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final card in cards)
+                    DisclosureValueList.logged(
+                      card: card.credential,
+                      requestor: entry.party.name,
+                      foldable: true,
+                    ),
+                ],
               ),
-              const SizedBox(height: YiviSpace.x4),
-              Text(
-                entry.message ?? "",
-                style: palette
-                    .body(16)
-                    .copyWith(height: 25 / 16, color: palette.text),
-              ),
-            ],
-          ),
+            ),
+          ],
+        ),
+        CardPileRow(
+          tapKey: const Key("activity_pile"),
+          actionKey: const Key("activity_view_cards"),
+          cards: [for (final c in cards) c.art],
+          keyOf: (hash) => _spots.firstOf("overview", hash, drawn),
+          text: n == 1
+              ? context.tr("share.overview.from_one")
+              : context.tr("share.overview.from_many", {
+                  "count": countWord(context, n),
+                }),
+          action: context.tr("share.overview.view"),
+          onTap: _open,
         ),
       ],
     );
   }
 }
 
-/// The line under the cards, as the shield line under the share screen's
-/// cards: what stayed on the phone, or that a deletion is final. None for
-/// what was received (the header says it).
-class ActivityFootnote extends StatelessWidget {
+/// The cards a shared or signed entry's values came from, each with the
+/// values that came from it. Only to look at: a card here does not open
+/// (its details lead back to this activity).
+///
+/// With [spots] the cards' art are places cards fly to and from (the pile
+/// on the entry's details); [onBack] is the back button then, so they fly
+/// back.
+class ActivityCardsPage extends StatelessWidget {
   final ActivityEntry entry;
+  final CardSpots? spots;
+  final VoidCallback? onBack;
 
-  const ActivityFootnote({super.key, required this.entry});
+  const ActivityCardsPage({
+    super.key,
+    required this.entry,
+    this.spots,
+    this.onBack,
+  });
 
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    if (entry.kind == ActivityKind.received) return const SizedBox.shrink();
+    final padding = MediaQuery.paddingOf(context);
+    final cards = entry.cards;
+    final drawn = <String>{};
+    return Scaffold(
+      key: const Key("activity_cards_page"),
+      extendBodyBehindAppBar: true,
+      backgroundColor: palette.background,
+      appBar: YiviAppBar(
+        titleString: context.tr(
+          cards.length == 1
+              ? "activity.cards.title_one"
+              : "activity.cards.title_many",
+        ),
+        leading: YiviBackButton(onTap: onBack),
+      ),
+      body: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(
+          YiviSpace.x16,
+          padding.top + YiviAppBar.contentTop,
+          YiviSpace.x16,
+          padding.bottom + 32,
+        ),
+        children: [
+          CentredMaxWidth(
+            maxWidth: 460,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: YiviSpace.x8,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(YiviSpace.x8),
+                  child: Text(
+                    context.tr(
+                      entry.kind == ActivityKind.signed
+                          ? "activity.cards.lead_signed"
+                          : "activity.cards.lead_shared",
+                      {"party": entry.party.name},
+                    ),
+                    style: palette
+                        .body(14)
+                        .copyWith(
+                          height: 20 / 14,
+                          color: palette.secondaryText,
+                        ),
+                  ),
+                ),
+                for (final card in cards)
+                  ActivityCredentialTile(
+                    card: card,
+                    artKey: spots?.firstOf("change", card.art.hash, drawn),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The line under a deletion's cards: it is final.
+class ActivityFootnote extends StatelessWidget {
+  const ActivityFootnote({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YiviPalette.of(context);
     // In line with the text in the cards above it.
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -528,16 +800,14 @@ class ActivityFootnote extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: YiviSpace.x2),
             child: Icon(
-              entry.kind == ActivityKind.deleted
-                  ? Icons.delete_outline_rounded
-                  : Icons.shield_outlined,
+              Icons.delete_outline_rounded,
               size: 16,
               color: palette.secondaryText,
             ),
           ),
           Expanded(
             child: Text(
-              context.tr(entry.kind.noteKey, {"name": entry.party.name}),
+              context.tr("activity.note.deleted"),
               style: palette
                   .body(13)
                   .copyWith(height: 19 / 13, color: palette.secondaryText),
@@ -550,8 +820,9 @@ class ActivityFootnote extends StatelessWidget {
 }
 
 /// Everything about a log entry, top to bottom: the hero header from edge
-/// to edge, then (16 in, at most [maxWidth] wide) the signed message, the
-/// cards per section, the footnote and "Hulp nodig?".
+/// to edge, then (16 in, at most [maxWidth] wide) for a shared or signed
+/// entry the message and the values that went along, for others the cards
+/// per section; then "Hulp nodig?".
 class ActivityDetailBody extends StatelessWidget {
   final ActivityEntry entry;
 
@@ -579,6 +850,10 @@ class ActivityDetailBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sections = entry.sections;
+    final kind = entry.kind;
+    final flat = kind == ActivityKind.shared || kind == ActivityKind.signed;
+    final message = entry.message ?? "";
+    final heroTag = ("activity_party_logo", entry.key);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -591,7 +866,13 @@ class ActivityDetailBody extends StatelessWidget {
             ),
           )
         else
-          ActivityHeroHeader(entry: entry, top: top, nameKey: nameKey),
+          ActivityHeroHeader(
+            entry: entry,
+            top: top,
+            nameKey: nameKey,
+            logoHeroTag: heroTag,
+            onParty: activityPartyOpener(context, entry, logoHeroTag: heroTag),
+          ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
           child: CentredMaxWidth(
@@ -599,7 +880,16 @@ class ActivityDetailBody extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (entry.message != null) ActivitySignedMessage(entry: entry),
+                if (kind == ActivityKind.signed && message.isNotEmpty) ...[
+                  SectionHeader(
+                    context.tr("share.message_label"),
+                    top: YiviSpace.x16,
+                  ),
+                  SignedMessage(
+                    key: const Key("activity_message"),
+                    message: message,
+                  ),
+                ],
                 if (sections.isEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: YiviSpace.x24),
@@ -614,18 +904,29 @@ class ActivityDetailBody extends StatelessWidget {
                         ),
                       ),
                     ),
+                  )
+                else if (flat) ...[
+                  SectionHeader(
+                    kind == ActivityKind.signed
+                        ? context.tr("activity.values.signed")
+                        : context.tr("activity.values.shared", {
+                            "party": entry.party.name,
+                          }),
+                    top: message.isEmpty ? YiviSpace.x16 : YiviSpace.x32,
                   ),
-                for (final section in sections) ...[
-                  if (sections.length > 1)
-                    ActivitySectionLabel(role: section.role)
-                  else
-                    const SizedBox(height: YiviSpace.x24),
-                  for (final (i, card) in section.cards.indexed) ...[
-                    if (i > 0) const SizedBox(height: YiviSpace.x12),
-                    ActivityCredentialTile(card: card),
+                  ActivityValues(entry: entry),
+                ] else
+                  for (final section in sections) ...[
+                    if (sections.length > 1)
+                      ActivitySectionLabel(role: section.role)
+                    else
+                      const SizedBox(height: YiviSpace.x24),
+                    for (final (i, card) in section.cards.indexed) ...[
+                      if (i > 0) const SizedBox(height: YiviSpace.x12),
+                      ActivityCredentialTile(card: card),
+                    ],
                   ],
-                ],
-                ActivityFootnote(entry: entry),
+                if (kind == ActivityKind.deleted) const ActivityFootnote(),
                 ActivityNeedHelp(log: entry.log),
               ],
             ),
