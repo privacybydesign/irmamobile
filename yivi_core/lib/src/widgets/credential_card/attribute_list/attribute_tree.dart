@@ -476,18 +476,6 @@ void _insertGroups(
     ..addAll(placed);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Flat row — one value, list of plain values, ages or attribute group, with
-// its padding. The divider below it is drawn by the list (see `_NestedList`).
-// ─────────────────────────────────────────────────────────────────────────────
-
-bool rowDrawsBorder(AttributeNode node) => switch (node) {
-  RowNode() || PrimArrayNode() || AttributeGroupNode() || AgeNode() => true,
-  // A header without values is drawn as a labelled row.
-  GroupNode n => n.children.isEmpty,
-  ItemNode() => false,
-};
-
 // ── Shape of the tree ────────────────────────────────────────────────────────
 
 /// Makes every array a [GroupNode] whose children are all items, and drops

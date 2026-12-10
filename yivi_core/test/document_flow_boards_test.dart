@@ -292,10 +292,10 @@ void main() {
       expect(value.fontSize, 16);
       expect(value.fontWeight, FontWeight.w700);
 
-      // A row: the label, the value and the line between the rows.
+      // A row: the label and the value; no line between the rows.
       final first = tester.getTopLeft(find.text("Documentnummer")).dy;
       final second = tester.getTopLeft(find.text("Voornaam")).dy;
-      expect(second - first, 61);
+      expect(second - first, 60);
 
       expect(find.text("Geldig tot"), findsOneWidget);
       expect(find.text("2 augustus 2031"), findsOneWidget);

@@ -74,15 +74,6 @@ TextStyle attributeValueStyle(
   color: color,
 );
 
-// Small uppercase Open Sans label.
-TextStyle attributeEyebrowStyle(BuildContext context) => TextStyle(
-  fontFamily: YiviTheme.of(context).secondaryFontFamily,
-  fontSize: 12,
-  fontWeight: FontWeight.w700,
-  color: AttributeColors.of(context).eyebrow,
-  letterSpacing: 0.96, // 0.08em × 12px
-);
-
 String formatAttributeBool(BuildContext context, bool? value) {
   if (value == null) return "";
   return context.tr(value ? "credential.boolean_yes" : "credential.boolean_no");

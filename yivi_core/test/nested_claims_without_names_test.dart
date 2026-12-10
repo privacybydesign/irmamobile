@@ -9,7 +9,8 @@ import "support/test_app.dart";
 // irmago sends them: leaves only, no header attributes, keys sorted. The shape
 // is that of MBO Beek's OpenBadge credential (eduwallet), where the arrays used
 // to show as "ITEM 1/4" .. "ITEM 4/4", numbered across three different arrays.
-// Lists show as a section with a count; an item is a box, headed by its place.
+// Lists show as their name with a count; an item is on its own piece of
+// rail, headed by its place.
 
 Widget _wrap(Widget child) =>
     testApp(Scaffold(body: SingleChildScrollView(child: child)));
@@ -49,16 +50,6 @@ double _top(WidgetTester tester, String text) =>
 double _left(WidgetTester tester, String text) =>
     tester.getTopLeft(find.text(text)).dx;
 
-/// Whether the section [title] has the count [count] beside it, on its line.
-bool _chipBeside(WidgetTester tester, String title, String count) {
-  final row = tester.getRect(find.text(title).first);
-  return find.text(count).evaluate().any((e) {
-    final box = e.renderObject! as RenderBox;
-    final at = box.localToGlobal(box.size.center(Offset.zero));
-    return at.dy >= row.top - 4 && at.dy <= row.bottom + 4 && at.dx > row.right;
-  });
-}
-
 void main() {
   testWidgets("items of an unnamed array are titled and counted per array", (
     tester,
@@ -67,17 +58,17 @@ void main() {
 
     // Each list is its own section, counted on its own: the two alignments
     // apart from the one result description and the one result.
-    expect(_chipBeside(tester, "Alignment", "2"), isTrue);
-    expect(find.text("Result description"), findsOneWidget);
-    expect(find.text("Result"), findsOneWidget);
+    expect(find.text("Alignment (2)"), findsOneWidget);
+    expect(find.text("Result description (1)"), findsOneWidget);
+    expect(find.text("Result (1)"), findsOneWidget);
     expect(find.textContaining("Item"), findsNothing);
 
-    // Each alignment is a box with its fields, in order.
+    // Each alignment has its fields, in order.
     expect(_top(tester, "AV-11BR.001.01"), lessThan(_top(tester, "4")));
     expect(_top(tester, "4"), lessThan(_top(tester, "EQF level 4")));
     expect(
       _top(tester, "EQF level 4"),
-      lessThan(_top(tester, "Result description")),
+      lessThan(_top(tester, "Result description (1)")),
     );
   });
 
@@ -92,13 +83,13 @@ void main() {
     // achievement.resultDescription is inside Achievement, one level deeper
     // than credentialSubject.result, not its sibling.
     expect(
-      _left(tester, "Result description"),
-      greaterThan(_left(tester, "Result")),
+      _left(tester, "Result description (1)"),
+      greaterThan(_left(tester, "Result (1)")),
     );
-    expect(_left(tester, "Achievement"), equals(_left(tester, "Result")));
+    expect(_left(tester, "Achievement"), equals(_left(tester, "Result (1)")));
     expect(
       _top(tester, "Achievement"),
-      lessThan(_top(tester, "Result description")),
+      lessThan(_top(tester, "Result description (1)")),
     );
     expect(
       _left(tester, "Beheersing van schilderen"),
@@ -192,7 +183,7 @@ void main() {
       ]),
     );
 
-    expect(_chipBeside(tester, "Koppelingen", "2"), isTrue);
+    expect(find.text("Koppelingen (2)"), findsOneWidget);
     expect(find.textContaining("Alignment"), findsNothing);
   });
 
@@ -212,9 +203,9 @@ void main() {
     expect(_top(tester, "EQF level 4"), lessThan(_top(tester, "Criteria")));
     expect(
       _top(tester, "Criteria"),
-      lessThan(_top(tester, "Result description")),
+      lessThan(_top(tester, "Result description (1)")),
     );
-    expect(_top(tester, "Achievement"), lessThan(_top(tester, "Result")));
+    expect(_top(tester, "Achievement"), lessThan(_top(tester, "Result (1)")));
   });
 
   testWidgets("an image stays below the sections", (tester) async {

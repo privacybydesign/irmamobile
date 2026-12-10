@@ -569,7 +569,6 @@ class ActivityCredentialTile extends StatelessWidget {
               credentialId: credential.credentialId,
               namespaced: credential.formats.contains(CredentialFormat.msoMdoc),
               disclosure: card.disclosure,
-              showDividers: true,
             ),
           ),
       ],
@@ -662,16 +661,23 @@ class _ActivityValuesState extends State<ActivityValues> {
           children: [
             Padding(
               // As the share screen's block; its rows keep their own room.
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              padding: const EdgeInsets.symmetric(vertical: 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final card in cards)
-                    DisclosureValueList.logged(
-                      card: card.credential,
-                      requestor: entry.party.name,
-                      foldable: true,
+                  for (final (i, card) in cards.indexed) ...[
+                    // A line where another card's values start.
+                    if (i > 0 && !_sameCard(cards[i - 1], card))
+                      const CardValuesLine(),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: DisclosureValueList.logged(
+                        card: card.credential,
+                        requestor: entry.party.name,
+                        foldable: true,
+                      ),
                     ),
+                  ],
                 ],
               ),
             ),
@@ -694,6 +700,11 @@ class _ActivityValuesState extends State<ActivityValues> {
     );
   }
 }
+
+/// Whether [a] and [b] are the same card of a log entry (one card can be
+/// listed twice); a log without the card's hash tells cards apart.
+bool _sameCard(ActivityEntryCard a, ActivityEntryCard b) =>
+    a.credential.hash.isNotEmpty && a.credential.hash == b.credential.hash;
 
 /// The cards a shared or signed entry's values came from, each with the
 /// values that came from it. Only to look at: a card here does not open

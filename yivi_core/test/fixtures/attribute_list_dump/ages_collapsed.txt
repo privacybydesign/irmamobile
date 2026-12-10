@@ -11,4 +11,4 @@ Show all ages
 City
 Arnhem
 # bordered boxes: 0
-# lines: 1
+# lines: 0

@@ -13,4 +13,4 @@ Mustermann
 Country
 DE
 # bordered boxes: 0
-# lines: 2
+# lines: 0

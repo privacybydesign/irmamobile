@@ -4,11 +4,13 @@ import "package:collection/collection.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../models/credential.dart";
+import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/date_formatter.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/credential_card/attribute_groups/attribute_value_formatting.dart";
+import "../../../widgets/credential_card/attribute_list/pinned_path.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/credential_card/card_attribute_list.dart";
 import "../../../widgets/credential_card/received_check.dart";
@@ -247,51 +249,51 @@ class IssuanceOfferContent extends StatelessWidget {
     final colors = AttributeColors.of(context);
     // As Details on a card's own page: the rows keep their own room above
     // and below.
-    return SurfaceCard(
-      padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (card.attributes.isNotEmpty)
-            CardAttributeList(
-              card.attributes,
-              credentialId: card.credentialId,
-              namespaced: card.isMdoc,
-              showDividers: true,
-              mismatched: o.mismatchedPaths,
-              mismatchedTag: switch (offer.mismatches.firstWhereOrNull(
-                (m) => m.credentialId == card.credentialId,
-              )) {
-                final m? => askedText(context, m.asked),
-                null => null,
-              },
-            ),
-          if (until != null) ...[
+    return PinnedPathFrame(
+      radius: YiviCorners.cardRadius,
+      child: SurfaceCard(
+        padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
             if (card.attributes.isNotEmpty)
-              Container(height: 1, color: colors.divider),
-            MergeSemantics(
-              key: const Key("issuance_valid_until"),
-              child: Padding(
-                // As a row of the list above it.
-                padding: const EdgeInsets.symmetric(vertical: YiviSpace.x8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: YiviSpace.x2,
-                  children: [
-                    Text(
-                      context.tr("credential.valid_until"),
-                      style: attributeLabelStyle(context),
-                    ),
-                    Text(
-                      until,
-                      style: attributeValueStyle(context, colors.value),
-                    ),
-                  ],
+              CardAttributeList(
+                card.attributes,
+                credentialId: card.credentialId,
+                namespaced: card.isMdoc,
+                mismatched: o.mismatchedPaths,
+                mismatchedTag: switch (offer.mismatches.firstWhereOrNull(
+                  (m) => m.credentialId == card.credentialId,
+                )) {
+                  final m? => askedText(context, m.asked),
+                  null => null,
+                },
+              ),
+            if (until != null) ...[
+              MergeSemantics(
+                key: const Key("issuance_valid_until"),
+                child: Padding(
+                  // As a row of the list above it.
+                  padding: const EdgeInsets.symmetric(vertical: YiviSpace.x8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: YiviSpace.x2,
+                    children: [
+                      Text(
+                        context.tr("credential.valid_until"),
+                        style: attributeLabelStyle(context),
+                      ),
+                      Text(
+                        until,
+                        style: attributeValueStyle(context, colors.value),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

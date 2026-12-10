@@ -228,7 +228,8 @@
     },
     "nested": {
       "item": "{label} {number}",
-      "place": "{index} van {count}"
+      "place": "{index} van {count}",
+      "back_to_start": "Naar het begin van {name}"
     },
     "deprecated": "Deze gegevens worden niet meer uitgegeven, dus je kunt ze niet vernieuwen. Bij Gegevens toevoegen zie je welke gegevens je nu kunt ophalen.",
     "notice": {

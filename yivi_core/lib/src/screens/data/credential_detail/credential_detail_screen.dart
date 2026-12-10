@@ -8,6 +8,7 @@ import "../../../providers/irma_repository_provider.dart";
 import "../../../providers/preferences_provider.dart";
 import "../../../providers/search_query_provider.dart";
 import "../../../providers/wallet_cards_provider.dart";
+import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
@@ -20,6 +21,7 @@ import "../../../widgets/bars/compact_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/credential_card/attribute_groups/attribute_group.dart";
 import "../../../widgets/credential_card/attribute_groups/attribute_value_formatting.dart";
+import "../../../widgets/credential_card/attribute_list/pinned_path.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/credential_card/card_attribute_list.dart";
 import "../../../widgets/credential_card/delete_credential_confirmation_dialog.dart";
@@ -542,21 +544,23 @@ class _Details extends ConsumerWidget {
               ? 20
               : YiviSpace.x32,
         ),
-        SurfaceCard(
-          clipBehavior: Clip.antiAlias,
-          // The rows keep their own room above and below (an iOS grouped
-          // list).
-          padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
-          child: _FoundField(
-            found: foundLabel == null ? null : found,
-            builder: (key) => CardAttributeList(
-              credential.attributes,
-              credentialId: credential.credentialId,
-              namespaced: credential.isMdoc,
-              showDividers: true,
+        PinnedPathFrame(
+          radius: YiviCorners.cardRadius,
+          child: SurfaceCard(
+            clipBehavior: Clip.antiAlias,
+            // The rows keep their own room above and below (an iOS grouped
+            // list).
+            padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
+            child: _FoundField(
               found: foundLabel == null ? null : found,
-              foundQuery: foundQuery,
-              foundKey: key,
+              builder: (key) => CardAttributeList(
+                credential.attributes,
+                credentialId: credential.credentialId,
+                namespaced: credential.isMdoc,
+                found: foundLabel == null ? null : found,
+                foundQuery: foundQuery,
+                foundKey: key,
+              ),
             ),
           ),
         ),

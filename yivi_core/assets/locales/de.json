@@ -228,7 +228,8 @@
     },
     "nested": {
       "item": "{label} {number}",
-      "place": "{index} von {count}"
+      "place": "{index} von {count}",
+      "back_to_start": "Zurück zum Anfang von {name}"
     },
     "deprecated": "Diese Daten werden nicht mehr ausgegeben, Sie können sie also nicht erneuern. Unter Daten hinzufügen sehen Sie, welche Daten Sie jetzt abrufen können.",
     "notice": {

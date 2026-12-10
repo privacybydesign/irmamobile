@@ -106,8 +106,8 @@ void main() {
         tester,
         CardAttributeList(held, credentialId: id),
       );
-      expect(find.text("ISSUED"), findsOneWidget);
-      expect(find.text("STATUS"), findsNothing);
+      expect(find.text("Issued"), findsOneWidget);
+      expect(find.text("Status"), findsNothing);
       expect(find.text("2015-03-01"), findsOneWidget);
     });
 
@@ -118,8 +118,8 @@ void main() {
         tester,
         CardAttributeList(held, credentialId: id, disclosure: true),
       );
-      expect(find.text("STATUS"), findsNothing);
-      expect(find.text("ISSUED"), findsOneWidget);
+      expect(find.text("Status"), findsNothing);
+      expect(find.text("Issued"), findsOneWidget);
       expect(find.text("2015-03-01"), findsOneWidget);
     });
 
@@ -132,40 +132,49 @@ void main() {
           disclosure: true,
         ),
       );
-      expect(find.text("STATUS"), findsOneWidget);
+      expect(find.text("Status"), findsOneWidget);
       expect(find.text("Held"), findsOneWidget);
       expect(find.text("Not held"), findsOneWidget);
-      expect(find.text("ISSUED"), findsNothing);
+      expect(find.text("Issued"), findsNothing);
     });
   });
 
-  group("section divider", () {
+  group("the categories table", () {
     Attribute flag(String code) => Attribute(
       claimPath: ["category$code"],
       displayName: "Category $code",
       value: AttributeValue(type: AttributeType.boolean, boolValue: true),
     );
     const id = "pbdf-staging.pbdf.drivinglicence";
-    final divider = find.byKey(const Key("driving_licence_categories_divider"));
+    final table = find.byKey(
+      const Key("attribute_group_driving_licence_categories"),
+    );
 
-    testWidgets("none when the categories are all there is", (tester) async {
-      await _pumpWithTranslations(
-        tester,
-        CardAttributeList([flag("B")], credentialId: id),
-      );
-      expect(
-        find.byKey(const Key("attribute_group_driving_licence_categories")),
-        findsOneWidget,
-      );
-      expect(divider, findsNothing);
-    });
-
-    testWidgets("shown when attributes come before it", (tester) async {
+    testWidgets("has no line above it, rail or indent", (tester) async {
       await _pumpWithTranslations(
         tester,
         CardAttributeList([_attr("dateOfExpiry"), flag("B")], credentialId: id),
       );
-      expect(divider, findsOneWidget);
+      expect(table, findsOneWidget);
+      // Nothing one high between the values and the table.
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is Container && w.constraints?.maxHeight == 1,
+        ),
+        findsNothing,
+      );
+      expect(
+        find.byType(CustomPaint).evaluate().where((e) {
+          final p = (e.widget as CustomPaint).painter;
+          return p != null && p.runtimeType.toString() == "_RailPainter";
+        }),
+        isEmpty,
+      );
+      // At the list's own edge, as the value above it.
+      expect(
+        tester.getTopLeft(find.text("Driving licence categories")).dx,
+        tester.getTopLeft(find.text("label-dateOfExpiry")).dx,
+      );
     });
   });
 

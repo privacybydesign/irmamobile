@@ -6,6 +6,7 @@ import "../../theme/yivi_edges.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../surfaces/dashed_outline_painter.dart";
+import "attribute_list/pinned_path.dart";
 import "card_art/credential_card_art.dart";
 
 /// A card as a tile: small card art, the name and issuer, an optional chip
@@ -86,7 +87,7 @@ class CardTile extends StatelessWidget {
               side: YiviEdges.block(context),
             ),
           );
-    return CustomPaint(
+    final tile = CustomPaint(
       foregroundPainter: dashed
           ? DashedOutlinePainter(
               shape: _shape,
@@ -147,6 +148,9 @@ class CardTile extends StatelessWidget {
         ),
       ),
     );
+    // Values in it pin their path under the page's bar.
+    if (body.isEmpty) return tile;
+    return PinnedPathFrame(radius: YiviCorners.cardRadius, child: tile);
   }
 
   /// The content, with the [footer] strip under it, clipped to the tile's

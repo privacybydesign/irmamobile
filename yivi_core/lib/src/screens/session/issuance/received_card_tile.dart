@@ -51,7 +51,6 @@ class ReceivedCardTile extends StatelessWidget {
             card.attributes,
             credentialId: card.credentialId,
             namespaced: card.isMdoc,
-            showDividers: true,
             mismatched: mismatched,
             mismatchedTag: mismatchedTag,
           ),

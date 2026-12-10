@@ -1,8 +1,7 @@
 # texts
 Name
 Radboud University
-Faculties
-2
+Faculties (2)
 
 1 of 2
 
@@ -49,5 +48,5 @@ Nijmegen
 Nationalities
 NL
 BE
-# bordered boxes: 9
+# bordered boxes: 5
 # lines: 0

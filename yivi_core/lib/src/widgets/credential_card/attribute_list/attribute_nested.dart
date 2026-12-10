@@ -3,18 +3,22 @@ part of "../card_attribute_list.dart";
 // ─────────────────────────────────────────────────────────────────────────────
 // Nested claims.
 //
-// Panels in panels. A top-level object or list is a row that folds it in
-// place, above a box with the object's fields or a box per item. Every object
-// and every item is a box, at every level, the name of a field outside the
-// box it names. The items of a list of more than one have a header with
-// their place ("1 van 2") that folds them, also inside an open box.
-// Everything starts open. Where [_Ctx.foldable] is off, nothing folds.
+// One list of values at every depth. An object or a list is its name (a
+// list's with its count, "Vakken (3)"), and what it holds is on a rail under
+// it: indented 14 per level, a 2 wide line in the divider colour at the
+// start, then 12. Each item of a list of more than one has its own piece of
+// rail, starting with its place ("1 van 3"); a one-item list has no place.
+// Where [_Ctx.foldable] is on, a name folds its object or list and a place
+// its item: folded, the name is over one line of what is inside. Everything
+// starts open.
+//
+// Every row is a [PinnedPathMark] with the path of what it lies in, so a
+// [PinnedPathFrame] around the list can pin it under the page's bar.
 // ─────────────────────────────────────────────────────────────────────────────
 
 class _Ctx {
   // Folding is offered.
   final bool foldable;
-  final bool showDividers;
   final bool disclosure;
   final CredentialCardLayout layout;
   final String? matchedTag;
@@ -27,7 +31,6 @@ class _Ctx {
 
   const _Ctx({
     required this.foldable,
-    required this.showDividers,
     required this.disclosure,
     required this.layout,
     this.matchedTag,
@@ -37,6 +40,14 @@ class _Ctx {
   });
 }
 
+/// How far past a row at [depth] its press highlight reaches: out to the
+/// edges of the card (16 at the sides, and the rails at the start).
+EdgeInsets _bleed(BuildContext context, int depth) =>
+    EdgeInsetsDirectional.only(
+      start: YiviSpace.x16 + _Rail.step * depth,
+      end: YiviSpace.x16,
+    ).resolve(Directionality.of(context));
+
 // ── The list's own rows ──────────────────────────────────────────────────────
 
 class _NestedList extends StatelessWidget {
@@ -45,206 +56,380 @@ class _NestedList extends StatelessWidget {
 
   const _NestedList({required this.nodes, required this.ctx});
 
-  static bool _lined(AttributeNode n) => isNestedNode(n) || rowDrawsBorder(n);
-
   @override
   Widget build(BuildContext context) {
-    // A row that lights up under the finger hides the lines next to it.
-    return RowHighlightGroup(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < nodes.length; i++)
-            RowHighlightSlot(
-              index: i,
-              child: _row(
-                context,
-                nodes[i],
-                isFirst: i == 0,
-                divider:
-                    ctx.showDividers &&
-                    i + 1 < nodes.length &&
-                    _lined(nodes[i]),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _row(
-    BuildContext context,
-    AttributeNode node, {
-    required bool isFirst,
-    required bool divider,
-  }) {
-    if (isNestedNode(node)) {
-      final g = node as GroupNode;
-      return _Fold(
-        key: ValueKey(claimPathKey(g.path)),
-        group: g,
-        ctx: ctx,
-        divider: divider,
-      );
-    }
-    final row = _FlatRow(node: node, isFirst: isFirst, ctx: ctx, grouped: true);
-    if (!divider) return row;
+    // A structure is known by this list and its place in it: a block can
+    // hold the lists of several cards.
+    Object structure(Object id) => (context, id);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        row,
-        RowLine.below(
-          child: Container(
-            height: 1,
-            color: AttributeColors.of(context).divider,
-          ),
-        ),
+        for (final (i, node) in nodes.indexed)
+          if (isNestedNode(node))
+            _Nested(
+              key: ValueKey(claimPathKey((node as GroupNode).path)),
+              group: node,
+              depth: 0,
+              path: const [],
+              structure: structure(claimPathKey(node.path)),
+              ctx: ctx,
+            )
+          else if (node is AttributeGroupNode)
+            // A table: the start of a structure of its own, whose rows say
+            // its name (see [PinnedPathMark.inside]).
+            PinnedPathScope(
+              path: const [],
+              structure: structure(i),
+              child: PinnedPathMark(
+                path: const [],
+                structure: structure(i),
+                start: true,
+                child: _FlatRow(
+                  node: node,
+                  ctx: ctx,
+                  bleed: _bleed(context, 0),
+                ),
+              ),
+            )
+          else
+            PinnedPathMark(
+              path: const [],
+              child: _FlatRow(node: node, ctx: ctx, bleed: _bleed(context, 0)),
+            ),
       ],
     );
   }
 }
 
-/// A top-level object or list: a row that folds it, then the object as one
-/// card or the list as a column of cards. Starts open.
-class _Fold extends StatefulWidget {
-  final GroupNode group;
+/// The rows of an object or an item at [depth]: values, and objects and
+/// lists with their own rails.
+class _Rows extends StatelessWidget {
+  final List<AttributeNode> nodes;
+  final int depth;
+  final List<String> path;
+  final Object structure;
   final _Ctx ctx;
-  // Draw a line below the row while folded, as below an ordinary row.
-  final bool divider;
 
-  const _Fold({
-    super.key,
-    required this.group,
+  const _Rows({
+    required this.nodes,
+    required this.depth,
+    required this.path,
+    required this.structure,
     required this.ctx,
-    required this.divider,
   });
 
   @override
-  State<_Fold> createState() => _FoldState();
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final n in nodes)
+          if (isNestedNode(n))
+            _Nested(
+              key: ValueKey(claimPathKey((n as GroupNode).path)),
+              group: n,
+              depth: depth,
+              path: path,
+              structure: structure,
+              ctx: ctx,
+            )
+          else
+            PinnedPathMark(
+              path: path,
+              structure: structure,
+              child: _FlatRow(node: n, ctx: ctx, bleed: _bleed(context, depth)),
+            ),
+      ],
+    );
+  }
 }
 
-class _FoldState extends State<_Fold> {
+/// An object or a list at [depth] in the structure [structure]: its name,
+/// and on a rail under it its fields, or its items. [path] is what it lies
+/// in.
+class _Nested extends StatefulWidget {
+  final GroupNode group;
+  final int depth;
+  final List<String> path;
+  final Object structure;
+  final _Ctx ctx;
+
+  const _Nested({
+    super.key,
+    required this.group,
+    required this.depth,
+    required this.path,
+    required this.structure,
+    required this.ctx,
+  });
+
+  @override
+  State<_Nested> createState() => _NestedState();
+}
+
+class _NestedState extends State<_Nested> {
   bool _open = true;
 
   @override
   Widget build(BuildContext context) {
     final g = widget.group;
     final ctx = widget.ctx;
+    final depth = widget.depth;
     final label = groupLabel(g);
     final list = isListNode(g);
+    final items = list ? g.children.cast<ItemNode>() : const <ItemNode>[];
     final open = _open || !ctx.foldable;
+    final inner = [...widget.path, label];
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _FoldHeader(
-          title: label,
-          count: list ? g.children.length : null,
-          summary: open ? null : _summary(context, [g]),
-          titleStyle: attributeLabelStyle(context, layout: ctx.layout),
-          summaryStyle: attributeValueStyle(
-            context,
-            AttributeColors.of(context).value,
+        PinnedPathMark(
+          path: widget.path,
+          structure: widget.structure,
+          start: depth == 0,
+          child: _NameRow(
+            title: label,
+            count: list ? items.length : null,
+            summary: open ? null : _summary(context, [g]),
             layout: ctx.layout,
+            open: open,
+            onTap: ctx.foldable ? () => setState(() => _open = !_open) : null,
+            bleed: _bleed(context, depth),
           ),
-          minHeight: 60,
-          open: open,
-          onTap: ctx.foldable ? () => setState(() => _open = !_open) : null,
-          // Lit out to the card's edges, past its 16 at the sides; open,
-          // its values are under it, not a line.
-          bleed: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
-          onHighlightChanged: RowHighlight.of(context, bottom: !open),
         ),
         if (open)
-          Padding(
-            padding: const EdgeInsets.only(bottom: YiviSpace.x12),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: list
-                  ? [
-                      for (final (i, item)
-                          in g.children.cast<ItemNode>().indexed)
-                        _ItemBox(
-                          key: ValueKey(claimPathKey(item.path)),
-                          item: item,
-                          index: i,
-                          count: g.children.length,
-                          listLabel: label,
-                          level: 0,
-                          ctx: ctx,
-                        ),
-                    ]
-                  : [
-                      _Box(
-                        level: 0,
-                        child: _BoxBody(nodes: g.children, level: 0, ctx: ctx),
-                      ),
-                    ],
-            ),
-          )
-        // The list's own line, as under every other row.
-        else if (widget.divider)
-          RowLine.below(
-            child: Container(
-              height: 1,
-              color: AttributeColors.of(context).divider,
-            ),
-          ),
+          if (!list || items.length == 1)
+            _Rail(
+              top: YiviSpace.x2,
+              child: _Rows(
+                nodes: list ? items.single.children : g.children,
+                depth: depth + 1,
+                path: inner,
+                structure: widget.structure,
+                ctx: ctx,
+              ),
+            )
+          else
+            for (final (i, item) in items.indexed)
+              Padding(
+                key: ValueKey(claimPathKey(item.path)),
+                // The rail is broken between items.
+                padding: EdgeInsets.only(
+                  top: i == 0 ? _Item.firstGap : _Item.gap,
+                ),
+                child: _Item(
+                  item: item,
+                  index: i,
+                  count: items.length,
+                  depth: depth + 1,
+                  path: [...widget.path, "$label ${i + 1}/${items.length}"],
+                  structure: widget.structure,
+                  ctx: ctx,
+                ),
+              ),
       ],
     );
   }
 }
 
-/// The row of a fold: a label (and count) over a one-line summary while
-/// folded, and a chevron. Without [onTap] it is a plain heading.
-class _FoldHeader extends StatelessWidget {
-  final String title;
-  final bool titleMuted;
-  final int? count;
-  final String? summary;
-  final TextStyle titleStyle;
-  final TextStyle summaryStyle;
-  final double minHeight;
-  final bool open;
-  final VoidCallback? onTap;
+/// One item of a list of more than one, on its own piece of rail: its
+/// place ("1 van 3"), which folds it, over its values. No value is ever the
+/// item's title: every value is a labelled row.
+class _Item extends StatefulWidget {
+  final ItemNode item;
+  final int index;
+  final int count;
+  final int depth;
+  final List<String> path;
+  final Object structure;
+  final _Ctx ctx;
 
-  /// How far past the row its press highlight reaches: out to the edges of
-  /// what it lies in, in [inkRadius] corners.
-  final EdgeInsets bleed;
-  final BorderRadius? inkRadius;
-  final ValueChanged<bool>? onHighlightChanged;
-
-  const _FoldHeader({
-    required this.title,
-    this.titleMuted = false,
+  const _Item({
+    required this.item,
+    required this.index,
     required this.count,
-    required this.summary,
-    required this.titleStyle,
-    required this.summaryStyle,
-    required this.minHeight,
-    required this.open,
-    required this.onTap,
-    this.bleed = EdgeInsets.zero,
-    this.inkRadius,
-    this.onHighlightChanged,
+    required this.depth,
+    required this.path,
+    required this.structure,
+    required this.ctx,
   });
 
-  /// Marks a fold's heading, so readers of the list (and tests) can tell it
-  /// from an attribute's label.
+  /// Above the first item, and between two.
+  static const double firstGap = 6;
+  static const double gap = 14;
+
+  @override
+  State<_Item> createState() => _ItemState();
+}
+
+class _ItemState extends State<_Item> {
+  bool _open = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final ctx = widget.ctx;
+    final body = widget.item.children;
+    final foldable = ctx.foldable && body.isNotEmpty;
+    final open = _open || !foldable;
+    return _Rail(
+      top: 0,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PinnedPathMark(
+            path: widget.path,
+            structure: widget.structure,
+            child: _PlaceRow(
+              place: context.tr("credential.nested.place", {
+                "index": "${widget.index + 1}",
+                "count": "${widget.count}",
+              }),
+              summary: open ? null : _summary(context, body),
+              layout: ctx.layout,
+              open: open,
+              // As high as the first item's room above it and its place.
+              minHeight: widget.index == 0 ? 28 - _Item.firstGap : 0,
+              onTap: foldable ? () => setState(() => _open = !_open) : null,
+              bleed: _bleed(context, widget.depth),
+            ),
+          ),
+          if (open && body.isNotEmpty)
+            _Rows(
+              nodes: body,
+              depth: widget.depth,
+              path: widget.path,
+              structure: widget.structure,
+              ctx: ctx,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What an object, a list or an item holds: indented [step], with a rail
+/// at the start from [top] down to 8 above its bottom (the bottom of its
+/// last row's text). The rails of what it lies in run on beside it.
+class _Rail extends StatelessWidget {
+  final double top;
+  final Widget child;
+
+  const _Rail({required this.top, required this.child});
+
+  /// One level: the rail and the room after it.
+  static const double step = 14;
+  static const double width = 2;
+
+  /// Between the end of the rail and the bottom of what it holds.
+  static const double bottom = YiviSpace.x8;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      painter: _RailPainter(
+        color: AttributeColors.of(context).divider,
+        top: top,
+        rtl: Directionality.of(context) == TextDirection.rtl,
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(start: step),
+        child: child,
+      ),
+    );
+  }
+}
+
+class _RailPainter extends CustomPainter {
+  final Color color;
+  final double top;
+  final bool rtl;
+
+  const _RailPainter({
+    required this.color,
+    required this.top,
+    required this.rtl,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final end = size.height - _Rail.bottom;
+    if (end <= top) return;
+    final left = rtl ? size.width - _Rail.width : 0.0;
+    canvas.drawRRect(
+      RRect.fromLTRBR(
+        left,
+        top,
+        left + _Rail.width,
+        end,
+        const Radius.circular(_Rail.width / 2),
+      ),
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_RailPainter oldDelegate) =>
+      oldDelegate.color != color ||
+      oldDelegate.top != top ||
+      oldDelegate.rtl != rtl;
+}
+
+/// The name of an object or a list (a list's with its count) over, folded,
+/// one line of what it holds, and a chevron where it folds. Without
+/// [onTap] it is a plain heading.
+class _NameRow extends StatelessWidget {
+  final String title;
+  final int? count;
+  final String? summary;
+  final CredentialCardLayout layout;
+  final bool open;
+  final VoidCallback? onTap;
+  final EdgeInsets bleed;
+
+  const _NameRow({
+    required this.title,
+    required this.count,
+    required this.summary,
+    required this.layout,
+    required this.open,
+    required this.onTap,
+    required this.bleed,
+  });
+
+  /// Marks the name of an object or list, so readers of the list (and
+  /// tests) can tell it from an attribute's label.
   static const headingKey = Key("attribute_fold_header");
 
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
+    final style = attributeLabelStyle(context, layout: layout);
+    final name = Text.rich(
+      TextSpan(
+        text: title,
+        children: [
+          if (count case final count?)
+            TextSpan(
+              text: " ($count)",
+              style: TextStyle(color: palette.secondaryText),
+            ),
+        ],
+      ),
+      style: style,
+    );
     final row = ConstrainedBox(
       key: headingKey,
-      constraints: BoxConstraints(minHeight: minHeight),
+      constraints: const BoxConstraints(minHeight: 34),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: YiviSpace.x8),
+        // Open, what it holds is right under it.
+        padding: summary == null
+            ? const EdgeInsets.only(top: YiviSpace.x12, bottom: YiviSpace.x2)
+            : const EdgeInsets.symmetric(vertical: YiviSpace.x8),
         child: Row(
           spacing: YiviSpace.x8,
           children: [
@@ -252,35 +437,24 @@ class _FoldHeader extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
+                spacing: YiviSpace.x2,
                 children: [
-                  Text(
-                    title,
-                    style: titleMuted
-                        ? titleStyle.copyWith(color: palette.secondaryText)
-                        : titleStyle,
-                  ),
+                  name,
                   if (summary case final summary?)
                     Text(
                       summary,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: summaryStyle,
+                      style: attributeValueStyle(
+                        context,
+                        AttributeColors.of(context).value,
+                        layout: layout,
+                      ),
                     ),
                 ],
               ),
             ),
-            if (count case final count?) StatusChip(label: "$count"),
-            if (onTap != null)
-              AnimatedRotation(
-                turns: open ? 0.5 : 0,
-                duration: YiviMotion.quick,
-                curve: Curves.easeOutCubic,
-                child: Icon(
-                  Icons.expand_more_rounded,
-                  size: 22,
-                  color: palette.faint,
-                ),
-              ),
+            if (onTap != null) _Chevron(open: open, size: 22),
           ],
         ),
       ),
@@ -291,232 +465,100 @@ class _FoldHeader extends StatelessWidget {
       expanded: open,
       label: [title, if (count != null) "$count", ?summary].join(", "),
       excludeSemantics: true,
-      child: RowInk(
-        onTap: onTap!,
-        onHighlightChanged: onHighlightChanged,
-        bleed: bleed,
-        borderRadius: inkRadius,
-        child: row,
-      ),
+      child: RowInk(onTap: onTap!, bleed: bleed, child: row),
     );
   }
 }
 
-/// One box of the value list: an object, or an item of a list. Boxes
-/// alternate: tinted in the white card ([level] 0, 2, …), white in a tinted
-/// one. Every box is the same: 8 above it, 12 inside it, corners 8; the
-/// outermost keeps the card's 16 at its sides.
-class _Box extends StatelessWidget {
-  final int level;
-  final Widget child;
-  const _Box({super.key, required this.level, required this.child});
+/// The place of an item ("1 van 3") over, folded, one line of what it
+/// holds, and a chevron where it folds.
+class _PlaceRow extends StatelessWidget {
+  final String place;
+  final String? summary;
+  final CredentialCardLayout layout;
+  final bool open;
+  final double minHeight;
+  final VoidCallback? onTap;
+  final EdgeInsets bleed;
 
-  static const corner = Radius.circular(8);
-
-  /// Between the box's edge and what it holds.
-  static EdgeInsets padding(int level) => EdgeInsets.symmetric(
-    horizontal: level == 0 ? YiviSpace.x16 : YiviSpace.x12,
-    vertical: YiviSpace.x12 - YiviSpace.x4,
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
-    final tinted = level.isEven;
-    return Padding(
-      padding: const EdgeInsets.only(top: YiviSpace.x8),
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          // The design's panel: a step off the white group it sits in,
-          // lighter than the page tint.
-          color: tinted
-              ? (palette.isDark
-                    ? const Color(0xFF222831)
-                    : const Color(0xFFF2F7FA))
-              : palette.surface,
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(corner),
-          ),
-        ),
-        child: Padding(padding: padding(level), child: child),
-      ),
-    );
-  }
-}
-
-/// One item of a list, in its own box. A list of more than one item gives
-/// every item the same header, its place ("1 van 2"), which folds it; the
-/// item of a one-item list has no header and does not fold on its own. No
-/// value is ever the item's title: every value is a labelled row.
-class _ItemBox extends StatefulWidget {
-  final ItemNode item;
-  final int index;
-  final int count;
-  final String listLabel;
-  final int level;
-  final _Ctx ctx;
-
-  const _ItemBox({
-    super.key,
-    required this.item,
-    required this.index,
-    required this.count,
-    required this.listLabel,
-    required this.level,
-    required this.ctx,
+  const _PlaceRow({
+    required this.place,
+    required this.summary,
+    required this.layout,
+    required this.open,
+    required this.minHeight,
+    required this.onTap,
+    required this.bleed,
   });
 
   @override
-  State<_ItemBox> createState() => _ItemBoxState();
-}
-
-class _ItemBoxState extends State<_ItemBox> {
-  bool _open = true;
-
-  @override
   Widget build(BuildContext context) {
-    final ctx = widget.ctx;
     final palette = YiviPalette.of(context);
-    final body = widget.item.children;
-    final header = widget.count > 1;
-    final foldable = header && ctx.foldable && body.isNotEmpty;
-    final open = _open || !foldable;
-
-    return _Box(
-      level: widget.level,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final row = ConstrainedBox(
+      key: _NameRow.headingKey,
+      constraints: BoxConstraints(minHeight: onTap == null ? 0 : minHeight),
+      child: Row(
+        spacing: YiviSpace.x8,
         children: [
-          if (header)
-            _FoldHeader(
-              title: context.tr("credential.nested.place", {
-                "index": "${widget.index + 1}",
-                "count": "${widget.count}",
-              }),
-              titleMuted: true,
-              count: null,
-              summary: open ? null : _summary(context, body),
-              titleStyle: palette.display(14),
-              summaryStyle: palette
-                  .body(13)
-                  .copyWith(color: palette.secondaryText),
-              minHeight: 36,
-              open: open,
-              onTap: foldable ? () => setState(() => _open = !_open) : null,
-              // Lit out to the box's edges, in its corners: the top ones,
-              // and the bottom ones too when nothing is under it.
-              bleed: EdgeInsets.fromLTRB(
-                _Box.padding(widget.level).left,
-                _Box.padding(widget.level).top,
-                _Box.padding(widget.level).right,
-                open && body.isNotEmpty ? 0 : _Box.padding(widget.level).bottom,
-              ),
-              inkRadius: open && body.isNotEmpty
-                  ? const BorderRadius.vertical(top: _Box.corner)
-                  : const BorderRadius.all(_Box.corner),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              spacing: YiviSpace.x2,
+              children: [
+                Text(
+                  place,
+                  style: palette
+                      .body(12, weight: FontWeight.w600)
+                      .copyWith(height: 16 / 12, color: palette.secondaryText),
+                ),
+                if (summary case final summary?)
+                  Text(
+                    summary,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: attributeValueStyle(
+                      context,
+                      AttributeColors.of(context).value,
+                      layout: layout,
+                    ),
+                  ),
+              ],
             ),
-          if (open && body.isNotEmpty)
-            _BoxBody(nodes: body, level: widget.level, ctx: ctx),
+          ),
+          if (onTap != null) _Chevron(open: open, size: 18),
         ],
       ),
     );
+    if (onTap == null) return Semantics(header: true, child: row);
+    return Semantics(
+      button: true,
+      expanded: open,
+      label: [place, ?summary].join(", "),
+      excludeSemantics: true,
+      child: RowInk(onTap: onTap!, bleed: bleed, child: row),
+    );
   }
 }
 
-// ── Inside a box ─────────────────────────────────────────────────────────────
+/// Down while folded, up while open.
+class _Chevron extends StatelessWidget {
+  final bool open;
+  final double size;
 
-/// What a box holds, at any depth: values as rows; an object as its name
-/// (the small grey label, outside the box) and a box with its fields; a list
-/// as its name with a count and a box per item.
-class _BoxBody extends StatelessWidget {
-  final List<AttributeNode> nodes;
-  final int level;
-  final _Ctx ctx;
-
-  const _BoxBody({required this.nodes, required this.level, required this.ctx});
+  const _Chevron({required this.open, required this.size});
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final n in nodes)
-          if (!isNestedNode(n))
-            _FlatRow(
-              node: n,
-              isFirst: false,
-              ctx: ctx,
-              side: _Box.padding(level).left,
-            )
-          else
-            ..._nested(context, n as GroupNode),
-      ],
-    );
-  }
-
-  List<Widget> _nested(BuildContext context, GroupNode g) {
-    final label = groupLabel(g);
-    if (!isListNode(g)) {
-      return [
-        _FieldName(text: label),
-        _Box(
-          key: ValueKey(claimPathKey(g.path)),
-          level: level + 1,
-          child: _BoxBody(nodes: g.children, level: level + 1, ctx: ctx),
-        ),
-      ];
-    }
-    final items = g.children.cast<ItemNode>();
-    return [
-      _FieldName(text: label, count: items.length),
-      for (final (i, item) in items.indexed)
-        _ItemBox(
-          key: ValueKey(claimPathKey(item.path)),
-          item: item,
-          index: i,
-          count: items.length,
-          listLabel: label,
-          level: level + 1,
-          ctx: ctx,
-        ),
-    ];
-  }
-}
-
-/// The name of an object or list inside a box: the small grey label, with
-/// the count of a list.
-class _FieldName extends StatelessWidget {
-  final String text;
-  final int? count;
-  const _FieldName({required this.text, this.count});
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
-    return Padding(
-      key: _FoldHeader.headingKey,
-      padding: const EdgeInsets.only(top: YiviSpace.x12),
-      child: Semantics(
-        header: true,
-        child: Row(
-          spacing: YiviSpace.x8,
-          children: [
-            Flexible(
-              child: Text(
-                text,
-                style: palette
-                    .body(12, weight: FontWeight.w600)
-                    .copyWith(color: palette.secondaryText),
-              ),
-            ),
-            if (count case final count?) StatusChip(label: "$count"),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AnimatedRotation(
+    turns: open ? 0.5 : 0,
+    duration: YiviMotion.quick,
+    curve: Curves.easeOutCubic,
+    child: Icon(
+      Icons.expand_more_rounded,
+      size: size,
+      color: YiviPalette.of(context).faint,
+    ),
+  );
 }
 
 // ── Words for the tree ──────────────────────────────────────────────────────

@@ -71,7 +71,7 @@ void main() {
       await tester.pumpWidget(_wrap(CardAttributeList(_university())));
       await tester.pumpAndSettle();
 
-      expect(find.text("Faculties"), findsOneWidget);
+      expect(find.text("Faculties (2)"), findsOneWidget);
       expect(find.text("Faculty of Science"), findsOneWidget);
       expect(find.text("Faculty of Arts"), findsOneWidget);
       expect(find.text("History"), findsOneWidget);
@@ -85,12 +85,12 @@ void main() {
       await tester.pumpWidget(_wrap(CardAttributeList(_university())));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text("Faculties"));
+      await tester.tap(find.text("Faculties (2)"));
       await tester.pumpAndSettle();
       expect(find.text("Faculty of Science, Faculty of Arts"), findsOneWidget);
       expect(find.text("History"), findsNothing);
 
-      await tester.tap(find.text("Faculties"));
+      await tester.tap(find.text("Faculties (2)"));
       await tester.pumpAndSettle();
       expect(find.text("History"), findsOneWidget);
     });
@@ -160,7 +160,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text("Faculties"));
+      await tester.tap(find.text("Faculties (2)"));
       await tester.tap(find.text("Faculty of Arts"));
       await tester.pumpAndSettle();
       expect(find.text("Phonetics"), findsOneWidget);
@@ -174,7 +174,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text("Faculties"));
+      await tester.tap(find.text("Faculties (2)"));
       await tester.pumpAndSettle();
       expect(find.text("Faculty of Science, Faculty of Arts"), findsOneWidget);
     });

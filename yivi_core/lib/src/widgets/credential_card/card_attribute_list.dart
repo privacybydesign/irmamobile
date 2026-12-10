@@ -10,12 +10,13 @@ import "../../theme/yivi_space.dart";
 import "../../util/i18n.dart";
 import "../surfaces/base64_image.dart";
 import "../surfaces/row_highlight.dart";
-import "../surfaces/status_chip.dart";
 import "../text/search_mark.dart";
 import "../text/translated_text.dart";
 import "attribute_groups/attribute_group.dart";
 import "attribute_groups/attribute_value_formatting.dart";
 import "attribute_list/attribute_tree.dart";
+import "attribute_list/pinned_path.dart";
+import "attribute_list/show_more_link.dart";
 import "attribute_list/value_tag.dart";
 import "attribute_photo.dart";
 import "models/credential_card_layout.dart";
@@ -48,10 +49,6 @@ class AttributeRowMark extends StatelessWidget {
 class CardAttributeList extends StatelessWidget {
   final List<Attribute> attributes;
   final List<Attribute>? compareTo;
-
-  /// When true, each leaf/primarray row draws a 1px horizontal divider at
-  /// its bottom (suppressed on the last row of any parent group).
-  final bool showDividers;
 
   /// Credential type id; selects the attribute group renderers.
   final String? credentialId;
@@ -102,7 +99,6 @@ class CardAttributeList extends StatelessWidget {
   const CardAttributeList(
     this.attributes, {
     this.compareTo,
-    this.showDividers = false,
     this.credentialId,
     this.renderers,
     this.disclosure = false,
@@ -138,7 +134,6 @@ class CardAttributeList extends StatelessWidget {
     );
     final ctx = _Ctx(
       foldable: foldable ?? (!disclosure && compareTo == null),
-      showDividers: showDividers,
       disclosure: disclosure,
       layout: layout,
       matchedTag: matchedTag,

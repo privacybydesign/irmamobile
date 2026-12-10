@@ -5,6 +5,7 @@ import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/theme/theme.dart";
 import "package:yivi_core/src/widgets/credential_card/attribute_groups/attribute_group.dart";
+import "package:yivi_core/src/widgets/credential_card/attribute_groups/attribute_value_formatting.dart";
 import "package:yivi_core/src/widgets/credential_card/attribute_groups/driving_licence/driving_licence_categories_renderer.dart";
 import "package:yivi_core/src/widgets/credential_card/attribute_groups/driving_licence/driving_licence_categories_table.dart";
 
@@ -17,11 +18,7 @@ Widget _wrap(
 }) => testApp(
   Scaffold(
     body: SingleChildScrollView(
-      child: AttributeGroupScope(
-        isFirst: false,
-        isDisclosure: disclosure,
-        child: child,
-      ),
+      child: AttributeGroupScope(isDisclosure: disclosure, child: child),
     ),
   ),
   locale: locale,
@@ -78,10 +75,10 @@ void main() {
     await tester.pumpAndSettle();
 
     // The detail / issuance layout: no status column, plain ISO dates.
-    expect(find.text("CATEGORY"), findsOneWidget);
-    expect(find.text("STATUS"), findsNothing);
-    expect(find.text("ISSUED"), findsOneWidget);
-    expect(find.text("EXPIRES"), findsOneWidget);
+    expect(find.text("Category"), findsOneWidget);
+    expect(find.text("Status"), findsNothing);
+    expect(find.text("Issued"), findsOneWidget);
+    expect(find.text("Expires"), findsOneWidget);
 
     expect(find.text("2015-03-01"), findsOneWidget);
     // Issued sits left of expires on the B row.
@@ -107,20 +104,14 @@ void main() {
     expect(find.text("-"), findsNothing);
 
     // The summary row says how many are hidden, below the table, spanning
-    // its full width, with a chevron at the right.
+    // its full width, as the age's link: semibold, in the link colour, with
+    // a chevron after it.
     final summary = find.text("+ 1 category not held");
     expect(summary, findsOneWidget);
-    expect(
-      tester.widget<Text>(summary).style?.fontWeight,
-      FontWeight.w400,
-      reason: "not bold",
-    );
+    expect(tester.widget<Text>(summary).style?.fontWeight, FontWeight.w600);
+    expect(tester.widget<Text>(summary).style?.fontSize, 14);
     final linkColor = YiviTheme.of(tester.element(summary)).link;
     expect(tester.widget<Text>(summary).style?.color, linkColor);
-    expect(
-      tester.widget<Icon>(find.byIcon(Icons.expand_more)).color,
-      linkColor,
-    );
     final toggle = find.byKey(_toggleKey);
     final tableBox = find.byType(Table);
     expect(
@@ -131,10 +122,16 @@ void main() {
       tester.getSize(toggle).width,
       closeTo(tester.getSize(tableBox).width, 1),
     );
-    expect(find.byIcon(Icons.expand_more), findsOneWidget);
+    final chevron = find.descendant(
+      of: toggle,
+      matching: find.byWidgetPredicate(
+        (w) => w is SizedBox && w.width == 16 && w.height == 16,
+      ),
+    );
+    expect(chevron, findsOneWidget);
 
-    // The whole row is the tap target: tapping the chevron expands too.
-    await tester.tap(find.byIcon(Icons.expand_more));
+    // The whole row is the tap target: tapping its far end expands too.
+    await tester.tapAt(tester.getRect(toggle).centerRight - const Offset(8, 0));
     await tester.pumpAndSettle();
 
     // Expanded: the not-held C row with dashes, like the licence card. The T
@@ -171,19 +168,6 @@ void main() {
     final ink = find.descendant(of: toggle, matching: find.byType(InkWell));
     expect(tester.getSize(ink).width, tester.getSize(toggle).width + 32);
     expect(tester.getRect(ink).left, tester.getRect(toggle).left - 16);
-    double line() => tester
-        .widget<AnimatedOpacity>(
-          find.descendant(of: toggle, matching: find.byType(AnimatedOpacity)),
-        )
-        .opacity;
-    expect(line(), 1);
-    final press = await tester.startGesture(tester.getCenter(toggle));
-    await tester.pump(const Duration(milliseconds: 300));
-    // Its line above gives way while it is lit, and comes back after.
-    expect(line(), 0);
-    await press.cancel();
-    await tester.pumpAndSettle();
-    expect(line(), 1);
   });
 
   testWidgets("columns do not shift when expanding to longer codes", (
@@ -209,14 +193,14 @@ void main() {
     );
     await tester.pumpAndSettle();
     final before = tester.getTopLeft(find.text("2015-03-01")).dx;
-    final headerBefore = tester.getTopLeft(find.text("ISSUED")).dx;
+    final headerBefore = tester.getTopLeft(find.text("Issued")).dx;
 
     await tester.tap(find.byKey(_toggleKey));
     await tester.pumpAndSettle();
     expect(find.text("C1E"), findsOneWidget);
 
     expect(tester.getTopLeft(find.text("2015-03-01")).dx, before);
-    expect(tester.getTopLeft(find.text("ISSUED")).dx, headerBefore);
+    expect(tester.getTopLeft(find.text("Issued")).dx, headerBefore);
   });
 
   group("scrolling on expand / collapse", () {
@@ -367,23 +351,63 @@ void main() {
     expect(find.text("+ 15 categories not held"), findsOneWidget);
   });
 
-  testWidgets("a divider with space above sets the section apart", (
-    tester,
-  ) async {
+  testWidgets("no lines: its name, then the table, rows held together by "
+      "the columns", (tester) async {
     await tester.pumpWidget(_wrap(DrivingLicenceCategoriesTable(view: view)));
     await tester.pumpAndSettle();
 
     final table = find.byKey(
       const Key("attribute_group_driving_licence_categories"),
     );
-    final divider = find.byKey(const Key("driving_licence_categories_divider"));
-    expect(tester.getSize(divider).height, 1);
-    // Space above the divider, and the divider above the title.
-    expect(tester.getTopLeft(divider).dy - tester.getTopLeft(table).dy, 8);
+    // Its name first, in the label style: no line above it.
     expect(
-      tester.getTopLeft(divider).dy,
-      lessThan(tester.getTopLeft(find.text("Driving licence categories")).dy),
+      tester.getTopLeft(find.text("Driving licence categories")).dy,
+      tester.getTopLeft(table).dy,
     );
+    expect(
+      tester.widget<Text>(find.text("Driving licence categories")).style,
+      attributeLabelStyle(tester.element(table)),
+    );
+    // No row has a line.
+    final rows = tester.widget<Table>(find.byType(Table)).children;
+    expect(rows.every((r) => r.decoration == null), isTrue);
+    expect(
+      find.descendant(
+        of: table,
+        matching: find.byWidgetPredicate(
+          (w) => w is Container && w.constraints?.maxHeight == 1,
+        ),
+      ),
+      findsNothing,
+    );
+    // Rows are at least 34 high.
+    expect(
+      tester.getTopLeft(find.text("BE")).dy -
+          tester.getTopLeft(find.text("B")).dy,
+      greaterThanOrEqualTo(34),
+    );
+    // The header: 12, regular, grey, not in capitals.
+    final header = tester.widget<Text>(find.text("Category"));
+    expect(header.style?.fontSize, 12);
+    expect(header.style?.fontWeight, FontWeight.w400);
+    expect(
+      header.style?.color,
+      AttributeColors.of(tester.element(table)).eyebrow,
+    );
+  });
+
+  testWidgets("a category not held is grey, with dashes", (tester) async {
+    await tester.pumpWidget(_wrap(DrivingLicenceCategoriesTable(view: view)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(_toggleKey));
+    await tester.pumpAndSettle();
+
+    final grey = AttributeColors.of(tester.element(find.text("C"))).eyebrow;
+    expect(tester.widget<Text>(find.text("C")).style?.color, grey);
+    for (final dash in tester.widgetList<Text>(find.text("-"))) {
+      expect(dash.style?.color, grey);
+    }
+    expect(tester.widget<Text>(find.text("B")).style?.color, isNot(grey));
   });
 
   group("status column", () {
@@ -467,9 +491,9 @@ void main() {
 
       // The requested date column, as on the detail screen; it shows who
       // holds what, so no status column.
-      expect(find.text("ISSUED"), findsNothing);
-      expect(find.text("EXPIRES"), findsOneWidget);
-      expect(find.text("STATUS"), findsNothing);
+      expect(find.text("Issued"), findsNothing);
+      expect(find.text("Expires"), findsOneWidget);
+      expect(find.text("Status"), findsNothing);
       expect(find.text("2030-03-01"), findsOneWidget);
       expect(find.text("-"), findsOneWidget, reason: "D has no expiry date");
       expect(toggle, findsNothing);
@@ -530,10 +554,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text("CATEGORIE"), findsOneWidget);
-    expect(find.text("AFGEGEVEN"), findsOneWidget);
-    expect(find.text("VERLOOPT"), findsOneWidget);
-    expect(find.text("STATUS"), findsNothing);
+    expect(find.text("Categorie"), findsOneWidget);
+    expect(find.text("Afgegeven"), findsOneWidget);
+    expect(find.text("Verloopt"), findsOneWidget);
+    expect(find.text("Status"), findsNothing);
   });
 
   testWidgets("detail screen without dates for unheld categories", (
@@ -562,8 +586,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text("ISSUED"), findsOneWidget);
-    expect(find.text("STATUS"), findsNothing);
+    expect(find.text("Issued"), findsOneWidget);
+    expect(find.text("Status"), findsNothing);
     expect(find.text("2015-03-01"), findsOneWidget);
     expect(
       find.byKey(const Key("driving_licence_categories_toggle")),
@@ -586,10 +610,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text("CATEGORIE"), findsOneWidget);
-    expect(find.text("AFGEGEVEN"), findsOneWidget);
-    expect(find.text("VERLOOPT"), findsOneWidget);
-    expect(find.text("STATUS"), findsNothing);
+    expect(find.text("Categorie"), findsOneWidget);
+    expect(find.text("Afgegeven"), findsOneWidget);
+    expect(find.text("Verloopt"), findsOneWidget);
+    expect(find.text("Status"), findsNothing);
     expect(find.text("2015-03-01"), findsOneWidget);
     // Every shared category, the not-held C with dashes, without a toggle.
     expect(find.text("C"), findsOneWidget);

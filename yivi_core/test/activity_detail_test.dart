@@ -8,6 +8,7 @@ import "package:yivi_core/src/models/protocol.dart";
 import "package:yivi_core/src/screens/activity/activity_detail_screen.dart";
 import "package:yivi_core/src/screens/activity/activity_entry.dart";
 import "package:yivi_core/src/screens/activity/widgets/activity_detail_parts.dart";
+import "package:yivi_core/src/screens/session/disclosure/disclosure_value_list.dart";
 import "package:yivi_core/src/screens/session/disclosure/signed_message.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
 
@@ -328,6 +329,44 @@ void main() {
       );
       // The note that what is not listed stayed on the phone is gone.
       expect(find.textContaining("stayed on your phone"), findsNothing);
+    });
+
+    testWidgets("a line where another card's values start, none between "
+        "the values of one card", (tester) async {
+      await pump(
+        tester,
+        _log(
+          LogType.disclosure,
+          cards: [
+            _credential("Email address", [
+              stringAttr("email", "s.devries@werk.example"),
+            ]),
+            _credential("Personal data", [
+              stringAttr("firstnames", "Sanne"),
+              stringAttr("familyname", "de Vries"),
+            ]),
+          ],
+        ),
+      );
+      final values = find.byKey(const Key("activity_values"));
+      final line = find.descendant(
+        of: values,
+        matching: find.byKey(CardValuesLine.lineKey),
+      );
+      expect(line, findsOneWidget);
+      final y = tester.getRect(line);
+      expect(y.height, 1);
+      // Edge to edge of the white card.
+      expect(y.width, tester.getSize(values).width);
+      // Between the two cards' values: under the email, above the names.
+      expect(
+        tester.getBottomLeft(find.text("s.devries@werk.example")).dy,
+        lessThan(y.top),
+      );
+      expect(tester.getTopLeft(find.text("Sanne")).dy, greaterThan(y.bottom));
+      // 8 above and below it, past the rows' own 8.
+      final email = tester.getBottomLeft(find.text("s.devries@werk.example"));
+      expect(y.top - email.dy, 16);
     });
 
     testWidgets("'View' opens the cards, each with its values; they open "

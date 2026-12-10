@@ -2,65 +2,42 @@ part of "../card_attribute_list.dart";
 
 class _FlatRow extends StatelessWidget {
   final AttributeNode node;
-  // The first row of the list: nothing is drawn above it.
-  final bool isFirst;
   final _Ctx ctx;
 
-  /// How far the edge of what the row lies in (the card, a box) is past
-  /// its sides: where a pressable part of it lights up to.
-  final double side;
+  /// How far past its sides a pressable part of the row lights up: out to
+  /// the edges of the card it lies in.
+  final EdgeInsets bleed;
 
-  /// A row of the list itself (not in a box): iOS inset-grouped spacing
-  /// (Settings, Contacts), at least 44 high, a label over its value about
-  /// 60 (8 above and below), 2 between a label and its value. What holds
-  /// the list has no padding of its own above and below it.
-  final bool grouped;
+  const _FlatRow({required this.node, required this.ctx, required this.bleed});
 
-  const _FlatRow({
-    required this.node,
-    required this.isFirst,
-    required this.ctx,
-    this.side = YiviSpace.x16,
-    this.grouped = false,
-  });
-
-  // Space above and below a row in the document layout.
-  static const _documentRowPadding = 6.0;
-
-  // An iOS grouped row: at least 44 high; a label over its value about 60
-  // (8 above and below: the label and value lines here are taller than
-  // iOS's 15 and 17 pt text, so its 11 would make them 69).
-  static const _groupedRowPadding = 8.0;
-  static const _groupedMinHeight = 44.0;
+  // iOS inset-grouped spacing (Settings, Contacts): at least 44 high; a
+  // label over its value about 60 (8 above and below: the label and value
+  // lines here are taller than iOS's 15 and 17 pt text, so its 11 would make
+  // them 69), 2 between a label and its value. What holds the list has no
+  // padding of its own above and below it.
+  static const _padding = 8.0;
+  static const _minHeight = 44.0;
 
   @override
   Widget build(BuildContext context) {
     // The room above and below for every row; the least height and the gap
     // under the label only for rows of values (an attribute group draws its
     // own layout).
-    final asGrouped =
-        grouped &&
-        (node is RowNode || node is PrimArrayNode || node is AgeNode);
-    final pad = grouped
-        ? _groupedRowPadding
-        : ctx.layout == .document
-        ? _documentRowPadding
-        : YiviSpace.x4;
+    final values = node is RowNode || node is PrimArrayNode || node is AgeNode;
     final content = Padding(
-      padding: EdgeInsets.symmetric(vertical: pad),
+      padding: const EdgeInsets.symmetric(vertical: _padding),
       child: _RowContent(
         node: node,
-        isFirst: isFirst,
         ctx: ctx,
-        side: side,
-        labelGap: asGrouped ? 2 : 0,
+        bleed: bleed,
+        labelGap: values ? 2 : 0,
       ),
     );
     return AttributeRowMark(
-      child: !asGrouped
+      child: !values
           ? content
           : ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: _groupedMinHeight),
+              constraints: const BoxConstraints(minHeight: _minHeight),
               child: content,
             ),
     );
@@ -73,19 +50,16 @@ class _FlatRow extends StatelessWidget {
 
 class _RowContent extends StatelessWidget {
   final AttributeNode node;
-  // The first row of the list: nothing is drawn above it.
-  final bool isFirst;
   final _Ctx ctx;
-  final double side;
+  final EdgeInsets bleed;
 
   /// Between a label and its value.
   final double labelGap;
 
   const _RowContent({
     required this.node,
-    required this.isFirst,
     required this.ctx,
-    required this.side,
+    required this.bleed,
     this.labelGap = 0,
   });
 
@@ -93,13 +67,12 @@ class _RowContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return switch (node) {
       RowNode n => _LeafContent(node: n, ctx: ctx, labelGap: labelGap),
-      AgeNode n => _AgeContent(node: n, layout: ctx.layout, side: side),
+      AgeNode n => _AgeContent(node: n, layout: ctx.layout, bleed: bleed),
       PrimArrayNode n => _PrimArrayContent(node: n),
       // Only a header without values gets here (see rowDrawsBorder).
       GroupNode n => Text(n.label ?? "", style: attributeLabelStyle(context)),
       ItemNode() => const SizedBox.shrink(),
       AttributeGroupNode n => AttributeGroupScope(
-        isFirst: isFirst,
         isDisclosure: ctx.disclosure,
         child: Builder(builder: n.group.build),
       ),
@@ -308,11 +281,11 @@ class _FoundRow extends StatelessWidget {
 class _AgeContent extends StatefulWidget {
   final AgeNode node;
   final CredentialCardLayout layout;
-  final double side;
+  final EdgeInsets bleed;
   const _AgeContent({
     required this.node,
     required this.layout,
-    required this.side,
+    required this.bleed,
   });
 
   @override
@@ -385,8 +358,11 @@ class _AgeContentState extends State<_AgeContent> {
           ),
         ],
         if (canExpand)
-          _AgeToggle(
-            side: widget.side,
+          ShowMoreLink(
+            label: context.tr(
+              _expanded ? "credential.age.hide_all" : "credential.age.show_all",
+            ),
+            bleed: widget.bleed,
             expanded: _expanded,
             onTap: () => setState(() => _expanded = !_expanded),
           ),
@@ -448,96 +424,6 @@ class _AgeChip extends StatelessWidget {
   }
 }
 
-/// Shows or hides the chips under the age.
-class _AgeToggle extends StatelessWidget {
-  final bool expanded;
-  final VoidCallback onTap;
-
-  /// How far past its sides the row's press highlight reaches.
-  final double side;
-  const _AgeToggle({
-    required this.expanded,
-    required this.onTap,
-    required this.side,
-  });
-
-  static const double _minHeight = 44;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      expanded: expanded,
-      // The whole width lights up, out to the card's edges, as a row; the
-      // end of the age's row: the line under it gives way meanwhile.
-      child: RowInk(
-        onTap: onTap,
-        onHighlightChanged: RowHighlight.of(context, top: false),
-        bleed: EdgeInsets.symmetric(horizontal: side),
-        child: Container(
-          width: double.infinity,
-          constraints: const BoxConstraints(minHeight: _minHeight),
-          child: Row(
-            mainAxisSize: .min,
-            spacing: YiviSpace.x4,
-            children: [
-              TranslatedText(
-                expanded
-                    ? "credential.age.hide_all"
-                    : "credential.age.show_all",
-                style: attributeLabelStyle(context).copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: YiviPalette.of(context).link,
-                ),
-              ),
-              ExcludeSemantics(
-                child: RotatedBox(
-                  quarterTurns: expanded ? 2 : 0,
-                  child: SizedBox.square(
-                    dimension: 16,
-                    child: CustomPaint(
-                      painter: _ChevronPainter(
-                        color: YiviPalette.of(context).link,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ChevronPainter extends CustomPainter {
-  final Color color;
-  _ChevronPainter({required this.color});
-
-  static const _grid = 24.0;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / _grid);
-    canvas.drawPath(
-      Path()
-        ..moveTo(6, 9)
-        ..lineTo(12, 15)
-        ..lineTo(18, 9),
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.4
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_ChevronPainter oldDelegate) => oldDelegate.color != color;
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 // Array of primitives — label over one chip per value.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -572,9 +458,7 @@ class _PrimArrayContent extends StatelessWidget {
                   ),
                   decoration: ShapeDecoration(
                     color: palette.tint,
-                    shape: StadiumBorder(
-                      side: BorderSide(color: palette.outline),
-                    ),
+                    shape: const StadiumBorder(),
                   ),
                   child: Text(
                     formatAttributeValue(context, v),
@@ -582,7 +466,7 @@ class _PrimArrayContent extends StatelessWidget {
                     key: const Key("attribute_array_value"),
                     style: palette
                         .body(14, weight: FontWeight.w600)
-                        .copyWith(color: palette.heading),
+                        .copyWith(color: palette.text),
                   ),
                 ),
             ],

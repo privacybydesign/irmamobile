@@ -13,4 +13,4 @@ de Bruijn
 Email address
 w@example.org
 # bordered boxes: 0
-# lines: 2
+# lines: 0

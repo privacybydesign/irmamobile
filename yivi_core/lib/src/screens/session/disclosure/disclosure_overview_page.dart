@@ -406,8 +406,8 @@ class _DisclosureOverviewPageState
   }
 
   /// The white cards of the list: one with the values of the required
-  /// choices, a hairline between blocks; one per shared optional choice,
-  /// with its chip.
+  /// choices, a hairline between blocks (where another card's values
+  /// start); one per shared optional choice, with its chip.
   List<Widget> _valueCards(List<ValueBlock> blocks, String requestor) {
     final required = blocks.where((b) => !b.optional).toList();
     final optional = blocks.where((b) => b.optional).toList();
@@ -423,7 +423,14 @@ class _DisclosureOverviewPageState
         DisclosureValueCard(
           key: DisclosureKeys.values,
           children: [
-            for (final (n, b) in required.indexed) block(b, line: n > 0),
+            for (final (n, b) in required.indexed)
+              block(
+                b,
+                // Never between the values of one card.
+                line:
+                    n > 0 &&
+                    required[n - 1].cards.last.hash != b.cards.first.hash,
+              ),
           ],
         ),
       for (final (n, b) in optional.indexed)
@@ -532,13 +539,14 @@ class _ValueBlock extends StatelessWidget {
             )
           : null,
       // The list's rows keep their own room above and below.
-      padding: EdgeInsets.fromLTRB(16, chip ? 12 : 8, 16, 8),
+      padding: EdgeInsets.fromLTRB(0, chip ? 12 : 8, 0, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (chip)
-            Align(
+            Container(
               alignment: AlignmentDirectional.centerStart,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
                 decoration: BoxDecoration(
@@ -553,13 +561,19 @@ class _ValueBlock extends StatelessWidget {
                 ),
               ),
             ),
-          for (final card in cards)
-            DisclosureValueList(
+          for (final (i, card) in cards.indexed) ...[
+            // A line where another card's values start.
+            if (i > 0 && cards[i - 1].hash != card.hash) const CardValuesLine(),
+            Padding(
               key: ValueKey(card.hash),
-              card: card,
-              requestor: requestor,
-              foldable: true,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: DisclosureValueList(
+                card: card,
+                requestor: requestor,
+                foldable: true,
+              ),
             ),
+          ],
         ],
       ),
     );

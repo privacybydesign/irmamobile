@@ -1,10 +1,12 @@
 import "package:material_ui/material_ui.dart";
 
 import "../../../models/credential.dart";
+import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/date_formatter.dart";
 import "../../../util/i18n.dart";
+import "../../../widgets/credential_card/attribute_list/pinned_path.dart";
 import "../../../widgets/credential_card/card_attribute_list.dart";
 import "../../../widgets/credential_card/models/credential_card_layout.dart";
 import "../../../widgets/credential_card/models/credential_card_status.dart";
@@ -30,33 +32,35 @@ class DocumentIssuanceData extends StatelessWidget {
       issueUrl: credential.issueUrl,
     );
 
-    return SurfaceCard(
-      child: Column(
-        crossAxisAlignment: .stretch,
-        children: [
-          if (credential.attributes.isNotEmpty)
-            Padding(
-              // The rows keep their own room above and below.
-              padding: const EdgeInsets.fromLTRB(
-                YiviSpace.x16,
-                0,
-                YiviSpace.x16,
-                YiviSpace.x2,
+    return PinnedPathFrame(
+      radius: YiviCorners.cardRadius,
+      child: SurfaceCard(
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            if (credential.attributes.isNotEmpty)
+              Padding(
+                // The rows keep their own room above and below.
+                padding: const EdgeInsets.fromLTRB(
+                  YiviSpace.x16,
+                  0,
+                  YiviSpace.x16,
+                  YiviSpace.x2,
+                ),
+                child: CardAttributeList(
+                  credential.attributes,
+                  credentialId: credential.credentialId,
+                  namespaced: credential.isMdoc,
+                  ageDisplay: AgeDisplay.collapsed,
+                  layout: CredentialCardLayout.document,
+                ),
               ),
-              child: CardAttributeList(
-                credential.attributes,
-                credentialId: credential.credentialId,
-                namespaced: credential.isMdoc,
-                ageDisplay: AgeDisplay.collapsed,
-                layout: CredentialCardLayout.document,
-                showDividers: true,
-              ),
-            ),
-          if (!status.revoked) ...[
-            Divider(height: 1, thickness: 1, color: palette.divider),
-            _Validity(status: status),
+            if (!status.revoked) ...[
+              Divider(height: 1, thickness: 1, color: palette.divider),
+              _Validity(status: status),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

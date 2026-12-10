@@ -6,6 +6,7 @@ import "../../../models/session_state.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/credential_card/attribute_groups/attribute_value_formatting.dart";
+import "../../../widgets/credential_card/attribute_list/pinned_path.dart";
 import "../../../widgets/credential_card/card_attribute_list.dart";
 
 /// The values of [card] as the disclosure screens show them: the app's
@@ -84,20 +85,45 @@ class DisclosureValueList extends StatelessWidget {
 }
 
 /// The white card the values are listed in (the share screen's, and a past
-/// request's in its activity): the surface colour, 12 round.
+/// request's in its activity): the surface colour, 12 round. Its lists pin
+/// their path under the page's bar ([PinnedPathFrame]).
 class DisclosureValueCard extends StatelessWidget {
   final List<Widget> children;
   const DisclosureValueCard({super.key, required this.children});
 
+  static const _radius = BorderRadius.all(Radius.circular(12));
+
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: YiviPalette.of(context).surface,
-      borderRadius: BorderRadius.circular(12),
+  Widget build(BuildContext context) => PinnedPathFrame(
+    radius: _radius,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: YiviPalette.of(context).surface,
+        borderRadius: _radius,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
     ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: children,
+  );
+}
+
+/// Where another card's values start, in a list of the values of several
+/// cards: a hairline from edge to edge of the white card, 8 above and below.
+/// Never between the values of one card.
+class CardValuesLine extends StatelessWidget {
+  const CardValuesLine({super.key});
+
+  static const lineKey = Key("card_values_line");
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Container(
+      key: lineKey,
+      height: 1,
+      color: YiviPalette.of(context).divider,
     ),
   );
 }

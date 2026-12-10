@@ -60,24 +60,12 @@ void main() {
   ];
 
   final cases = <String, Widget>{
-    "flat": CardAttributeList(flat, showDividers: true),
-    "nested": CardAttributeList(nested, showDividers: true),
-    "ages_collapsed": CardAttributeList(
-      ages,
-      ageDisplay: AgeDisplay.collapsed,
-      showDividers: true,
-    ),
+    "flat": CardAttributeList(flat),
+    "nested": CardAttributeList(nested),
+    "ages_collapsed": CardAttributeList(ages, ageDisplay: AgeDisplay.collapsed),
     "ages_per_attribute": CardAttributeList(ages),
-    "group_renderer": CardAttributeList(
-      flat,
-      renderers: [_NameRenderer()],
-      showDividers: true,
-    ),
-    "mdoc_namespaced": CardAttributeList(
-      mdoc,
-      namespaced: true,
-      showDividers: true,
-    ),
+    "group_renderer": CardAttributeList(flat, renderers: [_NameRenderer()]),
+    "mdoc_namespaced": CardAttributeList(mdoc, namespaced: true),
     "found": CardAttributeList(
       nested,
       found: claimPathKey(["address", "locality"]),

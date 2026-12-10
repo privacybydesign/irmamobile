@@ -10,7 +10,8 @@ import "../../../../theme/yivi_motion.dart";
 import "../../../../theme/yivi_palette.dart";
 import "../../../../theme/yivi_space.dart";
 import "../../../../util/i18n.dart";
-import "../../../surfaces/row_highlight.dart";
+import "../../attribute_list/pinned_path.dart";
+import "../../attribute_list/show_more_link.dart";
 import "../attribute_group.dart";
 import "../attribute_value_formatting.dart";
 import "driving_licence_categories_renderer.dart";
@@ -48,13 +49,13 @@ class _DrivingLicenceCategoriesTableState
 
   static const _resizeDuration = YiviMotion.quick;
 
+  /// The least height of a row of the table.
+  static const double _rowHeight = 34;
+
   final _titleKey = GlobalKey();
 
   // Set by a toggle; consumed when the table has finished resizing.
   var _revealPending = false;
-
-  // The summary row is lit under the finger: the line above it gives way.
-  var _toggleLit = false;
 
   void _toggle() {
     setState(() {
@@ -118,23 +119,12 @@ class _DrivingLicenceCategoriesTableState
     final theme = YiviTheme.of(context);
     String t(String key) => context.tr("$_prefix.$key");
 
+    final title = t("title");
     return Column(
       mainAxisSize: .min,
-      crossAxisAlignment: .start,
+      crossAxisAlignment: .stretch,
       children: [
-        // Sets the section apart from the attributes above it; when there
-        // are none (e.g. a disclosure of only categories), the card's own
-        // divider under its header already does.
-        if (!(AttributeGroupScope.maybeOf(context)?.isFirst ?? false)) ...[
-          const SizedBox(height: YiviSpace.x8),
-          Container(
-            key: const Key("driving_licence_categories_divider"),
-            height: 1,
-            color: AttributeColors.of(context).divider,
-          ),
-          const SizedBox(height: YiviSpace.x8),
-        ],
-        Text(key: _titleKey, t("title"), style: attributeLabelStyle(context)),
+        Text(key: _titleKey, title, style: attributeLabelStyle(context)),
         if (view.noInformation)
           Text(
             t("no_information"),
@@ -143,88 +133,45 @@ class _DrivingLicenceCategoriesTableState
               fontStyle: FontStyle.italic,
             ),
           ),
-        if (view.rows.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: YiviSpace.x4),
-            child: AnimatedSize(
-              duration: _resizeDuration,
-              curve: Curves.easeInOut,
-              onEnd: _onResized,
-              alignment: Alignment.topCenter,
-              child: _table(context, theme, t),
-            ),
+        // Under its name, its rows say where they are (see PinnedPathFrame).
+        PinnedPathMark.inside(
+          name: title,
+          child: Column(
+            mainAxisSize: .min,
+            crossAxisAlignment: .stretch,
+            children: [
+              if (view.rows.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: YiviSpace.x4),
+                  child: AnimatedSize(
+                    duration: _resizeDuration,
+                    curve: Curves.easeInOut,
+                    onEnd: _onResized,
+                    alignment: Alignment.topCenter,
+                    child: _table(context, theme, t),
+                  ),
+                ),
+              if (_collapsible) _summaryRow(context, t),
+            ],
           ),
-        if (_collapsible) _summaryRow(context, theme, t),
+        ),
       ],
     );
   }
 
   /// The last row of the section: says how many categories are hidden, or
-  /// offers to hide them again. The whole row is the tap target.
-  Widget _summaryRow(
-    BuildContext context,
-    YiviThemeData theme,
-    String Function(String) t,
-  ) {
+  /// offers to hide them again, as the age's link does.
+  Widget _summaryRow(BuildContext context, String Function(String) t) {
     final hidden = view.rows.where((r) => r.notHeld).length;
-    final label = _expanded
-        ? t("show_less")
-        : "+ ${context.plural("$_prefix.not_held_count", hidden)}";
-
-    // The end of the licence's row: the line under the row gives way while
-    // it is lit, and so does its own line above it.
-    final outer = RowHighlight.of(context, top: false);
-    return Semantics(
-      button: true,
+    return ShowMoreLink(
+      key: const Key("driving_licence_categories_toggle"),
+      label: _expanded
+          ? t("show_less")
+          : "+ ${context.plural("$_prefix.not_held_count", hidden)}",
       expanded: _expanded,
+      onTap: _toggle,
       // Lit out to the card's edges, past its 16 at the sides.
-      child: RowInk(
-        key: const Key("driving_licence_categories_toggle"),
-        onTap: _toggle,
-        onHighlightChanged: (lit) {
-          if (lit != _toggleLit) setState(() => _toggleLit = lit);
-          outer?.call(lit);
-        },
-        bleed: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AnimatedOpacity(
-              opacity: _toggleLit ? 0 : 1,
-              duration: RowHighlight.fade,
-              child: Container(
-                height: 1,
-                color: AttributeColors.of(context).divider,
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: YiviSpace.x8),
-              child: Row(
-                children: [
-                  // In the link colour, so it reads as tappable.
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: attributeLabelStyle(
-                        context,
-                      ).copyWith(color: YiviPalette.of(context).link),
-                    ),
-                  ),
-                  AnimatedRotation(
-                    turns: _expanded ? 0.5 : 0,
-                    duration: YiviMotion.duration(context, _resizeDuration),
-                    child: Icon(
-                      Icons.expand_more,
-                      size: 20,
-                      color: YiviPalette.of(context).link,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+      bleed: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
     );
   }
 
@@ -263,19 +210,28 @@ class _DrivingLicenceCategoriesTableState
       AttributeColors.of(context).value,
     ).copyWith(fontSize: 14);
 
+    final secondary = AttributeColors.of(context).eyebrow;
     Widget header(String text) => Padding(
       padding: cellPadding,
-      child: Text(text.toUpperCase(), style: attributeEyebrowStyle(context)),
+      child: Text(
+        text,
+        style: attributeLabelStyle(
+          context,
+        ).copyWith(fontSize: 12, height: 16 / 12, color: secondary),
+      ),
     );
 
+    // A category not held is grey, with a dash for its dates.
     Widget date(CategoryRow row, CompareValue<String>? value) => Padding(
       padding: cellPadding,
       child: Text(
         row.notHeld ? "-" : value?.value ?? "",
         style: dateStyle.copyWith(
-          color: value == null
-              ? null
-              : _comparisonColor(context, theme, value.comparison),
+          color: value != null && value.comparison != .none
+              ? _comparisonColor(context, theme, value.comparison)
+              : row.notHeld
+              ? secondary
+              : null,
         ),
       ),
     );
@@ -300,12 +256,6 @@ class _DrivingLicenceCategoriesTableState
         ),
       );
     }
-
-    final divider = BoxDecoration(
-      border: Border(
-        top: BorderSide(color: AttributeColors.of(context).divider),
-      ),
-    );
 
     // Detail / issuance: both date columns. Disclosure: only the date
     // columns that were requested; when none were, a STATUS column instead,
@@ -335,11 +285,20 @@ class _DrivingLicenceCategoriesTableState
         for (final row in _visibleRows)
           TableRow(
             key: ValueKey("driving_licence_category_${row.code}"),
-            decoration: divider,
             children: [
               Padding(
                 padding: cellPadding.copyWith(right: YiviSpace.x24),
-                child: _CategoryCell(row: row, codeWidth: codeWidth),
+                // No lines: the columns hold the rows together.
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: _rowHeight - YiviSpace.x8,
+                  ),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    widthFactor: 1,
+                    child: _CategoryCell(row: row, codeWidth: codeWidth),
+                  ),
+                ),
               ),
               if (showsStatus) status(row),
               if (showsIssued) date(row, row.issued),
@@ -391,14 +350,12 @@ class _CategoryCell extends StatelessWidget {
             // A code never wraps, even if the measurement is a hair short.
             softWrap: false,
             overflow: TextOverflow.visible,
-            style: attributeValueStyle(
-              context,
-              _comparisonColor(
-                context,
-                theme,
-                row.held?.comparison ?? AttributeComparison.none,
-              ),
-            ),
+            style: attributeValueStyle(context, switch (row.held?.comparison ??
+                AttributeComparison.none) {
+              // A category not held is grey.
+              .none when row.notHeld => AttributeColors.of(context).eyebrow,
+              final comparison => _comparisonColor(context, theme, comparison),
+            }),
           ),
         ),
       ],
