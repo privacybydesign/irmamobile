@@ -44,16 +44,22 @@ void main() {
       expect(find.byType(ActivityDetailsScreen), findsOneWidget);
       expect(find.byType(ActivityHeroHeader), findsOneWidget);
 
-      expect(find.text("Received from"), findsOneWidget);
-      // The hero: who, and when as one line, e.g. "Oct 18, 2026, 2:32 PM  ·
-      // Known to Yivi".
+      expect(find.text("You got 1 card from"), findsOneWidget);
+      // The hero: who, and when in two pills, e.g. "Sunday, October 18,
+      // 2026" and "2:32 PM".
       expect(
         find.descendant(
           of: find.byKey(const Key("activity_hero_date")),
           matching: find.textContaining(
-            RegExp(r"^[A-Z][a-z]{2} \d{1,2}, \d{4}, \d{1,2}:\d{2}"),
+            RegExp(r"^[A-Z][a-z]+, [A-Z][a-z]+ \d{1,2}, \d{4}$"),
           ),
-          matchRoot: true,
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key("activity_hero_time")),
+          matching: find.textContaining(RegExp(r"^\d{1,2}:\d{2}")),
         ),
         findsOneWidget,
       );

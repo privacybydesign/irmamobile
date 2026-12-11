@@ -20,7 +20,6 @@ abstract final class DisclosureKeys {
 
   /// A long list: the pill that scrolls on, and the fade above the bar.
   static const more = Key("share_more");
-  static const moreFade = Key("share_more_fade");
   static Key offered(int n) => Key("share_offered_card_$n");
 
   // The add step.
@@ -32,6 +31,7 @@ abstract final class DisclosureKeys {
   /// The one card to add (or that cannot be added), drawn: its picture.
   static const addPicture = Key("add_step_picture");
   static const addReopen = Key("add_step_reopen");
+  static const addSection = Key("add_step_section");
   static const next = Key("share_next");
 
   // The add picker and the offer.

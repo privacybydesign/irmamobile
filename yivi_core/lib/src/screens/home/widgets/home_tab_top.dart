@@ -101,7 +101,7 @@ class HomeTabTop extends StatefulWidget {
   static const double _fieldUnderBar = HomeTabSearchField.height * 0.6;
 
   /// How far the large title has gone under the bar (0 to 1) at [px] of
-  /// scrolling, once the field has collapsed: the bar, its line and the
+  /// scrolling, once the field has collapsed: the bar and the
   /// small title come in with it.
   static double _titleGone(double px) =>
       ((px - fieldCollapse - 8) / 30).clamp(0.0, 1.0);

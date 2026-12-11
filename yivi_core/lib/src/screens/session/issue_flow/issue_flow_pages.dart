@@ -32,6 +32,7 @@ import "../../add_data/secure_app.dart";
 import "../../embedded_issuance_flows/documents/document_sheet_step.dart";
 import "../../embedded_issuance_flows/widgets/contact_sheet_step.dart";
 import "../disclosure/disclosure_words.dart";
+import "../disclosure/more_cue.dart";
 import "../issuance/issuance_offer_content.dart";
 import "../issuance/issuance_permission.dart";
 import "../issuance/issue_website_step.dart";
@@ -44,6 +45,7 @@ import "../models/technical_details.dart";
 import "../requestor/requestor_trust_page.dart";
 import "../requestor/technical_details_page.dart";
 import "../result/issuance_success_screen.dart";
+import "../result/issued_flight.dart";
 import "../session_pin_entry_screen.dart";
 import "issue_flow_controller.dart";
 import "issue_sheet.dart";
@@ -665,7 +667,16 @@ class IssueOfferPage extends StatelessWidget {
       forRequest: flow.host.request,
       retryOnMismatch: true,
     );
-    final grant = offer == null ? null : flow.controller.grant;
+    final sideways = useSheetColumns(context);
+    // Where each card is in the fan: from there they fly into "Success"
+    // (upright; sideways the pile is in the other column).
+    final fanKeys = keys.fan(sessionId, cards.length);
+    final grant = offer == null
+        ? null
+        : () {
+            if (!sideways) IssuedFlight.capture(context, fanKeys);
+            flow.controller.grant();
+          };
     final risky = offerState.risky;
     // Under way from the tap on Add until "Success" covers the page: not
     // back to Add for a moment when Go's answer comes in.
@@ -706,7 +717,6 @@ class IssueOfferPage extends StatelessWidget {
       ),
       null => null,
     };
-    final sideways = useSheetColumns(context);
     final align = sideways ? TextAlign.start : TextAlign.center;
     // Above the button: that the value differs from what was asked, or
     // that Yivi does not know the issuer; else nothing.
@@ -733,12 +743,17 @@ class IssueOfferPage extends StatelessWidget {
         ? IssuanceUnknownIssuer(textAlign: align)
         : null;
     final ready = offer != null && cards.isNotEmpty;
+    // The cards fan out as the offer is first shown, not when its page
+    // comes back from under another.
+    final arrive = ready && keys.firstFan(sessionId);
     Widget part(AddDataDetailsPart part) => IssuanceOfferContent(
       offer: offerState,
       part: part,
       titleKey: keys.title("issuance_$sessionId"),
       onIssuer: flow.controller.openIssuer,
       after: dontAdd,
+      fanKeys: fanKeys,
+      arrive: arrive,
     );
     final loading = _loading();
     // The title is the page's heading. Once it has scrolled under the bar,
@@ -791,6 +806,10 @@ class IssueOfferPage extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
         action: action,
         bottom: bottom,
+        // Longer than the room above the button: how many values are still
+        // below, in a pill just above the button's band.
+        overScroll: (controller, child) =>
+            MoreCue(controller: controller, bottom: 0, child: child),
         child: !ready
             ? loading
             : KeyedSubtree(
@@ -954,7 +973,12 @@ class IssueSuccessPage extends StatelessWidget {
         // The card at about four fifths of the page's width (the success
         // picture is the card minus 48 of room for its check).
         width: _receivedWidth + 48,
-        child: IssuanceReceived(cards: cards, cardKeys: keys.added(cards)),
+        child: IssuanceReceived(
+          cards: cards,
+          cardKeys: keys.added(cards),
+          // Straight from the offer, upright: its cards fly into the pile.
+          flyIn: !flow.now.pinShown && !sideways,
+        ),
       ),
     );
     final heading = Semantics(

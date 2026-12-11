@@ -8,7 +8,7 @@ import "package:yivi_core/src/models/requestor_trust.dart";
 import "package:yivi_core/src/models/session_state.dart";
 import "package:yivi_core/src/screens/session/models/technical_details.dart";
 import "package:yivi_core/src/screens/session/pairing_required.dart";
-import "package:yivi_core/src/screens/session/requestor/party_header.dart";
+import "package:yivi_core/src/screens/session/requestor/party_hero.dart";
 import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
 import "package:yivi_core/src/screens/session/requestor/requestor_trust_page.dart";
 import "package:yivi_core/src/theme/yivi_palette.dart";
@@ -504,9 +504,10 @@ void main() {
           Scaffold(
             body: SafeArea(
               child: Builder(
-                builder: (context) => PartyHeader(
+                builder: (context) => PartyHero(
                   requestor: party,
-                  heading: "Share with ${party.name}?",
+                  sentence: "Share data with",
+                  direction: PartyDirection.give,
                   lineKey: const Key("party_line"),
                   onInfo: () => pushRequestorTrustPage(
                     context: context,
@@ -522,71 +523,71 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    CornerBadge? badge(WidgetTester tester) {
-      final found = find.descendant(
-        of: find.byType(PartyHeader),
-        matching: find.byType(CornerBadge),
-      );
-      return found.evaluate().isEmpty ? null : tester.widget(found);
+    /// The line's shield: its fill and whether it has the check.
+    ({Color fill, bool vouched})? shield(WidgetTester tester) {
+      final found = find.byKey(const Key("party_line_shield"));
+      if (found.evaluate().isEmpty) return null;
+      final painter = tester.widget<CustomPaint>(found).painter! as dynamic;
+      return (fill: painter.fill as Color, vouched: painter.vouched as bool);
     }
 
-    for (final (name, party, text, icon) in [
-      (
-        "Yivi knows it",
-        _party(level: "high"),
-        "Yivi knows this party",
-        Icons.check_rounded,
-      ),
+    for (final (name, party, text, vouched) in [
+      ("Yivi knows it", _party(level: "high"), "Known party", true),
       (
         "verified in the EU",
         _party(level: "medium", source: "eu_trusted_list", anchor: "QTSP"),
-        "This party is verified in the EU",
-        Icons.check_rounded,
+        "Verified in the EU",
+        true,
       ),
       (
         "verified by a named anchor",
         _party(level: "medium", source: "other", anchor: "Some CA"),
-        "This party is verified by Some CA",
-        Icons.check_rounded,
+        "Verified by Some CA",
+        true,
       ),
       (
         "confirmed by someone unnamed",
         _party(level: "medium"),
-        "This party's identity is confirmed",
-        Icons.check_rounded,
+        "Identity confirmed",
+        true,
       ),
-      (
-        "nobody vouches",
-        _party(level: "low"),
-        "Yivi does not know this party",
-        Icons.close_rounded,
-      ),
+      ("nobody vouches", _party(level: "low"), "Not known by Yivi", false),
       ("not evaluated", _party(level: ""), "About this party", null),
     ]) {
-      testWidgets("$name: '$text', its badge, and it opens the party's page", (
+      testWidgets("$name: '$text', its shield, and it opens the party's page", (
         tester,
       ) async {
         final handle = tester.ensureSemantics();
         await pumpHeader(tester, party);
+        final words = find.descendant(
+          of: line,
+          matching: find.textContaining(text),
+        );
+        expect(words, findsOneWidget);
+        // Blue; red when nobody vouches.
+        final palette = YiviPalette.of(tester.element(line));
         expect(
-          find.descendant(of: line, matching: find.textContaining(text)),
-          findsOneWidget,
+          tester.widget<Text>(words).style?.color,
+          vouched == false ? palette.errorText : palette.link,
         );
-        // Blue, whoever it is.
-        final words = tester.widget<Text>(
-          find.descendant(of: line, matching: find.textContaining(text)),
-        );
-        expect(words.style?.color, YiviPalette.of(tester.element(line)).link);
         // A button named by its text, 44 high at least.
         expect(
           tester.getSemantics(line),
           isSemantics(isButton: true, label: text),
         );
         expect(tester.getSize(line).height, greaterThanOrEqualTo(44));
-        // The badge on the logo: a check, a cross, or none.
-        expect(badge(tester)?.icon, icon);
+        // The shield: a check, a cross, or none, in the trust's colour.
+        expect(shield(tester)?.vouched, vouched);
         final style = RequestorTrustStyle.of(tester.element(line), party);
-        if (icon != null) expect(badge(tester)!.fill, style.badge);
+        if (vouched != null) expect(shield(tester)!.fill, style.badge);
+        // On the logo which way the data goes, never the trust.
+        final badge = tester.widget<CornerBadge>(
+          find.descendant(
+            of: find.byType(PartyHero),
+            matching: find.byType(CornerBadge),
+          ),
+        );
+        expect(badge.icon, Icons.arrow_upward_rounded);
 
         await tester.tap(line);
         await tester.pumpAndSettle();
@@ -600,7 +601,7 @@ void main() {
     ) async {
       final handle = tester.ensureSemantics();
       await pumpHeader(tester, _party(level: "high"));
-      final logo = find.byKey(const Key("party_header_logo"));
+      final logo = find.byKey(const Key("party_hero_logo"));
       expect(
         tester.getSemantics(logo),
         isSemantics(isButton: true, label: "About this party"),
@@ -619,15 +620,15 @@ void main() {
       expect(
         find.semantics.byPredicate(
           (n) =>
-              n.label == "Share with Webshop Noord?" &&
+              n.label == "Share data with Webshop Noord" &&
               n.getSemanticsData().flagsCollection.isHeader,
         ),
         findsOneWidget,
       );
       expect(
         find.descendant(
-          of: find.byType(PartyHeader),
-          matching: find.bySemanticsLabel(RegExp("Webshop Noord\$")),
+          of: find.byType(PartyHero),
+          matching: find.bySemanticsLabel(RegExp("^Webshop Noord\$")),
         ),
         findsNothing,
       );
@@ -635,16 +636,16 @@ void main() {
     });
 
     for (final dark in [false, true]) {
-      testWidgets("Yivi knows it, ${dark ? "dark" : "light"}: the badge's "
+      testWidgets("Yivi knows it, ${dark ? "dark" : "light"}: the shield's "
           "green", (tester) async {
         final party = _party(level: "high");
         await pumpTranslated(
           tester,
           testApp(
             Scaffold(
-              body: PartyHeader(
+              body: PartyHero(
                 requestor: party,
-                heading: "Share?",
+                sentence: "Share data with",
                 onInfo: () {},
               ),
             ),
@@ -653,9 +654,11 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(
-          badge(tester)!.fill,
+          shield(tester)!.fill,
           dark ? YiviPalette.successMark : YiviPalette.light.successText,
         );
+        // No direction given: no badge on the logo.
+        expect(find.byType(CornerBadge), findsNothing);
       });
     }
 

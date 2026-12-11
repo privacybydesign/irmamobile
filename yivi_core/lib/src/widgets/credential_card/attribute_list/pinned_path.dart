@@ -12,7 +12,6 @@ import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
 import "../../bars/app_bar.dart";
 import "../../sheet/sheet.dart";
-import "../attribute_groups/attribute_value_formatting.dart";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Keeping your place.
@@ -214,7 +213,7 @@ class _PinnedPathFrameState extends State<PinnedPathFrame> {
     // The block's top is still below the bar: nothing to pin.
     if (natural <= 0) return null;
     // It leaves with the block.
-    final top = math.min(natural, layout.height - PinnedPathFrame.height - 1);
+    final top = math.min(natural, layout.height - PinnedPathFrame.height);
     if (top < 0) return null;
     // The row under the strip. Back at the start of a structure (12 under
     // the bar), that is its name: nothing to pin.
@@ -421,8 +420,6 @@ class _Strip extends StatelessWidget {
                 ),
               ),
             ),
-            // The hairline under it.
-            Container(height: 1, color: AttributeColors.of(context).divider),
           ],
         ),
       ),

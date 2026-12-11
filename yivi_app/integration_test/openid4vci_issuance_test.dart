@@ -188,7 +188,7 @@ Future<void> testIssueEmailOpenID4VCI(
 
   // Verify activity log
   await navigateToLatestActivity(tester);
-  expect(find.text("Received from"), findsOneWidget);
+  expect(find.text("You got 1 card from"), findsOneWidget);
   await evaluateCredentialCard(
     tester,
     find.byType(ActivityCredentialTile).first,
@@ -242,7 +242,7 @@ Future<void> testIssueEmailOpenID4VCIWithTxCode(
 
   // Verify activity log
   await navigateToLatestActivity(tester);
-  expect(find.text("Received from"), findsOneWidget);
+  expect(find.text("You got 1 card from"), findsOneWidget);
   await evaluateCredentialCard(
     tester,
     find.byType(ActivityCredentialTile).first,
@@ -325,7 +325,7 @@ Future<void> testIssueOrganizationOpenID4VCI(
 
   // Verify activity log — same nested-claim assertion.
   await navigateToLatestActivity(tester);
-  expect(find.text("Received from"), findsOneWidget);
+  expect(find.text("You got 1 card from"), findsOneWidget);
   await tester.pumpAndSettle();
 
   await evaluateCredentialCard(

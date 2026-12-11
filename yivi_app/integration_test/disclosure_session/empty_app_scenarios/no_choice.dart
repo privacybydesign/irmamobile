@@ -1,5 +1,5 @@
 import "package:flutter_test/flutter_test.dart";
-import "package:yivi_core/src/screens/session/requestor/party_header.dart";
+import "package:yivi_core/src/screens/session/requestor/party_hero.dart";
 
 import "../../helpers/helpers.dart";
 import "../../helpers/issuance_helpers.dart";
@@ -49,7 +49,7 @@ Future<void> noChoiceTest(
   await expectAddedInPlace(tester, 0);
   await expectCanChange(tester, 0, false);
 
-  final requestorHeaderFinder = find.byType(PartyHeader);
+  final requestorHeaderFinder = find.byType(PartyHero);
   await evaluateRequestorHeader(
     tester,
     requestorHeaderFinder,

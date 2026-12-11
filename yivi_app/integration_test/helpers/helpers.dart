@@ -551,7 +551,7 @@ Finder _issuancePage({bool skipOffstage = true}) => find.byWidgetPredicate(
 Finder findIssuanceCards({bool skipOffstage = false}) => find.descendant(
   of: _issuancePage(skipOffstage: skipOffstage),
   matching: find.byWidgetPredicate(
-    (w) => w is CredentialCardArt && w.width >= 50,
+    (w) => w is CredentialCardArt && w.width >= 100,
     skipOffstage: skipOffstage,
   ),
   skipOffstage: skipOffstage,

@@ -223,7 +223,7 @@ void main() {
         await tester.pump(const Duration(seconds: 1));
         await tester.tapAndSettle(find.byType(ActivityCard).first);
         expect(find.byType(ActivityDetailsScreen), findsOneWidget);
-        expect(find.text("Shared with"), findsOneWidget);
+        expect(find.text("You shared data with"), findsOneWidget);
 
         await _expectSharedCategories(tester);
       },

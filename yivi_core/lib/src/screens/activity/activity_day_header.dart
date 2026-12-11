@@ -56,7 +56,6 @@ class _DayHeader extends SliverPersistentHeaderDelegate {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: under ? ScrollEdgeBand.fill(palette) : palette.background,
-        border: under ? Border(bottom: ScrollEdgeBand.lineSide(context)) : null,
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(

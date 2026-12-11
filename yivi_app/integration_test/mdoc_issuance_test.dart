@@ -344,7 +344,7 @@ Future<void> testActivityLogAfterIssuance(
   await issueAvMdoc(tester, irmaBinding);
 
   await _navigateToLatestActivity(tester);
-  expect(find.text("Received from"), findsOneWidget);
+  expect(find.text("You got 1 card from"), findsOneWidget);
   await tester.pumpAndSettle();
   await evaluateCredentialCard(
     tester,

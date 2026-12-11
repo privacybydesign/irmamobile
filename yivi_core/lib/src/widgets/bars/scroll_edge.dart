@@ -56,12 +56,9 @@ class ScrollEdgeListener extends StatelessWidget {
 }
 
 /// The bar behind a page's or sheet's header once content scrolls under it:
-/// solid, a shade lighter than [color] as content comes under it, with a
-/// hairline where the bar ends. With nothing under the bar there is no band
-/// and no line. The same on iOS and Android: no glass.
-///
-/// Its line is black at 10 % (light) or white at 13 % (dark), one pixel
-/// thick, as the iOS 27 scroll edge.
+/// solid, a shade lighter than [color] as content comes under it, no line
+/// where the bar ends. With nothing under the bar there is no band. The
+/// same on iOS and Android: no glass.
 ///
 /// Fills the space its parent gives it; put it behind the bar's content.
 /// [under] is how far content is under the bar (see [ScrollEdgeNotifier]);
@@ -89,17 +86,6 @@ class ScrollEdgeBand extends StatelessWidget {
     palette.isDark ? 0.09 : 0.6,
   )!;
 
-  /// The band's line, one device pixel thick.
-  static BorderSide lineSide(BuildContext context, {double opacity = 1}) {
-    final color = YiviPalette.of(context).isDark
-        ? const Color(0x21FFFFFF)
-        : const Color(0x1A000000);
-    return BorderSide(
-      color: color.withValues(alpha: color.a * opacity),
-      width: 1 / MediaQuery.devicePixelRatioOf(context),
-    );
-  }
-
   @override
   Widget build(BuildContext context) => IgnorePointer(
     child: ValueListenableBuilder<double>(
@@ -115,10 +101,7 @@ class ScrollEdgeBand extends StatelessWidget {
     final fill = Color.lerp(base, ScrollEdgeBand.fill(palette, base: base), t)!;
     final band = DecoratedBox(
       key: const Key("scroll_edge_band"),
-      decoration: BoxDecoration(
-        color: fill.withValues(alpha: fill.a * t),
-        border: Border(bottom: ScrollEdgeBand.lineSide(context, opacity: t)),
-      ),
+      decoration: BoxDecoration(color: fill.withValues(alpha: fill.a * t)),
       child: const SizedBox.expand(),
     );
     return band;

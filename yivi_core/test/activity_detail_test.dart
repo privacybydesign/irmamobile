@@ -10,7 +10,9 @@ import "package:yivi_core/src/screens/activity/activity_entry.dart";
 import "package:yivi_core/src/screens/activity/widgets/activity_detail_parts.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_value_list.dart";
 import "package:yivi_core/src/screens/session/disclosure/signed_message.dart";
+import "package:yivi_core/src/theme/yivi_palette.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
+import "package:yivi_core/src/widgets/credential_card/card_fan.dart";
 
 import "helpers/credential_factory.dart";
 import "support/onboarding_v2_harness.dart";
@@ -91,14 +93,31 @@ LogInfo _log(
   );
 }
 
-String _plain(WidgetTester tester, String key) =>
-    tester.widget<Text>(find.byKey(Key(key))).textSpan!.toPlainText();
+/// The hero's grey sentence above the name: what happened.
+String heroSentence(WidgetTester tester) =>
+    tester.widget<Text>(find.byKey(const Key("activity_hero_sentence"))).data!;
 
-/// The hero's line under the name: what happened, how many cards, when.
-String heroLine(WidgetTester tester) => _plain(tester, "activity_hero_date");
+/// The words in one of the hero's pills: the day, the time.
+String _pill(WidgetTester tester, String key) => tester
+    .widget<Text>(
+      find.descendant(of: find.byKey(Key(key)), matching: find.byType(Text)),
+    )
+    .data!;
+String heroDate(WidgetTester tester) => _pill(tester, "activity_hero_date");
+String heroTime(WidgetTester tester) => _pill(tester, "activity_hero_time");
 
-/// The hero's line under that: who vouches for the party.
-String trustLine(WidgetTester tester) => _plain(tester, "activity_hero_trust");
+/// The hero's line under the name: who vouches for the party (without its
+/// shield and chevron).
+String trustLine(WidgetTester tester) {
+  final text = tester.widget<Text>(
+    find.descendant(
+      of: find.byKey(const Key("activity_hero_trust")),
+      matching: find.byType(Text),
+      matchRoot: true,
+    ),
+  );
+  return (text.data ?? text.textSpan!.toPlainText()).replaceAll("\uFFFC", "");
+}
 
 final _hero = find.byKey(const Key("activity_hero"));
 final _partyPage = find.byKey(const Key("requestor_trust_page"));
@@ -137,58 +156,60 @@ void main() {
   }
 
   group("the header", () {
-    testWidgets("what happened, how many cards and when; who vouches; no "
-        "web address", (tester) async {
+    testWidgets("what happened, with whom, who vouches, the day and the "
+        "time; no web address", (tester) async {
+      final handle = tester.ensureSemantics();
       await pump(tester, _log(LogType.disclosure, url: "https://shop.example"));
       expect(_hero, findsOneWidget);
       final time = DateTime.utc(2026, 10, 11, 14, 32).toLocal();
+      expect(heroSentence(tester), "You shared data with");
+      expect(heroDate(tester), DateFormat.yMMMMEEEEd("en").format(time));
+      expect(heroTime(tester), DateFormat.jm("en").format(time));
+      expect(trustLine(tester), "Known party");
+      // One heading: what happened and with whom.
       expect(
-        heroLine(tester),
-        "Shared · 1 card · ${DateFormat.yMMMd("en").format(time)}, "
-        "${DateFormat.jm("en").format(time)}",
+        find.semantics.byPredicate(
+          (n) =>
+              n.label == "You shared data with Webshop Noord" &&
+              n.getSemanticsData().flagsCollection.isHeader,
+        ),
+        findsOneWidget,
       );
-      expect(trustLine(tester), "￼Known to Yivi");
       expect(find.textContaining("ago"), findsNothing);
       // The web address is on the party's page only.
       expect(find.textContaining("shop.example"), findsNothing);
+      handle.dispose();
     });
 
-    testWidgets("a party Yivi does not know: the cross and 'Not known'", (
+    testWidgets("a party Yivi does not know: 'Not known', in red", (
       tester,
     ) async {
       await pump(
         tester,
         _log(LogType.disclosure, verified: false, url: "https://shop.example"),
       );
-      expect(trustLine(tester), "￼Not known by Yivi");
+      expect(trustLine(tester), "Not known by Yivi");
       expect(find.textContaining("shop.example"), findsNothing);
-      Finder inHero(IconData icon) =>
-          find.descendant(of: _hero, matching: find.byIcon(icon));
-      expect(inHero(Icons.close_rounded), findsOneWidget);
-      expect(inHero(Icons.check_rounded), findsNothing);
+      final line = find.descendant(
+        of: find.byKey(const Key("activity_hero_trust")),
+        matching: find.byType(Text),
+      );
+      expect(
+        tester.widget<Text>(line).style?.color,
+        YiviPalette.of(tester.element(line)).errorText,
+      );
     });
 
-    testWidgets("one button, named for the party and who vouches, with a "
-        "chevron after the name; it opens the party's page", (tester) async {
+    testWidgets("the line is a button named for who vouches; it and the "
+        "logo open the party's page", (tester) async {
       final handle = tester.ensureSemantics();
       await pump(tester, _log(LogType.disclosure));
+      expect(find.byKey(const Key("activity_hero_chevron")), findsNothing);
       expect(
-        find.descendant(
-          of: _hero,
-          matching: find.byKey(const Key("activity_hero_chevron")),
-        ),
-        findsOneWidget,
+        tester.getSemantics(find.byKey(const Key("activity_hero_trust"))),
+        isSemantics(isButton: true, label: "Known party"),
       );
-      expect(
-        find.semantics.byPredicate(
-          (n) =>
-              n.label == "Webshop Noord, Known to Yivi" &&
-              n.getSemanticsData().flagsCollection.isButton,
-        ),
-        findsOneWidget,
-      );
-      // Anywhere on it: here the date line.
-      await tester.tap(find.byKey(const Key("activity_hero_date")));
+      await tester.tap(find.byKey(const Key("activity_hero_trust")));
       await tester.pumpAndSettle();
       expect(_partyPage, findsOneWidget);
       expect(
@@ -198,15 +219,20 @@ void main() {
         ),
         findsOneWidget,
       );
+      await tester.tap(find.byKey(const Key("trust_page_back")));
+      await tester.pumpAndSettle();
+      // The pills are not part of it.
+      await tester.tap(find.byKey(const Key("activity_hero_date")));
+      await tester.pumpAndSettle();
+      expect(_partyPage, findsNothing);
+      await openParty(tester);
       handle.dispose();
     });
 
-    testWidgets("a deletion has no party: no button, no chevron", (
-      tester,
-    ) async {
+    testWidgets("a deletion has no party: no button", (tester) async {
       await pump(tester, _log(LogType.removal));
       expect(find.byKey(const Key("activity_hero_party")), findsNothing);
-      expect(find.byKey(const Key("activity_hero_chevron")), findsNothing);
+      expect(heroSentence(tester), "You deleted data from");
     });
 
     testWidgets("the party's logo, large, with what happened on its corner; "
@@ -222,7 +248,7 @@ void main() {
         ),
       );
       final logo = find.byKey(const Key("activity_hero_logo"));
-      expect(tester.getSize(logo), const Size.square(88));
+      expect(tester.getSize(logo), const Size.square(96));
       expect(
         find.descendant(
           of: logo,
@@ -230,26 +256,49 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(heroLine(tester), startsWith("Shared · 3 cards · "));
       expect(
         find.descendant(of: _hero, matching: find.byType(CredentialCardArt)),
         findsNothing,
       );
     });
 
-    testWidgets("today and yesterday by name", (tester) async {
+    testWidgets("received: the cards fanned out, the issuer's logo on "
+        "their corner, how many in the sentence", (tester) async {
+      await pump(
+        tester,
+        _log(
+          LogType.issuance,
+          cards: [
+            for (final n in ["One", "Two", "Three"])
+              _credential(n, [stringAttr("v", n)]),
+          ],
+        ),
+      );
+      expect(heroSentence(tester), "You got 3 cards from");
+      final fan = find.byType(CardFan);
+      expect(find.descendant(of: _hero, matching: fan), findsOneWidget);
+      expect(tester.widget<CardFan>(fan).cards, hasLength(3));
+      expect(
+        find.descendant(of: fan, matching: find.byType(ActivityPartyLogo)),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key("activity_hero_logo")), findsNothing);
+      // No arrow: the cards say it.
+      expect(
+        find.descendant(
+          of: _hero,
+          matching: find.byIcon(ActivityKind.received.icon),
+        ),
+        findsNothing,
+      );
+      await openParty(tester);
+    });
+
+    testWidgets("the day in full, also today", (tester) async {
       final now = DateTime.now();
       await pump(tester, _log(LogType.disclosure, time: now.toUtc()));
-      expect(
-        heroLine(tester),
-        "Shared · 1 card · Today ${DateFormat.jm("en").format(now)}",
-      );
-      final yesterday = now.subtract(const Duration(days: 1));
-      await pump(tester, _log(LogType.disclosure, time: yesterday.toUtc()));
-      expect(
-        heroLine(tester),
-        "Shared · 1 card · Yesterday ${DateFormat.jm("en").format(yesterday)}",
-      );
+      expect(heroDate(tester), DateFormat.yMMMMEEEEd("en").format(now));
+      expect(heroTime(tester), DateFormat.jm("en").format(now));
     });
 
     testWidgets("the bar shows only the party's name once the name has "
@@ -485,7 +534,7 @@ void main() {
         tester,
         _log(LogType.signature, message: "I apply for a parking permit."),
       );
-      expect(heroLine(tester), startsWith("Signed · 1 card · "));
+      expect(heroSentence(tester), "You signed for");
       expect(find.text("The message"), findsOneWidget);
       expect(find.byType(SignedMessage), findsOneWidget);
       expect(find.text("What you signed with"), findsOneWidget);
@@ -506,7 +555,7 @@ void main() {
       tester,
     ) async {
       await pump(tester, _log(LogType.issuance));
-      expect(heroLine(tester), startsWith("Received · 1 card · "));
+      expect(heroSentence(tester), "You got 1 card from");
       expect(find.byType(ActivityCredentialTile), findsOneWidget);
       expect(find.byKey(const Key("activity_values")), findsNothing);
       expect(find.byKey(const Key("activity_pile")), findsNothing);
@@ -531,7 +580,7 @@ void main() {
       tester,
     ) async {
       await pump(tester, _log(LogType.removal));
-      expect(heroLine(tester), startsWith("Deleted · 1 card · "));
+      expect(heroSentence(tester), "You deleted data from");
       expect(find.text("Deleted"), findsOneWidget);
       expect(find.text("This cannot be undone."), findsOneWidget);
     });

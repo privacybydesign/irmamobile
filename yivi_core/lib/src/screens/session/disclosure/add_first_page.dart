@@ -21,11 +21,12 @@ import "../../../widgets/credential_card/credential_type_thumbnail.dart";
 import "../../../widgets/flight/flight.dart";
 import "../../../widgets/layout/fill_scroll_view.dart";
 import "../../../widgets/text/balanced_text.dart";
+import "../../../widgets/text/section_header.dart";
 import "../layout/session_layout.dart";
 import "../layout/session_scaffold.dart";
 import "../models/disclosure_plan_view.dart";
 import "../models/technical_details.dart";
-import "../requestor/party_header.dart";
+import "../requestor/party_hero.dart";
 import "../requestor/requestor_card.dart";
 import "../requestor/requestor_trust_page.dart";
 import "card_spots.dart";
@@ -33,7 +34,7 @@ import "disclosure_keys.dart";
 import "disclosure_words.dart";
 import "flow_bar.dart";
 
-/// "Eerst toevoegen" (2.1): who asks at the top ([PartyHeader]: "{party}
+/// "Eerst toevoegen" (2.1): who asks at the top ([PartyHero]: "{party}
 /// vraagt om gegevens die je nog mist"), then the required choices that
 /// could not be answered when the request opened ([fixed]). One card to add
 /// is drawn: its picture in a white block, the card names under it
@@ -122,11 +123,10 @@ class _AddFirstPageState extends ConsumerState<AddFirstPage> {
     if (!layout.split) afterFrame(_checkHeader);
 
     final params = {"requestor": requestor};
+    // What a screen reader hears for the heading: who asks, and for what.
     final heading = switch (header.title) {
       AddStepTitle.cards ||
       AddStepTitle.things => t("share.addstep.heading", params),
-      AddStepTitle.done => t("share.addstep.title_done"),
-      AddStepTitle.otherValue => t("share.addstep.other_title"),
       AddStepTitle.blocked => t(
         rows.length > 1
             ? "share.blocked.heading_many"
@@ -134,6 +134,29 @@ class _AddFirstPageState extends ConsumerState<AddFirstPage> {
             ? "share.blocked.heading_renew"
             : "share.blocked.heading_add",
         params,
+      ),
+      _ => null,
+    };
+    // Above the rows: what to do with them, or what is the matter.
+    final section = switch (header.title) {
+      AddStepTitle.cards || AddStepTitle.things => t(
+        // One card: one row left, and no way to fill it takes two.
+        rows.where((r) => r.todo).length == 1 &&
+                rows
+                    .firstWhere((r) => r.todo)
+                    .ways
+                    .every((w) => w.todo.length == 1)
+            ? "share.addstep.section_one"
+            : "share.addstep.section_many",
+      ),
+      AddStepTitle.done => t("share.addstep.title_done"),
+      AddStepTitle.otherValue => t("share.addstep.other_title"),
+      AddStepTitle.blocked => t(
+        rows.length > 1
+            ? "share.blocked.section_many"
+            : rows.singleOrNull?.problem != null
+            ? "share.blocked.section_renew"
+            : "share.blocked.section_one",
       ),
     };
     final sentence = switch (header.title) {
@@ -215,11 +238,15 @@ class _AddFirstPageState extends ConsumerState<AddFirstPage> {
         ),
       ],
     );
-    final top = PartyHeader(
+    final top = PartyHero(
       headingBoxKey: _headerKey,
       requestor: session.requestor,
-      heading: heading,
-      sentence: sentence,
+      // Everything is added: what comes next is sharing.
+      sentence: header.title == AddStepTitle.done
+          ? t(signing ? "share.hero.sign" : "share.hero.share")
+          : t("share.hero.missing"),
+      semanticsHeading: heading,
+      lead: sentence,
       onInfo: openTrust,
       headingKey: DisclosureKeys.title,
       sentenceKey: DisclosureKeys.lead,
@@ -234,11 +261,17 @@ class _AddFirstPageState extends ConsumerState<AddFirstPage> {
     final blockedSlot = rows.singleOrNull?.blockedSlot;
     final blockedCard = blockedSlot == null ? null : addableFor(blockedSlot);
     final pictured = picture == null ? null : _picturedCards(picture);
+    final sectionLabel = SectionHeader(
+      section,
+      key: DisclosureKeys.addSection,
+      top: 0,
+    );
     final List<Widget> content;
     if (blocked && rows.length == 1 && blockedCard != null) {
       // One card that cannot be added: drawn, greyed, with why.
       final row = rows.single;
       content = [
+        sectionLabel,
         _BlockedPicture(
           key: rowKey(row),
           card: blockedCard,
@@ -252,6 +285,7 @@ class _AddFirstPageState extends ConsumerState<AddFirstPage> {
     } else if (picture != null && pictured != null && pictured.isNotEmpty) {
       final words = _wordsOf(context, plan, picture);
       content = [
+        sectionLabel,
         _AddPicture(
           key: rowKey(picture),
           cards: pictured,
@@ -262,6 +296,7 @@ class _AddFirstPageState extends ConsumerState<AddFirstPage> {
       ];
     } else {
       content = [
+        sectionLabel,
         DecoratedBox(
           decoration: BoxDecoration(
             color: palette.surface,
@@ -366,13 +401,13 @@ class _AddFirstPageState extends ConsumerState<AddFirstPage> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: EdgeInsets.fromLTRB(
                   16 + insets.left,
-                  PartyHeader.top(insets),
+                  PartyHero.top(insets),
                   16 + insets.right,
                   16 + insets.bottom,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [top, const SizedBox(height: 36), ...content],
+                  children: [top, const SizedBox(height: 18), ...content],
                 ),
               ),
             );

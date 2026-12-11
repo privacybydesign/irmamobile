@@ -147,6 +147,14 @@
         "how": "Hoe je het kreeg",
         "what": "Wat je kreeg"
       }
+    },
+    "hero": {
+      "shared": "Je deelde gegevens met",
+      "received-0": "Je kreeg {count} kaartjes van",
+      "received-1": "Je kreeg {count} kaartje van",
+      "received-2": "Je kreeg {count} kaartjes van",
+      "signed": "Je ondertekende voor",
+      "deleted": "Je verwijderde gegevens van"
     }
   },
   "arrow_back": {
@@ -716,7 +724,11 @@
         "residencepermit": "Gelezen uit de chip van je verblijfsvergunning"
       }
     },
-    "unknown_issuer": "Uitgever niet bekend bij Yivi"
+    "unknown_issuer": "Uitgever niet bekend bij Yivi",
+    "hero": {
+      "add_one": "Kaartje toevoegen van",
+      "add_many": "{count} kaartjes toevoegen van"
+    }
   },
   "email_issuance": {
     "enter_email": {
@@ -1588,11 +1600,6 @@
       "add_card": "Voeg een kaartje toe",
       "stop": "Deel niet"
     },
-    "title": {
-      "share": "Delen met {requestor}?",
-      "sign": "Ondertekenen voor {requestor}?",
-      "share_receive": "Delen met {requestor}?"
-    },
     "offer": {
       "add": "Voeg toe",
       "add_many": "Voeg {count} kaartjes toe",
@@ -1669,7 +1676,9 @@
       "review": "Bekijk wat je deelt",
       "review_sign": "Bekijk wat je ondertekent",
       "heading": "{requestor} vraagt om gegevens die je nog mist",
-      "choose_one": "Kies een kaartje"
+      "choose_one": "Kies een kaartje",
+      "section_one": "Voeg eerst dit kaartje toe",
+      "section_many": "Voeg eerst deze kaartjes toe"
     },
     "blocked": {
       "line": "Je deelt niets",
@@ -1681,7 +1690,10 @@
       "heading_renew": "{requestor} vraagt om een kaartje dat je hier niet kunt vernieuwen",
       "heading_many": "{requestor} vraagt om kaartjes die je hier niet kunt toevoegen",
       "reopen": "Open dit verzoek daarna opnieuw.",
-      "get_first": "Haal het eerst bij {issuer}."
+      "get_first": "Haal het eerst bij {issuer}.",
+      "section_one": "Dit kaartje kun je hier niet toevoegen",
+      "section_renew": "Dit kaartje kun je hier niet vernieuwen",
+      "section_many": "Deze kaartjes kun je hier niet toevoegen"
     },
     "addpicker": {
       "title": "Kies wat je toevoegt",
@@ -1726,12 +1738,16 @@
       "button": "Mail {requestor}"
     },
     "party_line": {
-      "yivi": "Deze partij is bekend bij Yivi",
-      "eu": "Deze partij is geverifieerd in de EU",
-      "anchor": "Deze partij is geverifieerd door {anchor}",
-      "confirmed": "De identiteit van deze partij is bevestigd",
-      "unknown": "Deze partij is niet bekend bij Yivi",
       "unevaluated": "Over deze partij"
+    },
+    "hero": {
+      "share": "Gegevens delen met",
+      "share_receive": "Gegevens delen met",
+      "sign": "Ondertekenen voor",
+      "missing": "Je mist nog gegevens voor"
+    },
+    "party_short": {
+      "yivi": "Bekende partij"
     }
   },
   "contact_sheet": {

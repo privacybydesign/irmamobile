@@ -113,6 +113,8 @@ class _IssuancePermissionState extends State<IssuancePermission> {
       titleKey: _titleKey,
       onIssuer: issuer == null ? null : () => _openIssuer(issuer),
       note: IssuanceMismatchNote.maybe(offer),
+      // The cards fan out as the page comes in.
+      arrive: true,
     );
     final button = _button(risky: risky);
 

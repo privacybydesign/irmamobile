@@ -350,7 +350,7 @@ void main() {
       // 8 under the bar, inside the white card, 36 high.
       final rect = tester.getRect(strip);
       expect(rect.top, bar + 8);
-      expect(rect.height, 36 + 1);
+      expect(rect.height, 36);
       expect(
         rect.width,
         tester.getSize(find.byType(DisclosureValueCard)).width,

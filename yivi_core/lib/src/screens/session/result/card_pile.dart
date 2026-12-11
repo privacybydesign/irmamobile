@@ -27,8 +27,13 @@ class CardPile extends StatelessWidget {
     this.cardKeys = const [],
   });
 
-  /// How far each card sits below the one before.
+  /// How far each card sits below the one before, at most.
   static const double step = 26;
+
+  /// How far each card of a pile of [count] sits below the one before:
+  /// [step], less in a pile of more than four cards, which is as high as
+  /// one of four.
+  static double stepFor(int count) => count > 4 ? 3 * step / (count - 1) : step;
 
   /// Room above and below for the tilted corners.
   static const double margin = 12;
@@ -49,7 +54,7 @@ class CardPile extends StatelessWidget {
 
   /// The height of a pile of [count] cards.
   double heightFor(int count) =>
-      cardHeight + (count - 1).clamp(0, 1 << 20) * step + 2 * margin;
+      cardHeight + (count - 1).clamp(0, 1 << 20) * stepFor(count) + 2 * margin;
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +71,7 @@ class CardPile extends StatelessWidget {
                 for (final (i, card) in cards.indexed)
                   Positioned(
                     left: centre + placementOf(i).dx,
-                    top: margin + i * step,
+                    top: margin + i * stepFor(cards.length),
                     child: Transform.rotate(
                       angle: placementOf(i).degrees * math.pi / 180,
                       // A card a flight starts from hides while it flies.

@@ -1,6 +1,6 @@
 import "package:flutter_test/flutter_test.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_flow.dart";
-import "package:yivi_core/src/screens/session/requestor/party_header.dart";
+import "package:yivi_core/src/screens/session/requestor/party_hero.dart";
 
 import "../../disclosure_session/disclosure_helpers.dart";
 import "../../helpers/eudi_issuance_helpers.dart";
@@ -41,7 +41,7 @@ Future<void> ageSingleClaimTest(
   expect(find.byType(DisclosureFlow, skipOffstage: false), findsOneWidget);
   await evaluateRequestorHeader(
     tester,
-    find.byType(PartyHeader),
+    find.byType(PartyHero),
     localizedRequestorName: eudiVerifierDisplayName,
     isVerified: true,
   );

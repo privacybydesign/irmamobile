@@ -147,6 +147,14 @@
         "how": "Comment vous l'avez reçu",
         "what": "Ce que vous avez reçu"
       }
+    },
+    "hero": {
+      "shared": "Vous avez partagé des données avec",
+      "received-0": "Vous avez reçu {count} cartes de",
+      "received-1": "Vous avez reçu {count} carte de",
+      "received-2": "Vous avez reçu {count} cartes de",
+      "signed": "Vous avez signé pour",
+      "deleted": "Vous avez supprimé des données de"
     }
   },
   "arrow_back": {
@@ -716,7 +724,11 @@
         "residencepermit": "Lu sur la puce de votre titre de séjour"
       }
     },
-    "unknown_issuer": "Émetteur inconnu de Yivi"
+    "unknown_issuer": "Émetteur inconnu de Yivi",
+    "hero": {
+      "add_one": "Ajouter une carte de",
+      "add_many": "Ajouter {count} cartes de"
+    }
   },
   "email_issuance": {
     "enter_email": {
@@ -1588,11 +1600,6 @@
       "add_card": "Ajouter une carte",
       "stop": "Ne pas partager"
     },
-    "title": {
-      "share": "Partager avec {requestor} ?",
-      "sign": "Signer pour {requestor} ?",
-      "share_receive": "Partager avec {requestor} ?"
-    },
     "offer": {
       "add": "Ajouter",
       "add_many": "Ajouter {count} cartes",
@@ -1669,7 +1676,9 @@
       "review": "Voir ce que vous partagez",
       "review_sign": "Voir ce que vous signez",
       "heading": "{requestor} demande des données qui vous manquent encore",
-      "choose_one": "Choisir une carte"
+      "choose_one": "Choisir une carte",
+      "section_one": "Ajoutez d'abord cette carte",
+      "section_many": "Ajoutez d'abord ces cartes"
     },
     "blocked": {
       "line": "Vous ne partagez rien",
@@ -1681,7 +1690,10 @@
       "heading_renew": "{requestor} demande une carte que vous ne pouvez pas renouveler ici",
       "heading_many": "{requestor} demande des cartes que vous ne pouvez pas ajouter ici",
       "reopen": "Rouvrez ensuite cette demande.",
-      "get_first": "Obtenez-la d'abord auprès de {issuer}."
+      "get_first": "Obtenez-la d'abord auprès de {issuer}.",
+      "section_one": "Vous ne pouvez pas ajouter cette carte ici",
+      "section_renew": "Vous ne pouvez pas renouveler cette carte ici",
+      "section_many": "Vous ne pouvez pas ajouter ces cartes ici"
     },
     "addpicker": {
       "title": "Choisir quoi ajouter",
@@ -1726,12 +1738,16 @@
       "button": "Écrire à {requestor}"
     },
     "party_line": {
-      "yivi": "Yivi connaît cette partie",
-      "eu": "Cette partie est vérifiée dans l'UE",
-      "anchor": "Cette partie est vérifiée par {anchor}",
-      "confirmed": "L'identité de cette partie est confirmée",
-      "unknown": "Yivi ne connaît pas cette partie",
       "unevaluated": "À propos de cette partie"
+    },
+    "hero": {
+      "share": "Partager des données avec",
+      "share_receive": "Partager des données avec",
+      "sign": "Signer pour",
+      "missing": "Il vous manque encore des données pour"
+    },
+    "party_short": {
+      "yivi": "Partie connue"
     }
   },
   "contact_sheet": {

@@ -13,6 +13,7 @@ import "../../../widgets/bars/compact_bar.dart";
 import "../../../widgets/buttons/press_scale.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/credential_card/card_attribute_list.dart";
+import "../../../widgets/credential_card/card_fan.dart";
 import "../../../widgets/credential_card/card_pile_row.dart";
 import "../../../widgets/credential_card/card_tile.dart";
 import "../../../widgets/flight/flight.dart";
@@ -22,6 +23,7 @@ import "../../../widgets/surfaces/list_row.dart";
 import "../../../widgets/surfaces/party_avatar.dart";
 import "../../../widgets/surfaces/status_chip.dart";
 import "../../../widgets/surfaces/surface_card.dart";
+import "../../../widgets/text/balanced_text.dart";
 import "../../../widgets/text/section_header.dart";
 import "../../../widgets/text/translated_text.dart";
 import "../../need_help/activity_help.dart";
@@ -30,7 +32,7 @@ import "../../session/disclosure/disclosure_value_list.dart";
 import "../../session/disclosure/disclosure_words.dart";
 import "../../session/disclosure/signed_message.dart";
 import "../../session/models/technical_details.dart";
-import "../../session/requestor/requestor_card.dart";
+import "../../session/requestor/party_hero.dart";
 import "../../session/requestor/requestor_trust_page.dart";
 import "../activity_entry.dart";
 
@@ -227,14 +229,17 @@ VoidCallback? activityPartyOpener(
   );
 }
 
-/// The top of an entry's details, on the page colour: the other party's
-/// logo, large, with what happened as a badge on its corner; the party's
-/// name; one line with what happened, how many cards and when; and who
-/// vouches for the party. Each fact once: the cards themselves are under
-/// it.
+/// The top of an entry's details, on the page colour, as the party hero
+/// of a request ([PartyHero]): the other party's logo (96) with what
+/// happened as a badge on its corner, a grey sentence that says what
+/// happened ("You shared data with"), the party's name, the line that says
+/// who vouches for it, and two pills: the day and the time. Each fact
+/// once: the cards themselves are under it.
 ///
-/// With [onParty] the whole header is one button that opens the party's
-/// page, and a grey chevron after the name says so.
+/// What you received is drawn as its cards, fanned out, with the party's
+/// logo on their corner ([CardFan]).
+///
+/// With [onParty] the logo and the line open the party's page.
 class ActivityHeroHeader extends StatelessWidget {
   final ActivityEntry entry;
 
@@ -260,12 +265,25 @@ class ActivityHeroHeader extends StatelessWidget {
     this.logoHeroTag,
   });
 
-  static const double logoSize = 88;
+  static const double logoSize = PartyHero.logoSize;
   static const double badgeSize = 32;
 
-  /// The chevron after the name, and the room it takes.
-  static const double _chevron = 22;
-  static const double _chevronGap = 2;
+  /// What happened, above the party's name.
+  static String sentenceOf(BuildContext context, ActivityEntry entry) =>
+      switch (entry.kind) {
+        ActivityKind.shared => context.tr("activity.hero.shared"),
+        ActivityKind.received => context.plural(
+          "activity.hero.received",
+          _received(entry).length,
+        ),
+        ActivityKind.signed => context.tr("activity.hero.signed"),
+        ActivityKind.deleted => context.tr("activity.hero.deleted"),
+      };
+
+  static List<ActivityEntryCard> _received(ActivityEntry entry) => [
+    for (final c in entry.cards)
+      if (c.role == ActivityRole.received) c,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -273,181 +291,164 @@ class ActivityHeroHeader extends StatelessWidget {
     final kind = entry.kind;
     final party = entry.party;
     final trusted = party.trusted;
-    final style = trusted == null
-        ? null
-        : RequestorTrustStyle.of(context, trusted);
-    // Who vouches, as the share screen's card says it; without a party in
-    // the log, that it is unknown.
-    final trust = style == null
-        ? context.tr("activity.unknown_party")
-        : style.label;
-    final badge = style == null ? palette.dangerFill : style.badge;
-    final vouched = style?.trust.vouched ?? false;
-    final count = entry.cards.length;
     final onParty = this.onParty;
     final heroTag = logoHeroTag;
+    final sentence = sentenceOf(context, entry);
+    final received = kind == ActivityKind.received
+        ? _received(entry)
+        : const <ActivityEntryCard>[];
 
-    // The logo with what happened on its corner. As one hero into the
-    // party's page: the badge flies with the logo, so it is never under it
-    // on the way back.
-    Widget logo = SizedBox.square(
-      dimension: logoSize,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          ActivityPartyLogo(party: party, size: logoSize),
-          Positioned(
-            right: -4,
-            bottom: -4,
-            child: CornerBadge(
-              icon: kind.icon,
-              fill: kind.badge,
-              size: badgeSize,
-              iconSize: 18,
-              ring: palette.background,
-              ringWidth: 3,
+    // As one hero into the party's page: what is on the logo flies with
+    // it, so it is never under it on the way back.
+    Widget flies(Widget logo) => heroTag == null
+        ? logo
+        : Hero(
+            tag: heroTag,
+            transitionOnUserGestures: true,
+            flightShuttleBuilder: (_, _, _, _, to) => Material(
+              type: MaterialType.transparency,
+              child: (to.widget as Hero).child,
             ),
-          ),
-        ],
-      ),
-    );
-    if (heroTag != null) {
-      logo = Hero(
-        tag: heroTag,
-        transitionOnUserGestures: true,
-        flightShuttleBuilder: (_, _, _, _, to) => Material(
-          type: MaterialType.transparency,
-          child: (to.widget as Hero).child,
-        ),
-        child: logo,
-      );
-    }
+            child: logo,
+          );
 
-    final nameStyle = palette.titleStep.copyWith(color: palette.text);
-    final name = onParty == null
-        ? Text(
-            party.name,
-            key: nameKey,
-            textAlign: TextAlign.center,
-            style: nameStyle,
-          )
-        // The chevron hangs after the name; as much room before the name
-        // keeps the name itself in the middle.
-        : Text.rich(
-            key: nameKey,
-            TextSpan(
+    final Widget picture;
+    if (received.isNotEmpty) {
+      // What you got, with who gave it on the corner.
+      picture = Padding(
+        padding: const EdgeInsets.only(bottom: CardFan.badgeBelow),
+        child: CardFan(
+          key: const Key("activity_hero_fan"),
+          cards: [for (final c in received) c.art],
+          ring: palette.background,
+          logo: flies(ActivityPartyLogo(party: party, size: CardFan.logoSize)),
+        ),
+      );
+    } else {
+      // The logo with what happened on its corner.
+      picture = SizedBox.square(
+        key: const Key("activity_hero_logo"),
+        dimension: logoSize,
+        child: flies(
+          SizedBox.square(
+            dimension: logoSize,
+            child: Stack(
+              clipBehavior: Clip.none,
               children: [
-                const WidgetSpan(
-                  child: SizedBox(width: _chevron + _chevronGap),
-                ),
-                TextSpan(text: party.name),
-                WidgetSpan(
-                  alignment: PlaceholderAlignment.middle,
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: _chevronGap,
-                    ),
-                    child: Icon(
-                      Icons.chevron_right_rounded,
-                      key: const Key("activity_hero_chevron"),
-                      size: _chevron,
-                      color: palette.faint,
-                    ),
+                ActivityPartyLogo(party: party, size: logoSize),
+                Positioned(
+                  right: -7,
+                  bottom: -7,
+                  child: CornerBadge(
+                    icon: kind.icon,
+                    fill: kind.badge,
+                    size: badgeSize,
+                    iconSize: 18,
+                    ring: palette.background,
+                    ringWidth: 3,
                   ),
                 ),
               ],
             ),
-            textAlign: TextAlign.center,
-            style: nameStyle,
-          );
+          ),
+        ),
+      );
+    }
 
+    final time = entry.localTime;
     final column = Column(
       children: [
-        ExcludeSemantics(
-          child: SizedBox.square(
-            key: const Key("activity_hero_logo"),
-            dimension: logoSize,
-            child: logo,
-          ),
-        ),
-        const SizedBox(height: YiviSpace.x16),
-        // The page's title; as a button, named for the party and who
-        // vouches for it.
-        Semantics(
-          header: true,
-          button: onParty != null,
-          label: onParty == null ? null : [party.name, ?trust].join(", "),
-          excludeSemantics: onParty != null,
-          onTap: onParty,
-          child: name,
-        ),
-        const SizedBox(height: 6),
-        // What happened, how many cards and when, on one line.
-        Text.rich(
-          key: const Key("activity_hero_date"),
-          TextSpan(
-            children: [
-              TextSpan(
-                text: context.tr(kind.labelKey),
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: activityKindInk(palette, kind),
-                ),
+        // Opens the party's page, as the line does.
+        if (onParty == null)
+          ExcludeSemantics(child: picture)
+        else
+          Semantics(
+            button: true,
+            label: context.tr("share.party_line.unevaluated"),
+            excludeSemantics: true,
+            child: PressScale(
+              child: GestureDetector(
+                key: const Key("activity_hero_party"),
+                behavior: HitTestBehavior.opaque,
+                onTap: onParty,
+                child: picture,
               ),
-              if (count > 0)
-                TextSpan(
-                  text: " · ${context.plural("activity.card_count", count)}",
-                ),
-              TextSpan(text: " · ${activityWhen(context, entry.localTime)}"),
-            ],
-          ),
-          textAlign: TextAlign.center,
-          style: palette
-              .body(15)
-              .copyWith(height: 20 / 15, color: palette.heading),
-        ),
-        // Who vouches for the party: the share screen's badge on a
-        // requestor's logo, a check when someone does, a cross when not.
-        // No web address: it can differ from the name and confuse; the
-        // party's page has it.
-        if (trust != null) ...[
-          const SizedBox(height: YiviSpace.x4),
-          // Read out with the name, as the button's label.
-          ExcludeSemantics(
-            excluding: onParty != null,
-            child: Text.rich(
-              key: const Key("activity_hero_trust"),
-              TextSpan(
-                children: [
-                  if (badge != null)
-                    WidgetSpan(
-                      alignment: PlaceholderAlignment.middle,
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          end: YiviSpace.x4,
-                        ),
-                        child: ExcludeSemantics(
-                          child: CornerBadge(
-                            icon: vouched
-                                ? Icons.check_rounded
-                                : Icons.close_rounded,
-                            fill: badge,
-                            size: 14,
-                            iconSize: 10,
-                          ),
-                        ),
-                      ),
-                    ),
-                  TextSpan(text: trust),
-                ],
-              ),
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: palette.body(13).copyWith(color: palette.secondaryText),
             ),
           ),
-        ],
+        const SizedBox(height: YiviSpace.x16),
+        // One heading: what happened and with whom.
+        Semantics(
+          header: true,
+          label: "$sentence ${party.name}",
+          excludeSemantics: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              BalancedText(
+                sentence,
+                textKey: const Key("activity_hero_sentence"),
+                maxScale: 2,
+                style: palette
+                    .display(15, weight: FontWeight.w600)
+                    .copyWith(height: 20 / 15, color: palette.secondaryText),
+              ),
+              const SizedBox(height: 2),
+              BalancedText(
+                party.name,
+                textKey: nameKey,
+                maxScale: 2,
+                keepWords: true,
+                style: palette
+                    .display(26, weight: FontWeight.w700)
+                    .copyWith(height: 32 / 26, color: palette.text),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 2),
+        // Who vouches for the party, as the share screen says it. No web
+        // address: it can differ from the name and confuse; the party's
+        // page has it.
+        if (trusted != null)
+          PartyLine(
+            key: const Key("activity_hero_trust"),
+            requestor: trusted,
+            onTap: onParty,
+          )
+        else
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Center(
+              heightFactor: 1,
+              child: Text(
+                context.tr("activity.unknown_party"),
+                key: const Key("activity_hero_trust"),
+                textAlign: TextAlign.center,
+                style: palette
+                    .body(15.5, weight: FontWeight.w600)
+                    .copyWith(height: 22 / 15.5, color: palette.secondaryText),
+              ),
+            ),
+          ),
+        const SizedBox(height: YiviSpace.x8),
+        // When: the day and the time, each in its pill.
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: YiviSpace.x8,
+          runSpacing: YiviSpace.x8,
+          children: [
+            _HeroPill(
+              key: const Key("activity_hero_date"),
+              icon: Icons.calendar_today_outlined,
+              text: DateFormat.yMMMMEEEEd(context.lang).format(time),
+            ),
+            _HeroPill(
+              key: const Key("activity_hero_time"),
+              icon: Icons.schedule_rounded,
+              text: activityTime(context, time),
+            ),
+          ],
+        ),
       ],
     );
 
@@ -460,18 +461,46 @@ class ActivityHeroHeader extends StatelessWidget {
           YiviSpace.x16,
           YiviSpace.x16,
         ),
-        child: onParty == null
-            ? column
-            : PressScale(
-                scale: PressScale.card,
-                child: GestureDetector(
-                  key: const Key("activity_hero_party"),
-                  behavior: HitTestBehavior.opaque,
-                  excludeFromSemantics: true,
-                  onTap: onParty,
-                  child: column,
-                ),
-              ),
+        child: column,
+      ),
+    );
+  }
+}
+
+/// A pill under the hero's line: an icon and a few words, on the surface
+/// colour, 40 high.
+class _HeroPill extends StatelessWidget {
+  final IconData icon;
+  final String text;
+
+  const _HeroPill({super.key, required this.icon, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YiviPalette.of(context);
+    return Container(
+      constraints: const BoxConstraints(minHeight: 40),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      decoration: ShapeDecoration(
+        color: palette.surface,
+        shape: const StadiumBorder(),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: YiviSpace.x8,
+        children: [
+          ExcludeSemantics(
+            child: Icon(icon, size: 18, color: palette.secondaryText),
+          ),
+          Flexible(
+            child: Text(
+              text,
+              style: palette
+                  .display(14, weight: FontWeight.w600)
+                  .copyWith(height: 20 / 14, color: palette.text),
+            ),
+          ),
+        ],
       ),
     );
   }

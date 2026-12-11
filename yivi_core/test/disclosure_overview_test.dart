@@ -14,7 +14,7 @@ import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_overview_page.dart";
 import "package:yivi_core/src/screens/session/disclosure/flow_bar.dart";
 import "package:yivi_core/src/screens/session/models/disclosure_plan_view.dart";
-import "package:yivi_core/src/screens/session/requestor/party_header.dart";
+import "package:yivi_core/src/screens/session/requestor/party_hero.dart";
 import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
 import "package:yivi_core/src/theme/yivi_palette.dart";
 import "package:yivi_core/src/widgets/bars/action_bar.dart";
@@ -163,13 +163,22 @@ Finder _inValues(String text) => find.descendant(
   matching: find.text(text),
 );
 
+/// The hero says [sentence] above [name], its heading.
+void _expectHero(WidgetTester tester, String sentence, String name) {
+  expect(
+    find.descendant(of: find.byType(PartyHero), matching: find.text(sentence)),
+    findsOneWidget,
+  );
+  expect(tester.widget<Text>(find.byKey(DisclosureKeys.title)).data, name);
+}
+
 void main() {
   testWidgets("one list of names and values, no card names", (tester) async {
     await _pump(tester, _session(drie()));
 
-    expect(find.text("Delen met Webshop?"), findsOneWidget);
-    // The heading asks about it: no label above what is shared.
-    expect(find.text("Dit deel je"), findsNothing);
+    _expectHero(tester, "Gegevens delen met", "Webshop");
+    // "Dit deel je" above what is shared.
+    expect(find.text("Dit deel je"), findsOneWidget);
     expect(_inValues("Documentnummer"), findsOneWidget);
     expect(_inValues("NX4R7K2P9"), findsOneWidget);
     expect(_inValues("E-mailadres"), findsOneWidget);
@@ -265,10 +274,10 @@ void main() {
     testWidgets("the heading, 'Niets is verplicht.' as the header's sentence, "
         "no list, no pile", (tester) async {
       final spy = await _pump(tester, _session(nietsnodig()));
-      expect(find.text("Delen met Webshop?"), findsOneWidget);
+      _expectHero(tester, "Gegevens delen met", "Webshop");
       expect(
         find.descendant(
-          of: find.byType(PartyHeader),
+          of: find.byType(PartyHero),
           matching: find.text("Niets is verplicht."),
         ),
         findsOneWidget,
@@ -309,7 +318,7 @@ void main() {
       tester,
       _session(eenvoudig(), type: SessionType.signature, message: "Akkoord"),
     );
-    expect(find.text("Ondertekenen voor Webshop?"), findsOneWidget);
+    _expectHero(tester, "Ondertekenen voor", "Webshop");
     expect(find.text("Het bericht"), findsOneWidget);
     expect(find.text("Dit zet je eronder"), findsOneWidget);
     expect(find.text("Onderteken"), findsWidgets);
@@ -377,7 +386,7 @@ void main() {
       await tester.tap(find.byKey(const Key("trust_page_back")));
       await tester.pumpAndSettle();
       expect(page, findsNothing);
-      expect(find.text("Delen met Webshop?"), findsOneWidget);
+      _expectHero(tester, "Gegevens delen met", "Webshop");
     });
 
     testWidgets("nobody vouches: Niet delen on the page ends the request", (
@@ -560,11 +569,11 @@ void main() {
   });
 
   group("the party header", () {
-    testWidgets("at the top: logo, the question, the line; no tile", (
+    testWidgets("at the top: logo, the sentence, the name, the line; no tile", (
       tester,
     ) async {
       await _pump(tester, _session(drie()));
-      final header = find.byType(PartyHeader);
+      final header = find.byType(PartyHero);
       expect(header, findsOneWidget);
       expect(find.byType(RequestorCard), findsNothing);
       expect(
@@ -574,15 +583,29 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(DisclosureKeys.partyLine),
-          matching: find.textContaining("Deze partij is bekend bij Yivi"),
+          matching: find.textContaining("Bekende partij"),
         ),
         findsOneWidget,
       );
-      // Above the list, and 32 above it.
+      // Above the list's label, and 18 above it.
       expect(
-        tester.getRect(find.byKey(DisclosureKeys.values)).top -
+        tester.getRect(find.text("Dit deel je")).top -
             tester.getRect(header).bottom,
-        closeTo(32, 0.5),
+        closeTo(18, 0.5),
+      );
+      // The logo, 96, with the arrow up on its corner: you give.
+      expect(
+        tester.getSize(
+          find.descendant(of: header, matching: find.byType(RequestorLogo)),
+        ),
+        const Size.square(96),
+      );
+      expect(
+        find.descendant(
+          of: header,
+          matching: find.byIcon(Icons.arrow_upward_rounded),
+        ),
+        findsOneWidget,
       );
       // Nothing about who asks in the bar at the bottom.
       final bar = find.byType(ActionBar);
@@ -607,26 +630,32 @@ void main() {
           ],
         ),
       );
-      expect(find.text("Delen met Webshop?"), findsOneWidget);
+      _expectHero(tester, "Gegevens delen met", "Webshop");
     });
 
-    testWidgets("unknown: the line says so in blue, the cross on the logo", (
-      tester,
-    ) async {
+    testWidgets("unknown: the line says so in red, with a cross on its "
+        "shield; the logo keeps the arrow", (tester) async {
       await _pump(tester, _session(eenvoudig(), verified: false));
       final line = find.descendant(
         of: find.byKey(DisclosureKeys.partyLine),
-        matching: find.textContaining("Deze partij is niet bekend bij Yivi"),
+        matching: find.textContaining("Niet bekend bij Yivi"),
       );
       expect(line, findsOneWidget);
       expect(
         tester.widget<Text>(line).style?.color,
-        YiviPalette.of(tester.element(line)).link,
+        YiviPalette.of(tester.element(line)).errorText,
       );
       expect(
         find.descendant(
-          of: find.byType(PartyHeader),
+          of: find.byType(PartyHero),
           matching: find.byIcon(Icons.close_rounded),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(PartyHero),
+          matching: find.byIcon(Icons.arrow_upward_rounded),
         ),
         findsOneWidget,
       );
@@ -636,7 +665,7 @@ void main() {
       const name = "Stichting Centraal Informatie Systeem";
       await _pump(tester, _named(_session(eenvoudig()), name));
       final title = tester.widget<Text>(find.byKey(DisclosureKeys.title));
-      expect(title.data, "Delen met $name?");
+      expect(title.data, name);
       expect(title.maxLines, isNull);
       expect(title.overflow, isNull);
       expect(title.textAlign, TextAlign.center);
@@ -648,7 +677,7 @@ void main() {
       final close = tester.getRect(find.byKey(const Key("session_close")));
       final logo = tester.getRect(
         find.descendant(
-          of: find.byType(PartyHeader),
+          of: find.byType(PartyHero),
           matching: find.byType(RequestorLogo),
         ),
       );
@@ -659,7 +688,7 @@ void main() {
       await _pump(tester, _session(drie()), size: const Size(844, 390));
       final panel = find.byKey(DisclosureKeys.panel);
       expect(
-        find.descendant(of: panel, matching: find.byType(PartyHeader)),
+        find.descendant(of: panel, matching: find.byType(PartyHero)),
         findsOneWidget,
       );
       expect(
@@ -750,11 +779,11 @@ void main() {
       return found.evaluate().isEmpty ? null : tester.widget<Text>(found).data;
     }
 
-    /// The rows whose top is lower than 26 above the solid bar: the count
+    /// The rows whose top is lower than 26 above the bar's band: the count
     /// the pill should say.
     int below(WidgetTester tester) {
       final bar = tester.getRect(find.byType(BottomBarBase));
-      final limit = bar.top + BottomBarBase.fadeHeight - 26;
+      final limit = bar.top - 26;
       return find
           .byType(AttributeRowMark)
           .evaluate()
@@ -762,30 +791,36 @@ void main() {
           .length;
     }
 
-    testWidgets("everything fits: no fade, no pill", (tester) async {
+    testWidgets("everything fits: no pill", (tester) async {
       await _pump(tester, _session(eenvoudig()), inFlow: true);
-      expect(find.byKey(DisclosureKeys.moreFade), findsNothing);
       expect(find.byKey(DisclosureKeys.more), findsNothing);
     });
 
-    testWidgets("at the top: the fade, and how many values start below", (
+    testWidgets("at the top: how many values start below; nothing fades", (
       tester,
     ) async {
       await _pump(tester, _session(_long()), size: low, inFlow: true);
-      expect(find.byKey(DisclosureKeys.moreFade), findsOneWidget);
-      expect(below(tester), 17);
-      expect(pill(tester), "Nog 17 gegevens");
-      // Its bottom on the fade above the bar, clear of the button.
+      expect(below(tester), greaterThan(0));
+      expect(pill(tester), "Nog ${below(tester)} gegevens");
+      // 12 above the bar's band, clear of the button.
       final more = tester.getRect(find.byKey(DisclosureKeys.more));
+      final bar = tester.getRect(find.byType(BottomBarBase));
       final button = tester.getRect(find.byKey(DisclosureKeys.button));
+      expect(more.bottom, closeTo(bar.top - 12, 0.5));
       expect(more.bottom, lessThan(button.top));
       expect(more.height, greaterThanOrEqualTo(44));
       expect(more.center.dx, closeTo(390 / 2, 1));
-      // The fade: 64 high, above the solid bar.
-      final fade = tester.getRect(find.byKey(DisclosureKeys.moreFade));
-      final bar = tester.getRect(find.byType(BottomBarBase));
-      expect(fade.height, 64);
-      expect(fade.bottom, closeTo(bar.top + BottomBarBase.fadeHeight, 0.5));
+      // The band is solid from its top edge: no gradient anywhere on it or
+      // above it.
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is DecoratedBox &&
+              w.decoration is BoxDecoration &&
+              (w.decoration as BoxDecoration).gradient != null,
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets("the largest text: the pill's text at most 1.5 times", (
@@ -851,7 +886,6 @@ void main() {
         inFlow: true,
       );
       await scrollTo(tester, _position(tester).maxScrollExtent);
-      expect(find.byKey(DisclosureKeys.moreFade), findsNothing);
       expect(find.byKey(DisclosureKeys.more), findsNothing);
       // Back up: there again.
       await scrollTo(tester, 0);
@@ -882,7 +916,7 @@ void main() {
         tester.getSemantics(find.byKey(DisclosureKeys.more)),
         isSemantics(
           isButton: true,
-          label: "Nog 17 gegevens, scrol verder",
+          label: "Nog ${below(tester)} gegevens, scrol verder",
           isLiveRegion: false,
         ),
       );

@@ -20,9 +20,12 @@ import "package:yivi_core/src/screens/session/issuance/issuance_permission.dart"
 import "package:yivi_core/src/screens/session/requestor/requestor_trust_page.dart";
 import "package:yivi_core/src/screens/session/result/card_pile.dart";
 import "package:yivi_core/src/screens/session/session_screen.dart";
+import "package:yivi_core/src/util/date_formatter.dart";
 import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
 import "package:yivi_core/src/widgets/credential_card/attribute_groups/driving_licence/driving_licence_categories_renderer.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
+import "package:yivi_core/src/widgets/credential_card/card_fan.dart";
+import "package:yivi_core/src/widgets/surfaces/party_avatar.dart";
 import "package:yivi_core/src/widgets/surfaces/status_chip.dart";
 
 import "missing_data_fixtures.dart";
@@ -122,7 +125,7 @@ void main() {
     ]),
   ];
 
-  testWidgets("one card: the card, its title, where it comes from and every "
+  testWidgets("one card: the card, the sentence, who gives it and every "
       "value", (tester) async {
     await _pump(
       tester,
@@ -133,30 +136,38 @@ void main() {
       ),
     );
 
-    // The same page as in the Change sheet: the card large at the top, the
-    // title under it, then "Issued by" and the issuer's name, as a card's
-    // details say it: no logo.
+    // The same page as in the Change sheet: the card at the top with the
+    // issuer's logo on its corner, the sentence and the issuer's name under
+    // it, then the line that says who vouches for the issuer.
     final hero = find.byKey(const Key("issuance_hero"));
     expect(hero, findsOneWidget);
-    expect(tester.getSize(hero).width, 312);
-    expect(find.text("Add Card email"), findsOneWidget);
+    expect(tester.widget<CardFan>(hero).cards, [email]);
+    expect(
+      find.descendant(of: hero, matching: find.byType(PartyAvatar)),
+      findsOneWidget,
+    );
+    final title = find.byKey(const Key("issuance_title"));
+    expect(
+      find.descendant(of: title, matching: find.text("Add card from")),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: title, matching: find.text("Gemeente")),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel("Add card from Gemeente"), findsOneWidget);
     final source = find.byKey(const Key("issuance_source"));
     expect(
       tester.getRect(source).top,
-      greaterThan(tester.getRect(find.text("Add Card email")).bottom),
-    );
-    final line = tester.widget<RichText>(
-      find.descendant(of: source, matching: find.byType(RichText)).first,
-    );
-    expect(line.text.toPlainText(), contains("Issued by"));
-    expect(line.text.toPlainText(), contains("Gemeente"));
-    expect(find.byKey(const Key("issuance_source_logo")), findsNothing);
-    expect(
-      find.bySemanticsLabel(
-        "Issued by Gemeente, Known to Yivi. More about this party",
+      greaterThanOrEqualTo(
+        tester
+            .getRect(
+              find.descendant(of: title, matching: find.text("Gemeente")),
+            )
+            .bottom,
       ),
-      findsOneWidget,
     );
+    expect(find.bySemanticsLabel("Known party"), findsOneWidget);
     // No lead sentence and no issuer block any more.
     expect(find.text("You get a card from"), findsNothing);
     expect(find.byKey(const Key("session_requestor_header")), findsNothing);
@@ -168,7 +179,7 @@ void main() {
     expect(find.byKey(const Key("issuance_mismatch")), findsNothing);
   });
 
-  testWidgets("several cards: a pile, a group each, added together", (
+  testWidgets("several cards: a fan, a block each, added together", (
     tester,
   ) async {
     var added = 0;
@@ -185,22 +196,22 @@ void main() {
       ),
     );
 
-    expect(find.text("Add 3 cards"), findsNWidgets(2));
-    expect(find.byType(CardPile), findsOneWidget);
-    expect(find.byKey(const Key("issuance_hero")), findsNothing);
-    // The first card in front: drawn last.
-    final pile = tester
+    expect(find.text("Add 3 cards from"), findsOneWidget);
+    expect(find.text("Add 3 cards"), findsOneWidget);
+    expect(find.byType(CardPile), findsNothing);
+    // All of them fanned out, the first card in front: drawn last.
+    final hero = find.byKey(const Key("issuance_hero"));
+    final fan = tester
         .widgetList<CredentialCardArt>(
-          find.descendant(
-            of: find.byType(CardPile),
-            matching: find.byType(CredentialCardArt),
-          ),
+          find.descendant(of: hero, matching: find.byType(CredentialCardArt)),
         )
         .toList();
-    expect(pile.last.credential, email);
-    // No "This goes in your app": per card its picture and name as a
-    // section heading.
-    expect(find.text("This goes in your app"), findsNothing);
+    expect(fan, hasLength(3));
+    expect(fan.last.credential, email);
+    expect(tester.getSize(hero), CardFan.sizeFor(3));
+    // "This goes in your app", then per card a block that starts with its
+    // picture and name.
+    expect(find.text("This goes in your app"), findsOneWidget);
     for (final (i, name) in ["Card email", "Card phone", "Card name"].indexed) {
       final card = find.byKey(Key("issuance_card_$i"));
       expect(card, findsOneWidget);
@@ -208,7 +219,7 @@ void main() {
         find.descendant(
           of: card,
           matching: find.byWidgetPredicate(
-            (w) => w is Text && w.data == name && w.style?.fontSize == 15,
+            (w) => w is Text && w.data == name && w.style?.fontSize == 16,
           ),
         ),
         findsOne,
@@ -216,7 +227,7 @@ void main() {
       final picture = tester.widget<CredentialCardArt>(
         find.descendant(of: card, matching: find.byType(CredentialCardArt)),
       );
-      expect(picture.width, 36);
+      expect(picture.width, 56);
     }
     expect(find.text("Anna"), findsOneWidget);
 
@@ -582,7 +593,7 @@ void main() {
     );
   });
 
-  testWidgets("a card that expires: Valid until as its last row", (
+  testWidgets("a card that expires: Valid until under its name", (
     tester,
   ) async {
     final expiring = Credential(
@@ -609,14 +620,14 @@ void main() {
 
     final row = find.byKey(const Key("issuance_valid_until"));
     expect(
-      find.descendant(of: row, matching: find.text("Valid until")),
-      findsOne,
+      tester.widget<Text>(row).data,
+      "Valid until ${printableDate(DateTime(2031, 8, 2), "en")}",
     );
+    // At the head of the card's block, above its values.
     expect(
-      tester.getRect(row).top,
-      greaterThan(tester.getRect(find.text("me@example.com")).bottom),
+      tester.getRect(row).bottom,
+      lessThan(tester.getRect(find.text("me@example.com")).top),
     );
-    // In the values block, not on a tile head.
     expect(
       find.descendant(
         of: find.byKey(const Key("issuance_card_0")),

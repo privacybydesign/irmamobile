@@ -82,7 +82,7 @@ Future<void> optionalSingleShareTooTest(
     ],
   });
 
-  expect(find.textContaining("Share with "), findsOneWidget);
+  expect(find.text("Share data with"), findsOneWidget);
   expect(find.text("Continue without sharing"), findsOneWidget);
   await openChangePage(tester);
   final link = find.byKey(const Key("change_optional_link_0"));

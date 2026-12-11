@@ -15,7 +15,6 @@ import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
 import "../../../util/pushed_routes.dart";
 import "../../../widgets/bars/app_bar.dart";
-import "../../../widgets/bars/bottom_bar_base.dart";
 import "../../../widgets/bars/compact_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/credential_card/card_pile_row.dart";
@@ -28,7 +27,7 @@ import "../layout/session_layout.dart";
 import "../layout/session_scaffold.dart";
 import "../models/disclosure_plan_view.dart";
 import "../models/technical_details.dart";
-import "../requestor/party_header.dart";
+import "../requestor/party_hero.dart";
 import "../requestor/requestor_card.dart";
 import "../requestor/requestor_trust_page.dart";
 import "../result/done_flight.dart";
@@ -40,7 +39,7 @@ import "flow_bar.dart";
 import "more_cue.dart";
 import "signed_message.dart";
 
-/// "Het overzicht" (2.2): who asks at the top ([PartyHeader]: the logo, the
+/// "Het overzicht" (2.2): who asks at the top ([PartyHero]: the logo, the
 /// question with the party's name as heading, the line that opens the
 /// party's page), one list of what is shared, the pile of cards it comes
 /// from with "Wijzig", a hint at optional data that is not shared, and one
@@ -160,11 +159,12 @@ class _DisclosureOverviewPageState
     );
 
     // When nothing is required, the header says so.
-    final header = PartyHeader(
+    final header = PartyHero(
       headingBoxKey: _headerKey,
       requestor: session.requestor,
-      heading: t("share.title.$kind", {"requestor": requestor}),
-      sentence: nothing
+      sentence: t("share.hero.$kind"),
+      direction: PartyDirection.give,
+      lead: nothing
           ? t(signing ? "share.nothing.lead_sign" : "share.nothing.lead")
           : null,
       onInfo: openTrust,
@@ -198,13 +198,15 @@ class _DisclosureOverviewPageState
         ),
       ],
       if (blocks.isNotEmpty) ...[
-        // What is shared needs no label: the heading asks about it. What
-        // goes under a message does.
-        if (signing) ...[
-          _Gap.section,
-          _SectionLabel(t("share.section.with_signature")),
-        ] else
-          const _Gap(18),
+        // "Dit deel je"; under a message, "Dit zet je eronder".
+        _Gap.section,
+        _SectionLabel(
+          t(
+            signing
+                ? "share.section.with_signature"
+                : "share.section.you_share",
+          ),
+        ),
         MoreCueRows(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -368,10 +370,8 @@ class _DisclosureOverviewPageState
             final insets = BarInsets.of(context);
             return MoreCue(
               controller: _scroll,
-              // Where the bar is solid, under its own fade. The pill sits
-              // above that fade, so the fade does not wash it out.
-              bottom: insets.bottom - BottomBarBase.fadeHeight,
-              pillGap: BottomBarBase.fadeHeight,
+              // The top of the bar's band: the pill sits just above it.
+              bottom: insets.bottom,
               child: NotificationListener<ScrollNotification>(
                 onNotification: (n) {
                   _checkHeader();
@@ -384,7 +384,7 @@ class _DisclosureOverviewPageState
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: EdgeInsets.fromLTRB(
                     16 + insets.left,
-                    PartyHeader.top(insets),
+                    PartyHero.top(insets),
                     16 + insets.right,
                     16 + insets.bottom,
                   ),
@@ -392,7 +392,8 @@ class _DisclosureOverviewPageState
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       header,
-                      const SizedBox(height: 32),
+                      // 18 under the line's room to touch, as drawn.
+                      const SizedBox(height: 18),
                       ..._dropFirstGap(list),
                     ],
                   ),

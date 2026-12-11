@@ -146,6 +146,38 @@ void main() {
       );
     });
 
+    testWidgets("a pile of more than four cards is as high as one of four", (
+      tester,
+    ) async {
+      Future<double> heightOf(int n) async {
+        await _pump(
+          tester,
+          IssuanceSuccessScreen(
+            key: ValueKey(n),
+            credentials: [for (var i = 0; i < n; i++) testCredential("c$i")],
+            onDismiss: (_) {},
+          ),
+        );
+        return tester.getSize(find.byKey(const Key("card_pile"))).height;
+      }
+
+      final four = await heightOf(4);
+      expect(await heightOf(3), four - CardPile.step);
+      expect(await heightOf(10), moreOrLessEquals(four, epsilon: 0.01));
+      expect(CardPile.stepFor(10), moreOrLessEquals(78 / 9, epsilon: 0.001));
+      // The check stays on the front card's corner.
+      final check = tester.getRect(find.byKey(const Key("received_check")));
+      final front = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(CardPile),
+              matching: find.byType(CredentialCardArt),
+            )
+            .last,
+      );
+      expect(check.center.dy, moreOrLessEquals(front.top + 10, epsilon: 8));
+    });
+
     testWidgets("sideways beside a side panel: the pile and its check stay "
         "in the panel", (tester) async {
       // An iPhone Duo unfolded, held sideways: the control bar at the right.

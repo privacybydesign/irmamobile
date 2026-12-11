@@ -1,5 +1,5 @@
 import "package:flutter_test/flutter_test.dart";
-import "package:yivi_core/src/screens/session/requestor/party_header.dart";
+import "package:yivi_core/src/screens/session/requestor/party_hero.dart";
 import "package:yivi_core/src/widgets/credential_card/models/credential_card_status.dart";
 
 import "../../helpers/helpers.dart";
@@ -72,7 +72,7 @@ Future<void> filledSpecificAttributeValuesMatchTest(
   await expectAddedInPlace(tester, 1);
   expect(findNotCounted(1), findsNothing);
   await toOverview(tester);
-  expect(find.byType(PartyHeader), findsOneWidget);
+  expect(find.byType(PartyHero), findsOneWidget);
 
   final cardsFinder = findCredentialCards();
   await openChangePage(tester);

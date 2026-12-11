@@ -4,8 +4,10 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../models/credential.dart";
 import "../../../routing/navigation.dart";
+import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../theme/yivi_tone.dart";
+import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
@@ -14,6 +16,7 @@ import "../../../widgets/feedback/dialog.dart";
 import "../../../widgets/flight/flight.dart";
 import "../../data/wallet/issuance_flight.dart";
 import "card_pile.dart";
+import "issued_flight.dart";
 import "session_result.dart";
 
 /// "Success" after adding cards: the card with a green check, or the pile
@@ -126,34 +129,113 @@ class _IssuanceSuccessScreenState extends State<IssuanceSuccessScreen> {
 }
 
 /// The received card with a green check, or the pile of cards with one
-/// check for several: the hero of the success screen, and of the last page
-/// of adding a card in the Change sheet. [cardKeys] (one per card) mark
-/// where a card flies from afterwards.
-class IssuanceReceived extends StatelessWidget {
+/// check for several (the first card in front): the hero of the success
+/// screen, and of the last page of adding a card in the Change sheet.
+/// [cardKeys] (one per card) mark where a card flies from afterwards.
+///
+/// It settles into place from above; with [flyIn], when the offer's cards
+/// were noted as the user added them ([IssuedFlight.capture]), they fly in
+/// from where they lay instead, and the check pops on as the front one
+/// lands.
+class IssuanceReceived extends StatefulWidget {
   final List<Credential> cards;
   final List<GlobalKey> cardKeys;
+  final bool flyIn;
 
   const IssuanceReceived({
     super.key,
     required this.cards,
     required this.cardKeys,
+    this.flyIn = false,
   }) : assert(cards.length == cardKeys.length);
 
   @override
-  Widget build(BuildContext context) => cards.length > 1
-      ? _ReceivedPile(cards, cardKeys: cardKeys)
-      : _ReceivedCard(cards.first, cardKey: cardKeys.first);
+  State<IssuanceReceived> createState() => _IssuanceReceivedState();
 }
 
-/// Settles into place: drops in from above with a slight tilt.
-class _Arrive extends StatelessWidget {
-  final Widget child;
+class _IssuanceReceivedState extends State<IssuanceReceived> {
+  /// The cards fly in: nothing drops in, and the check waits for them.
+  /// Also when they are on their way already: the page is built once
+  /// more as it comes in.
+  late bool _flown =
+      widget.flyIn &&
+      (IssuedFlight.pending ||
+          widget.cardKeys.any(Flight.hidden.value.contains));
 
-  const _Arrive({required this.child});
+  @override
+  void initState() {
+    super.initState();
+    if (_flown && IssuedFlight.pending) {
+      // The places are hidden from the first frame; the flight shows them
+      // as each card lands.
+      Flight.hide(widget.cardKeys);
+      afterFrame(_land);
+    } else if (!widget.flyIn) {
+      // After another page (the PIN): what was noted is no use any more.
+      IssuedFlight.reset();
+    }
+  }
+
+  void _land() {
+    final keys = widget.cardKeys;
+    // Landed by the page as it was built before.
+    if (!IssuedFlight.pending) return;
+    if (!mounted) {
+      IssuedFlight.reset();
+      Flight.show(keys);
+      return;
+    }
+    final n = widget.cards.length;
+    final flying = IssuedFlight.land(
+      context,
+      places: [
+        // The first card is in front: it lands last.
+        for (final (i, c) in widget.cards.indexed)
+          (
+            key: keys[i],
+            z: n - 1 - i,
+            picture: CredentialCardArt(credential: c, width: 200),
+          ),
+      ],
+    );
+    // What does not fly just shows.
+    Flight.show([
+      for (final k in keys)
+        if (!flying.contains(k)) k,
+    ]);
+    if (flying.isEmpty) setState(() => _flown = false);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final cards = widget.cards;
+    // When the front card has landed.
+    final checkAfter = _flown ? IssuedFlight.landedAfter(cards.length) : null;
+    return cards.length > 1
+        ? _ReceivedPile(
+            cards,
+            cardKeys: widget.cardKeys,
+            checkAfter: checkAfter,
+          )
+        : _ReceivedCard(
+            cards.first,
+            cardKey: widget.cardKeys.first,
+            checkAfter: checkAfter,
+          );
+  }
+}
+
+/// Settles into place: drops in from above with a slight tilt. Not when
+/// [still] (the cards fly in themselves).
+class _Arrive extends StatelessWidget {
+  final bool still;
+  final Widget child;
+
+  const _Arrive({required this.child, this.still = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = still || MediaQuery.disableAnimationsOf(context);
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: reduceMotion ? 1 : 0, end: 1),
       duration: const Duration(milliseconds: 700),
@@ -170,12 +252,50 @@ class _Arrive extends StatelessWidget {
   }
 }
 
+/// The green check on the received card's corner. With [after] it pops on
+/// that long after it is first shown (as the card that flew in lands).
+class _Check extends StatelessWidget {
+  final double size;
+  final Duration? after;
+
+  const _Check({required this.size, required this.after});
+
+  static const _pop = Duration(milliseconds: 320);
+
+  @override
+  Widget build(BuildContext context) {
+    final check = ReceivedCheck(key: const Key("received_check"), size: size);
+    final after = this.after;
+    if (after == null || MediaQuery.disableAnimationsOf(context)) return check;
+    final total = after + _pop;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: total,
+      builder: (context, t, child) {
+        final at =
+            (t * total.inMicroseconds - after.inMicroseconds) /
+            _pop.inMicroseconds;
+        return Transform.scale(
+          scale: YiviMotion.overshoot.transform(at.clamp(0.0, 1.0)),
+          child: child,
+        );
+      },
+      child: check,
+    );
+  }
+}
+
 /// The received card, settling into place with a green check badge.
 class _ReceivedCard extends StatelessWidget {
   final Credential credential;
   final GlobalKey cardKey;
+  final Duration? checkAfter;
 
-  const _ReceivedCard(this.credential, {required this.cardKey});
+  const _ReceivedCard(
+    this.credential, {
+    required this.cardKey,
+    required this.checkAfter,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -184,6 +304,7 @@ class _ReceivedCard extends StatelessWidget {
         final width = (constraints.maxWidth - 48).clamp(0.0, 360.0);
         return Center(
           child: _Arrive(
+            still: checkAfter != null,
             child: Transform.rotate(
               angle: -0.035,
               child: Padding(
@@ -199,10 +320,10 @@ class _ReceivedCard extends StatelessWidget {
                         width: width,
                       ),
                     ),
-                    const Positioned(
+                    Positioned(
                       right: -12,
                       top: -16,
-                      child: ReceivedCheck(key: Key("received_check")),
+                      child: _Check(size: 56, after: checkAfter),
                     ),
                   ],
                 ),
@@ -215,13 +336,19 @@ class _ReceivedCard extends StatelessWidget {
   }
 }
 
-/// Several received cards as the pile from the permission screen, with one
-/// check on the front card's corner, where the single card has it.
+/// Several received cards as a pile, the first card in front (as the fan
+/// of the permission screen has it), with one check on the front card's
+/// corner, where the single card has it.
 class _ReceivedPile extends StatelessWidget {
   final List<Credential> cards;
   final List<GlobalKey> cardKeys;
+  final Duration? checkAfter;
 
-  const _ReceivedPile(this.cards, {required this.cardKeys});
+  const _ReceivedPile(
+    this.cards, {
+    required this.cardKeys,
+    required this.checkAfter,
+  });
 
   /// The width the pile is drawn for, its cards 200 wide.
   static const double _designWidth = 320;
@@ -233,9 +360,11 @@ class _ReceivedPile extends StatelessWidget {
         // Smaller where there is less room (the panel of a phone held
         // sideways), so the pile and its check stay inside it.
         final width = math.min(_designWidth, constraints.maxWidth);
+        // The pile tucks each card under the one before: the first card
+        // last, in front.
         final pile = CardPile(
-          cards: cards,
-          cardKeys: cardKeys,
+          cards: cards.reversed.toList(),
+          cardKeys: cardKeys.reversed.toList(),
           cardWidth: 200 * width / _designWidth,
         );
         final front = cards.length - 1;
@@ -244,6 +373,7 @@ class _ReceivedPile extends StatelessWidget {
         const check = 52.0;
         return Center(
           child: _Arrive(
+            still: checkAfter != null,
             child: SizedBox(
               width: width,
               child: Stack(
@@ -252,11 +382,11 @@ class _ReceivedPile extends StatelessWidget {
                   pile,
                   Positioned(
                     left: frontLeft + pile.cardWidth + 12 - check,
-                    top: CardPile.margin + front * CardPile.step - 16,
-                    child: const ReceivedCheck(
-                      key: Key("received_check"),
-                      size: check,
-                    ),
+                    top:
+                        CardPile.margin +
+                        front * CardPile.stepFor(cards.length) -
+                        16,
+                    child: _Check(size: check, after: checkAfter),
                   ),
                 ],
               ),

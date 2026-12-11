@@ -152,6 +152,10 @@ class RequestorLogo extends StatelessWidget {
   /// the card's badge.
   final Color? badgeRing;
 
+  /// In the trust badge's place: which way the data goes (the party hero,
+  /// 32 on a logo of 96, 7 past its corner, in a 3 pt ring of [badgeRing]).
+  final ({IconData icon, Color fill})? mark;
+
   const RequestorLogo({
     super.key,
     required this.requestor,
@@ -161,6 +165,7 @@ class RequestorLogo extends StatelessWidget {
     this.flightKey,
     this.heroTag,
     this.badgeRing,
+    this.mark,
   });
 
   static const double _drawn = 84;
@@ -178,7 +183,21 @@ class RequestorLogo extends StatelessWidget {
               children: [
                 requestorAvatar(requestor, size: _drawn),
                 if (showBadge)
-                  if (badgeRing case final ring?)
+                  if (mark case final mark?)
+                    // As drawn on a logo of 96: 32, 7 past its corner.
+                    Positioned(
+                      right: -7 * _drawn / 96,
+                      bottom: -7 * _drawn / 96,
+                      child: CornerBadge(
+                        icon: mark.icon,
+                        fill: mark.fill,
+                        size: 32 * _drawn / 96,
+                        iconSize: 18 * _drawn / 96,
+                        ring: badgeRing,
+                        ringWidth: 3 * _drawn / 96,
+                      ),
+                    )
+                  else if (badgeRing case final ring?)
                     Positioned(
                       right: -4 * _drawn / 88,
                       bottom: -4 * _drawn / 88,

@@ -130,6 +130,11 @@ class SheetPage extends StatefulWidget {
   final bool bottomInBar;
   final SheetUnderBar? underBar;
 
+  /// Around what scrolls, above the bottom's band, with the controller of
+  /// its scroll view: something that floats over the content there (that
+  /// more is below). Only with a bottom under the content.
+  final Widget Function(ScrollController controller, Widget child)? overScroll;
+
   /// Content that scrolls under the bar: a [child] or [slivers].
   const SheetPage.scroll({
     super.key,
@@ -142,6 +147,7 @@ class SheetPage extends StatefulWidget {
     this.action,
     this.fit = false,
     this.underBar,
+    this.overScroll,
   }) : _body = _PageBody.scroll,
        slotBottom = false,
        bottomInBar = false,
@@ -163,7 +169,8 @@ class SheetPage extends StatefulWidget {
   }) : _body = _PageBody.fill,
        slivers = null,
        fit = false,
-       underBar = null;
+       underBar = null,
+       overScroll = null;
 
   /// A [child] that lays itself out in a [SheetSplit]: only where the sheet
   /// has columns ([useSheetColumns]). No padding, no scroll of its own.
@@ -180,7 +187,8 @@ class SheetPage extends StatefulWidget {
        padding = EdgeInsets.zero,
        slotBottom = false,
        fit = false,
-       underBar = null;
+       underBar = null,
+       overScroll = null;
 
   bool get _scrolls => _body == _PageBody.scroll;
   bool get _split => _body == _PageBody.split;
@@ -191,6 +199,9 @@ class SheetPage extends StatefulWidget {
 
 class _SheetPageState extends State<SheetPage> {
   final _under = ScrollEdgeNotifier();
+
+  /// The scroll view's controller, for [SheetPage.overScroll].
+  ScrollController? _overScroll;
 
   /// Where each button of the bar is drawn (see [_Chrome.sources]).
   final _sources = <BarSpot, BarButtonSource>{};
@@ -204,6 +215,7 @@ class _SheetPageState extends State<SheetPage> {
 
   @override
   void dispose() {
+    _overScroll?.dispose();
     _under.dispose();
     _slot.dispose();
     _past.dispose();
@@ -450,34 +462,28 @@ class _SheetPageState extends State<SheetPage> {
   }
 
   /// [SheetPage.underBar] on the bar's band (the band as it is with
-  /// content under it), with the band's line under it instead of under the
-  /// bar: it covers that line.
+  /// content under it).
   Widget _underBar(Widget row) {
     final palette = YiviPalette.of(context);
-    final line = 1 / MediaQuery.devicePixelRatioOf(context);
     return CompactBarDropIn(
       shown: _underBarShown,
       // Who gives the card opens their page.
       interactive: true,
       bar: (t) => Opacity(
         opacity: t,
-        child: Transform.translate(
-          offset: Offset(0, -line),
-          child: DecoratedBox(
-            key: const Key("glass_sheet_under_bar"),
-            decoration: BoxDecoration(
-              color: ScrollEdgeBand.fill(palette, base: palette.sheet),
-              border: Border(bottom: ScrollEdgeBand.lineSide(context)),
+        child: DecoratedBox(
+          key: const Key("glass_sheet_under_bar"),
+          decoration: BoxDecoration(
+            color: ScrollEdgeBand.fill(palette, base: palette.sheet),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              YiviSpace.x16,
+              4,
+              YiviSpace.x16,
+              10,
             ),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                YiviSpace.x16,
-                line + 4,
-                YiviSpace.x16,
-                10,
-              ),
-              child: row,
-            ),
+            child: row,
           ),
         ),
       ),
@@ -542,19 +548,7 @@ class _SheetPageState extends State<SheetPage> {
           ),
         )
       else ...[
-        Expanded(
-          // Cut off where the bottom (a note, the buttons) starts, so the
-          // content doesn't run on under it as text over text; open at the
-          // top, where it goes on under the header.
-          child: OpenTop(
-            child: SheetScrollView(
-              padding: padding,
-              clearBottom: false,
-              slivers: slivers,
-              child: child,
-            ),
-          ),
-        ),
+        Expanded(child: _overBottom(padding, slivers, child)),
         SheetBottomBar(child: bottom),
       ],
     ];
@@ -564,6 +558,26 @@ class _SheetPageState extends State<SheetPage> {
 /// The body of a page whose bottom bar shows the slot's buttons
 /// ([SheetPage.slotBottom]).
 extension on _SheetPageState {
+  /// What scrolls above the bottom's band: cut off where the bottom (a
+  /// note, the buttons) starts, so the content doesn't run on under it as
+  /// text over text; open at the top, where it goes on under the header.
+  Widget _overBottom(EdgeInsets padding, List<Widget>? slivers, Widget? child) {
+    final over = widget.overScroll;
+    final controller = over == null
+        ? null
+        : (_overScroll ??= ScrollController());
+    final scroll = OpenTop(
+      child: SheetScrollView(
+        controller: controller,
+        padding: padding,
+        clearBottom: false,
+        slivers: slivers,
+        child: child,
+      ),
+    );
+    return over == null ? scroll : over(controller!, scroll);
+  }
+
   List<Widget> _slotBody(EdgeInsets padding, Widget child) {
     SheetAction? latest(SheetAction? a, SheetAction? Function() now) =>
         a == null || !a.enabled
@@ -636,6 +650,7 @@ class SheetScrollView extends StatelessWidget {
 
   /// Ends clear of the home indicator; off when a button sits under it.
   final bool clearBottom;
+  final ScrollController? controller;
 
   const SheetScrollView({
     super.key,
@@ -643,6 +658,7 @@ class SheetScrollView extends StatelessWidget {
     this.slivers,
     this.padding = EdgeInsets.zero,
     this.clearBottom = true,
+    this.controller,
   }) : assert((child == null) != (slivers == null), "child or slivers");
 
   /// Room between the header and the content at rest.
@@ -661,6 +677,7 @@ class SheetScrollView extends StatelessWidget {
         report: fit.report,
         padding: inset,
         child: SingleChildScrollView(
+          controller: controller,
           physics: physics,
           clipBehavior: Clip.none,
           padding: inset,
@@ -670,6 +687,7 @@ class SheetScrollView extends StatelessWidget {
     }
     return switch (slivers) {
       final slivers? => CustomScrollView(
+        controller: controller,
         physics: physics,
         clipBehavior: Clip.none,
         slivers: [
@@ -680,6 +698,7 @@ class SheetScrollView extends StatelessWidget {
         ],
       ),
       null => SingleChildScrollView(
+        controller: controller,
         physics: physics,
         clipBehavior: Clip.none,
         padding: inset,

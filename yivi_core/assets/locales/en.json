@@ -147,6 +147,14 @@
         "how": "How you got it",
         "what": "What you got"
       }
+    },
+    "hero": {
+      "shared": "You shared data with",
+      "received-0": "You got {count} cards from",
+      "received-1": "You got {count} card from",
+      "received-2": "You got {count} cards from",
+      "signed": "You signed for",
+      "deleted": "You deleted data from"
     }
   },
   "arrow_back": {
@@ -716,7 +724,11 @@
         "residencepermit": "Read from your residence permit's chip"
       }
     },
-    "unknown_issuer": "Issuer not known to Yivi"
+    "unknown_issuer": "Issuer not known to Yivi",
+    "hero": {
+      "add_one": "Add card from",
+      "add_many": "Add {count} cards from"
+    }
   },
   "email_issuance": {
     "enter_email": {
@@ -1588,11 +1600,6 @@
       "add_card": "Add a card",
       "stop": "Don't share"
     },
-    "title": {
-      "share": "Share with {requestor}?",
-      "sign": "Sign for {requestor}?",
-      "share_receive": "Share with {requestor}?"
-    },
     "offer": {
       "add": "Add",
       "add_many": "Add {count} cards",
@@ -1669,7 +1676,9 @@
       "review": "See what you share",
       "review_sign": "See what you sign",
       "heading": "{requestor} asks for data you don't have yet",
-      "choose_one": "Choose a card"
+      "choose_one": "Choose a card",
+      "section_one": "First add this card",
+      "section_many": "First add these cards"
     },
     "blocked": {
       "line": "You share nothing",
@@ -1681,7 +1690,10 @@
       "heading_renew": "{requestor} asks for a card you can't renew here",
       "heading_many": "{requestor} asks for cards you can't add here",
       "reopen": "Then open this request again.",
-      "get_first": "Get it from {issuer} first."
+      "get_first": "Get it from {issuer} first.",
+      "section_one": "You can't add this card here",
+      "section_renew": "You can't renew this card here",
+      "section_many": "You can't add these cards here"
     },
     "addpicker": {
       "title": "Choose what to add",
@@ -1726,12 +1738,16 @@
       "button": "Mail {requestor}"
     },
     "party_line": {
-      "yivi": "Yivi knows this party",
-      "eu": "This party is verified in the EU",
-      "anchor": "This party is verified by {anchor}",
-      "confirmed": "This party's identity is confirmed",
-      "unknown": "Yivi does not know this party",
       "unevaluated": "About this party"
+    },
+    "hero": {
+      "share": "Share data with",
+      "share_receive": "Share data with",
+      "sign": "Sign for",
+      "missing": "You're still missing data for"
+    },
+    "party_short": {
+      "yivi": "Known party"
     }
   },
   "contact_sheet": {

@@ -183,6 +183,21 @@ class IssueSheetKeys {
   GlobalKey title(String page) =>
       _titles[page] ??= GlobalKey(debugLabel: "issue_title_$page");
 
+  final _fans = <(int, int), List<GlobalKey>>{};
+  final _fanned = <int>{};
+
+  /// Where each of the [count] cards offered by [sessionId] is drawn in the
+  /// offer's fan, to fly from into "Success".
+  List<GlobalKey> fan(int sessionId, int count) =>
+      _fans[(sessionId, count)] ??= [
+        for (var i = 0; i < count; i++)
+          GlobalKey(debugLabel: "sheet_fan_${sessionId}_$i"),
+      ];
+
+  /// Whether the offer of [sessionId] is shown for the first time: its
+  /// cards fan out then, not again when its page comes back.
+  bool firstFan(int sessionId) => _fanned.add(sessionId);
+
   List<Credential>? _addedFor;
   List<GlobalKey> _added = const [];
 

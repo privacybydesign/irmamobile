@@ -22,21 +22,22 @@ class MoreCueRows extends StatelessWidget {
   Widget build(BuildContext context) => child;
 }
 
-/// A list longer than the room above the button: the content ([child], a
-/// scroll view driven by [controller]) fades into the page's ground over
-/// the last 64 pt above the button's bar, and a pill says how many shared
-/// values ([MoreCueRows]) still start below that ("Nog 4 gegevens ↓"). A
-/// tap on the pill scrolls a screen on, less about 320 pt so the last row
-/// seen stays in sight; with less motion it jumps.
+/// A list longer than the room above the button: over the content
+/// ([child], a scroll view driven by [controller]), just above the button's
+/// band, a pill says how many shared values ([MoreCueRows]) still start
+/// below what is seen ("Nog 4 gegevens ↓"). The content itself is cut off
+/// straight at the band; nothing fades. A tap on the pill scrolls a screen
+/// on, less about 320 pt so the last row seen stays in sight; with less
+/// motion it jumps.
 ///
-/// Neither is there when everything fits, nor at the end of the list; the
-/// pill not when no value is left below. The count changes as the list
-/// scrolls, without being announced.
+/// It is not there when everything fits, nor at the end of the list, nor
+/// when no value is left below. The count changes as the list scrolls,
+/// without being announced.
 class MoreCue extends StatefulWidget {
   final ScrollController controller;
 
   /// How far up from the bottom of this the room above the button ends:
-  /// where the bar is solid.
+  /// the top of the button's band.
   final double bottom;
 
   /// How far above [bottom] the pill sits.
@@ -51,9 +52,6 @@ class MoreCue extends StatefulWidget {
     this.pillGap = 12,
     required this.child,
   });
-
-  /// How high the fade is.
-  static const double fadeHeight = 64;
 
   /// A row whose top is less than this above the room's end is not seen
   /// yet.
@@ -168,8 +166,6 @@ class _MoreCueState extends State<MoreCue> {
 
   @override
   Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
-    final ground = palette.background;
     return NotificationListener<ScrollMetricsNotification>(
       onNotification: (n) {
         if (n.depth == 0) _soon(_refresh);
@@ -183,25 +179,6 @@ class _MoreCueState extends State<MoreCue> {
         child: Stack(
           children: [
             Positioned.fill(child: widget.child),
-            if (_shown)
-              Positioned(
-                key: DisclosureKeys.moreFade,
-                left: 0,
-                right: 0,
-                bottom: widget.bottom,
-                height: MoreCue.fadeHeight,
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [ground.withValues(alpha: 0), ground],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
             if (_shown && _left > 0)
               Positioned(
                 left: 0,
@@ -218,11 +195,13 @@ class _MoreCueState extends State<MoreCue> {
   }
 }
 
-/// "Nog 4 gegevens ↓": white, in the link colour, with a soft shadow. Its
+/// "Nog 4 gegevens ↓": white (in the dark a step lighter than the cards it
+/// floats over), in the link colour, with a soft shadow. Its
 /// text grows at most to [maxTextScale], so at the largest text it stays a
 /// small pill above the button.
 class _Pill extends StatelessWidget {
   static const maxTextScale = 1.5;
+  static const _darkFill = Color(0xFF2C2C2E);
 
   final int count;
   final VoidCallback onTap;
@@ -254,7 +233,7 @@ class _Pill extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 44),
             padding: const EdgeInsets.symmetric(horizontal: 18),
             decoration: BoxDecoration(
-              color: palette.surface,
+              color: palette.isDark ? _darkFill : palette.surface,
               borderRadius: BorderRadius.circular(22),
               boxShadow: const [
                 BoxShadow(

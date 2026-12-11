@@ -122,10 +122,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   /// A phone held upright: the tab bar at the bottom, floating over the tab
-  /// on iOS (with the content fading out under it), docked under it on
-  /// Android, down under the system's buttons or gesture handle.
+  /// on iOS (the content goes on under it), docked under it on Android,
+  /// down under the system's buttons or gesture handle.
   Widget _withTabBar(BuildContext context, HomeTab tab) {
-    final palette = YiviPalette.of(context);
     final padding = MediaQuery.paddingOf(context);
     final docked = HomeNavigation.docked(context);
     final bar = HomeTabBar(
@@ -150,30 +149,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: CardTransitionDrop(child: bar),
           )
         else ...[
-          // Fades the content out under the floating tab bar (and goes with
-          // it when a card opens).
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: 96 + padding.bottom,
-            child: IgnorePointer(
-              child: CardTransitionDrop(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        palette.background.withValues(alpha: 0),
-                        palette.background.withValues(alpha: 0.85),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
           // Clear of a side panel (an unfolded phone); 21 from the sides, as
           // native.
           Positioned(

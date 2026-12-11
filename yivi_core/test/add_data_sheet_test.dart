@@ -36,20 +36,25 @@ import "package:yivi_core/src/screens/add_data/add_data_sheet.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document_scan_host.dart";
 import "package:yivi_core/src/screens/error/session_error_screen.dart";
 import "package:yivi_core/src/screens/error/tx_code_lockout_screen.dart";
+import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
 import "package:yivi_core/src/screens/session/issuance/document_issuance_permission.dart";
 import "package:yivi_core/src/screens/session/issue_flow/issue_sheet.dart";
 import "package:yivi_core/src/screens/session/result/card_pile.dart";
+import "package:yivi_core/src/screens/session/result/issued_flight.dart";
 import "package:yivi_core/src/theme/theme.dart";
 import "package:yivi_core/src/widgets/buttons/close_button.dart";
 import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
+import "package:yivi_core/src/widgets/credential_card/card_fan.dart";
 import "package:yivi_core/src/widgets/credential_card/credential_type_thumbnail.dart";
 import "package:yivi_core/src/widgets/feedback/spinner.dart";
+import "package:yivi_core/src/widgets/flight/flight.dart";
 import "package:yivi_core/src/widgets/input/search_input.dart";
 import "package:yivi_core/src/widgets/input/unfocus_on_tap_outside.dart";
 import "package:yivi_core/src/widgets/layout/legacy_material_bridge.dart";
 import "package:yivi_core/src/widgets/sheet/sheet.dart";
 import "package:yivi_core/src/widgets/sheet/sheet_layout.dart";
+import "package:yivi_core/src/widgets/surfaces/party_avatar.dart";
 
 import "helpers/credential_factory.dart";
 import "support/onboarding_v2_harness.dart";
@@ -798,7 +803,10 @@ void main() {
       nested.add(issuance(SessionStatus.requestPermission));
       await tester.pumpAndSettle();
       final hero = tester.widget<CredentialCardArt>(
-        find.byKey(const Key("issuance_hero")),
+        find.descendant(
+          of: find.byKey(const Key("issuance_hero")),
+          matching: find.byType(CredentialCardArt),
+        ),
       );
       expect(hero.placeholders, isFalse);
       expect(hero.credential.attributes, personalCard.attributes);
@@ -971,9 +979,21 @@ void main() {
         of: offer,
         matching: find.byKey(const Key("issuance_hero")),
       );
-      expect(tester.getSize(hero).width, 312);
+      // The card, with who gives it on its corner.
+      expect(tester.getSize(hero), CardFan.sizeFor(1));
       expect(
-        find.descendant(of: offer, matching: find.text("Add Personal data")),
+        find.descendant(of: hero, matching: find.byType(PartyAvatar)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: offer, matching: find.text("Add card from")),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key("issuance_title")),
+          matching: find.text("Your Municipality"),
+        ),
         findsOneWidget,
       );
       final source = find.descendant(
@@ -981,13 +1001,17 @@ void main() {
         matching: find.byKey(const Key("issuance_source")),
       );
       expect(
-        find.descendant(of: source, matching: find.textContaining("Issued by")),
-        findsOneWidget,
-      );
-      expect(
         find.descendant(
           of: source,
-          matching: find.textContaining("Your Municipality"),
+          matching: find.textContaining("Known party"),
+        ),
+        findsOneWidget,
+      );
+      // The card's block starts with its picture and name.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key("issuance_card_0")),
+          matching: find.text("Personal data"),
         ),
         findsOneWidget,
       );
@@ -1044,7 +1068,7 @@ void main() {
       expect(find.byKey(const Key("issuance_trust_wash")), findsNothing);
     });
 
-    testWidgets("several cards: the pile, a head per card, Add 2 cards", (
+    testWidgets("several cards: the fan, a head per card, Add 2 cards", (
       tester,
     ) async {
       await toOffer(tester, [
@@ -1064,27 +1088,31 @@ void main() {
       final offer = find.byKey(const Key("sheet_issuance"));
       expect(
         find.descendant(of: offer, matching: find.byType(CardPile)),
-        findsOneWidget,
+        findsNothing,
       );
-      expect(find.text("Add 2 cards"), findsWidgets);
-      expect(find.text("This goes in your app"), findsNothing);
+      expect(
+        tester.getSize(find.byKey(const Key("issuance_hero"))),
+        CardFan.sizeFor(2),
+      );
+      expect(find.text("Add 2 cards from"), findsOneWidget);
+      expect(find.text("This goes in your app"), findsOneWidget);
       for (final (i, name) in ["Personal data", "Address"].indexed) {
         final card = find.byKey(Key("issuance_card_$i"));
         expect(
           find.descendant(
             of: card,
             matching: find.byWidgetPredicate(
-              (w) => w is Text && w.data == name && w.style?.fontSize == 15,
+              (w) => w is Text && w.data == name && w.style?.fontSize == 16,
             ),
           ),
           findsOne,
         );
       }
-      // The pile's cards count as offered cards; the heads' pictures not.
+      // The fan's cards count as offered cards; the heads' pictures not.
       final big = find.descendant(
         of: offer,
         matching: find.byWidgetPredicate(
-          (w) => w is CredentialCardArt && w.width >= 50,
+          (w) => w is CredentialCardArt && w.width >= 100,
         ),
       );
       expect(big, findsNWidgets(2));
@@ -1095,6 +1123,59 @@ void main() {
         ),
         findsOne,
       );
+    });
+
+    testWidgets("a short offer: no pill", (tester) async {
+      await toOffer(tester, [
+        testCredential(
+          type: "pbdf.gemeente.personalData",
+          hash: "issued-personal",
+          name: "Personal data",
+          attributes: [stringAttr("Name", "Anna")],
+        ),
+      ]);
+      expect(find.byKey(DisclosureKeys.more), findsNothing);
+    });
+
+    testWidgets("a long offer: the pill, 12 above the button's band; at "
+        "the end it is gone", (tester) async {
+      await toOffer(tester, [
+        for (var n = 0; n < 5; n++)
+          testCredential(
+            type: "pbdf.gemeente.personalData",
+            hash: "issued-$n",
+            name: "Card $n",
+            attributes: [
+              for (var f = 0; f < 5; f++) stringAttr("Field $f", "v $n.$f"),
+            ],
+          ),
+      ]);
+      final more = find.byKey(DisclosureKeys.more);
+      expect(more, findsOneWidget);
+      final text = tester
+          .widget<Text>(find.descendant(of: more, matching: find.byType(Text)))
+          .data!;
+      expect(text, matches(RegExp(r"^\d+ more items$")));
+      final add = find.byKey(const Key("sheet_issue_add"));
+      expect(tester.getRect(more).bottom, lessThan(tester.getRect(add).top));
+      // A tap scrolls on.
+      final position = tester
+          .state<ScrollableState>(
+            find
+                .ancestor(
+                  of: find.byKey(const Key("issuance_title")),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          )
+          .position;
+      expect(position.pixels, 0);
+      await tester.tap(more);
+      await tester.pumpAndSettle();
+      expect(position.pixels, greaterThan(0));
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      expect(more, findsNothing);
     });
 
     testWidgets("a document read from its chip: the check on the card, the "
@@ -1126,6 +1207,81 @@ void main() {
             .widget<Text>(find.byKey(const Key("glass_sheet_title")).last)
             .data,
         "Success",
+      );
+    });
+
+    testWidgets("Add: the fan's cards fly into the pile on Success, the "
+        "first card in front; the check pops on as it lands", (tester) async {
+      addTearDown(Flight.reset);
+      addTearDown(IssuedFlight.reset);
+      final cards = [
+        for (final n in ["a", "b", "c"])
+          testCredential(
+            type: "pbdf.gemeente.personalData",
+            hash: "issued-$n",
+            name: "Card $n",
+          ),
+      ];
+      final (_, nested) = await openWebsite(tester);
+      comeBack(tester);
+      SessionState state(SessionStatus status) => SessionState(
+        id: _nestedId,
+        protocol: "irma",
+        type: SessionType.issuance,
+        status: status,
+        requestor: _party("Your Municipality"),
+        offeredCredentials: cards,
+      );
+      nested.add(state(SessionStatus.requestPermission));
+      // The cards fan out as the offer comes in.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key("card_fan_badge")), findsOneWidget);
+      expect(Flight.isFlying, isFalse);
+
+      await tester.tap(find.byKey(const Key("sheet_issue_add")));
+      await tester.pump();
+      expect(IssuedFlight.pending, isTrue);
+      nested.add(state(SessionStatus.success));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(Flight.isFlying, isTrue);
+      expect(IssuedFlight.pending, isFalse);
+      // The check waits for the front card.
+      final check = find.byKey(const Key("received_check"));
+      expect(
+        tester
+            .widget<Transform>(
+              find.ancestor(of: check, matching: find.byType(Transform)).first,
+            )
+            .transform
+            .entry(0, 0),
+        0,
+      );
+      await tester.pumpAndSettle();
+      expect(Flight.isFlying, isFalse);
+      expect(Flight.hidden.value, isEmpty);
+      // The first card of the offer lies in front: the last one drawn.
+      final pile = find.descendant(
+        of: find.byType(CardPile),
+        matching: find.byType(CredentialCardArt),
+      );
+      expect(pile, findsNWidgets(3));
+      expect(
+        tester.widget<CredentialCardArt>(pile.last).credential.hash,
+        "issued-a",
+      );
+      expect(
+        tester
+            .widget<Transform>(
+              find.ancestor(of: check, matching: find.byType(Transform)).first,
+            )
+            .transform
+            .entry(0, 0),
+        moreOrLessEquals(1, epsilon: 0.01),
       );
     });
 
@@ -1167,7 +1323,7 @@ void main() {
       comeBack(tester);
       nested.add(issuance(SessionStatus.requestPermission));
       await tester.pumpAndSettle();
-      expect(find.text("Add Personal data"), findsWidgets);
+      expect(find.text("Add card from"), findsOneWidget);
       expect(find.byKey(const Key("issuance_source")), findsOneWidget);
       await tester.tap(find.byKey(const Key("sheet_issue_add")));
       await tester.pump();

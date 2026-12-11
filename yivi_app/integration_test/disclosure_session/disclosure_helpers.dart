@@ -4,7 +4,7 @@ import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/screens/activity/activity_tab.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_flow.dart";
-import "package:yivi_core/src/screens/session/requestor/party_header.dart";
+import "package:yivi_core/src/screens/session/requestor/party_hero.dart";
 import "package:yivi_core/src/screens/session/result/disclosure_feedback_screen.dart";
 import "package:yivi_core/src/screens/session/session_screen.dart";
 import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
@@ -156,9 +156,9 @@ Future<void> evaluateFeedback(
 }
 
 /// Checks who asks on the share screen: the header at the top of the add
-/// step and the overview ([PartyHeader]): the heading names the requestor,
-/// and its line says whether Yivi knows it ("Yivi knows this party", "Yivi
-/// does not know this party"); and the red wash behind the page for a
+/// step and the overview ([PartyHero]): the heading names the requestor,
+/// and its line says whether Yivi knows it ("Known party", "Not known by
+/// Yivi"); and the red wash behind the page for a
 /// requestor nobody vouches for. [requestorHeaderFinder] defaults to the
 /// one header on screen.
 Future<void> evaluateRequestorHeader(
@@ -168,7 +168,7 @@ Future<void> evaluateRequestorHeader(
   required bool isVerified,
 }) async {
   if (onChangePage()) await toOverview(tester);
-  final header = requestorHeaderFinder ?? find.byType(PartyHeader);
+  final header = requestorHeaderFinder ?? find.byType(PartyHero);
   expect(header, findsOneWidget);
   final heading = tester
       .widget<Text>(
@@ -183,7 +183,7 @@ Future<void> evaluateRequestorHeader(
     find.descendant(
       of: find.byKey(const Key("share_party_line")),
       matching: find.textContaining(
-        isVerified ? "Yivi knows this party" : "Yivi does not know this party",
+        isVerified ? "Known party" : "Not known by Yivi",
       ),
     ),
     findsOneWidget,

@@ -11,11 +11,12 @@ import "package:yivi_core/src/screens/session/disclosure/add_picker_page.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_flow.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
 import "package:yivi_core/src/screens/session/models/disclosure_plan_view.dart";
-import "package:yivi_core/src/screens/session/requestor/party_header.dart";
+import "package:yivi_core/src/screens/session/requestor/party_hero.dart";
 import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
 import "package:yivi_core/src/widgets/credential_card/credential_type_thumbnail.dart";
 import "package:yivi_core/src/widgets/flight/flight.dart";
+import "package:yivi_core/src/widgets/surfaces/corner_badge.dart";
 import "package:yivi_core/src/widgets/surfaces/list_row.dart";
 
 import "disclosure_fixtures.dart";
@@ -102,7 +103,8 @@ Finder _row(int i) => find.byKey(Key("add_step_row_$i"));
 Finder _inRow(int i, String text) =>
     find.descendant(of: _row(i), matching: find.text(text));
 
-const _heading = "Webshop vraagt om gegevens die je nog mist";
+/// The hero's grey sentence, above the party's name.
+const _heading = "Je mist nog gegevens voor";
 
 /// Whether the button is the quiet one (closing a request that cannot be
 /// finished) rather than the red one.
@@ -179,12 +181,27 @@ void main() {
       await _pump(tester, _session(ontbreekt()));
       expect(find.byKey(DisclosureKeys.addStep), findsOneWidget);
       // Who asks: the header, no bar with the party at the top.
-      expect(find.byType(PartyHeader), findsOneWidget);
+      expect(find.byType(PartyHero), findsOneWidget);
       expect(find.text(_heading), findsOneWidget);
       expect(
-        find.textContaining("Deze partij is bekend bij Yivi"),
+        tester.widget<Text>(find.byKey(DisclosureKeys.title)).data,
+        "Webshop",
+      );
+      // A screen reader still hears who asks, and for what.
+      expect(
+        find.bySemanticsLabel("Webshop vraagt om gegevens die je nog mist"),
         findsOneWidget,
       );
+      expect(find.textContaining("Bekende partij"), findsOneWidget);
+      // No arrow on the logo: nothing moves yet.
+      expect(
+        find.descendant(
+          of: find.byType(PartyHero),
+          matching: find.byType(CornerBadge),
+        ),
+        findsNothing,
+      );
+      expect(find.text("Voeg eerst dit kaartje toe"), findsOneWidget);
       expect(find.byKey(DisclosureKeys.lead), findsNothing);
       expect(find.byKey(const Key("requestor_compact_bar")), findsNothing);
       // The card drawn, the name and the issuer under it; no row.
@@ -204,12 +221,13 @@ void main() {
         ),
         findsNothing,
       );
-      // 36 under the header.
+      // What to do, 18 under the header, and the card under that.
+      final section = tester.getRect(find.byKey(DisclosureKeys.addSection));
       expect(
-        tester.getRect(_row(1)).top -
-            tester.getRect(find.byType(PartyHeader)).bottom,
-        closeTo(36, 0.5),
+        section.top - tester.getRect(find.byType(PartyHero)).bottom,
+        closeTo(18, 0.5),
       );
+      expect(tester.getRect(_row(1)).top, greaterThanOrEqualTo(section.bottom));
       expect(find.bySemanticsLabel("Voeg E-mailadres toe"), findsOneWidget);
       // The row of a choice that was fine is not there.
       expect(_row(0), findsNothing);
@@ -392,19 +410,15 @@ void main() {
       expect(find.text(_heading), findsOneWidget);
     });
 
-    testWidgets("an unknown party: the wash and the cross; the red button", (
+    testWidgets("an unknown party: the wash and the line; the red button", (
       tester,
     ) async {
       await _pump(tester, _session(ontbreekt(), verified: false));
       expect(find.byKey(DisclosureKeys.trustWash), findsOneWidget);
       expect(
-        find.textContaining("Deze partij is niet bekend bij Yivi"),
-        findsOneWidget,
-      );
-      expect(
         find.descendant(
-          of: find.byType(PartyHeader),
-          matching: find.byIcon(Icons.close_rounded),
+          of: find.byKey(DisclosureKeys.partyLine),
+          matching: find.textContaining("Niet bekend bij Yivi"),
         ),
         findsOneWidget,
       );
@@ -479,9 +493,7 @@ void main() {
         ),
       );
       expect(
-        find.text(
-          "Webshop vraagt om een kaartje dat je hier niet kunt toevoegen",
-        ),
+        find.text("Dit kaartje kun je hier niet toevoegen"),
         findsOneWidget,
       );
       expect(find.byKey(DisclosureKeys.lead), findsNothing);
@@ -517,9 +529,7 @@ void main() {
     testWidgets("revoked and cannot be renewed", (tester) async {
       await _pump(tester, _session(nietvernieuwen()));
       expect(
-        find.text(
-          "Webshop vraagt om een kaartje dat je hier niet kunt vernieuwen",
-        ),
+        find.text("Dit kaartje kun je hier niet vernieuwen"),
         findsOneWidget,
       );
       expect(
@@ -545,7 +555,7 @@ void main() {
         ),
       );
       expect(
-        find.text("Webshop vraagt om kaartjes die je hier niet kunt toevoegen"),
+        find.text("Deze kaartjes kun je hier niet toevoegen"),
         findsOneWidget,
       );
       expect(find.byKey(DisclosureKeys.addPicture), findsNothing);
@@ -562,9 +572,7 @@ void main() {
     testWidgets("signing", (tester) async {
       await _pump(tester, _session(kanniet(), type: SessionType.signature));
       expect(
-        find.text(
-          "Webshop vraagt om een kaartje dat je hier niet kunt toevoegen",
-        ),
+        find.text("Dit kaartje kun je hier niet toevoegen"),
         findsOneWidget,
       );
       expect(find.text("Je ondertekent niets"), findsOneWidget);
@@ -675,7 +683,7 @@ void main() {
     testWidgets("the header: 16 under the close button's row", (tester) async {
       await _pump(tester, _session(ontbreekt()));
       final close = tester.getRect(find.byKey(const Key("session_close")));
-      final header = tester.getRect(find.byType(PartyHeader));
+      final header = tester.getRect(find.byType(PartyHero));
       expect(header.top - close.bottom, closeTo(16, 0.5));
     });
 
@@ -765,7 +773,7 @@ void main() {
       // As the panel's own button: above its bottom inset (16 here).
       expect(b.bottom, closeTo(p.bottom - 16, 1));
       expect(
-        find.descendant(of: panel, matching: find.byType(PartyHeader)),
+        find.descendant(of: panel, matching: find.byType(PartyHero)),
         findsOneWidget,
       );
       expect(
