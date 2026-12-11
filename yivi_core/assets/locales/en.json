@@ -1016,10 +1016,10 @@
         "image_alt": "The back of a residence permit. The three lines at the bottom are highlighted."
       },
       "driving_licence": {
-        "title": "Use the back of your driving licence",
-        "body": "Hold your driving licence in front of the camera and make sure the whole back is clearly visible. Then press Start to begin.",
+        "title": "Use the front of your driving licence",
+        "body": "Hold your driving licence in front of the camera and make sure the whole front is clearly visible. Then press Start to begin.",
         "tip": "Don't hold the driving licence directly under a lamp, it gives less glare.",
-        "image_alt": "The back of a driving licence. The two lines at the bottom are highlighted."
+        "image_alt": "The front of a driving licence, with the photo. The line at the bottom is highlighted."
       }
     },
     "nfc": {

@@ -53,11 +53,6 @@ void main() {
       "Scan residence permit",
       "Use the back of your residence permit",
     ),
-    (
-      DocumentType.drivingLicence,
-      "Scan driving licence",
-      "Use the back of your driving licence",
-    ),
   ]) {
     testWidgets("$documentType: use the back of the card", (tester) async {
       await _pump(tester, documentType: documentType);
@@ -67,6 +62,31 @@ void main() {
       expect(find.textContaining("whole back"), findsOneWidget);
     });
   }
+
+  testWidgets("driving licence: use the front, where its MRZ is", (
+    tester,
+  ) async {
+    await _pump(tester, documentType: DocumentType.drivingLicence);
+
+    expect(find.text("Scan driving licence"), findsOneWidget);
+    expect(find.text("Use the front of your driving licence"), findsOneWidget);
+    expect(find.textContaining("whole front"), findsOneWidget);
+    expect(find.textContaining("back"), findsNothing);
+  });
+
+  testWidgets("driving licence texts say voorkant for the nl locale", (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      documentType: DocumentType.drivingLicence,
+      locale: const Locale("nl", "NL"),
+    );
+
+    expect(find.text("Gebruik de voorkant van je rijbewijs"), findsOneWidget);
+    expect(find.textContaining("hele voorkant"), findsOneWidget);
+    expect(find.textContaining("achterkant"), findsNothing);
+  });
 
   testWidgets("Start and Cancel call their callbacks", (tester) async {
     var started = 0;

@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Fixed
+- The instructions for adding a driving licence said to hold up its back and showed two highlighted lines. The machine readable zone of a Dutch driving licence is one line on the front, so the screen now says to use the front and shows the front with the photo and one highlighted line
 
 ## [8.6.0] - 2026-12-03
 ### Changed

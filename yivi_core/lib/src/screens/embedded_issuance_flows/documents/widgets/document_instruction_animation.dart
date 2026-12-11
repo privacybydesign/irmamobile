@@ -8,7 +8,9 @@ import "../../../../util/test_detection.dart";
 
 /// Code-drawn loop for the document instruction screen: the document floats
 /// inside a camera frame while a scan line passes over its machine readable
-/// zone. A passport is drawn open on the photo page, cards on their back.
+/// zone. A passport is drawn open on the photo page, an ID card and a residence
+/// permit on their back, and a driving licence on its front, where its
+/// one-line MRZ is.
 ///
 /// Follows the NFC scanning-animation convention: the ticker is disabled under
 /// integration tests so `pumpAndSettle` does not hang on the repeating loop.
@@ -111,7 +113,8 @@ class _DocumentInstructionPainter extends CustomPainter {
   int get _mrzLines => switch (documentType) {
     // ID-card format (TD1): an ID card or a residence permit.
     DocumentType.identityCard || DocumentType.residencePermit => 3,
-    DocumentType.passport || DocumentType.drivingLicence => 2,
+    DocumentType.passport => 2,
+    DocumentType.drivingLicence => 1,
   };
 
   @override
@@ -129,10 +132,10 @@ class _DocumentInstructionPainter extends CustomPainter {
     switch (documentType) {
       case DocumentType.passport:
         _paintOpenPassport(canvas, documentRect);
-      case DocumentType.identityCard ||
-          DocumentType.residencePermit ||
-          DocumentType.drivingLicence:
+      case DocumentType.identityCard || DocumentType.residencePermit:
         _paintCardBack(canvas, documentRect);
+      case DocumentType.drivingLicence:
+        _paintCardFront(canvas, documentRect);
     }
 
     _paintScanLine(canvas, documentRect, t);
@@ -232,6 +235,36 @@ class _DocumentInstructionPainter extends CustomPainter {
         rect.top + rect.height * 0.52,
         rect.width * 0.9,
         rect.height * 0.4,
+      ),
+    );
+  }
+
+  void _paintCardFront(Canvas canvas, Rect rect) {
+    _paintPage(canvas, rect, BorderRadius.circular(10));
+    final photo = Rect.fromLTWH(
+      rect.left + rect.width * 0.06,
+      rect.top + rect.height * 0.12,
+      rect.width * 0.26,
+      rect.height * 0.52,
+    );
+    _paintPortrait(canvas, photo);
+    _paintTextLines(
+      canvas,
+      Rect.fromLTWH(
+        photo.right + rect.width * 0.06,
+        photo.top,
+        rect.width * 0.56,
+        photo.height,
+      ),
+      lines: 5,
+    );
+    _paintMrz(
+      canvas,
+      Rect.fromLTWH(
+        rect.left + rect.width * 0.05,
+        rect.top + rect.height * 0.74,
+        rect.width * 0.9,
+        rect.height * 0.18,
       ),
     );
   }

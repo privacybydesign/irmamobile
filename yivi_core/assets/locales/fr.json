@@ -1016,10 +1016,10 @@
         "image_alt": "Le verso d'un titre de séjour. Les trois lignes du bas sont mises en évidence."
       },
       "driving_licence": {
-        "title": "Utilisez le verso de votre permis de conduire",
-        "body": "Tenez votre permis de conduire devant l'appareil photo et veillez à ce que tout le verso soit bien visible. Appuyez ensuite sur Commencer.",
+        "title": "Utilisez le recto de votre permis de conduire",
+        "body": "Tenez votre permis de conduire devant l'appareil photo et veillez à ce que tout le recto soit bien visible. Appuyez ensuite sur Commencer.",
         "tip": "Ne placez pas le permis directement sous une lampe, il y aura moins de reflets.",
-        "image_alt": "Le verso d'un permis de conduire. Les deux lignes du bas sont mises en évidence."
+        "image_alt": "Le recto d'un permis de conduire, avec la photo. La ligne du bas est mise en évidence."
       }
     },
     "nfc": {

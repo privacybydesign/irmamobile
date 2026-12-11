@@ -1016,10 +1016,10 @@
         "image_alt": "De achterkant van een verblijfsvergunning. De drie regels onderaan zijn gemarkeerd."
       },
       "driving_licence": {
-        "title": "Gebruik de achterkant van je rijbewijs",
-        "body": "Houd je rijbewijs voor de camera en zorg dat de hele achterkant goed zichtbaar is. Druk daarna op Start om te beginnen.",
+        "title": "Gebruik de voorkant van je rijbewijs",
+        "body": "Houd je rijbewijs voor de camera en zorg dat de hele voorkant goed zichtbaar is. Druk daarna op Start om te beginnen.",
         "tip": "Leg het rijbewijs niet direct onder een lamp, dan geeft het minder reflectie.",
-        "image_alt": "De achterkant van een rijbewijs. De twee regels onderaan zijn gemarkeerd."
+        "image_alt": "De voorkant van een rijbewijs, met de pasfoto. De regel onderaan is gemarkeerd."
       }
     },
     "nfc": {

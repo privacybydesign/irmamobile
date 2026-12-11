@@ -1016,10 +1016,10 @@
         "image_alt": "Die Rückseite eines Aufenthaltstitels. Die drei Zeilen unten sind markiert."
       },
       "driving_licence": {
-        "title": "Verwenden Sie die Rückseite Ihres Führerscheins",
-        "body": "Halten Sie Ihren Führerschein vor die Kamera und achten Sie darauf, dass die ganze Rückseite gut sichtbar ist. Drücken Sie danach auf Start.",
+        "title": "Verwenden Sie die Vorderseite Ihres Führerscheins",
+        "body": "Halten Sie Ihren Führerschein vor die Kamera und achten Sie darauf, dass die ganze Vorderseite gut sichtbar ist. Drücken Sie danach auf Start.",
         "tip": "Halten Sie den Führerschein nicht direkt unter eine Lampe, dann gibt es weniger Spiegelungen.",
-        "image_alt": "Die Rückseite eines Führerscheins. Die beiden Zeilen unten sind markiert."
+        "image_alt": "Die Vorderseite eines Führerscheins mit dem Passfoto. Die Zeile unten ist markiert."
       }
     },
     "nfc": {
