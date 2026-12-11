@@ -77,6 +77,17 @@ String? builtInIssuerLogo(String? imagePath) {
   return name == null ? null : yiviAsset("ui/issuers/$name");
 }
 
+/// The logo path of the issuer of the card type [credentialId]
+/// (`<scheme>.<issuer>.<card>`) when we have our own drawing of that
+/// issuer's logo ([builtInIssuerLogo] then finds it), else null: for where
+/// only the card type is known (the activity log).
+String? builtInIssuerLogoPathOf(String credentialId) {
+  final parts = credentialId.split(".");
+  if (parts.length < 3) return null;
+  final dir = "${parts[0]}/${parts[1]}";
+  return _builtInIssuerLogos.containsKey(dir) ? "$dir/logo.png" : null;
+}
+
 /// A party's logo as a circle: the share screen's requestor, the other
 /// party in Activity. Without a logo its initial on [partyInitialFill]. A
 /// logo has a thin ring, so a logo on white still reads as a circle on a

@@ -425,6 +425,7 @@ Future<void> issueCredentials(
       inSheet ||
       tester.widget<IssuancePermission>(issuancePageFinder).forRequest != null;
   await tester.tapAndSettle(buttonFinder);
+  if (declineOffer) await confirmStopAddingIfAsked(tester);
 
   await tester.waitUntilDisappeared(issuancePageFinder);
 
@@ -541,6 +542,13 @@ Finder _issuancePage({bool skipOffstage = true}) => find.byWidgetPredicate(
   (w) => w is IssuancePermission || w.key == const Key("sheet_issuance"),
   skipOffstage: skipOffstage,
 );
+
+/// The close button on an offer asks "Stop adding?" first: confirms it,
+/// when it is asked.
+Future<void> confirmStopAddingIfAsked(WidgetTester tester) async {
+  final confirm = find.byKey(const Key("dialog_confirm_button"));
+  if (confirm.evaluate().isNotEmpty) await tester.tapAndSettle(confirm);
+}
 
 /// Finds the card pictures of the credentials offered on the issuance
 /// permission, one per credential: the large card at the top, or each card

@@ -728,6 +728,10 @@
     "hero": {
       "add_one": "Kaartje toevoegen van",
       "add_many": "{count} kaartjes toevoegen van"
+    },
+    "stop": {
+      "title": "Stoppen met toevoegen?",
+      "text": "Er wordt dan niets aan je app toegevoegd."
     }
   },
   "email_issuance": {
@@ -902,8 +906,8 @@
     "pairing": {
       "title": "Extra veiligheidscontrole",
       "instruction": "Vul deze extra verificatiecode in op de website.",
-      "heading": "Vul deze code in op de website",
-      "explanation": "{requestor} toont er een veld voor. Zo wordt deze telefoon aan dat scherm gekoppeld en kan niemand anders je QR-code gebruiken."
+      "explanation": "{requestor} toont er een veld voor. Zo wordt deze telefoon aan dat scherm gekoppeld en kan niemand anders je QR-code gebruiken.",
+      "hero": "Vul deze code in op de website van"
     }
   },
   "session_pin": {

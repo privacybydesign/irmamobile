@@ -427,16 +427,21 @@ class IssueSheetFlow extends ConsumerState<IssueFlowScope>
   /// once it has gone.
   Future<bool> confirmStop({bool closing = true}) async {
     final d = now.adding;
-    if (d == null || !now.started) return true;
+    if (!now.started) return true;
     final stop =
         await showDialog<bool>(
           context: context,
           builder: (dialogContext) => YiviDialog(
             cardKey: const Key("sheet_stop_dialog"),
-            title: context.tr("share.sheet.stop_title", {
-              "name": inSentenceAt(context, d.name),
-            }),
-            message: host.stopText(),
+            // Without a type picked first (a scanned QR) there is no name.
+            title: d == null
+                ? context.tr("issuance.stop.title")
+                : context.tr("share.sheet.stop_title", {
+                    "name": inSentenceAt(context, d.name),
+                  }),
+            message: d == null
+                ? context.tr("issuance.stop.text")
+                : host.stopText(),
             actions: [
               PillButton(
                 key: const Key("sheet_stop_confirm"),

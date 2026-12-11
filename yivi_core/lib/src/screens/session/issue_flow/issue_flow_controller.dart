@@ -175,16 +175,18 @@ final class IssueFlowState {
   /// Adding has started: closing asks first. Not on the details, where
   /// nothing has happened yet, and not once the card is in.
   bool get started =>
-      adding != null &&
       added == null &&
-      stack.any(
-        (s) =>
-            s is WebsiteStep ||
-            s is ContactStep ||
-            s is DocumentStepPage ||
-            s is IssueSessionStep ||
-            s is PinStep,
-      );
+      (adding == null
+          // A session taken without a type picked first (a scanned QR).
+          ? standalone && sessionId != null
+          : stack.any(
+              (s) =>
+                  s is WebsiteStep ||
+                  s is ContactStep ||
+                  s is DocumentStepPage ||
+                  s is IssueSessionStep ||
+                  s is PinStep,
+            ));
 
   IssueFlowState copyWith({
     List<IssueStep>? stack,

@@ -8,6 +8,7 @@ import "../../providers/irma_repository_provider.dart";
 import "../../providers/waiting_request_provider.dart";
 import "../../theme/yivi_space.dart";
 import "../../util/i18n.dart";
+import "../../widgets/feedback/spinner.dart";
 import "../../widgets/sheet/sheet.dart";
 import "../data/wallet/issuance_flight.dart";
 import "../pin/pin_entry.dart";
@@ -24,8 +25,8 @@ import "scanner_screen.dart";
 /// does, so the issuance goes on in the sheet.
 final lockScannerSheetHolds = ValueNotifier<bool>(false);
 
-/// The QR scanner of the lock screen, as a sheet that goes on after the
-/// scan:
+/// The QR scanner as a sheet that goes on after the scan. From the lock
+/// screen:
 /// 1. the scanner;
 /// 2. "Unlock Yivi": who the request is from, as far as Yivi knows before
 ///    the PIN, and the PIN pad;
@@ -36,6 +37,10 @@ final lockScannerSheetHolds = ValueNotifier<bool>(false);
 /// A disclosure or signature goes full screen after the PIN: the sheet
 /// closes as the app unlocks, and the session screen opens as it always
 /// does.
+///
+/// From the home screen (unlocked) there is no PIN page: an issuance goes
+/// on in the sheet at once, anything else closes the sheet and opens as it
+/// always does.
 class LockScannerSheet extends ConsumerStatefulWidget {
   const LockScannerSheet({super.key});
 
@@ -50,8 +55,12 @@ class _LockScannerSheetState extends ConsumerState<LockScannerSheet> {
   IssueFlowController get _flow =>
       ref.read(issueFlowProvider(_config).notifier);
 
-  /// The scanned pointer, waiting for the PIN.
+  /// The scanned pointer: waiting for the PIN, or an issuance that goes on
+  /// in this sheet.
   Pointer? _scanned;
+
+  /// The app was locked at the scan: the PIN comes first.
+  bool _unlock = false;
 
   /// The scan is an issuance: it goes on in this sheet after the PIN.
   bool get _issuance {
@@ -85,14 +94,43 @@ class _LockScannerSheetState extends ConsumerState<LockScannerSheet> {
   // ---------- the scan and the PIN ----------
 
   void _onScanned(Pointer pointer) {
-    ref.read(pendingPointerQueueProvider).put(pointer);
-    setState(() => _scanned = pointer);
-    if (_issuance) {
-      // Takes the session that starts on unlock, and keeps the lock
-      // overlay (this sheet's home) until the issuance is over.
-      _flow.takeSession();
-      lockScannerSheetHolds.value = true;
+    // One scan a sheet: the camera is still there under the next page.
+    if (_scanned != null) return;
+    final locked = ref.read(appLockedProvider);
+    final issuance =
+        pointer is SessionPointer && pointer.kind == SessionKind.issuing;
+    if (!locked && !issuance) {
+      // Unlocked, the session has its own screen: the sheet goes.
+      Navigator.of(context).pop();
+      ref.read(pendingPointerQueueProvider).put(pointer);
+      return;
     }
+    setState(() {
+      _scanned = pointer;
+      _unlock = locked;
+    });
+    if (issuance) {
+      // Takes the session that starts (on unlock, or now); from the lock
+      // screen it keeps the lock overlay (this sheet's home) until the
+      // issuance is over.
+      _flow.takeSession();
+      if (locked) {
+        lockScannerSheetHolds.value = true;
+      } else {
+        _closeUnlessTaken();
+      }
+    }
+    ref.read(pendingPointerQueueProvider).put(pointer);
+  }
+
+  /// The session starts right away. Should it not come here (another
+  /// session was going), it has its own screen: the sheet goes.
+  void _closeUnlessTaken() {
+    Future<void>.delayed(const Duration(seconds: 2), () {
+      if (mounted && !ref.read(issueFlowProvider(_config)).hasSession) {
+        _close();
+      }
+    });
   }
 
   /// Back to the scanner: the scan is dropped, so nothing starts.
@@ -134,15 +172,17 @@ class _LockScannerSheetState extends ConsumerState<LockScannerSheet> {
     lockScannerSheetHolds.value = false;
   }
 
-  /// Closing with a scan waiting asks first, and drops the scan.
-  Future<bool> _confirmClose() async {
+  /// Closing with a scan waiting asks first, and drops the scan; so does
+  /// closing on an issuance that is going.
+  Future<bool> _confirmClose(IssueSheetFlow flow) async {
     final stop =
         ref.read(issueFlowProvider(_config)).added != null ||
-        !ref.read(appLockedProvider) ||
-        await confirmStopWaitingRequest(
-          context,
-          ref.read(waitingRequestProvider).value,
-        );
+        (ref.read(appLockedProvider)
+            ? await confirmStopWaitingRequest(
+                context,
+                ref.read(waitingRequestProvider).value,
+              )
+            : await flow.confirmStop());
     if (stop && mounted) {
       if (ref.read(appLockedProvider)) {
         ref.read(pendingPointerQueueProvider).clear();
@@ -164,13 +204,8 @@ class _LockScannerSheetState extends ConsumerState<LockScannerSheet> {
         _close();
         return;
       }
-      // The session starts right after the unlock. Should it not come here
-      // (another session was going), it has its own screen: the sheet goes.
-      Future<void>.delayed(const Duration(seconds: 2), () {
-        if (mounted && !ref.read(issueFlowProvider(_config)).hasSession) {
-          _close();
-        }
-      });
+      // The session starts right after the unlock.
+      _closeUnlessTaken();
     });
 
     return IssueFlowScope(
@@ -184,7 +219,7 @@ class _LockScannerSheetState extends ConsumerState<LockScannerSheet> {
       ),
       builder: (context, flow) => SheetConfirmDismiss(
         ask: _scanned != null,
-        confirm: _confirmClose,
+        confirm: () => _confirmClose(flow),
         child: SheetPages(
           onBack: flow.now.hasSession ? flow.back : _back,
           pages: [
@@ -196,10 +231,21 @@ class _LockScannerSheetState extends ConsumerState<LockScannerSheet> {
                 child: ScannerScreen(onScanned: _onScanned),
               ),
             ),
-            if (_scanned != null)
+            if (_scanned != null && _unlock)
               KeyedSubtree(
                 key: const ValueKey("unlock"),
                 child: _UnlockPage(onBack: _back),
+              )
+            // Scanned while unlocked: the issuance is on its way.
+            else if (_scanned != null && !flow.now.hasSession)
+              KeyedSubtree(
+                key: const ValueKey("starting"),
+                child: SheetPage.fill(
+                  key: const Key("scanner_sheet_starting"),
+                  title: SheetTitle(context.tr("qr_scanner.title")),
+                  exits: SheetExits(onBack: _back),
+                  child: const Center(child: Spinner()),
+                ),
               ),
             ...issueFlowPages(flow),
           ],

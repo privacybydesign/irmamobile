@@ -5,6 +5,7 @@ import "../../models/credential.dart";
 import "../../models/log_entry.dart";
 import "../../theme/yivi_palette.dart";
 import "../../util/string.dart";
+import "../../widgets/surfaces/party_avatar.dart";
 
 /// What happened in a log entry.
 enum ActivityKind {
@@ -202,7 +203,10 @@ class ActivityEntry {
         return ActivityEntry._(
           log: log,
           kind: kind,
-          party: _partyOr(issuance.issuer, issuance.credentials),
+          party: _withIssuerLogo(
+            _partyOr(issuance.issuer, issuance.credentials),
+            issuance.credentials,
+          ),
           sections: sections([
             (ActivityRole.received, issuance.credentials),
             (ActivityRole.sharedToReceive, issuance.disclosedCredentials),
@@ -242,6 +246,27 @@ class ActivityEntry {
           sections: sections([(ActivityRole.deleted, removed)]),
         );
     }
+  }
+
+  /// [party] with our own drawing of the logo of the issuer of the first
+  /// of [credentials], when we have one: the logo the user saw when adding
+  /// the card (the issuance screen shows the card's issuer).
+  static ActivityParty _withIssuerLogo(
+    ActivityParty party,
+    List<LogCredential> credentials,
+  ) {
+    final first = credentials.firstOrNull;
+    final path = first == null
+        ? null
+        : builtInIssuerLogoPathOf(first.credentialId);
+    if (path == null) return party;
+    return ActivityParty(
+      name: party.name,
+      logoPath: path,
+      verified: party.verified,
+      host: party.host,
+      trusted: party.trusted,
+    );
   }
 
   /// The party, or else the issuer of the first card (an issuance whose

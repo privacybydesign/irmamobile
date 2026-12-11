@@ -15,6 +15,7 @@ import "package:yivi_core/src/providers/session_state_provider.dart";
 import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 import "package:yivi_core/src/screens/session/call_info_screen.dart";
 import "package:yivi_core/src/screens/session/pairing_required.dart";
+import "package:yivi_core/src/screens/session/requestor/party_hero.dart";
 import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
 import "package:yivi_core/src/screens/session/result/card_pile.dart";
 import "package:yivi_core/src/screens/session/result/disclosure_feedback_screen.dart";
@@ -699,7 +700,11 @@ void main() {
       settle: false,
     );
 
-    expect(find.text("Enter this code on the website"), findsOneWidget);
+    expect(find.text("Enter this code on the website of"), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const Key("pairing_heading"))).data,
+      "Webshop",
+    );
     expect(
       find.textContaining("Webshop shows a field for it."),
       findsOneWidget,
@@ -719,13 +724,13 @@ void main() {
     );
 
     // The shield and the general instruction, not an empty card.
-    expect(find.byType(RequestorCard), findsNothing);
+    expect(find.byType(PartyHero), findsNothing);
     expect(find.byIcon(Icons.verified_user_rounded), findsOneWidget);
     expect(find.textContaining("shows a field for it"), findsNothing);
     expect(find.byKey(const Key("pairing_code_box_3")), findsOneWidget);
   });
 
-  testWidgets("pairing: a named requestor has its card", (tester) async {
+  testWidgets("pairing: a named requestor is the hero", (tester) async {
     await _pump(
       tester,
       PairingRequired(
@@ -735,7 +740,8 @@ void main() {
       ),
       settle: false,
     );
-    expect(find.byType(RequestorCard), findsOneWidget);
+    expect(find.byType(PartyHero), findsOneWidget);
+    expect(find.byType(RequestorCard), findsNothing);
     expect(find.byIcon(Icons.verified_user_rounded), findsNothing);
   });
 }

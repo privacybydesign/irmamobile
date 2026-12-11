@@ -9,12 +9,14 @@ import "../../util/i18n.dart";
 import "../../util/pushed_routes.dart";
 import "../../widgets/surfaces/icon_square.dart";
 import "layout/session_scaffold.dart";
+import "requestor/party_hero.dart";
 import "requestor/requestor_card.dart";
 import "requestor/requestor_trust_page.dart";
 
-/// The pairing code to type on the website: who asks for it (or a shield
-/// when that is not known), what to do, the code in four large boxes, and
-/// a spinner while the website has not confirmed it.
+/// The pairing code to type on the website: who asks for it, as the hero
+/// of the share screen ("Enter this code on the website of" and the name;
+/// a shield when that is not known), why, and the code in four large
+/// boxes.
 class PairingRequired extends StatefulWidget {
   final String pairingCode;
   final TrustedParty? requestor;
@@ -61,19 +63,22 @@ class _PairingRequiredState extends State<PairingRequired> {
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
-            YiviSpace.x32,
+            YiviSpace.x16,
             YiviSpace.x24,
-            YiviSpace.x32,
+            YiviSpace.x16,
             YiviSpace.x32,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (who != null)
-                // Who asks, as on the share screen; the card opens their page.
-                RequestorCard(
+                // Who asks, as on the share screen: the logo and the line
+                // open their page.
+                PartyHero(
                   requestor: who,
-                  logoHeroTag: requestorLogoHeroTag(who),
+                  sentence: context.tr("session.pairing.hero"),
+                  lead: instruction,
+                  headingKey: const Key("pairing_heading"),
                   onInfo: () => pushRequestorTrustPage(
                     context: context,
                     requestor: who,
@@ -82,7 +87,7 @@ class _PairingRequiredState extends State<PairingRequired> {
                     routes: _routes,
                   ),
                 )
-              else
+              else ...[
                 ExcludeSemantics(
                   child: IconSquare(
                     icon: Icons.verified_user_rounded,
@@ -94,29 +99,13 @@ class _PairingRequiredState extends State<PairingRequired> {
                     side: edge,
                   ),
                 ),
-              const SizedBox(height: YiviSpace.x24),
-              if (who != null) ...[
-                Semantics(
-                  header: true,
-                  child: Text(
-                    context.tr("session.pairing.heading"),
-                    key: const Key("pairing_heading"),
-                    textAlign: TextAlign.center,
-                    style: palette.titleStep.copyWith(color: palette.text),
-                  ),
+                const SizedBox(height: YiviSpace.x24),
+                Text(
+                  instruction,
+                  textAlign: TextAlign.center,
+                  style: palette.body(16).copyWith(height: 24 / 16),
                 ),
-                const SizedBox(height: YiviSpace.x12),
               ],
-              Text(
-                instruction,
-                textAlign: TextAlign.center,
-                style: palette
-                    .body(who == null ? 16 : 15)
-                    .copyWith(
-                      height: who == null ? 24 / 16 : 22 / 15,
-                      color: who == null ? null : palette.heading,
-                    ),
-              ),
               const SizedBox(height: YiviSpace.x32),
               // Read out as one code, character by character.
               Semantics(

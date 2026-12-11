@@ -728,6 +728,10 @@
     "hero": {
       "add_one": "Karte hinzufügen von",
       "add_many": "{count} Karten hinzufügen von"
+    },
+    "stop": {
+      "title": "Hinzufügen abbrechen?",
+      "text": "Dann wird nichts zu deiner App hinzugefügt."
     }
   },
   "email_issuance": {
@@ -902,8 +906,8 @@
     "pairing": {
       "title": "Zusätzliche Sicherheitsprüfung",
       "instruction": "Geben Sie diesen Bestätigungscode auf der Webseite ein, um die Sicherheit zu erhöhen.",
-      "heading": "Gib diesen Code auf der Website ein",
-      "explanation": "{requestor} zeigt dafür ein Feld an. So wird dieses Telefon mit dem Bildschirm verbunden und niemand sonst kann deinen QR-Code verwenden."
+      "explanation": "{requestor} zeigt dafür ein Feld an. So wird dieses Telefon mit dem Bildschirm verbunden und niemand sonst kann deinen QR-Code verwenden.",
+      "hero": "Gib diesen Code ein auf der Website von"
     }
   },
   "session_pin": {

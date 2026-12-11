@@ -35,7 +35,9 @@ class IssuanceFlightState {
 /// lies, turned a little, carried and put down, 950 ms), while the other
 /// cards slide down to make room from the moment it is picked up. In the
 /// stack they make room for all of it, as for a card dragged there
-/// ([DragToArrange.incoming]), and close up over it once it is down.
+/// ([DragToArrange.incoming]), and close up over it once it is down. The
+/// other cards received with it fly from the pile to their own places just
+/// after it.
 ///
 /// The data tab and the overlay share state through a static notifier: the
 /// overlay outlives the session route. The flight lands on
@@ -156,12 +158,120 @@ class IssuanceFlight {
         ? 0
         : received.indexWhere((c) => c.credentialId == first.credentialId);
     if (i < 0 || i >= received.length || i >= sources.length) return false;
-    return start(
+    // Before the tab changes: where the other cards lie now.
+    final overlay =
+        Overlay.of(context, rootOverlay: true).context.findRenderObject()
+            as RenderBox?;
+    final others = [
+      if (overlay != null && overlay.hasSize)
+        for (final (j, c) in received.indexed)
+          if (j != i && j < sources.length)
+            if (wallet.firstWhereOrNull((w) => w.hash == c.hash) ??
+                    wallet.firstWhereOrNull(
+                      (w) => w.credentialId == c.credentialId,
+                    )
+                case final card?)
+              if (sources[j].currentContext.placeIn(overlay) case final from?)
+                (card: card, source: sources[j], from: from),
+    ];
+    // With cards that fly along, the curtain is under all of them: on its
+    // own, not with the card that leads.
+    final palette = YiviPalette.of(context);
+    if (!start(
       context,
       received: received[i],
       source: sources[i],
-      curtain: curtain,
+      curtain: curtain && others.isEmpty,
+    )) {
+      return false;
+    }
+    if (curtain && others.isNotEmpty) {
+      Flight.start(
+        context,
+        card: false,
+        fromRect: Rect.zero,
+        to: (_) => Rect.zero,
+        keys: const [
+          FlightKey(0, FlightKey.start),
+          FlightKey(1, FlightKey.end),
+        ],
+        duration: curtainFade,
+        curve: Curves.linear,
+        z: -100,
+        copy: (_, _) => const SizedBox.shrink(),
+        backdrop: (elapsed) => ColoredBox(
+          color: palette.background.withValues(
+            alpha:
+                1 -
+                (elapsed.inMicroseconds / curtainFade.inMicroseconds).clamp(
+                  0.0,
+                  1.0,
+                ),
+          ),
+        ),
+      );
+    }
+    final slots = CardSlots.of(context);
+    for (final (n, other) in others.indexed) {
+      _flyAlong(context, slots, other.card, other.source, other.from, n);
+    }
+    return true;
+  }
+
+  /// The hashes of the other received cards that still fly to their own
+  /// place: hidden there until they land.
+  static final along = ValueNotifier<Set<String>>(const {});
+
+  /// Flies another of the received cards, [n]th after the one that leads,
+  /// from the pile on "Success" to its own place in the data tab, so it
+  /// does not stay behind on a page that goes. In the stack it is seen only
+  /// above the card that lies over it, as it will lie there.
+  static void _flyAlong(
+    BuildContext context,
+    CardSlots slots,
+    Credential card,
+    GlobalKey source,
+    ({Rect rect, double turn}) from,
+    int n,
+  ) {
+    Rect? place() {
+      for (final view in const [
+        CardSlotView.stack,
+        CardSlotView.list,
+        CardSlotView.grid,
+      ]) {
+        if (slots.rectOf(card.hash, view) case final rect?) return rect;
+      }
+      return null;
+    }
+
+    along.value = {...along.value, card.hash};
+    final flies = Flight.start(
+      context,
+      fromRect: from.rect,
+      to: (overlay) => place(),
+      keys: FlightKey.carry(lift: 0.2, hold: 0.8, startTurn: from.turn),
+      duration: duration,
+      // After the card that leads, and under it.
+      delay: Duration(milliseconds: 70 * (n + 1)),
+      lift: Flight.liftCarried,
+      shadow: Flight.shadowCarried,
+      shadowRadius: (size) => CredentialCardArt.radiusFor(size.width),
+      hide: [source],
+      z: -1 - n,
+      clip: (overlay) {
+        final stack = slots.stack();
+        final i = stack?.hashes.indexOf(card.hash) ?? -1;
+        if (stack == null || i < 0 || i + 1 >= stack.rects.length) {
+          return null;
+        }
+        return Rect.fromLTRB(0, 0, overlay.size.width, stack.rects[i + 1].top);
+      },
+      copy: (context, frame) =>
+          CredentialCardArt(credential: card, width: frame.size.width),
+      onLanded: () => along.value = {...along.value}..remove(card.hash),
     );
+    if (!flies) along.value = {...along.value}..remove(card.hash);
   }
 
   static void _finish(
@@ -200,6 +310,7 @@ class IssuanceFlight {
   static void reset() {
     Flight.reset();
     state.value = null;
+    along.value = const {};
   }
 }
 
@@ -216,10 +327,15 @@ class IssuanceFlightHidden extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<IssuanceFlightState?>(
-      valueListenable: IssuanceFlight.state,
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        IssuanceFlight.state,
+        IssuanceFlight.along,
+      ]),
       child: child,
-      builder: (context, flight, child) => flight?.hash == hash
+      builder: (context, child) =>
+          IssuanceFlight.state.value?.hash == hash ||
+              IssuanceFlight.along.value.contains(hash)
           ? Opacity(opacity: 0, child: ExcludeSemantics(child: child))
           : child!,
     );

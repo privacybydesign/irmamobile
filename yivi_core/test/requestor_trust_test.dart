@@ -1023,13 +1023,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     final logo = find.byType(PartyAvatar);
     final small = tester.getRect(logo).width;
-    expect(small, 64);
-    await tester.tap(find.byKey(const Key("session_requestor_info")));
+    expect(small, PartyHero.logoSize);
+    await tester.tap(find.byKey(const Key("party_hero_logo")));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
     final flying = tester.getRect(logo).width;
-    expect(flying, greaterThan(small));
-    expect(flying, lessThan(88));
+    expect(flying, lessThan(small));
+    expect(flying, greaterThan(88));
     await tester.pump(const Duration(seconds: 1));
     expect(find.byKey(const Key("requestor_trust_page")), findsOneWidget);
     expect(tester.getRect(logo).width, 88);

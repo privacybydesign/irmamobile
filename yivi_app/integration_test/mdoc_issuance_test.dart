@@ -251,6 +251,7 @@ Future<void> testDeclineAtPermissionScreen(
   await tester.pumpUntilFound(find.byType(IssuancePermission));
   await tester.pumpAndSettle();
   await tester.tapAndSettle(find.byKey(const Key("session_close")));
+  await confirmStopAddingIfAsked(tester);
 
   await tester.waitFor(find.byType(DataTab));
   await tester.tapAndSettle(find.byKey(const Key("nav_button_data")));

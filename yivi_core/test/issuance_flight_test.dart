@@ -10,6 +10,7 @@ import "package:yivi_core/src/screens/data/wallet/issuance_flight.dart";
 import "package:yivi_core/src/screens/home/widgets/home_tab.dart";
 import "package:yivi_core/src/screens/session/result/issuance_success_screen.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
+import "package:yivi_core/src/widgets/flight/flight.dart";
 
 import "helpers/credential_factory.dart";
 import "support/onboarding_v2_harness.dart";
@@ -44,6 +45,7 @@ void main() {
   });
 
   final sourceKey = GlobalKey(debugLabel: "source");
+  final otherKey = GlobalKey(debugLabel: "other");
   late BuildContext sourceContext;
 
   /// The data tab with, on top of it, the success screen's card that the
@@ -87,6 +89,16 @@ void main() {
                       width: 300,
                     );
                   },
+                ),
+              ),
+              // Another received card, under the first on "Success".
+              Positioned(
+                left: 60,
+                top: 680,
+                child: CredentialCardArt(
+                  key: otherKey,
+                  credential: _older.first,
+                  width: 300,
                 ),
               ),
             ],
@@ -206,6 +218,31 @@ void main() {
     expect(flyingCard, findsNothing);
     expect(tile(_received), findsOneWidget);
     expect(hidden(tester, _received), isFalse);
+  });
+
+  testWidgets("the other received cards fly along to their own place, "
+      "hidden there until they land", (tester) async {
+    await pump(tester, wallet: [_received, ..._older]);
+    final other = _older.first;
+    expect(
+      IssuanceFlight.startFirstOf(
+        sourceContext,
+        received: [_received, other],
+        sources: [sourceKey, otherKey],
+        curtain: false,
+      ),
+      isTrue,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(IssuanceFlight.along.value, {other.hash});
+    expect(hidden(tester, other), isTrue);
+    // A card that did not come along stays as it was.
+    expect(hidden(tester, _older.last), isFalse);
+    await tester.pumpAndSettle();
+    expect(IssuanceFlight.along.value, isEmpty);
+    expect(hidden(tester, other), isFalse);
+    expect(Flight.isFlying, isFalse);
   });
 
   testWidgets("from the Add data sheet with reduce motion: nothing at all", (

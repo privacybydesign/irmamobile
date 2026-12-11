@@ -310,6 +310,7 @@ Future<void> testDismissOnPendingScreen(
 
   // The close at the top declines the session.
   await tester.tapAndSettle(find.byKey(const Key("session_close")));
+  await confirmStopAddingIfAsked(tester);
 
   // Should be back at home
   await tester.waitFor(find.byType(DataTab));
@@ -361,6 +362,7 @@ Future<void> testDismissOnIssuancePermissionScreen(
   // Permission screen — close it to dismiss
   await tester.waitFor(find.byType(IssuancePermission));
   await tester.tapAndSettle(find.byKey(const Key("session_close")));
+  await confirmStopAddingIfAsked(tester);
 
   // Should be back at home
   await tester.waitFor(find.byType(DataTab));

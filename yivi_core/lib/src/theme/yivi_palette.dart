@@ -198,7 +198,7 @@ class YiviPalette {
     raised: Color(0xFFFFFFFF),
     raisedTint: Color(0xFFEAF3F9),
     text: Color(0xFF000000),
-    heading: Color(0xFF484747),
+    heading: Color(0xFF000000),
     // #757375 (neutralDark) is 4.18:1 on the background; this passes AA.
     secondaryText: Color(0xFF6B696B),
     faint: Color(0xFF9F9A9A),
@@ -250,7 +250,7 @@ class YiviPalette {
     raised: Color(0xFF1C1C1E),
     raisedTint: Color(0xFF3A3A3C),
     text: Color(0xFFF2F2F4),
-    heading: Color(0xFFD9D6D4),
+    heading: Color(0xFFF2F2F4),
     secondaryText: Color(0xFFA3A0A2),
     faint: Color(0xFF6F6C6E),
     divider: Color(0xFF38383A),

@@ -728,6 +728,10 @@
     "hero": {
       "add_one": "Add card from",
       "add_many": "Add {count} cards from"
+    },
+    "stop": {
+      "title": "Stop adding?",
+      "text": "Nothing is added to your app then."
     }
   },
   "email_issuance": {
@@ -902,8 +906,8 @@
     "pairing": {
       "title": "Extra safety check",
       "instruction": "Enter this verification code on the website for extra security.",
-      "heading": "Enter this code on the website",
-      "explanation": "{requestor} shows a field for it. It links this phone to that screen, so nobody else can use your QR code."
+      "explanation": "{requestor} shows a field for it. It links this phone to that screen, so nobody else can use your QR code.",
+      "hero": "Enter this code on the website of"
     }
   },
   "session_pin": {

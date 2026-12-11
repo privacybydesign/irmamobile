@@ -182,7 +182,7 @@ class _LockGateState extends ConsumerState<LockGate> with RebuildWhenSafe {
                             ScaffoldMessenger.of(
                               innerCtx,
                             ).removeCurrentSnackBar();
-                            openQrCodeScanner(innerCtx, lockScreen: true);
+                            openQrCodeScanner(innerCtx);
                           },
                         ),
                       ),

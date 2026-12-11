@@ -162,6 +162,28 @@ void main() {
     });
   });
 
+  testWidgets("the close button on an offer asks first; Stop adding "
+      "dismisses", (tester) async {
+    final h = await pumpSessionScreen(tester, sessionId: _id);
+    h.emit(_issuance(SessionStatus.requestPermission));
+    await _settle(tester);
+    await tester.tap(find.byKey(const Key("session_close")));
+    await _settle(tester);
+    expect(find.text("Stop adding?"), findsOneWidget);
+    expect(h.of(UserInteractionType.dismiss), isEmpty);
+    // Keep going: the offer stays.
+    await tester.tap(find.byKey(const Key("dialog_cancel_button")));
+    await _settle(tester);
+    expect(find.byType(IssuancePermission), findsOneWidget);
+    expect(h.of(UserInteractionType.dismiss), isEmpty);
+
+    await tester.tap(find.byKey(const Key("session_close")));
+    await _settle(tester);
+    await tester.tap(find.byKey(const Key("dialog_confirm_button")));
+    await _settle(tester);
+    expect(h.of(UserInteractionType.dismiss), hasLength(1));
+  });
+
   group("waiting", () {
     testWidgets("no state yet: a spinner", (tester) async {
       await pumpSessionScreen(tester, sessionId: _id);

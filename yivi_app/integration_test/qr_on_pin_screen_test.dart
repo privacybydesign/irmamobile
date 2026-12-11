@@ -345,5 +345,6 @@ Future<void> testLinkWhileLockedShowsCard(
   final decline = find.byKey(const Key("session_close"));
   await tester.waitFor(decline.hitTestable());
   await tester.tapAndSettle(decline);
+  await confirmStopAddingIfAsked(tester);
   await tester.waitFor(find.byType(DataTab).hitTestable());
 }

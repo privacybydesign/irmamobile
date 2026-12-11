@@ -232,7 +232,6 @@ class IssuanceOfferContent extends StatelessWidget {
   Widget _block(BuildContext context, OfferedCard o, {required bool document}) {
     final card = o.card;
     if (document) return DocumentIssuanceData(credential: card);
-    final palette = YiviPalette.of(context);
     final until = _validUntil(context, card);
     // As Details on a card's own page: the rows keep their own room above
     // and below.
@@ -245,7 +244,6 @@ class IssuanceOfferContent extends StatelessWidget {
           children: [
             _CardHead(card: card, until: until),
             if (card.attributes.isNotEmpty) ...[
-              Divider(height: 1, thickness: 1, color: palette.divider),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   YiviSpace.x16,

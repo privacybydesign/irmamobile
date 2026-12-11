@@ -349,7 +349,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     issuedCredentials: state.offeredCredentials!,
     forRequest: _underlying,
     session: state,
-    onDismiss: _dismissSession,
+    onDismiss: _showStopAddingDialog,
     onGivePermission: () => _grantPermission(const []),
   );
 
@@ -362,6 +362,19 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
       messageKey: "disclosure_permission.confirm_close_dialog.explanation",
       confirmKey: "disclosure_permission.confirm_close_dialog.confirm",
       cancelKey: "disclosure_permission.confirm_close_dialog.decline",
+    );
+    if (confirmed && mounted) _dismissSession();
+  }
+
+  /// The close button on an offer: asks before nothing is added.
+  Future<void> _showStopAddingDialog() async {
+    final confirmed = await showConfirmDialog(
+      context,
+      titleKey: "issuance.stop.title",
+      messageKey: "issuance.stop.text",
+      confirmKey: "share.sheet.stop_confirm",
+      cancelKey: "share.sheet.keep_going",
+      destructive: true,
     );
     if (confirmed && mounted) _dismissSession();
   }

@@ -728,6 +728,10 @@
     "hero": {
       "add_one": "Ajouter une carte de",
       "add_many": "Ajouter {count} cartes de"
+    },
+    "stop": {
+      "title": "Arrêter l'ajout ?",
+      "text": "Rien n'est alors ajouté à votre application."
     }
   },
   "email_issuance": {
@@ -902,8 +906,8 @@
     "pairing": {
       "title": "Contrôle de sécurité supplémentaire",
       "instruction": "Saisissez ce code de vérification sur le site web pour plus de sécurité.",
-      "heading": "Saisissez ce code sur le site web",
-      "explanation": "{requestor} affiche un champ pour cela. Il relie ce téléphone à cet écran, pour que personne d'autre ne puisse utiliser votre code QR."
+      "explanation": "{requestor} affiche un champ pour cela. Il relie ce téléphone à cet écran, pour que personne d'autre ne puisse utiliser votre code QR.",
+      "hero": "Saisissez ce code sur le site de"
     }
   },
   "session_pin": {

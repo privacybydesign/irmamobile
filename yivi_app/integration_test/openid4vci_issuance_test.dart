@@ -356,6 +356,7 @@ Future<void> testDismissOnIssuancePermissionScreen(
   // No tx code: lands directly on IssuancePermission. Close it.
   await tester.waitFor(find.byType(IssuancePermission));
   await tester.tapAndSettle(find.byKey(const Key("session_close")));
+  await confirmStopAddingIfAsked(tester);
 
   // Should be back at home
   await tester.waitFor(find.byType(DataTab));

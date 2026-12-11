@@ -13,6 +13,7 @@ import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/credential_card/card_art/card_art_support.dart";
 import "../../../widgets/layout/centred_max_width.dart";
 import "../../add_data/add_data_details_content.dart";
+import "../disclosure/more_cue.dart";
 import "../layout/session_layout.dart";
 import "../layout/session_scaffold.dart";
 import "../models/issuance_view_model.dart";
@@ -68,6 +69,9 @@ class _IssuancePermissionState extends State<IssuancePermission> {
   final _barTitleVisible = ValueNotifier(false);
   final _titleKey = GlobalKey(debugLabel: "issuance_title");
 
+  /// The values' scroll: the pill says how many are still below.
+  final _scroll = ScrollController();
+
   List<Credential> get _cards => widget.issuedCredentials;
 
   /// The full screen keeps "Add" for a card that does not count: it has
@@ -84,6 +88,7 @@ class _IssuancePermissionState extends State<IssuancePermission> {
   @override
   void dispose() {
     _barTitleVisible.dispose();
+    _scroll.dispose();
     _routes.dispose();
     super.dispose();
   }
@@ -138,9 +143,14 @@ class _IssuancePermissionState extends State<IssuancePermission> {
                   : null,
               action: button,
             ),
-            content: SessionPanelContent(
-              scrollKey: const Key("issuance_scroll_view"),
-              children: [part(AddDataDetailsPart.end)],
+            content: MoreCue(
+              controller: _scroll,
+              bottom: MediaQuery.paddingOf(context).bottom,
+              child: SessionPanelContent(
+                scrollKey: const Key("issuance_scroll_view"),
+                controller: _scroll,
+                children: [part(AddDataDetailsPart.end)],
+              ),
             ),
           ),
         ),
@@ -169,19 +179,25 @@ class _IssuancePermissionState extends State<IssuancePermission> {
           return false;
         },
         child: BarInsetsBuilder(
-          builder: (context, insets) => SingleChildScrollView(
-            key: const Key("issuance_scroll_view"),
-            padding:
-                insets +
-                const EdgeInsets.fromLTRB(
-                  YiviSpace.x16,
-                  YiviSpace.x16,
-                  YiviSpace.x16,
-                  YiviSpace.x24,
-                ),
-            child: CentredMaxWidth(
-              maxWidth: 560,
-              child: part(AddDataDetailsPart.all),
+          builder: (context, insets) => MoreCue(
+            controller: _scroll,
+            // The top of the bar's band: the pill sits just above it.
+            bottom: insets.bottom,
+            child: SingleChildScrollView(
+              key: const Key("issuance_scroll_view"),
+              controller: _scroll,
+              padding:
+                  insets +
+                  const EdgeInsets.fromLTRB(
+                    YiviSpace.x16,
+                    YiviSpace.x16,
+                    YiviSpace.x16,
+                    YiviSpace.x24,
+                  ),
+              child: CentredMaxWidth(
+                maxWidth: 560,
+                child: part(AddDataDetailsPart.all),
+              ),
             ),
           ),
         ),
