@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Tapping a passport, ID card, residence permit or driving licence in the list of data to add opens the camera straight away again, without the screen that showed how to hold the document: the frame on the camera already shows where the document and its lines go. A build without text recognition opens manual entry. Back and Cancel on the camera return to the list. Reobtaining a document also goes straight to the camera
 
+### Security
+- Upgrade Go to 1.27.5 (the go directive in `yivi_core/go.mod` and the build environment action). It fixes GO-2026-7049, GO-2026-7051 and GO-2026-7052 in `net/http` and GO-2026-7038 in `encoding/json`, which the Go bridge reaches through irmago, so govulncheck flagged them
+
 ## [8.6.0] - 2026-12-03
 ### Changed
 - A new flow for adding a passport, ID card, residence permit or driving licence ([#748](https://github.com/privacybydesign/irmamobile/issues/748)). Tapping the document in the list of data to add goes straight to a screen that shows how to hold it, without the page about the data first; Start then opens the camera, or manual entry in a build without text recognition. Reading the chip keeps one layout from start to end: put the phone on the document, a ring with the progress while it is read, and a check when it is done, without texts that change while reading. On Android the reading starts as soon as the screen opens; on iOS one tap on Start opens Apple's NFC sheet, which shows the same text and the progress. With NFC turned off, also when it is switched off during the read, Android offers to open the NFC settings and carries on once NFC is on. The face check intro shows a still picture and one button, and the screen that adds the document shows only the document's card
