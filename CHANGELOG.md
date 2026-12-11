@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Security
+- Upgrade Go to 1.27.5 (the go directive in `yivi_core/go.mod` and the build environment action). It fixes GO-2026-7049, GO-2026-7051 and GO-2026-7052 in `net/http` and GO-2026-7038 in `encoding/json`, which the Go bridge reaches through irmago, so govulncheck flagged them
 
 ## [8.6.0] - 2026-12-03
 ### Changed
