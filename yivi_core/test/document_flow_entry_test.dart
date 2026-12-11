@@ -1,9 +1,9 @@
+import "package:camera/camera.dart" show CameraImage;
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:go_router/go_router.dart";
 import "package:material_ui/material_ui.dart";
 import "package:shared_preferences/shared_preferences.dart";
-import "package:vcmrtd/vcmrtd.dart";
 import "package:yivi_core/src/data/irma_bridge.dart";
 import "package:yivi_core/src/data/irma_preferences.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
@@ -12,19 +12,28 @@ import "package:yivi_core/src/models/schemaless/credential_store.dart";
 import "package:yivi_core/src/models/schemaless/schemaless_events.dart";
 import "package:yivi_core/src/providers/irma_repository_provider.dart";
 import "package:yivi_core/src/providers/nfc_availability_provider.dart";
+import "package:yivi_core/src/providers/ocr_processor_provider.dart";
 import "package:yivi_core/src/providers/preferences_provider.dart";
 import "package:yivi_core/src/providers/schemaless_credential_store_provider.dart";
 import "package:yivi_core/src/screens/add_data/schemaless_add_data_screen.dart";
-import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document_instruction_screen.dart";
 import "package:yivi_core/src/theme/theme.dart";
-import "package:yivi_core/src/util/navigation.dart";
 import "package:yivi_core/src/util/test_detection.dart";
+import "package:yivi_core/src/widgets/irma_app_bar.dart";
 
 import "helpers/document_flow_test_app.dart";
 
 class _SilentBridge extends IrmaBridge {
   @override
   void dispatch(Event event) {}
+}
+
+/// Stands for a build with text recognition, which opens the camera.
+class _FakeOcrProcessor implements OcrProcessor {
+  @override
+  Future<OcrResult> processImage({
+    required CameraImage inputImage,
+    required int imageRotation,
+  }) async => const OcrResult();
 }
 
 CredentialStoreItem _item(String credentialId, String name) =>
@@ -82,8 +91,12 @@ void main() {
   });
 
   // Mirrors the nesting in routing.dart: the real router builds the whole home
-  // screen, which needs far more setup than this test.
-  Future<void> pumpAddData(WidgetTester tester) async {
+  // screen, which needs far more setup than this test. The camera and manual
+  // entry are stand-ins that show which document they were opened for.
+  Future<void> pumpAddData(
+    WidgetTester tester, {
+    OcrProcessor? ocrProcessor,
+  }) async {
     final router = GoRouter(
       initialLocation: "/home/add_data",
       routes: [
@@ -104,18 +117,16 @@ void main() {
           ],
         ),
         GoRoute(
-          path: "/mrz/instructions/:type",
-          builder: (context, state) => DocumentInstructionScreen(
-            documentType: DocumentType.values.byName(
-              state.pathParameters["type"]!,
-            ),
-            onCancel: context.pop,
-            onStart: () => context.pushPassportManualEntryScreen(),
+          path: "/mrz/reader/:type",
+          builder: (context, state) => Scaffold(
+            appBar: IrmaAppBar(titleString: "camera"),
+            body: Text("camera ${state.pathParameters["type"]}"),
           ),
         ),
         GoRoute(
-          path: "/mrz/manual_entry/passport",
-          builder: (context, state) => const Text("manual entry"),
+          path: "/mrz/manual_entry/:type",
+          builder: (context, state) =>
+              Text("manual entry ${state.pathParameters["type"]}"),
         ),
       ],
     );
@@ -127,6 +138,7 @@ void main() {
           (ref) => Stream.value(_store),
         ),
         nfcAvailableProvider.overrideWith((ref) => Future.value(true)),
+        ocrProcessorProvider.overrideWithValue(ocrProcessor),
       ],
       child: IrmaRepositoryProvider(
         repository: IrmaRepository(client: _SilentBridge(), preferences: prefs),
@@ -158,55 +170,60 @@ void main() {
   }
 
   group("adding a document", () {
-    for (final (credentialId, documentType) in [
-      ("pbdf.pbdf.passport", DocumentType.passport),
-      ("pbdf.pbdf.idcard", DocumentType.identityCard),
-      ("pbdf.pbdf.residencepermit", DocumentType.residencePermit),
-      ("pbdf.pbdf.drivinglicence", DocumentType.drivingLicence),
+    for (final (credentialId, document) in [
+      ("pbdf.pbdf.passport", "passport"),
+      ("pbdf.pbdf.idcard", "id_card"),
+      ("pbdf.pbdf.residencepermit", "residence_permit"),
+      ("pbdf.pbdf.drivinglicence", "driving_licence"),
     ]) {
-      testWidgets("$credentialId skips the details page for the instructions", (
+      testWidgets("$credentialId opens the camera straight away", (
         tester,
       ) async {
+        await pumpAddData(tester, ocrProcessor: _FakeOcrProcessor());
+        await settle(tester);
+
+        await tapCredential(tester, credentialId);
+
+        expect(find.text("details page"), findsNothing);
+        expect(find.text("camera $document"), findsOneWidget);
+      });
+
+      testWidgets("$credentialId opens manual entry in a build without text "
+          "recognition", (tester) async {
         await pumpAddData(tester);
         await settle(tester);
 
         await tapCredential(tester, credentialId);
 
         expect(find.text("details page"), findsNothing);
-        final screen = tester.widget<DocumentInstructionScreen>(
-          find.byType(DocumentInstructionScreen),
-        );
-        expect(screen.documentType, documentType);
+        expect(find.text("manual entry $document"), findsOneWidget);
       });
     }
 
     testWidgets("a credential that needs no NFC still has a details page", (
       tester,
     ) async {
-      await pumpAddData(tester);
+      await pumpAddData(tester, ocrProcessor: _FakeOcrProcessor());
       await settle(tester);
 
       await tapCredential(tester, "pbdf.sidn-pbdf.email");
 
       expect(find.text("details page"), findsOneWidget);
-      expect(find.byType(DocumentInstructionScreen), findsNothing);
+      expect(find.textContaining("camera"), findsNothing);
     });
 
-    testWidgets("Start continues to capture, Cancel returns to the list", (
-      tester,
-    ) async {
-      await pumpAddData(tester);
+    testWidgets("Back from the camera returns to the list", (tester) async {
+      await pumpAddData(tester, ocrProcessor: _FakeOcrProcessor());
       await settle(tester);
 
       await tapCredential(tester, "pbdf.pbdf.passport");
-      await tester.tap(find.byKey(const Key("bottom_bar_secondary")));
+      expect(find.text("camera passport"), findsOneWidget);
+
+      await tester.tap(find.byType(YiviBackButton));
       await settle(tester);
+
+      expect(find.text("camera passport"), findsNothing);
       expect(find.byType(SchemalessAddDataScreen), findsOneWidget);
-
-      await tapCredential(tester, "pbdf.pbdf.passport");
-      await tester.tap(find.byKey(const Key("bottom_bar_primary")));
-      await settle(tester);
-      expect(find.text("manual entry"), findsOneWidget);
     });
   });
 }

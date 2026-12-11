@@ -36,6 +36,7 @@ import "../models/session.dart";
 import "../models/session_events.dart";
 import "../models/version_information.dart";
 import "../providers/email_issuance_provider.dart";
+import "../providers/ocr_processor_provider.dart";
 import "../providers/passport_issuer_provider.dart";
 import "../providers/sms_issuance_provider.dart";
 import "../sentry/sentry.dart";
@@ -796,8 +797,10 @@ class IrmaRepository {
       // Set the url to use for the issuance session to the issuer url in the scheme
       ref.read(passportIssuerUrlProvider.notifier).set(baseUri.toString());
 
-      // How to hold the document first, then the camera or manual entry.
-      context.pushDocumentInstructionScreen(.passport);
+      context.pushDocumentCapture(
+        .passport,
+        ocrProcessor: ref.read(ocrProcessorProvider),
+      );
     }
   }
 
@@ -814,8 +817,10 @@ class IrmaRepository {
       // Set the url to use for the issuance session to the issuer url in the scheme
       ref.read(passportIssuerUrlProvider.notifier).set(baseUri.toString());
 
-      // How to hold the document first, then the camera or manual entry.
-      context.pushDocumentInstructionScreen(.identityCard);
+      context.pushDocumentCapture(
+        .identityCard,
+        ocrProcessor: ref.read(ocrProcessorProvider),
+      );
     }
   }
 
@@ -836,8 +841,10 @@ class IrmaRepository {
       // Set the url to use for the issuance session to the issuer url in the scheme
       ref.read(passportIssuerUrlProvider.notifier).set(baseUri.toString());
 
-      // How to hold the document first, then the camera or manual entry.
-      context.pushDocumentInstructionScreen(.residencePermit);
+      context.pushDocumentCapture(
+        .residencePermit,
+        ocrProcessor: ref.read(ocrProcessorProvider),
+      );
     }
   }
 
@@ -858,8 +865,10 @@ class IrmaRepository {
       // Set the url to use for the issuance session to the issuer url in the scheme
       ref.read(passportIssuerUrlProvider.notifier).set(baseUri.toString());
 
-      // How to hold the document first, then the camera or manual entry.
-      context.pushDocumentInstructionScreen(.drivingLicence);
+      context.pushDocumentCapture(
+        .drivingLicence,
+        ocrProcessor: ref.read(ocrProcessorProvider),
+      );
     }
   }
 
