@@ -3,6 +3,7 @@ import "package:vcmrtd/internal.dart";
 import "package:vcmrtd/vcmrtd.dart";
 
 import "../models/mrz.dart";
+import "../util/nfc_tag_guard.dart";
 
 final idCardReaderProvider = NotifierProvider.autoDispose
     .family<
@@ -10,7 +11,9 @@ final idCardReaderProvider = NotifierProvider.autoDispose
       DocumentReaderState,
       ScannedIdCardMrz
     >((mrz) {
-      final nfc = NfcProvider();
+      // Tells the NfcTagGuard when the read's NFC session ends, so a
+      // document that stays on the phone is ignored again.
+      final nfc = GuardedNfcProvider();
 
       // ID-cards are always PACE
       final accessKey = DBAKey(
@@ -48,7 +51,7 @@ final passportReaderProvider = NotifierProvider.autoDispose
       DocumentReaderState,
       ScannedPassportMrz
     >((mrz) {
-      final nfc = NfcProvider();
+      final nfc = GuardedNfcProvider();
       final bacAccessKey = DBAKey(
         mrz.documentNumber,
         mrz.dateOfBirth,
@@ -89,7 +92,7 @@ final drivingLicenceReaderProvider = NotifierProvider.autoDispose
       DocumentReaderState,
       ScannedDrivingLicenceMrz
     >((mrz) {
-      final nfc = NfcProvider();
+      final nfc = GuardedNfcProvider();
       final AccessKey accessKey;
       final bool enableBac;
       if (mrz.version == "1") {

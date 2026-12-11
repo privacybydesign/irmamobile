@@ -15,10 +15,12 @@ import "../../../models/session.dart";
 import "../../../providers/document_reader_providers.dart";
 import "../../../providers/nfc_availability_provider.dart";
 import "../../../providers/nfc_settings_provider.dart";
+import "../../../providers/nfc_tag_guard_provider.dart";
 import "../../../providers/passport_issuer_provider.dart";
 import "../../../theme/theme.dart";
 import "../../../util/handle_pointer.dart";
 import "../../../util/navigation.dart";
+import "../../../util/nfc_tag_guard.dart";
 import "../../../util/privacy_screen.dart";
 import "../../../widgets/irma_app_bar.dart";
 import "../../../widgets/irma_bottom_bar.dart";
@@ -162,6 +164,13 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
   /// cannot (one a later vcmrtd adds), so the ring does not jump.
   double _lastProgress = 0;
 
+  /// While this screen is open, Android ignores a document near the phone
+  /// when no read runs, such as one that stays on the phone after the read.
+  /// Without it, Android sounds, vibrates and says it has no app for the tag.
+  /// The routes on top of this one, such as the face check intro and, without
+  /// a face check, the issuance screens, are covered too.
+  late final NfcTagHold _tagHold;
+
   DocumentType get _documentType => widget.mrz.documentType;
 
   // Android polls for the tag as soon as the screen opens. iOS needs a tap
@@ -204,6 +213,7 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
   @override
   void initState() {
     super.initState();
+    _tagHold = ref.read(nfcTagGuardProvider).hold();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) => _autoStartScanning());
   }
@@ -266,6 +276,7 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     routeObserver.unsubscribe(this);
+    _tagHold.release();
     super.dispose();
   }
 
@@ -314,11 +325,15 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
 
       // The iOS reader sheet resigns the app active for the whole read, which
       // would put the privacy-screen blur over the stage and its text. Hold it
-      // back until the sheet is gone.
+      // back until the sheet is gone. On Android, the read's own reader mode
+      // takes over from the one that ignores the document.
+      final reader = _getDocumentReader();
       final result = await PrivacyScreen.suspendDuring(
-        () => _getDocumentReader().readDocument(
-          iosNfcMessages: _createIosNfcMessageMapper(),
-          activeAuthenticationParams: startValidation.nonceAndSessionId,
+        () => _tagHold.whileReading(
+          () => reader.readDocument(
+            iosNfcMessages: _createIosNfcMessageMapper(),
+            activeAuthenticationParams: startValidation.nonceAndSessionId,
+          ),
         ),
       );
 

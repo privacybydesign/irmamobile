@@ -12,6 +12,7 @@ import "package:yivi_core/src/screens/embedded_issuance_flows/documents/nfc_read
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/face_frame_illustration.dart";
 
 import "helpers/document_flow_test_app.dart";
+import "helpers/nfc_tag_guard_channel.dart";
 
 /// A DG1 blob the real parser accepts, the fixture the integration helpers use.
 /// The screen checks its nationality, so a fake would not do.
@@ -119,6 +120,7 @@ void main() {
 
     setUp(() {
       readers = [];
+      answerNfcTagGuardChannel();
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(
             const MethodChannel("privacy_screen"),

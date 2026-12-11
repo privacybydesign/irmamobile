@@ -15,6 +15,7 @@ import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/
 import "package:yivi_core/src/util/nfc_settings.dart";
 
 import "helpers/document_flow_test_app.dart";
+import "helpers/nfc_tag_guard_channel.dart";
 
 final _mrz = ScannedPassportMrz(
   documentNumber: "AB1234567",
@@ -192,6 +193,7 @@ void main() {
     settingsOpener = _RecordingSettingsOpener();
     nfcStatus = NfcStatus.enabled;
     nfcStatusError = null;
+    answerNfcTagGuardChannel();
 
     // The read runs inside PrivacyScreen.suspendDuring.
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger

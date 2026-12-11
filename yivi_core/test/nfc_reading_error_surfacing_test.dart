@@ -18,6 +18,7 @@ import "package:yivi_core/src/screens/embedded_issuance_flows/documents/nfc_read
 import "package:yivi_core/src/theme/theme.dart";
 import "package:yivi_core/src/util/test_detection.dart";
 
+import "helpers/nfc_tag_guard_channel.dart";
 import "helpers/test_translation_loader.dart";
 
 /// Passport issuer whose session start is held open by [gate], so a test can
@@ -332,6 +333,7 @@ void main() {
           const MethodChannel("privacy_screen"),
           (call) async => true,
         );
+    answerNfcTagGuardChannel();
   });
 
   tearDown(() {

@@ -12,6 +12,7 @@ import foundation.privacybydesign.yivi_core.plugins.app_integrity.AppIntegrityPl
 import foundation.privacybydesign.yivi_core.plugins.device_security.DeviceSecurityPlugin;
 import foundation.privacybydesign.yivi_core.plugins.iiab.IIABPlugin;
 import foundation.privacybydesign.yivi_core.plugins.nfc_settings.NfcSettingsPlugin;
+import foundation.privacybydesign.yivi_core.plugins.nfc_tag_guard.NfcTagGuardPlugin;
 import foundation.privacybydesign.yivi_core.plugins.privacy_screen.PrivacyScreenPlugin;
 import foundation.privacybydesign.yivi_core.plugins.root_detection.RootDetectionPlugin;
 import io.flutter.embedding.engine.plugins.FlutterPlugin;
@@ -33,6 +34,7 @@ public class YiviCorePlugin implements FlutterPlugin, ActivityAware, PluginRegis
     private DeviceSecurityPlugin deviceSecurityPlugin;
     private AppIntegrityPlugin appIntegrityPlugin;
     private NfcSettingsPlugin nfcSettingsPlugin;
+    private NfcTagGuardPlugin nfcTagGuardPlugin;
 
     public YiviCorePlugin() {
         Irmagobridge.prestart();
@@ -43,6 +45,7 @@ public class YiviCorePlugin implements FlutterPlugin, ActivityAware, PluginRegis
         cleanupActivity();
         webBrowser.onDetachedFromActivityForConfigChanges();
         privacyScreenPlugin.onDetachedFromActivityForConfigChanges();
+        nfcTagGuardPlugin.onDetachedFromActivityForConfigChanges();
     }
 
     @Override
@@ -53,6 +56,7 @@ public class YiviCorePlugin implements FlutterPlugin, ActivityAware, PluginRegis
 
         webBrowser.onReattachedToActivityForConfigChanges(binding);
         privacyScreenPlugin.onReattachedToActivityForConfigChanges(binding);
+        nfcTagGuardPlugin.onReattachedToActivityForConfigChanges(binding);
     }
 
     @Override
@@ -71,6 +75,7 @@ public class YiviCorePlugin implements FlutterPlugin, ActivityAware, PluginRegis
 
         webBrowser.onAttachedToActivity(binding);
         privacyScreenPlugin.onAttachedToActivity(binding);
+        nfcTagGuardPlugin.onAttachedToActivity(binding);
     }
 
     @Override
@@ -78,6 +83,7 @@ public class YiviCorePlugin implements FlutterPlugin, ActivityAware, PluginRegis
         cleanupActivity();
         webBrowser.onDetachedFromActivity();
         privacyScreenPlugin.onDetachedFromActivity();
+        nfcTagGuardPlugin.onDetachedFromActivity();
     }
 
     @Override
@@ -104,6 +110,9 @@ public class YiviCorePlugin implements FlutterPlugin, ActivityAware, PluginRegis
 
         nfcSettingsPlugin = new NfcSettingsPlugin();
         nfcSettingsPlugin.onAttachedToEngine(binding);
+
+        nfcTagGuardPlugin = new NfcTagGuardPlugin();
+        nfcTagGuardPlugin.onAttachedToEngine(binding);
     }
 
     @Override
@@ -120,6 +129,7 @@ public class YiviCorePlugin implements FlutterPlugin, ActivityAware, PluginRegis
         deviceSecurityPlugin.onDetachedFromEngine(binding);
         appIntegrityPlugin.onDetachedFromEngine(binding);
         nfcSettingsPlugin.onDetachedFromEngine(binding);
+        nfcTagGuardPlugin.onDetachedFromEngine(binding);
     }
 
     private void cleanupActivity() {

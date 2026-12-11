@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Fixed
+- On Android, a passport, ID card, residence permit or driving licence that stays on the phone after it was read no longer makes the phone sound and vibrate again and again with "No supported application for this NFC tag". That message came from Android: once the read was done, the app gave NFC back, and Android took the document for an ordinary NFC tag that no app wanted. While the NFC screen is open, from the moment it opens until the user leaves it, the app now keeps Android's reader mode on with a callback that ignores the document and without sounds. This also covers the face check and, in a flow without a face check, the screens that add the document. A read or a retry still takes the document over
 
 ## [8.6.0] - 2026-12-03
 ### Changed

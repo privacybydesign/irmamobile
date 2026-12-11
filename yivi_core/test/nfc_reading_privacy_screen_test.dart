@@ -12,6 +12,7 @@ import "package:yivi_core/src/screens/embedded_issuance_flows/documents/nfc_read
 import "package:yivi_core/src/theme/theme.dart";
 import "package:yivi_core/src/util/test_detection.dart";
 
+import "helpers/nfc_tag_guard_channel.dart";
 import "helpers/test_translation_loader.dart";
 
 final _mrz = ScannedPassportMrz(
@@ -121,6 +122,7 @@ void main() {
   testWidgets("the NFC read runs with the privacy screen held back", (
     tester,
   ) async {
+    answerNfcTagGuardChannel();
     final privacyScreenCalls = <String>[];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(const MethodChannel("privacy_screen"), (
