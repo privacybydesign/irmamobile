@@ -73,6 +73,8 @@ class ActivityCard extends ConsumerWidget {
     final wallet = ref.watch(walletCardsProvider);
     final entry = ActivityEntry.fromLog(logEntry, wallet: wallet);
     final kind = entry.kind;
+    // Deleted cards with nothing to draw keep the old row (the issuer).
+    final deleted = kind == ActivityKind.deleted && entry.cards.isNotEmpty;
     final time = entry.localTime;
     final timestamp = timeOnly
         ? activityTime(context, time)
@@ -133,10 +135,15 @@ class ActivityCard extends ConsumerWidget {
                         child: Stack(
                           clipBehavior: Clip.none,
                           children: [
-                            ActivityPartyLogo(
-                              party: entry.party,
-                              size: logoSize,
-                            ),
+                            // Deleted: no party was involved, so the
+                            // cards themselves stand where its logo would.
+                            if (deleted)
+                              _DeletedCards(entry: entry)
+                            else
+                              ActivityPartyLogo(
+                                party: entry.party,
+                                size: logoSize,
+                              ),
                             PositionedDirectional(
                               end: -3,
                               bottom: -3,
@@ -165,7 +172,7 @@ class ActivityCard extends ConsumerWidget {
                             children: [
                               Expanded(
                                 child: Text(
-                                  entry.party.name,
+                                  deleted ? cardsText : entry.party.name,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: palette
@@ -189,7 +196,7 @@ class ActivityCard extends ConsumerWidget {
                                   // it in colour.
                                   text: context.tr(kind.labelKey),
                                 ),
-                                if (!onCard && cardsText.isNotEmpty)
+                                if (!onCard && !deleted && cardsText.isNotEmpty)
                                   TextSpan(text: " · $cardsText"),
                               ],
                             ),
@@ -199,7 +206,7 @@ class ActivityCard extends ConsumerWidget {
                                 .body(14)
                                 .copyWith(color: palette.heading),
                           ),
-                          if (!onCard && entry.cards.isNotEmpty)
+                          if (!onCard && !deleted && entry.cards.isNotEmpty)
                             Padding(
                               padding: const EdgeInsets.only(top: YiviSpace.x4),
                               child: ActivityCardThumbs(entry: entry),
@@ -238,6 +245,51 @@ class ActivityCard extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The deleted cards at the start of their row, in grey: the first one, and
+/// with more than one, the next peeking out behind it.
+class _DeletedCards extends StatelessWidget {
+  final ActivityEntry entry;
+
+  const _DeletedCards({required this.entry});
+
+  @override
+  Widget build(BuildContext context) {
+    final cards = entry.cards;
+    const size = ActivityCard.logoSize;
+    final many = cards.length > 1;
+    final width = many ? size - 5 : size;
+    return SizedBox.square(
+      key: const Key("activity_row_deleted_cards"),
+      dimension: size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          if (many)
+            Align(
+              alignment: const Alignment(1, -0.35),
+              child: Opacity(
+                opacity: 0.6,
+                child: CredentialCardArt(
+                  credential: cards[1].art,
+                  width: width,
+                  greyedOut: true,
+                ),
+              ),
+            ),
+          Align(
+            alignment: many ? const Alignment(-1, 0.35) : Alignment.center,
+            child: CredentialCardArt(
+              credential: cards.first.art,
+              width: width,
+              greyedOut: true,
+            ),
+          ),
+        ],
       ),
     );
   }

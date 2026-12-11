@@ -139,8 +139,10 @@ class ActivityBarTitle extends StatelessWidget {
     final kind = entry.kind;
     final party = entry.party;
     final when = DateFormat.MMMd(context.lang).format(entry.localTime);
+    final deleted = kind == ActivityKind.deleted && entry.cards.isNotEmpty;
+    final name = ActivityHeroHeader.nameOf(context, entry);
     return Semantics(
-      label: party.name,
+      label: name,
       excludeSemantics: true,
       child: Column(
         key: const Key("activity_bar_title"),
@@ -150,10 +152,18 @@ class ActivityBarTitle extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: YiviSpace.x8,
             children: [
-              ActivityPartyLogo(party: party, size: 20),
+              // Deleted cards: the card, as in the header.
+              if (deleted)
+                CredentialCardArt(
+                  credential: entry.cards.first.art,
+                  width: 28,
+                  greyedOut: true,
+                )
+              else
+                ActivityPartyLogo(party: party, size: 20),
               Flexible(
                 child: Text(
-                  party.name,
+                  name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: palette
@@ -280,6 +290,19 @@ class ActivityHeroHeader extends StatelessWidget {
         ActivityKind.deleted => context.tr("activity.hero.deleted"),
       };
 
+  /// What the sentence is about, as the page's large title: the other
+  /// party, or for deleted cards (no party was involved) the card's name,
+  /// with more than one how many.
+  static String nameOf(BuildContext context, ActivityEntry entry) {
+    if (entry.kind != ActivityKind.deleted || entry.cards.isEmpty) {
+      return entry.party.name;
+    }
+    final cards = entry.cards;
+    return cards.length == 1
+        ? cards.single.credential.name
+        : context.plural("activity.hero.deleted_cards", cards.length);
+  }
+
   static List<ActivityEntryCard> _received(ActivityEntry entry) => [
     for (final c in entry.cards)
       if (c.role == ActivityRole.received) c,
@@ -297,6 +320,9 @@ class ActivityHeroHeader extends StatelessWidget {
     final received = kind == ActivityKind.received
         ? _received(entry)
         : const <ActivityEntryCard>[];
+    // Deleted cards: no party was involved, the cards are the picture.
+    final deleted = kind == ActivityKind.deleted && entry.cards.isNotEmpty;
+    final name = nameOf(context, entry);
 
     // As one hero into the party's page: what is on the logo flies with
     // it, so it is never under it on the way back.
@@ -313,7 +339,24 @@ class ActivityHeroHeader extends StatelessWidget {
           );
 
     final Widget picture;
-    if (received.isNotEmpty) {
+    if (deleted) {
+      // What you deleted, in grey, with the bin on the corner.
+      picture = Padding(
+        padding: const EdgeInsets.only(bottom: CardFan.badgeBelow),
+        child: CardFan(
+          key: const Key("activity_hero_deleted"),
+          cards: [for (final c in entry.cards) c.art],
+          greyedOut: true,
+          ring: palette.background,
+          logo: CornerBadge(
+            icon: kind.icon,
+            fill: kind.badge,
+            size: CardFan.logoSize,
+            iconSize: 18,
+          ),
+        ),
+      );
+    } else if (received.isNotEmpty) {
       // What you got, with who gave it on the corner.
       picture = Padding(
         padding: const EdgeInsets.only(bottom: CardFan.badgeBelow),
@@ -379,7 +422,7 @@ class ActivityHeroHeader extends StatelessWidget {
         // One heading: what happened and with whom.
         Semantics(
           header: true,
-          label: "$sentence ${party.name}",
+          label: "$sentence $name",
           excludeSemantics: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -394,7 +437,7 @@ class ActivityHeroHeader extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               BalancedText(
-                party.name,
+                name,
                 textKey: nameKey,
                 maxScale: 2,
                 keepWords: true,
@@ -409,7 +452,10 @@ class ActivityHeroHeader extends StatelessWidget {
         // Who vouches for the party, as the share screen says it. No web
         // address: it can differ from the name and confuse; the party's
         // page has it.
-        if (trusted != null)
+        if (deleted)
+          // No party, so no line about one.
+          const SizedBox(height: YiviSpace.x4)
+        else if (trusted != null)
           PartyLine(
             key: const Key("activity_hero_trust"),
             requestor: trusted,

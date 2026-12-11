@@ -31,6 +31,9 @@ class CardFan extends StatefulWidget {
   final List<GlobalKey>? cardKeys;
   final bool arrive;
 
+  /// The cards in grey: they are no longer in the app.
+  final bool greyedOut;
+
   const CardFan({
     super.key,
     required this.cards,
@@ -38,6 +41,7 @@ class CardFan extends StatefulWidget {
     this.ring,
     this.cardKeys,
     this.arrive = false,
+    this.greyedOut = false,
   }) : assert(cardKeys == null || cardKeys.length == cards.length);
 
   static const double cardWidth = 152;
@@ -148,6 +152,7 @@ class _CardFanState extends State<CardFan> with SingleTickerProviderStateMixin {
             CredentialCardArt(
               credential: widget.cards[n - 1 - i],
               width: CardFan.cardWidth,
+              greyedOut: widget.greyedOut,
             ),
           ),
         ),

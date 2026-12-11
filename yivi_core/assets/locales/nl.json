@@ -31,7 +31,7 @@
     "deleted_from": "Gegevens verwijderd van",
     "signed_for": "Bericht ondertekend voor",
     "note": {
-      "deleted": "Dit kan niet ongedaan worden gemaakt."
+      "deleted": "Dit kan niet ongedaan worden gemaakt. Om deze gegevens weer in je app te krijgen, haal je ze opnieuw op bij de uitgever."
     },
     "kind": {
       "all": "Alles",
@@ -154,7 +154,9 @@
       "received-1": "Je kreeg {count} kaartje van",
       "received-2": "Je kreeg {count} kaartjes van",
       "signed": "Je ondertekende voor",
-      "deleted": "Je verwijderde gegevens van"
+      "deleted": "Je verwijderde",
+      "deleted_cards-1": "{count} kaartje",
+      "deleted_cards-2": "{count} kaartjes"
     }
   },
   "arrow_back": {

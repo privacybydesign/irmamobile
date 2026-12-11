@@ -31,7 +31,7 @@
     "deleted_from": "Daten gelöscht von",
     "signed_for": "Nachricht signiert für",
     "note": {
-      "deleted": "Das lässt sich nicht rückgängig machen."
+      "deleted": "Das lässt sich nicht rückgängig machen. Um diese Daten wieder in deiner App zu haben, hole sie erneut beim Aussteller ab."
     },
     "kind": {
       "all": "Alle",
@@ -154,7 +154,9 @@
       "received-1": "Du hast {count} Karte erhalten von",
       "received-2": "Du hast {count} Karten erhalten von",
       "signed": "Du hast unterschrieben für",
-      "deleted": "Du hast Daten gelöscht von"
+      "deleted": "Du hast gelöscht",
+      "deleted_cards-1": "{count} Karte",
+      "deleted_cards-2": "{count} Karten"
     }
   },
   "arrow_back": {

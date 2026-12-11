@@ -31,7 +31,7 @@
     "deleted_from": "Data deleted from",
     "signed_for": "Message signed for",
     "note": {
-      "deleted": "This cannot be undone."
+      "deleted": "This cannot be undone. To have this data in your app again, get it from the issuer again."
     },
     "kind": {
       "all": "All",
@@ -154,7 +154,9 @@
       "received-1": "You got {count} card from",
       "received-2": "You got {count} cards from",
       "signed": "You signed for",
-      "deleted": "You deleted data from"
+      "deleted": "You deleted",
+      "deleted_cards-1": "{count} card",
+      "deleted_cards-2": "{count} cards"
     }
   },
   "arrow_back": {

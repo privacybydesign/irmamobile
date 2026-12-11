@@ -232,7 +232,38 @@ void main() {
     testWidgets("a deletion has no party: no button", (tester) async {
       await pump(tester, _log(LogType.removal));
       expect(find.byKey(const Key("activity_hero_party")), findsNothing);
-      expect(heroSentence(tester), "You deleted data from");
+      expect(heroSentence(tester), "You deleted");
+    });
+
+    testWidgets("a deletion shows the cards, not who issued them: the "
+        "card in grey with the bin as the picture, its name as the title, "
+        "no logo and no line about a party; help is offered", (tester) async {
+      await pump(tester, _log(LogType.removal));
+      final fan = find.byKey(const Key("activity_hero_deleted"));
+      expect(fan, findsOneWidget);
+      expect(tester.widget<CardFan>(fan).greyedOut, isTrue);
+      expect(tester.widget<CardFan>(fan).cards, hasLength(1));
+      expect(find.byType(ActivityPartyLogo), findsNothing);
+      expect(find.byKey(const Key("activity_hero_logo")), findsNothing);
+      expect(find.byKey(const Key("activity_hero_trust")), findsNothing);
+      final name = _log(LogType.removal).removalLog!.credentials.single.name;
+      expect(
+        find.descendant(
+          of: find.byKey(const Key("activity_hero")),
+          matching: find.text(name),
+        ),
+        findsWidgets,
+      );
+      expect(find.byKey(const Key("activity_hero_date")), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.byKey(const Key("activity_need_help_button")),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(
+        find.byKey(const Key("activity_need_help_button")),
+        findsOneWidget,
+      );
     });
 
     testWidgets("the party's logo, large, with what happened on its corner; "
@@ -580,9 +611,15 @@ void main() {
       tester,
     ) async {
       await pump(tester, _log(LogType.removal));
-      expect(heroSentence(tester), "You deleted data from");
+      expect(heroSentence(tester), "You deleted");
       expect(find.text("Deleted"), findsOneWidget);
-      expect(find.text("This cannot be undone."), findsOneWidget);
+      expect(
+        find.text(
+          "This cannot be undone. To have this data in your app again, "
+          "get it from the issuer again.",
+        ),
+        findsOneWidget,
+      );
     });
   });
 

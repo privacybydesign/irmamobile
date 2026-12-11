@@ -31,7 +31,7 @@
     "deleted_from": "Données supprimées de",
     "signed_for": "Message signé pour",
     "note": {
-      "deleted": "Cette action est irréversible."
+      "deleted": "Cette action est irréversible. Pour retrouver ces données dans votre appli, obtenez-les à nouveau auprès de l'émetteur."
     },
     "kind": {
       "all": "Tout",
@@ -154,7 +154,9 @@
       "received-1": "Vous avez reçu {count} carte de",
       "received-2": "Vous avez reçu {count} cartes de",
       "signed": "Vous avez signé pour",
-      "deleted": "Vous avez supprimé des données de"
+      "deleted": "Vous avez supprimé",
+      "deleted_cards-1": "{count} carte",
+      "deleted_cards-2": "{count} cartes"
     }
   },
   "arrow_back": {
