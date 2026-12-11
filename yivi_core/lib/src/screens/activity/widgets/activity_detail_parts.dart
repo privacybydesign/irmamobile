@@ -126,8 +126,8 @@ class ActivityPartyLogo extends StatelessWidget {
 }
 
 /// The bar's title on an entry's details once the header has gone under
-/// it: the party's logo and name, and under them what happened and when
-/// ("↓ Received · 1 Nov").
+/// it, the same for every kind of entry, on one line: what happened, with
+/// its badge ("↑ Data shared"). Who or what is in the header.
 class ActivityBarTitle extends StatelessWidget {
   final ActivityEntry entry;
 
@@ -137,64 +137,30 @@ class ActivityBarTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     final kind = entry.kind;
-    final party = entry.party;
-    final when = DateFormat.MMMd(context.lang).format(entry.localTime);
-    final deleted = kind == ActivityKind.deleted && entry.cards.isNotEmpty;
-    final name = ActivityHeroHeader.nameOf(context, entry);
+    final action = context.tr("activity.bar.${kind.name}");
     return Semantics(
-      label: name,
+      label: action,
       excludeSemantics: true,
-      child: Column(
+      child: Row(
         key: const Key("activity_bar_title"),
         mainAxisSize: MainAxisSize.min,
+        spacing: YiviSpace.x8,
         children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: YiviSpace.x8,
-            children: [
-              // Deleted cards: the card, as in the header.
-              if (deleted)
-                CredentialCardArt(
-                  credential: entry.cards.first.art,
-                  width: 28,
-                  greyedOut: true,
-                )
-              else
-                ActivityPartyLogo(party: party, size: 20),
-              Flexible(
-                child: Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: palette
-                      .display(15)
-                      .copyWith(color: palette.text, height: 20 / 15),
-                ),
-              ),
-            ],
+          CornerBadge(
+            icon: kind.icon,
+            fill: kind.badge,
+            size: 20,
+            iconSize: 12,
           ),
-          const SizedBox(height: 1),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: YiviSpace.x4,
-            children: [
-              CornerBadge(
-                icon: kind.icon,
-                fill: kind.badge,
-                size: 14,
-                iconSize: 9,
-              ),
-              Flexible(
-                child: Text(
-                  "${context.tr(kind.labelKey)} · $when",
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: palette
-                      .body(12)
-                      .copyWith(color: palette.secondaryText, height: 16 / 12),
-                ),
-              ),
-            ],
+          Flexible(
+            child: Text(
+              action,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: palette
+                  .display(15)
+                  .copyWith(color: palette.text, height: 20 / 15),
+            ),
           ),
         ],
       ),

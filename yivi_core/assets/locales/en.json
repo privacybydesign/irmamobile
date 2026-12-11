@@ -157,6 +157,12 @@
       "deleted": "You deleted",
       "deleted_cards-1": "{count} card",
       "deleted_cards-2": "{count} cards"
+    },
+    "bar": {
+      "shared": "Data shared",
+      "received": "Data received",
+      "signed": "Message signed",
+      "deleted": "Data deleted"
     }
   },
   "arrow_back": {

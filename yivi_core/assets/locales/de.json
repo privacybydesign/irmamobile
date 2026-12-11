@@ -157,6 +157,12 @@
       "deleted": "Du hast gelöscht",
       "deleted_cards-1": "{count} Karte",
       "deleted_cards-2": "{count} Karten"
+    },
+    "bar": {
+      "shared": "Daten geteilt",
+      "received": "Daten erhalten",
+      "signed": "Nachricht signiert",
+      "deleted": "Daten gelöscht"
     }
   },
   "arrow_back": {

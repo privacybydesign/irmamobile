@@ -9,7 +9,6 @@ import "../../util/after_frame.dart";
 import "../../widgets/bars/app_bar.dart";
 import "../../widgets/bars/compact_bar.dart";
 import "../../widgets/layout/two_pane.dart";
-import "../session/requestor/party_hero.dart";
 import "activity_entry.dart";
 import "widgets/activity_detail_parts.dart";
 
@@ -98,12 +97,9 @@ class _ActivityDetailPageState extends ConsumerState<ActivityDetailPage> {
       extendBodyBehindAppBar: true,
       backgroundColor: palette.background,
       appBar: YiviAppBar(
-        // The party, as the share screen's bar shows it but with only its
-        // name; without one in the log, what happened and when.
-        title: switch (entry.party.trusted) {
-          final party? => PartyBarTitle(requestor: party, showTrust: false),
-          null => ActivityBarTitle(entry: entry),
-        },
+        // The same for every kind of entry: who or what, and under it
+        // what happened.
+        title: ActivityBarTitle(entry: entry),
         titleVisibility: _nameUnderBar,
         leading: widget.leading,
         actions: widget.actions,

@@ -13,6 +13,7 @@ import "package:yivi_core/src/screens/session/disclosure/signed_message.dart";
 import "package:yivi_core/src/theme/yivi_palette.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
 import "package:yivi_core/src/widgets/credential_card/card_fan.dart";
+import "package:yivi_core/src/widgets/surfaces/corner_badge.dart";
 
 import "helpers/credential_factory.dart";
 import "support/onboarding_v2_harness.dart";
@@ -229,6 +230,39 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets("the bar's title is the same for every kind: one line, "
+        "what happened with its badge", (tester) async {
+      for (final (type, action) in [
+        (LogType.disclosure, "Data shared"),
+        (LogType.issuance, "Data received"),
+        (LogType.signature, "Message signed"),
+        (LogType.removal, "Data deleted"),
+      ]) {
+        await pump(tester, _log(type, message: "I agree"));
+        final title = find.byKey(
+          const Key("activity_bar_title"),
+          skipOffstage: false,
+        );
+        expect(title, findsOneWidget, reason: "$type");
+        expect(
+          find.descendant(
+            of: title,
+            matching: find.text(action, skipOffstage: false),
+          ),
+          findsOneWidget,
+          reason: "$type",
+        );
+        expect(
+          find.descendant(
+            of: title,
+            matching: find.byType(CornerBadge, skipOffstage: false),
+          ),
+          findsOneWidget,
+          reason: "$type",
+        );
+      }
+    });
+
     testWidgets("a deletion has no party: no button", (tester) async {
       await pump(tester, _log(LogType.removal));
       expect(find.byKey(const Key("activity_hero_party")), findsNothing);
@@ -332,8 +366,8 @@ void main() {
       expect(heroTime(tester), DateFormat.jm("en").format(now));
     });
 
-    testWidgets("the bar shows only the party's name once the name has "
-        "scrolled under it", (tester) async {
+    testWidgets("the bar shows what happened, on one line, once the name "
+        "has scrolled under it", (tester) async {
       await pump(
         tester,
         _log(LogType.signature, message: List.filled(600, "word").join(" ")),
@@ -345,9 +379,18 @@ void main() {
       await tester.drag(find.byType(ListView), const Offset(0, -500));
       await tester.pumpAndSettle();
       expect(title(), 1);
-      final bar = find.byKey(const Key("party_bar_title"));
+      final bar = find.byKey(const Key("activity_bar_title"));
+      // One line: the party is in the header, not here.
       expect(
         find.descendant(of: bar, matching: find.text("Webshop Noord")),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: bar, matching: find.byType(Text)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: bar, matching: find.text("Message signed")),
         findsOneWidget,
       );
       expect(

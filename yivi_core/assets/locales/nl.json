@@ -157,6 +157,12 @@
       "deleted": "Je verwijderde",
       "deleted_cards-1": "{count} kaartje",
       "deleted_cards-2": "{count} kaartjes"
+    },
+    "bar": {
+      "shared": "Gegevens gedeeld",
+      "received": "Gegevens ontvangen",
+      "signed": "Bericht ondertekend",
+      "deleted": "Gegevens verwijderd"
     }
   },
   "arrow_back": {
