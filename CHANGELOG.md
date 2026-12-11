@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Changed
+- Tapping a passport, ID card, residence permit or driving licence in the list of data to add opens the camera straight away again, without the screen that showed how to hold the document: the frame on the camera already shows where the document and its lines go. A build without text recognition opens manual entry. Back and Cancel on the camera return to the list. Reobtaining a document also goes straight to the camera
+
 ### Security
 - Upgrade Go to 1.27.5 (the go directive in `yivi_core/go.mod` and the build environment action). It fixes GO-2026-7049, GO-2026-7051 and GO-2026-7052 in `net/http` and GO-2026-7038 in `encoding/json`, which the Go bridge reaches through irmago, so govulncheck flagged them
 

@@ -8,8 +8,8 @@ import "package:mrz_parser/mrz_parser.dart";
 import "package:vcmrtd/vcmrtd.dart";
 import "package:yivi_core/src/providers/document_reader_providers.dart";
 import "package:yivi_core/src/providers/passport_issuer_provider.dart";
+import "package:yivi_core/src/screens/add_data/schemaless_add_data_screen.dart";
 import "package:yivi_core/src/screens/data/data_tab.dart";
-import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document_instruction_screen.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/face_verification_intro_screen.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/mrz_reader_screen.dart";
 import "package:yivi_core/src/widgets/irma_app_bar.dart";
@@ -34,13 +34,11 @@ void main() {
     testWidgets("adding passport credential opens MRZ scanner screen", (
       tester,
     ) async {
-      await openPassportInstructionScreen(tester, irmaBinding);
+      await openPassportMrzReaderScreen(tester, irmaBinding);
 
-      await tester.tapAndSettle(find.byKey(const Key("bottom_bar_primary")));
-
-      await tester.waitFor(find.byType(MrzReaderScreen<PassportMrzParser>));
-      // move back to close the camera feed...
+      // Back closes the camera feed and returns to the add data list.
       await tester.tapAndSettle(find.byType(YiviBackButton));
+      await tester.waitFor(find.byType(SchemalessAddDataScreen));
     });
 
     testWidgets("scanning MRZ for Dutch passport starts NFC reading flow", (
@@ -58,7 +56,7 @@ void main() {
       );
       final fakeIssuer = FakePassportIssuer();
 
-      await openPassportInstructionScreen(
+      await openPassportMrzReaderScreen(
         tester,
         irmaBinding,
         overrides: [
@@ -69,9 +67,6 @@ void main() {
           passportIssuerProvider.overrideWithValue(fakeIssuer),
         ],
       );
-
-      await tester.tapAndSettle(find.byKey(const Key("bottom_bar_primary")));
-      await tester.waitFor(find.byType(MrzReaderScreen<PassportMrzParser>));
 
       final fakeMrz = PassportMrzResult(
         documentNumber: "XR0000001",
@@ -102,19 +97,17 @@ void main() {
       expect(fakeReader.lastCountryCode, fakeMrz.countryCode);
     });
 
-    testWidgets("user can cancel MRZ scanning and return to the instructions", (
-      tester,
-    ) async {
-      await openPassportInstructionScreen(tester, irmaBinding);
+    testWidgets(
+      "user can cancel MRZ scanning and return to the add data list",
+      (tester) async {
+        await openPassportMrzReaderScreen(tester, irmaBinding);
 
-      await tester.tapAndSettle(find.byKey(const Key("bottom_bar_primary")));
-      await tester.waitFor(find.byType(MrzReaderScreen<PassportMrzParser>));
+        final cancelButton = find.byKey(const Key("bottom_bar_secondary"));
+        await tester.tapAndSettle(cancelButton);
 
-      final cancelButton = find.byKey(const Key("bottom_bar_secondary"));
-      await tester.tapAndSettle(cancelButton);
-
-      await tester.waitFor(find.byType(DocumentInstructionScreen));
-    });
+        await tester.waitFor(find.byType(SchemalessAddDataScreen));
+      },
+    );
 
     testWidgets("nfc failure after MRZ scan shows retry option", (
       tester,
@@ -132,7 +125,7 @@ void main() {
       );
       final fakeIssuer = FakePassportIssuer();
 
-      await openPassportInstructionScreen(
+      await openPassportMrzReaderScreen(
         tester,
         irmaBinding,
         overrides: [
@@ -143,9 +136,6 @@ void main() {
           passportIssuerProvider.overrideWithValue(fakeIssuer),
         ],
       );
-
-      await tester.tapAndSettle(find.byKey(const Key("bottom_bar_primary")));
-      await tester.waitFor(find.byType(MrzReaderScreen<PassportMrzParser>));
 
       final fakeMrz = PassportMrzResult(
         documentNumber: "XR0000001",

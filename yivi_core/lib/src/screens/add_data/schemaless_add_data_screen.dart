@@ -122,8 +122,8 @@ class SchemalessAddDataScreen extends ConsumerWidget {
                                     onTap: nfcBlocked
                                         ? () =>
                                               _showNfcUnsupportedDialog(context)
-                                        // A document goes straight to how to
-                                        // hold it, without the details page.
+                                        // A document goes straight to the
+                                        // camera, without the details page.
                                         : credentialRequiresNfc(
                                             credential.credentialId,
                                           )

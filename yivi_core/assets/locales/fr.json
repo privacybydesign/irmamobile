@@ -996,32 +996,6 @@
       "residence_permit": "titre de séjour",
       "driving_licence": "permis de conduire"
     },
-    "instruction": {
-      "passport": {
-        "title": "Ouvrez votre passeport à la page de la photo",
-        "body": "Tenez votre passeport devant l'appareil photo et veillez à ce que toute la page soit bien visible. Appuyez ensuite sur Commencer.",
-        "tip": "Ne placez pas le passeport directement sous une lampe, il y aura moins de reflets.",
-        "image_alt": "Un passeport ouvert à la page de la photo. Les deux lignes du bas sont mises en évidence."
-      },
-      "id_card": {
-        "title": "Utilisez le verso de votre carte d'identité",
-        "body": "Tenez votre carte d'identité devant l'appareil photo et veillez à ce que tout le verso soit bien visible. Appuyez ensuite sur Commencer.",
-        "tip": "Ne placez pas la carte directement sous une lampe, il y aura moins de reflets.",
-        "image_alt": "Le verso d'une carte d'identité. Les trois lignes du bas sont mises en évidence."
-      },
-      "residence_permit": {
-        "title": "Utilisez le verso de votre titre de séjour",
-        "body": "Tenez votre titre de séjour devant l'appareil photo et veillez à ce que tout le verso soit bien visible. Appuyez ensuite sur Commencer.",
-        "tip": "Ne placez pas la carte directement sous une lampe, il y aura moins de reflets.",
-        "image_alt": "Le verso d'un titre de séjour. Les trois lignes du bas sont mises en évidence."
-      },
-      "driving_licence": {
-        "title": "Utilisez le verso de votre permis de conduire",
-        "body": "Tenez votre permis de conduire devant l'appareil photo et veillez à ce que tout le verso soit bien visible. Appuyez ensuite sur Commencer.",
-        "tip": "Ne placez pas le permis directement sous une lampe, il y aura moins de reflets.",
-        "image_alt": "Le verso d'un permis de conduire. Les deux lignes du bas sont mises en évidence."
-      }
-    },
     "nfc": {
       "waiting_title": "Posez votre téléphone sur votre {document}",
       "waiting_body_passport": "Votre passeport peut rester fermé.",
