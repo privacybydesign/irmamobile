@@ -88,20 +88,26 @@ void main() {
     expect(entry.cards.last.disclosure, isTrue);
   });
 
-  test("an issuance without an issuer takes the card's issuer", () {
-    final entry = ActivityEntry.fromLog(
-      _log(
-        LogType.issuance,
-        issuance: IssuanceLog(
-          protocol: Protocol.irma,
-          credentials: [_credential("email", issuer: "Privacy by Design")],
-          disclosedCredentials: const [],
+  test("an issuance names who gave the cards (the first card's issuer), as "
+      "the offer did, not the party that ran the session", () {
+    final card = _credential("email", issuer: "Privacy by Design");
+    for (final session in [_party("issuer.example"), null]) {
+      final entry = ActivityEntry.fromLog(
+        _log(
+          LogType.issuance,
+          issuance: IssuanceLog(
+            protocol: Protocol.irma,
+            credentials: [card],
+            disclosedCredentials: const [],
+            issuer: session,
+          ),
         ),
-      ),
-    );
-    expect(entry.party.name, "Privacy by Design");
-    expect(entry.party.verified, isFalse);
-    expect(entry.sections.single.role, ActivityRole.received);
+      );
+      expect(entry.party.name, "Privacy by Design");
+      expect(entry.party.trusted, card.issuer);
+      expect(entry.party.verified, card.issuer.verified);
+      expect(entry.sections.single.role, ActivityRole.received);
+    }
   });
 
   test("a signature keeps its message", () {

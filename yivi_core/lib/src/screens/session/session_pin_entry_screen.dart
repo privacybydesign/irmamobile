@@ -242,7 +242,13 @@ class SessionPinPage extends ConsumerWidget {
                 SessionType.signature => "signature",
                 SessionType.disclosure => "disclosure",
               },
-              requestor: state.requestor.name,
+              // Adding: who gives the cards, as the offer said (the first
+              // card's issuer); else who asks.
+              requestor: switch (state.offeredCredentials?.firstOrNull) {
+                final card? when type == SessionType.issuance =>
+                  card.issuer.name,
+                _ => state.requestor.name,
+              },
             ),
       remainingAttempts: state?.remainingPinAttempts,
       blockedTimeSeconds: state?.pinBlockedTimeSeconds,

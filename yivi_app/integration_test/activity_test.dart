@@ -38,7 +38,8 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
 
       // Tap on the Demo Municipality card
-      await tester.tapAndSettle(find.text("is.demo.staging.yivi.app"));
+      // The entry is named after who gave the card: its issuer.
+      await tester.tapAndSettle(find.text("Demo Municipality").first);
 
       // Check if the correct detail screen is rendered
       expect(find.byType(ActivityDetailsScreen), findsOneWidget);

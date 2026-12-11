@@ -228,6 +228,21 @@ void main() {
       expect(find.byType(PairingRequired), findsOneWidget);
     });
 
+    testWidgets("the PIN of an issuance names who gives the cards (the "
+        "first card's issuer), not who runs the session", (tester) async {
+      final h = await pumpSessionScreen(tester, sessionId: _id);
+      final state = _issuance(SessionStatus.requestPin);
+      final issuer = state.offeredCredentials!.first.issuer.name;
+      expect(issuer, isNot(state.requestor.name));
+      h.emit(state);
+      await _settle(tester);
+      final pin = tester.widget<SessionPinEntryScreen>(
+        find.byType(SessionPinEntryScreen),
+      );
+      expect(pin.detail, contains(issuer));
+      expect(pin.detail, isNot(contains(state.requestor.name)));
+    });
+
     testWidgets("the PIN: its title, what it is for, cancel dismisses", (
       tester,
     ) async {
