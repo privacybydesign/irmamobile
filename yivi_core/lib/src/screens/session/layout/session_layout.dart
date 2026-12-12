@@ -8,13 +8,13 @@ import "../../../widgets/layout/centred_max_width.dart";
 
 /// The most each column of a session screen's sideways layout is wide (on
 /// a phone held sideways about this: the screen less the safe areas, halved).
-const double sidewaysColumnMaxWidth = 399;
+const double _sidewaysColumnMaxWidth = 399;
 
 /// The room between the two columns of a sideways layout.
 const double sidewaysColumnGap = 40;
 
 /// The most a session screen's sideways layout is wide, centred.
-const double sidewaysMaxWidth = 2 * sidewaysColumnMaxWidth + sidewaysColumnGap;
+const double sidewaysMaxWidth = 2 * _sidewaysColumnMaxWidth + sidewaysColumnGap;
 
 /// The side margin of a sideways layout: the safe area (59 on an iPhone held
 /// sideways), at least 16.
@@ -27,11 +27,11 @@ double sidewaysMargin(BuildContext context, {bool end = false}) {
 /// Where the left column ([SidewaysLayout.panel]) starts on a screen with
 /// its close button in the corner: 28 below the safe area. [context] is
 /// under the bar, its top padding the bar's.
-double sidewaysPanelTop(BuildContext context) => 28 + _aboveBar(context);
+double _sidewaysPanelTop(BuildContext context) => 28 + _aboveBar(context);
 
 /// Where the right column ([SidewaysLayout.content]) starts: 56 below the
 /// safe area, clear of the bar's band it scrolls under.
-double sidewaysContentTop(BuildContext context) => 56 + _aboveBar(context);
+double _sidewaysContentTop(BuildContext context) => 56 + _aboveBar(context);
 
 double _aboveBar(BuildContext context) =>
     (MediaQuery.paddingOf(context).top - YiviAppBar.toolbarHeight).clamp(
@@ -41,7 +41,7 @@ double _aboveBar(BuildContext context) =>
 
 /// A session screen's sideways layout (the share screen's, the issuance's,
 /// the done screen's), and the same on a tablet: two equal columns, 40
-/// apart, inside the safe areas, each at most [sidewaysColumnMaxWidth]; on
+/// apart, inside the safe areas, each at most [_sidewaysColumnMaxWidth]; on
 /// a wide screen centred. The [panel] at the left stays put (who asks, the
 /// button); the [content] at the right scrolls.
 class SidewaysLayout extends StatelessWidget {
@@ -84,7 +84,7 @@ enum SessionLayout {
   /// A tablet held upright: the two columns too.
   columns;
 
-  static SessionLayout of(BuildContext context) => useSessionColumns(context)
+  static SessionLayout of(BuildContext context) => _useSessionColumns(context)
       ? columns
       : useSheetColumns(context)
       ? sideways
@@ -98,7 +98,7 @@ enum SessionLayout {
 /// (the title, who asks, the result's picture) scrolls if it doesn't fit;
 /// [action] (the button, with [above] it a reason) stays at the bottom, as
 /// low as a full screen's buttons. One rule for every session screen: from
-/// [sidewaysPanelTop], no inset at the start, down to
+/// [_sidewaysPanelTop], no inset at the start, down to
 /// [FloatingBarPlacement.buttonBottom].
 class SessionPanel extends StatelessWidget {
   final Widget? top;
@@ -126,7 +126,7 @@ class SessionPanel extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         0,
-        sidewaysPanelTop(context),
+        _sidewaysPanelTop(context),
         0,
         FloatingBarPlacement.buttonBottom(context),
       ),
@@ -161,7 +161,7 @@ class SessionPanel extends StatelessWidget {
 }
 
 /// The right column of a split session screen ([SidewaysLayout.content]):
-/// [children] scrolling from [sidewaysContentTop], clear of the home
+/// [children] scrolling from [_sidewaysContentTop], clear of the home
 /// indicator at the end.
 class SessionPanelContent extends StatelessWidget {
   final List<Widget> children;
@@ -188,7 +188,7 @@ class SessionPanelContent extends StatelessWidget {
     controller: controller,
     padding: EdgeInsets.fromLTRB(
       YiviSpace.x4,
-      sidewaysContentTop(context),
+      _sidewaysContentTop(context),
       0,
       56 + MediaQuery.paddingOf(context).bottom,
     ),
@@ -204,7 +204,7 @@ class SessionPanelContent extends StatelessWidget {
 /// tablet held upright. Wider than high they use the layout of a phone held
 /// sideways instead ([useSheetColumns]): who asks and the button in a panel
 /// at the left, what is shared scrolling at the right.
-bool useSessionColumns(BuildContext context) {
+bool _useSessionColumns(BuildContext context) {
   final size = MediaQuery.sizeOf(context);
   return isExpandedLayout(context) && size.width <= size.height;
 }

@@ -649,7 +649,7 @@ void main() {
       tester,
       CallInfoScreen(
         otherParty: "Gemeente",
-        phoneNumber: "+31612345678",
+        address: "+31612345678",
         onContinue: () => called++,
       ),
     );
@@ -671,7 +671,7 @@ void main() {
       tester,
       CallInfoScreen(
         otherParty: "Gemeente",
-        phoneNumber: "loket@gemeente.example",
+        address: "loket@gemeente.example",
         mail: true,
         onContinue: () => mailed++,
       ),

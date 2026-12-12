@@ -37,12 +37,13 @@ import "../../session/requestor/requestor_trust_page.dart";
 import "../activity_entry.dart";
 
 /// The text colour of [kind] on a surface, in both themes.
-Color activityKindInk(YiviPalette palette, ActivityKind kind) => switch (kind) {
-  ActivityKind.shared => palette.link,
-  ActivityKind.received => palette.successTextInk,
-  ActivityKind.signed => palette.heading,
-  ActivityKind.deleted => palette.danger,
-};
+Color _activityKindInk(YiviPalette palette, ActivityKind kind) =>
+    switch (kind) {
+      ActivityKind.shared => palette.link,
+      ActivityKind.received => palette.successTextInk,
+      ActivityKind.signed => palette.heading,
+      ActivityKind.deleted => palette.danger,
+    };
 
 /// "Sun 11 Oct", the date on the pass header and the compact bar.
 String activityShortDate(BuildContext context, DateTime time) =>
@@ -51,17 +52,6 @@ String activityShortDate(BuildContext context, DateTime time) =>
 /// The time of day ("14:05").
 String activityTime(BuildContext context, DateTime time) =>
     DateFormat.jm(context.lang).format(time);
-
-/// When, for the header of an entry's details: "Today 14:05", "Yesterday
-/// 14:05", else "11 Oct 2026, 14:05".
-String activityWhen(BuildContext context, DateTime time) {
-  final at = activityTime(context, time);
-  return switch (activityDaysAgo(time)) {
-    <= 0 => "${context.tr("activity.ago.today")} $at",
-    1 => "${context.tr("activity.yesterday")} $at",
-    _ => "${DateFormat.yMMMd(context.lang).format(time)}, $at",
-  };
-}
 
 /// How many days before today [time] was (0 today, 1 yesterday).
 int activityDaysAgo(DateTime time) {
@@ -172,7 +162,7 @@ class ActivityBarTitle extends StatelessWidget {
 /// over, so there is nothing to decide ([RequestorTrustPage.past]), and the
 /// technical details are what the log keeps. Null when the log has no party
 /// to show (a deletion), or its trust was not evaluated.
-VoidCallback? activityPartyOpener(
+VoidCallback? _activityPartyOpener(
   BuildContext context,
   ActivityEntry entry, {
   Object? logoHeroTag,
@@ -226,7 +216,7 @@ class ActivityHeroHeader extends StatelessWidget {
   /// when it has gone under the bar (and show the party there).
   final Key? nameKey;
 
-  /// Opens the party's page ([activityPartyOpener]).
+  /// Opens the party's page ([_activityPartyOpener]).
   final VoidCallback? onParty;
 
   /// The logo's hero tag into the party's page.
@@ -520,10 +510,10 @@ class _HeroPill extends StatelessWidget {
 
 /// The entry in one line, as the header of the low detail pane of a phone
 /// held sideways: logo, name, and "Shared · Sun 11 Oct · 14:32".
-class ActivityCompactBar extends StatelessWidget {
+class _ActivityCompactBar extends StatelessWidget {
   final ActivityEntry entry;
 
-  const ActivityCompactBar({super.key, required this.entry});
+  const _ActivityCompactBar({super.key, required this.entry});
 
   @override
   Widget build(BuildContext context) {
@@ -538,7 +528,7 @@ class ActivityCompactBar extends StatelessWidget {
             text: context.tr(entry.kind.labelKey),
             style: TextStyle(
               fontWeight: FontWeight.w600,
-              color: activityKindInk(palette, entry.kind),
+              color: _activityKindInk(palette, entry.kind),
             ),
           ),
           TextSpan(
@@ -554,10 +544,10 @@ class ActivityCompactBar extends StatelessWidget {
 
 /// The heading above a section's cards ("You received"), only when an
 /// entry has more than one: otherwise the header says it already.
-class ActivitySectionLabel extends StatelessWidget {
+class _ActivitySectionLabel extends StatelessWidget {
   final ActivityRole role;
 
-  const ActivitySectionLabel({super.key, required this.role});
+  const _ActivitySectionLabel({required this.role});
 
   @override
   Widget build(BuildContext context) {
@@ -620,17 +610,17 @@ class ActivityCredentialTile extends StatelessWidget {
 /// What went along in a shared or signed entry, as the share screen lists
 /// it: one white card with all values, flat, and under it the cards they
 /// came from ("Uit twee kaartjes in je app · Bekijk ›"), which opens them on
-/// a page of their own ([ActivityCardsPage]).
-class ActivityValues extends StatefulWidget {
+/// a page of their own ([_ActivityCardsPage]).
+class _ActivityValues extends StatefulWidget {
   final ActivityEntry entry;
 
-  const ActivityValues({super.key, required this.entry});
+  const _ActivityValues({required this.entry});
 
   @override
-  State<ActivityValues> createState() => _ActivityValuesState();
+  State<_ActivityValues> createState() => _ActivityValuesState();
 }
 
-class _ActivityValuesState extends State<ActivityValues> {
+class _ActivityValuesState extends State<_ActivityValues> {
   /// Where the cards are drawn, in the pile ("overview") and on their page
   /// ("change"): they fly between the two as on the share screen
   /// ([CardSpots.carry]).
@@ -667,8 +657,11 @@ class _ActivityValuesState extends State<ActivityValues> {
     if (_cardsRoute?.isActive ?? false) return;
     final boxes = _spots.boxes(context, "overview");
     final route = MaterialPageRoute<void>(
-      builder: (_) =>
-          ActivityCardsPage(entry: widget.entry, spots: _spots, onBack: _close),
+      builder: (_) => _ActivityCardsPage(
+        entry: widget.entry,
+        spots: _spots,
+        onBack: _close,
+      ),
     );
     _cardsRoute = route;
     Navigator.of(context).push(route).whenComplete(() {
@@ -754,17 +747,12 @@ bool _sameCard(ActivityEntryCard a, ActivityEntryCard b) =>
 /// With [spots] the cards' art are places cards fly to and from (the pile
 /// on the entry's details); [onBack] is the back button then, so they fly
 /// back.
-class ActivityCardsPage extends StatelessWidget {
+class _ActivityCardsPage extends StatelessWidget {
   final ActivityEntry entry;
   final CardSpots? spots;
   final VoidCallback? onBack;
 
-  const ActivityCardsPage({
-    super.key,
-    required this.entry,
-    this.spots,
-    this.onBack,
-  });
+  const _ActivityCardsPage({required this.entry, this.spots, this.onBack});
 
   @override
   Widget build(BuildContext context) {
@@ -831,8 +819,8 @@ class ActivityCardsPage extends StatelessWidget {
 }
 
 /// The line under a deletion's cards: it is final.
-class ActivityFootnote extends StatelessWidget {
-  const ActivityFootnote({super.key});
+class _ActivityFootnote extends StatelessWidget {
+  const _ActivityFootnote();
 
   @override
   Widget build(BuildContext context) {
@@ -912,7 +900,7 @@ class ActivityDetailBody extends StatelessWidget {
         if (compactHeader)
           Padding(
             padding: EdgeInsets.fromLTRB(YiviSpace.x16, top, YiviSpace.x16, 0),
-            child: ActivityCompactBar(
+            child: _ActivityCompactBar(
               key: const Key("activity_detail_compact_header"),
               entry: entry,
             ),
@@ -923,7 +911,7 @@ class ActivityDetailBody extends StatelessWidget {
             top: top,
             nameKey: nameKey,
             logoHeroTag: heroTag,
-            onParty: activityPartyOpener(context, entry, logoHeroTag: heroTag),
+            onParty: _activityPartyOpener(context, entry, logoHeroTag: heroTag),
           ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
@@ -966,11 +954,11 @@ class ActivityDetailBody extends StatelessWidget {
                           }),
                     top: message.isEmpty ? YiviSpace.x16 : YiviSpace.x32,
                   ),
-                  ActivityValues(entry: entry),
+                  _ActivityValues(entry: entry),
                 ] else
                   for (final section in sections) ...[
                     if (sections.length > 1)
-                      ActivitySectionLabel(role: section.role)
+                      _ActivitySectionLabel(role: section.role)
                     else
                       const SizedBox(height: YiviSpace.x24),
                     for (final (i, card) in section.cards.indexed) ...[
@@ -978,7 +966,7 @@ class ActivityDetailBody extends StatelessWidget {
                       ActivityCredentialTile(card: card),
                     ],
                   ],
-                if (kind == ActivityKind.deleted) const ActivityFootnote(),
+                if (kind == ActivityKind.deleted) const _ActivityFootnote(),
                 ActivityNeedHelp(log: entry.log),
               ],
             ),

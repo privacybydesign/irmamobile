@@ -1,17 +1,11 @@
 class VersionInformation {
   final int currentVersion;
   final int requiredVersion;
-  final int availableVersion;
 
   VersionInformation({
-    required this.availableVersion,
     required this.requiredVersion,
     required this.currentVersion,
   });
-
-  bool updateAvailable() {
-    return availableVersion > currentVersion;
-  }
 
   bool updateRequired() {
     return requiredVersion > currentVersion;
@@ -24,11 +18,9 @@ class VersionInformation {
     }
     return other is VersionInformation &&
         currentVersion == other.currentVersion &&
-        requiredVersion == other.requiredVersion &&
-        availableVersion == other.availableVersion;
+        requiredVersion == other.requiredVersion;
   }
 
   @override
-  int get hashCode =>
-      Object.hash(currentVersion, requiredVersion, availableVersion);
+  int get hashCode => Object.hash(currentVersion, requiredVersion);
 }

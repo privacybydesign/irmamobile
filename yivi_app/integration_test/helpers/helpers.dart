@@ -706,7 +706,6 @@ Future<void> evaluateCredentialCard(
         batchInstanceCountsRemaining: {
           instance.format: instance.batchInstanceCountRemaining,
         },
-        credentialId: instance.credentialId,
         issueUrl: instance.issueUrl,
       );
       attributeListFinder = find.descendant(
@@ -743,7 +742,6 @@ Future<void> evaluateCredentialCard(
         expiryDateUnix: credential.expiryDate,
         revoked: credential.revoked,
         batchInstanceCountsRemaining: const {},
-        credentialId: credential.credentialId,
         issueUrl: credential.issueUrl,
       );
       attributeListFinder = find.descendant(
@@ -778,7 +776,6 @@ Future<void> evaluateCredentialCard(
         expiryDateUnix: credential.expiryDate,
         revoked: credential.revoked,
         batchInstanceCountsRemaining: credential.batchInstanceCountsRemaining,
-        credentialId: credential.credentialId,
         issueUrl: credential.issueUrl,
       );
       attributeListFinder = find.descendant(
@@ -876,7 +873,6 @@ Future<void> evaluateCredentialCard(
         expiryDateUnix: credential.expiryDate,
         revoked: credential.revoked,
         batchInstanceCountsRemaining: credential.batchInstanceCountsRemaining,
-        credentialId: credential.credentialId,
         issueUrl: credential.issueUrl,
       );
 

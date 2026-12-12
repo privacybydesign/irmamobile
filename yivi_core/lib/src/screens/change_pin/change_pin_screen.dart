@@ -102,12 +102,7 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
 
   /// A page went (a back swipe or the back button): the step follows.
   void _removed(Page<Object?> page) {
-    final key = page.key;
-    if (key == const ValueKey("confirm")) {
-      _flow.backToChoose();
-    } else if (key == const ValueKey("error")) {
-      _flow.closeError();
-    }
+    if (page.key == const ValueKey("error")) _flow.closeError();
   }
 
   @override
@@ -202,7 +197,6 @@ class _NewPin extends StatelessWidget {
                   chosen: chosen,
                   instructionKey: "choose_pin.again",
                   onMismatch: onMismatch,
-                  inPlace: true,
                 ),
           onSubmit: chosen == null ? onChosen : onConfirmed,
         ),

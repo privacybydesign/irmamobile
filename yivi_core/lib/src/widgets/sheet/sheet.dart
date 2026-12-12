@@ -88,14 +88,13 @@ Future<T?> showSheet<T>({
 }
 
 /// How a phone sheet slides up and down: how long, on which curve, and how
-/// long it waits first (a card that is picked up before the sheet comes in
-/// under it; a card that lands while the sheet goes).
+/// long it waits before it goes down (a card that lands while the sheet
+/// goes).
 class SheetMotion {
   final Duration open;
   final Duration close;
   final Curve openCurve;
   final Curve closeCurve;
-  final Duration openDelay;
   final Duration closeDelay;
 
   const SheetMotion({
@@ -103,7 +102,6 @@ class SheetMotion {
     required this.close,
     this.openCurve = Curves.easeOutCubic,
     this.closeCurve = Curves.easeInCubic,
-    this.openDelay = Duration.zero,
     this.closeDelay = Duration.zero,
   });
 
@@ -131,15 +129,13 @@ class SheetMotion {
     closeCurve: YiviMotion.leave,
   );
 
-  SheetMotion copyWith({Duration? openDelay, Duration? closeDelay}) =>
-      SheetMotion(
-        open: open,
-        close: close,
-        openCurve: openCurve,
-        closeCurve: closeCurve,
-        openDelay: openDelay ?? this.openDelay,
-        closeDelay: closeDelay ?? this.closeDelay,
-      );
+  SheetMotion copyWith({Duration? closeDelay}) => SheetMotion(
+    open: open,
+    close: close,
+    openCurve: openCurve,
+    closeCurve: closeCurve,
+    closeDelay: closeDelay ?? this.closeDelay,
+  );
 }
 
 /// Makes the sheet at [context] wait [delay] before it goes down, the next
@@ -356,7 +352,7 @@ class _SheetRoute<T> extends PageRoute<T> {
   final WidgetBuilder builder;
 
   /// How it slides; its close delay can change while it is open
-  /// ([delaySheetClose]).
+  /// ([_delayClose]).
   SheetMotion motion;
 
   _SheetRoute({
@@ -596,7 +592,7 @@ class _SheetRoute<T> extends PageRoute<T> {
   bool get maintainState => true;
 
   @override
-  Duration get transitionDuration => motion.openDelay + motion.open;
+  Duration get transitionDuration => motion.open;
 
   @override
   Duration get reverseTransitionDuration => motion.closeDelay + motion.close;
@@ -604,7 +600,7 @@ class _SheetRoute<T> extends PageRoute<T> {
   /// How far up the sheet is at route animation [t]: the wait comes first,
   /// then the slide on its curve.
   double _shown(double t, bool closing) {
-    final delay = closing ? motion.closeDelay : motion.openDelay;
+    final delay = closing ? motion.closeDelay : Duration.zero;
     final run = closing ? motion.close : motion.open;
     final total = (delay + run).inMicroseconds;
     if (total == 0) return t;

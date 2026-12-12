@@ -4,6 +4,7 @@ import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/screens/app_integrity/app_integrity.dart";
 import "package:yivi_core/src/screens/app_integrity/app_integrity_blocked_screen.dart";
+import "package:yivi_core/src/screens/rooted_warning/repository.dart";
 import "package:yivi_core/src/screens/rooted_warning/rooted_warning_screen.dart";
 import "package:yivi_core/src/theme/theme.dart";
 
@@ -306,8 +307,9 @@ void main() {
         "words", (tester) async {
       await _pumpLocalized(
         tester,
-        const RootedWarningScreen(
-          explanationTranslationKey: "rooted_warning.explanation_environment",
+        RootedWarningScreen(
+          risk: DeviceRisk.untrustedEnvironment,
+          onAccept: () {},
         ),
       );
 

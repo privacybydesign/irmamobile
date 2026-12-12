@@ -23,11 +23,6 @@ class HomeRail extends StatelessWidget {
   /// A tab's height.
   static const double tabHeight = 58;
 
-  /// From the top of the tabs to the bottom of the Scan button, padding
-  /// included: what a tip beside the button measures from.
-  static const double height =
-      8 + 4 * tabHeight + 13 + HomeScanButton.railSize + 10;
-
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);

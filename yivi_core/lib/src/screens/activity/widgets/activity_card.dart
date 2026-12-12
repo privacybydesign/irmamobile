@@ -78,7 +78,7 @@ class ActivityCard extends ConsumerWidget {
     final time = entry.localTime;
     final timestamp = timeOnly
         ? activityTime(context, time)
-        : formatActivityTimestamp(context, time);
+        : _formatActivityTimestamp(context, time);
     final titles = [for (final c in entry.cards) c.credential.name];
     final focus = focusCard;
     final focused = focus == null
@@ -341,7 +341,7 @@ class ActivityCardThumbs extends StatelessWidget {
 
 /// When an entry happened, for its row: the time today, "Yesterday", or
 /// else the day and month ("11 Oct").
-String formatActivityTimestamp(BuildContext context, DateTime time) {
+String _formatActivityTimestamp(BuildContext context, DateTime time) {
   final daysAgo = activityDaysAgo(time);
   if (daysAgo == 0) return activityTime(context, time);
   if (daysAgo == 1) return context.tr("activity.yesterday");

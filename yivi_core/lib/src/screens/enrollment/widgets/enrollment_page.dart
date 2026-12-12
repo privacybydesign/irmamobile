@@ -6,10 +6,8 @@ import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/adaptive_layout.dart";
 import "../../../widgets/bars/floating_bar_placement.dart";
-import "../../../widgets/buttons/press_scale.dart";
 import "../../../widgets/layout/centred_max_width.dart";
 import "../../../widgets/layout/fill_scroll_view.dart";
-import "../../../widgets/surfaces/surface.dart";
 import "../../../widgets/text/translated_text.dart";
 import "enrollment_bar.dart";
 
@@ -18,7 +16,7 @@ import "enrollment_bar.dart";
 bool enrollmentSideways(BuildContext context) => isWiderThanHigh(context);
 
 /// Most a tablet's upright column is wide.
-const double enrollmentColumnMaxWidth = 560;
+const double _enrollmentColumnMaxWidth = 560;
 
 /// Most the two columns are wide together on a tablet held sideways.
 const double _sidewaysMaxWidth = 1000;
@@ -33,9 +31,9 @@ const double _topBarHeight = 44;
 /// - a phone held upright: [about] fills the top and [action] sits low, its
 ///   lowest button where the app's bottom-bar buttons are;
 /// - a tablet held upright: one centred column of at most
-///   [enrollmentColumnMaxWidth].
+///   [_enrollmentColumnMaxWidth].
 ///
-/// [trailing] (close) floats in a bar at the top. On the numbered steps the
+/// [trailing] (close) floats in a bar at the top. On the steps the
 /// page leaves room for the [EnrollmentBar] over it ([EnrollmentBarSpace]).
 /// Either part scrolls when it does not fit (a small phone, large text, the
 /// keyboard up).
@@ -211,7 +209,7 @@ class _UprightTablet extends StatelessWidget {
         YiviSpace.x24,
       ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: enrollmentColumnMaxWidth),
+        constraints: const BoxConstraints(maxWidth: _enrollmentColumnMaxWidth),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -304,52 +302,6 @@ class EnrollmentLead extends StatelessWidget {
       style: palette
           .body(tablet ? 17 : 16)
           .copyWith(height: tablet ? 26 / 17 : 24 / 16),
-    );
-  }
-}
-
-/// A glass pill with a word on it, for "Skip" in the top bar.
-class EnrollmentBarTextButton extends StatelessWidget {
-  final String label;
-  final VoidCallback onPressed;
-
-  const EnrollmentBarTextButton({
-    super.key,
-    required this.label,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
-    return Semantics(
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      child: PressScale(
-        scale: PressScale.glass,
-        child: Surface(
-          shape: const StadiumBorder(),
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              customBorder: const StadiumBorder(),
-              highlightColor: Colors.transparent,
-              splashFactory: NoSplash.splashFactory,
-              onTap: onPressed,
-              child: Container(
-                height: _topBarHeight,
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                alignment: Alignment.center,
-                child: Text(
-                  label,
-                  style: palette.display(15, weight: FontWeight.w700),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

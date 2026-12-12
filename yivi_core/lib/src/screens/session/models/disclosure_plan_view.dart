@@ -23,7 +23,7 @@ class DisclosureSelection {
   final Map<int, int> option;
 
   /// Slot id → the hashes of the chosen cards. Keyed by slot id alone
-  /// ([selectionKey]), so a DCQL query in several options or credential sets
+  /// ([_selectionKey]), so a DCQL query in several options or credential sets
   /// is one selection everywhere.
   final Map<String, List<String>> cards;
 
@@ -62,7 +62,7 @@ class DisclosureSelection {
 /// The key a slot's selection is kept under: its id. A query that sits in
 /// two credential sets is then one choice wherever it appears (IRMA slot ids
 /// carry their discon, so they never join).
-String selectionKey(DisclosureSlot slot) => slot.id;
+String _selectionKey(DisclosureSlot slot) => slot.id;
 
 /// When a card was last shared: with this requestor, and with anyone.
 class LastShared {
@@ -105,18 +105,19 @@ bool nothingRequired(DisclosurePlan plan) =>
     plan.choices.isNotEmpty && plan.choices.every((c) => c.optional);
 
 /// Whether Yivi can send the user to get [descriptor]: it has an issue URL.
-bool canBeAdded(CredentialDescriptor descriptor) =>
+bool _canBeAdded(CredentialDescriptor descriptor) =>
     hostOf(descriptor.issueURL) != null;
 
 /// Whether a card of [slot]'s kind can be added (again): one of its
 /// descriptors has an issue URL. irmago only offers another card of a type
 /// that is not a singleton next to a usable one.
-bool canAddAnother(DisclosureSlot slot) => slot.obtainable.any(canBeAdded);
+bool canAddAnother(DisclosureSlot slot) => slot.obtainable.any(_canBeAdded);
 
 /// The descriptor to add for [slot]: the first that Yivi can add, else the
 /// first (which says what is asked).
 CredentialDescriptor? addableFor(DisclosureSlot slot) =>
-    slot.obtainable.firstWhereOrNull(canBeAdded) ?? slot.obtainable.firstOrNull;
+    slot.obtainable.firstWhereOrNull(_canBeAdded) ??
+    slot.obtainable.firstOrNull;
 
 /// The name of [slot]'s kind: of its first card, else of what it offers to
 /// add.
@@ -156,14 +157,14 @@ CardProblem? slotProblem(DisclosureSlot slot) => slot.candidates.any(usable)
     : slot.candidates.map(problemOf).firstOrNull;
 
 /// The slots of [option] still without a usable card.
-List<DisclosureSlot> todoSlots(DisclosureOption option) => [
+List<DisclosureSlot> _todoSlots(DisclosureOption option) => [
   for (final slot in option.slots)
     if (!slot.candidates.any(usable)) slot,
 ];
 
 /// Whether Yivi can get every card [option] still misses.
-bool canComplete(DisclosureOption option) =>
-    todoSlots(option).every((slot) => slot.obtainable.any(canBeAdded));
+bool _canComplete(DisclosureOption option) =>
+    _todoSlots(option).every((slot) => slot.obtainable.any(_canBeAdded));
 
 // --- Identical cards (D3) --------------------------------------------------------
 
@@ -284,7 +285,7 @@ List<SelectableCredentialInstance> chosenCards(
 }) {
   final usableCards = slot.candidates.where(usable).toList();
   final picked = [
-    for (final hash in s.cards[selectionKey(slot)] ?? const <String>[])
+    for (final hash in s.cards[_selectionKey(slot)] ?? const <String>[])
       ?usableCards.firstWhereOrNull((c) => c.hash == hash),
   ];
   if (picked.isNotEmpty) return slot.multiple ? picked : [picked.first];
@@ -314,7 +315,7 @@ class Chosen {
 
   /// The cards of [slot] in use.
   List<SelectableCredentialInstance> of(DisclosureSlot slot) =>
-      cards[selectionKey(slot)] ?? const [];
+      cards[_selectionKey(slot)] ?? const [];
 
   /// The option of choice [i] in use, or null.
   DisclosureOption? optionOf(int i) =>
@@ -334,7 +335,7 @@ Chosen resolve(
     if (o < 0) continue;
     final taken = <String>{};
     for (final slot in choice.options[o].slots) {
-      final chosen = cards[selectionKey(slot)] ??= chosenCards(
+      final chosen = cards[_selectionKey(slot)] ??= chosenCards(
         slot,
         s,
         sharesOf: sharesOf,
@@ -429,7 +430,7 @@ List<ValueBlock> overviewBlocks(
     final main = <SelectableCredentialInstance>[];
     final extra = <ValueBlock>[];
     for (final slot in chosen.optionOf(i)!.slots) {
-      if (!listed.add(selectionKey(slot))) continue;
+      if (!listed.add(_selectionKey(slot))) continue;
       if (slot.multiple) {
         for (final card in chosen.of(slot)) {
           extra.add(ValueBlock(i, [card], optional: optional));
@@ -524,12 +525,12 @@ class AddWay {
   CardProblem? get problem => slotProblem(todo.first);
 }
 
-/// The ways to answer [choice] by adding, nearest first ([nearestFirst]).
+/// The ways to answer [choice] by adding, nearest first ([_nearestFirst]).
 /// An option that cannot be completed from Yivi is not a way (2.10).
-List<AddWay> addWays(DisclosureChoice choice) => nearestFirst([
+List<AddWay> addWays(DisclosureChoice choice) => _nearestFirst([
   for (final (o, option) in choice.options.indexed)
-    if (!complete(option) && canComplete(option))
-      AddWay(o, todoSlots(option), [
+    if (!complete(option) && _canComplete(option))
+      AddWay(o, _todoSlots(option), [
         for (final slot in option.slots)
           if (slot.candidates.any(usable)) slot,
       ]),
@@ -537,7 +538,7 @@ List<AddWay> addWays(DisclosureChoice choice) => nearestFirst([
 
 /// Ways you already hold part of first (least left to add first), then the
 /// rest; request order within each group.
-List<AddWay> nearestFirst(List<AddWay> ways) {
+List<AddWay> _nearestFirst(List<AddWay> ways) {
   int rank(AddWay w) => (w.owned.isNotEmpty ? 0 : 100) + w.todo.length;
   return ways.indexed
       .sortedByCompare((e) => e, (a, b) {
@@ -568,7 +569,7 @@ class OtherValue {
 /// For a required choice that cannot be answered: the card in the app of a
 /// kind its first way needs, with another value than is asked. irmago does
 /// not send such cards as candidates, so they are found in [wallet].
-OtherValue? otherValueOf(DisclosureChoice choice, List<Credential> wallet) {
+OtherValue? _otherValueOf(DisclosureChoice choice, List<Credential> wallet) {
   if (!needsWork(choice)) return null;
   for (final way in addWays(choice)) {
     for (final slot in way.todo) {
@@ -597,16 +598,6 @@ OtherValue? otherValueOf(DisclosureChoice choice, List<Credential> wallet) {
   }
   return null;
 }
-
-/// The required choices where a card in the app has another value than is
-/// asked, with what it has and what is asked.
-Map<int, OtherValue> otherValueRows(
-  DisclosurePlan plan,
-  List<Credential> wallet,
-) => {
-  for (final (i, choice) in plan.choices.indexed)
-    i: ?otherValueOf(choice, wallet),
-};
 
 /// The state of a row of the add step.
 enum AddRowState {
@@ -703,7 +694,7 @@ AddStepRow _rowOf(DisclosurePlan plan, int i, List<Credential> wallet) {
     // has no slot to name.
     final slot = choice.options.isEmpty
         ? null
-        : todoSlots(choice.options.first).firstOrNull;
+        : _todoSlots(choice.options.first).firstOrNull;
     return AddStepRow(
       choice: i,
       state: AddRowState.blocked,
@@ -725,7 +716,7 @@ AddStepRow _rowOf(DisclosurePlan plan, int i, List<Credential> wallet) {
       ways: ways,
       problem: way.problem,
       problemWay: way.problem == null ? null : way,
-      otherValue: otherValueOf(choice, wallet),
+      otherValue: _otherValueOf(choice, wallet),
       together: option.slots.length > 1
           ? (option.slots.length - way.todo.length, option.slots.length)
           : null,
@@ -741,7 +732,7 @@ AddStepRow _rowOf(DisclosurePlan plan, int i, List<Credential> wallet) {
     ways: ways,
     problem: bad?.problem,
     problemWay: bad,
-    otherValue: otherValueOf(choice, wallet),
+    otherValue: _otherValueOf(choice, wallet),
     asked: asked,
   );
 }
@@ -920,27 +911,6 @@ AskedTag? askedTag(Attribute attribute) {
   );
 }
 
-/// For a card about to be added for [slot]: the offered values that are none
-/// of the values asked (the warning on the offer page, 2.1).
-List<(Attribute offered, Attribute asked)> offerMismatch(
-  Credential offered,
-  DisclosureSlot slot,
-) => [
-  for (final d in slot.obtainable.where(
-    (d) => d.credentialId == offered.credentialId,
-  ))
-    for (final asked in d.attributes)
-      if (allowedValues(asked) case final allowed when allowed.isNotEmpty)
-        if (offered.attributes.firstWhereOrNull(
-              (a) => const ListEquality<dynamic>().equals(
-                a.claimPath,
-                asked.claimPath,
-              ),
-            )
-            case final got? when !allowed.any((v) => sameValue(got.value, v)))
-          (got, asked),
-];
-
 // --- Kies wat je deelt (2.3, 2.4) --------------------------------------------------
 
 /// The link under a choice, or a slot, on the change page.
@@ -962,7 +932,7 @@ enum ChangeLink {
 
 /// The kinds (credential types) in play in a small [choice]: of the cards in
 /// its complete options and of what can be added.
-Set<String> kindsInPlay(DisclosureChoice choice) => {
+Set<String> _kindsInPlay(DisclosureChoice choice) => {
   for (final option in choice.options)
     for (final slot in option.slots)
       if (slot.candidates.any(usable) || canAddAnother(slot)) slotType(slot),
@@ -970,7 +940,7 @@ Set<String> kindsInPlay(DisclosureChoice choice) => {
 
 /// Whether [slot] has something to change: more than one usable card (as
 /// rows of identical cards are one), or a card that can be added again.
-bool slotChangeable(DisclosureSlot slot) =>
+bool _slotChangeable(DisclosureSlot slot) =>
     groupsOf(slot).where((g) => g.usable).length > 1 || canAddAnother(slot);
 
 /// What the change page shows for a required choice, or a shared optional
@@ -1007,7 +977,7 @@ List<ChangeCard> changeCards(
       for (final slot in option.slots) {
         if (slot.multiple) {
           slotLinks[slot.id] = ChangeLink.pickSeveral;
-        } else if (slotChangeable(slot)) {
+        } else if (_slotChangeable(slot)) {
           slotLinks[slot.id] = ChangeLink.pickKind;
         }
       }
@@ -1018,9 +988,9 @@ List<ChangeCard> changeCards(
       final slot = option.slots.single;
       if (slot.multiple) {
         link = ChangeLink.pickSeveral;
-      } else if (kindsInPlay(choice).length > 1) {
+      } else if (_kindsInPlay(choice).length > 1) {
         link = ChangeLink.pickCard;
-      } else if (choice.options.any((o) => o.slots.any(slotChangeable))) {
+      } else if (choice.options.any((o) => o.slots.any(_slotChangeable))) {
         link = ChangeLink.pickKind;
       }
     }
@@ -1329,13 +1299,13 @@ CombinationSheet combinationBlocks(
           selected: shared && chosen.option[i] == o,
         ),
       );
-    } else if (canComplete(option)) {
+    } else if (_canComplete(option)) {
       todo.add(
         CombinationBlock(
           o,
           complete: false,
           selected: false,
-          missing: todoSlots(option),
+          missing: _todoSlots(option),
         ),
       );
     }

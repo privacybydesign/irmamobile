@@ -30,7 +30,7 @@ class EnrollmentScreen extends ConsumerStatefulWidget {
 }
 
 class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
-  /// The PIN chosen in step 3, for step 4 to compare with. Kept here, not in
+  /// The PIN chosen, for the PIN again to compare with. Kept here, not in
   /// build: anything that rebuilds the screen between the two (a theme
   /// change) would otherwise forget it.
   String _chosenPin = "";

@@ -2,7 +2,6 @@ import "dart:math" as math;
 
 import "package:material_ui/material_ui.dart";
 
-import "../../../../theme/theme.dart";
 import "../../../../theme/yivi_palette.dart";
 import "../../../../theme/yivi_space.dart";
 import "../../../../util/adaptive_layout.dart";
@@ -13,22 +12,6 @@ import "../document_step_in_sheet.dart";
 import "document_flow_footer.dart";
 
 /// A button in the bar below an NFC stage.
-class NfcStageAction {
-  const NfcStageAction.primary({
-    required this.labelKey,
-    required this.onPressed,
-  }) : style = DocumentFlowButtonStyle.primary;
-
-  const NfcStageAction.secondary({
-    required this.labelKey,
-    required this.onPressed,
-  }) : style = DocumentFlowButtonStyle.secondary;
-
-  final String labelKey;
-  final VoidCallback onPressed;
-  final DocumentFlowButtonStyle style;
-}
-
 /// The one layout every state of the NFC read uses: a picture area, a title
 /// with one line under it, and the action bar. Each part has a fixed place, so
 /// a state change swaps content without moving anything.
@@ -58,14 +41,13 @@ class NfcStageScaffold extends StatelessWidget {
   final String titleKey;
   final String bodyKey;
   final Map<String, String> textParams;
-  final List<NfcStageAction> actions;
+  final List<DocumentFlowButton> actions;
 
   /// Under the line of text: a failure's "Show error".
   final Widget? below;
 
   @override
   Widget build(BuildContext context) {
-    final theme = YiviTheme.of(context);
     final size = MediaQuery.sizeOf(context);
     final isLandscape = MediaQuery.orientationOf(context) == .landscape;
 
@@ -89,7 +71,7 @@ class NfcStageScaffold extends StatelessWidget {
               titleKey,
               translationParams: textParams,
               textAlign: .center,
-              style: documentFlowTitleStyle(theme),
+              style: documentFlowTitleStyle(YiviPalette.of(context)),
             ),
             TranslatedText(
               bodyKey,
@@ -181,7 +163,7 @@ class NfcStageScaffold extends StatelessWidget {
 class _ActionBar extends StatelessWidget {
   const _ActionBar({required this.actions});
 
-  final List<NfcStageAction> actions;
+  final List<DocumentFlowButton> actions;
 
   /// The buttons for the left column of a sheet held sideways; hidden but
   /// keeping their room when there are none, as the bar does.
@@ -196,7 +178,10 @@ class _ActionBar extends StatelessWidget {
   /// none (a button keeps their room): a stage without an action keeps the
   /// bar's height, so the area above it does not resize. Upright in a sheet
   /// the page's bottom bar does that itself.
-  Widget _shown(BuildContext context, Widget Function(List<Widget>) layout) {
+  Widget _shown(
+    BuildContext context,
+    Widget Function(List<DocumentFlowButton>) layout,
+  ) {
     if (actions.isEmpty && SheetSlotAction.atBottom(context)) {
       return const SheetSlotAction(action: null);
     }
@@ -212,7 +197,7 @@ class _ActionBar extends StatelessWidget {
     );
   }
 
-  Widget _button(NfcStageAction? action) {
+  DocumentFlowButton _button(DocumentFlowButton? action) {
     final style = action?.style ?? DocumentFlowButtonStyle.secondary;
     return DocumentFlowButton(
       key: style == .primary

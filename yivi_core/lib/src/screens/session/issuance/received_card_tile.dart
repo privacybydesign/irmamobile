@@ -7,7 +7,7 @@ import "../../../widgets/credential_card/card_attribute_list.dart";
 import "../../../widgets/credential_card/card_tile.dart";
 
 /// A card that comes into the app: its picture, name and [subtitle], and
-/// every value it holds under it, the [mismatched] ones in red. No chip:
+/// every value it holds under it. No chip:
 /// what a request asks for is not marked on it. The card a requestor gives
 /// in return on the share screen.
 ///
@@ -18,23 +18,10 @@ class ReceivedCardTile extends StatelessWidget {
   final Credential card;
   final String subtitle;
 
-  /// Claim paths ([claimPathKey]) whose value the request cannot use.
-  final Set<String> mismatched;
-
-  /// Beside a [mismatched] value: what is asked ("Gevraagd: Woonplaats
-  /// Rijnstad").
-  final String? mismatchedTag;
-
-  /// On the tile's head, to see when it has scrolled away.
-  final Key? headKey;
-
   const ReceivedCardTile({
     super.key,
     required this.card,
     required this.subtitle,
-    this.mismatched = const {},
-    this.mismatchedTag,
-    this.headKey,
   });
 
   @override
@@ -43,7 +30,6 @@ class ReceivedCardTile extends StatelessWidget {
       art: CredentialCardArt(credential: card, width: CardTile.miniWidth),
       title: card.name,
       subtitle: subtitle,
-      headKey: headKey,
       bottomPadding: card.attributes.isEmpty ? YiviSpace.x12 : 0,
       body: [
         if (card.attributes.isNotEmpty)
@@ -51,8 +37,6 @@ class ReceivedCardTile extends StatelessWidget {
             card.attributes,
             credentialId: card.credentialId,
             namespaced: card.isMdoc,
-            mismatched: mismatched,
-            mismatchedTag: mismatchedTag,
           ),
       ],
     );

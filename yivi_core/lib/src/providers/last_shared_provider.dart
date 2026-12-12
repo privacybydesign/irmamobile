@@ -10,7 +10,7 @@ import "wallet_cards_provider.dart";
 
 /// The disclosures (and signatures) of the card with [hash], newest first:
 /// who it was shared with, and when. The last 50 are enough to know.
-final cardSharesProvider = FutureProvider.autoDispose
+final _cardSharesProvider = FutureProvider.autoDispose
     .family<List<LogInfo>, String>((ref, hash) async {
       final page = await ref
           .read(activityLogClientProvider)
@@ -27,7 +27,7 @@ final cardSharesProvider = FutureProvider.autoDispose
     });
 
 /// When the card with [hash] was last shared with [requestor] and with
-/// anyone, from its shares ([cardSharesProvider], newest first).
+/// anyone, from its shares ([_cardSharesProvider], newest first).
 LastShared lastSharedOf(List<LogInfo> shares, TrustedParty requestor) =>
     LastShared(
       withRequestor: shares
@@ -61,7 +61,7 @@ final sharesOfProvider = Provider.autoDispose.family<SharesOf, int>((
     for (final option in choice.options) {
       for (final slot in option.slots) {
         for (final c in slot.candidates) {
-          final shares = ref.watch(cardSharesProvider(cardHash(c.hash))).value;
+          final shares = ref.watch(_cardSharesProvider(cardHash(c.hash))).value;
           if (shares != null) {
             known[c.hash] = lastSharedOf(shares, session.requestor);
           }

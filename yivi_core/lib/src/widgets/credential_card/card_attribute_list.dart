@@ -3,7 +3,6 @@ import "package:material_ui/material_ui.dart";
 
 import "../../models/credential.dart";
 import "../../search/credential_field_search.dart";
-import "../../theme/theme.dart";
 import "../../theme/yivi_motion.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
@@ -82,10 +81,6 @@ class CardAttributeList extends StatelessWidget {
   final String? matchedTag;
   final String? mismatchedTag;
 
-  /// A single value whose label is this (the card's name, "Email address"
-  /// on the card "Email address") is shown without its label.
-  final String? hideLabel;
-
   /// The field a search found the card by (a claim path key): its row is lit,
   /// with the searched text ([foundQuery]) marked, and carries [foundKey] so
   /// the screen can bring it into view.
@@ -110,7 +105,6 @@ class CardAttributeList extends StatelessWidget {
     this.matched = const {},
     this.matchedTag,
     this.mismatchedTag,
-    this.hideLabel,
     this.found,
     this.foundQuery = "",
     this.foundKey,
@@ -138,7 +132,6 @@ class CardAttributeList extends StatelessWidget {
       layout: layout,
       matchedTag: matchedTag,
       mismatchedTag: mismatchedTag,
-      hideLabel: attributes.length == 1 ? hideLabel : null,
       keptLabel: keptLabel,
     );
     return _NestedList(nodes: nodes, ctx: ctx);

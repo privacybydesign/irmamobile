@@ -72,6 +72,6 @@ class _LoadingScreenState extends ConsumerState<LoadingScreen> {
     );
     final error = ref.watch(fatalErrorProvider).value;
     if (error != null) return ErrorScreen.fromEvent(error: error);
-    return const SplashScreen(isLoading: true);
+    return const SplashScreen();
   }
 }

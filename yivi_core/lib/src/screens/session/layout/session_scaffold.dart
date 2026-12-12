@@ -29,22 +29,14 @@ class SessionScaffold extends StatelessWidget {
   /// the bar's title shows only while this is true.
   final ValueListenable<bool>? barTitleVisibility;
 
-  /// A compact bar ([CompactBar]) in place of the title (see
-  /// [YiviAppBar.startBar]).
-  final Widget? startBar;
-
   /// Landscape with a panel at the left: the close button in the corner, 16
   /// inside the safe area, and no scroll edge band (see
   /// [YiviAppBar.edgeActions]).
   final bool cornerClose;
 
-  /// The scroll edge band under the bar once content scrolls under it; off
-  /// for the share page in columns, where only the buttons float over it.
-  final bool scrollEdge;
-
   /// For a page whose header only appears once you scroll (the requestor's
   /// pill, a small title): the band comes and goes with it instead
-  /// ([YiviAppBar.edgeShown]), also where [scrollEdge] is off.
+  /// ([YiviAppBar.edgeShown]).
   final ValueListenable<bool>? edgeShown;
 
   /// See [YiviAppBar.edgeColor].
@@ -63,9 +55,7 @@ class SessionScaffold extends StatelessWidget {
     this.wide = false,
     this.scrollsUnderBars = false,
     this.barTitleVisibility,
-    this.startBar,
     this.cornerClose = false,
-    this.scrollEdge = true,
     this.edgeShown,
     this.edgeColor,
     this.leading,
@@ -90,9 +80,8 @@ class SessionScaffold extends StatelessWidget {
         titleTranslationKey: barTitle == null ? appBarTitle : null,
         titleString: barTitle == null && appBarTitle == null ? "" : null,
         titleVisibility: barTitleVisibility,
-        startBar: startBar,
         edgeActions: cornerClose,
-        edge: (scrollEdge || edgeShown != null) && !cornerClose,
+        edge: !cornerClose,
         edgeShown: edgeShown,
         edgeColor: edgeColor,
         leading: leading,

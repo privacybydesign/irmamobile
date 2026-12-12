@@ -28,9 +28,6 @@ class _ViewMenu extends ConsumerWidget {
       "${context.tr("wallet.view.label")}: "
       "${context.tr("wallet.view.${view.name}")}";
 
-  Future<void> _open(BuildContext context, WidgetRef ref) =>
-      open(context, ref, view: view, arrangeable: arrangeable);
-
   /// The menu, under the button at [context].
   static Future<void> open(
     BuildContext context,
@@ -94,7 +91,7 @@ class _ViewMenu extends ConsumerWidget {
       child: GestureDetector(
         key: const Key("wallet_arrange"),
         behavior: HitTestBehavior.opaque,
-        onTap: () => _open(context, ref),
+        onTap: () => open(context, ref, view: view, arrangeable: arrangeable),
         child: PressScale(
           // A finger's room around the 36 high pill.
           child: Padding(

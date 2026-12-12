@@ -11,7 +11,6 @@ import "src/routing/adaptive_page.dart";
 import "src/routing/navigation.dart";
 import "src/screens/activity/activity_detail_screen.dart";
 import "src/screens/app_integrity/app_integrity_blocked_screen.dart";
-import "src/screens/back_to_website/back_to_website_screen.dart";
 import "src/screens/change_language/change_language_screen.dart";
 import "src/screens/change_pin/change_pin_screen.dart";
 import "src/screens/debug/debug_screen.dart";
@@ -109,11 +108,6 @@ GoRouter _createRouter(Ref ref, ValueListenable<RedirectState> redirectState) {
         path: "/enrollment",
         builder: (context, state) => EnrollmentScreen(),
       ),
-      _adaptive(
-        mode: PresentationMode.sheet,
-        path: "/back_to_website",
-        builder: (context, state) => const BackToWebsiteScreen(),
-      ),
       GoRoute(
         path: "/home",
         pageBuilder: (context, state) {
@@ -139,7 +133,6 @@ GoRouter _createRouter(Ref ref, ValueListenable<RedirectState> redirectState) {
             builder: (context, state) {
               final log = ActivityRouteArgs.fromState(state).log;
               return activityHandoff(
-                context,
                 log,
                 ActivityDetailsScreen(
                   args: ActivityDetailsScreenArgs(logEntry: log),
@@ -156,11 +149,7 @@ GoRouter _createRouter(Ref ref, ValueListenable<RedirectState> redirectState) {
               final HelpContext helpContext => NeedHelpScreen(
                 helpContext: helpContext,
               ),
-              _ => morePageHandoff(
-                context,
-                MorePage.needHelp,
-                const NeedHelpScreen(),
-              ),
+              _ => morePageHandoff(MorePage.needHelp, const NeedHelpScreen()),
             },
             routes: [
               for (final (path, build)
@@ -190,11 +179,8 @@ GoRouter _createRouter(Ref ref, ValueListenable<RedirectState> redirectState) {
           _adaptive(
             mode: PresentationMode.sheet,
             path: "settings",
-            builder: (context, state) => morePageHandoff(
-              context,
-              MorePage.settings,
-              const SettingsScreen(),
-            ),
+            builder: (context, state) =>
+                morePageHandoff(MorePage.settings, const SettingsScreen()),
             routes: [
               _adaptive(
                 mode: PresentationMode.sheet,
@@ -247,8 +233,8 @@ GoRouter _createRouter(Ref ref, ValueListenable<RedirectState> redirectState) {
             // that one.
             return RootedWarningScreen(
               key: ValueKey(risk),
-              explanationTranslationKey: risk.explanationTranslationKey,
-              onAcceptRiskButtonPressed: () =>
+              risk: risk,
+              onAccept: () =>
                   acceptDeviceRisk(ref.read(preferencesProvider), risk),
             );
           },

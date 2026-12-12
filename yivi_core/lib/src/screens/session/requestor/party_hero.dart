@@ -40,9 +40,6 @@ enum PartyDirection {
 /// line that says whether the party is known and opens its page ([onInfo];
 /// the logo opens it too). Under that at most one sentence ([lead]).
 ///
-/// [picture] takes the logo's place (the cards you get, with the party's
-/// logo on their corner).
-///
 /// The name is never cut off: a long one takes more lines, balanced over
 /// them. For a party nobody vouches for only the line turns red; the
 /// page's wash and the button say the rest.
@@ -52,19 +49,12 @@ class PartyHero extends StatelessWidget {
   final PartyDirection direction;
   final String? lead;
 
-  /// In the logo's place.
-  final Widget? picture;
-
   /// What a screen reader hears for the heading, when [sentence] and the
   /// name do not say enough ("{party} asks for data you don't have yet").
   final String? semanticsHeading;
 
   /// Opens the party's page.
   final VoidCallback onInfo;
-
-  /// The colour the badge's ring takes: what the logo sits on. The page's
-  /// colour when null (its wash for a party nobody vouches for).
-  final Color? ground;
 
   /// Where the logo is, for the flight into the done screen.
   final GlobalKey? logoKey;
@@ -85,9 +75,7 @@ class PartyHero extends StatelessWidget {
     required this.onInfo,
     this.direction = PartyDirection.none,
     this.lead,
-    this.picture,
     this.semanticsHeading,
-    this.ground,
     this.logoKey,
     this.headingBoxKey,
     this.headingKey,
@@ -114,9 +102,9 @@ class PartyHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     final style = RequestorTrustStyle.of(context, requestor);
-    final ring =
-        ground ??
-        (style.trust.risky ? palette.errorSurface : palette.background);
+    // The badge's ring: what the logo sits on, the page's colour (its wash
+    // for a party nobody vouches for).
+    final ring = style.trust.risky ? palette.errorSurface : palette.background;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Column(
@@ -124,31 +112,29 @@ class PartyHero extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Center(
-            child:
-                picture ??
-                // The logo opens the party's page too, as the line does.
-                Semantics(
-                  key: const Key("party_hero_logo"),
-                  button: true,
-                  label: context.tr("share.party_line.unevaluated"),
-                  excludeSemantics: true,
-                  child: PressScale(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: onInfo,
-                      child: RequestorLogo(
-                        requestor: requestor,
-                        style: style,
-                        size: logoSize,
-                        mark: direction.mark,
-                        showBadge: direction != PartyDirection.none,
-                        badgeRing: ring,
-                        flightKey: logoKey,
-                        heroTag: requestorLogoHeroTag(requestor),
-                      ),
-                    ),
+            // The logo opens the party's page too, as the line does.
+            child: Semantics(
+              key: const Key("party_hero_logo"),
+              button: true,
+              label: context.tr("share.party_line.unevaluated"),
+              excludeSemantics: true,
+              child: PressScale(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onInfo,
+                  child: RequestorLogo(
+                    requestor: requestor,
+                    style: style,
+                    size: logoSize,
+                    mark: direction.mark,
+                    showBadge: direction != PartyDirection.none,
+                    badgeRing: ring,
+                    flightKey: logoKey,
+                    heroTag: requestorLogoHeroTag(requestor),
                   ),
                 ),
+              ),
+            ),
           ),
           const SizedBox(height: 16),
           PartyHeroText(
@@ -168,7 +154,7 @@ class PartyHero extends StatelessWidget {
   }
 }
 
-/// The words of a [PartyHero], under its logo or picture: the grey
+/// The words of a [PartyHero], under its logo: the grey
 /// sentence, the party's name, the line that opens its page, and the lead.
 class PartyHeroText extends StatelessWidget {
   final TrustedParty requestor;
@@ -254,7 +240,7 @@ class PartyHeroText extends StatelessWidget {
 /// What the hero's line says about [requestor], in a few words: that it is
 /// known, who else vouches for it, that Yivi does not know it, or (not
 /// evaluated) only that the line opens its page.
-String partyLineOf(BuildContext context, TrustedParty requestor) =>
+String _partyLineOf(BuildContext context, TrustedParty requestor) =>
     switch (requestorTrustOf(requestor)) {
       RequestorTrust.yivi => context.tr("share.party_short.yivi"),
       RequestorTrust.unevaluated => context.tr("share.party_line.unevaluated"),
@@ -263,7 +249,7 @@ String partyLineOf(BuildContext context, TrustedParty requestor) =>
 
 /// The hero's line: a shield in the trust's colour (a check when someone
 /// vouches, a cross when nobody does, none when it was not evaluated), what
-/// [partyLineOf] says, and a small chevron after it. One button, labelled
+/// [_partyLineOf] says, and a small chevron after it. One button, labelled
 /// by its text, at least 44 pt high. Blue; red for a party nobody vouches
 /// for. A long text wraps; it is never cut off.
 class PartyLine extends StatelessWidget {
@@ -279,7 +265,7 @@ class PartyLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     final style = RequestorTrustStyle.of(context, requestor);
-    final text = partyLineOf(context, requestor);
+    final text = _partyLineOf(context, requestor);
     final ink = style.trust.risky ? palette.errorText : palette.link;
     final shield = style.badge;
     final onTap = this.onTap;
@@ -358,21 +344,13 @@ class PartyLine extends StatelessWidget {
 class PartyBarTitle extends StatelessWidget {
   final TrustedParty requestor;
 
-  /// Whether the line under the name says who vouches for the party. Without
-  /// it the name sits in the middle, by the logo.
-  final bool showTrust;
-
-  const PartyBarTitle({
-    super.key,
-    required this.requestor,
-    this.showTrust = true,
-  });
+  const PartyBarTitle({super.key, required this.requestor});
 
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     final style = RequestorTrustStyle.of(context, requestor);
-    final trust = showTrust ? style.label : null;
+    final trust = style.label;
     return Row(
       key: const Key("party_bar_title"),
       mainAxisSize: MainAxisSize.min,

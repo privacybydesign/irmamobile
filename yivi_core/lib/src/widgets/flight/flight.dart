@@ -27,17 +27,12 @@ class FlightKey {
   /// The copy's opacity.
   final double opacity;
 
-  /// The opacity of the part of a copy that folds away while it is carried
-  /// (a card tile's bottom strip); the copy's builder decides what that is.
-  final double strip;
-
   const FlightKey(
     this.at,
     this.place, {
     this.lifted = false,
     this.turn = 0,
     this.opacity = 1,
-    this.strip = 1,
   });
 
   static Rect start(Rect from, Rect to) => from;
@@ -67,13 +62,7 @@ class FlightFrame {
   /// The copy's size now.
   final Size size;
 
-  /// See [FlightKey.strip].
-  final double strip;
-
-  /// How far through the flight, 0..1, not eased.
-  final double t;
-
-  const FlightFrame(this.size, this.strip, this.t);
+  const FlightFrame(this.size);
 }
 
 /// The box a copy flies to, in the overlay's coordinates; asked on every
@@ -81,23 +70,6 @@ class FlightFrame {
 /// up, a list that settles). Null while it is not on screen: the last known
 /// box stands in.
 typedef FlightTarget = Rect? Function(RenderBox overlay);
-
-/// Steers a flight by hand ([Flight.follow]): its [t] follows a gesture
-/// (a sheet dragged down), and once the gesture ends it [land]s, or goes
-/// [back] to where it started.
-class FlightHandle {
-  _FlyingState? _state;
-
-  /// How far through the flight, 0..1.
-  double get t => _state?._clock.value ?? 0;
-  set t(double value) => _state?._steer(value);
-
-  /// Flies on from where it is to the end, in the rest of its duration.
-  void land() => _state?._finish(back: false);
-
-  /// Flies back to where it started, and shows that place again.
-  void back() => _state?._finish(back: true);
-}
 
 /// A copy of something that flies, in the root overlay, from where it is to
 /// where it lands: a card from its row into a sheet and back, a logo into a
@@ -111,7 +83,7 @@ class Flight {
   Flight._();
 
   /// The lift of a card in a sheet.
-  static const liftCard = 1.03;
+  static const _liftCard = 1.03;
 
   /// The lift of a card carried between a page and a sheet.
   static const liftCarried = 1.05;
@@ -152,7 +124,6 @@ class Flight {
   /// off ([CardMovement]); a logo or a message still flies.
   static bool start(
     BuildContext context, {
-    FlightHandle? handle,
     GlobalKey? from,
     Rect? fromRect,
     required FlightTarget to,
@@ -161,7 +132,7 @@ class Flight {
     required Duration duration,
     Duration delay = Duration.zero,
     Curve curve = YiviMotion.carry,
-    double lift = liftCard,
+    double lift = _liftCard,
     BorderRadius radius = BorderRadius.zero,
     BorderRadius Function(Size size)? shadowRadius,
     BoxShadow shadow = const BoxShadow(
@@ -173,7 +144,6 @@ class Flight {
     int z = 0,
     VoidCallback? onLanded,
     Key? copyKey,
-    Widget Function(Widget copy, Animation<double> clock)? wrap,
     void Function(Duration elapsed)? onTick,
     Widget Function(Duration elapsed)? backdrop,
     bool card = true,
@@ -211,10 +181,8 @@ class Flight {
         shadowRadius: shadowRadius,
         shadow: shadow,
         copyKey: copyKey,
-        wrap: wrap,
         onTick: onTick,
         backdrop: backdrop,
-        handle: handle,
         clip: clip,
         onDone: () {
           // Show the places first, then take the copy away two frames later.
@@ -240,39 +208,6 @@ class Flight {
   }
 
   static final _zOf = Expando<int>();
-
-  /// A flight steered by hand: as [start], but it stays at the start until
-  /// [handle] moves it, and lands (or goes back) when told. Null when it
-  /// cannot fly (no start on screen, reduce motion).
-  static FlightHandle? follow(
-    BuildContext context, {
-    required GlobalKey from,
-    required FlightTarget to,
-    required Widget Function(BuildContext context, FlightFrame frame) copy,
-    required List<FlightKey> keys,
-    required Duration duration,
-    BorderRadius radius = BorderRadius.zero,
-    Iterable<Key> hide = const [],
-    Key? copyKey,
-  }) {
-    final handle = FlightHandle();
-    final flies = start(
-      context,
-      handle: handle,
-      from: from,
-      to: to,
-      copy: copy,
-      keys: keys,
-      duration: duration,
-      // One to one with the hand; the landing eases ([FlightHandle.land]).
-      curve: Curves.linear,
-      lift: liftCard,
-      radius: radius,
-      hide: hide,
-      copyKey: copyKey,
-    );
-    return flies ? handle : null;
-  }
 
   /// The box of [key] in the overlay's coordinates, for a [FlightTarget].
   static FlightTarget boxOf(GlobalKey key) =>
@@ -346,10 +281,8 @@ class _Flying extends StatefulWidget {
   final BoxShadow shadow;
   final Key? copyKey;
   final VoidCallback onDone;
-  final Widget Function(Widget copy, Animation<double> clock)? wrap;
   final void Function(Duration elapsed)? onTick;
   final Widget Function(Duration elapsed)? backdrop;
-  final FlightHandle? handle;
 
   /// Only inside this box is the copy seen (a page's content, between its
   /// bars); everywhere when null.
@@ -370,10 +303,8 @@ class _Flying extends StatefulWidget {
     required this.shadow,
     required this.copyKey,
     required this.onDone,
-    this.wrap,
     this.onTick,
     this.backdrop,
-    this.handle,
     this.clip,
   });
 
@@ -396,45 +327,13 @@ class _FlyingState extends State<_Flying> with SingleTickerProviderStateMixin {
     super.initState();
     final onTick = widget.onTick;
     if (onTick != null) _clock.addListener(() => onTick(_elapsed));
-    final handle = widget.handle;
-    if (handle != null) {
-      // Steered: it waits at the start for the hand.
-      handle._state = this;
-      return;
-    }
     _clock.forward().whenComplete(_end);
   }
 
   void _end() {
     if (_done) return;
     _done = true;
-    widget.handle?._state = null;
     widget.onDone();
-  }
-
-  void _steer(double t) {
-    if (_done || _clock.isAnimating) return;
-    _clock.value = t.clamp(0.0, 1.0);
-  }
-
-  /// On to the end, or back to the start, in the rest of the flight's time.
-  void _finish({required bool back}) {
-    if (_done) return;
-    final target = back ? 0.0 : 1.0;
-    final left = (target - _clock.value).abs();
-    // Never in a snap: at least 360 ms, however little is left.
-    final duration = widget.duration * left;
-    const least = Duration(milliseconds: 360);
-    _clock
-        .animateTo(
-          target,
-          duration: left == 0
-              ? Duration.zero
-              : (duration < least ? least : duration),
-          // From the hand's slow pace: no jump as it is let go.
-          curve: Curves.easeInOut,
-        )
-        .whenComplete(_end);
   }
 
   @override
@@ -471,12 +370,7 @@ class _FlyingState extends State<_Flying> with SingleTickerProviderStateMixin {
         final frame = _at(_t, widget.from, to);
         final up = frame.lifted;
         final scale = 1 + (widget.lift - 1) * up;
-        Widget copy = widget.copy(
-          context,
-          FlightFrame(frame.rect.size, frame.strip, _t),
-        );
-        final wrap = widget.wrap;
-        if (wrap != null) copy = wrap(copy, _clock);
+        final copy = widget.copy(context, FlightFrame(frame.rect.size));
         final backdrop = widget.backdrop;
         final clip = overlay != null && overlay.hasSize
             ? widget.clip?.call(overlay)
@@ -538,7 +432,6 @@ class _FlyingState extends State<_Flying> with SingleTickerProviderStateMixin {
       lifted: lerp(a.lifted ? 1 : 0, b.lifted ? 1 : 0),
       turn: lerp(a.turn, b.turn),
       opacity: lerp(a.opacity, b.opacity),
-      strip: lerp(a.strip, b.strip),
     );
   }
 }
@@ -548,14 +441,12 @@ class _Frame {
   final double lifted;
   final double turn;
   final double opacity;
-  final double strip;
 
   const _Frame({
     required this.rect,
     required this.lifted,
     required this.turn,
     required this.opacity,
-    required this.strip,
   });
 }
 

@@ -6,7 +6,7 @@ import "wallet_cards_provider.dart";
 
 /// What the detail pane of a tablet layout shows. Null means nothing was
 /// picked yet; each tab then picks its own default.
-class PaneSelection<T> extends Notifier<T?> {
+class _PaneSelection<T> extends Notifier<T?> {
   @override
   T? build() => null;
 
@@ -14,8 +14,8 @@ class PaneSelection<T> extends Notifier<T?> {
 }
 
 /// The card (credential instance hash) open in the data tab's detail pane.
-final selectedCardProvider = NotifierProvider<PaneSelection<String>, String?>(
-  PaneSelection<String>.new,
+final selectedCardProvider = NotifierProvider<_PaneSelection<String>, String?>(
+  _PaneSelection<String>.new,
 );
 
 /// The field a search found the card [hash] by (its claim path key): the
@@ -23,24 +23,28 @@ final selectedCardProvider = NotifierProvider<PaneSelection<String>, String?>(
 /// there when the phone is turned; another card ignores it.
 final foundCardFieldProvider =
     NotifierProvider<
-      PaneSelection<({String hash, String claimKey})>,
+      _PaneSelection<({String hash, String claimKey})>,
       ({String hash, String claimKey})?
-    >(PaneSelection<({String hash, String claimKey})>.new);
+    >(_PaneSelection<({String hash, String claimKey})>.new);
 
 /// The log entry open in the activity tab's detail pane.
 final selectedActivityProvider =
-    NotifierProvider<PaneSelection<LogInfo>, LogInfo?>(
-      PaneSelection<LogInfo>.new,
+    NotifierProvider<_PaneSelection<LogInfo>, LogInfo?>(
+      _PaneSelection<LogInfo>.new,
     );
 
 /// The card open in the notifications tab's detail pane.
 final selectedNotificationCardProvider =
-    NotifierProvider<PaneSelection<String>, String?>(PaneSelection<String>.new);
+    NotifierProvider<_PaneSelection<String>, String?>(
+      _PaneSelection<String>.new,
+    );
 
 /// The notification (its id) that was picked to open its card in the
 /// notifications tab's detail pane; its row is the one marked.
 final selectedNotificationProvider =
-    NotifierProvider<PaneSelection<String>, String?>(PaneSelection<String>.new);
+    NotifierProvider<_PaneSelection<String>, String?>(
+      _PaneSelection<String>.new,
+    );
 
 /// The pages of the More tab that open in its detail pane (a phone held
 /// sideways).
@@ -48,8 +52,8 @@ enum MorePage { settings, needHelp }
 
 /// The page open in the More tab's detail pane; null: Instellingen.
 final selectedMorePageProvider =
-    NotifierProvider<PaneSelection<MorePage>, MorePage?>(
-      PaneSelection<MorePage>.new,
+    NotifierProvider<_PaneSelection<MorePage>, MorePage?>(
+      _PaneSelection<MorePage>.new,
     );
 
 /// The card the Data tab's detail pane shows: the picked one while it is

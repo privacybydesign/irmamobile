@@ -4,10 +4,10 @@ import "back_swipe_transitions.dart";
 
 /// Wraps the platform's page transitions so that "Reduce motion" turns every
 /// push into a cross-fade.
-class YiviPageTransitionsBuilder extends PageTransitionsBuilder {
+class _YiviPageTransitionsBuilder extends PageTransitionsBuilder {
   final PageTransitionsBuilder platform;
 
-  const YiviPageTransitionsBuilder(this.platform);
+  const _YiviPageTransitionsBuilder(this.platform);
 
   @override
   Duration get transitionDuration => platform.transitionDuration;
@@ -43,25 +43,25 @@ class YiviPageTransitionsBuilder extends PageTransitionsBuilder {
 /// The iOS page transitions on iOS and Android, with a back swipe (or
 /// Android's back gesture) that finishes smoothly
 /// ([YiviCupertinoPageTransitionsBuilder]); elsewhere the platform's own.
-/// Each wrapped in [YiviPageTransitionsBuilder].
+/// Each wrapped in [_YiviPageTransitionsBuilder].
 const yiviPageTransitionsTheme = PageTransitionsTheme(
   builders: {
-    TargetPlatform.android: YiviPageTransitionsBuilder(
+    TargetPlatform.android: _YiviPageTransitionsBuilder(
       YiviCupertinoPageTransitionsBuilder(),
     ),
-    TargetPlatform.iOS: YiviPageTransitionsBuilder(
+    TargetPlatform.iOS: _YiviPageTransitionsBuilder(
       YiviCupertinoPageTransitionsBuilder(),
     ),
-    TargetPlatform.macOS: YiviPageTransitionsBuilder(
+    TargetPlatform.macOS: _YiviPageTransitionsBuilder(
       YiviCupertinoPageTransitionsBuilder(),
     ),
-    TargetPlatform.linux: YiviPageTransitionsBuilder(
+    TargetPlatform.linux: _YiviPageTransitionsBuilder(
       ZoomPageTransitionsBuilder(),
     ),
-    TargetPlatform.windows: YiviPageTransitionsBuilder(
+    TargetPlatform.windows: _YiviPageTransitionsBuilder(
       ZoomPageTransitionsBuilder(),
     ),
-    TargetPlatform.fuchsia: YiviPageTransitionsBuilder(
+    TargetPlatform.fuchsia: _YiviPageTransitionsBuilder(
       ZoomPageTransitionsBuilder(),
     ),
   },

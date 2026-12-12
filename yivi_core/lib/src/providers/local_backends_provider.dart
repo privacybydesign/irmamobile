@@ -5,10 +5,10 @@ import "preferences_provider.dart";
 /// A backend setup on a developer's machine, to test server changes that are
 /// not deployed yet. Set in the debug menu with the host only; every service
 /// has a fixed port on it.
-class LocalBackends {
+class _LocalBackends {
   final String host;
 
-  const LocalBackends(this.host);
+  const _LocalBackends(this.host);
 
   String get emailIssuer => "http://$host:8080";
 
@@ -17,7 +17,7 @@ class LocalBackends {
 }
 
 /// Null unless a host is set in the debug menu.
-final localBackendsProvider = Provider<LocalBackends?>((ref) {
+final localBackendsProvider = Provider<_LocalBackends?>((ref) {
   final host = ref.watch(localBackendHostProvider).trim();
-  return host.isEmpty ? null : LocalBackends(host);
+  return host.isEmpty ? null : _LocalBackends(host);
 });

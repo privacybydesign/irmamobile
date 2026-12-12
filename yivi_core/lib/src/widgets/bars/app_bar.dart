@@ -115,7 +115,7 @@ class YiviAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// the bar then shows no title (the content starts at the top). On a phone
   /// held sideways the corner is 16 from the screen's edge, in the strip of
   /// the Dynamic Island, which sits halfway down and leaves the corners free
-  /// (see [cornerIsFree]). Where the inset is a panel down the whole side (an
+  /// (see [_cornerIsFree]). Where the inset is a panel down the whole side (an
   /// unfolded phone), the actions stay 16 inside the safe area.
   final bool edgeActions;
 
@@ -184,7 +184,7 @@ class YiviAppBar extends StatelessWidget implements PreferredSizeWidget {
 
     // In a free corner (landscape) the close button keeps clear of the
     // screen's rounded corner: further in than the 16 elsewhere.
-    final corner = edgeActions && cornerIsFree(context);
+    final corner = edgeActions && _cornerIsFree(context);
 
     // While its page is pushed or covered by a push the bar's buttons stay
     // where they are: a button the other page has too stays as it is, the
@@ -378,18 +378,7 @@ class _AppBarEdgeState extends State<_AppBarEdge> {
 /// held sideways the safe area is the same on both sides (the Dynamic Island
 /// is only halfway down one of them). An inset on one side only is a panel
 /// down the whole side, as on an unfolded phone, and covers the corner too.
-bool cornerIsFree(BuildContext context) {
+bool _cornerIsFree(BuildContext context) {
   final padding = MediaQuery.paddingOf(context);
   return padding.left == padding.right;
-}
-
-/// Where the content of a screen with its close button in the corner
-/// ([YiviAppBar.edgeActions]) starts: at the top, beside the button, when
-/// the corner is free ([cornerIsFree]); below the bar when the button is
-/// inside the safe area, so it never sits over the content.
-double cornerContentTop(BuildContext context) {
-  final top = MediaQuery.paddingOf(context).top;
-  if (!cornerIsFree(context)) return top + 8;
-  return (top - YiviAppBar.toolbarHeight).clamp(0.0, 1e9) +
-      YiviAppBar.cornerInset;
 }

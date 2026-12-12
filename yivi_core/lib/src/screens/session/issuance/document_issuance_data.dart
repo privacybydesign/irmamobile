@@ -12,9 +12,9 @@ import "../../../widgets/credential_card/models/credential_card_layout.dart";
 import "../../../widgets/credential_card/models/credential_card_status.dart";
 import "../../../widgets/surfaces/surface_card.dart";
 
-/// The data of a document read from its chip, for the question whether
-/// to add it ([IssuancePermission]), in one group: a row per attribute, the ages
-/// folded into one row, and the validity in two cells at the bottom.
+/// The data of a document read from its chip, in an offer, in one group: a
+/// row per attribute, the ages folded into one row, and the validity in two
+/// cells at the bottom.
 class DocumentIssuanceData extends StatelessWidget {
   final Credential credential;
 
@@ -28,7 +28,6 @@ class DocumentIssuanceData extends StatelessWidget {
       revoked: credential.revoked,
       batchInstanceCountsRemaining: credential.batchInstanceCountsRemaining,
       lowInstanceCountThreshold: 0,
-      credentialId: credential.credentialId,
       issueUrl: credential.issueUrl,
     );
 

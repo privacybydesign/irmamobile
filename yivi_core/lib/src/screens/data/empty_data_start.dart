@@ -85,7 +85,7 @@ class EmptyDataQuiet extends StatelessWidget {
           TextLink(
             key: const Key("empty_data_unsure"),
             label: context.tr("data_tab.start.unsure"),
-            onPressed: () => showEmptyDataGuide(context),
+            onPressed: () => _showEmptyDataGuide(context),
           ),
         ],
       ),
@@ -96,7 +96,7 @@ class EmptyDataQuiet extends StatelessWidget {
 /// The guide for whoever is unsure, in a sheet, one thing at a time: where
 /// a website asked for Yivi, then for that answer one picture, what to do,
 /// and one button.
-Future<void> showEmptyDataGuide(BuildContext context) => showSheet<void>(
+Future<void> _showEmptyDataGuide(BuildContext context) => showSheet<void>(
   context: context,
   builder: (_) => _EmptyDataGuide(tab: context),
 );

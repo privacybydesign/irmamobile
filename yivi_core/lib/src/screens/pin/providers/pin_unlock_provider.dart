@@ -9,10 +9,9 @@ import "../../../providers/irma_repository_provider.dart";
 import "../../../util/haptics.dart";
 import "../pin_feedback.dart";
 
-/// App-unlock authentication state. Replaces the old `PinBloc`: a single
-/// [Notifier] holds the auth state, [unlock] talks to the keyshare server,
-/// and the blocked countdown lives in pinCountdownProvider instead of a
-/// manual `CountdownTimer` + `BehaviorSubject`.
+/// App-unlock authentication state: a single [Notifier] holds the auth
+/// state, [unlock] talks to the keyshare server, and the blocked countdown
+/// lives in pinCountdownProvider.
 @immutable
 class PinUnlockState {
   final bool authenticated;

@@ -7,7 +7,6 @@ import "markdown.dart";
 class TranslatedText extends StatelessWidget {
   // Shared between Text and YiviMarkdown
   final String _key;
-  final String? fallbackKey;
   final Map<String, String>? translationParams;
   final TextStyle? style;
   final int? maxLines;
@@ -15,17 +14,14 @@ class TranslatedText extends StatelessWidget {
 
   // Text only
   final TextAlign? textAlign;
-  final WrapAlignment markdownTextAlign;
 
   const TranslatedText(
     this._key, {
     // Translation key
     super.key, // Widget key
-    this.fallbackKey,
     this.translationParams,
     this.style,
     this.textAlign,
-    this.markdownTextAlign = WrapAlignment.start,
     this.maxLines,
     this.isHeader = false,
   });
@@ -33,7 +29,7 @@ class TranslatedText extends StatelessWidget {
   Widget _buildMarkdown(String translation, BuildContext context) {
     return YiviMarkdown(
       translation,
-      styleSheet: MarkdownStyleSheet(textAlign: markdownTextAlign, p: style),
+      styleSheet: MarkdownStyleSheet(textAlign: WrapAlignment.start, p: style),
     );
   }
 
@@ -50,7 +46,6 @@ class TranslatedText extends StatelessWidget {
     return FlutterI18n.translate(
       context,
       key,
-      fallbackKey: fallbackKey,
       translationParams: translationParams,
     );
   }

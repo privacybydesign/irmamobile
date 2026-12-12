@@ -23,7 +23,6 @@ class _Ctx {
   final CredentialCardLayout layout;
   final String? matchedTag;
   final String? mismatchedTag;
-  final String? hideLabel;
 
   /// Said of a value the requestor keeps, beside its marker; null: no
   /// markers.
@@ -35,7 +34,6 @@ class _Ctx {
     required this.layout,
     this.matchedTag,
     this.mismatchedTag,
-    this.hideLabel,
     this.keptLabel,
   });
 }

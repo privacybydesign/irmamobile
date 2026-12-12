@@ -15,9 +15,6 @@ import "document_face.dart";
 import "document_stage_painter.dart";
 import "scene_motion.dart";
 
-/// Behind the camera's picture, until it arrives.
-const cameraDark = Color(0xFF121417);
-
 /// The camera's picture in the sheet at a moment: first the drawn phone's
 /// screen, lifted off the phone, then a rounded panel under the words.
 /// Everything is in the page's points.

@@ -23,6 +23,7 @@ import "document_flow.dart";
 import "document_issuance.dart";
 import "document_step_in_sheet.dart";
 import "document_translation_keys.dart";
+import "widgets/document_flow_footer.dart";
 import "widgets/nfc_error_dialog.dart";
 import "widgets/nfc_stage_pictures.dart";
 import "widgets/nfc_stage_view.dart";
@@ -386,7 +387,7 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
       textParams: {"document": _documentName(context)},
       actions: [
         if (defaultTargetPlatform == .android)
-          NfcStageAction.primary(
+          DocumentFlowButton(
             labelKey: "$keys.open_settings",
             onPressed: () => ref.read(nfcSettingsOpenerProvider).open(),
           ),
@@ -444,9 +445,7 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
       titleKey: uiState.stateKey,
       bodyKey: uiState.tipKey,
       textParams: {"document": _documentName(context)},
-      actions: [
-        NfcStageAction.primary(labelKey: "ui.retry", onPressed: _retry),
-      ],
+      actions: [DocumentFlowButton(labelKey: "ui.retry", onPressed: _retry)],
       below: logs == null
           ? null
           : TextLink(

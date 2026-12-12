@@ -241,8 +241,6 @@ void main() {
           header: WaitingRequestAnnouncement(request: waiting),
           showMark: false,
           instruction: "Enter your PIN to see it",
-          instructionStyle: PinInstructionStyle.line,
-          upperGap: 48,
           centreUpper: sheet,
           maxPinSize: 5,
           onSubmit: (_) {},

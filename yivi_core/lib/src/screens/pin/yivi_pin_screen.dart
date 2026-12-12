@@ -19,7 +19,6 @@ import "../../theme/yivi_tone.dart";
 import "../../util/adaptive_layout.dart";
 import "../../util/haptics.dart";
 import "../../util/i18n.dart";
-import "../../util/scale.dart";
 import "../../widgets/bars/app_bar.dart";
 import "../../widgets/buttons/link.dart";
 import "../../widgets/buttons/pill_buttons.dart";
@@ -72,16 +71,12 @@ const _longPinMinimum = 6;
 /// went wrong (red), or a warning (amber, with a "Why?" link).
 enum PinDetailKind { info, error, warning }
 
-/// How the instruction reads: the screen's heading (the lock screen, choosing
-/// a PIN), or a quiet line under a [YiviPinScreen.header] that is the
-/// heading itself (the request waiting behind the lock).
-enum PinInstructionStyle { heading, line }
-
 /// The shared PIN entry widget: number pad + hardware-keyboard input + the PIN
 /// field + optional secure-PIN check and biometric key. Owns the entered digits
 /// as local state ([EnterPinState]) — no bloc, no provider, since the buffer is
-/// ephemeral per-screen input. Hosts (unlock, session, enrollment, change-pin,
-/// debug) render this and react via [onSubmit]/[listener].
+/// ephemeral per-screen input. Hosts render it through `PinEntry` (unlock,
+/// session, enrollment, change-pin); the debug screen and previews render it
+/// directly. They react via [onSubmit]/[listener].
 ///
 /// A short PIN is five dots and submits itself (through the host's
 /// [listener]); a long PIN is one field whose arrow submits it. Both are the
@@ -120,20 +115,10 @@ class YiviPinScreen extends ConsumerStatefulWidget {
   final String? instructionKey;
   final String? instruction;
 
-  /// A small grey line above the title, such as "Step 1 of 3" while
-  /// enrolling.
-  final String? stepLabel;
-
   /// In the place of the logo: what the PIN is for (the request waiting
-  /// behind the lock screen).
+  /// behind the lock screen). The instruction is then a quiet line under it,
+  /// not the screen's heading, and the keypad sits a little lower.
   final Widget? header;
-
-  /// The instruction as the heading, or as a line under [header].
-  final PinInstructionStyle instructionStyle;
-
-  /// Upright: the room between the PIN field and the keypad. The field's
-  /// line ("Checking…", a wrong PIN) takes its room out of it.
-  final double upperGap;
 
   /// Upright: everything above the keypad in the middle of the room left
   /// for it, instead of low on the keypad (the PIN page of a sheet, under
@@ -184,10 +169,7 @@ class YiviPinScreen extends ConsumerStatefulWidget {
     Key key = const Key("pin_screen"),
     this.instructionKey,
     this.instruction,
-    this.stepLabel,
     this.header,
-    this.instructionStyle = PinInstructionStyle.heading,
-    this.upperGap = 40,
     this.centreUpper = false,
     this.detail,
     this.detailKind = PinDetailKind.info,
@@ -435,22 +417,10 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
     return [
       if (header != null && withHeader) ...[
         header,
-        SizedBox(
-          height: widget.instructionStyle == PinInstructionStyle.line ? 8 : 24,
-        ),
+        const SizedBox(height: 8),
       ] else if (header == null && widget.showMark) ...[
         _buildHeaderMark(context),
         const SizedBox(height: YiviSpace.x24),
-      ],
-      if (widget.stepLabel case final step?) ...[
-        Text(
-          step,
-          textAlign: TextAlign.center,
-          style: YiviPalette.of(
-            context,
-          ).body(14).copyWith(color: YiviPalette.of(context).secondaryText),
-        ),
-        const SizedBox(height: YiviSpace.x8),
       ],
       _buildInstructionText(context),
       const SizedBox(height: YiviSpace.x24),
@@ -603,8 +573,9 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
         children: [
           if (!headerApart) const SizedBox(height: YiviSpace.x16),
           ..._upperPart(context, withHeader: !headerApart),
-          // The line's room under the field is part of the gap.
-          SizedBox(height: max(YiviSpace.x16, widget.upperGap - YiviSpace.x24)),
+          // The room between the field and the keypad; the field's line
+          // ("Checking…", a wrong PIN) takes its room out of it.
+          SizedBox(height: max(YiviSpace.x16, _upperGap - YiviSpace.x24)),
           _sinking(_buildKeypad()),
         ],
       ),
@@ -1072,11 +1043,18 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
     );
   }
 
+  /// The instruction as a quiet line under a [YiviPinScreen.header] that is
+  /// the heading itself; otherwise it is the screen's heading.
+  bool get _instructionAsLine => widget.header != null;
+
+  /// Upright: the room between the PIN field and the keypad.
+  double get _upperGap => _instructionAsLine ? 48 : 40;
+
   Widget _buildInstructionText(BuildContext context) {
     return Center(
       child: Semantics(
         // A line under a header that is the heading itself is not one.
-        header: widget.instructionStyle == PinInstructionStyle.heading,
+        header: !_instructionAsLine,
         // container: without it the header flag and this text have no node of
         // their own and fold into the nearest ancestor node, which merged the
         // heading with the PIN-dots entry state into a single announcement.
@@ -1084,19 +1062,15 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
         child: Text(
           widget.instruction ?? context.tr(widget.instructionKey!),
           textAlign: TextAlign.center,
-          // Under a header a size smaller, to stay on one line and leave the
-          // header its room; as a line, quiet.
-          style: switch ((widget.instructionStyle, widget.header == null)) {
-            (PinInstructionStyle.line, _) =>
-              YiviPalette.of(context)
-                  .display(15, weight: FontWeight.w600)
-                  .copyWith(
-                    height: 21 / 15,
-                    color: YiviPalette.of(context).heading,
-                  ),
-            (_, true) => YiviPalette.of(context).titleCompact,
-            (_, false) => YiviPalette.of(context).titleSmall,
-          },
+          // As a line, quiet.
+          style: _instructionAsLine
+              ? YiviPalette.of(context)
+                    .display(15, weight: FontWeight.w600)
+                    .copyWith(
+                      height: 21 / 15,
+                      color: YiviPalette.of(context).heading,
+                    )
+              : YiviPalette.of(context).titleCompact,
         ),
       ),
     );

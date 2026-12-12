@@ -268,7 +268,7 @@ class _TrustSemantics extends StatelessWidget {
   final name = requestor.name;
   final trust = style.trust;
   final risky = !trust.vouched;
-  void open(String url) => browserOf(context).openLink(url);
+  void open(String url) => browserOf(context).openInApp(url);
 
   final source = elsewhereSourceOf(requestor);
   final anchor = requestor.trustAnchor ?? "";

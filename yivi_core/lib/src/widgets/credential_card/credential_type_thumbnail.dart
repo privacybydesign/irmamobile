@@ -10,7 +10,7 @@ import "card_art/credential_card_art.dart";
 /// values, no instances. What the user gets when they add it. With
 /// [withFields] it has the type's attributes (still without values), so a
 /// card template can show their labels and slots.
-Credential exampleCredentialOf(
+Credential _exampleCredentialOf(
   CredentialDescriptor descriptor, {
   bool withFields = false,
 }) => Credential(
@@ -113,7 +113,7 @@ class CredentialTypeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: CredentialCardArt(
-      credential: exampleCredentialOf(descriptor, withFields: true),
+      credential: _exampleCredentialOf(descriptor, withFields: true),
       width: width,
       greyedOut: greyedOut,
       placeholders: true,

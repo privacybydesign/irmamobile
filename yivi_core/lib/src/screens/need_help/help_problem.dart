@@ -271,14 +271,4 @@ class HelpContext {
     this.errorCode,
     this.errorReport,
   });
-
-  HelpContext withOrganisation(SupportParty organisation) => HelpContext(
-    sectionKey: sectionKey,
-    labelKey: labelKey,
-    subtitle: subtitle,
-    problem: problem,
-    organisation: organisation,
-    errorCode: errorCode,
-    errorReport: errorReport,
-  );
 }

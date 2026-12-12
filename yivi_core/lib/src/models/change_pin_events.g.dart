@@ -6,12 +6,6 @@ part of 'change_pin_events.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-ChangePinEvent _$ChangePinEventFromJson(Map<String, dynamic> json) =>
-    ChangePinEvent(
-      oldPin: json['old_pin'] as String,
-      newPin: json['new_pin'] as String,
-    );
-
 Map<String, dynamic> _$ChangePinEventToJson(ChangePinEvent instance) =>
     <String, dynamic>{'old_pin': instance.oldPin, 'new_pin': instance.newPin};
 

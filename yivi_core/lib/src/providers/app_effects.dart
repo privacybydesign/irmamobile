@@ -15,10 +15,10 @@ import "preferences_provider.dart";
 // on by one `ref.watch` in the app's build, and undoes itself on dispose.
 
 /// How often the schemes are updated, at the most.
-const schemeUpdateIntervalHours = 3;
+const _schemeUpdateIntervalHours = 3;
 
 /// Updates the schemes when the last update is more than
-/// [schemeUpdateIntervalHours] ago: at the start, and again on every return
+/// [_schemeUpdateIntervalHours] ago: at the start, and again on every return
 /// to the app.
 final schemeUpdateProvider = Provider<void>((ref) {
   final repo = ref.watch(irmaRepositoryProvider);
@@ -27,7 +27,7 @@ final schemeUpdateProvider = Provider<void>((ref) {
   Future<void> update() async {
     final lastSchemeUpdate = await prefs.lastSchemeUpdate.stream.first;
     if (DateTime.now().difference(lastSchemeUpdate).inHours >
-        schemeUpdateIntervalHours) {
+        _schemeUpdateIntervalHours) {
       prefs.lastSchemeUpdate.set(DateTime.now());
       repo.bridgedDispatch(UpdateSchemesEvent());
     }

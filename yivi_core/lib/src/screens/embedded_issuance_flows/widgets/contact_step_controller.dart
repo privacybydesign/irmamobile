@@ -5,9 +5,8 @@ import "../../../providers/contact_issuance_provider.dart";
 
 /// What a page of adding an e-mail address or phone number keeps besides
 /// the flow's state: the code boxes and their focus, whether a code is
-/// being checked, and whether a new code was just sent. Shared by the
-/// sheet's step and the enrollment step; owned by the page (it holds a
-/// text controller and a focus node).
+/// being checked, and whether a new code was just sent. Owned by the sheet's
+/// step (it holds a text controller and a focus node).
 class ContactStepController extends ChangeNotifier {
   ContactStepController(this._flowOf);
 

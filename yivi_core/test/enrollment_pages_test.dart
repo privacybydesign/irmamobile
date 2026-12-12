@@ -1,7 +1,6 @@
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
-import "package:yivi_core/src/screens/back_to_website/back_to_website_screen.dart";
 import "package:yivi_core/src/screens/enrollment/biometric/enrollment_biometric_screen.dart";
 import "package:yivi_core/src/screens/enrollment/done/enrollment_done_page.dart";
 import "package:yivi_core/src/screens/enrollment/error_reports/enrollment_error_reports_screen.dart";
@@ -430,25 +429,6 @@ void main() {
         await tester.pump();
         await tester.tap(find.byKey(const Key("biometric_not_now")));
         expect(answers, [false]);
-      });
-    }
-  });
-
-  group("back to the website", () {
-    for (final MapEntry(key: name, value: (size, padding)) in _sizes.entries) {
-      testWidgets("$name: the steps and a close button", (tester) async {
-        _device(tester, size, padding);
-        await pumpHome(tester, repo: repo, home: const BackToWebsiteScreen());
-        await tester.pump();
-
-        expect(find.text("Go back to the website"), findsOneWidget);
-        expect(
-          find.text(
-            "Switch back to your browser, to the website that asked for Yivi.",
-          ),
-          findsOneWidget,
-        );
-        expect(find.byKey(const Key("back_to_website_close")), findsOneWidget);
       });
     }
   });

@@ -232,7 +232,7 @@ class StageView {
 /// Where a point of the stage lands in the picture, before the zoom and
 /// the move to the view's middle: turned [yaw], tilted [pitch] (the canvas's
 /// `proj0`).
-Offset stageProject(double yaw, double pitch, double x, double y, double z) {
+Offset _stageProject(double yaw, double pitch, double x, double y, double z) {
   final c = math.cos(yaw * degree);
   final s = math.sin(yaw * degree);
   return Offset(
@@ -563,7 +563,7 @@ class StageScene {
         c = double.infinity,
         d = -double.infinity;
     for (final p in points) {
-      final o = stageProject(yaw, pitch, p[0], p[1], p[2]);
+      final o = _stageProject(yaw, pitch, p[0], p[1], p[2]);
       a = math.min(a, o.dx);
       b = math.max(b, o.dx);
       c = math.min(c, o.dy);
@@ -597,7 +597,7 @@ class StageScene {
     double max,
   ) {
     final f = fit(yaw, pitch, points, max);
-    final o = stageProject(yaw, pitch, f.fx, f.fy, f.fz);
+    final o = _stageProject(yaw, pitch, f.fx, f.fy, f.fz);
     final fx = o.dx / math.cos(yaw * degree);
     return StageView(
       yaw,
@@ -1329,17 +1329,6 @@ class StageScene {
     });
   }
 
-  /// The top of the device and the person in the picture at [p], in
-  /// units: what words over the picture must stay above.
-  double faceTop(StagePose p) {
-    final m = seenFrom(p.view)
-      ..translateByDouble(p[Pose.hx], headY, 0, 1)
-      ..rotateY(-p[Pose.yaw] * degree);
-    final s = m.storage;
-    final head = s[5] * -headHeight / 2 + s[13];
-    return math.min(deviceBounds(p).top, head);
-  }
-
   /// Where the turned device's screen is in the picture at [p] (its front
   /// towards [Pose.pry]): its middle, the zoom, and its two axes.
   ({Offset middle, double zoom, Offset ex, Offset ey}) faceScreenAt(
@@ -1347,7 +1336,7 @@ class StageScene {
   ) {
     final c = math.cos(p[Pose.pry] * degree),
         sn = math.sin(p[Pose.pry] * degree);
-    final o = stageProject(
+    final o = _stageProject(
       p[Pose.yaw],
       p[Pose.pitch],
       p[Pose.px] + thickness / 2 * sn - p[Pose.fx],
@@ -1357,8 +1346,8 @@ class StageScene {
     return (
       middle: viewMiddle + o * p[Pose.zoom],
       zoom: p[Pose.zoom],
-      ex: stageProject(p[Pose.yaw], p[Pose.pitch], c, 0, -sn),
-      ey: stageProject(p[Pose.yaw], p[Pose.pitch], 0, 1, 0),
+      ex: _stageProject(p[Pose.yaw], p[Pose.pitch], c, 0, -sn),
+      ey: _stageProject(p[Pose.yaw], p[Pose.pitch], 0, 1, 0),
     );
   }
 
@@ -1373,7 +1362,7 @@ class StageScene {
   ({Offset middle, double zoom, Offset ex, Offset ey}) screenAt(StagePose p) {
     final cs = math.cos(p[Pose.prx] * degree),
         sn = math.sin(p[Pose.prx] * degree);
-    final o = stageProject(
+    final o = _stageProject(
       p[Pose.yaw],
       p[Pose.pitch],
       p[Pose.px] - p[Pose.fx],
@@ -1383,15 +1372,15 @@ class StageScene {
     return (
       middle: viewMiddle + o * p[Pose.zoom],
       zoom: p[Pose.zoom],
-      ex: stageProject(p[Pose.yaw], p[Pose.pitch], 1, 0, 0),
-      ey: stageProject(p[Pose.yaw], p[Pose.pitch], 0, cs, sn),
+      ex: _stageProject(p[Pose.yaw], p[Pose.pitch], 1, 0, 0),
+      ey: _stageProject(p[Pose.yaw], p[Pose.pitch], 0, cs, sn),
     );
   }
 
   /// Where the ring on the standing device's screen is at [p], floating
   /// [float] up or down, and how wide it is.
   ({Offset middle, double diameter}) ringAt(StagePose p, [double float = 0]) {
-    final o = stageProject(
+    final o = _stageProject(
       p[Pose.yaw],
       p[Pose.pitch],
       p[Pose.px] - p[Pose.fx],

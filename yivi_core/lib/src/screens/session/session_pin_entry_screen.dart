@@ -235,7 +235,7 @@ class SessionPinPage extends ConsumerWidget {
           : "disclosure.title",
       detail: state == null
           ? null
-          : sessionPinDetail(
+          : _sessionPinDetail(
               context,
               kind: switch (type) {
                 SessionType.issuance => "issuance",
@@ -264,7 +264,7 @@ class SessionPinPage extends ConsumerWidget {
 
 /// What a session's PIN is for, under its title: "to share your data with
 /// {requestor}", "to add data from …" or "to sign for …".
-String? sessionPinDetail(
+String? _sessionPinDetail(
   BuildContext context, {
   required String kind,
   required String requestor,

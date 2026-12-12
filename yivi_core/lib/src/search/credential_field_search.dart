@@ -62,9 +62,9 @@ class CardSearchResult {
 }
 
 /// Labels are searched from this many characters on, values from
-/// [minValueQuery]: shorter queries hit a field on nearly every card.
-const minLabelQuery = 2;
-const minValueQuery = 3;
+/// [_minValueQuery]: shorter queries hit a field on nearly every card.
+const _minLabelQuery = 2;
+const _minValueQuery = 3;
 
 /// The fields of [fields] that [query] matches. Stricter than the name
 /// search: only at the start of a word, no typos, so "adres" does not find
@@ -72,7 +72,7 @@ const minValueQuery = 3;
 /// value match on the same field.
 List<FieldHit> matchFields(List<SearchField> fields, String query) {
   final q = foldQuery(query);
-  if (q.length < minLabelQuery) return const [];
+  if (q.length < _minLabelQuery) return const [];
   final hits = <FieldHit>[];
   for (final f in fields) {
     final label = findWordPrefix(f.label, q, ignoreHyphens: true);
@@ -81,7 +81,7 @@ List<FieldHit> matchFields(List<SearchField> fields, String query) {
       continue;
     }
     final value = f.value;
-    if (value == null || q.length < minValueQuery) continue;
+    if (value == null || q.length < _minValueQuery) continue;
     final found = findWordPrefix(value, q);
     if (found != null) {
       hits.add(FieldHit(field: f, kind: FieldHitKind.value, match: found));

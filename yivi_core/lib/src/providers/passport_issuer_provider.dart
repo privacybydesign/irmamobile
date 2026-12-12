@@ -20,14 +20,14 @@ final passportIssuerUrlProvider = NotifierProvider(
 /// of [passportIssuerUrlProvider], which never matches. Both environments are
 /// listed because [passportIssuerUrlProvider] is set at runtime from the issue
 /// URL in the scheme.
-final allowedIrmaHostsProvider = Provider<Set<String>>(
+final _allowedIrmaHostsProvider = Provider<Set<String>>(
   (ref) => const {"is.yivi.app", "is.staging.yivi.app"},
 );
 
 final passportIssuerProvider = Provider<PassportIssuer>(
   (ref) => DefaultPassportIssuer(
     hostName: ref.watch(passportIssuerUrlProvider),
-    allowedIrmaHosts: ref.watch(allowedIrmaHostsProvider),
+    allowedIrmaHosts: ref.watch(_allowedIrmaHostsProvider),
   ),
 );
 

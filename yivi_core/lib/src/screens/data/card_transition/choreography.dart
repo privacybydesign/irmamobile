@@ -74,9 +74,9 @@ class CardPose {
 ///
 /// Every part has a progress, 0 at rest in the list and 1 open: the picked
 /// card and its details, each card above (sinking), each card below
-/// (falling). Opening, part `i` starts [openDelay] after the tap and rides
-/// one spring (with its bounce). Closing, it starts [closeDelay] after the
-/// close, from wherever it was then, and does not run past rest.
+/// (falling). Opening, every part starts at the tap and rides one spring
+/// (with its bounce). Closing, it starts at the close, from wherever it was
+/// then, and does not run past rest.
 class Choreography {
   final TransitionSnapshot snapshot;
   final CardMotion motion;
@@ -99,50 +99,25 @@ class Choreography {
             (cos(wd * t) + ((z * w - velocity) / wd) * sin(wd * t));
   }
 
-  /// Opening: the uppermost visible card sinks first, the bottom card falls
-  /// first; the picked card and its details go at once.
-  double openDelay(int i) {
-    if (i < _picked) {
-      return max(0, i - snapshot.firstSeen) * motion.sinkStagger;
-    }
-    if (i > _picked) return (snapshot.count - 1 - i) * motion.fallStagger;
-    return 0;
-  }
-
-  /// Closing, mirrored: the cards nearest the picked one come back first.
-  double closeDelay(int i) {
-    if (i < _picked) return (_picked - 1 - i) * motion.sinkStagger;
-    if (i > _picked) return (i - _picked - 1) * motion.fallStagger;
-    return 0;
-  }
-
   /// How long until everything is at rest (opening or closing): the
   /// spring within 0.1% of its end, so the page that takes over (or the
   /// stack) does not jump by what is left of it.
   Duration get settled {
     final w = 2 * pi / max(motion.duration, motion.aboveDuration);
     final settle = 6900 / (max(motion.damping, 0.3) * w);
-    var delays = 0.0;
-    for (var i = 0; i < snapshot.count; i++) {
-      delays = max(delays, max(openDelay(i), closeDelay(i)));
-    }
-    return Duration(milliseconds: (min(settle, 3000) + delays).round());
+    return Duration(milliseconds: min(settle, 3000).round());
   }
 
-  /// Progress of part [i], [ms] after the tap.
-  double opening(int i, double ms) =>
-      spring(ms - openDelay(i), above: i < _picked);
-
-  /// Progress of part [i], [ms] after it was let go (held by a finger) to
-  /// open again, coming from [from]: all at once, no more one by one.
-  double reopening(int i, double ms, double from) =>
+  /// Progress of part [i], [ms] after the tap, or after it was let go (held
+  /// by a finger) to open again, coming from [from] (0 at rest).
+  double opening(int i, double ms, double from) =>
       from + (1 - from) * spring(ms, above: i < _picked);
 
   /// Progress of part [i], [ms] after the close, coming from [from] (its
   /// progress when the close began), on the same spring: it lands with the
   /// same little bounce (below 0 near the end).
   double closing(int i, double ms, double from) =>
-      from * (1 - spring(ms - closeDelay(i), above: i < _picked));
+      from * (1 - spring(ms, above: i < _picked));
 
   /// A card of the stack (not the picked one) at progress [p].
   CardPose pose(int i, double p) {
@@ -208,18 +183,10 @@ class CardMotion {
   /// card.
   final double aboveDuration;
 
-  /// Milliseconds between the cards below falling away (the bottom first).
-  final double fallStagger;
-
-  /// Milliseconds between the cards above sinking (the uppermost first).
-  final double sinkStagger;
-
   const CardMotion({
     required this.duration,
     required this.bounce,
     required this.aboveDuration,
-    required this.fallStagger,
-    required this.sinkStagger,
   });
 
   /// "Wallet", as picked on the prototype (2026-10-31).
@@ -227,8 +194,6 @@ class CardMotion {
     duration: 0.35,
     bounce: 0.3,
     aboveDuration: 0.4,
-    fallStagger: 0,
-    sinkStagger: 0,
   );
 
   /// The spring's damping ratio (1 settles without a bounce).

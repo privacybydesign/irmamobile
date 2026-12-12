@@ -168,104 +168,100 @@ class _NotificationsTabState extends ConsumerState<NotificationsTab> {
           touchable: true,
           child: Builder(
             builder: (context) {
-              final state = ref.watch(notificationsProvider);
-              if (state is NotificationsLoading) {
+              final state = switch (ref.watch(notificationsProvider)) {
+                NotificationsLoading() => null,
+                final NotificationsLoaded loaded => loaded,
+              };
+              if (state == null) {
                 return Center(child: Spinner());
-              } else if (state is NotificationsLoaded) {
-                final notifications = state.notifications;
-                final unread = state.unreadCount;
-                final panes = useHomePanes(context);
-                final paneHash = panes ? _paneHash(notifications) : null;
-                final openId = panes
-                    ? _paneNotificationId(notifications, paneHash)
-                    : null;
+              }
+              final notifications = state.notifications;
+              final unread = state.unreadCount;
+              final panes = useHomePanes(context);
+              final paneHash = panes ? _paneHash(notifications) : null;
+              final openId = panes
+                  ? _paneNotificationId(notifications, paneHash)
+                  : null;
 
-                final list = RefreshIndicator(
-                  edgeOffset: padding.top,
-                  onRefresh: () => Future.sync(_onRefresh),
-                  child: ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: tabPagePadding(context),
-                    children: [
-                      CentredMaxWidth(
-                        maxWidth: mediumContentMaxWidth,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                bottom: YiviSpace.x16,
-                              ),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.baseline,
-                                textBaseline: TextBaseline.alphabetic,
-                                children: [
-                                  Expanded(
-                                    child: const TabLargeTitle(
-                                      "notifications.title",
-                                    ),
-                                  ),
-                                  if (unread > 0)
-                                    Text(
-                                      context.tr("notifications.new_count", {
-                                        "count": "$unread",
-                                      }),
-                                      style: palette
-                                          .body(14)
-                                          .copyWith(color: palette.heading),
-                                    ),
-                                ],
-                              ),
+              final list = RefreshIndicator(
+                edgeOffset: padding.top,
+                onRefresh: () => Future.sync(_onRefresh),
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: tabPagePadding(context),
+                  children: [
+                    CentredMaxWidth(
+                      maxWidth: mediumContentMaxWidth,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: YiviSpace.x16,
                             ),
-                            if (notifications.isEmpty)
-                              const NoNotifications()
-                            else ...[
-                              for (final notification in notifications)
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                    bottom: YiviSpace.x8,
-                                  ),
-                                  child: YiviDismissible(
-                                    key: Key(notification.id),
-                                    borderRadius: YiviCorners.cardRadius,
-                                    onDismissed: () =>
-                                        _onNotificationDismiss(notification),
-                                    child: NotificationCard(
-                                      notification: notification,
-                                      selected: notification.id == openId,
-                                      onTap: (pictureContext) =>
-                                          _onNotificationTap(
-                                            notification,
-                                            pictureContext,
-                                          ),
-                                    ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.baseline,
+                              textBaseline: TextBaseline.alphabetic,
+                              children: [
+                                Expanded(
+                                  child: const TabLargeTitle(
+                                    "notifications.title",
                                   ),
                                 ),
+                                if (unread > 0)
+                                  Text(
+                                    context.tr("notifications.new_count", {
+                                      "count": "$unread",
+                                    }),
+                                    style: palette
+                                        .body(14)
+                                        .copyWith(color: palette.heading),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          if (notifications.isEmpty)
+                            const NoNotifications()
+                          else ...[
+                            for (final notification in notifications)
                               Padding(
                                 padding: const EdgeInsets.only(
-                                  top: YiviSpace.x8,
+                                  bottom: YiviSpace.x8,
                                 ),
-                                child: TranslatedText(
-                                  "notifications.swipe_hint",
-                                  textAlign: TextAlign.center,
-                                  style: palette
-                                      .body(12)
-                                      .copyWith(color: palette.secondaryText),
+                                child: YiviDismissible(
+                                  key: Key(notification.id),
+                                  borderRadius: YiviCorners.cardRadius,
+                                  onDismissed: () =>
+                                      _onNotificationDismiss(notification),
+                                  child: NotificationCard(
+                                    notification: notification,
+                                    selected: notification.id == openId,
+                                    onTap: (pictureContext) =>
+                                        _onNotificationTap(
+                                          notification,
+                                          pictureContext,
+                                        ),
+                                  ),
                                 ),
                               ),
-                            ],
+                            Padding(
+                              padding: const EdgeInsets.only(top: YiviSpace.x8),
+                              child: TranslatedText(
+                                "notifications.swipe_hint",
+                                textAlign: TextAlign.center,
+                                style: palette
+                                    .body(12)
+                                    .copyWith(color: palette.secondaryText),
+                              ),
+                            ),
                           ],
-                        ),
+                        ],
                       ),
-                    ],
-                  ),
-                );
-                return panes ? _withDetailPane(list, paneHash) : list;
-              }
-
-              throw Exception(
-                "NotificationsTab does not support this state: $state",
+                    ),
+                  ],
+                ),
               );
+              return panes ? _withDetailPane(list, paneHash) : list;
             },
           ),
         ),

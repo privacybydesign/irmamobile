@@ -63,27 +63,21 @@ final class VerifyOldEntry extends PinEntryMode {
 /// Choosing a PIN: short or long, a short secure one sent as soon as it is
 /// complete. [previous] (the PIN chosen before a mismatch) sets which.
 final class ChooseEntry extends PinEntryMode {
-  const ChooseEntry({this.stepLabel, this.previous = ""});
+  const ChooseEntry({this.previous = ""});
 
-  /// "Step 1 of 3" above the title, while enrolling.
-  final String? stepLabel;
   final String previous;
 }
 
-/// The chosen PIN again: the same goes to onSubmit, another to
+/// The chosen PIN again, on the same screen it was chosen on: the same goes
+/// to onSubmit, another to [onMismatch]. The chosen PIN moves up, grey, the
+/// field gets exactly its number of slots and checks itself once full, and a
+/// PIN that doesn't match says so under the field and shakes it before
 /// [onMismatch].
-///
-/// [inPlace]: on the same screen it was chosen on. The chosen PIN moves up,
-/// grey, the field gets exactly its number of slots and checks itself once
-/// full, and a PIN that doesn't match says so under the field and shakes it
-/// before [onMismatch] (instead of a dialog).
 final class ConfirmEntry extends PinEntryMode {
   const ConfirmEntry({
     required this.chosen,
     required this.instructionKey,
     required this.onMismatch,
-    this.stepLabel,
-    this.inPlace = false,
     this.seal = false,
     this.againFieldWrapper,
   });
@@ -91,8 +85,6 @@ final class ConfirmEntry extends PinEntryMode {
   final String chosen;
   final String instructionKey;
   final VoidCallback onMismatch;
-  final String? stepLabel;
-  final bool inPlace;
 
   /// In place: a match first turns the dots green and lets the keypad sink
   /// ([pinSealPause]), then it is sent.
@@ -224,9 +216,8 @@ class _PinEntryState extends ConsumerState<PinEntry> {
         pinError: attempts.pinError,
         listener: submitWhenFull(maxPinSize, widget.onSubmit),
       ),
-      ChooseEntry() && final mode => YiviPinScreen(
+      ChooseEntry() => YiviPinScreen(
         lockIcon: true,
-        stepLabel: mode.stepLabel,
         instructionKey: "choose_pin.instruction.${long ? "long" : "short"}",
         maxPinSize: maxPinSize,
         onSubmit: widget.onSubmit,
@@ -243,27 +234,13 @@ class _PinEntryState extends ConsumerState<PinEntry> {
           }
         },
       ),
-      ConfirmEntry() && final mode => _confirm(mode, maxPinSize),
+      ConfirmEntry() && final mode => _confirm(mode),
     };
     // A wrong PIN: a fresh pad, with an empty buffer.
     return KeyedSubtree(key: ValueKey(feedback.clearCount), child: pad);
   }
 
-  Widget _confirm(ConfirmEntry mode, int maxPinSize) {
-    if (mode.inPlace) return _confirmInPlace(mode);
-    void compare(String pin) =>
-        pin == mode.chosen ? widget.onSubmit(pin) : mode.onMismatch();
-    return YiviPinScreen(
-      lockIcon: true,
-      stepLabel: mode.stepLabel,
-      instructionKey: mode.instructionKey,
-      maxPinSize: maxPinSize,
-      onSubmit: compare,
-      listener: submitWhenFull(maxPinSize, compare),
-    );
-  }
-
-  Widget _confirmInPlace(ConfirmEntry mode) {
+  Widget _confirm(ConfirmEntry mode) {
     final length = mode.chosen.length;
     void compare(String pin) {
       if (_mismatch || _sealed) return;
@@ -325,12 +302,6 @@ class _PinEntryState extends ConsumerState<PinEntry> {
           ? null
           : WaitingRequestAnnouncement(request: waiting),
       showMark: mode.showMark,
-      // Under the announcement (the heading) a quiet line, the block well
-      // clear of the keypad.
-      instructionStyle: waiting == null
-          ? PinInstructionStyle.heading
-          : PinInstructionStyle.line,
-      upperGap: waiting == null ? 40 : 48,
       centreUpper: mode.centreUpper,
       detail: attempts.line,
       detailKind: attempts.detailKind,

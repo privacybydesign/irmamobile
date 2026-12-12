@@ -40,18 +40,17 @@ class MoreCue extends StatefulWidget {
   /// the top of the button's band.
   final double bottom;
 
-  /// How far above [bottom] the pill sits.
-  final double pillGap;
-
   final Widget child;
 
   const MoreCue({
     super.key,
     required this.controller,
     required this.bottom,
-    this.pillGap = 12,
     required this.child,
   });
+
+  /// How far above [bottom] the pill sits.
+  static const double _pillGap = 12;
 
   /// A row whose top is less than this above the room's end is not seen
   /// yet.
@@ -183,7 +182,7 @@ class _MoreCueState extends State<MoreCue> {
               Positioned(
                 left: 0,
                 right: 0,
-                bottom: widget.bottom + widget.pillGap,
+                bottom: widget.bottom + MoreCue._pillGap,
                 child: Center(
                   child: _Pill(count: _left, onTap: _more),
                 ),

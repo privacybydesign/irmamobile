@@ -61,12 +61,8 @@ class ContactCodeField extends StatelessWidget {
 
   /// Enter (on a hardware keyboard) or the keyboard's done key.
   final ValueChanged<String>? onSubmitted;
-  final String labelKey;
   final TextInputType keyboardType;
   final List<TextInputFormatter>? inputFormatters;
-
-  /// The label above the boxes; off when a heading says what goes in them.
-  final bool showLabel;
 
   /// The boxes spread over the whole width, the first at the start and the
   /// last at the end (with the left-aligned page around them).
@@ -90,10 +86,8 @@ class ContactCodeField extends StatelessWidget {
     this.onChanged,
     this.onCompleted,
     this.onSubmitted,
-    this.labelKey = "embedded_issuance.code_label",
     this.keyboardType = TextInputType.text,
     this.inputFormatters,
-    this.showLabel = true,
     this.spread = false,
     this.start = false,
     this.boxHeight = 60,
@@ -122,7 +116,6 @@ class ContactCodeField extends StatelessWidget {
     return Column(
       crossAxisAlignment: .stretch,
       children: [
-        if (showLabel) ContactFieldLabel(labelKey, textAlign: TextAlign.center),
         LayoutBuilder(
           builder: (context, constraints) {
             final fits = (constraints.maxWidth - _gap * (length - 1)) / length;
@@ -233,27 +226,16 @@ extension on ContactCodeField {
 /// The error under the code boxes, centred.
 class ContactCodeError extends StatelessWidget {
   final String _text;
-  final bool _translated;
-
-  /// The error with the text of [textKey].
-  const ContactCodeError(String textKey, {super.key})
-    : _text = textKey,
-      _translated = false;
 
   /// The error saying [text], already in the user's language.
-  const ContactCodeError.text(String text, {super.key})
-    : _text = text,
-      _translated = true;
+  const ContactCodeError.text(String text, {super.key}) : _text = text;
 
   @override
-  Widget build(BuildContext context) => FieldError(
-    _translated ? _text : context.tr(_text),
-    align: TextAlign.center,
-  );
+  Widget build(BuildContext context) =>
+      FieldError(_text, align: TextAlign.center);
 }
 
-/// Where the code went, folded into one row, with "Change". Also the
-/// enrollment's e-mail step.
+/// Where the code went, folded into one row, with "Change".
 class ContactSentTo extends StatelessWidget {
   final String label;
   final String target;
@@ -328,7 +310,7 @@ class ContactSentTo extends StatelessWidget {
 }
 
 /// A hint under the code ("Not there? Check your spam.") and "Send again".
-class ContactResendRow extends StatelessWidget {
+class _ContactResendRow extends StatelessWidget {
   final String hint;
   final String label;
 
@@ -336,7 +318,7 @@ class ContactResendRow extends StatelessWidget {
   /// dimmed, without an action.
   final VoidCallback? onTap;
 
-  const ContactResendRow({
+  const _ContactResendRow({
     required this.hint,
     required this.label,
     required this.onTap,
@@ -383,8 +365,8 @@ class ContactResend extends StatelessWidget {
   final VoidCallback onResend;
   final String _hint;
 
-  /// A [hint] and "Send again" on one row ([ContactResendRow]).
-  const ContactResend.row({
+  /// A [hint] and "Send again" on one row ([_ContactResendRow]).
+  const ContactResend({
     super.key,
     required this.until,
     required String hint,
@@ -400,7 +382,7 @@ class ContactResend extends StatelessWidget {
             ? null
             : context.tr("contact_sheet.send_again_in", {"time": left});
         final onTap = left == null ? onResend : null;
-        return ContactResendRow(
+        return _ContactResendRow(
           hint: _hint,
           label: waiting ?? context.tr("contact_sheet.send_again"),
           onTap: onTap,

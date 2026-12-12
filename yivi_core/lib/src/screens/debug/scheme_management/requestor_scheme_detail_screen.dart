@@ -7,9 +7,9 @@ import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
+import "../../../widgets/feedback/app_toast.dart";
 import "../../../widgets/surfaces/inset_group.dart";
 import "../debug_schemes.dart";
-import "../util/snackbar.dart";
 
 class RequestorSchemeDetailScreen extends StatelessWidget {
   final DebugRequestorScheme requestorScheme;
@@ -23,7 +23,7 @@ class RequestorSchemeDetailScreen extends StatelessWidget {
     Navigator.of(context).pop();
 
     if (!context.mounted) return;
-    showSnackbar(
+    showAppToast(
       context,
       context.tr("debug.scheme_management.remove", {
         "scheme": requestorScheme.id,

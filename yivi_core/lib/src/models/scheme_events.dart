@@ -4,7 +4,7 @@ import "event.dart";
 
 part "scheme_events.g.dart";
 
-@JsonSerializable(fieldRename: FieldRename.snake)
+@JsonSerializable(createFactory: false, fieldRename: FieldRename.snake)
 class InstallSchemeEvent extends Event implements BridgeEvent {
   @override
   String get wireName => "InstallSchemeEvent";
@@ -15,13 +15,11 @@ class InstallSchemeEvent extends Event implements BridgeEvent {
 
   InstallSchemeEvent({required this.url, required this.publicKey});
 
-  factory InstallSchemeEvent.fromJson(Map<String, dynamic> json) =>
-      _$InstallSchemeEventFromJson(json);
   @override
   Map<String, dynamic> toJson() => _$InstallSchemeEventToJson(this);
 }
 
-@JsonSerializable(fieldRename: FieldRename.snake)
+@JsonSerializable(createFactory: false, fieldRename: FieldRename.snake)
 class RemoveSchemeEvent extends Event implements BridgeEvent {
   @override
   String get wireName => "RemoveSchemeEvent";
@@ -30,13 +28,11 @@ class RemoveSchemeEvent extends Event implements BridgeEvent {
 
   RemoveSchemeEvent({required this.schemeId});
 
-  factory RemoveSchemeEvent.fromJson(Map<String, dynamic> json) =>
-      _$RemoveSchemeEventFromJson(json);
   @override
   Map<String, dynamic> toJson() => _$RemoveSchemeEventToJson(this);
 }
 
-@JsonSerializable(fieldRename: FieldRename.snake)
+@JsonSerializable(createFactory: false, fieldRename: FieldRename.snake)
 class RemoveRequestorSchemeEvent extends Event implements BridgeEvent {
   @override
   String get wireName => "RemoveRequestorSchemeEvent";
@@ -45,8 +41,6 @@ class RemoveRequestorSchemeEvent extends Event implements BridgeEvent {
 
   RemoveRequestorSchemeEvent({required this.schemeId});
 
-  factory RemoveRequestorSchemeEvent.fromJson(Map<String, dynamic> json) =>
-      _$RemoveRequestorSchemeEventFromJson(json);
   @override
   Map<String, dynamic> toJson() => _$RemoveRequestorSchemeEventToJson(this);
 }

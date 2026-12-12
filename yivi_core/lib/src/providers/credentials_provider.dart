@@ -16,20 +16,3 @@ final hasCredentialsProvider = Provider<bool>((ref) {
       (credentials.credentials.isNotEmpty ||
           credentials.problematic.isNotEmpty);
 });
-
-// A list of all credentials of the given credential type id
-final credentialsWithIdProvider =
-    FutureProvider.family<List<Credential>, String>((
-      ref,
-      credentialTypeId,
-    ) async {
-      final credentials = (await ref.watch(
-        credentialsProvider.future,
-      )).credentials;
-
-      final filteredCredentials = credentials
-          .where((cred) => cred.credentialId == credentialTypeId)
-          .toList();
-
-      return filteredCredentials;
-    });

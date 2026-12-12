@@ -90,7 +90,7 @@ void _openContact(BuildContext context, NeedHelpStep step) =>
 
 /// Closes the whole flow, back to where it was opened: every step on top,
 /// and its first page unless that sits in the More tab's pane.
-void closeNeedHelp(BuildContext context) {
+void _closeNeedHelp(BuildContext context) {
   final router = GoRouter.of(context);
   // The top match: a pushed step is a match of its own on top of the
   // location it was pushed from.
@@ -322,7 +322,7 @@ class NeedHelpAnswerScreen extends StatelessWidget {
               tone: HelpTone.green,
               title: context.tr("need_help.answer.solved"),
               trailing: RowTrailing.none,
-              onTap: () => closeNeedHelp(context),
+              onTap: () => _closeNeedHelp(context),
             ),
             _HelpRow(
               key: const Key("need_help_not_solved_button"),

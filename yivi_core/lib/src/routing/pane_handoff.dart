@@ -5,7 +5,7 @@ import "../util/after_frame.dart";
 
 /// Lets a route open or close without its transition: when the layout
 /// changes (the phone turned) rather than after a tap.
-abstract final class RouteMotion {
+abstract final class _RouteMotion {
   static bool _instant = false;
 
   /// Whether a route pushed or popped now skips its transition.
@@ -26,17 +26,17 @@ abstract final class RouteMotion {
 }
 
 /// For routes that can open and close without their transition
-/// ([RouteMotion.instantly]).
+/// ([_RouteMotion.instantly]).
 mixin InstantRouteMixin<T> on TransitionRoute<T> {
   @override
   TickerFuture didPush() {
-    if (RouteMotion.instant) controller?.duration = Duration.zero;
+    if (_RouteMotion.instant) controller?.duration = Duration.zero;
     return super.didPush();
   }
 
   @override
   bool didPop(T? result) {
-    if (RouteMotion.instant) controller?.reverseDuration = Duration.zero;
+    if (_RouteMotion.instant) controller?.reverseDuration = Duration.zero;
     return super.didPop(result);
   }
 }
@@ -86,7 +86,7 @@ class _PaneHandoffState extends State<PaneHandoff> {
     afterFrame(() {
       widget.onHandoff(_container!);
       final navigator = Navigator.of(context);
-      RouteMotion.instantly(navigator.pop);
+      _RouteMotion.instantly(navigator.pop);
     });
   }
 

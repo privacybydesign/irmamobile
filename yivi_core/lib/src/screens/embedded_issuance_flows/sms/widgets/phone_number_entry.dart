@@ -1,6 +1,5 @@
 import "package:flutter/services.dart";
 import "package:flutter_i18n/flutter_i18n.dart";
-import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:intl_phone_number_input/intl_phone_number_input.dart";
 // The package's field opens its own bottom sheet for the country, which
 // cannot be changed; its data, validation and formatting are used here
@@ -78,17 +77,17 @@ const excludedSmsCountryCodes = {
 /// neighbours first, unsupported countries left out). The number is
 /// formatted as it is typed, filled in with the number typed before (when
 /// coming back from the code), and [onValidChanged] follows whether it is a
-/// valid number. The full screen and the Change sheet both show it.
+/// valid number. The contact step of the sheet shows it.
 ///
 /// [PhoneNumberEntryState.submittable] returns the number to send the code
 /// to (international format), or null while it is not valid.
-class PhoneNumberEntry extends ConsumerStatefulWidget {
+class PhoneNumberEntry extends StatefulWidget {
   final FocusNode focusNode;
   final ValueChanged<bool> onValidChanged;
 
   /// The keyboard's return key ("Next"): the step's way on. The phone pad
   /// has none on iOS; elsewhere it does.
-  final VoidCallback? onSubmitted;
+  final VoidCallback onSubmitted;
 
   /// The number typed before, when coming back from the code.
   final String initial;
@@ -97,15 +96,15 @@ class PhoneNumberEntry extends ConsumerStatefulWidget {
     super.key,
     required this.focusNode,
     required this.onValidChanged,
-    this.onSubmitted,
-    this.initial = "",
+    required this.onSubmitted,
+    required this.initial,
   });
 
   @override
-  ConsumerState<PhoneNumberEntry> createState() => PhoneNumberEntryState();
+  State<PhoneNumberEntry> createState() => PhoneNumberEntryState();
 }
 
-class PhoneNumberEntryState extends ConsumerState<PhoneNumberEntry> {
+class PhoneNumberEntryState extends State<PhoneNumberEntry> {
   final _controller = TextEditingController();
 
   /// The countries to pick from: the package's list with the Caribbean
@@ -241,10 +240,8 @@ class PhoneNumberEntryState extends ConsumerState<PhoneNumberEntry> {
       controller: _controller,
       focusNode: widget.focusNode,
       keyboardType: TextInputType.phone,
-      textInputAction: widget.onSubmitted == null ? null : .next,
-      onSubmitted: widget.onSubmitted == null
-          ? null
-          : (_) => widget.onSubmitted!(),
+      textInputAction: .next,
+      onSubmitted: (_) => widget.onSubmitted(),
       autofillHints: const [AutofillHints.telephoneNumberNational],
       textDirection: TextDirection.ltr,
       style: palette

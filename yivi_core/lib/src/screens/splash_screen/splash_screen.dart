@@ -9,13 +9,10 @@ import "../../util/test_detection.dart";
 import "../../widgets/feedback/spinner.dart";
 
 /// The Yivi logo on the plain background, growing in, with the slogan at the
-/// bottom, in the dark theme in the colours of the dark app icon.
+/// bottom, in the dark theme in the colours of the dark app icon, and a
+/// spinner under the logo.
 class SplashScreen extends StatelessWidget {
-  static const routeName = "/splash";
-
-  final bool isLoading;
-
-  const SplashScreen({this.isLoading = false});
+  const SplashScreen();
 
   @override
   Widget build(BuildContext context) {
@@ -52,11 +49,10 @@ class SplashScreen extends StatelessWidget {
                             ),
                           ),
                         ),
-                  if (isLoading)
-                    Padding(
-                      padding: const EdgeInsets.only(top: YiviSpace.x48),
-                      child: Spinner(),
-                    ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: YiviSpace.x48),
+                    child: Spinner(),
+                  ),
                 ],
               ),
             ),

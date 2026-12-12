@@ -25,38 +25,10 @@ class WelcomeCardFan extends StatelessWidget {
 
   final Animation<double> flight;
 
-  const WelcomeCardFan({
-    super.key,
-    required this.width,
-    this.flight = kAlwaysDismissedAnimation,
-  });
+  const WelcomeCardFan({super.key, required this.width, required this.flight});
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: _Fan(width: width, flight: flight),
-  );
-}
-
-/// One card's place: the fan's turn and shift (at a 180 wide card, around
-/// the card's bottom centre), how much further it turns and where it flies
-/// to when [WelcomeCardFan.flight] runs (at a 230 wide card), when in the
-/// flight it goes, and when it starts to float.
-typedef _Place = ({
-  double degrees,
-  double dx,
-  double dy,
-  double flyDegrees,
-  double flyX,
-  double flyY,
-  Interval flyTime,
-  Duration floatDelay,
-});
-
-class _Fan extends StatelessWidget {
-  final double width;
-  final Animation<double> flight;
-
-  const _Fan({required this.width, required this.flight});
+  Widget build(BuildContext context) => ExcludeSemantics(child: _fan(context));
 
   /// The design's fan, at a 180 wide card: the card at the left turned 11°
   /// anticlockwise and moved 30 out and 12 down, the one at the right 10°
@@ -94,8 +66,7 @@ class _Fan extends StatelessWidget {
     floatDelay: Duration(milliseconds: 850),
   );
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _fan(BuildContext context) {
     final height = width / CredentialCardArt.aspectRatio;
     final unit = width / 180;
     final flyUnit = width / 230;
@@ -155,6 +126,21 @@ class _Fan extends StatelessWidget {
     );
   }
 }
+
+/// One card's place: the fan's turn and shift (at a 180 wide card, around
+/// the card's bottom centre), how much further it turns and where it flies
+/// to when [WelcomeCardFan.flight] runs (at a 230 wide card), when in the
+/// flight it goes, and when it starts to float.
+typedef _Place = ({
+  double degrees,
+  double dx,
+  double dy,
+  double flyDegrees,
+  double flyX,
+  double flyY,
+  Interval flyTime,
+  Duration floatDelay,
+});
 
 const _navy = Color(0xFF0A1E3C);
 

@@ -74,10 +74,6 @@ class CardTransition extends ChangeNotifier {
   late Rect _fromRect = snapshot.cards[snapshot.picked];
   double _velocity = 0;
 
-  /// The first opening: the cards go one by one. Opening again after a
-  /// finger let go, all at once.
-  bool _staggered = true;
-
   /// The card's top on the frame before: whether it still moves.
   double _lastTop = double.nan;
 
@@ -297,10 +293,7 @@ class CardTransition extends ChangeNotifier {
       return held[i] * (1 - (_drag / _pullAll).clamp(0.0, 1.0));
     }
     return switch (_phase) {
-      TransitionPhase.opening =>
-        _staggered
-            ? choreography.opening(i, _ms)
-            : choreography.reopening(i, _ms, _from[i]),
+      TransitionPhase.opening => choreography.opening(i, _ms, _from[i]),
       TransitionPhase.open => 1,
       TransitionPhase.closing => choreography.closing(i, _ms, _from[i]),
     };
@@ -546,7 +539,6 @@ class CardTransition extends ChangeNotifier {
         ? false
         : wasClosing;
     if (closes) return _go(TransitionPhase.closing, velocity: velocity);
-    _staggered = false;
     _go(TransitionPhase.opening, velocity: velocity);
   }
 

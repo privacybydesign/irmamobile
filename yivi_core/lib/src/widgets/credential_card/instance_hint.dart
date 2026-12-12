@@ -127,7 +127,7 @@ String? _headerText(Credential credential) {
 
 /// The text form of an [InstanceHint], e.g. an email address or
 /// "Added 12-03-2025".
-String instanceHintText(BuildContext context, InstanceHint hint) {
+String _instanceHintText(BuildContext context, InstanceHint hint) {
   return switch (hint) {
     ValueHint(:final text) => text,
     AddedHint(:final date) => context.tr("credential_card.added_on", {
@@ -137,14 +137,14 @@ String instanceHintText(BuildContext context, InstanceHint hint) {
   };
 }
 
-/// [instanceHintText] of each of [cards], by hash.
+/// [_instanceHintText] of each of [cards], by hash.
 Map<String, String> instanceHintTexts(
   BuildContext context,
   Iterable<Credential> cards,
   Map<String, InstanceHint> hints,
 ) => {
   for (final c in cards)
-    c.hash: instanceHintText(context, hints[c.hash] ?? const NoHint()),
+    c.hash: _instanceHintText(context, hints[c.hash] ?? const NoHint()),
 };
 
 String _date(BuildContext context, DateTime date) =>

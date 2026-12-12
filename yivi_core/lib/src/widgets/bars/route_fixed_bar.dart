@@ -80,10 +80,7 @@ abstract final class BarProgress {
 class BarButtonMotion {
   final double opacity;
 
-  /// Always 1: buttons do not grow or shrink.
-  final double scale;
-
-  const BarButtonMotion._(this.opacity) : scale = 1;
+  const BarButtonMotion._(this.opacity);
 
   static const still = BarButtonMotion._(1);
   static const hidden = BarButtonMotion._(0);
@@ -107,22 +104,18 @@ class BarButtonMotion {
     );
   }
 
-  bool get isStill => opacity >= 1 && scale == 1;
-
   /// Not there for a finger or a screen reader.
   bool get gone => opacity < 0.05;
 
   @override
   bool operator ==(Object other) =>
-      other is BarButtonMotion &&
-      other.opacity == opacity &&
-      other.scale == scale;
+      other is BarButtonMotion && other.opacity == opacity;
 
   @override
-  int get hashCode => Object.hash(opacity, scale);
+  int get hashCode => opacity.hashCode;
 
   @override
-  String toString() => "BarButtonMotion($opacity, $scale)";
+  String toString() => "BarButtonMotion($opacity)";
 }
 
 /// One bar of a page in the registry: what it has at each spot, where each
@@ -436,8 +429,8 @@ class BarButtonSource {
   RenderBarButton? _render;
 }
 
-/// A bar button drawn as [motion] says when it is painted: faded and
-/// scaled about its centre, and not there for a finger or a screen reader
+/// A bar button drawn as [motion] says when it is painted: faded, and not
+/// there for a finger or a screen reader
 /// once (nearly) gone. Asked at paint time, so two pages that change in
 /// one frame decide with what both have in that frame. Its content is a
 /// layer of its own, which the page over it can draw instead ([BarGhost]).
@@ -539,14 +532,6 @@ class RenderBarButton extends RenderProxyBox {
   @override
   bool get alwaysNeedsCompositing => child != null;
 
-  static Matrix4 _scale(Size size, double scale) {
-    final c = size.center(Offset.zero);
-    return Matrix4.identity()
-      ..translateByDouble(c.dx, c.dy, 0, 1)
-      ..scaleByDouble(scale, scale, 1, 1)
-      ..translateByDouble(-c.dx, -c.dy, 0, 1);
-  }
-
   /// Paints [child] (a repaint boundary) at [offset] as [m] says, with
   /// [layer] as the opacity layer to keep; returns the layer to keep.
   static ContainerLayer? _paintAs(
@@ -557,15 +542,8 @@ class RenderBarButton extends RenderProxyBox {
     ContainerLayer? layer,
   ) {
     if (m.opacity <= 0) return null;
-    void draw(PaintingContext context, Offset offset) {
-      if (m.scale == 1) return context.paintChild(child, offset);
-      context.pushTransform(
-        true,
-        offset,
-        _scale(child.size, m.scale),
-        (context, offset) => context.paintChild(child, offset),
-      );
-    }
+    void draw(PaintingContext context, Offset offset) =>
+        context.paintChild(child, offset);
 
     final alpha = (m.opacity * 255).round();
     if (alpha >= 255) {
@@ -587,12 +565,6 @@ class RenderBarButton extends RenderProxyBox {
     final m = motion;
     if (m.opacity > 0) ghost = null;
     layer = _paintAs(context, offset, child, m, layer);
-  }
-
-  @override
-  void applyPaintTransform(RenderBox child, Matrix4 transform) {
-    final scale = motion.scale;
-    if (scale != 1) transform.multiply(_scale(size, scale));
   }
 
   @override

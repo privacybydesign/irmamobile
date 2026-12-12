@@ -74,9 +74,9 @@ func handleNativeEvent(eventName, payloadString string) {
 			break
 		}
 		// Run in a goroutine: the permission handler may block waiting for
-		// pin input (via the keyshare session), which requires dispatching
-		// events back to Dart on the main thread. Running synchronously
-		// would deadlock, because DispatchFromNative blocks the main thread.
+		// pin input (via the keyshare session), which only arrives as a later
+		// event. Running it on the event queue would block the queue, so that
+		// event would never be handled.
 		go func() {
 			defer recoverFromPanic("Handling SessionUserInteractionEvent panicked")
 			if err := bridgeEventHandler.handleUserInteraction(event); err != nil {
@@ -105,8 +105,8 @@ func handleNativeEvent(eventName, payloadString string) {
 			}
 		}()
 	case "RefreshCredentialStatusesEvent":
-		// In a goroutine: the sweep fetches over HTTP and DispatchFromNative
-		// blocks the main thread (as with UpdateSchemesEvent above).
+		// In a goroutine: the sweep fetches over HTTP and would hold up the
+		// event queue (as with UpdateSchemesEvent above).
 		go func() {
 			defer recoverFromPanic("Handling RefreshCredentialStatusesEvent panicked")
 			if err := bridgeEventHandler.refreshCredentialStatuses(); err != nil {

@@ -6,9 +6,7 @@ part "handle_url_event.g.dart";
 
 @JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
 class HandleURLEvent extends Event {
-  HandleURLEvent({required this.url, this.isInitialUrl = false});
-
-  final bool isInitialUrl;
+  HandleURLEvent({required this.url});
 
   final String url;
 

@@ -45,7 +45,7 @@ class TwoPane extends StatelessWidget {
         children: [
           SizedBox(
             width: phone
-                ? phoneListPaneWidth(constraints.maxWidth)
+                ? _phoneListPaneWidth(constraints.maxWidth)
                 : listPaneWidth,
             // The pane covers the safe area on the right, not the list.
             child: MediaQuery.removePadding(
@@ -111,7 +111,7 @@ class _PaneInsets extends InheritedWidget {
 /// The list's width on a phone held sideways: its content (the tabs keep 16
 /// on either side) is 300 on an iPhone 17 Pro, between 260 and 320 on
 /// others.
-double phoneListPaneWidth(double available) =>
+double _phoneListPaneWidth(double available) =>
     ((available - 32) * 0.415).clamp(260, 320).roundToDouble() + 32;
 
 /// The padding of what a detail pane shows: 32 on a tablet, 20 on a phone

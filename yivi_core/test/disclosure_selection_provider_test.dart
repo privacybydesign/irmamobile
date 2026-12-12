@@ -82,16 +82,6 @@ void main() {
     expect(s.option, {1: 0});
   });
 
-  test("the chosen cards follow the plan and the selection", () async {
-    container.listen(chosenProvider(_id), (_, _) {});
-    expect(container.read(chosenProvider(_id)), isNull);
-    await emit(keuze());
-    container
-        .read(disclosureSelectionProvider(_id).notifier)
-        .chooseOption(0, 1);
-    expect(container.read(chosenProvider(_id))!.option, [1, 0]);
-  });
-
   group("last shared", () {
     final verifier = party("Verifier");
 

@@ -651,7 +651,7 @@ class _AddRow extends StatelessWidget {
                         13,
                       ).copyWith(height: 18 / 13),
                     ),
-                  for (final a in words.asked) AskedTagChip(text: a),
+                  for (final a in words.asked) _AskedTagChip(text: a),
                 ],
               ),
             ),
@@ -823,7 +823,8 @@ class _AddPicture extends StatelessWidget {
                     ).copyWith(height: 19 / 13.5),
                   ),
                 ),
-              for (final a in words.asked) Center(child: AskedTagChip(text: a)),
+              for (final a in words.asked)
+                Center(child: _AskedTagChip(text: a)),
             ],
           ),
         ),
@@ -994,9 +995,9 @@ class _Greyed extends StatelessWidget {
 }
 
 /// The blue tag of what is asked of a value.
-class AskedTagChip extends StatelessWidget {
+class _AskedTagChip extends StatelessWidget {
   final String text;
-  const AskedTagChip({super.key, required this.text});
+  const _AskedTagChip({required this.text});
 
   @override
   Widget build(BuildContext context) {

@@ -1,5 +1,6 @@
 import "dart:collection";
 
+import "package:flutter/foundation.dart";
 import "package:rxdart/rxdart.dart";
 
 import "../models/event.dart";
@@ -63,12 +64,12 @@ class SessionRepository {
   /// Allocates a session id for an outgoing [NewSessionEvent]. Dart owns id
   /// allocation so [SessionScreen] can be pushed synchronously, before Go has
   /// emitted the first session state.
-  int allocateSessionId() => ++_nextSessionId;
+  int _allocateSessionId() => ++_nextSessionId;
 
   /// Starts a session for [pointer]: allocates its id and asks Go for it
   /// with a [NewSessionEvent]. Returns the id.
   int startSession(SessionPointer pointer) {
-    final sessionId = allocateSessionId();
+    final sessionId = _allocateSessionId();
     _dispatch(NewSessionEvent(sessionId: sessionId, request: pointer));
     return sessionId;
   }
@@ -131,7 +132,7 @@ class SessionRepository {
       );
     }
 
-    final session = getCurrentSessionStateByOpenID4VCIState(state);
+    final session = _sessionStateByOpenID4VCIState(state);
     if (session == null) {
       throw MissingPointer(
         details: 'No session found for state value "$state"',
@@ -148,8 +149,9 @@ class SessionRepository {
   }
 
   /// Dismisses all sessions that are currently in the requestPermission state.
+  @visibleForTesting
   void dismissAllActiveSessions() {
-    for (final sessionId in getActiveSessionIds()) {
+    for (final sessionId in _activeSessionIds()) {
       dismissSession(sessionId);
     }
   }
@@ -257,6 +259,7 @@ class SessionRepository {
       _awaitingInteraction.value.contains(sessionId);
 
   /// Stream that emits session IDs when a new session is first seen.
+  @visibleForTesting
   Stream<int> get newSessionIds => _newSessionIdsSubject.stream;
 
   /// Returns a stream of [SessionState] for the given session ID.
@@ -288,7 +291,7 @@ class SessionRepository {
   /// (the OAuth `state` parameter we minted when starting the auth-code flow).
   /// Returns `null` if no matching in-flight session exists — e.g. the wallet
   /// was restarted between launching the browser and the callback firing.
-  SessionState? getCurrentSessionStateByOpenID4VCIState(String sessionState) {
+  SessionState? _sessionStateByOpenID4VCIState(String sessionState) {
     for (final state in _states.value.values) {
       if (state.openID4VCIState == sessionState) return state;
     }
@@ -296,7 +299,7 @@ class SessionRepository {
   }
 
   /// Returns the IDs of all sessions currently in the requestPermission state.
-  List<int> getActiveSessionIds() {
+  List<int> _activeSessionIds() {
     return _states.value.entries
         .where((e) => e.value.status == .requestPermission)
         .map((e) => e.key)
@@ -320,7 +323,7 @@ class SessionRepository {
   bool get hasInFlightSession => _inFlightSessionIds.value.isNotEmpty;
 
   /// The IDs of all sessions currently in flight (started, not yet terminal).
-  /// Superset of [getActiveSessionIds]: also covers a session between its start
+  /// Superset of [_activeSessionIds]: also covers a session between its start
   /// and Go's first `requestPermission` reply. Used to cancel from the lock
   /// screen — the same set that makes [hasInFlightSession] hide biometric.
   Set<int> get inFlightSessionIds => _inFlightSessionIds.value;

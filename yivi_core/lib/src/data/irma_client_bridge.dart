@@ -23,7 +23,7 @@ import "../screens/debug/debug_schemes.dart";
 import "../sentry/sentry.dart";
 import "irma_bridge.dart";
 
-typedef EventUnmarshaller = Event Function(Map<String, dynamic>);
+typedef _EventUnmarshaller = Event Function(Map<String, dynamic>);
 
 class IrmaClientBridge extends IrmaBridge {
   final bool debugLogging;
@@ -32,7 +32,7 @@ class IrmaClientBridge extends IrmaBridge {
   /// What Go and the native plugins send, by the name it has on the bridge
   /// channel. The names are fixed strings: they must not follow a renamed
   /// Dart class.
-  static final Map<String, EventUnmarshaller> _eventUnmarshallers = {
+  static final Map<String, _EventUnmarshaller> _eventUnmarshallers = {
     "SchemeRulesEvent": SchemeRulesEvent.fromJson,
     "DebugSchemesEvent": DebugSchemesEvent.fromJson,
     "SupportDirectoryEvent": SupportDirectoryEvent.fromJson,

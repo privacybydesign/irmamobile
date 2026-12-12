@@ -73,7 +73,7 @@ class ErrorStatusScreen extends StatelessWidget {
               spacing: YiviSpace.x8,
               children: [
                 ?report,
-                if (details != null) ErrorDetails(details: details!),
+                if (details != null) _ErrorDetails(details: details!),
               ],
             ),
       actions: actions,
@@ -83,16 +83,16 @@ class ErrorStatusScreen extends StatelessWidget {
 
 /// "Show technical details": opens the error message in place, in a card
 /// with a monospace text that can be selected and copied.
-class ErrorDetails extends StatefulWidget {
+class _ErrorDetails extends StatefulWidget {
   final String details;
 
-  const ErrorDetails({super.key, required this.details});
+  const _ErrorDetails({required this.details});
 
   @override
-  State<ErrorDetails> createState() => _ErrorDetailsState();
+  State<_ErrorDetails> createState() => _ErrorDetailsState();
 }
 
-class _ErrorDetailsState extends State<ErrorDetails> {
+class _ErrorDetailsState extends State<_ErrorDetails> {
   var _open = false;
 
   @override

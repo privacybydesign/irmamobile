@@ -83,13 +83,9 @@ class CardSpots {
     return place.rect.shift(-shift);
   }
 
-  /// Where the place [key] will be once the pages around it stop moving
-  /// ([_settledPlaceOf]): for a flight that lands on a page that slides back
-  /// into view as another goes.
-  static FlightTarget settledBoxOf(GlobalKey key) =>
-      (overlay) => _settledPlaceOf(key, overlay);
-
-  /// [settledBoxOf] the first of [keys] that is on screen.
+  /// Where the first of [keys] on screen will be once the pages around it
+  /// stop moving ([_settledPlaceOf]): for a flight that lands on a page that
+  /// slides back into view as another goes.
   static FlightTarget settledBoxOfAny(List<GlobalKey> keys) => (overlay) {
     for (final key in keys) {
       if (_settledPlaceOf(key, overlay) case final box?) return box;

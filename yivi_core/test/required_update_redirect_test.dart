@@ -167,11 +167,7 @@ void main() {
 
     expect(
       state().version,
-      VersionInformation(
-        availableVersion: 101,
-        requiredVersion: 101,
-        currentVersion: 100,
-      ),
+      VersionInformation(requiredVersion: 101, currentVersion: 100),
     );
     expect(state().version!.updateRequired(), isTrue);
     expect(redirect(), "/update_required");
@@ -237,11 +233,7 @@ void main() {
 
     expect(
       state().version,
-      VersionInformation(
-        availableVersion: 101,
-        requiredVersion: 101,
-        currentVersion: 101,
-      ),
+      VersionInformation(requiredVersion: 101, currentVersion: 101),
     );
     expect(redirect(), isNull);
   });

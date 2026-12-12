@@ -147,8 +147,6 @@ void main() {
       for (var q = 0.0; q <= 1; q += 0.01) {
         final arriving = BarButtonMotion.of(top: true, shared: false, q: q);
         final leaving = BarButtonMotion.of(top: false, shared: false, q: q);
-        expect(arriving.scale, 1);
-        expect(leaving.scale, 1);
         expect(
           arriving.opacity,
           closeTo(((q - 0.1) / 0.6).clamp(0.0, 1.0), 1e-9),

@@ -44,7 +44,6 @@ enum SecurePinAttribute {
   containsThreeUnique,
   mustNotAscNorDesc,
   notAbcabNorAbcba,
-  mustContainValidSubset,
 }
 
 @immutable
@@ -85,7 +84,7 @@ class EnterPinState {
     if (pin.length == shortPinSize) {
       set._applyRules(pin);
       goodEnough = set._hasCompleteSecurePinAttributes();
-    } else if (pin.length >= shortPinSize) {
+    } else {
       for (int i = 0; i < pin.length - 4; i++) {
         final sub = pin.sublist(i, i + shortPinSize);
 

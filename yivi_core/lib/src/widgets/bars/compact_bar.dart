@@ -77,51 +77,46 @@ class CompactBar extends StatelessWidget {
   final Widget leading;
   final String title;
   final InlineSpan subtitle;
-  final double opacity;
 
   const CompactBar({
     super.key,
     required this.leading,
     required this.title,
     required this.subtitle,
-    this.opacity = 1,
   });
 
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    return Opacity(
-      opacity: opacity.clamp(0.0, 1.0),
-      child: SizedBox(
-        height: 44,
-        child: Row(
-          spacing: YiviSpace.x8,
-          children: [
-            leading,
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: palette.display(14).copyWith(color: palette.text),
-                  ),
-                  Text.rich(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: palette
-                        .body(12)
-                        .copyWith(color: palette.secondaryText),
-                  ),
-                ],
-              ),
+    return SizedBox(
+      height: 44,
+      child: Row(
+        spacing: YiviSpace.x8,
+        children: [
+          leading,
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: palette.display(14).copyWith(color: palette.text),
+                ),
+                Text.rich(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: palette
+                      .body(12)
+                      .copyWith(color: palette.secondaryText),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

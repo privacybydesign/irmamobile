@@ -40,7 +40,7 @@ class _TermsChangedListenerState extends ConsumerState<TermsChangedListener> {
         await showDialog(
           context: context,
           builder: (context) {
-            return TermsChangedDialog();
+            return _TermsChangedDialog();
           },
         );
         _dialogActive = false;
@@ -62,8 +62,8 @@ class _TermsChangedListenerState extends ConsumerState<TermsChangedListener> {
 
 // ==================================================================================
 
-class TermsChangedDialog extends ConsumerStatefulWidget {
-  const TermsChangedDialog({super.key});
+class _TermsChangedDialog extends ConsumerStatefulWidget {
+  const _TermsChangedDialog();
 
   @override
   ConsumerState<ConsumerStatefulWidget> createState() {
@@ -71,7 +71,7 @@ class TermsChangedDialog extends ConsumerStatefulWidget {
   }
 }
 
-class _TermsChangedDialogState extends ConsumerState<TermsChangedDialog> {
+class _TermsChangedDialogState extends ConsumerState<_TermsChangedDialog> {
   @override
   Widget build(BuildContext context) {
     final prefs = ref.watch(preferencesProvider);

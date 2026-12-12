@@ -6,7 +6,6 @@ abstract final class DisclosureKeys {
   // The overview.
   static const overview = Key("share_overview");
   static const values = Key("share_values");
-  static Key value(String name) => Key("share_value_$name");
   static const pile = Key("share_pile");
   static const change = Key("share_change");
   static const optionalHint = Key("share_optional_hint");

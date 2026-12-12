@@ -4,8 +4,8 @@ import "../../package_name.dart";
 import "yivi_tone.dart";
 
 /// Colours and text styles of the redesign, in a light and a dark
-/// variant. New screens read these through [YiviPalette.of] so they follow the
-/// app brightness; the older screens still use [YiviThemeData] directly.
+/// variant. Screens read these through [YiviPalette.of] so they follow the
+/// app brightness; a few older widgets still read [YiviTheme.of].
 @immutable
 class YiviPalette {
   final Brightness brightness;
@@ -79,10 +79,6 @@ class YiviPalette {
   final Color keepText;
   final Color errorSurface;
   final Color errorText;
-
-  /// Border and dividers of a card that is expired or revoked, a step
-  /// deeper than its [errorSurface] fill.
-  final Color errorOutline;
 
   /// Text and icons of destructive actions.
   final Color danger;
@@ -167,7 +163,6 @@ class YiviPalette {
     required this.keepText,
     required this.errorSurface,
     required this.errorText,
-    required this.errorOutline,
     required this.danger,
     required this.selectedTab,
     required this.glassShadow,
@@ -216,7 +211,6 @@ class YiviPalette {
     keepText: Color(0xFF3D2700),
     errorSurface: Color(0xFFF5DBDB),
     errorText: Color(0xFF9E1414),
-    errorOutline: Color(0xFFEABEBE),
     danger: Color(0xFFBD1919),
     selectedTab: Color(0xFFBA3354),
     glassShadow: Color(0x1A000000),
@@ -267,7 +261,6 @@ class YiviPalette {
     keepText: Color(0xFFF6DDB0),
     errorSurface: Color(0xFF3A1A1C),
     errorText: Color(0xFFFF9A9A),
-    errorOutline: Color(0xFF5A2A2E),
     danger: Color(0xFFFF7A7A),
     selectedTab: Color(0xFFFF2D55),
     glassShadow: Color(0x73000000),
@@ -340,7 +333,6 @@ class YiviPalette {
     keepText: keepText,
     errorSurface: errorSurface,
     errorText: errorText,
-    errorOutline: errorOutline,
     danger: danger,
     selectedTab: selectedTab,
     glassShadow: glassShadow,

@@ -7,7 +7,6 @@ import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/log_entry.dart";
 import "package:yivi_core/src/models/protocol.dart";
 import "package:yivi_core/src/providers/activity_providers.dart";
-import "package:yivi_core/src/providers/preferences_provider.dart";
 import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 import "package:yivi_core/src/screens/activity/widgets/activity_card.dart";
 import "package:yivi_core/src/screens/data/credential_detail/card_activity_section.dart";
@@ -128,9 +127,8 @@ void main() {
     await settle(tester);
   }
 
-  testWidgets("who issued the card: under its name Issued by, the issuer's "
-      "logo, its trust badge and the name on one line when it fits; the "
-      "issuer's page behind it", (tester) async {
+  testWidgets("who issued the card: under its name Issued by and the name "
+      "on one line when it fits; the issuer's page behind it", (tester) async {
     tester.view.devicePixelRatio = 1;
     // The test font draws every letter an em wide: wide enough for
     // the line to fit.
@@ -140,8 +138,6 @@ void main() {
       tester,
       repo: repo,
       overrides: <Override>[
-        // Not the default: the logo line, to see it.
-        issuedLookProvider.overrideWithValue(IssuedLook.logo),
         credentialOrderControllerProvider.overrideWith(
           () => _FixedOrder([_card]),
         ),
@@ -180,47 +176,10 @@ void main() {
       tester.getSemantics(find.byKey(const Key("issuance_source"))).label,
       startsWith("Issued by ${_card.issuer.name}"),
     );
-    expect(
-      find.descendant(
-        of: issuer,
-        matching: find.byKey(const Key("issuance_source_badge")),
-      ),
-      findsOneWidget,
-    );
     await tester.tap(issuer);
     await tester.pumpAndSettle();
     // The issuer's page, pushed over the card's details.
     expect(find.byKey(const Key("requestor_trust_page")), findsOneWidget);
-  });
-
-  testWidgets("when Issued by and the name don't fit on one line, Issued by "
-      "goes above the logo and the name", (tester) async {
-    await pumpHome(
-      tester,
-      repo: repo,
-      home: Center(
-        child: SizedBox(
-          width: 160,
-          child: IssuerSourceLine.issuer(
-            issuer: _card.issuer,
-            issued: true,
-            onTap: () {},
-          ),
-        ),
-      ),
-    );
-    await settle(tester);
-    final label = find.byKey(const Key("issuance_source_issued_label"));
-    expect(label, findsOneWidget);
-    final logo = find.byKey(const Key("issuance_source_logo"));
-    expect(
-      tester.getRect(label).bottom,
-      lessThanOrEqualTo(tester.getRect(logo).top),
-    );
-    final line = tester.widget<Text>(
-      find.byWidgetPredicate((w) => w is Text && w.textSpan != null),
-    );
-    expect(line.textSpan!.toPlainText(), isNot(contains("Issued by")));
   });
 
   testWidgets("the text look too: when Issued by and the name don't fit on "
@@ -231,12 +190,7 @@ void main() {
       home: Center(
         child: SizedBox(
           width: 120,
-          child: IssuerSourceLine.issuer(
-            issuer: _card.issuer,
-            issued: true,
-            look: IssuedLook.text,
-            onTap: () {},
-          ),
+          child: IssuerSourceLine.issuer(issuer: _card.issuer, onTap: () {}),
         ),
       ),
     );
@@ -256,36 +210,22 @@ void main() {
     );
   });
 
-  for (final (look, text) in [
-    (IssuedLook.text, "Issued by Test issuer"),
-    (IssuedLook.name, "Test issuer"),
-  ]) {
-    testWidgets("the ${look.name} look (debugging): one line of text, no "
-        "logo", (tester) async {
-      await pumpHome(
-        tester,
-        repo: repo,
-        home: Center(
-          child: IssuerSourceLine.issuer(
-            issuer: _card.issuer,
-            issued: true,
-            look: look,
-            onTap: () {},
-          ),
-        ),
-      );
-      await settle(tester);
-      final line = tester.widget<Text>(
-        find.byWidgetPredicate((w) => w is Text && w.textSpan != null),
-      );
-      expect(line.textSpan!.toPlainText(), startsWith(text));
-      expect(find.byKey(const Key("issuance_source_logo")), findsNothing);
-      expect(
-        find.byKey(const Key("issuance_source_issued_label")),
-        findsNothing,
-      );
-    });
-  }
+  testWidgets("the text look: one line of text, no logo", (tester) async {
+    await pumpHome(
+      tester,
+      repo: repo,
+      home: Center(
+        child: IssuerSourceLine.issuer(issuer: _card.issuer, onTap: () {}),
+      ),
+    );
+    await settle(tester);
+    final line = tester.widget<Text>(
+      find.byWidgetPredicate((w) => w is Text && w.textSpan != null),
+    );
+    expect(line.textSpan!.toPlainText(), startsWith("Issued by Test issuer"));
+    expect(find.byKey(const Key("issuance_source_logo")), findsNothing);
+    expect(find.byKey(const Key("issuance_source_issued_label")), findsNothing);
+  });
 
   testWidgets("a card lists its newest five, with a summary", (tester) async {
     await pump(tester);

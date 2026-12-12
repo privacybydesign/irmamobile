@@ -16,10 +16,10 @@ List<Widget> _listBuilder(BuildContext context, EnterPinState state) {
       descriptionKey: "secure_pin.rules.not_abcab_nor_abcba",
     ),
     if (state.pin.length > shortPinSize)
+      // The rules only open while the PIN is not good enough: a long one
+      // then has no secure part.
       _UnsecurePinDescriptionTile(
-        followsRule: attributes.contains(
-          SecurePinAttribute.mustContainValidSubset,
-        ),
+        followsRule: false,
         descriptionKey: "secure_pin.rules.must_contain_valid_subset",
       ),
   ];

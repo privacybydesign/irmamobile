@@ -1,6 +1,5 @@
 import "package:material_ui/material_ui.dart";
 
-import "../../../../theme/theme.dart";
 import "../../../../theme/yivi_palette.dart";
 import "../../../../util/i18n.dart";
 import "../../../../widgets/bars/floating_bar_placement.dart";
@@ -18,16 +17,16 @@ enum DocumentFlowButtonStyle {
   secondary,
 }
 
-class DocumentFlowButton extends StatelessWidget {
+/// A button of a document flow screen: what [DocumentFlowFooter] turns into
+/// the sheet's own buttons.
+@immutable
+class DocumentFlowButton {
   const DocumentFlowButton({
     required this.labelKey,
     required this.onPressed,
     this.style = DocumentFlowButtonStyle.primary,
-    super.key,
+    this.key,
   });
-
-  /// Both styles have this height.
-  static const double height = PillSize.largeHeight;
 
   /// The keys of the two button positions; integration tests find the
   /// buttons by them.
@@ -38,38 +37,8 @@ class DocumentFlowButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final DocumentFlowButtonStyle style;
 
-  @override
-  Widget build(BuildContext context) {
-    final label = context.tr(labelKey);
-    // The pills of the redesign: the faceted red one for the main action,
-    // plain text pills for the others.
-    final Widget button = switch (style) {
-      .primary => PrimaryPillButton(
-        label: label,
-        onPressed: onPressed,
-        size: PillSize.large,
-      ),
-      .secondary => PillButton(
-        label: label,
-        onPressed: onPressed,
-        style: PillStyle.text,
-        size: PillSize.large,
-      ),
-    };
-
-    // [height] is the least: a label that wraps at a large text size makes
-    // the button taller instead of being cut off. MergeSemantics gives the
-    // button itself one node with its role, label and enabled state.
-    return MergeSemantics(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          minWidth: double.infinity,
-          minHeight: height,
-        ),
-        child: button,
-      ),
-    );
-  }
+  /// The key of the button it becomes.
+  final Key? key;
 }
 
 /// The buttons of a document flow screen, as the sheet's own: on a phone
@@ -80,7 +49,7 @@ class DocumentFlowButton extends StatelessWidget {
 class DocumentFlowFooter extends StatelessWidget {
   const DocumentFlowFooter({required this.buttons, super.key});
 
-  final List<Widget> buttons;
+  final List<DocumentFlowButton> buttons;
 
   @override
   Widget build(BuildContext context) {
@@ -98,16 +67,18 @@ class DocumentFlowFooter extends StatelessWidget {
     );
   }
 
-  /// [buttons] (all [DocumentFlowButton]s) as the buttons of a step in a
+  /// [buttons] as the buttons of a step in a
   /// sheet: on a phone held upright the way on and the way back side by
   /// side, in the bottom bar of the sheet page ([SheetSlotAction.atBottom]),
   /// which stays put while the steps change; elsewhere the way on in the
   /// sheet's bar ([SheetSlotAction]) and the way back as a link. Without a
   /// bar: also for the left column of a sheet held sideways ([SheetSplit]).
-  static Widget sheetActions(BuildContext context, List<Widget> buttons) {
-    final flowButtons = buttons.cast<DocumentFlowButton>();
-    final primary = flowButtons.where((b) => b.style == .primary).firstOrNull;
-    final secondary = flowButtons.where((b) => b.style != .primary).firstOrNull;
+  static Widget sheetActions(
+    BuildContext context,
+    List<DocumentFlowButton> buttons,
+  ) {
+    final primary = buttons.where((b) => b.style == .primary).firstOrNull;
+    final secondary = buttons.where((b) => b.style != .primary).firstOrNull;
     String? label(DocumentFlowButton? b) =>
         b == null ? null : context.tr(b.labelKey);
     SheetAction? asAction(DocumentFlowButton? b) => b == null
@@ -146,7 +117,7 @@ class DocumentFlowFooter extends StatelessWidget {
 }
 
 /// Title above a line of text on the document flow screens: the display face
-/// of the redesign. Takes [theme] for the callers; the colours follow the
-/// app brightness through the palette.
-TextStyle documentFlowTitleStyle(YiviThemeData theme) =>
-    YiviPalette.forBrightness(theme.brightness).titleStep;
+/// of the redesign, in the colours of the app brightness (the same on a
+/// sheet as on a page).
+TextStyle documentFlowTitleStyle(YiviPalette palette) =>
+    YiviPalette.forBrightness(palette.brightness).titleStep;

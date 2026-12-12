@@ -21,7 +21,7 @@ class EnrollmentStepPage extends Page<void> {
 
 /// How long a step change takes: the old step out (the first 40 %), the new
 /// one in from a little in (22 %) to the end.
-const enrollmentStepDuration = Duration(milliseconds: 410);
+const _enrollmentStepDuration = Duration(milliseconds: 410);
 
 class _StepRoute extends PageRoute<void> {
   _StepRoute(EnrollmentStepPage page) : super(settings: page);
@@ -29,10 +29,10 @@ class _StepRoute extends PageRoute<void> {
   EnrollmentStepPage get _page => settings as EnrollmentStepPage;
 
   @override
-  Duration get transitionDuration => enrollmentStepDuration;
+  Duration get transitionDuration => _enrollmentStepDuration;
 
   @override
-  Duration get reverseTransitionDuration => enrollmentStepDuration;
+  Duration get reverseTransitionDuration => _enrollmentStepDuration;
 
   @override
   bool get opaque => true;

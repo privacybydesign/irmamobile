@@ -74,7 +74,7 @@ TextStyle attributeValueStyle(
   color: color,
 );
 
-String formatAttributeBool(BuildContext context, bool? value) {
+String _formatAttributeBool(BuildContext context, bool? value) {
   if (value == null) return "";
   return context.tr(value ? "credential.boolean_yes" : "credential.boolean_no");
 }
@@ -83,9 +83,9 @@ String formatAttributeBool(BuildContext context, bool? value) {
 /// Image values have no text form and come out as their raw string, if any.
 String formatAttributeValue(BuildContext context, AttributeValue value) =>
     switch (value.type) {
-      AttributeType.string => formatAttributeString(context, value),
+      AttributeType.string => _formatAttributeString(context, value),
       AttributeType.integer => value.intValue?.toString() ?? "",
-      AttributeType.boolean => formatAttributeBool(context, value.boolValue),
+      AttributeType.boolean => _formatAttributeBool(context, value.boolValue),
       AttributeType.image || AttributeType.base64Image => value.string ?? "",
     };
 
@@ -102,7 +102,7 @@ Object? _comparable(AttributeValue? v) =>
 /// hint is shown as an amount in that currency for the app's locale (e.g.
 /// "€ 12,50"); anything else, including values from irmago versions that don't
 /// send display hints, is shown as the raw string.
-String formatAttributeString(BuildContext context, AttributeValue value) {
+String _formatAttributeString(BuildContext context, AttributeValue value) {
   final raw = value.string ?? "";
   final hint = value.displayHint;
   if (hint == null || !hint.startsWith(_currencyHintPrefix)) return raw;

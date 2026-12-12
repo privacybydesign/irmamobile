@@ -61,7 +61,7 @@ class CredentialCardArt extends StatelessWidget {
 
   /// The corner shape of a card of [width]: plain round corners of
   /// [cornerRadius] at the design width, like a real ID-1 card (a 3.18 mm corner on 85.6 mm).
-  static ShapeBorder shapeFor(double width) =>
+  static ShapeBorder _shapeFor(double width) =>
       RoundedRectangleBorder(borderRadius: radiusFor(width));
 
   /// The corner radius of a card of [width], for shapes that follow it.
@@ -71,7 +71,7 @@ class CredentialCardArt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final height = width / aspectRatio;
-    final shape = shapeFor(width);
+    final shape = _shapeFor(width);
     final (template, builtin) = _template(context);
 
     Widget art = ClipPath(

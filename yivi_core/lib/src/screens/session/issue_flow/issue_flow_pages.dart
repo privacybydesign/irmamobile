@@ -70,7 +70,7 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
     DetailsStep(:final d) => [
       KeyedSubtree(
         key: ValueKey(("add", d.credentialId)),
-        child: IssueDetailsPage(
+        child: _IssueDetailsPage(
           flow: flow,
           d: d,
           cardOfSet: flow.host.cardOfSet?.call(d),
@@ -96,7 +96,7 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
     DetailsInfoStep(:final kind) => [
       KeyedSubtree(
         key: ValueKey(("details_info", adding!.credentialId, kind)),
-        child: IssueDetailsInfoPage(
+        child: _IssueDetailsInfoPage(
           flow: flow,
           d: adding,
           kind: kind,
@@ -181,7 +181,7 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
     PinStep(:final sessionId) => [
       KeyedSubtree(
         key: ValueKey(("pin", sessionId)),
-        child: IssuePinPage(
+        child: _IssuePinPage(
           sessionId: sessionId,
           onCancel: flow.controller.dismissSession,
         ),
@@ -192,7 +192,7 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
     SuccessStep(:final cards) => [
       KeyedSubtree(
         key: ValueKey(("done", nested)),
-        child: IssueSuccessPage(flow: flow, cards: cards),
+        child: _IssueSuccessPage(flow: flow, cards: cards),
       ),
     ],
   };
@@ -230,7 +230,7 @@ List<Widget> _sessionPages(IssueSheetFlow flow, int sessionId) {
       child: _GoneOnceCovered(
         covered: covered,
         onGone: flow.controller.txCodeCovered,
-        child: IssueOpenIdPage(
+        child: _IssueOpenIdPage(
           flow: flow,
           step: step,
           sessionId: sessionId,
@@ -318,14 +318,14 @@ Widget _issuancePage(IssueSheetFlow flow, int sessionId) {
   final ref = flow.ref;
   final view = ref.watch(sessionFlowProvider(sessionId));
   if (_openIdStepOf(view) case final step?) {
-    return IssueOpenIdPage(
+    return _IssueOpenIdPage(
       flow: flow,
       step: step,
       sessionId: sessionId,
       opened: flow.now.authOpened.contains(sessionId),
     );
   }
-  return IssueOfferPage(
+  return _IssueOfferPage(
     flow: flow,
     sessionId: sessionId,
     view: view,
@@ -370,7 +370,7 @@ Widget _loading() => Padding(
 
 /// Step 1: what the card is, as on the add-data page. It stays under the
 /// pages of step 2, which go back to it.
-class IssueDetailsPage extends StatelessWidget {
+class _IssueDetailsPage extends StatelessWidget {
   final IssueSheetFlow flow;
   final CredentialDescriptor d;
   final Faq? faq;
@@ -383,8 +383,7 @@ class IssueDetailsPage extends StatelessWidget {
   /// close button as the way out instead of back.
   final bool direct;
 
-  const IssueDetailsPage({
-    super.key,
+  const _IssueDetailsPage({
     required this.flow,
     required this.d,
     required this.faq,
@@ -422,8 +421,7 @@ class IssueDetailsPage extends StatelessWidget {
       onInfo: flow.controller.openDetailsInfo,
     );
     // "Add {name}" names the page; the card's name is its heading, and the
-    // bar shows the title only once that has scrolled away.
-    // The card in the bar once the title has scrolled under it.
+    // bar shows the card only once that has scrolled under it.
     final title = SheetTitle(
       context.tr("data.add.details.title_add", {"name": d.name}),
       widget: _cardTitle(d),
@@ -446,7 +444,7 @@ class IssueDetailsPage extends StatelessWidget {
     ];
     final oneOf = choices.isEmpty
         ? null
-        : AllowedValuesSection(requestor: requestor!, attributes: choices);
+        : _AllowedValuesSection(requestor: requestor!, attributes: choices);
     // A way of several cards: which one this is ("Kaartje 1 van 2").
     final set = cardOfSet;
     final setLine = set == null
@@ -504,14 +502,13 @@ class IssueDetailsPage extends StatelessWidget {
 
 /// A page behind step 1 ("Wat kan ik ermee", "Hoe werkt het"): its
 /// heading and the store's words in white blocks; back to the details.
-class IssueDetailsInfoPage extends StatelessWidget {
+class _IssueDetailsInfoPage extends StatelessWidget {
   final IssueSheetFlow flow;
   final CredentialDescriptor d;
   final DetailsInfoKind kind;
   final Faq? faq;
 
-  const IssueDetailsInfoPage({
-    super.key,
+  const _IssueDetailsInfoPage({
     required this.flow,
     required this.d,
     required this.kind,
@@ -564,12 +561,11 @@ class IssueDetailsInfoPage extends StatelessWidget {
 
 /// "{requestor} vraagt een van deze" (2.12): per claim the request allows
 /// several values of, its name above the full list.
-class AllowedValuesSection extends StatelessWidget {
+class _AllowedValuesSection extends StatelessWidget {
   final String requestor;
   final List<Attribute> attributes;
 
-  const AllowedValuesSection({
-    super.key,
+  const _AllowedValuesSection({
     required this.requestor,
     required this.attributes,
   });
@@ -627,7 +623,7 @@ class AllowedValuesSection extends StatelessWidget {
 /// with the real values ([IssuanceOfferContent]). After "Add", and under
 /// "Success" (sliding away as it comes in), the offer as it was: the
 /// session has moved on by then.
-class IssueOfferPage extends StatelessWidget {
+class _IssueOfferPage extends StatelessWidget {
   final IssueSheetFlow flow;
   final int sessionId;
 
@@ -640,8 +636,7 @@ class IssueOfferPage extends StatelessWidget {
   /// The flow as the page was built.
   final IssueFlowState state;
 
-  const IssueOfferPage({
-    super.key,
+  const _IssueOfferPage({
     required this.flow,
     required this.sessionId,
     required this.view,
@@ -824,7 +819,7 @@ class IssueOfferPage extends StatelessWidget {
 /// OpenID4VCI's transaction code or authorization-code step ([step]), as a
 /// page; or the wait while a pre-authorized code is granted. Back declines
 /// the issuance.
-class IssueOpenIdPage extends ConsumerWidget {
+class _IssueOpenIdPage extends ConsumerWidget {
   final IssueSheetFlow flow;
   final SessionView step;
   final int sessionId;
@@ -832,8 +827,7 @@ class IssueOpenIdPage extends ConsumerWidget {
   /// The issuer's login page in the browser was opened.
   final bool opened;
 
-  const IssueOpenIdPage({
-    super.key,
+  const _IssueOpenIdPage({
     required this.flow,
     required this.step,
     required this.sessionId,
@@ -883,15 +877,11 @@ class IssueOpenIdPage extends ConsumerWidget {
 
 /// The PIN for the issuance in the sheet, as a page of the sheet: the PIN
 /// pad without the logo, under the sheet's bar.
-class IssuePinPage extends StatelessWidget {
+class _IssuePinPage extends StatelessWidget {
   final int sessionId;
   final VoidCallback onCancel;
 
-  const IssuePinPage({
-    super.key,
-    required this.sessionId,
-    required this.onCancel,
-  });
+  const _IssuePinPage({required this.sessionId, required this.onCancel});
 
   @override
   Widget build(BuildContext context) {
@@ -919,11 +909,11 @@ class IssuePinPage extends StatelessWidget {
 }
 
 /// "Success": the added [cards], with the host's words and its way on.
-class IssueSuccessPage extends StatelessWidget {
+class _IssueSuccessPage extends StatelessWidget {
   final IssueSheetFlow flow;
   final List<Credential> cards;
 
-  const IssueSuccessPage({super.key, required this.flow, required this.cards});
+  const _IssueSuccessPage({required this.flow, required this.cards});
 
   /// The added card's width on "Success".
   static const double _receivedWidth = 298;

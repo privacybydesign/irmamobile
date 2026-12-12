@@ -98,7 +98,6 @@ class CardSlots {
 /// A built card: its tile and, in the stack, how much of it shows.
 class CardSlotEntry {
   final String hash;
-  final CardSlotView view;
   final BuildContext context;
 
   /// How much of the card shows from its top (a card in the stack under the
@@ -107,7 +106,6 @@ class CardSlotEntry {
 
   const CardSlotEntry({
     required this.hash,
-    required this.view,
     required this.context,
     this.revealHeight,
   });
@@ -150,7 +148,6 @@ class _CardSlotState extends State<CardSlot> {
 
   CardSlotEntry get _entry => CardSlotEntry(
     hash: widget.hash,
-    view: widget.view,
     context: context,
     revealHeight: widget.revealHeight,
   );

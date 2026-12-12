@@ -5,11 +5,11 @@ sealed class EnrollmentState {}
 /// The welcome page: what Yivi is, and Get started.
 class EnrollmentWelcome extends EnrollmentState {}
 
-/// Step 1, "Before you start": the terms of use and the privacy policy to
+/// The terms, "Before you start": the terms of use and the privacy policy to
 /// read, and Accept and continue.
 class EnrollmentTerms extends EnrollmentState {}
 
-/// Step 2, "Help improve Yivi?": share error reports, or don't.
+/// Error reports, "Help improve Yivi?": share error reports, or don't.
 class EnrollmentErrorReports extends EnrollmentState {}
 
 class EnrollmentChoosePin extends EnrollmentState {}

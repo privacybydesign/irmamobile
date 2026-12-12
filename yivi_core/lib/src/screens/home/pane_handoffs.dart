@@ -11,7 +11,7 @@ import "widgets/home_tab.dart";
 // list: a pane's pick never opens a page of its own.
 
 /// An activity entry on its own screen: in the Activity tab's pane.
-Widget activityHandoff(BuildContext context, LogInfo log, Widget child) {
+Widget activityHandoff(LogInfo log, Widget child) {
   return PaneHandoff(
     paneAvailable: useHomePanes,
     onHandoff: (container) {
@@ -24,7 +24,7 @@ Widget activityHandoff(BuildContext context, LogInfo log, Widget child) {
 
 /// Instellingen or Veelgestelde vragen on their own screen: in the More
 /// tab's pane, on a tablet and on a phone held sideways.
-Widget morePageHandoff(BuildContext context, MorePage page, Widget child) {
+Widget morePageHandoff(MorePage page, Widget child) {
   return PaneHandoff(
     paneAvailable: useHomePanes,
     onHandoff: (container) {

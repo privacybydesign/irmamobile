@@ -2,7 +2,7 @@ part of "sheet.dart";
 
 /// The top of a sheet, as the navigation bar of a native iOS sheet: the
 /// title in the middle, the ways out at the sides, and in the bar the way
-/// on ([action]) where [sheetActionInBar] puts it there.
+/// on ([action]) where [_actionInBar] puts it there.
 ///
 /// - Phone: the round back button at the left when [onBack] is set,
 ///   [action] and the round close button at the right.
@@ -24,7 +24,7 @@ class SheetHeader extends StatelessWidget {
   final Widget? titleWidget;
   final VoidCallback? onBack;
 
-  /// The way on, in the bar at the right (see [sheetActionInBar]).
+  /// The way on, in the bar at the right (see [_actionInBar]).
   final SheetAction? action;
 
   /// Called instead of [action]'s own callback (a slot's latest one).
@@ -149,7 +149,7 @@ class SheetHeader extends StatelessWidget {
       ),
     );
 
-    // Through closeSheet, so a [SheetConfirmDismiss] can ask first.
+    // Through _closeSheet, so a [SheetConfirmDismiss] can ask first.
     void close() => Sheet.of(context).close();
     final keepsClose = SheetKeepsClose.of(context);
     // A phone held sideways: the way on takes the close button's place;
@@ -248,7 +248,7 @@ class SheetHeader extends StatelessWidget {
   Widget _backButton(VoidCallback onBack) =>
       _held(BarSpot.start, #back, YiviBackButton(onTap: onBack));
 
-  /// The round close button at [spot]. Through [closeSheet], so a
+  /// The round close button at [spot]. Through [_closeSheet], so a
   /// [SheetConfirmDismiss] can ask first.
   Widget _closeButton(BuildContext context, BarSpot spot) => _held(
     spot,

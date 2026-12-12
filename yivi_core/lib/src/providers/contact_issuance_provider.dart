@@ -10,7 +10,7 @@ import "resend_wait.dart";
 export "../data/contact_issuer_api.dart";
 
 /// The number of digits in the code the SMS issuer sends.
-const smsCodeLength = 6;
+const _smsCodeLength = 6;
 
 /// Reads the code from an incoming SMS (Android); null elsewhere.
 final smsRetrieverProvider = Provider<SmsRetriever?>((ref) => null);
@@ -97,7 +97,7 @@ class ContactIssuance extends Notifier<ContactIssuanceState> {
   );
 
   int get codeLength =>
-      flow.kind == ContactKind.email ? emailCodeLength : smsCodeLength;
+      flow.kind == ContactKind.email ? emailCodeLength : _smsCodeLength;
 
   @override
   ContactIssuanceState build() => const ContactIssuanceState();

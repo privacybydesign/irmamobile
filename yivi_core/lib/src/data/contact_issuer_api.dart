@@ -70,7 +70,7 @@ abstract interface class ContactIssuerApi {
 
 /// Posts the issuer's signed request to its IRMA server: the session's
 /// pointer, to be continued on this device.
-Future<SessionPointer> startIssuerSession(
+Future<SessionPointer> _startIssuerSession(
   http.Client client, {
   required String jwt,
   required String irmaServerUrl,
@@ -94,7 +94,7 @@ Future<SessionPointer> _sessionFrom(
   http.Response verified,
 ) {
   final body = jsonDecode(verified.body);
-  return startIssuerSession(
+  return _startIssuerSession(
     client,
     jwt: body["jwt"],
     irmaServerUrl: body["irma_server_url"],

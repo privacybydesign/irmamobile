@@ -22,10 +22,7 @@ import "pin_screen.dart";
 import "providers/biometric_provider.dart";
 import "widgets/biometric_opt_in_dialog.dart";
 
-/// Routes that bypass the lock overlay. Conceptually the inverse of
-/// the previous `whiteListedOnLocked` redirect-whitelist: with the
-/// overlay design they aren't "redirected away from" — the overlay
-/// simply doesn't draw on top of them.
+/// Routes the lock overlay does not cover.
 const _unlockedPathPrefixes = {
   "/loading",
   "/enrollment",

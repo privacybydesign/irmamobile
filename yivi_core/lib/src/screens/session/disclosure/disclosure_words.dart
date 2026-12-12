@@ -33,7 +33,7 @@ String inSentenceOf(BuildContext context, String text) =>
 
 /// The values [attribute] may have, as the blue tag lists them: "NL, BE of
 /// LU"; more than three: the first three "of nog vier andere".
-String allowedText(BuildContext context, Attribute attribute) {
+String _allowedText(BuildContext context, Attribute attribute) {
   final tag = askedTag(attribute);
   if (tag == null) return "";
   final values = [
@@ -54,7 +54,7 @@ String askedText(BuildContext context, Attribute attribute) {
   if (tag == null) return "";
   return context.tr("share.addstep.asked", {
     "name": tag.name,
-    "value": allowedText(context, attribute),
+    "value": _allowedText(context, attribute),
   });
 }
 

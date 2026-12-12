@@ -19,12 +19,12 @@ import "../../../util/i18n.dart";
 import "../../../widgets/bars/action_bar.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
+import "../../../widgets/feedback/app_toast.dart";
 import "../../../widgets/feedback/dialog.dart";
 import "../../../widgets/feedback/spinner.dart";
 import "../../../widgets/surfaces/inset_group.dart";
 import "../../error/error_screen.dart";
 import "../debug_schemes.dart";
-import "../util/snackbar.dart";
 import "requestor_scheme_detail_screen.dart";
 import "scheme_manager_detail_screen.dart";
 import "widgets/provide_scheme_url_dialog.dart";
@@ -101,7 +101,7 @@ class _SchemeManagementScreenState
       }, zoneValues: allowHttp ? {#flutter.io.allow_http: true} : null);
     } catch (e) {
       if (mounted) {
-        showSnackbar(context, "Error while fetching scheme: ${e.toString()}.");
+        showAppToast(context, "Error while fetching scheme: ${e.toString()}.");
       }
       return;
     }
@@ -136,12 +136,12 @@ class _SchemeManagementScreenState
     }
 
     if (mounted) {
-      showSnackbar(context, context.tr("debug.scheme_management.success"));
+      showAppToast(context, context.tr("debug.scheme_management.success"));
     }
   }
 
   Future<void> _onUpdateSchemes() async {
-    showSnackbar(context, context.tr("debug.scheme_management.updating"));
+    showAppToast(context, context.tr("debug.scheme_management.updating"));
 
     final repo = repositoryOf(context);
     repo.bridgedDispatch(UpdateSchemesEvent());
@@ -158,7 +158,7 @@ class _SchemeManagementScreenState
     }
 
     if (mounted) {
-      showSnackbar(
+      showAppToast(
         context,
         context.tr("debug.scheme_management.update_success"),
       );

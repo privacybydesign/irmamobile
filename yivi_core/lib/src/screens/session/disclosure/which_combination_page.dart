@@ -41,7 +41,7 @@ class WhichCombinationPage extends ConsumerStatefulWidget {
 
   /// Where the cards are drawn: the pictures of the picked option are the
   /// "choice" places.
-  final CardSpots? spots;
+  final CardSpots spots;
 
   const WhichCombinationPage({
     super.key,
@@ -49,7 +49,7 @@ class WhichCombinationPage extends ConsumerStatefulWidget {
     required this.choice,
     required this.onAdd,
     required this.onDone,
-    this.spots,
+    required this.spots,
   });
 
   @override

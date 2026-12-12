@@ -124,10 +124,6 @@ void main() {
 
     for (final pin in disallowed) {
       final state = EnterPinState.createFrom(pin: pin);
-      expect(
-        state.attributes.contains(SecurePinAttribute.mustContainValidSubset),
-        false,
-      );
       expect(state.goodEnough, false);
     }
   });

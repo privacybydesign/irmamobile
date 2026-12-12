@@ -34,7 +34,7 @@ final class LinkForLinking extends PointerOutcome {
 /// The link from a verification e-mail had nothing to go to: linking is not
 /// offered, an address is linked already, or the user is adding the e-mail
 /// card itself.
-final class LinkIgnored extends PointerOutcome {}
+final class _LinkIgnored extends PointerOutcome {}
 
 /// Starts what a scanned or opened pointer points to.
 class SessionLauncher {
@@ -71,12 +71,12 @@ class SessionLauncher {
     // the next linking flow must not pick up a stale one.
     if (!linkingOpen &&
         _ref.exists(contactIssuanceProvider(ContactFlow.email))) {
-      return LinkIgnored();
+      return _LinkIgnored();
     }
 
     // Linking not offered, or an address linked already: nothing to link.
     if (!linkingOpen && !_ref.read(emailLinkAvailableProvider)) {
-      return LinkIgnored();
+      return _LinkIgnored();
     }
 
     _ref.read(emailLinkingProvider.notifier).receiveLink(link);

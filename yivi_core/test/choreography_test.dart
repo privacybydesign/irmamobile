@@ -18,43 +18,13 @@ void main() {
     target: const Rect.fromLTWH(16, 120, 358, 226),
     screenHeight: 844,
   );
-  const motion = CardMotion(
-    duration: 0.5,
-    bounce: 0.4,
-    aboveDuration: 0.6,
-    fallStagger: 14,
-    sinkStagger: 30,
-  );
+  const motion = CardMotion(duration: 0.5, bounce: 0.4, aboveDuration: 0.6);
   final c = Choreography(snapshot, motion);
-
-  test("the sinking counts from the first card in sight", () {
-    // Card 0's strip ends at -4 (off screen), card 1's at 52.
-    expect(snapshot.firstSeen, 1);
-    expect(c.openDelay(0), 0);
-    expect(c.openDelay(1), 0);
-    expect(c.openDelay(2), 30);
-    expect(c.openDelay(3), 60);
-  });
-
-  test("opening: the uppermost sinks first, the bottom card falls first", () {
-    for (var i = 1; i < 3; i++) {
-      expect(c.openDelay(i), lessThan(c.openDelay(i + 1)));
-    }
-    for (var i = 5; i < 11; i++) {
-      expect(c.openDelay(i), greaterThan(c.openDelay(i + 1)));
-    }
-    expect(c.openDelay(4), 0);
-  });
-
-  test("closing: the cards nearest the picked one come back first", () {
-    expect(c.closeDelay(3), lessThan(c.closeDelay(2)));
-    expect(c.closeDelay(5), lessThan(c.closeDelay(6)));
-  });
 
   test("everything is at rest by `settled`", () {
     final end = c.settled.inMilliseconds.toDouble();
     for (var i = 0; i < 12; i++) {
-      expect(c.opening(i, end), closeTo(1, 0.002), reason: "card $i open");
+      expect(c.opening(i, end, 0), closeTo(1, 0.002), reason: "card $i open");
       expect(c.closing(i, end, 1), closeTo(0, 0.002), reason: "card $i closed");
     }
   });
@@ -62,7 +32,7 @@ void main() {
   test("closing from halfway through the opening starts where it was", () {
     const at = 150.0;
     for (var i = 0; i < 12; i++) {
-      final from = c.opening(i, at);
+      final from = c.opening(i, at, 0);
       expect(c.closing(i, 0, from), from, reason: "no jump for card $i");
     }
   });
@@ -88,10 +58,10 @@ void main() {
   });
 
   test("opening again goes on from where it was held", () {
-    expect(c.reopening(5, 0, 0.4), 0.4);
+    expect(c.opening(5, 0, 0.4), 0.4);
     final end = c.settled.inMilliseconds.toDouble();
-    expect(c.reopening(5, end, 0.4), closeTo(1, 0.01));
-    expect(c.reopening(2, end, 0.4), closeTo(1, 0.01));
+    expect(c.opening(5, end, 0.4), closeTo(1, 0.01));
+    expect(c.opening(2, end, 0.4), closeTo(1, 0.01));
   });
 
   test("the cards below fall far enough to leave the screen", () {
@@ -103,7 +73,7 @@ void main() {
 
   test("the cards above take their own, slower time", () {
     const ms = 120.0;
-    expect(c.opening(2, ms + c.openDelay(2)), lessThan(c.opening(4, ms)));
+    expect(c.opening(2, ms, 0), lessThan(c.opening(4, ms, 0)));
   });
 
   test("the cards above bounce too: past their place they rise", () {
@@ -148,11 +118,9 @@ void main() {
 
     test("nothing sinks or falls, nothing waits", () {
       expect(tile.snapshot.firstSeen, 0);
-      expect(tile.openDelay(0), 0);
-      expect(tile.closeDelay(0), 0);
       expect(tile.pose(0, 1).dy, 0);
       final end = tile.settled.inMilliseconds.toDouble();
-      expect(tile.opening(0, end), closeTo(1, 0.002));
+      expect(tile.opening(0, end, 0), closeTo(1, 0.002));
     });
 
     test("the header goes in the first 35 % of the way", () {

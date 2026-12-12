@@ -92,7 +92,7 @@ public class IrmaMobileBridge implements MethodCallHandler, irmagobridge.IrmaMob
         final String initLocale = locale;
         activity.runOnUiThread(() -> init(initLocale));
         if (initialURL != null) {
-          channel.invokeMethod("HandleURLEvent", handleUrlEventPayload(initialURL, true));
+          channel.invokeMethod("HandleURLEvent", handleUrlEventPayload(initialURL));
           initialURL = null;
           // Drop the launching intent's data so a later maybeCreateBridge() — e.g.,
           // after a configuration change — doesn't read the same URL and replay it.
@@ -129,7 +129,7 @@ public class IrmaMobileBridge implements MethodCallHandler, irmagobridge.IrmaMob
     }
 
     if (appReady) {
-      channel.invokeMethod("HandleURLEvent", handleUrlEventPayload(link, false));
+      channel.invokeMethod("HandleURLEvent", handleUrlEventPayload(link));
     } else {
       initialURL = link;
     }
@@ -140,13 +140,10 @@ public class IrmaMobileBridge implements MethodCallHandler, irmagobridge.IrmaMob
    * so it is encoded as a JSON string instead of pasted into one: a URL with a quote in
    * it must not be able to add fields to the event or break it.
    */
-  static String handleUrlEventPayload(Uri url, boolean isInitialURL) {
+  static String handleUrlEventPayload(Uri url) {
     JSONObject payload = new JSONObject();
     try {
       payload.put("url", url.toString());
-      if (isInitialURL) {
-        payload.put("isInitialURL", true);
-      }
     } catch (JSONException e) {
       // Only thrown for a null key or a non-finite number, neither of which is passed.
       throw new IllegalStateException(e);

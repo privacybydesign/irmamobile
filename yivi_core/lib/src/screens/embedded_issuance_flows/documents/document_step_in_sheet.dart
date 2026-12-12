@@ -64,38 +64,6 @@ class SheetPictureCard extends StatelessWidget {
   }
 }
 
-/// The heading of a document step in a sheet held upright, centred above
-/// what the step shows ("Scan passport", the face check).
-class DocumentSheetHeading extends StatelessWidget {
-  final String titleKey;
-
-  /// The key of the heading's text.
-  final Key? textKey;
-
-  const DocumentSheetHeading(this.titleKey, {super.key, this.textKey});
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        YiviSpace.x8,
-        0,
-        YiviSpace.x8,
-        YiviSpace.x16,
-      ),
-      child: TranslatedText(
-        titleKey,
-        key: textKey,
-        isHeader: true,
-        textAlign: TextAlign.center,
-        style: palette.titleStep.copyWith(color: palette.text),
-      ),
-    );
-  }
-}
-
-/// The heading of a document step in the left column of a sheet held
 /// sideways ([useSheetColumns]).
 TextStyle documentSplitHeadingStyle(YiviPalette palette) =>
     palette.titleSmall.copyWith(height: 28 / 20);

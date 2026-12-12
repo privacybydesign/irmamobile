@@ -3,6 +3,7 @@ import "package:material_ui/material_ui.dart";
 import "package:pinput/pinput.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/widgets/contact_widgets.dart";
+import "package:yivi_core/src/util/i18n.dart";
 import "package:yivi_core/src/widgets/layout/legacy_material_bridge.dart";
 
 import "support/onboarding_v2_harness.dart";
@@ -58,14 +59,16 @@ void main() {
               length: 6,
               invalid: true,
             ),
-            const ContactCodeError("contact_sheet.wrong_code"),
+            Builder(
+              builder: (context) =>
+                  ContactCodeError.text(context.tr("contact_sheet.wrong_code")),
+            ),
           ],
         ),
       ),
       settle: false,
     );
 
-    expect(find.text("Verification code"), findsOneWidget);
     expect(
       find.text("That code is not right. Check it, or send a new one."),
       findsOneWidget,

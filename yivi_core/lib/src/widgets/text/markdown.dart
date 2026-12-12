@@ -11,13 +11,13 @@ import "../../theme/theme.dart";
 /// example the FAQ in EUDI credential metadata, and openURL hands any scheme to
 /// the platform: a link could otherwise launch another app through its custom
 /// scheme, or open a javascript: or file: URL. Links to other schemes are ignored.
-const allowedMarkdownLinkSchemes = {"https", "mailto"};
+const _allowedMarkdownLinkSchemes = {"https", "mailto"};
 
 /// Whether [YiviMarkdown] opens [href].
 bool isAllowedMarkdownLink(String href) {
   final uri = Uri.tryParse(href.trim());
   return uri != null &&
-      allowedMarkdownLinkSchemes.contains(uri.scheme.toLowerCase()) &&
+      _allowedMarkdownLinkSchemes.contains(uri.scheme.toLowerCase()) &&
       (uri.scheme.toLowerCase() != "https" || uri.host.isNotEmpty);
 }
 
@@ -51,10 +51,10 @@ class YiviMarkdown extends StatelessWidget {
           .merge(styleSheet),
 
       // View https links in the in-app browser, open mailto links in the mail
-      // app, and ignore any other link (see allowedMarkdownLinkSchemes).
+      // app, and ignore any other link (see _allowedMarkdownLinkSchemes).
       onTapLink: (text, href, alt) {
         if (href != null && isAllowedMarkdownLink(href)) {
-          browserOf(context).openLink(href.trim());
+          browserOf(context).openInApp(href.trim());
         }
       },
     );

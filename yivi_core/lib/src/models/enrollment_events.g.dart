@@ -26,13 +26,6 @@ Map<String, dynamic> _$EnrollmentStatusEventToJson(
   'unenrolled_scheme_manager_ids': instance.unenrolledSchemeManagerIds,
 };
 
-EnrollEvent _$EnrollEventFromJson(Map<String, dynamic> json) => EnrollEvent(
-  email: json['email'] as String,
-  pin: json['pin'] as String,
-  language: json['language'] as String,
-  schemeId: json['scheme_id'] as String,
-);
-
 Map<String, dynamic> _$EnrollEventToJson(EnrollEvent instance) =>
     <String, dynamic>{
       'email': instance.email,

@@ -117,7 +117,7 @@ class _IssuancePermissionState extends State<IssuancePermission> {
       part: part,
       titleKey: _titleKey,
       onIssuer: issuer == null ? null : () => _openIssuer(issuer),
-      note: IssuanceMismatchNote.maybe(offer),
+      note: _IssuanceMismatchNote.maybe(offer),
       // The cards fan out as the page comes in.
       arrive: true,
     );
@@ -228,11 +228,11 @@ class _IssuancePermissionState extends State<IssuancePermission> {
 
 /// "This card doesn't count for {requestor}": inside a request, when an
 /// offered card won't do for it, what they ask next to what the card has.
-class IssuanceMismatchNote extends StatelessWidget {
+class _IssuanceMismatchNote extends StatelessWidget {
   final IssuanceMismatch miss;
   final String requestor;
 
-  const IssuanceMismatchNote({
+  const _IssuanceMismatchNote({
     super.key,
     required this.miss,
     required this.requestor,
@@ -243,7 +243,7 @@ class IssuanceMismatchNote extends StatelessWidget {
     final miss = offer.note;
     final requestor = offer.requestor;
     if (miss == null || requestor == null) return null;
-    return IssuanceMismatchNote(
+    return _IssuanceMismatchNote(
       key: const Key("issuance_mismatch"),
       miss: miss,
       requestor: requestor.name,

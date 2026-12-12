@@ -356,7 +356,7 @@ class _Content extends ConsumerWidget {
     required this.searchIndex,
     required this.searching,
     required this.topInset,
-    this.titleTop = 0,
+    required this.titleTop,
     this.onStartSearch,
   });
 
@@ -648,7 +648,7 @@ class _Header extends StatelessWidget {
   const _Header({
     required this.count,
     required this.view,
-    this.bottom = YiviSpace.x8,
+    required this.bottom,
   });
 
   @override

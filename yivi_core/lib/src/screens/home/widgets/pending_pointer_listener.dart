@@ -15,7 +15,7 @@ import "../../add_data/email_linking.dart";
 /// overlay's PIN: starting it earlier would let the session hit `requestPin`
 /// before the unlock refreshes the keyshare token (a second PIN prompt), and
 /// would clear the pending-pointer signal the lock screen uses to hide
-/// biometric. Biometric unlock also flips `AppLock.locked` to false without
+/// biometric. Biometric unlock also unlocks (`AppLock.lockedNow`) without
 /// refreshing the token, but the biometric backstop
 /// ([BiometricService.authenticateAndUnlock]) refuses to unlock while a pointer
 /// is pending, so when we start here the unlock came from a PIN and the token is

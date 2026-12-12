@@ -121,7 +121,6 @@ class _TabRow extends StatelessWidget {
                       icon: tab == selectedTab ? activeIcon : icon,
                       selected: tab == selectedTab,
                       dot: tabDotOf(tab),
-                      labelSize: 12,
                       onTap: () => onChangeTab(tab),
                     ),
                   ),
@@ -395,7 +394,7 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
 
   /// The labels keep their size at any system text size, as iOS's own tab
   /// bars do: the bar stays the same and the labels inside it.
-  TextScaler _scaler(BuildContext context) => TextScaler.noScaling;
+  static const _scaler = TextScaler.noScaling;
 
   TextStyle _labelStyle(YiviPalette palette) => palette
       .body(_labelSize, weight: FontWeight.w600)
@@ -408,7 +407,7 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
     List<String> labels,
     double rowWidth,
   ) {
-    final scaler = _scaler(context);
+    const scaler = _scaler;
     final key = (rowWidth, labels.join("\n"), scaler);
     final known = _layout;
     if (known != null && key == _layoutFor) return known;
@@ -848,7 +847,7 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
     );
 
     final style = _labelStyle(palette);
-    final scaler = _scaler(context);
+    const scaler = _scaler;
 
     Widget face(int place, Color color) => _GlassFace(
       // Filled icons, as iOS draws them, but Activity's outline clock.
@@ -953,7 +952,6 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
                           icon: icon,
                           selected: tab == widget.selectedTab,
                           dot: tabDotOf(tab),
-                          labelSize: _labelSize,
                           handlesTaps: false,
                           onTap: () => widget.onChangeTab(tab),
                           face: centred(place, face(place, palette.tabInk)),
@@ -1694,6 +1692,9 @@ class _Tab extends StatelessWidget {
   final TabGlyph icon;
   final bool selected;
   final TabDot? dot;
+
+  /// 12, as in the docked bar; the rail standing free has smaller labels.
+  /// Unused with a [face].
   final double labelSize;
   final Widget? face;
 
@@ -1709,7 +1710,7 @@ class _Tab extends StatelessWidget {
     required this.icon,
     required this.selected,
     required this.dot,
-    required this.labelSize,
+    this.labelSize = 12,
     this.face,
     this.handlesTaps = true,
     required this.onTap,

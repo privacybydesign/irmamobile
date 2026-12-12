@@ -12,7 +12,7 @@ import "secure_app.dart";
 
 /// The e-mail type of the default keyshare scheme in the credential store
 /// (its issue URL names the issuer); null when the store has none.
-Future<CredentialDescriptor?> keyshareEmailType(IrmaRepository repo) async {
+Future<CredentialDescriptor?> _keyshareEmailType(IrmaRepository repo) async {
   final credentialId = "${repo.defaultKeyshareScheme}.sidn-pbdf.email";
   final store = await repo.getCredentialStoreItems().first;
   return store
@@ -32,7 +32,7 @@ Future<void> openEmailLinking(BuildContext context) async {
   ).read(irmaRepositoryProvider);
   final CredentialDescriptor type;
   try {
-    final found = await keyshareEmailType(repo);
+    final found = await _keyshareEmailType(repo);
     final issueUrl = found?.issueURL;
     if (found == null || issueUrl == null || issueUrl.isEmpty) {
       throw UnsupportedError(

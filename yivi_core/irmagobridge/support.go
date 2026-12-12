@@ -57,15 +57,14 @@ func supportDirectory(conf *irma.Configuration) *supportDirectoryEvent {
 		if hostnames == nil {
 			hostnames = []string{}
 		}
-		email, url := requestorSupport(requestor)
 		r := supportRequestor{
 			ID:           requestor.ID.String(),
 			Name:         translations(requestor.Name),
 			Hostnames:    hostnames,
 			Verified:     !requestor.Unverified,
 			Demo:         scheme != nil && scheme.Demo,
-			SupportEmail: email,
-			SupportURL:   url,
+			SupportEmail: requestor.SupportEmail,
+			SupportURL:   requestor.SupportURL,
 		}
 		if requestor.LogoPath != nil {
 			r.LogoPath = *requestor.LogoPath
@@ -93,13 +92,6 @@ func supportDirectory(conf *irma.Configuration) *supportDirectoryEvent {
 		return event.Issuers[i].ID < event.Issuers[j].ID
 	})
 	return event
-}
-
-// requestorSupport is the requestor's support address and page, from the
-// support_email and support_url of requestors.json; empty when the scheme
-// gives none.
-func requestorSupport(requestor *irma.RequestorInfo) (email, url string) {
-	return requestor.SupportEmail, requestor.SupportURL
 }
 
 // translations is a copy of [s] that is never nil, so it marshals as {}.

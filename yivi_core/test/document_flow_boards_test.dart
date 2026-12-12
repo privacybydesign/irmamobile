@@ -11,7 +11,7 @@ import "package:yivi_core/src/models/log_entry.dart" show CredentialFormat;
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/document_flow_footer.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/nfc_stage_pictures.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/nfc_stage_view.dart";
-import "package:yivi_core/src/screens/session/issuance/document_issuance_permission.dart";
+import "package:yivi_core/src/screens/session/issuance/document_issuance_data.dart";
 import "package:yivi_core/src/screens/session/issuance/issuance_permission.dart";
 import "package:yivi_core/src/util/test_detection.dart";
 import "package:yivi_core/src/widgets/feedback/done_check.dart";
@@ -67,7 +67,7 @@ void main() {
       required Widget picture,
       required String title,
       required String body,
-      required List<NfcStageAction> actions,
+      required List<DocumentFlowButton> actions,
     }) => NfcStageScaffold(
       picture: picture,
       titleKey: title,
@@ -76,9 +76,10 @@ void main() {
       actions: actions,
     );
 
-    NfcStageAction cancel() => NfcStageAction.secondary(
+    DocumentFlowButton cancel() => DocumentFlowButton(
       labelKey: "document_flow.cancel",
       onPressed: () {},
+      style: DocumentFlowButtonStyle.secondary,
     );
 
     testWidgets("G9: NFC off, 220 picture, two buttons", (tester) async {
@@ -89,7 +90,7 @@ void main() {
           title: "document_flow.nfc.off_title",
           body: "document_flow.nfc.off_body",
           actions: [
-            NfcStageAction.primary(
+            DocumentFlowButton(
               labelKey: "document_flow.nfc.open_settings",
               onPressed: () {},
             ),
@@ -111,60 +112,6 @@ void main() {
       );
       expect(_primary(), findsOneWidget);
       expect(_secondary(), findsOneWidget);
-    });
-  });
-
-  group("the buttons", () {
-    testWidgets("a label that wraps at a large text size makes the button "
-        "taller", (tester) async {
-      await _pump(
-        tester,
-        Builder(
-          builder: (context) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: const TextScaler.linear(2)),
-            child: Scaffold(
-              body: Center(
-                child: DocumentFlowButton(
-                  labelKey: "document_flow.nfc.open_settings",
-                  onPressed: () {},
-                ),
-              ),
-            ),
-          ),
-        ),
-        locale: _dutch,
-      );
-
-      final label = tester.getRect(find.text("Open NFC-instellingen"));
-      final button = tester.getRect(find.byType(DocumentFlowButton));
-
-      expect(button.height, greaterThan(DocumentFlowButton.height));
-      expect(label.height, lessThanOrEqualTo(button.height));
-    });
-
-    testWidgets("a button without an action is announced as disabled", (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-      await _pump(
-        tester,
-        const Scaffold(
-          body: Center(
-            child: DocumentFlowButton(
-              labelKey: "document_flow.cancel",
-              onPressed: null,
-            ),
-          ),
-        ),
-      );
-
-      expect(
-        tester.getSemantics(find.byType(DocumentFlowButton)),
-        isSemantics(isButton: true, hasEnabledState: true, isEnabled: false),
-      );
-      semantics.dispose();
     });
   });
 

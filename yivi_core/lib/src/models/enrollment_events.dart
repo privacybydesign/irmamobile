@@ -21,7 +21,7 @@ class EnrollmentStatusEvent extends Event {
   Map<String, dynamic> toJson() => _$EnrollmentStatusEventToJson(this);
 }
 
-@JsonSerializable(fieldRename: FieldRename.snake)
+@JsonSerializable(createFactory: false, fieldRename: FieldRename.snake)
 class EnrollEvent extends Event implements BridgeEvent {
   @override
   String get wireName => "EnrollEvent";
@@ -41,8 +41,6 @@ class EnrollEvent extends Event implements BridgeEvent {
 
   final String schemeId;
 
-  factory EnrollEvent.fromJson(Map<String, dynamic> json) =>
-      _$EnrollEventFromJson(json);
   @override
   Map<String, dynamic> toJson() => _$EnrollEventToJson(this);
 }

@@ -61,8 +61,7 @@ class SheetBottomBar extends StatelessWidget {
 /// wide sheet keeps them centred. The way on is in the bar; what a page
 /// still has at its bottom ([actions], the progress of a step without its
 /// own) sits at the bottom of the left column. With the keyboard up the
-/// columns end right above it. Give it to a [SheetPage] with
-/// `split: true`.
+/// columns end right above it. Give it to a [SheetPage.split].
 class SheetSplit extends StatelessWidget {
   final List<Widget> start;
   final Widget end;
@@ -174,7 +173,7 @@ class SheetSplit extends StatelessWidget {
 }
 
 /// [top] (a page's own bottom, the progress) right above [bottom] (its
-/// buttons), 10 apart, at the bottom of a sheet page.
+/// buttons), 12 apart, at the bottom of a sheet page.
 Widget sheetStack(Widget top, Widget bottom) => Column(
   mainAxisSize: MainAxisSize.min,
   crossAxisAlignment: CrossAxisAlignment.stretch,

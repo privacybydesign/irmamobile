@@ -50,7 +50,7 @@ class ToneDisc extends StatelessWidget {
   }
 }
 
-/// The app's dialog: a solid card with 32 pt corners, an optional icon
+/// The app's dialog: a solid card with 20 pt corners, an optional icon
 /// disc, a centred title and message, and the actions stacked below as pills
 /// (the primary one first). For a yes/no question, see [showConfirmDialog].
 class YiviDialog extends StatelessWidget {

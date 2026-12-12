@@ -34,11 +34,11 @@ bool isExpandedLayout(BuildContext context) =>
 
 /// Short side from which a window is a tablet's: an 11-inch iPad, an
 /// unfolded phone held upright.
-const double tabletShortSide = 700;
+const double _tabletShortSide = 700;
 
-/// Whether the window's short side is a tablet's ([tabletShortSide]).
+/// Whether the window's short side is a tablet's ([_tabletShortSide]).
 bool isTabletWindow(BuildContext context) =>
-    MediaQuery.sizeOf(context).shortestSide >= tabletShortSide;
+    MediaQuery.sizeOf(context).shortestSide >= _tabletShortSide;
 
 /// Whether sheets are form sheets in the middle of the window, as on an
 /// iPad: on the tablet layouts, and on any tablet window

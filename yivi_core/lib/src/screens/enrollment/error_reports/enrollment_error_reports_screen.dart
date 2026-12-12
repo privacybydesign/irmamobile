@@ -12,7 +12,7 @@ import "../widgets/enrollment_actions.dart";
 import "../widgets/enrollment_page.dart";
 import "../widgets/enrollment_point_row.dart";
 
-/// Step 2, "Help improve Yivi?": whether the app may send error reports and
+/// Error reports, "Help improve Yivi?": whether the app may send error reports and
 /// now and then its status, in the layout of the Face ID step, with what is
 /// sent in short on the page itself. Don't share and Share reports are equal
 /// answers ([actions]); either can be changed later in Settings.

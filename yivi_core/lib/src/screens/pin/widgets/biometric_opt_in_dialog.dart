@@ -9,8 +9,7 @@ import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/feedback/dialog.dart";
 import "../providers/biometric_provider.dart";
 
-/// One-time biometric opt-in, shown during enrollment (after the PIN is
-/// confirmed) and as the post-unlock prompt. Tapping Enable first confirms with
+/// One-time biometric opt-in, shown as the post-unlock prompt. Tapping Enable first confirms with
 /// a real biometric prompt and only persists `enabled = true` on success;
 /// failure/cancel leaves both prefs untouched (so the prompt can re-appear).
 /// Not now records a deliberate decline. Non-dismissible — the user picks one.

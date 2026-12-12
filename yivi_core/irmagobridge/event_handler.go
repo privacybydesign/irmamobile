@@ -253,10 +253,10 @@ func (ah *eventHandler) listParties(event *listPartiesEvent) error {
 	return nil
 }
 
-// answerLog answers a question about the log on a goroutine of its own. The
-// app asks them on its main thread, which on iOS is also the thread its UI
-// runs on: a question that reads the whole log (the filter sheet counts one
-// per option) would freeze the app until it is answered. They only read,
+// answerLog answers a question about the log on a goroutine of its own, off
+// the event queue: a question that reads the whole log (the filter sheet
+// counts one per option) would hold up every event after it until it is
+// answered. They only read,
 // and each answer carries its request id, so they may run side by side.
 // An error is in the answer, so there is nothing to return.
 func answerLog(panicMessage string, answer func()) {

@@ -29,7 +29,7 @@ class Spinner extends StatelessWidget {
       _onButton = true;
 
   /// The stroke for a spinner [size] wide.
-  static double strokeFor(double size) => size < 16
+  static double _strokeFor(double size) => size < 16
       ? 2
       : size < 24
       ? 3
@@ -38,7 +38,7 @@ class Spinner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final spinner = CircularProgressIndicator(
-      strokeWidth: strokeFor(size ?? 36),
+      strokeWidth: _strokeFor(size ?? 36),
       color:
           color ??
           (_onButton

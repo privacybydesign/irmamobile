@@ -124,7 +124,7 @@ class HeaderEdgeBand extends StatelessWidget {
   );
 }
 
-/// Eases from 0 to 1 over 240 ms as [shown] turns true, and back as it
+/// Eases from 0 to 1 over 200 ms as [shown] turns true, and back as it
 /// turns false: a header part that comes and goes as the page scrolls
 /// ([HeaderEdgeBand], [CompactBarDropIn]). [builder] gets how far it is in.
 class ShownTween extends StatelessWidget {

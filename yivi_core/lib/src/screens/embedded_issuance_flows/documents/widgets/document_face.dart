@@ -74,55 +74,6 @@ class ScanZoneLook {
   int get hashCode => Object.hash(color, tint, bandAt, bandOpacity);
 }
 
-/// A document drawn flat and front-on, [width] wide (its height follows from
-/// the drawing's shape), without a table or a shadow. Its colours are the
-/// same in both themes, like the real things.
-class DocumentFace extends StatelessWidget {
-  const DocumentFace(
-    this.kind, {
-    this.width,
-    this.zone = ScanZoneLook.waiting,
-    super.key,
-  });
-
-  final DocumentFaceKind kind;
-
-  /// How wide to draw it; the size it was made for when left out.
-  final double? width;
-
-  /// The look of the machine readable zone, on the faces that have one.
-  final ScanZoneLook zone;
-
-  @override
-  Widget build(BuildContext context) {
-    final width = this.width ?? kind.size.width;
-    return CustomPaint(
-      size: Size(width, width * kind.size.height / kind.size.width),
-      painter: DocumentFacePainter(kind, zone: zone),
-    );
-  }
-}
-
-/// Paints a [DocumentFaceKind] scaled to the width it is given.
-class DocumentFacePainter extends CustomPainter {
-  const DocumentFacePainter(this.kind, {this.zone = ScanZoneLook.waiting});
-
-  final DocumentFaceKind kind;
-  final ScanZoneLook zone;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.save();
-    canvas.scale(size.width / kind.size.width);
-    DocumentFaces.paint(canvas, kind, zone: zone);
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(DocumentFacePainter old) =>
-      old.kind != kind || old.zone != zone;
-}
-
 /// The drawings themselves, for painters that place them in a scene. Each
 /// paints from the origin at the size its [DocumentFaceKind] names; scale
 /// the canvas to draw it at another size.

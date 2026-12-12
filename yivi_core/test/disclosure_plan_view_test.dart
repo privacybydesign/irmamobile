@@ -304,8 +304,6 @@ void main() {
       final header = addStepHeader(p, [0], wallet: wallet);
       expect(header.title, AddStepTitle.otherValue);
       expect(header.otherValueHelp, isTrue);
-      expect(otherValueRows(p, wallet).keys, [0]);
-      expect(otherValueRows(p, const []), isEmpty);
     });
 
     test("the asked values of the first way", () {
@@ -379,15 +377,6 @@ void main() {
       expect(row.asked.map(askedTag).map((t) => t!.more), [0, 0]);
       final veel = addStepRows(waardenveel(), [0]).single.asked.single;
       expect(askedTag(veel)!.more, 4);
-    });
-
-    test("an offer with another value than is asked", () {
-      final p = verkeerd();
-      final offered = walletCard(address, [("Woonplaats", "Utrecht")]);
-      final mismatch = offerMismatch(offered, _slot(p, 0));
-      expect(mismatch.single.$1.value?.string, "Utrecht");
-      final right = walletCard(address, [("Woonplaats", "Rijnstad")]);
-      expect(offerMismatch(right, _slot(p, 0)), isEmpty);
     });
   });
 

@@ -17,14 +17,14 @@ class CardPile extends StatelessWidget {
   final List<Credential> cards;
   final double cardWidth;
 
-  /// A key for the card at the same index, e.g. so it can fly elsewhere.
-  final List<Key?> cardKeys;
+  /// A key for the card at the same index, so it can fly elsewhere.
+  final List<GlobalKey> cardKeys;
 
   const CardPile({
     super.key,
     required this.cards,
-    this.cardWidth = 200,
-    this.cardKeys = const [],
+    required this.cardWidth,
+    required this.cardKeys,
   });
 
   /// How far each card sits below the one before, at most.
@@ -75,20 +75,10 @@ class CardPile extends StatelessWidget {
                     child: Transform.rotate(
                       angle: placementOf(i).degrees * math.pi / 180,
                       // A card a flight starts from hides while it flies.
-                      child: switch (i < cardKeys.length ? cardKeys[i] : null) {
-                        final GlobalKey key => FlightSpot(
-                          flightKey: key,
-                          child: CredentialCardArt(
-                            credential: card,
-                            width: cardWidth,
-                          ),
-                        ),
-                        final key => CredentialCardArt(
-                          key: key,
-                          credential: card,
-                          width: cardWidth,
-                        ),
-                      },
+                      child: FlightSpot.maybe(
+                        i < cardKeys.length ? cardKeys[i] : null,
+                        CredentialCardArt(credential: card, width: cardWidth),
+                      ),
                     ),
                   ),
               ],

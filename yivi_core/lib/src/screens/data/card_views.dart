@@ -542,8 +542,8 @@ class _GridView extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   CardSlotPicture(
-                    // The card open in the detail pane: the red border of
-                    // the list's rows, around the card.
+                    // The card open in the detail pane: a red border
+                    // around the card.
                     child: DecoratedBox(
                       position: DecorationPosition.foreground,
                       decoration: ShapeDecoration(

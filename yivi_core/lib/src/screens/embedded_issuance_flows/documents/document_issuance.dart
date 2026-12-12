@@ -76,21 +76,21 @@ final class FaceRejected extends DocumentIssuanceError {
 }
 
 /// Anything else: the issuer, the face check or the network.
-final class IssuanceFailed extends DocumentIssuanceError {
-  const IssuanceFailed(super.details);
+final class _IssuanceFailed extends DocumentIssuanceError {
+  const _IssuanceFailed(super.details);
 }
 
 /// The one place that reads the issuer's message: vcmrtd throws a plain
 /// `Exception("Store failed: <status> <body>")`. A 400 after a face check
 /// ([faceCheck]) is the face not matching, unless the issuer says the
 /// document type was wrong.
-DocumentIssuanceError issuanceErrorOf(Object e, {required bool faceCheck}) {
+DocumentIssuanceError _issuanceErrorOf(Object e, {required bool faceCheck}) {
   final text = e.toString();
   final rejected =
       faceCheck &&
       text.contains("Store failed: 400") &&
       !text.contains("error:wrong-document-type");
-  return rejected ? FaceRejected(text) : IssuanceFailed(text);
+  return rejected ? FaceRejected(text) : _IssuanceFailed(text);
 }
 
 /// Where adding the document is, past the chip reader's own states.
@@ -228,7 +228,7 @@ class DocumentIssuance extends Notifier<DocumentIssuanceState> {
     } catch (e) {
       if (!ref.mounted) return;
       if (_shown) {
-        state = IssuanceError(IssuanceFailed(e.toString()));
+        state = IssuanceError(_IssuanceFailed(e.toString()));
       } else if (alive != null && root.mounted) {
         // The liveness screen tore the page down: the failure goes to the
         // root, replacing its top, so closing it does not land on the read.
@@ -256,7 +256,7 @@ class DocumentIssuance extends Notifier<DocumentIssuanceState> {
     } catch (e) {
       if (kDebugMode) debugPrint("issuance error: $e");
       if (_shown) {
-        state = IssuanceError(issuanceErrorOf(e, faceCheck: faceCheck));
+        state = IssuanceError(_issuanceErrorOf(e, faceCheck: faceCheck));
       } else if (root.mounted) {
         // The page is gone (torn down by the liveness screen).
         if (faceCheck) {

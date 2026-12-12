@@ -140,7 +140,6 @@ void main() {
                 GoRoute(
                   path: "settings",
                   builder: (context, state) => morePageHandoff(
-                    context,
                     MorePage.settings,
                     const SettingsScreen(),
                   ),
@@ -148,7 +147,6 @@ void main() {
                 GoRoute(
                   path: "need_help",
                   builder: (context, state) => morePageHandoff(
-                    context,
                     MorePage.needHelp,
                     const NeedHelpScreen(),
                   ),

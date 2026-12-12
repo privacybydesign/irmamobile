@@ -22,10 +22,10 @@ abstract class OrderRepo {
   Future<void> saveOrder(List<String> hashes);
 }
 
-class IrmaPreferencesOrderRepo implements OrderRepo {
+class _IrmaPreferencesOrderRepo implements OrderRepo {
   final IrmaPreferences _prefs;
 
-  IrmaPreferencesOrderRepo(this._prefs);
+  _IrmaPreferencesOrderRepo(this._prefs);
 
   @override
   Future<List<String>> loadOrder() async => _prefs.cardOrder.value;
@@ -39,7 +39,7 @@ class IrmaPreferencesOrderRepo implements OrderRepo {
 }
 
 final credentialOrderRepoProvider = Provider<OrderRepo>(
-  (ref) => IrmaPreferencesOrderRepo(ref.watch(preferencesProvider)),
+  (ref) => _IrmaPreferencesOrderRepo(ref.watch(preferencesProvider)),
 );
 
 /// ----- Controller: the user's cards (credential instances) in their order
@@ -82,7 +82,7 @@ class CredentialOrderController extends AsyncNotifier<List<Credential>> {
     final initial = await repo.getCredentials().first;
     _order = await orderRepo.loadOrder();
     if (_order.isEmpty) {
-      _order = migrateTypeOrder(
+      _order = _migrateTypeOrder(
         initial.credentials,
         await orderRepo.loadLegacyTypeOrder(),
       );
@@ -187,7 +187,7 @@ class CredentialOrderController extends AsyncNotifier<List<Credential>> {
 /// Builds a card order from the old per-type order, so people keep the order
 /// they had: each card takes its type's old position, cards of the same type
 /// go oldest first, and types that were not in the old order go last.
-List<String> migrateTypeOrder(
+List<String> _migrateTypeOrder(
   List<Credential> credentials,
   List<String> typeOrder,
 ) {
@@ -274,12 +274,12 @@ final instanceHintsProvider = Provider<Map<String, InstanceHint>>((ref) {
 /// How the data tab shows the cards.
 enum WalletView { stack, list, grid }
 
-final walletViewProvider = NotifierProvider<WalletViewController, WalletView?>(
-  WalletViewController.new,
+final walletViewProvider = NotifierProvider<_WalletViewController, WalletView?>(
+  _WalletViewController.new,
 );
 
 /// The view the user picked, or null for the default of the screen size.
-class WalletViewController extends Notifier<WalletView?> {
+class _WalletViewController extends Notifier<WalletView?> {
   @override
   WalletView? build() {
     final saved = ref.read(preferencesProvider).walletView.value;

@@ -6,14 +6,6 @@ part of 'credential_events.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-DeleteCredentialEvent _$DeleteCredentialEventFromJson(
-  Map<String, dynamic> json,
-) => DeleteCredentialEvent(
-  hashByFormat: (json['hash_by_format'] as Map<String, dynamic>).map(
-    (k, e) => MapEntry($enumDecode(_$CredentialFormatEnumMap, k), e as String),
-  ),
-);
-
 Map<String, dynamic> _$DeleteCredentialEventToJson(
   DeleteCredentialEvent instance,
 ) => <String, dynamic>{

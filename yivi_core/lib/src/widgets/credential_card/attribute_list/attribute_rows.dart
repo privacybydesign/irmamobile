@@ -69,7 +69,7 @@ class _RowContent extends StatelessWidget {
       RowNode n => _LeafContent(node: n, ctx: ctx, labelGap: labelGap),
       AgeNode n => _AgeContent(node: n, layout: ctx.layout, bleed: bleed),
       PrimArrayNode n => _PrimArrayContent(node: n),
-      // Only a header without values gets here (see rowDrawsBorder).
+      // Only a header without values gets here.
       GroupNode n => Text(n.label ?? "", style: attributeLabelStyle(context)),
       ItemNode() => const SizedBox.shrink(),
       AttributeGroupNode n => AttributeGroupScope(
@@ -102,7 +102,6 @@ class _LeafContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = YiviTheme.of(context);
     final attribute = node.attribute;
     final found = node.found;
     final label = attribute.effectiveDisplayName;
@@ -111,9 +110,7 @@ class _LeafContent extends StatelessWidget {
       mainAxisSize: .min,
       crossAxisAlignment: .start,
       children: [
-        if (found == null && label == ctx.hideLabel)
-          const SizedBox.shrink()
-        else if (found == null)
+        if (found == null)
           Text(label, style: attributeLabelStyle(context, layout: layout))
         else
           Text.rich(
@@ -128,19 +125,14 @@ class _LeafContent extends StatelessWidget {
             ),
             style: attributeLabelStyle(context, layout: layout),
           ),
-        if (labelGap > 0 && !(found == null && label == ctx.hideLabel))
-          SizedBox(height: labelGap),
-        _buildValue(context, theme),
+        if (labelGap > 0) SizedBox(height: labelGap),
+        _buildValue(context),
       ],
     );
     return found == null ? column : _FoundRow(key: found.key, child: column);
   }
 
-  Color _valueColor(
-    BuildContext context,
-    AttributeValue? val,
-    YiviThemeData theme,
-  ) {
+  Color _valueColor(BuildContext context, AttributeValue? val) {
     if (node.mismatch) return YiviPalette.of(context).danger;
     if (node.match) return YiviPalette.of(context).successTextInk;
     if (!node.hasCompareTo) return AttributeColors.of(context).value;
@@ -149,14 +141,14 @@ class _LeafContent extends StatelessWidget {
         : YiviPalette.of(context).danger;
   }
 
-  Widget _buildValue(BuildContext context, YiviThemeData theme) {
+  Widget _buildValue(BuildContext context) {
     final val = node.attribute.value;
     if (val == null) return const SizedBox.shrink();
     if (isImageAttribute(node.attribute)) return _tappableImage();
     final text = formatAttributeValue(context, val);
     final style = attributeValueStyle(
       context,
-      _valueColor(context, val, theme),
+      _valueColor(context, val),
       layout: layout,
     );
     final found = node.found;

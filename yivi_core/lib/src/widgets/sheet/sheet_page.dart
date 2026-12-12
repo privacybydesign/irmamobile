@@ -108,7 +108,7 @@ class SheetPage extends StatefulWidget {
   final Widget? bottom;
 
   /// The way on: at the bottom on a phone held upright (under [bottom]), in
-  /// the bar at the top right elsewhere ([sheetActionInBar]). Screens inside
+  /// the bar at the top right elsewhere ([_actionInBar]). Screens inside
   /// the page can put theirs in its [SheetActionSlot] instead.
   final SheetAction? action;
 
@@ -207,7 +207,7 @@ class _SheetPageState extends State<SheetPage> {
   final _sources = <BarSpot, BarButtonSource>{};
   final _slot = SheetActionSlot();
 
-  /// Whether the page has scrolled past [SheetPage.titleAfterScroll].
+  /// Whether the page has scrolled past [SheetTitleReveal.afterScroll].
   final _past = ValueNotifier(false);
 
   /// Whether [SheetPage.underBar] shows.
@@ -636,7 +636,7 @@ extension on _SheetPageState {
 }
 
 /// The scrolling body of a sheet, under its [SheetHeader]: it pulls the
-/// sheet down from its top (see [SheetScope]), goes on under the header
+/// sheet down from its top (see [_SheetScope]), goes on under the header
 /// (which clips it no more than the sheet does; see [SheetPage]), and
 /// ends clear of the home indicator. [child] pads itself from the
 /// sides unless [padding] does.

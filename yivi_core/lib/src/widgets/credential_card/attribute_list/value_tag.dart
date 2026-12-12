@@ -3,9 +3,8 @@ import "package:material_ui/material_ui.dart";
 import "../../../theme/yivi_palette.dart";
 
 /// What a [ValueTag] says about a value: it is exactly what was asked
-/// (green, with a check), it is not (red), or it is what is asked of a card
-/// that is not in the app yet (blue).
-enum ValueTagTone { match, mismatch, asked }
+/// (green, with a check), or it is what is asked (blue).
+enum ValueTagTone { match, asked }
 
 /// A tag next to a value: "Exactly what they ask", "Asked: {value}",
 /// "Asked". 24 high, round.
@@ -20,7 +19,6 @@ class ValueTag extends StatelessWidget {
     final palette = YiviPalette.of(context);
     final (fill, ink) = switch (tone) {
       ValueTagTone.match => (palette.successSurface, palette.successPillInk),
-      ValueTagTone.mismatch => (palette.errorSurface, palette.errorText),
       ValueTagTone.asked => (palette.infoSurface, palette.link),
     };
     return Container(

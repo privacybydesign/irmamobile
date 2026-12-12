@@ -5,7 +5,7 @@ import "yivi_pin_screen.dart";
 
 /// "Try again in 4:58": how long a block still lasts, as a clock under an
 /// hour and in words above.
-String pinTryAgainIn(BuildContext context, Duration left) {
+String _tryAgainIn(BuildContext context, Duration left) {
   final String time;
   if (left.inHours >= 1) {
     time = left.inDays >= 1
@@ -21,13 +21,13 @@ String pinTryAgainIn(BuildContext context, Duration left) {
 /// What the line under the title says after a wrong PIN or during a block:
 /// how long until the next try, or the tries [left] after a [wrong] PIN.
 /// Null when neither.
-String? pinAttemptLine(
+String? _attemptLine(
   BuildContext context, {
   Duration blockedFor = Duration.zero,
   required bool wrong,
   int? left,
 }) {
-  if (blockedFor.inSeconds > 0) return pinTryAgainIn(context, blockedFor);
+  if (blockedFor.inSeconds > 0) return _tryAgainIn(context, blockedFor);
   if (wrong && left != null && left > 0) {
     return context.plural("pin.wrong.attempts", left);
   }
@@ -35,7 +35,7 @@ String? pinAttemptLine(
 }
 
 /// What the PIN screen shows about the attempts: the line under the title
-/// ([pinAttemptLine]) as an error, with a clock while [blocked], and the
+/// ([_attemptLine]) as an error, with a clock while [blocked], and the
 /// dots red after a wrong PIN.
 class PinAttempts {
   final String? line;
@@ -47,7 +47,7 @@ class PinAttempts {
     required this.blocked,
     required bool wrong,
     int? left,
-  }) : line = pinAttemptLine(
+  }) : line = _attemptLine(
          context,
          blockedFor: blockedFor,
          wrong: wrong,

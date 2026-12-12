@@ -91,7 +91,7 @@ class CardActivitySection extends ConsumerWidget {
                       logEntry: log,
                       onCard: true,
                       divider: i < entries.length - 1 || more,
-                      onTap: () => pushCardActivityEntry(context, log),
+                      onTap: () => _pushCardActivityEntry(context, log),
                     ),
                   ),
                 if (more)
@@ -217,7 +217,7 @@ CardTransition? _openCard(BuildContext context) =>
 
 /// Opens [log] as a page over the card: it slides in from the side, with
 /// back (to the card) at the left and close (the card too) at the right.
-void pushCardActivityEntry(BuildContext context, LogInfo log) {
+void _pushCardActivityEntry(BuildContext context, LogInfo log) {
   Navigator.of(context).push(
     MaterialPageRoute<void>(builder: (_) => _CardActivityEntryPage(log: log)),
   );

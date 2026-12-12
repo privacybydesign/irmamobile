@@ -10,11 +10,6 @@
 /// See https://github.com/privacybydesign/irmamobile/issues/294.
 library;
 
-/// Maximum number of characters rendered for the inline signature-message
-/// preview. Longer messages are truncated, with the full text available on
-/// demand.
-const int maxInlineSignatureMessageLength = 5000;
-
 /// Longest run of consecutive non-whitespace characters kept intact before a
 /// soft line-break opportunity is inserted.
 const int maxUnbrokenRunLength = 30;
@@ -24,24 +19,6 @@ const int maxUnbrokenRunLength = 30;
 /// looks to the user, but it prevents a single huge "word" from blocking the
 /// UI thread.
 const String zeroWidthSpace = "​";
-
-/// Whether [message] is longer than the inline preview limit and therefore
-/// rendered truncated by default.
-bool signatureMessageIsTruncated(
-  String message, {
-  int maxLength = maxInlineSignatureMessageLength,
-}) => message.runes.length > maxLength;
-
-/// The inline preview of [message]: at most [maxLength] characters. Returns the
-/// message unchanged when it is short enough.
-String signatureMessagePreview(
-  String message, {
-  int maxLength = maxInlineSignatureMessageLength,
-}) {
-  final runes = message.runes.toList();
-  if (runes.length <= maxLength) return message;
-  return String.fromCharCodes(runes.take(maxLength));
-}
 
 bool _isWhitespace(int rune) =>
     rune == 0x20 || // space
@@ -76,12 +53,4 @@ String insertSoftBreaks(
     buffer.writeCharCode(rune);
   }
   return buffer.toString();
-}
-
-/// Prepares [message] for inline rendering: truncates it to the preview limit
-/// (when [expanded] is false) and inserts soft-break opportunities so that even
-/// pathological single-token messages render responsively.
-String renderableSignatureMessage(String message, {bool expanded = false}) {
-  final shown = expanded ? message : signatureMessagePreview(message);
-  return insertSoftBreaks(shown);
 }

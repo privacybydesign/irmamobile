@@ -16,7 +16,6 @@ class YiviThemeData {
   // Main colors
   final Color primary = const Color(0xFFBA3354);
   Color get secondary => neutralExtraDark; // Used for buttons and headlines
-  final Color tertiary;
 
   /// Text and icons on [primary] and other coloured fills.
   final Color onPrimary = Colors.white;
@@ -29,25 +28,18 @@ class YiviThemeData {
   Color get surfacePrimary =>
       light; // Used on cards etc, to contrast with the background
   final Color surfaceSecondary; // Used on cards that are active etc.
-  final Color surfaceTertiary; // Used on cards that expired
 
   // Grey swatch, from the text colour ([dark]) to the surface ([light]).
   final Color dark;
   final Color neutralExtraDark;
   final Color neutralDark;
   final Color neutral;
-  final Color neutralLight;
-  final Color neutralExtraLight;
   final Color light;
 
   // Communicating colors
   final Color error;
   final Color errorSurface;
-  final Color warning;
-  final Color success;
-  final Color successSurface;
   final Color link;
-  final Color danger;
 
   // Fonts
   final String primaryFontFamily = "Open Sans";
@@ -65,9 +57,6 @@ class YiviThemeData {
   // Other textstyles that cannot be included in TextTheme
   late final TextStyle hyperlinkTextStyle;
 
-  // A heading above body text, on screens that have no app bar title for it.
-  TextStyle? get bodyHeading => textTheme.bodyLarge?.copyWith(fontSize: 20);
-
   /// The light theme. [YiviThemeData.dark] has the same fields with the
   /// colours of the dark palette of the redesign.
   YiviThemeData() : this._(Brightness.light);
@@ -75,26 +64,18 @@ class YiviThemeData {
   YiviThemeData.dark() : this._(Brightness.dark);
 
   YiviThemeData._(this.brightness)
-    : tertiary = _pick(brightness, 0xFFCFE4EF, 0xFF3A3A3C),
-      backgroundPrimary = _pick(brightness, 0xFFFFFFFF, 0xFF000000),
+    : backgroundPrimary = _pick(brightness, 0xFFFFFFFF, 0xFF000000),
       backgroundSecondary = _pick(brightness, 0xFFFAFAFA, 0xFF000000),
       backgroundTertiary = _pick(brightness, 0xFFEAF3F9, 0xFF000000),
       surfaceSecondary = _pick(brightness, 0xFFEAF3F9, 0xFF2C2C2E),
-      surfaceTertiary = _pick(brightness, 0xFFF0DEDE, 0xFF3A1A1C),
       dark = _pick(brightness, 0xFF000000, 0xFFF2F2F4),
       neutralExtraDark = _pick(brightness, 0xFF484747, 0xFFD9D6D4),
       neutralDark = _pick(brightness, 0xFF757375, 0xFFA3A0A2),
       neutral = _pick(brightness, 0xFF9F9A9A, 0xFF6F6C6E),
-      neutralLight = _pick(brightness, 0xFFD7D2CD, 0xFF48484A),
-      neutralExtraLight = _pick(brightness, 0xFFEAE5E2, 0xFF38383A),
       light = _pick(brightness, 0xFFFFFFFF, 0xFF1C1C1E),
       error = _pick(brightness, 0xFFBD1919, 0xFFFF7A7A),
       errorSurface = _pick(brightness, 0xFFF5DBDB, 0xFF3A1A1C),
-      warning = _pick(brightness, 0xFFEBA73B, 0xFFF2C46B),
-      success = _pick(brightness, 0xFF00973A, 0xFF3FBF74),
-      successSurface = _pick(brightness, 0xFFD7EFE0, 0xFF133324),
-      link = _pick(brightness, 0xFF1D4E89, 0xFF8DBBF2),
-      danger = _pick(brightness, 0xFFEABEBE, 0xFF5A2A2E) {
+      link = _pick(brightness, 0xFF1D4E89, 0xFF8DBBF2) {
     //Init color scheme
     final colorScheme = ColorScheme(
       brightness: brightness,

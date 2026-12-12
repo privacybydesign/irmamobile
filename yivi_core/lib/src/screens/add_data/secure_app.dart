@@ -26,7 +26,7 @@ bool isEmailCard(String credentialId) =>
     credentialId.endsWith(".sidn-pbdf.email");
 
 /// The e-mail cards in the app, oldest first.
-final emailCardsProvider = Provider<List<Credential>>((ref) {
+final _emailCardsProvider = Provider<List<Credential>>((ref) {
   final cards = ref.watch(credentialsProvider).value?.credentials ?? const [];
   return [
     for (final c in cards)
@@ -71,7 +71,7 @@ SecureOfferKind? secureOfferFor({
 }
 
 /// The address on e-mail card [card].
-String emailAddressOf(Credential card) {
+String _emailAddressOf(Credential card) {
   for (final a in card.attributes) {
     if (a.claimPath.isNotEmpty && a.claimPath.last == "email") {
       return a.value?.string ?? "";
@@ -87,11 +87,11 @@ String emailAddressOf(Credential card) {
 Future<void> secureApp(BuildContext context) async {
   final container = ProviderScope.containerOf(context, listen: false);
   // Loaded already: the Data tab under every way here watches them.
-  final emails = container.read(emailCardsProvider);
+  final emails = container.read(_emailCardsProvider);
   if (emails.isEmpty) return openEmailLinking(context);
   await showSheet<void>(
     context: context,
-    builder: (context) => SecureAppSheet(emails: emails),
+    builder: (context) => _SecureAppSheet(emails: emails),
   );
 }
 
@@ -135,16 +135,16 @@ void preferCardInSession(
 
 /// "Secure your app" with the e-mail cards in the app: the one to use
 /// (the first picked), or another address.
-class SecureAppSheet extends StatefulWidget {
+class _SecureAppSheet extends StatefulWidget {
   final List<Credential> emails;
 
-  const SecureAppSheet({super.key, required this.emails});
+  const _SecureAppSheet({required this.emails});
 
   @override
-  State<SecureAppSheet> createState() => _SecureAppSheetState();
+  State<_SecureAppSheet> createState() => _SecureAppSheetState();
 }
 
-class _SecureAppSheetState extends State<SecureAppSheet> {
+class _SecureAppSheetState extends State<_SecureAppSheet> {
   late var _chosen = widget.emails.first;
 
   BuildContext get _root => Navigator.of(context, rootNavigator: true).context;
@@ -251,7 +251,7 @@ class _EmailTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final address = emailAddressOf(card);
+    final address = _emailAddressOf(card);
     const shape = RoundedRectangleBorder(borderRadius: YiviCorners.cardRadius);
     return Semantics(
       selected: selected,
@@ -423,7 +423,7 @@ IssueSuccessOffer emailCardOffer(
   required VoidCallback onNotNow,
 }) => (
   title: context.tr("secure.offer.with_title"),
-  text: context.tr("secure.offer.with_text", {"email": emailAddressOf(card)}),
+  text: context.tr("secure.offer.with_text", {"email": _emailAddressOf(card)}),
   reasons: [
     (Icons.phonelink_lock_rounded, context.tr("secure.reason.block")),
     (Icons.history_rounded, context.tr("secure.reason.activity")),

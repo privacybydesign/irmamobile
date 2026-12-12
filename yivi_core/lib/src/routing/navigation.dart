@@ -77,10 +77,6 @@ extension RoutingHelpers on BuildContext {
     go("/enrollment");
   }
 
-  void pushBackToWebsiteScreen() {
-    push("/back_to_website");
-  }
-
   void pushLanguageSettingsScreen() {
     push("/home/settings/change_language");
   }
@@ -92,10 +88,6 @@ extension RoutingHelpers on BuildContext {
   void pushActivityDetailsScreen({required LogInfo logInfo}) {
     final args = ActivityRouteArgs(logInfo);
     push(args.location, extra: args.extra);
-  }
-
-  void pushReplacementSessionScreen(SessionRouteParams args) {
-    pushReplacement(args.location);
   }
 
   void pushSessionScreen(SessionRouteParams args) {

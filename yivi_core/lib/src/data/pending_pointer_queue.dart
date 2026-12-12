@@ -68,8 +68,10 @@ class PendingPointerQueue {
             return;
           }
 
+          // An e-mail code link (only a user who asked for a code gets one),
+          // or a session pointer.
           final pointer =
-              await _emailCodePointer(url) ?? Pointer.fromString(url);
+              EmailCodePointer.tryParse(url) ?? Pointer.fromString(url);
           _pending.add(pointer);
           _closeInAppBrowser();
         } on MissingPointer catch (e, stackTrace) {
@@ -89,11 +91,6 @@ class PendingPointerQueue {
       default:
     }
   }
-
-  /// The e-mail code link in [url], or null when it is not one. Only a user
-  /// who asked for a code gets such a link.
-  Future<EmailCodePointer?> _emailCodePointer(String url) async =>
-      EmailCodePointer.tryParse(url);
 
   Future<void> close() =>
       Future.wait([_pending.close(), _startupResolved.close()]);

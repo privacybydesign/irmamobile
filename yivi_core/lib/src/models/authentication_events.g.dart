@@ -6,12 +6,6 @@ part of 'authentication_events.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-AuthenticateEvent _$AuthenticateEventFromJson(Map<String, dynamic> json) =>
-    AuthenticateEvent(
-      pin: json['pin'] as String,
-      schemeId: json['scheme_id'] as String,
-    );
-
 Map<String, dynamic> _$AuthenticateEventToJson(AuthenticateEvent instance) =>
     <String, dynamic>{'pin': instance.pin, 'scheme_id': instance.schemeId};
 

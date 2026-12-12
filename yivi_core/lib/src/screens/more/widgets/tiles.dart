@@ -70,7 +70,7 @@ class ExternalLinkTile extends StatelessWidget {
       labelTranslationKey: labelTranslationKey,
       onTap: () {
         try {
-          browserOf(context).openLink(context.tr(urlLinkKey));
+          browserOf(context).openInApp(context.tr(urlLinkKey));
         } catch (e, stacktrace) {
           // TODO: consider whether we want error screen here
           reportError(e, stacktrace);

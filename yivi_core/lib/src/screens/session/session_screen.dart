@@ -50,8 +50,8 @@ import "session_pin_entry_screen.dart";
 ///
 /// Pushed by `SessionLauncher` immediately after dispatching `NewSessionEvent`,
 /// with a Dart-allocated session id. While Go has not yet emitted the first
-/// state, the existing `asyncSession.isLoading` branch renders the loading
-/// screen — this is the spinner during the QR-scan → first-state window.
+/// state, the [SessionWaiting] view renders the loading screen — this is the
+/// spinner during the QR-scan → first-state window.
 /// The screen pops itself when the session status becomes
 /// [SessionStatus.dismissed].
 class SessionScreen extends ConsumerStatefulWidget {
@@ -298,14 +298,8 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
         error,
         requestor: state?.requestor,
       ),
-      SessionTxCode(:final state, :final parameters) =>
-        OpenID4VCIPreAuthTxCodeScreen(
-          sessionId: widget.sessionId,
-          issuedCredentials: state.offeredCredentialTypes!,
-          transactionCodeParameters: parameters,
-          onSubmit: _flow.grantPreAuthorizedCode,
-          onDismiss: _dismissSession,
-        ),
+      // Built above with its offer: [_onView] has set [_txCode] by now.
+      final SessionTxCode txCode => _txCodeScreen(txCode),
       // The issuer's login in the browser, as the website step of adding a
       // card in a sheet. The user opens it from here: shown on first entry
       // and whenever the user returns to the app without finishing there.
@@ -324,13 +318,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
   /// hand over in the bar. The code's page is gone for Go, so there is no
   /// way back to it.
   Widget _txCodePages(SessionTxCode txCode, {SessionOffer? offer}) {
-    final txCodeScreen = OpenID4VCIPreAuthTxCodeScreen(
-      sessionId: widget.sessionId,
-      issuedCredentials: txCode.state.offeredCredentialTypes!,
-      transactionCodeParameters: txCode.parameters,
-      onSubmit: _flow.grantPreAuthorizedCode,
-      onDismiss: _dismissSession,
-    );
+    final txCodeScreen = _txCodeScreen(txCode);
     return Navigator(
       key: _txCodeNavigator,
       pages: [
@@ -344,6 +332,15 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
       onDidRemovePage: (_) {},
     );
   }
+
+  /// The transaction code's page.
+  Widget _txCodeScreen(SessionTxCode txCode) => OpenID4VCIPreAuthTxCodeScreen(
+    sessionId: widget.sessionId,
+    issuedCredentials: txCode.state.offeredCredentialTypes!,
+    transactionCodeParameters: txCode.parameters,
+    onSubmit: _flow.grantPreAuthorizedCode,
+    onDismiss: _dismissSession,
+  );
 
   Widget _offerOf(SessionState state) => IssuancePermission(
     issuedCredentials: state.offeredCredentials!,
@@ -484,14 +481,14 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
       ),
       CallVia(:final url) => CallInfoScreen(
         otherParty: session.requestor.name,
-        phoneNumber: url.phoneNumber,
+        address: url.phoneNumber,
         onContinue: () =>
             _openReturnUrl(url, alwaysExternal: true, popOnSuccess: true),
         onCancel: _closeSession,
       ),
       MailVia(:final url) => CallInfoScreen(
         otherParty: session.requestor.name,
-        phoneNumber: url.emailAddress,
+        address: url.emailAddress,
         mail: true,
         onContinue: () =>
             _openReturnUrl(url, alwaysExternal: true, popOnSuccess: true),

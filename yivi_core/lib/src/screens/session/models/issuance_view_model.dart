@@ -66,9 +66,6 @@ final class IssuanceOfferState {
   final IssuancePrimary primary;
   final IssuanceLink? link;
 
-  /// A card replaces the one of its kind in the app.
-  final bool singleton;
-
   /// The cards in order, each with its mismatched values.
   final List<OfferedCard> perCard;
 
@@ -80,7 +77,6 @@ final class IssuanceOfferState {
     required this.risky,
     required this.primary,
     required this.link,
-    required this.singleton,
     required this.perCard,
   });
 
@@ -124,7 +120,6 @@ IssuanceOfferState issuanceOfferOf(
         ? IssuancePrimary.addAnyway
         : IssuancePrimary.add,
     link: retry ? IssuanceLink.dontAdd : null,
-    singleton: singleton,
     perCard: [
       for (final card in cards)
         OfferedCard(

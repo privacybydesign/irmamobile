@@ -5,7 +5,6 @@ import "package:material_ui/material_ui.dart";
 import "../../../models/credential.dart";
 import "../../../models/log_entry.dart";
 import "../../../providers/irma_repository_provider.dart";
-import "../../../providers/preferences_provider.dart";
 import "../../../providers/search_query_provider.dart";
 import "../../../providers/wallet_cards_provider.dart";
 import "../../../theme/yivi_corners.dart";
@@ -330,19 +329,14 @@ class _Title extends StatelessWidget {
             style: palette.display(size, weight: FontWeight.w700),
           ),
         ),
-        // Who issued it, as the question whether to add it says: the logo
-        // with its trust badge and the name; a button to the issuer's page.
-        // The logo grows into that page and back. Its tag is this page's
-        // own: the details can be on screen twice in a route (turning to
-        // the side pane).
-        Consumer(
-          builder: (context, ref, _) => IssuerSourceLine.issuer(
+        // Who issued it: "Issued by" and the name; a button to the issuer's
+        // page. The page's logo hero tag is this page's own: the details can
+        // be on screen twice in a route (turning to the side pane).
+        Builder(
+          builder: (context) => IssuerSourceLine.issuer(
             key: const Key("credential_detail_issuer_line"),
             issuer: credential.issuer,
             centred: centred,
-            issued: true,
-            look: ref.watch(issuedLookProvider),
-            logoHeroTag: (requestorLogoHeroTag(credential.issuer), context),
             onTap: () => pushRequestorTrustPage(
               context: context,
               requestor: credential.issuer,
@@ -413,7 +407,6 @@ class _Details extends ConsumerWidget {
       expiryDateUnix: credential.expiryDate,
       revoked: credential.revoked,
       batchInstanceCountsRemaining: credential.batchInstanceCountsRemaining,
-      credentialId: credential.credentialId,
       issueUrl: credential.issueUrl,
       deprecated: credential.deprecated,
     );

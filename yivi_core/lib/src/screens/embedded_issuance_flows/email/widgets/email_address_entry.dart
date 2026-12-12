@@ -1,4 +1,3 @@
-import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../../util/after_frame.dart";
@@ -14,16 +13,16 @@ bool isValidEmail(String value) => _emailPattern.hasMatch(value);
 /// The e-mail address field of adding an e-mail address, with its
 /// validation: kept in lower case, filled in with the address typed before
 /// (when coming back from the code), and [onValidChanged] whenever it turns
-/// valid or invalid. The full screen and the Change sheet both show it.
+/// valid or invalid. The contact step of the sheet shows it.
 ///
 /// [EmailAddressEntryState.submittable] validates (showing what is wrong)
 /// and returns the address to send to, or null.
-class EmailAddressEntry extends ConsumerStatefulWidget {
+class EmailAddressEntry extends StatefulWidget {
   final FocusNode focusNode;
   final ValueChanged<bool> onValidChanged;
 
   /// The keyboard's return key ("Next"): the step's way on.
-  final VoidCallback? onSubmitted;
+  final VoidCallback onSubmitted;
 
   /// The address typed before, when coming back from the code.
   final String initial;
@@ -32,15 +31,15 @@ class EmailAddressEntry extends ConsumerStatefulWidget {
     super.key,
     required this.focusNode,
     required this.onValidChanged,
-    this.onSubmitted,
-    this.initial = "",
+    required this.onSubmitted,
+    required this.initial,
   });
 
   @override
-  ConsumerState<EmailAddressEntry> createState() => EmailAddressEntryState();
+  State<EmailAddressEntry> createState() => EmailAddressEntryState();
 }
 
-class EmailAddressEntryState extends ConsumerState<EmailAddressEntry> {
+class EmailAddressEntryState extends State<EmailAddressEntry> {
   final _formKey = GlobalKey<FormState>();
   final _textController = TextEditingController();
   var _valid = false;
@@ -89,10 +88,8 @@ class EmailAddressEntryState extends ConsumerState<EmailAddressEntry> {
         focusNode: widget.focusNode,
         key: const Key("email_input_field"),
         keyboardType: .emailAddress,
-        textInputAction: widget.onSubmitted == null ? null : .next,
-        onFieldSubmitted: widget.onSubmitted == null
-            ? null
-            : (_) => widget.onSubmitted!(),
+        textInputAction: .next,
+        onFieldSubmitted: (_) => widget.onSubmitted(),
         autofillHints: const [AutofillHints.email],
         autocorrect: false,
         enableSuggestions: false,

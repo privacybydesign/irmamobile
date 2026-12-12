@@ -39,7 +39,7 @@ class WhichCardPage extends ConsumerStatefulWidget {
   final VoidCallback onDone;
 
   /// Where the cards are drawn: the rows' pictures are the "choice" places.
-  final CardSpots? spots;
+  final CardSpots spots;
 
   const WhichCardPage({
     super.key,
@@ -48,7 +48,7 @@ class WhichCardPage extends ConsumerStatefulWidget {
     this.slot,
     required this.onAdd,
     required this.onDone,
-    this.spots,
+    required this.spots,
   });
 
   @override
@@ -59,9 +59,8 @@ class WhichCardPage extends ConsumerStatefulWidget {
 /// hash), "Niet delen" (null), or for several the ticked rows.
 class _Pick {
   final String? hash;
-  final int? option;
   final Set<String> ticked;
-  const _Pick({this.hash, this.option, this.ticked = const {}});
+  const _Pick({this.hash, this.ticked = const {}});
 }
 
 class _WhichCardPageState extends ConsumerState<WhichCardPage> {
@@ -109,10 +108,7 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
             ? _Pick(ticked: {for (final r in inUse) r.group.first.hash})
             : inUse.isEmpty
             ? const _Pick()
-            : _Pick(
-                hash: inUse.first.group.first.hash,
-                option: inUse.first.option,
-              ));
+            : _Pick(hash: inUse.first.group.first.hash));
     bool picked(SheetRow r) => sheet.multiple
         ? pick.ticked.contains(r.group.first.hash)
         : pick.hash == r.group.first.hash;
@@ -146,7 +142,7 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
         // At least one stays picked.
         if (next.isNotEmpty) _pick = _Pick(ticked: next);
       } else {
-        _pick = _Pick(hash: r.group.first.hash, option: r.option);
+        _pick = _Pick(hash: r.group.first.hash);
       }
     });
 
@@ -176,12 +172,12 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
             child: CardHead(
               // The place of the card picked on the page: after "Kies" it
               // flies from here to its place on "Kies wat je deelt".
-              art: FlightSpot.maybe(
-                widget.spots?.of(
+              art: FlightSpot(
+                flightKey: widget.spots.of(
                   "choice",
                   pick.hash ?? (inUse.firstOrNull ?? first).group.first.hash,
                 ),
-                CredentialCardArt(
+                child: CredentialCardArt(
                   credential: sharedCardFor(first.group.first, wallet),
                   width: CardHead.artWidth,
                 ),
@@ -193,7 +189,7 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
         : null;
     final children = <Widget>[
       if (sheet.nothingRow)
-        _PickRow(
+        PickRow(
           key: const Key("which_card_nothing"),
           radio: sheet.radios,
           multiple: false,
@@ -208,7 +204,7 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
         ),
       ?head,
       for (final r in sheet.rows)
-        _PickRow(
+        PickRow(
           key: Key("which_card_row_${r.group.first.hash}"),
           centred: single,
           radio: sheet.radios && r.problem == null,
@@ -225,9 +221,9 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
             children: [
               if (!sheet.oneKind) ...[
                 CardHead(
-                  art: FlightSpot.maybe(
-                    widget.spots?.of("choice", r.group.first.hash),
-                    CredentialCardArt(
+                  art: FlightSpot(
+                    flightKey: widget.spots.of("choice", r.group.first.hash),
+                    child: CredentialCardArt(
                       credential: sharedCardFor(r.group.first, wallet),
                       width: CardHead.artWidth,
                     ),
@@ -391,7 +387,6 @@ class PickRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
     final row = Padding(
       padding: EdgeInsets.fromLTRB(16, top, 16, bottom),
       child: Row(
@@ -418,16 +413,11 @@ class PickRow extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: ColoredBox(
-          color: palette.surface.withValues(alpha: 0),
-          child: row,
-        ),
+        child: row,
       ),
     );
   }
 }
-
-typedef _PickRow = PickRow;
 
 class _Radio extends StatelessWidget {
   final bool selected;

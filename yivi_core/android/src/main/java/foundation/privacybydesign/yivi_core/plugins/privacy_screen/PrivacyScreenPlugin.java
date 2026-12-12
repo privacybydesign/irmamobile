@@ -10,26 +10,21 @@ import io.flutter.embedding.engine.plugins.FlutterPlugin;
 import io.flutter.embedding.engine.plugins.activity.ActivityAware;
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding;
 
-import android.net.Uri;
 import android.os.Build;
-import android.util.Log;
 import android.app.Activity;
 import android.view.View;
 import android.view.WindowManager;
 public class PrivacyScreenPlugin implements MethodCallHandler, FlutterPlugin, ActivityAware {
-    private FlutterPlugin.FlutterPluginBinding binding;
     private Activity mainActivity;
     // Whether the window is kept out of screenshots, screen recordings and the recents
     // view. On until the app says otherwise, so the window is protected before the first
     // Flutter frame instead of only once Dart has read the user's preference.
     private boolean secure = true;
     public void onAttachedToEngine(FlutterPlugin.FlutterPluginBinding binding) {
-        this.binding = binding;
         MethodChannel channel = new MethodChannel(binding.getBinaryMessenger(), "privacy_screen");
         channel.setMethodCallHandler(this);
     }
     public void onDetachedFromEngine(FlutterPlugin.FlutterPluginBinding binding) {
-        this.binding = null;
     }
 
     @Override

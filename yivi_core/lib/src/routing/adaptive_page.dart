@@ -13,7 +13,7 @@ import "pane_handoff.dart";
 /// How a screen is presented at tablet widths (from
 /// [expandedLayoutBreakpoint]); on phones every screen fills the window.
 enum PresentationMode {
-  /// A 540 × 760 form sheet over the dimmed app (settings, help, add data,
+  /// A 540 × 720 form sheet over the dimmed app (settings, help, add data,
   /// documents, e-mail and phone, errors). A sheet opened from a sheet steps
   /// in inside the same frame.
   sheet,

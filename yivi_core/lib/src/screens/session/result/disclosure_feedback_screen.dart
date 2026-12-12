@@ -180,9 +180,9 @@ class DisclosureFeedbackScreenState
     return [for (final i in widget.shared) sharedCardFor(i, wallet)];
   }
 
-  /// The turn of the pile's card [i], in radians (see [pilePlace]).
+  /// The turn of the pile's card [i], in radians (see [_pilePlace]).
   double _turnOf(int i) =>
-      pilePlace(
+      _pilePlace(
         _message != null ? _Paper._seal : _Handover._places,
         i,
         widget.shared.length,
@@ -332,7 +332,7 @@ class DisclosureFeedbackScreenState
 }
 
 /// The words of the done screen coming up after the cards have flown in:
-/// from 8 lower, fading in, 320 ms after 380 ms.
+/// from 8 lower, fading in, 320 ms from [at].
 class _FadeUp extends StatelessWidget {
   final bool on;
   final Widget child;
@@ -340,7 +340,7 @@ class _FadeUp extends StatelessWidget {
   /// When the words start to come up, in ms.
   final int at;
 
-  const _FadeUp({required this.on, required this.child, this.at = 380});
+  const _FadeUp({required this.on, required this.child, required this.at});
 
   @override
   Widget build(BuildContext context) {
@@ -367,7 +367,7 @@ class _FadeUp extends StatelessWidget {
 }
 
 /// The green check popping on: from nothing past its size and back, 360 ms
-/// after 600 ms (after the cards have landed).
+/// from [at] (after the cards have landed).
 class _CheckPop extends StatelessWidget {
   final bool on;
   final Widget child;
@@ -375,7 +375,7 @@ class _CheckPop extends StatelessWidget {
   /// When the check pops on, in ms.
   final int at;
 
-  const _CheckPop({required this.on, required this.child, this.at = 600});
+  const _CheckPop({required this.on, required this.child, required this.at});
 
   @override
   Widget build(BuildContext context) {
@@ -402,7 +402,7 @@ class _CheckPop extends StatelessWidget {
 /// degrees). Up to three, as drawn. More fit in the same room: from the
 /// front card to where the third is, evenly, turned from the second's turn
 /// to the third's; the front card keeps its own.
-({double dx, double dy, double turn}) pilePlace(
+({double dx, double dy, double turn}) _pilePlace(
   List<(double, double, double)> three,
   int i,
   int count,
@@ -452,7 +452,7 @@ class _CheckPop extends StatelessWidget {
 /// The shared cards handed to who asked: the cards as a pile (300 × 200:
 /// pictures 260 wide, the first on top turned −3°, the next 12 right and 10
 /// up turned 2°, the third 22 right and 18 up turned 6°; more share that
-/// room, see [pilePlace]) under the requestor's logo (112). Once the cards
+/// room, see [_pilePlace]) under the requestor's logo (112). Once the cards
 /// are in place ([start], after they have flown in), each in turn, the front
 /// one first, is lifted, rises into the logo while it tilts away and shrinks,
 /// and is gone; the logo takes each in with a small swell. Then the logo
@@ -700,7 +700,7 @@ class _HandoverState extends State<_Handover>
   Widget? _card(int i, double ms, Offset logo) {
     final t = _through(ms, _start + i * _gap, _Handover._cardGoes);
     if (t >= 1) return null;
-    final place = pilePlace(_Handover._places, i, _count);
+    final place = _pilePlace(_Handover._places, i, _count);
     final left = 20 + place.dx;
     final top = _Handover._pileTop + 22 + place.dy;
     // Lifted in the first fifth, carried up the rest of the way, gone at
@@ -933,15 +933,15 @@ class _Paper extends StatelessWidget {
                     for (var i = cards.length - 1; i >= 0; i--) i,
                   ])
                     Positioned(
-                      left: pilePlace(_seal, i, cards.length).dx,
-                      bottom: -pilePlace(_seal, i, cards.length).dy,
+                      left: _pilePlace(_seal, i, cards.length).dx,
+                      bottom: -_pilePlace(_seal, i, cards.length).dy,
                       width: 96,
                       height: 61,
                       child: FlightSpot(
                         flightKey: cardKeys[i],
                         child: Transform.rotate(
                           angle:
-                              pilePlace(_seal, i, cards.length).turn *
+                              _pilePlace(_seal, i, cards.length).turn *
                               3.14159265 /
                               180,
                           child: Container(

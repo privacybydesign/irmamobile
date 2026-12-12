@@ -12,7 +12,7 @@ import "../activity_entry.dart";
 const double activityChipHeight = 36;
 
 /// The height of a tag or a suggestion in those rows.
-const double activityTagHeight = 32;
+const double _activityTagHeight = 32;
 
 /// A filter that is on, under the activity search field: its name and a
 /// cross that takes it off. Only filters that are on show a tag.
@@ -133,7 +133,7 @@ class _TagPill extends StatelessWidget {
         child: PressScale(
           scale: PressScale.glass,
           child: Container(
-            height: activityTagHeight,
+            height: _activityTagHeight,
             padding: EdgeInsets.fromLTRB(
               leading == null ? 12 : leadingInset,
               0,

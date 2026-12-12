@@ -23,20 +23,19 @@ const _fills = [
 
 /// The fill behind [name]'s initial, the same wherever the party shows (its
 /// name may have non-breaking hyphens in one place and plain ones in another).
-Color partyInitialFill(String name) {
+Color _partyInitialFill(String name) {
   final key = name.trim().replaceAll("‑", "-");
   return _fills[key.codeUnits.fold(0, (a, c) => a + c) % _fills.length];
 }
 
 /// The first letter of a party without a logo, white, for a [size] disc or
-/// tile in [partyInitialFill]; or in [color].
-class PartyInitial extends StatelessWidget {
+/// tile in [_partyInitialFill]; or in [color].
+class _PartyInitial extends StatelessWidget {
   final String name;
   final double size;
   final Color color;
 
-  const PartyInitial({
-    super.key,
+  const _PartyInitial({
     required this.name,
     required this.size,
     this.color = Colors.white,
@@ -60,7 +59,7 @@ class PartyInitial extends StatelessWidget {
 }
 
 /// A party's logo as a circle: the share screen's requestor, the other
-/// party in Activity. Without a logo its initial on [partyInitialFill]. A
+/// party in Activity. Without a logo its initial on [_partyInitialFill]. A
 /// logo has a thin ring, so a logo on white still reads as a circle on a
 /// white card.
 class PartyAvatar extends StatelessWidget {
@@ -87,7 +86,7 @@ class PartyAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final image = this.image;
     if (image == null && imagePath == null) {
-      final fill = partyInitialFill(name);
+      final fill = _partyInitialFill(name);
       final dark = YiviPalette.of(context).isDark;
       return Semantics(
         label: name,
@@ -100,7 +99,7 @@ class PartyAvatar extends StatelessWidget {
             shape: BoxShape.circle,
           ),
           child: ExcludeSemantics(
-            child: PartyInitial(
+            child: _PartyInitial(
               name: name,
               size: size,
               color: !pale

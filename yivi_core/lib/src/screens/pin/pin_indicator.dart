@@ -148,10 +148,10 @@ class _PinIndicator extends StatelessWidget {
       border: Border.all(color: ring ?? ink ?? palette.text, width: 2.0),
     );
 
-    // An empty long PIN: only the row's height (fixed slots show their
-    // rings from the start).
+    // An empty long PIN: nothing (fixed slots show their rings from the
+    // start). The field it sits in has a fixed height.
     if (pinSize == 0 && !isMaxPin5) {
-      return SizedBox(width: 0, height: 19.scaleToDesignSize(context));
+      return const SizedBox.shrink();
     }
 
     final constraints = BoxConstraints.tightFor(

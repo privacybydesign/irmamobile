@@ -106,23 +106,15 @@ class _OpenID4VCIPreAuthTxCodeScreenState
   String _getTextReplacements(String template, BuildContext context) {
     final issuer = widget.issuedCredentials.first.issuer.name;
 
-    final replacements = <String, ({String text, bool bold})>{
-      "{issuer}": (text: issuer, bold: true),
-    };
+    final replacements = <String, String>{"{issuer}": issuer};
     if (widget.issuedCredentials.length > 1) {
-      replacements["{count}"] = (
-        text: widget.issuedCredentials.length.toString(),
-        bold: false,
-      );
+      replacements["{count}"] = widget.issuedCredentials.length.toString();
     } else {
-      replacements["{credential}"] = (
-        text: widget.issuedCredentials.first.name,
-        bold: true,
-      );
+      replacements["{credential}"] = widget.issuedCredentials.first.name;
     }
 
     for (final entry in replacements.entries) {
-      template = template.replaceAll(entry.key, entry.value.text);
+      template = template.replaceAll(entry.key, entry.value);
     }
 
     return template;
@@ -274,7 +266,6 @@ class _OpenID4VCIPreAuthTxCodeScreenState
       return Semantics(
         label: context.tr(labelKey),
         child: ContactCodeField(
-          showLabel: false,
           start: true,
           fieldKey: const Key("openid4vci_tx_code_input_field"),
           controller: _textController,

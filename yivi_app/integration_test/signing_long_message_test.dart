@@ -4,7 +4,6 @@ import "package:flutter_test/flutter_test.dart";
 import "package:integration_test/integration_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_flow.dart";
-import "package:yivi_core/src/screens/session/disclosure/signature_message_text.dart";
 import "package:yivi_core/src/widgets/buttons/close_button.dart";
 
 import "disclosure_session/disclosure_helpers.dart";
@@ -51,8 +50,8 @@ void main() {
           "End of message.";
       expect(
         message.runes.length,
-        greaterThan(maxInlineSignatureMessageLength),
-        reason: "message must exceed the preview limit to exercise truncation",
+        greaterThan(5000),
+        reason: "a very long message",
       );
 
       final sessionRequest = jsonEncode({

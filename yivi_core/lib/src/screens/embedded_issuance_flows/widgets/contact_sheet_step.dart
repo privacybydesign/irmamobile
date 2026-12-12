@@ -60,10 +60,6 @@ class ContactSheetStep extends ConsumerStatefulWidget {
           .stage ==
       ContactStage.code;
 
-  /// Back from the code to the address, filled in, to change it.
-  static void backToAddress(WidgetRef ref, ContactFlow flow) =>
-      ref.read(contactIssuanceProvider(flow).notifier).backToAddress();
-
   @override
   ConsumerState<ContactSheetStep> createState() => _ContactSheetStepState();
 }
@@ -293,7 +289,7 @@ class _ContactSheetStepState extends ConsumerState<ContactSheetStep> {
         onTap: complete ? () => _verify(_c.code.text) : null,
       );
       final sideways = useSheetColumns(context);
-      final resend = ContactResend.row(
+      final resend = ContactResend(
         until: _flow.resendAt(state.target),
         hint: _c.sentAgain
             ? context.tr("contact_sheet.sent_again")
@@ -325,7 +321,6 @@ class _ContactSheetStepState extends ConsumerState<ContactSheetStep> {
           // goes in them now.
           if (!sideways) const SizedBox(height: YiviSpace.x24),
           ContactCodeField(
-            showLabel: false,
             spread: true,
             boxHeight: sideways ? 56 : 60,
             fieldKey: Key(
@@ -452,12 +447,7 @@ class _ContactSheetStepState extends ConsumerState<ContactSheetStep> {
             // Left by dragging its header down: no close button.
             exits: SheetExits(onBack: _back, close: SheetClose.none),
             action: action,
-            child: landscape
-                ? body
-                : Padding(
-                    padding: const EdgeInsets.only(top: YiviSpace.x8),
-                    child: body,
-                  ),
+            child: body,
           )
         : SheetPage.scroll(
             // Two steps of their own: the address, then the code.
@@ -475,12 +465,10 @@ class _ContactSheetStepState extends ConsumerState<ContactSheetStep> {
             exits: SheetExits(onBack: _back, close: SheetClose.none),
             padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
             action: action,
-            child: landscape
-                ? body
-                : Padding(
-                    padding: const EdgeInsets.only(top: YiviSpace.x8),
-                    child: body,
-                  ),
+            child: Padding(
+              padding: const EdgeInsets.only(top: YiviSpace.x8),
+              child: body,
+            ),
           );
   }
 }

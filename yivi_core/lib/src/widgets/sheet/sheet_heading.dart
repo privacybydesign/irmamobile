@@ -6,7 +6,7 @@ import "../../theme/yivi_space.dart";
 /// The big heading at the top of a sheet's page over the share screen
 /// (Het bericht, Kies wat je toevoegt, …), with the one grey line under it
 /// that says why. The bar's own title stays hidden until this has scrolled
-/// under the bar (give [titleKey] to the page's `titleUnder`).
+/// under the bar (give [titleKey] to the page's `SheetTitleReveal.under`).
 class SheetHeading extends StatelessWidget {
   final String title;
   final String? lead;

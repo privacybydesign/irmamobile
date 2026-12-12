@@ -19,15 +19,15 @@ class CallInfoScreen extends StatelessWidget {
 
   /// The number to call, shown as it will be dialled; or with [mail] the
   /// address to mail.
-  final String? phoneNumber;
+  final String? address;
   final bool mail;
-  final Function()? onContinue;
-  final Function()? onCancel;
+  final VoidCallback? onContinue;
+  final VoidCallback? onCancel;
 
   const CallInfoScreen({
     super.key,
     required this.otherParty,
-    this.phoneNumber,
+    this.address,
     this.mail = false,
     this.onContinue,
     this.onCancel,
@@ -37,7 +37,7 @@ class CallInfoScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     String t(String key) => context.tr(key, {"requestor": otherParty});
-    final number = phoneNumber;
+    final number = address;
     return SessionResult(
       appBarTitle: mail ? "share.mail.bar" : "disclosure_permission.call.title",
       onBack: () => onCancel?.call(),

@@ -14,10 +14,10 @@ import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
+import "../../../widgets/feedback/app_toast.dart";
 import "../../../widgets/feedback/spinner.dart";
 import "../../../widgets/surfaces/inset_group.dart";
 import "../../error/error_screen.dart";
-import "../util/snackbar.dart";
 import "widgets/cert_manager_tile.dart";
 import "widgets/provide_cert_dialog.dart";
 
@@ -91,7 +91,7 @@ class _CertificateManagementScreenState
       RemoveCertificateEvent(type: type, thumbprint: cert.thumbprint),
     );
 
-    showSnackbar(context, context.tr("debug.cert_management.removed"));
+    showAppToast(context, context.tr("debug.cert_management.removed"));
   }
 
   @override

@@ -23,7 +23,7 @@ import "widgets/waiting_request_announcement.dart";
 import "yivi_pin_screen.dart";
 
 class PinScreen extends ConsumerStatefulWidget {
-  final Function() onAuthenticated;
+  final VoidCallback onAuthenticated;
   final Widget? leading;
 
   /// Optional override for the "Forgot PIN?" link. The default uses
@@ -46,10 +46,6 @@ class PinScreen extends ConsumerStatefulWidget {
 
 class _PinScreenState extends ConsumerState<PinScreen>
     with WidgetsBindingObserver {
-  // Bumped on a wrong/blocked attempt to remount YiviPinScreen with an empty
-  // buffer — clears the entered digits and their dots. Same pattern as
-  // SessionPinEntryScreen.
-
   // "Scan on launch": guards the one auto-fire of the biometric prompt per
   // foreground. Set true once fired; stays true after a cancel/fail so we don't
   // re-prompt in a loop within the same foreground. Re-armed (set false) when
@@ -206,6 +202,7 @@ class _PinScreenState extends ConsumerState<PinScreen>
         !hasSession &&
         startupUrlResolved;
     final biometricType = ref.watch(biometricTypeProvider).value;
+    final biometricImmediate = ref.watch(biometricImmediateProvider);
 
     // "Scan on launch": fire the biometric prompt automatically the first time
     // the lock screen is shown with biometric allowed. `.value ?? false` means
@@ -214,7 +211,6 @@ class _PinScreenState extends ConsumerState<PinScreen>
     // the unresolved-launch-URL window are already excluded. On cancel/fail
     // nothing happens and `_autoTriggered` stays true — the user falls back to
     // the PIN pad or the manual button.
-    final biometricImmediate = ref.watch(biometricImmediateProvider);
     //
     // Only once the app is active: the lock screen is already built on the
     // first step back from the background, before the app can be seen, and a
@@ -252,7 +248,6 @@ class _PinScreenState extends ConsumerState<PinScreen>
             ? [YiviCloseButton(onTap: () => _confirmCancelPending(context))]
             : const [],
       ),
-      // Only the spinner while the PIN is being verified.
       body: PinEntry(
         mode: UnlockEntry(
           waiting: waiting,

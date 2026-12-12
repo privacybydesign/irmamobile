@@ -43,7 +43,6 @@ class DocumentCodeField extends StatelessWidget {
   final RegExp pattern;
   final String requiredText;
   final String invalidText;
-  final Iterable<String>? autofillHints;
 
   const DocumentCodeField({
     super.key,
@@ -54,7 +53,6 @@ class DocumentCodeField extends StatelessWidget {
     required this.pattern,
     required this.requiredText,
     required this.invalidText,
-    this.autofillHints,
   });
 
   String? _validate(String? value) {
@@ -76,7 +74,6 @@ class DocumentCodeField extends StatelessWidget {
         // No learning from what is typed (Gboard's incognito mode on Android).
         enableIMEPersonalizedLearning: false,
         textCapitalization: .characters,
-        autofillHints: autofillHints,
         cursorColor: YiviPalette.of(context).link,
         // A little spacing helps reading a code.
         style: documentFieldText(context, spacing: 16 * 0.04),

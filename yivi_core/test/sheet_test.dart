@@ -688,8 +688,6 @@ void main() {
             set = setState;
             return SheetPages(
               onBack: () => setState(() => top = 1),
-              // The root dims under the flow, as the Change sheet's does.
-              rootShift: 0.3,
               pages: [
                 page("root"),
                 if (pin) page("pin"),
@@ -702,7 +700,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(born, {"root": 1});
 
-      // A page slides in over the root, which dims under it, and back.
+      // A page slides in over the root, and back.
       set(() => pin = true);
       await tester.pumpAndSettle();
       expect(born, {"root": 1, "pin": 1});

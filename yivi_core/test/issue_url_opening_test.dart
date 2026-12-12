@@ -239,11 +239,13 @@ void main() {
     });
   });
 
-  group("Browser.openLink", () {
+  group("Browser.openInApp", () {
     testWidgets("16b. only an https link opens in the app", (tester) async {
       final app = await setUpApp(tester);
       for (final url in ["http://example.com", "mailto:support@yivi.app"]) {
-        await tester.runAsync(() => app.ref.read(browserProvider).openLink(url));
+        await tester.runAsync(
+          () => app.ref.read(browserProvider).openInApp(url),
+        );
       }
       expect(launches, [
         (url: "http://example.com", inApp: false),
@@ -254,7 +256,7 @@ void main() {
     testWidgets("16. a link opens in the app", (tester) async {
       final app = await setUpApp(tester);
       await tester.runAsync(
-        () => app.ref.read(browserProvider).openLink(_plainUrl),
+        () => app.ref.read(browserProvider).openInApp(_plainUrl),
       );
       expect(launches, [(url: _plainUrl, inApp: true)]);
     });
@@ -265,7 +267,7 @@ void main() {
       (tester) async {
         final app = await setUpApp(tester);
         await tester.runAsync(
-          () => app.ref.read(browserProvider).openLink(_pubHubsUrl),
+          () => app.ref.read(browserProvider).openInApp(_pubHubsUrl),
         );
         expect(launches, [(url: _pubHubsUrl, inApp: true)]);
       },

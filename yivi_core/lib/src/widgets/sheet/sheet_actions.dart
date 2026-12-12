@@ -7,7 +7,6 @@ import "../../util/adaptive_layout.dart";
 import "../../util/text_fit.dart";
 import "../buttons/pill_buttons.dart";
 import "../feedback/spinner.dart";
-import "landscape_action_bar.dart";
 import "sheet.dart";
 import "sheet_layout.dart";
 
@@ -18,7 +17,7 @@ import "sheet_layout.dart";
 /// With only one of them it takes the whole width. A label that wraps (at a
 /// large text size) makes both buttons taller, never just one.
 ///
-/// A tap on them keeps the keyboard up ([SheetKeepsKeyboard]).
+/// A tap on them keeps the keyboard up ([_SheetKeepsKeyboard]).
 class SheetActionRow extends StatelessWidget {
   final String? primaryLabel;
 
@@ -58,7 +57,7 @@ class SheetActionRow extends StatelessWidget {
        );
 
   /// The width of the way on in landscape, at the right of the footer.
-  static const double landscapeWidth = LandscapeActionBar.width;
+  static const double landscapeWidth = 320;
 
   @override
   Widget build(BuildContext context) {
@@ -127,7 +126,7 @@ class SheetActionRow extends StatelessWidget {
     if (useSheetColumns(context) && !SheetSplit.isIn(context)) {
       // A phone held sideways: the way on at the right, 320 wide, the way
       // back as text to its left.
-      return SheetKeepsKeyboard(
+      return _SheetKeepsKeyboard(
         child: Row(
           mainAxisAlignment: MainAxisAlignment.end,
           spacing: YiviSpace.x12,
@@ -142,7 +141,7 @@ class SheetActionRow extends StatelessWidget {
         ),
       );
     }
-    return SheetKeepsKeyboard(
+    return _SheetKeepsKeyboard(
       child: IntrinsicHeight(
         child: Row(
           spacing: YiviSpace.x8,
@@ -163,10 +162,10 @@ class SheetActionRow extends StatelessWidget {
 /// keeps the keyboard up while the code is sent, so it goes on to the code
 /// boxes without going down and up. Where the next page has no field the
 /// keyboard still goes: the page under it gives up its focus.
-class SheetKeepsKeyboard extends StatelessWidget {
+class _SheetKeepsKeyboard extends StatelessWidget {
   final Widget child;
 
-  const SheetKeepsKeyboard({super.key, required this.child});
+  const _SheetKeepsKeyboard({required this.child});
 
   @override
   Widget build(BuildContext context) => TextFieldTapRegion(child: child);
@@ -300,7 +299,7 @@ class SheetBarButton extends StatelessWidget {
   const SheetBarButton({super.key, required this.action, this.onTap});
 
   @override
-  Widget build(BuildContext context) => SheetKeepsKeyboard(
+  Widget build(BuildContext context) => _SheetKeepsKeyboard(
     child: PrimaryPillButton(
       key: action.key,
       label: action.label,

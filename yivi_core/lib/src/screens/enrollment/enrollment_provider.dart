@@ -85,8 +85,8 @@ class EnrollmentNotifier extends Notifier<EnrollmentState> {
   Future<void> next({required String language}) => _run(() async {
     if (state is! EnrollmentWelcome) return;
     _language = language;
-    // Known now, so every step can say how many steps there are. Once, only
-    // if a biometric is enrolled and the user hasn't chosen.
+    // Known now: whether the Face ID step comes. Once, only if a biometric
+    // is enrolled and the user hasn't chosen.
     final available = await ref.read(biometricAvailableProvider.future);
     if (!ref.mounted) return;
     _offerBiometric =

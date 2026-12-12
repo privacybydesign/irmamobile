@@ -45,10 +45,10 @@ class TabBarLayout {
 }
 
 /// The platter's least width: native has 72.5 in its wider capsule.
-const tabPlatterMinWidth = 69.0;
+const _tabPlatterMinWidth = 69.0;
 
 /// Room on either side of a label in its platter, together (15.5 a side).
-const tabPlatterPadding = 31.0;
+const _tabPlatterPadding = 31.0;
 
 /// The least room on either side of a label, together, once large text
 /// has squeezed the platters: beyond that the labels are cut short.
@@ -102,8 +102,8 @@ TabBarLayout tabBarLayout(List<double> labelWidths, double rowWidth) {
     return lo;
   }
 
-  var least = tabPlatterMinWidth;
-  var padding = tabPlatterPadding;
+  var least = _tabPlatterMinWidth;
+  var padding = _tabPlatterPadding;
   var cap = double.infinity;
   if (!clear(least, padding, cap)) {
     least = largest((v) => clear(v, padding, cap), 0, least);

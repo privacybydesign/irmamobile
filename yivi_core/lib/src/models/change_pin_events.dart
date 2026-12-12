@@ -7,7 +7,7 @@ part "change_pin_events.g.dart";
 
 abstract class ChangePinBaseEvent extends Event {}
 
-@JsonSerializable(fieldRename: FieldRename.snake)
+@JsonSerializable(createFactory: false, fieldRename: FieldRename.snake)
 class ChangePinEvent extends ChangePinBaseEvent implements BridgeEvent {
   @override
   String get wireName => "ChangePinEvent";
@@ -18,8 +18,6 @@ class ChangePinEvent extends ChangePinBaseEvent implements BridgeEvent {
 
   final String newPin;
 
-  factory ChangePinEvent.fromJson(Map<String, dynamic> json) =>
-      _$ChangePinEventFromJson(json);
   @override
   Map<String, dynamic> toJson() => _$ChangePinEventToJson(this);
 }

@@ -34,7 +34,7 @@ class ManualEntryScaffold extends StatelessWidget {
   });
 
   /// The buttons: the sheet's close button is the way out.
-  List<Widget> get _sheetButtons => [
+  List<DocumentFlowButton> get _sheetButtons => [
     DocumentFlowButton(
       key: DocumentFlowButton.primaryKey,
       labelKey: "ui.continue",

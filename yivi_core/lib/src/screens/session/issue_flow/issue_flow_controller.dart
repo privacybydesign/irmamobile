@@ -148,10 +148,6 @@ final class IssueFlowState {
   /// The cards of the finished issuance, on "Success".
   List<Credential>? get added => _last<SuccessStep>()?.cards;
 
-  bool get detailsIssuer => stack.any((s) => s is DetailsIssuerStep);
-
-  bool get website => stack.any((s) => s is WebsiteStep);
-
   /// The issuer's website was opened.
   bool get opened => _last<WebsiteStep>()?.opened ?? false;
 
@@ -161,6 +157,7 @@ final class IssueFlowState {
 
   /// The issuer's pages over the offer: 1 their details, 2 also the
   /// technical details.
+  @visibleForTesting
   int get issuerDepth => stack.whereType<IssuerStep>().length;
 
   /// irmago asks for the PIN now.
@@ -572,16 +569,6 @@ class IssueFlowController extends Notifier<IssueFlowState>
   void chooseOther() {
     stopAdding();
     _set(state.copyWith(stack: const [], direct: false));
-  }
-
-  /// Back to the step before the issuance (the website, the code), to try
-  /// again after a card that does not count came back.
-  void retry() {
-    back();
-    final stack = state.stack;
-    if (stack.lastOrNull is WebsiteStep) {
-      _set(state.copyWith(stack: [...stack]..last = const WebsiteStep()));
-    }
   }
 
   /// Done with a finished issuance: the flow starts over on the root page.

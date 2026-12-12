@@ -41,44 +41,4 @@ void main() {
       expect(zeroWidthSpace.allMatches(result).length, 1);
     });
   });
-
-  group("signatureMessagePreview / truncation", () {
-    test("short message is not truncated", () {
-      const message = "hello";
-      expect(signatureMessageIsTruncated(message), isFalse);
-      expect(signatureMessagePreview(message), message);
-    });
-
-    test("long message is truncated to the preview limit", () {
-      final message = "a" * (maxInlineSignatureMessageLength + 100);
-      expect(signatureMessageIsTruncated(message), isTrue);
-      expect(
-        signatureMessagePreview(message).length,
-        maxInlineSignatureMessageLength,
-      );
-    });
-
-    test("message exactly at the limit is not truncated", () {
-      final message = "a" * maxInlineSignatureMessageLength;
-      expect(signatureMessageIsTruncated(message), isFalse);
-      expect(signatureMessagePreview(message), message);
-    });
-  });
-
-  group("renderableSignatureMessage", () {
-    test("collapsed render of a huge message is bounded and broken", () {
-      final message = "0" * (64 * 1000);
-      final collapsed = renderableSignatureMessage(message);
-
-      // Bounded length: preview limit plus the inserted zero-width spaces.
-      expect(stripBreaks(collapsed).length, maxInlineSignatureMessageLength);
-      expect(collapsed.contains(zeroWidthSpace), isTrue);
-    });
-
-    test("expanded render keeps the full (soft-broken) message", () {
-      final message = "0" * (64 * 1000);
-      final expanded = renderableSignatureMessage(message, expanded: true);
-      expect(stripBreaks(expanded), message);
-    });
-  });
 }

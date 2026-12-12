@@ -646,7 +646,7 @@ void main() {
       );
       await _settle(tester);
       final screen = tester.widget<CallInfoScreen>(find.byType(CallInfoScreen));
-      expect(screen.phoneNumber, "+31201234567");
+      expect(screen.address, "+31201234567");
       expect(screen.otherParty, "Webshop");
       expect(h.browser.opened, isEmpty);
       expect(find.byType(DisclosureFeedbackScreen), findsNothing);

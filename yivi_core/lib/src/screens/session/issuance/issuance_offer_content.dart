@@ -21,7 +21,7 @@ import "../disclosure/more_cue.dart";
 import "../models/issuance_view_model.dart";
 import "../requestor/party_hero.dart";
 import "../requestor/requestor_card.dart";
-import "document_issuance_permission.dart";
+import "document_issuance_data.dart";
 import "issuer_source_line.dart";
 
 /// The question whether to add an [offer]: top to bottom, the offered
@@ -205,7 +205,7 @@ class IssuanceOfferContent extends StatelessWidget {
     final note = this.note;
     final after = this.after;
     return [
-      YouGetLabel(top: top),
+      _YouGetLabel(top: top),
       if (note != null)
         Padding(
           padding: const EdgeInsets.only(bottom: YiviSpace.x12),
@@ -283,10 +283,10 @@ class IssuanceOfferContent extends StatelessWidget {
 }
 
 /// "This goes in your app", above the values of an offer of one card.
-class YouGetLabel extends StatelessWidget {
+class _YouGetLabel extends StatelessWidget {
   final double top;
 
-  const YouGetLabel({super.key, this.top = YiviSpace.x24});
+  const _YouGetLabel({this.top = YiviSpace.x24});
 
   @override
   Widget build(BuildContext context) =>

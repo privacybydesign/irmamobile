@@ -37,7 +37,7 @@ import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document
 import "package:yivi_core/src/screens/error/session_error_screen.dart";
 import "package:yivi_core/src/screens/error/tx_code_lockout_screen.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
-import "package:yivi_core/src/screens/session/issuance/document_issuance_permission.dart";
+import "package:yivi_core/src/screens/session/issuance/document_issuance_data.dart";
 import "package:yivi_core/src/screens/session/issue_flow/issue_sheet.dart";
 import "package:yivi_core/src/screens/session/result/card_pile.dart";
 import "package:yivi_core/src/screens/session/result/issued_flight.dart";

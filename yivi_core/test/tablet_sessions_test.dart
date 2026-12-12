@@ -95,7 +95,7 @@ void main() {
   for (final (name, screen, button) in [
     (
       "the call",
-      const CallInfoScreen(otherParty: "Gemeente", phoneNumber: "+31201234567"),
+      const CallInfoScreen(otherParty: "Gemeente", address: "+31201234567"),
       find.text("Call Gemeente"),
     ),
     (

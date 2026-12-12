@@ -322,9 +322,6 @@ class PillButton extends StatelessWidget {
   final Widget? leading;
   final bool expand;
 
-  /// On a dark picture such as the camera: white text and outline.
-  final bool onDark;
-
   const PillButton({
     super.key,
     required this.label,
@@ -333,7 +330,6 @@ class PillButton extends StatelessWidget {
     this.size = PillSize.regular,
     this.leading,
     this.expand = true,
-    this.onDark = false,
   });
 
   @override
@@ -343,15 +339,9 @@ class PillButton extends StatelessWidget {
     // looked cheap. High contrast keeps the outline.
     final flat =
         style == PillStyle.outlined &&
-        !onDark &&
         palette.isDark &&
         !MediaQuery.highContrastOf(context);
     final (Color fill, Color fg, BorderSide side) = switch (style) {
-      PillStyle.outlined when onDark => (
-        Colors.white.withValues(alpha: 0.08),
-        Colors.white,
-        BorderSide(color: Colors.white.withValues(alpha: 0.7), width: 1.5),
-      ),
       PillStyle.outlined when flat => (
         // Solid, a level above the page or sheet.
         palette.surface,
@@ -362,11 +352,6 @@ class PillButton extends StatelessWidget {
         palette.surface,
         palette.heading,
         BorderSide(color: palette.heading, width: 1.5),
-      ),
-      PillStyle.text when onDark => (
-        Colors.transparent,
-        Colors.white,
-        BorderSide.none,
       ),
       PillStyle.text => (Colors.transparent, palette.heading, BorderSide.none),
       // The light theme's colours in dark mode too.
@@ -430,7 +415,6 @@ class PillButton extends StatelessWidget {
 
 enum SmallPillTone {
   tint,
-  primary,
 
   /// On a tinted strip (a card's notice): the surface colour, its label in
   /// the strip's ink ([SmallPill.ink]).
@@ -492,7 +476,6 @@ class SmallPill extends StatelessWidget {
     final palette = YiviPalette.of(context);
     final (Color fill, Color fg) = switch (tone) {
       SmallPillTone.tint => (palette.tint, palette.link),
-      SmallPillTone.primary => (palette.primary, Colors.white),
       SmallPillTone.onTint => (palette.surface, ink ?? palette.text),
     };
     final pill = Material(
@@ -597,12 +580,9 @@ enum IconButtonLook {
   /// In content: delete on a row, "more", copy, the × that removes an
   /// optional card. A 22 icon in the heading colour (red for danger).
   content,
-
-  /// Over a camera picture or a photo: a dark disc with a white icon.
-  dark,
 }
 
-/// The app's icon button, 44 across, in three looks ([IconButtonLook]). It
+/// The app's icon button, 44 across, in two looks ([IconButtonLook]). It
 /// gives way a little under the finger.
 class YiviIconButton extends StatelessWidget {
   static const double size = 44;
@@ -655,11 +635,6 @@ class YiviIconButton extends StatelessWidget {
     final on = count > 0;
     final a = opacity.clamp(0.0, 1.0);
     final (Color fill, Color ink, BorderSide edge) = switch (look) {
-      IconButtonLook.dark => (
-        Colors.black.withValues(alpha: 0.5),
-        Colors.white,
-        BorderSide(color: Colors.white.withValues(alpha: 0.16)),
-      ),
       _ when on => (
         palette.primary.withValues(alpha: palette.isDark ? 0.22 : 0.12),
         palette.selectedTab,

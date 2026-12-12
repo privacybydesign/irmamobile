@@ -5,7 +5,6 @@ import "package:flutter_svg/flutter_svg.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../../../package_name.dart";
-import "../../../../theme/theme.dart";
 import "../../../../theme/yivi_motion.dart";
 import "../../../../theme/yivi_palette.dart";
 import "../../../../theme/yivi_space.dart";
@@ -116,7 +115,6 @@ class _DrivingLicenceCategoriesTableState
 
   @override
   Widget build(BuildContext context) {
-    final theme = YiviTheme.of(context);
     String t(String key) => context.tr("$_prefix.$key");
 
     final title = t("title");
@@ -148,7 +146,7 @@ class _DrivingLicenceCategoriesTableState
                     curve: Curves.easeInOut,
                     onEnd: _onResized,
                     alignment: Alignment.topCenter,
-                    child: _table(context, theme, t),
+                    child: _table(context, t),
                   ),
                 ),
               if (_collapsible) _summaryRow(context, t),
@@ -177,7 +175,7 @@ class _DrivingLicenceCategoriesTableState
 
   /// The width of the widest category code in the whole table, hidden rows
   /// included, so the columns do not shift when the table expands.
-  double _codeWidth(BuildContext context, YiviThemeData theme) {
+  double _codeWidth(BuildContext context) {
     // The style the code's Text actually renders with: the inherited default
     // text style (font fallback, letter spacing, ...) merged with ours.
     final style = DefaultTextStyle.of(context).style.merge(
@@ -197,12 +195,8 @@ class _DrivingLicenceCategoriesTableState
     return widest.ceilToDouble();
   }
 
-  Widget _table(
-    BuildContext context,
-    YiviThemeData theme,
-    String Function(String) t,
-  ) {
-    final codeWidth = _codeWidth(context, theme);
+  Widget _table(BuildContext context, String Function(String) t) {
+    final codeWidth = _codeWidth(context);
     final disclosure = _disclosure;
     const cellPadding = EdgeInsets.symmetric(vertical: YiviSpace.x4);
     final dateStyle = attributeValueStyle(
@@ -228,7 +222,7 @@ class _DrivingLicenceCategoriesTableState
         row.notHeld ? "-" : value?.value ?? "",
         style: dateStyle.copyWith(
           color: value != null && value.comparison != .none
-              ? _comparisonColor(context, theme, value.comparison)
+              ? _comparisonColor(context, value.comparison)
               : row.notHeld
               ? secondary
               : null,
@@ -251,7 +245,7 @@ class _DrivingLicenceCategoriesTableState
                 ? (isHeld
                       ? AttributeColors.of(context).value
                       : AttributeColors.of(context).eyebrow)
-                : _comparisonColor(context, theme, held.comparison),
+                : _comparisonColor(context, held.comparison),
           ),
         ),
       );
@@ -326,7 +320,6 @@ class _CategoryCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = YiviTheme.of(context);
     final (vehicle, trailer) = vehicleIcons(row.code);
 
     return Row(
@@ -354,7 +347,7 @@ class _CategoryCell extends StatelessWidget {
                 AttributeComparison.none) {
               // A category not held is grey.
               .none when row.notHeld => AttributeColors.of(context).eyebrow,
-              final comparison => _comparisonColor(context, theme, comparison),
+              final comparison => _comparisonColor(context, comparison),
             }),
           ),
         ),
@@ -399,7 +392,6 @@ Widget _icon(String asset, BuildContext context) => SvgPicture.asset(
 
 Color _comparisonColor(
   BuildContext context,
-  YiviThemeData theme,
   AttributeComparison comparison,
 ) => switch (comparison) {
   AttributeComparison.none => AttributeColors.of(context).value,

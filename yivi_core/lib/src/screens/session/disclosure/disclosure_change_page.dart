@@ -582,7 +582,9 @@ class _WhiteCard extends StatelessWidget {
   );
 }
 
-/// One card that is shared, on the change page: its head and its values.
+/// One card that is shared, on the change page: lays out [children] (its
+/// head and its values) as a column. [card] is not read here: it marks the
+/// card for the integration tests' `findCredentialCards`.
 class SharedCardBlock extends StatelessWidget {
   final SelectableCredentialInstance card;
   final List<Widget> children;
@@ -600,8 +602,8 @@ class SharedCardBlock extends StatelessWidget {
   );
 }
 
-/// A card's head on the change page and on the choice pages: its picture (40
-/// wide), its type name in bold and the issuer under it.
+/// A card's head on the change page and on the choice pages: its picture (58
+/// wide, [CardTile.miniWidth]), its type name in bold and the issuer under it.
 class CardHead extends StatelessWidget {
   /// The card picture's width: as big as in the app's other card views
   /// (activity, adding a card).

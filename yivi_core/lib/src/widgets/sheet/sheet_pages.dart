@@ -19,17 +19,7 @@ class SheetPages extends StatefulWidget {
   final List<Widget> pages;
   final VoidCallback onBack;
 
-  /// When the first page is under another one, it moves this far left (not
-  /// 30%) and is dimmed: a page that a whole flow is pushed onto (Welk
-  /// kaartje deel je? under adding a card). Popping back to it takes 300 ms.
-  final double? rootShift;
-
-  const SheetPages({
-    super.key,
-    required this.pages,
-    required this.onBack,
-    this.rootShift,
-  });
+  const SheetPages({super.key, required this.pages, required this.onBack});
 
   /// How long a page slides in or out: as long as a page of the app
   /// ([YiviCupertinoPageTransitionsBuilder]), so a step in a sheet moves as
@@ -257,19 +247,11 @@ class _SheetPageRoute extends PageRoute<void> {
     super.didChangeNext(nextRoute);
   }
 
-  SheetPages? get _pages =>
-      navigator?.context.findAncestorStateOfType<_SheetPagesState>()?.widget;
-
-  /// Back to a first page that a whole flow was pushed onto
-  /// ([SheetPages.rootShift]): quicker, on a curve of its own.
-  bool get toRoot => _pages?.rootShift != null && (below?.isFirst ?? false);
-
   @override
   Duration get transitionDuration => SheetPages.slideDuration;
 
   @override
-  Duration get reverseTransitionDuration =>
-      toRoot ? YiviMotion.standard : SheetPages.slideDuration;
+  Duration get reverseTransitionDuration => SheetPages.slideDuration;
 
   @override
   bool get opaque => true;
@@ -307,29 +289,21 @@ class _SheetPageRoute extends PageRoute<void> {
 /// A route's animation as the pages slide on it, on the curves of the
 /// app's pages ([YiviCupertinoPageTransitionsBuilder]): the page on top
 /// iOS's push curve, the page [under] it its own; linear while a finger
-/// moves the page. Back to a first page that a whole flow was pushed onto
-/// ([SheetPages.rootShift]) both go on the curve of something leaving.
+/// moves the page.
 class _SheetCurve extends Animation<double>
     with AnimationWithParentMixin<double> {
   @override
   final Animation<double> parent;
   final bool under;
   final bool Function() linear;
-  final bool Function() toRoot;
 
-  _SheetCurve(
-    this.parent, {
-    required this.under,
-    required this.linear,
-    required this.toRoot,
-  });
+  _SheetCurve(this.parent, {required this.under, required this.linear});
 
   @override
   double get value {
     final t = parent.value;
     if (t == 0 || t == 1 || linear()) return t;
     final back = parent.status == AnimationStatus.reverse;
-    if (back && toRoot()) return YiviMotion.leave.flipped.transform(t);
     final curve = under
         ? (back ? Curves.easeInToLinear : Curves.linearToEaseOut)
         : (back
@@ -362,11 +336,6 @@ class _SheetPageHostState extends State<_SheetPageHost> {
   NavigatorState? get _navigator => widget.route.navigator;
 
   bool _linear() => BackSwipe.linear(_navigator);
-  bool _toRoot() => widget.route.toRoot;
-  bool _aboveToRoot() {
-    final above = widget.route.above;
-    return above is _SheetPageRoute && above.toRoot;
-  }
 
   /// This page coming in or going out, and a page coming in over it or
   /// going out: each with the fades of what is in one page's bar alone.
@@ -374,13 +343,11 @@ class _SheetPageHostState extends State<_SheetPageHost> {
     widget.animation,
     under: false,
     linear: _linear,
-    toRoot: _toRoot,
   );
   late final _over = _SheetCurve(
     widget.secondary,
     under: true,
     linear: _linear,
-    toRoot: _aboveToRoot,
   );
   late final _ownFades = _fades(_own);
   late final _overFades = _fades(_over);
@@ -462,8 +429,6 @@ class _SheetPageHostState extends State<_SheetPageHost> {
     final moving = top
         ? widget.animation.value < 1 && route.below != null
         : widget.secondary.value < 1;
-    final rootShift = state.widget.rootShift;
-    final atRoot = !top && rootShift != null && route.isFirst;
     final (fadeIn, fadeOut) = top ? _ownFades : _overFades;
     final role = _SheetPageRole(
       top: top,
@@ -471,8 +436,6 @@ class _SheetPageHostState extends State<_SheetPageHost> {
       moving: moving,
       reduce: MediaQuery.disableAnimationsOf(context),
       width: pages.width,
-      shift: atRoot ? rootShift : SheetPages.underShift,
-      dims: atRoot,
       memory: state._memory,
       coming: state._coming,
       fadeIn: fadeIn,
@@ -547,12 +510,6 @@ class _SheetPageRole extends InheritedWidget {
 
   /// The width the pages slide across.
   final double width;
-
-  /// How far this page moves left while one slides in over it.
-  final double shift;
-
-  /// This page darkens while one slides in over it.
-  final bool dims;
   final Map<Object, Object?> memory;
 
   /// See [SheetPageInfo.coming].
@@ -607,8 +564,6 @@ class _SheetPageRole extends InheritedWidget {
     required this.moving,
     required this.reduce,
     required this.width,
-    this.shift = SheetPages.underShift,
-    this.dims = false,
     required this.memory,
     required this.coming,
     required this.fadeIn,
@@ -644,36 +599,17 @@ class _SheetPageRole extends InheritedWidget {
       );
     }
     // Always the same widgets, whatever the page is doing: only their
-    // colour and dim change. A wrapper that came and went (the sheet's
-    // colour while sliding in, the dim while under) would rebuild the page
-    // from scratch at the end of every slide, restarting what it animates
-    // (the card on "Success" dropping in twice) and losing its scroll.
-    return Stack(
-      fit: StackFit.passthrough,
-      children: [
-        _Slide(
-          animation: animation,
-          from: top ? 1 : 0,
-          to: top ? 0 : -shift,
-          // The top page covers the one under it, which only moves part of
-          // the way: it has the sheet's own colour.
-          child: _SheetColoured(coloured: top && moving, child: child),
-        ),
-        Positioned.fill(
-          child: IgnorePointer(
-            child: dims && !top
-                ? AnimatedBuilder(
-                    animation: animation,
-                    builder: (context, _) => ColoredBox(
-                      color: sheetDim.withValues(
-                        alpha: sheetDim.a * animation.value,
-                      ),
-                    ),
-                  )
-                : const SizedBox.shrink(),
-          ),
-        ),
-      ],
+    // colour changes. A wrapper that came and went (the sheet's colour while
+    // sliding in) would rebuild the page from scratch at the end of every
+    // slide, restarting what it animates (the card on "Success" dropping in
+    // twice) and losing its scroll.
+    return _Slide(
+      animation: animation,
+      from: top ? 1 : 0,
+      to: top ? 0 : -SheetPages.underShift,
+      // The top page covers the one under it, which only moves part of
+      // the way: it has the sheet's own colour.
+      child: _SheetColoured(coloured: top && moving, child: child),
     );
   }
 
@@ -681,7 +617,7 @@ class _SheetPageRole extends InheritedWidget {
   double get slidOffset {
     if (reduce) return 0;
     final t = animation.value;
-    return top ? 1 - t : -t * shift;
+    return top ? 1 - t : -t * SheetPages.underShift;
   }
 
   /// How the title of this page shows with Reduce motion: fading in on
@@ -698,8 +634,6 @@ class _SheetPageRole extends InheritedWidget {
       moving != old.moving ||
       reduce != old.reduce ||
       width != old.width ||
-      shift != old.shift ||
-      dims != old.dims ||
       otherKey != old.otherKey;
 }
 

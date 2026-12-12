@@ -2,7 +2,6 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../models/session_state.dart";
 import "../screens/session/models/disclosure_plan_view.dart";
-import "last_shared_provider.dart";
 import "session_state_provider.dart";
 
 /// What the user picked in the request of session [sessionId]. A card issued
@@ -121,18 +120,3 @@ final fixedChoicesProvider =
     NotifierProvider.family<FixedChoicesNotifier, List<int>?, int>(
       (sessionId) => FixedChoicesNotifier(sessionId),
     );
-
-/// The request of [sessionId] with the user's selection and what was shared
-/// before worked out ([resolve]); null while there is no plan.
-final chosenProvider = Provider.autoDispose.family<Chosen?, int>((
-  ref,
-  sessionId,
-) {
-  final plan = ref.watch(sessionStateProvider(sessionId)).value?.disclosurePlan;
-  if (plan == null) return null;
-  return resolve(
-    plan,
-    ref.watch(disclosureSelectionProvider(sessionId)),
-    sharesOf: ref.watch(sharesOfProvider(sessionId)),
-  );
-});

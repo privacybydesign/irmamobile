@@ -31,22 +31,6 @@ class DebugHelper {
     ''';
   }
 
-  static String signingSessionRequest() {
-    return '''
-      {
-        "@context": "https://irma.app/ld/request/signature/v2",
-        "message": "Ik geef hierbij toestemming aan Partij A om mijn gegevens uit te wisselen met Partij B. Deze toestemming is geldig tot 1 juni 2019.",
-        "disclose": [
-          [
-            [
-              "pbdf.sidn-pbdf.irma.pseudonym"
-            ]
-          ]
-        ]
-      }
-    ''';
-  }
-
   String _issuanceSessionRequest(List<String> credentialsJson) {
     return '''
       {

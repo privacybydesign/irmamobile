@@ -13,7 +13,7 @@ import "scene_motion.dart";
 /// The shadows and the floor of the stage, in one place so they can be
 /// tuned in a minute. The canvas's defaults (its sliders under "The chip
 /// page, in its sheet").
-abstract final class StageShadows {
+abstract final class _StageShadows {
   /// How dark a shadow is at its middle, in light mode; dark mode doubles
   /// it on black.
   static const double strength = 0.22;
@@ -41,7 +41,7 @@ abstract final class StageShadows {
 /// shrunk) by that many sigmas, each adding an equal share of [color], so
 /// its edge falls off as a blur's does: the steps are the normal
 /// distribution's quantiles.
-void paintSoftly(
+void _paintSoftly(
   Canvas canvas,
   Color color,
   List<double> steps,
@@ -58,22 +58,22 @@ void paintSoftly(
   }
 }
 
-/// [paintSoftly]'s steps for a large soft edge (the shadows), and for a
+/// [_paintSoftly]'s steps for a large soft edge (the shadows), and for a
 /// small one.
-const softSteps = <double>[
+const _softSteps = <double>[
   1.96, 1.4395, 1.1503, 0.9346, 0.7554, 0.5978, 0.4538, 0.3186, 0.1891, //
   0.0627, -0.0627, -0.1891, -0.3186, -0.4538, -0.5978, -0.7554, -0.9346,
   -1.1503, -1.4395, -1.96,
 ];
-const fineSteps = <double>[1.383, 0.6745, 0.2104, -0.2104, -0.6745, -1.383];
+const _fineSteps = <double>[1.383, 0.6745, 0.2104, -0.2104, -0.6745, -1.383];
 
-/// A filled shape with a soft edge, as [paintSoftly] gives one, but each
+/// A filled shape with a soft edge, as [_paintSoftly] gives one, but each
 /// pixel drawn once: the rings between one step's shape ([at], null where
 /// it has shrunk to nothing) and the next, each with as much of [color] as
 /// the steps over it add up to. Many faint layers one over the other would
 /// each be rounded to the screen's colours on their own, and their errors
 /// add up: a faint shadow turns blue.
-void paintSoftShape(
+void _paintSoftShape(
   Canvas canvas,
   Color color,
   List<double> steps,
@@ -105,13 +105,13 @@ void paintSoftShape(
 }
 
 /// A disc at [c] of [radius], its edge softened by [sigma].
-void paintSoftCircle(
+void _paintSoftCircle(
   Canvas canvas,
   Offset c,
   double radius,
   Color color,
   double sigma,
-) => paintSoftShape(canvas, color, fineSteps, (k) {
+) => _paintSoftShape(canvas, color, _fineSteps, (k) {
   final r = radius + k * sigma;
   return r > 0
       ? RRect.fromRectXY(Rect.fromCircle(center: c, radius: r), r, r)
@@ -168,8 +168,8 @@ class StageLook {
 
   /// What shadows are made of.
   Color get shadow => dark
-      ? const Color(0xFF000000).withValues(alpha: StageShadows.darkStrength)
-      : const Color(0xFF142846).withValues(alpha: StageShadows.strength);
+      ? const Color(0xFF000000).withValues(alpha: _StageShadows.darkStrength)
+      : const Color(0xFF142846).withValues(alpha: _StageShadows.strength);
 
   /// The track of the ring on the drawn screen, and its ink.
   Color get track => dark ? const Color(0xFF1B2A3A) : const Color(0xFFDCEAF6);
@@ -297,7 +297,7 @@ class DocumentStagePainter extends CustomPainter {
       ..rotateX(90 * degree);
     final s = plane.storage;
     final width = size.width * StageScene.unitsPerPoint;
-    final radius = 190 * p[Pose.fls] * StageShadows.floorSize;
+    final radius = 190 * p[Pose.fls] * _StageShadows.floorSize;
     // Half its width in the picture. A pool wider than the picture is made
     // as wide as the picture; one that would run over a side is moved in
     // from that side, so a close view of one end of the stage still has the
@@ -316,7 +316,7 @@ class DocumentStagePainter extends CustomPainter {
       plane..scaleByDouble(radius * fits, 170 / 190 * radius * fits, 1, 1),
     );
     final color = look.floor.withValues(
-      alpha: look.floor.a * StageShadows.floorStrength,
+      alpha: look.floor.a * _StageShadows.floorStrength,
     );
     canvas.drawCircle(
       Offset.zero,
@@ -352,7 +352,7 @@ class DocumentStagePainter extends CustomPainter {
     final r = shape.outerRect;
     final rx = shape.tlRadiusX, ry = shape.tlRadiusY;
     enterPlane(canvas, plane);
-    paintSoftShape(canvas, color, sigma > 0.05 ? softSteps : const [0], (k) {
+    _paintSoftShape(canvas, color, sigma > 0.05 ? _softSteps : const [0], (k) {
       final du = k * su, dv = k * sv;
       if (r.width + 2 * du <= 0 || r.height + 2 * dv <= 0) return null;
       return RRect.fromRectXY(
@@ -393,9 +393,9 @@ class DocumentStagePainter extends CustomPainter {
     final doc = scene.document;
     final cw = doc.standWidth, ch = doc.standHeight, q = doc.quarter;
     final sD = math.sin(p[Pose.drx] * degree);
-    const sx = StageShadows.lightSide,
-        sw = StageShadows.width,
-        sd = StageShadows.depth;
+    const sx = _StageShadows.lightSide,
+        sw = _StageShadows.width,
+        sd = _StageShadows.depth;
 
     // As wide as it is in the floor's plane now.
     double fw, fdp, off = 0;
@@ -429,7 +429,7 @@ class DocumentStagePainter extends CustomPainter {
       // the picture, the two throw one shadow: the device's, as wide as the
       // pair (see [_paintDeviceShadow]).
       clamp01(p[Pose.da]) * (1 - _pairShadow(m, p)),
-      StageShadows.softness * p[Pose.zoom] * across,
+      _StageShadows.softness * p[Pose.zoom] * across,
     );
   }
 
@@ -457,9 +457,9 @@ class DocumentStagePainter extends CustomPainter {
     if (p[Pose.pa] * share <= 0.004) return;
     final sP = math.sin(p[Pose.prx] * degree),
         sD = math.sin(p[Pose.drx] * degree);
-    const sx = StageShadows.lightSide,
-        sw = StageShadows.width,
-        sd = StageShadows.depth;
+    const sx = _StageShadows.lightSide,
+        sw = _StageShadows.width,
+        sd = _StageShadows.depth;
     final hz = scene.hoverHeight;
     final high = 1 + sP * clamp01((-p[Pose.py] - hz) / hz) * 1.1;
     // With the document pressed against its back: the pair's one shadow,
@@ -489,7 +489,7 @@ class DocumentStagePainter extends CustomPainter {
       own + pair,
       0.5 - 0.3 * sP,
       clamp01(p[Pose.pa]) * share / (high * high),
-      StageShadows.softness * high * sw * high * p[Pose.zoom],
+      _StageShadows.softness * high * sw * high * p[Pose.zoom],
     );
   }
 
@@ -542,7 +542,7 @@ class DocumentStagePainter extends CustomPainter {
     );
   }
 
-  /// A rounded slab with its top left at ([x], [y]).
+  /// A rounded slab filling [rect].
   static void _slab(Canvas canvas, Rect rect, double radius, Color color) =>
       canvas.drawRRect(
         RRect.fromRectAndRadius(rect, Radius.circular(radius)),
@@ -565,7 +565,7 @@ class DocumentStagePainter extends CustomPainter {
       plane,
       RRect.fromRectAndRadius(rect, const Radius.circular(10)),
       shadow.withValues(alpha: math.min(1, shadow.a * 1.6) * opacity),
-      StageShadows.softness * 0.6 * zoom,
+      _StageShadows.softness * 0.6 * zoom,
     );
   }
 
@@ -804,8 +804,6 @@ class DocumentStagePainter extends CustomPainter {
     paintCover();
   }
 
-  /// The device's matrix at [p]: its place, its lean, its turn about its
-  /// upright axis, and how far it is laid back.
   /// A square in the picture round the origin of [at], wide enough for
   /// something [size] across (its diagonal) in any turn: a fading layer's
   /// bounds, so it is no larger than what fades.
@@ -1146,7 +1144,7 @@ class DocumentStagePainter extends CustomPainter {
       (screen.height - 190 * scale) / 2,
     );
     canvas.scale(scale);
-    paintSelfiePerson(canvas);
+    _paintSelfiePerson(canvas);
     canvas.restore();
     canvas.drawOval(
       Rect.fromLTWH(
@@ -1284,7 +1282,7 @@ class DocumentStagePainter extends CustomPainter {
         ..translateByDouble(-pivot.dx - hw / 2, -pivot.dy - hh / 2, 0, 1)
         ..scaleByDouble(sb, sb, 1, 1),
     );
-    paintFacePerson(
+    _paintFacePerson(
       canvas,
       // Redrawn in 60 steps of the turn, as the canvas does; each step's
       // outlines are made once.
@@ -1353,7 +1351,7 @@ class DocumentStagePainter extends CustomPainter {
   /// it the waves while waiting, the percentage while reading, the check
   /// when done.
   void _paintRing(Canvas canvas, StagePose p) {
-    paintProgressRing(
+    _paintProgressRing(
       canvas,
       progress: clamp01(p[Pose.p]),
       done: clamp01(p[Pose.ok]),
@@ -1413,7 +1411,7 @@ class DocumentStagePainter extends CustomPainter {
     if (touch > 0) {
       final at = Offset(screen.width / 2, screen.height - 21);
       final r = 14 * (1.25 - 0.4 * down);
-      paintSoftCircle(
+      _paintSoftCircle(
         canvas,
         at.translate(0, 2),
         r,
@@ -1623,7 +1621,7 @@ void paintCheckBadge(
   bool shadow = true,
 }) {
   if (shadow) {
-    paintSoftCircle(
+    _paintSoftCircle(
       canvas,
       Offset(0, 2 * radius / 13),
       radius,
@@ -1672,7 +1670,7 @@ final Path _ringTick = Path()
 /// the green arc at [progress], the waves (opacity [waves]), the percentage
 /// ([write], opacity [percent]) and the check ([done]). [stroke] is the
 /// width of the track and the arc.
-void paintProgressRing(
+void _paintProgressRing(
   Canvas canvas, {
   required double progress,
   required double done,
@@ -1795,7 +1793,7 @@ class StageRing {
   final double stroke;
   final double fontSize;
 
-  /// As [paintProgressRing].
+  /// As [_paintProgressRing].
   final double progress;
   final double done;
   final double waves;
@@ -1819,7 +1817,7 @@ class StageRingPainter extends CustomPainter {
       r.middle.dy - r.diameter / 2,
     );
     canvas.scale(r.diameter / 46);
-    paintProgressRing(
+    _paintProgressRing(
       canvas,
       progress: r.progress,
       done: r.done,
@@ -1891,7 +1889,7 @@ class _HeadPaths {
 /// Without a layer: the fade towards the chest is in the fills of the two
 /// things there, the skin (cut off under the top) and the top; only a
 /// person not fully there yet ([opacity] under 1) takes one.
-void paintFacePerson(
+void _paintFacePerson(
   Canvas canvas,
   HeadShape shape, {
   required double opacity,
@@ -1965,7 +1963,7 @@ void paintFacePerson(
     // The soft band, 76 by 20 softened by 3, cut to the head.
     canvas.save();
     canvas.clipPath(paths.skin);
-    paintSoftShape(canvas, color.withValues(alpha: bandOpacity), softSteps, (
+    _paintSoftShape(canvas, color.withValues(alpha: bandOpacity), _softSteps, (
       k,
     ) {
       final g = 3 * k;
@@ -1984,7 +1982,7 @@ void paintFacePerson(
     final line = paths.profile;
     // The glow: the outline 3.2 wide softened by 2.5 (as a blur of it
     // falls off: at most 48% strong, on the line), then the line itself.
-    paintSoftly(canvas, color.withValues(alpha: 0.9 * 0.478 * glow), _glow, (
+    _paintSoftly(canvas, color.withValues(alpha: 0.9 * 0.478 * glow), _glow, (
       width,
       paint,
     ) {
@@ -2034,7 +2032,7 @@ final Path _brow = Path()
 
 /// The selfie camera's picture of the person from the front, on an 88 by
 /// 190 grid.
-void paintSelfiePerson(Canvas canvas) {
+void _paintSelfiePerson(Canvas canvas) {
   Paint fill(int c) => Paint()..color = Color(c);
   Paint line(int c, double w) => Paint()
     ..style = PaintingStyle.stroke
@@ -2181,7 +2179,7 @@ class StageCoverPainter extends CustomPainter {
         (box.height - 190 * scale) / 2,
       );
       canvas.scale(scale);
-      paintSelfiePerson(canvas);
+      _paintSelfiePerson(canvas);
       canvas.restore();
       canvas.drawOval(
         Rect.fromLTWH(

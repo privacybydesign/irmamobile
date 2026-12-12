@@ -16,7 +16,7 @@ import "../widgets/enrollment_page.dart";
 import "../widgets/enrollment_point_row.dart";
 import "../widgets/enrollment_sheet_hero.dart";
 
-/// Step 1, "Before you start": the terms of use and the privacy policy, each
+/// The terms, "Before you start": the terms of use and the privacy policy, each
 /// a row that opens it in a sheet (in short, and the full text online), and
 /// Accept and continue, which accepts the terms. The privacy policy is only
 /// there to read.
@@ -60,14 +60,14 @@ class EnrollmentTermsScreen extends ConsumerWidget {
               icon: Icons.description_outlined,
               titleKey: "enrollment.terms.terms_row_title",
               textKey: "enrollment.terms.terms_row_text",
-              onTap: () => showLegalSheet(context, LegalDocument.terms),
+              onTap: () => _showLegalSheet(context, LegalDocument.terms),
             ),
             _DocumentRow(
               key: const Key("enrollment_privacy_open"),
               icon: Icons.verified_user_outlined,
               titleKey: "enrollment.terms.privacy_row_title",
               textKey: "enrollment.terms.privacy_row_text",
-              onTap: () => showLegalSheet(context, LegalDocument.privacy),
+              onTap: () => _showLegalSheet(context, LegalDocument.privacy),
             ),
           ],
         ),
@@ -135,7 +135,7 @@ enum LegalDocument { terms, privacy }
 
 /// [document] in the app's sheet: in short at the top, then a way to the
 /// full text, online on yivi.app (the version that is accepted).
-Future<void> showLegalSheet(BuildContext context, LegalDocument document) =>
+Future<void> _showLegalSheet(BuildContext context, LegalDocument document) =>
     showSheet<void>(
       context: context,
       builder: (context) => _LegalSheet(document: document),
@@ -241,7 +241,7 @@ class _LegalSheet extends ConsumerWidget {
                   size: 18,
                   color: palette.link,
                 ),
-                onTap: () => browserOf(context).openLink(url),
+                onTap: () => browserOf(context).openInApp(url),
               ),
             ],
           ),

@@ -361,7 +361,6 @@ class IrmaRepository {
               int.tryParse(packageInfo.buildNumber) ?? minimumBuild;
 
           return VersionInformation(
-            availableVersion: minimumBuild,
             requiredVersion: minimumBuild,
             currentVersion: currentBuild,
           );

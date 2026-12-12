@@ -27,8 +27,6 @@ import "document_scan_host.dart";
 class DocumentSheetStep extends ConsumerStatefulWidget {
   final DocumentType type;
 
-  /// What the progress tag names: the request, or the card being added.
-
   /// Back from the instruction, to the details.
   final VoidCallback onBack;
 

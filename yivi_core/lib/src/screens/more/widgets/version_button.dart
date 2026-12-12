@@ -40,7 +40,7 @@ class _VersionButtonState extends State<VersionButton> {
       fontWeight: FontWeight.w600,
     );
 
-    void showSnackbar(String translationKey) =>
+    void toast(String translationKey) =>
         showAppToast(context, context.tr(translationKey), overTabBar: true);
 
     void onTap() async {
@@ -51,9 +51,9 @@ class _VersionButtonState extends State<VersionButton> {
 
         final inDeveloperMode = await repo.getDeveloperMode().first;
         if (inDeveloperMode) {
-          showSnackbar("more_tab.developer_mode_already_enabled");
+          toast("more_tab.developer_mode_already_enabled");
         } else {
-          showSnackbar("more_tab.developer_mode_enabled");
+          toast("more_tab.developer_mode_enabled");
           repo.setDeveloperMode(true);
         }
       }

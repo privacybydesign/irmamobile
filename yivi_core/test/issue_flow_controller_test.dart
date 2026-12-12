@@ -502,15 +502,6 @@ void main() {
       expect(f.s.direct, isFalse);
       expect(f.waiting, isNull);
     });
-
-    test("retry after a card that does not count: the website again, not "
-        "opened", () async {
-      final f = await _withSession(5, SessionStatus.requestPermission);
-      f.c.retry();
-      expect(f.dismissed, [5]);
-      expect(f.steps, [DetailsStep, WebsiteStep]);
-      expect(f.s.opened, isFalse);
-    });
   });
 
   group("the sheet gone", () {

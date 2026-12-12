@@ -4,18 +4,19 @@ import "../../theme/yivi_tone.dart";
 import "../../util/i18n.dart";
 import "../../widgets/bars/action_bar.dart";
 import "../../widgets/feedback/status_screen.dart";
+import "repository.dart";
 
 class RootedWarningScreen extends StatelessWidget {
-  final VoidCallback? onAcceptRiskButtonPressed;
+  /// What the risk is: a rooted device, or an untrusted environment. The
+  /// screen explains it in its own words.
+  final DeviceRisk risk;
 
-  /// What the risk is, in its own words: a rooted device, or an untrusted
-  /// environment (see [DeviceRisk]).
-  final String explanationTranslationKey;
+  final VoidCallback onAccept;
 
   const RootedWarningScreen({
     super.key,
-    this.onAcceptRiskButtonPressed,
-    this.explanationTranslationKey = "rooted_warning.explanation",
+    required this.risk,
+    required this.onAccept,
   });
 
   @override
@@ -24,11 +25,11 @@ class RootedWarningScreen extends StatelessWidget {
       icon: Icons.gpp_maybe_rounded,
       tone: YiviTone.warning,
       title: context.tr("rooted_warning.title"),
-      message: context.tr(explanationTranslationKey),
+      message: context.tr(risk.explanationTranslationKey),
       actions: ActionBar.single(
         key: const Key("warning_screen_accept_button"),
         label: context.tr("rooted_warning.accept_risk"),
-        onTap: () => onAcceptRiskButtonPressed?.call(),
+        onTap: onAccept,
       ),
     );
   }

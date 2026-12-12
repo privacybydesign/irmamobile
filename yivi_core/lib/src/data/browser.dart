@@ -46,10 +46,6 @@ class Browser {
     }
   }
 
-  /// Opens a link (a markdown link, a More tile, the trust sheet) in the
-  /// in-app browser.
-  Future<void> openLink(String url) => openInApp(url);
-
   /// Drive an OpenID4VCI authorization-code flow through an
   /// `ASWebAuthenticationSession` (iOS) / Chrome Custom Tab + activity callback
   /// (Android). The OAuth `redirect_uri` is the universal link

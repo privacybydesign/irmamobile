@@ -12,12 +12,12 @@ import "../../../util/i18n.dart";
 import "../../../widgets/bars/action_bar.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
+import "../../../widgets/feedback/app_toast.dart";
 import "../../../widgets/feedback/spinner.dart";
 import "../../../widgets/surfaces/inset_group.dart";
 import "../../error/error_screen.dart";
 import "../../pin/yivi_pin_screen.dart";
 import "../debug_schemes.dart";
-import "../util/snackbar.dart";
 import "../widgets/active_indicator.dart";
 
 class SchemeManagerDetailScreen extends ConsumerWidget {
@@ -79,7 +79,7 @@ class SchemeManagerDetailScreen extends ConsumerWidget {
       );
     } else {
       if (!context.mounted) return;
-      showSnackbar(
+      showAppToast(
         context,
         event is AuthenticationFailedEvent
             ? context.tr("debug.scheme_management.verify_pin.failed", {
@@ -105,7 +105,7 @@ class SchemeManagerDetailScreen extends ConsumerWidget {
     if (!context.mounted) return;
 
     final navigator = Navigator.of(context);
-    showSnackbar(
+    showAppToast(
       context,
       context.tr("debug.scheme_management.activating", {
         "scheme": schemeManagerId,
@@ -134,7 +134,7 @@ class SchemeManagerDetailScreen extends ConsumerWidget {
       );
     } else {
       if (!context.mounted) return;
-      showSnackbar(
+      showAppToast(
         context,
         context.tr("debug.scheme_management.activate_success", {
           "scheme": schemeManagerId,
@@ -150,7 +150,7 @@ class SchemeManagerDetailScreen extends ConsumerWidget {
     Navigator.of(context).pop();
 
     if (!context.mounted) return;
-    showSnackbar(
+    showAppToast(
       context,
       context.tr("debug.scheme_management.remove", {"scheme": schemeManagerId}),
     );
