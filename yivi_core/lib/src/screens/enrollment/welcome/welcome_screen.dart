@@ -51,9 +51,9 @@ class WelcomeScreenState extends State<WelcomeScreen>
 
   void _coverChanged(AnimationStatus status) {
     if (status == AnimationStatus.reverse && _flight.value > 0) {
-      _flight.animateBack(0, duration: _in, curve: const Cubic(.2, .6, .5, 1));
+      _flight.animateBack(0, duration: _in, curve: _inCurve);
     } else if (status == AnimationStatus.forward && _flight.value < 1) {
-      _flight.animateTo(1, duration: _out, curve: const Cubic(.5, 0, .8, .4));
+      _flyOut();
     }
   }
 
@@ -64,15 +64,18 @@ class WelcomeScreenState extends State<WelcomeScreen>
     super.dispose();
   }
 
+  /// The cards flying out, gathering speed; back in, settling.
+  static const _outCurve = Cubic(.5, 0, .8, .4);
+  static const _inCurve = Cubic(.2, .6, .5, 1);
+
+  TickerFuture _flyOut() =>
+      _flight.animateTo(1, duration: _out, curve: _outCurve);
+
   /// Get started: the cards fly out first, then on to the terms.
   Future<void> start() async {
     if (_flight.isAnimating) return;
     if (!motionStill(context)) {
-      await _flight.animateTo(
-        1,
-        duration: _out,
-        curve: const Cubic(.5, 0, .8, .4),
-      );
+      await _flyOut();
     }
     if (mounted) widget.onContinue();
   }

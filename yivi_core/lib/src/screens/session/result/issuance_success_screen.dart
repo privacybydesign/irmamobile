@@ -227,6 +227,9 @@ class _IssuanceReceivedState extends State<IssuanceReceived> {
 /// Settles into place: drops in from above with a slight tilt. Not when
 /// [still] (the cards fly in themselves).
 class _Arrive extends StatelessWidget {
+  /// How long the card takes to drop into its place, past it and back.
+  static const _drop = Duration(milliseconds: 700);
+
   final bool still;
   final Widget child;
 
@@ -237,7 +240,7 @@ class _Arrive extends StatelessWidget {
     final reduceMotion = still || MediaQuery.disableAnimationsOf(context);
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: reduceMotion ? 1 : 0, end: 1),
-      duration: const Duration(milliseconds: 700),
+      duration: _drop,
       curve: Curves.easeOutBack,
       builder: (context, t, child) => Opacity(
         opacity: t.clamp(0.0, 1.0),

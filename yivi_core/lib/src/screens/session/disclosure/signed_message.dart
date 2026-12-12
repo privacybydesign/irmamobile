@@ -192,7 +192,7 @@ class _ReadAll extends StatelessWidget {
 
 /// The whole message in a sheet of its own ("The message"), from the cut
 /// message at [from] on the share screen or the done screen: the quote grows
-/// from its place into the sheet's (420 ms), and shrinks back into it when
+/// from its place into the sheet's ([YiviMotion.page]), and shrinks back into it when
 /// the sheet closes.
 Future<void> showSignedMessageSheet({
   required BuildContext context,
@@ -202,7 +202,6 @@ Future<void> showSignedMessageSheet({
 }) {
   final into = GlobalKey(debugLabel: "message_sheet_quote");
   final titleKey = GlobalKey(debugLabel: "message_sheet_title");
-  const flight = Duration(milliseconds: 420);
 
   void fly({required bool opening}) {
     final source = from;
@@ -213,7 +212,7 @@ Future<void> showSignedMessageSheet({
       from: opening ? source : into,
       to: Flight.boxOf(opening ? into : source),
       keys: const [FlightKey(0, FlightKey.start), FlightKey(1, FlightKey.end)],
-      duration: flight,
+      duration: YiviMotion.page,
       curve: YiviMotion.ease,
       hide: [source, into],
       copy: (context, frame) => ClipRect(

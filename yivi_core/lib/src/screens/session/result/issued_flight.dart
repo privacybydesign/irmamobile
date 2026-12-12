@@ -2,7 +2,6 @@ import "dart:math" as math;
 
 import "package:material_ui/material_ui.dart";
 
-import "../../../theme/yivi_motion.dart";
 import "../../../util/laid_out_box.dart";
 import "../../../widgets/flight/flight.dart";
 
@@ -14,7 +13,7 @@ class IssuedFlight {
   IssuedFlight._();
 
   /// One card's flight.
-  static const duration = Duration(milliseconds: 560);
+  static const duration = Flight.carryShort;
 
   /// Before the first card leaves.
   static const _wait = Duration(milliseconds: 40);
@@ -85,7 +84,6 @@ class IssuedFlight {
         ],
         duration: duration,
         delay: _wait + stagger * n,
-        curve: YiviMotion.carry,
         hide: [pair.to.key, pair.from.key],
         z: 8 + pair.to.z,
         copy: (context, frame) => SizedBox.fromSize(

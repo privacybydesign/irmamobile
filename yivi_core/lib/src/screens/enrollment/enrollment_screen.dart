@@ -264,7 +264,7 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
         // PIN, then it's done, and Continue goes into the app.
         _FadePage(
           key: const ValueKey("done"),
-          duration: const Duration(milliseconds: 560),
+          duration: enrollmentDoneFadeDuration,
           child: PopScope(
             canPop: false,
             child: EnrollmentDonePage(
@@ -390,35 +390,16 @@ class _FadePage extends Page<void> {
 
 /// Builds from the page it has now, not the one it was made with: the done
 /// page turns ready while it is on screen.
-class _FadeRoute extends PageRoute<void> {
+class _FadeRoute extends EnrollmentRoute {
   _FadeRoute(_FadePage page) : super(settings: page);
 
   _FadePage get _page => settings as _FadePage;
 
   @override
-  Duration get transitionDuration => _page.duration;
+  Duration get duration => _page.duration;
 
   @override
-  Duration get reverseTransitionDuration => _page.duration;
-
-  @override
-  bool get opaque => true;
-
-  @override
-  bool get maintainState => true;
-
-  @override
-  Color? get barrierColor => null;
-
-  @override
-  String? get barrierLabel => null;
-
-  @override
-  Widget buildPage(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-  ) => _page.child;
+  Widget get child => _page.child;
 
   @override
   Widget buildTransitions(
@@ -431,7 +412,7 @@ class _FadeRoute extends PageRoute<void> {
     children: [
       // The page colour over the step: the step going.
       FadeTransition(
-        opacity: CurveTween(curve: const Interval(0, 0.4)).animate(animation),
+        opacity: CurveTween(curve: enrollmentOldOut).animate(animation),
         child: ColoredBox(color: YiviPalette.of(context).background),
       ),
       FadeTransition(

@@ -22,6 +22,9 @@ const enrollmentLockHeroTag = "enrollment_lock";
 /// so the dots of the PIN don't fly into the tile when that step comes in.
 const enrollmentBiometricHeroTag = "enrollment_biometric";
 
+/// How long the done page takes to fade in over the last step.
+const enrollmentDoneFadeDuration = Duration(milliseconds: 560);
+
 /// The last page: the app is set up, then done. The lock from the PIN is in
 /// the middle and its own ring is the progress: an arc fills it while the
 /// app sets up ("Setting up your app"). Once [ready], the arc closes, the
@@ -60,8 +63,21 @@ class _EnrollmentDonePageState extends State<EnrollmentDonePage>
   /// The way to done: the fill, the check, the ripple and the text.
   late final _reveal = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1300),
+    duration: _revealDuration,
   );
+  static const _revealDuration = Duration(milliseconds: 1300);
+
+  /// While the account is set up, the ring fills on [_progressCurve] to
+  /// [_progressHold] over [_progressDuration]; once it is, it closes in
+  /// [_closeDuration].
+  static const _progressHold = 0.86;
+  static const _progressDuration = Duration(milliseconds: 1700);
+  static const _progressCurve = Cubic(0.25, 0.6, 0.3, 1);
+  static const _closeDuration = Duration(milliseconds: 220);
+
+  /// Where in [_reveal] the line under "You're all set" comes in, and
+  /// Continue with it.
+  static const _leadStart = 0.5;
 
   var _finishing = false;
 
@@ -76,9 +92,9 @@ class _EnrollmentDonePageState extends State<EnrollmentDonePage>
     // never quite closes on its own.
     unawaited(
       _progress.animateTo(
-        0.86,
-        duration: const Duration(milliseconds: 1700),
-        curve: const Cubic(0.25, 0.6, 0.3, 1),
+        _progressHold,
+        duration: _progressDuration,
+        curve: _progressCurve,
       ),
     );
     // Already set up (during Face ID): done once the page is there.
@@ -117,14 +133,14 @@ class _EnrollmentDonePageState extends State<EnrollmentDonePage>
     if (!mounted) return;
     await _progress.animateTo(
       1,
-      duration: const Duration(milliseconds: 220),
+      duration: _closeDuration,
       curve: Curves.easeOut,
     );
     if (!mounted) return;
     Haptics.success();
     // Continue comes in with the line under "You're all set".
     void said() {
-      if (_reveal.value < 0.5) return;
+      if (_reveal.value < _leadStart) return;
       _reveal.removeListener(said);
       widget.onRevealed?.call();
     }
@@ -163,7 +179,7 @@ class _EnrollmentDonePageState extends State<EnrollmentDonePage>
       builder: (context, _) {
         final done = _reveal.value > 0.3;
         final lead = const Interval(
-          0.5,
+          _leadStart,
           1,
           curve: YiviMotion.ease,
         ).transform(_reveal.value);

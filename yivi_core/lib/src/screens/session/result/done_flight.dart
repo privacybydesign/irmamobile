@@ -1,6 +1,5 @@
 import "package:material_ui/material_ui.dart";
 
-import "../../../theme/yivi_motion.dart";
 import "../../../util/laid_out_box.dart";
 import "../../../widgets/flight/flight.dart";
 
@@ -12,6 +11,20 @@ import "../../../widgets/flight/flight.dart";
 /// to the done screen's.
 class DoneFlight {
   DoneFlight._();
+
+  /// One card's flight (and the message's, and the logo's).
+  static const duration = Flight.carryShort;
+
+  /// Before the first card leaves, and after each card the next.
+  static const _wait = Duration(milliseconds: 60);
+  static const _stagger = Duration(milliseconds: 70);
+
+  /// The logo's flight to the PIN on the way: quicker than the cards', as it
+  /// has less far to go and the PIN is waiting for it.
+  static const logoToPin = Duration(milliseconds: 480);
+
+  /// When the last of [n] cards has landed, from [land].
+  static Duration landedAfter(int n) => _wait + _stagger * (n - 1) + duration;
 
   static _Captured? _captured;
 
@@ -89,7 +102,6 @@ class DoneFlight {
     }
     // The bottom card first: each lands on top of the one before.
     pairs.sort((a, b) => a.$2.z.compareTo(b.$2.z));
-    const duration = Duration(milliseconds: 560);
     for (final (n, ((from, fromTurn), c)) in pairs.indexed) {
       flying.add(c.key);
       Flight.start(
@@ -103,8 +115,7 @@ class DoneFlight {
           FlightKey(1, FlightKey.end, turn: c.turn),
         ],
         duration: duration,
-        delay: Duration(milliseconds: 60 + n * 70),
-        curve: YiviMotion.carry,
+        delay: _wait + _stagger * n,
         hide: [c.key],
         z: 8 + c.z,
         copy: (context, frame) => SizedBox.fromSize(
@@ -126,7 +137,6 @@ class DoneFlight {
           FlightKey(1, FlightKey.end),
         ],
         duration: duration,
-        curve: YiviMotion.carry,
         hide: [paper],
         // On a transparent material: the copy's text has the app's
         // style, not the bare one (yellow underlines) outside a page.
@@ -158,7 +168,6 @@ class DoneFlight {
           FlightKey(1, FlightKey.end),
         ],
         duration: duration,
-        curve: YiviMotion.carry,
         hide: [logo],
         z: 20,
         copyKey: const Key("done_logo_flight"),
@@ -190,8 +199,7 @@ class DoneFlight {
       fromRect: from,
       to: Flight.boxOf(logo),
       keys: const [FlightKey(0, FlightKey.start), FlightKey(1, FlightKey.end)],
-      duration: const Duration(milliseconds: 480),
-      curve: YiviMotion.carry,
+      duration: logoToPin,
       hide: [logo],
       z: 20,
       copyKey: const Key("pin_logo_flight"),

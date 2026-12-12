@@ -239,11 +239,15 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
     curve: YiviMotion.ease,
   );
 
-  /// One shake of the field when entering it again went wrong.
+  /// One shake of the field when entering it again went wrong: three times
+  /// to and fro, [_shakeAmplitude] wide at first, dying out.
   late final _shake = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 420),
+    duration: _shakeDuration,
   );
+  static const _shakeDuration = Duration(milliseconds: 420);
+  static const _shakeAmplitude = 8.0;
+  static const _shakeCycles = 3;
 
   // The "Why?" after a PIN that is possibly not secure.
   late final _whyRecognizer = TapGestureRecognizer()
@@ -470,7 +474,10 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
         // The mark goes first; the new field comes once the PIN has risen.
         final markLeft = (1 - t * 1.6).clamp(0.0, 1.0);
         final fieldIn = ((t - 0.35) / 0.65).clamp(0.0, 1.0);
-        final shake = sin(_shake.value * pi * 6) * 8 * (1 - _shake.value);
+        final shake =
+            sin(_shake.value * pi * (2 * _shakeCycles)) *
+            _shakeAmplitude *
+            (1 - _shake.value);
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [

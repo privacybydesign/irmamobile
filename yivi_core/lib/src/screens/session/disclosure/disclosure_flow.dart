@@ -8,6 +8,7 @@ import "../../../providers/last_shared_provider.dart";
 import "../../../providers/session_state_provider.dart";
 import "../../../providers/session_user_choices_provider.dart";
 import "../../../providers/wallet_cards_provider.dart";
+import "../../../theme/page_transitions.dart";
 import "../../../theme/yivi_motion.dart";
 import "../../../util/pushed_routes.dart";
 import "../models/disclosure_plan_view.dart";
@@ -303,6 +304,9 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
   _Phase? _phase;
   bool _forward = true;
 
+  /// How long one phase takes to change into the next (the shared axis).
+  static const _phaseChange = Duration(milliseconds: 380);
+
   final _landing = <int, GlobalKey>{};
 
   GlobalKey _landingKey(int choice) =>
@@ -371,9 +375,23 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
       ),
     };
     final phases = AnimatedSwitcher(
-      duration: YiviMotion.duration(context, const Duration(milliseconds: 380)),
-      transitionBuilder: (child, animation) =>
-          _SharedAxis(animation: animation, forward: _forward, child: child),
+      duration: YiviMotion.duration(context, _phaseChange),
+      transitionBuilder: (child, animation) {
+        final forward = _forward;
+        return SharedAxisTransition(
+          animation: animation,
+          // Forward: the new phase in from the right, the old one out to
+          // the left; back the other way.
+          side: () {
+            final status = animation.status;
+            final leaving =
+                status == AnimationStatus.reverse ||
+                status == AnimationStatus.dismissed;
+            return ((forward ? 1 : -1) * (leaving ? -1 : 1)).toDouble();
+          },
+          child: child,
+        );
+      },
       layoutBuilder: (current, previous) =>
           Stack(children: [...previous, ?current]),
       child: page,
@@ -395,39 +413,4 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
       ),
     );
   }
-}
-
-/// The app's shared-axis page change: the new page comes in from 30 pt to
-/// the side while fading in; the old one goes the other way, fading out.
-class _SharedAxis extends StatelessWidget {
-  final Animation<double> animation;
-  final bool forward;
-  final Widget child;
-
-  const _SharedAxis({
-    required this.animation,
-    required this.forward,
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: animation,
-    child: child,
-    builder: (context, child) {
-      final t = YiviMotion.ease.transform(animation.value);
-      final status = animation.status;
-      final leaving =
-          status == AnimationStatus.reverse ||
-          status == AnimationStatus.dismissed;
-      final side = (forward ? 1 : -1) * (leaving ? -1 : 1);
-      return Opacity(
-        opacity: t,
-        child: Transform.translate(
-          offset: Offset(30.0 * (1 - t) * side, 0),
-          child: child,
-        ),
-      );
-    },
-  );
 }

@@ -10,6 +10,7 @@ import "package:vcmrtd/vcmrtd.dart";
 
 import "../../../models/mrz.dart";
 import "../../../providers/ocr_processor_provider.dart";
+import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/adaptive_layout.dart";
@@ -87,6 +88,36 @@ enum _MoveKind {
 
 /// A move between two pages of the stage: [mix] gives the pose [u] ms into
 /// it, which takes [duration].
+/// The host's own beats, in milliseconds (the scene's are [StageTimes]).
+abstract final class _ScanTimes {
+  /// The face check's cover is held a moment while the face service puts
+  /// up its own screen.
+  static const double faceCoverHold = 900;
+
+  /// Done is a moment before the face check may follow.
+  static const double doneHold = 400;
+
+  /// The face check's start: the device turns to its start pose, then its
+  /// screen grows into the cover.
+  static const double faceTurn = 450;
+  static const double faceGrow = 800;
+
+  /// Back from the cover to the face check.
+  static const double faceBack = 800;
+
+  /// The cross-fade between pages where things stand still.
+  static const fade = Duration(milliseconds: 160);
+
+  /// The glow behind the rings while the chip is read.
+  static const readingGlow = Duration(milliseconds: 1100);
+
+  /// The camera's panel fading in.
+  static const panelIn = Duration(milliseconds: 250);
+
+  /// The words changing: the old ones out, then the new ones in.
+  static const words = Duration(milliseconds: 460);
+}
+
 class _Move {
   _Move(this.kind, this.to, this.duration, this.mix);
 
@@ -158,7 +189,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
   /// A cross-fade between pages where things stand still (0: out).
   late final AnimationController _fade = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 160),
+    duration: _ScanTimes.fade,
     value: 1,
   );
   StagePage? _fadingTo;
@@ -296,7 +327,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     StagePage.camera => _tp < 450 || (_readAt >= 0 && _tp - _readAt < 700),
     StagePage.face => true,
     // Held a moment while the face service puts up its own screen.
-    StagePage.faceCover => _tp < 900,
+    StagePage.faceCover => _tp < _ScanTimes.faceCoverHold,
     StagePage.reading || StagePage.chipOwn => false,
   };
 
@@ -323,12 +354,14 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
       _tp += dt;
       // Done is a moment, not a stop: then on to the face check, if that
       // came while the document was still coming out.
-      if (page == StagePage.done && _faceWaits && _tp >= 400) {
+      if (page == StagePage.done && _faceWaits && _tp >= _ScanTimes.doneHold) {
         _go(StagePage.face);
       }
       // The cover has had its moment: what the stage shows now (the
       // loader) comes through.
-      if (page == StagePage.faceCover && _tp >= 900) setState(() {});
+      if (page == StagePage.faceCover && _tp >= _ScanTimes.faceCoverHold) {
+        setState(() {});
+      }
     }
     _frame.value++;
     _showStage();
@@ -382,7 +415,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     if (to == StagePage.face &&
         !_still &&
         (_move?.kind == _MoveKind.ringDone ||
-            (page == StagePage.done && _tp < 400))) {
+            (page == StagePage.done && _tp < _ScanTimes.doneHold))) {
       _faceWaits = true;
       return;
     }
@@ -406,7 +439,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     }
     if (to == StagePage.face && page == StagePage.faceCover) {
       final start = scene.faceStart;
-      _move = _Move(_MoveKind.faceBack, to, 800, (_) => start);
+      _move = _Move(_MoveKind.faceBack, to, _ScanTimes.faceBack, (_) => start);
       setState(() {});
       _sync();
       return;
@@ -511,7 +544,10 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
         _MoveKind.ringBack => seg(u, 240, StageTimes.ringOut),
         _MoveKind.ringDone => seg(u, 0, 450),
         _MoveKind.intoFace => 1,
-        _MoveKind.faceStart => u < 450 ? 1 : 1 - seg(u - 450, 160, 600),
+        _MoveKind.faceStart =>
+          u < _ScanTimes.faceTurn
+              ? 1
+              : 1 - seg(u - _ScanTimes.faceTurn, 160, 600),
         _MoveKind.faceBack => seg(u, 200, 640),
       };
     }
@@ -576,8 +612,10 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     _move = _Move(
       _MoveKind.faceStart,
       StagePage.faceCover,
-      450 + 800,
-      (u) => u < 450 ? StagePose.lerp(from, start, easeInOut(u / 450)) : start,
+      _ScanTimes.faceTurn + _ScanTimes.faceGrow,
+      (u) => u < _ScanTimes.faceTurn
+          ? StagePose.lerp(from, start, easeInOut(u / _ScanTimes.faceTurn))
+          : start,
     );
     setState(() {});
     _sync();
@@ -590,8 +628,11 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     if (move != null) {
       final u = move.u;
       return switch (move.kind) {
-        _MoveKind.faceStart => u < 450 ? -1 : seg(u - 450, 80, 800),
-        _MoveKind.faceBack => 1 - seg(u, 0, 800),
+        _MoveKind.faceStart =>
+          u < _ScanTimes.faceTurn
+              ? -1
+              : seg(u - _ScanTimes.faceTurn, 80, _ScanTimes.faceGrow),
+        _MoveKind.faceBack => 1 - seg(u, 0, _ScanTimes.faceBack),
         _ => -1,
       };
     }
@@ -634,7 +675,8 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
       ex: Offset.lerp(c.ex, const Offset(1, 0), fk)!,
       ey: Offset.lerp(c.ey, const Offset(0, 1), fk)!,
       picture: switch (move?.kind) {
-        _MoveKind.faceStart => 1 - seg(u - 450, 500, 800),
+        _MoveKind.faceStart =>
+          1 - seg(u - _ScanTimes.faceTurn, 500, _ScanTimes.faceGrow),
         _MoveKind.faceBack => seg(u, 0, 300),
         _ => 0,
       },
@@ -1251,7 +1293,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
         if ((page == StagePage.faceCover ||
                 _move?.kind == _MoveKind.faceStart) &&
             to != StagePage.face &&
-            (_move != null || (_tp < 900 && !_still))) {
+            (_move != null || (_tp < _ScanTimes.faceCoverHold && !_still))) {
           return;
         }
         // Back from typing the details in, it is at once where the typing
@@ -1275,10 +1317,9 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     );
     final text = MediaQuery.textScalerOf(context);
     // Room for a title and a line of two lines each.
-    final reserve =
-        10 + 2 * text.scale(30) + 8 + 2 * text.scale(24) + YiviSpace.x8;
+    final reserve = _Words.heightOf(text, titleLines: 2) + YiviSpace.x8;
     // The camera's panel under a title and a line of two lines.
-    final panelTop = 10 + text.scale(30) + 8 + 2 * text.scale(24) + 16;
+    final panelTop = _Words.heightOf(text, titleLines: 1) + 16;
     final buttons = _buttons();
 
     return LayoutBuilder(
@@ -1356,9 +1397,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
                   child: IgnorePointer(
                     child: AnimatedOpacity(
                       opacity: page == StagePage.reading && _reads ? 1 : 0,
-                      duration: _still
-                          ? Duration.zero
-                          : const Duration(milliseconds: 1100),
+                      duration: _still ? Duration.zero : _ScanTimes.readingGlow,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           gradient: RadialGradient(
@@ -1419,7 +1458,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
                       borderRadius: BorderRadius.circular(26),
                       child: TweenAnimationBuilder<double>(
                         tween: Tween(begin: _still ? 1 : 0, end: 1),
-                        duration: const Duration(milliseconds: 250),
+                        duration: _ScanTimes.panelIn,
                         builder: (context, opacity, child) =>
                             Opacity(opacity: opacity, child: child),
                         child: _camera(),
@@ -1560,6 +1599,21 @@ class _Words extends StatelessWidget {
   /// split heading.
   final bool split;
 
+  /// Room over the title, and between the title and the line, in one
+  /// column; the stage's layout reserves them with the two styles' line
+  /// heights ([titleLine], [bodyLine]).
+  static const double titleTop = 10;
+  static const double gap = YiviSpace.x8;
+  static const double titleLine = 30;
+  static const double bodyLine = 24;
+
+  /// The height of a title of [titleLines] lines and a line of two.
+  static double heightOf(TextScaler text, {required int titleLines}) =>
+      titleTop +
+      titleLines * text.scale(titleLine) +
+      gap +
+      2 * text.scale(bodyLine);
+
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
@@ -1572,7 +1626,7 @@ class _Words extends StatelessWidget {
           Padding(
             padding: split
                 ? EdgeInsets.zero
-                : const EdgeInsets.fromLTRB(26, 10, 26, 0),
+                : const EdgeInsets.fromLTRB(26, titleTop, 26, 0),
             child: Text(
               title,
               textAlign: split ? TextAlign.start : TextAlign.center,
@@ -1584,8 +1638,8 @@ class _Words extends StatelessWidget {
         if (body.isNotEmpty)
           Padding(
             padding: split
-                ? const EdgeInsets.only(top: YiviSpace.x8)
-                : const EdgeInsets.fromLTRB(30, YiviSpace.x8, 30, 0),
+                ? const EdgeInsets.only(top: gap)
+                : const EdgeInsets.fromLTRB(30, gap, 30, 0),
             child: Text(
               body,
               textAlign: split ? TextAlign.start : TextAlign.center,
@@ -1602,7 +1656,7 @@ class _Words extends StatelessWidget {
           liveRegion: true,
           header: true,
           child: AnimatedSwitcher(
-            duration: still ? Duration.zero : const Duration(milliseconds: 460),
+            duration: still ? Duration.zero : _ScanTimes.words,
             // One after the other: the old words fade and drop away in the
             // first half, the new ones rise in the second.
             switchInCurve: const Interval(0.5, 1, curve: Curves.easeOut),
@@ -1671,7 +1725,7 @@ class _Reminder extends StatelessWidget {
     return IgnorePointer(
       child: AnimatedOpacity(
         opacity: shown ? 1 : 0,
-        duration: still ? Duration.zero : const Duration(milliseconds: 300),
+        duration: still ? Duration.zero : YiviMotion.standard,
         child: Semantics(
           liveRegion: shown,
           child: Column(

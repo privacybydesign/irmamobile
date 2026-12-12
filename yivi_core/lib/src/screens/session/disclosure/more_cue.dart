@@ -8,6 +8,7 @@ import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
+import "../../../util/scroll_to.dart";
 import "../../../widgets/buttons/press_scale.dart";
 import "../../../widgets/credential_card/card_attribute_list.dart";
 import "disclosure_keys.dart";
@@ -152,16 +153,13 @@ class _MoreCueState extends State<MoreCue> {
       position.viewportDimension / 2,
     );
     final to = math.min(position.pixels + step, position.maxScrollExtent);
-    final duration = YiviMotion.duration(context, YiviMotion.page);
-    if (duration == Duration.zero) {
-      widget.controller.jumpTo(to);
-    } else {
-      widget.controller.animateTo(
-        to,
-        duration: duration,
-        curve: YiviMotion.ease,
-      );
-    }
+    scrollToOrJump(
+      context,
+      position,
+      to,
+      duration: YiviMotion.page,
+      curve: YiviMotion.ease,
+    );
   }
 
   @override

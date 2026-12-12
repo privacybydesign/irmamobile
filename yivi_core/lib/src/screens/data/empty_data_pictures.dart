@@ -30,10 +30,11 @@ class _EmptyDataPictureState extends State<EmptyDataPicture>
     with SingleTickerProviderStateMixin {
   // One clock for every layer; each loops on its own period within it
   // (93.6 s is a whole number of each: 1.8, 2.4, 2.6 and 3.6 s).
-  static const _loop = 93.6;
+  static const _loopMs = 93600;
+  static const _loop = _loopMs / 1000;
   late final _clock = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 93600),
+    duration: const Duration(milliseconds: _loopMs),
   );
 
   @override

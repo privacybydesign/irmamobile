@@ -1,7 +1,7 @@
 import "package:material_ui/material_ui.dart";
 
 import "../../../theme/back_swipe_transitions.dart";
-import "../../../theme/yivi_motion.dart";
+import "../../../theme/page_transitions.dart";
 
 /// One step of the enrollment as a page of its own: it comes in on a shared
 /// axis instead of the iOS push. Only the content changes. The old step
@@ -21,21 +21,34 @@ class EnrollmentStepPage extends Page<void> {
 
 /// How long a step change takes: the old step out (the first 40 %), the new
 /// one in from a little in (22 %) to the end.
-const _enrollmentStepDuration = Duration(milliseconds: 410);
+const enrollmentStepDuration = Duration(milliseconds: 410);
 
-class _StepRoute extends PageRoute<void> {
-  _StepRoute(EnrollmentStepPage page) : super(settings: page);
+/// The part of a change between enrollment pages in which the old page
+/// goes: the new one comes after.
+const enrollmentOldOut = Interval(0, 0.4);
 
-  EnrollmentStepPage get _page => settings as EnrollmentStepPage;
+/// A page of the enrollment as a route: opaque and kept under the next,
+/// with no barrier, as long coming as going ([duration]); it shows [child].
+abstract class EnrollmentRoute extends PageRoute<void> {
+  EnrollmentRoute({required super.settings});
+
+  /// How long it takes to come in, and to go.
+  Duration get duration;
+
+  /// The page.
+  Widget get child;
 
   @override
-  Duration get transitionDuration => _enrollmentStepDuration;
+  Duration get transitionDuration => duration;
 
   @override
-  Duration get reverseTransitionDuration => _enrollmentStepDuration;
+  Duration get reverseTransitionDuration => duration;
 
   @override
   bool get opaque => true;
+
+  @override
+  bool get maintainState => true;
 
   @override
   Color? get barrierColor => null;
@@ -44,7 +57,21 @@ class _StepRoute extends PageRoute<void> {
   String? get barrierLabel => null;
 
   @override
-  bool get maintainState => true;
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => child;
+}
+
+class _StepRoute extends EnrollmentRoute with ReduceMotionFade<void> {
+  _StepRoute(EnrollmentStepPage page) : super(settings: page);
+
+  @override
+  Duration get duration => enrollmentStepDuration;
+
+  @override
+  Widget get child => (settings as EnrollmentStepPage).child;
 
   @override
   bool canTransitionTo(TransitionRoute<dynamic> nextRoute) =>
@@ -55,71 +82,24 @@ class _StepRoute extends PageRoute<void> {
       previousRoute is _StepRoute;
 
   @override
-  Widget buildPage(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-  ) => _page.child;
-
-  @override
-  Widget buildTransitions(
+  Widget buildMotion(
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    if (MediaQuery.disableAnimationsOf(context)) {
-      return FadeTransition(opacity: animation, child: child);
-    }
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     return BackDragDetector(
       route: this,
-      child: _SharedAxis(
+      child: SharedAxisTransition(
         animation: animation,
         covered: secondaryAnimation,
+        incoming: const Interval(0.22, 1),
+        outgoing: enrollmentOldOut,
+        side: () => rtl ? -1 : 1,
         linear: BackSwipe.linear(navigator),
         child: child,
       ),
-    );
-  }
-}
-
-class _SharedAxis extends StatelessWidget {
-  final Animation<double> animation;
-  final Animation<double> covered;
-  final bool linear;
-  final Widget child;
-
-  const _SharedAxis({
-    required this.animation,
-    required this.covered,
-    required this.linear,
-    required this.child,
-  });
-
-  static const _shift = 30.0;
-  static const _in = Interval(0.22, 1);
-  static const _out = Interval(0, 0.4);
-
-  @override
-  Widget build(BuildContext context) {
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    return AnimatedBuilder(
-      animation: Listenable.merge([animation, covered]),
-      builder: (context, child) {
-        // Under a finger the page follows it as it is; else on the curves.
-        final inT = linear
-            ? _in.transform(animation.value)
-            : YiviMotion.ease.transform(_in.transform(animation.value));
-        final outT = linear
-            ? _out.transform(covered.value)
-            : Curves.easeIn.transform(_out.transform(covered.value));
-        final dx = (_shift * (1 - inT) - _shift * outT) * (rtl ? -1 : 1);
-        return Opacity(
-          opacity: (inT * (1 - outT)).clamp(0.0, 1.0),
-          child: Transform.translate(offset: Offset(dx, 0), child: child),
-        );
-      },
-      child: child,
     );
   }
 }

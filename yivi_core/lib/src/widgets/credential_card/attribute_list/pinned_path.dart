@@ -10,6 +10,7 @@ import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
+import "../../../util/scroll_to.dart";
 import "../../bars/app_bar.dart";
 import "../../sheet/sheet.dart";
 
@@ -266,15 +267,13 @@ class _PinnedPathFrameState extends State<PinnedPathFrame> {
       position.minScrollExtent,
       position.maxScrollExtent,
     );
-    if (MediaQuery.disableAnimationsOf(context)) {
-      position.jumpTo(target);
-    } else {
-      position.animateTo(
-        target,
-        duration: YiviMotion.standard,
-        curve: Curves.easeInOut,
-      );
-    }
+    scrollToOrJump(
+      context,
+      position,
+      target,
+      duration: YiviMotion.standard,
+      curve: Curves.easeInOut,
+    );
   }
 
   @override

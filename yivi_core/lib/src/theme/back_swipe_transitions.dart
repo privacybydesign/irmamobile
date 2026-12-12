@@ -80,6 +80,19 @@ class YiviCupertinoPageTransitionsBuilder extends PageTransitionsBuilder {
   }
 }
 
+/// The curves a page moves on when it is pushed, or popped by a button, as
+/// on iOS: the page on top on [top], the page under it on [under]; each
+/// [reverse] as the page goes. The app's pages, a sheet's pages
+/// (SheetPages) and the bar's handover ([BarProgress]) move on them.
+abstract final class PushCurves {
+  static Curve top({required bool reverse}) => reverse
+      ? Curves.fastEaseInToSlowEaseOut.flipped
+      : Curves.fastEaseInToSlowEaseOut;
+
+  static Curve under({required bool reverse}) =>
+      reverse ? Curves.easeInToLinear : Curves.linearToEaseOut;
+}
+
 /// Android's back gesture on the page on top: the page follows it as it
 /// goes, and finishes on the swipe's spring when it is let go (or goes back
 /// when it is called off). Not on a page that cannot be swiped away (the
@@ -164,9 +177,9 @@ class _UnderSlide extends StatelessWidget {
         final v = animation.value;
         final t = BackSwipe.linear(navigator)
             ? v
-            : animation.status == AnimationStatus.reverse
-            ? Curves.easeInToLinear.transform(v)
-            : Curves.linearToEaseOut.transform(v);
+            : PushCurves.under(
+                reverse: animation.status == AnimationStatus.reverse,
+              ).transform(v);
         return FractionalTranslation(
           translation: Offset((rtl ? 1 : -1) / 3 * t, 0),
           transformHitTests: false,
@@ -215,13 +228,8 @@ class _BackDragDetectorState extends State<BackDragDetector> {
     _swipe = BackSwipe.start(widget.route);
   }
 
-  void _onUpdate(DragUpdateDetails details) {
-    final swipe = _swipe;
-    if (swipe == null) return;
-    swipe.update(_logical(details.primaryDelta! / context.size!.width));
-    // Dragged back past where it started: the page stays fully open.
-    if (swipe.controller.value > 1) swipe.controller.value = 1;
-  }
+  void _onUpdate(DragUpdateDetails details) =>
+      _swipe?.drag(_logical(details.primaryDelta! / context.size!.width));
 
   void _onEnd(DragEndDetails details) {
     _swipe?.end(
@@ -305,6 +313,14 @@ class BackSwipe {
 
   /// Under the finger: the page follows it exactly.
   void update(double delta) => controller.value -= delta;
+
+  /// A finger's drag of [delta] (a fraction of the page's width, towards
+  /// closing): the page follows it, but a drag back past where it started
+  /// leaves the page fully open.
+  void drag(double delta) {
+    update(delta);
+    if (controller.value > 1) controller.value = 1;
+  }
 
   /// The page at [value] (1 is open), as Android's back gesture says.
   void moveTo(double value) {

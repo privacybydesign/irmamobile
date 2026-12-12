@@ -46,10 +46,7 @@ abstract final class BarProgress {
   /// while a finger moves it ([linear]).
   static double of(double t, {required bool reverse, required bool linear}) {
     if (t <= 0 || t >= 1 || linear) return t.clamp(0.0, 1.0);
-    final curve = reverse
-        ? Curves.fastEaseInToSlowEaseOut.flipped
-        : Curves.fastEaseInToSlowEaseOut;
-    return curve.transform(t);
+    return PushCurves.top(reverse: reverse).transform(t);
   }
 
   static double _clamp(double x) => x.clamp(0.0, 1.0);

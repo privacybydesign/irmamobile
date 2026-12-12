@@ -11,6 +11,11 @@ import "package:material_ui/material_ui.dart";
 // move alike: a slow start and a slow stop by default (turning, travelling),
 // quick off the mark and settling gently for something arriving, gathering
 // speed for something leaving.
+//
+// These are the cubic polynomials themselves, not Flutter's
+// Curves.easeInOutCubic, easeOutCubic and easeInCubic: those are Bézier
+// approximations, up to about 0.03 off (at 0.9, easeInto is 0.729,
+// Curves.easeInCubic 0.758).
 double clamp01(double t) => t < 0 ? 0 : (t > 1 ? 1 : t);
 double easeInOut(double t) =>
     t < 0.5 ? 4 * t * t * t : 1 - math.pow(-2 * t + 2, 3) / 2;

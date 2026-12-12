@@ -131,7 +131,7 @@ class CardSpots {
     String? fromPage,
     bool settled = false,
     required Credential? Function(String hash) art,
-    Duration duration = const Duration(milliseconds: 560),
+    Duration duration = Flight.carryShort,
   }) {
     if (from.isEmpty || CardMovement.stillIn(context)) return false;
     final keys = {for (final h in from.keys) h: of(page, h)};
@@ -171,16 +171,14 @@ class CardSpots {
           to: settled
               ? (overlay) => _settledPlaceOf(to, overlay)
               : (overlay) => _placeOf(to, overlay)?.rect,
-          keys: FlightKey.carry(
-            lift: 0.2,
-            hold: 0.8,
+          keys: Flight.carryKeys(
             startTurn: fromPage == null ? 0 : _turns[(fromPage, hash)] ?? 0,
             endTurn: landing?.turn ?? 0,
           ),
           duration: duration,
           lift: Flight.liftCarried,
           shadow: Flight.shadowCarried,
-          radius: const BorderRadius.all(Radius.circular(4)),
+          radius: Flight.carriedRadius,
           hide: [to, ?leaving[hash]],
           // Under the page's bars, as its content: not over their buttons.
           clip: Flight.contentOf(to),

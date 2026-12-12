@@ -899,11 +899,10 @@ class _FoundFieldState extends State<_FoundField> {
   void _reveal() {
     final row = _key.currentContext;
     if (row == null) return;
-    final still = MediaQuery.disableAnimationsOf(context);
     Scrollable.ensureVisible(
       row,
       alignment: 0.3,
-      duration: still ? Duration.zero : YiviMotion.page,
+      duration: YiviMotion.duration(context, YiviMotion.page),
       curve: Curves.easeOutCubic,
     );
   }

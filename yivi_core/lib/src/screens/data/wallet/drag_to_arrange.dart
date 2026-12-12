@@ -4,6 +4,7 @@ import "package:flutter/semantics.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../theme/yivi_corners.dart";
+import "../../../theme/yivi_motion.dart";
 import "../../../util/haptics.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/flight/flight.dart";
@@ -92,6 +93,9 @@ class DragToArrange extends StatefulWidget {
 }
 
 class _DragToArrangeState extends State<DragToArrange> {
+  /// How long a card takes to be picked up.
+  static const _pickUp = Duration(milliseconds: 160);
+
   /// The card in the hand: its index when picked up, and where it would go.
   String? _dragged;
   int _from = 0;
@@ -394,7 +398,6 @@ class _DragToArrangeState extends State<DragToArrange> {
 
   /// The card at [index], lifted while it is in the hand.
   Widget _card(String key, int index) {
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final Widget card = _LiftedScope(
       lifted: key == _dragged || key == _landing,
       child: widget.builder(context, index),
@@ -404,9 +407,10 @@ class _DragToArrangeState extends State<DragToArrange> {
     final lifted = key == _dragged;
     return TweenAnimationBuilder<double>(
       tween: Tween(end: lifted ? 1 : 0),
-      duration: reduceMotion
-          ? Duration.zero
-          : Duration(milliseconds: lifted ? 160 : 260),
+      duration: YiviMotion.duration(
+        context,
+        lifted ? _pickUp : DragToArrange.shift,
+      ),
       curve: lifted ? Curves.easeOut : Curves.easeOutCubic,
       child: card,
       builder: (context, t, child) => t == 0

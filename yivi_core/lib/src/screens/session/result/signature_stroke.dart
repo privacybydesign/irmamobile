@@ -13,16 +13,18 @@ class SignatureStroke extends StatefulWidget {
 
   static const size = Size(124, 34);
 
+  /// How long the signature takes to draw, after [delay].
+  static const draw = Duration(milliseconds: 800);
+
   @override
   State<SignatureStroke> createState() => _SignatureStrokeState();
 }
 
 class _SignatureStrokeState extends State<SignatureStroke>
     with SingleTickerProviderStateMixin {
-  static const _draw = Duration(milliseconds: 800);
   late final _clock = AnimationController(
     vsync: this,
-    duration: widget.delay + _draw,
+    duration: widget.delay + SignatureStroke.draw,
   );
 
   @override
@@ -43,7 +45,7 @@ class _SignatureStrokeState extends State<SignatureStroke>
 
   @override
   Widget build(BuildContext context) {
-    final total = (widget.delay + _draw).inMilliseconds;
+    final total = (widget.delay + SignatureStroke.draw).inMilliseconds;
     final from = widget.delay.inMilliseconds / total;
     final color = YiviPalette.of(context).link;
     return Semantics(

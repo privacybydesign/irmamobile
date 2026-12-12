@@ -96,6 +96,29 @@ class Flight {
     offset: Offset(0, 14),
   );
 
+  /// How long a card is carried out of a sheet to its place on the page
+  /// under it (or into the wallet).
+  static const carryLong = Duration(milliseconds: 950);
+
+  /// How long a card is carried from one place to another on a page (from
+  /// one page to the next, onto the result).
+  static const carryShort = Duration(milliseconds: 560);
+
+  /// The corners of a card carried between a page and a sheet.
+  static const carriedRadius = BorderRadius.all(Radius.circular(4));
+
+  /// The beats of a card carried between a page and a sheet: picked up in
+  /// the first fifth, put down in the last ([FlightKey.carry]).
+  static List<FlightKey> carryKeys({
+    double startTurn = 0,
+    double endTurn = 0,
+  }) => FlightKey.carry(
+    lift: 0.2,
+    hold: 0.8,
+    startTurn: startTurn,
+    endTurn: endTurn,
+  );
+
   /// The shadow of a card carried between a page and a sheet.
   static const shadowCarried = BoxShadow(
     color: Color(0x3D102846),
@@ -158,7 +181,12 @@ class Flight {
     final start =
         fromRect ??
         (overlayBox == null ? null : from?.currentContext.rectIn(overlayBox));
-    // A card stands still when the setting says so ([CardMovement]).
+    // Which still wins: a card stands still when the setting says so or
+    // the system asks for less motion ([CardMovement.stillIn]); anything
+    // else (a logo, a message) only for the system's setting. Neither is
+    // still in the integration tests ([motionStill]): a flight ends.
+    // Callers that check [CardMovement.stillIn] themselves before starting
+    // a card's flight get the same answer as here.
     final still = card
         ? CardMovement.stillIn(context)
         : MediaQuery.disableAnimationsOf(context);

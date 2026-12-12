@@ -23,6 +23,7 @@ import "../../util/after_frame.dart";
 import "../../util/haptics.dart";
 import "../../util/i18n.dart";
 import "../../util/laid_out_box.dart";
+import "../../util/scroll_to.dart";
 import "../../widgets/bars/title_scroll_edge.dart";
 import "../../widgets/buttons/pill_buttons.dart";
 import "../../widgets/buttons/press_scale.dart";
@@ -286,16 +287,17 @@ void _revealCard(
     position.minScrollExtent,
     position.maxScrollExtent,
   );
-  if (MediaQuery.disableAnimationsOf(context)) {
-    position.jumpTo(to);
-  } else {
-    position.animateTo(
-      to,
-      duration: const Duration(milliseconds: 380),
-      curve: Curves.easeOutCubic,
-    );
-  }
+  scrollToOrJump(
+    context,
+    position,
+    to,
+    duration: _revealDuration,
+    curve: Curves.easeOutCubic,
+  );
 }
+
+/// How long the list takes to scroll a card into view.
+const _revealDuration = Duration(milliseconds: 380);
 
 /// A card that is not built yet: jumps the list to about where it is (by
 /// its place among the cards built), then reveals it properly.

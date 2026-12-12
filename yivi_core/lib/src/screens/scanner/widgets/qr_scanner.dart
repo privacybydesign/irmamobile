@@ -11,6 +11,7 @@ import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
+import "../../../util/test_detection.dart";
 import "../../../widgets/bars/floating_bar_placement.dart";
 import "../../../widgets/layout/entrance.dart";
 import "qr_overlay.dart";
@@ -200,7 +201,7 @@ class QRScannerState extends State<QRScanner>
       );
       // The brackets shake once as the code is rejected, not again while
       // the same code stays in view.
-      if (!_error && !MediaQuery.disableAnimationsOf(context)) {
+      if (!_error && !motionStill(context)) {
         _shake.forward(from: 0);
       }
       setState(() {

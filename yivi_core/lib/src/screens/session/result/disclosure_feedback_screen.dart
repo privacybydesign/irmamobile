@@ -193,15 +193,18 @@ class DisclosureFeedbackScreenState
 
   static const _paperPadding = EdgeInsets.fromLTRB(44, 26, 44, 34);
 
+  /// When the words come up, in ms: after the cards have flown in; on a
+  /// signed message, just before the signature is drawn.
+  static const _wordsAt = 380;
+  static const _wordsAfterSigning = 750;
+
   /// When the cards start going to the logo: once the last of [count] has
   /// flown in from the share screen ([DoneFlight.land]: 560 ms each, the
   /// first after 60 ms, 70 ms apart) and has lain there a moment; else a
   /// moment after the screen is there.
-  Duration _handOverAt(int count) => Duration(
-    milliseconds: _arriving && count > 0
-        ? 60 + (count - 1) * 70 + 560 + 250
-        : 400,
-  );
+  Duration _handOverAt(int count) => _arriving && count > 0
+      ? DoneFlight.landedAfter(count) + const Duration(milliseconds: 250)
+      : const Duration(milliseconds: 400);
 
   @override
   Widget build(BuildContext context) {
@@ -317,7 +320,9 @@ class DisclosureFeedbackScreenState
       words: (words) => _FadeUp(
         on: _arriving,
         // A signed message: once the signature is drawn.
-        at: _message != null ? _Paper.signAt(true) + 750 : 380,
+        at: _message != null
+            ? _Paper.signAt(true) + _wordsAfterSigning
+            : _wordsAt,
         child: words,
       ),
     );
@@ -333,7 +338,7 @@ class DisclosureFeedbackScreenState
 }
 
 /// The words of the done screen coming up after the cards have flown in:
-/// from 8 lower, fading in, 320 ms from [at].
+/// from 8 lower, fading in, [_length] ms from [at].
 class _FadeUp extends StatelessWidget {
   final bool on;
   final Widget child;
@@ -343,17 +348,20 @@ class _FadeUp extends StatelessWidget {
 
   const _FadeUp({required this.on, required this.child, required this.at});
 
+  /// How long the words take to come up, in ms.
+  static const _length = 320;
+
   @override
   Widget build(BuildContext context) {
     if (!on || MediaQuery.disableAnimationsOf(context)) return child;
-    final total = at + 320;
+    final total = at + _length;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: Duration(milliseconds: total),
       child: child,
       builder: (context, t, child) {
         final local = Curves.easeOut.transform(
-          ((t * total - at) / 320).clamp(0.0, 1.0),
+          ((t * total - at) / _length).clamp(0.0, 1.0),
         );
         return Opacity(
           opacity: local,
@@ -506,6 +514,22 @@ class _Handover extends StatefulWidget {
   static const _miniGap = 80;
   static const _mini = 420;
 
+  /// The logo swelling as a card goes in; the ring and the check after the
+  /// last card is in.
+  static const _swell = 300;
+  static const _ringAt = 300;
+  static const _checkAt = 320;
+
+  /// When a card is in the logo, as a fraction of its going: before it
+  /// has quite faded.
+  static const _inAt = 0.92;
+
+  /// A card's going, as fractions of [_cardGoes]: lifted until [_lifted],
+  /// carried for [_carried], fading from [_fadeFrom] to the end.
+  static const _lifted = 0.2;
+  static const _carried = 0.72;
+  static const _fadeFrom = 0.88;
+
   /// The small cards on the logo's corner as drawn for three, the front one
   /// first: right, down, and turn in degrees ([miniPlace]).
   static const _minis = [
@@ -544,7 +568,7 @@ class _HandoverState extends State<_Handover>
       _lastIn +
       [
         _Handover._settles,
-        300 + _Handover._ring,
+        _Handover._ringAt + _Handover._ring,
         _Handover._miniAt +
             math.max(0, _small - 1) * _miniGap +
             _Handover._mini,
@@ -596,11 +620,19 @@ class _HandoverState extends State<_Handover>
           // A small swell as each card goes in.
           var swell = 0.0;
           for (var i = 0; i < _count; i++) {
-            final t = _through(ms, _arrives(i), 300);
+            final t = _through(ms, _arrives(i), _Handover._swell);
             swell = math.max(swell, math.sin(t * math.pi));
           }
-          final ring = _through(ms, _lastIn + 300, _Handover._ring);
-          final check = _through(ms, _lastIn + 320, _Handover._check);
+          final ring = _through(
+            ms,
+            _lastIn + _Handover._ringAt,
+            _Handover._ring,
+          );
+          final check = _through(
+            ms,
+            _lastIn + _Handover._checkAt,
+            _Handover._check,
+          );
           return Stack(
             clipBehavior: Clip.none,
             children: [
@@ -694,7 +726,7 @@ class _HandoverState extends State<_Handover>
 
   /// When card [i] is in the logo.
   double _arrives(int i) =>
-      (_start + i * _gap + _Handover._cardGoes * 0.92).toDouble();
+      (_start + i * _gap + _Handover._cardGoes * _Handover._inAt).toDouble();
 
   /// Card [i] at [ms], or null once it is gone: in its place in the pile,
   /// then lifted, then carried up into the logo centred at [logo].
@@ -706,9 +738,12 @@ class _HandoverState extends State<_Handover>
     final top = _Handover._pileTop + 22 + place.dy;
     // Lifted in the first fifth, carried up the rest of the way, gone at
     // the end.
-    final lift = Curves.easeOut.transform((t / 0.2).clamp(0.0, 1.0));
-    final go = _carry.transform(((t - 0.2) / 0.72).clamp(0.0, 1.0));
-    final fade = 1 - ((t - 0.88) / 0.12).clamp(0.0, 1.0);
+    const lifted = _Handover._lifted, fadeFrom = _Handover._fadeFrom;
+    final lift = Curves.easeOut.transform((t / lifted).clamp(0.0, 1.0));
+    final go = _carry.transform(
+      ((t - lifted) / _Handover._carried).clamp(0.0, 1.0),
+    );
+    final fade = 1 - ((t - fadeFrom) / (1 - fadeFrom)).clamp(0.0, 1.0);
     const size = Size(260, 164);
     final centre = Offset(left + size.width / 2, top + size.height / 2);
     final to = logo - centre;
@@ -850,7 +885,9 @@ class _Paper extends StatelessWidget {
   });
 
   /// When the signature starts to draw, in ms: after the cards are down.
-  static int signAt(bool arriving) => arriving ? 1850 : 300;
+  static int signAt(bool arriving) => arriving ? _signArriving : _signHere;
+  static const _signArriving = 1850;
+  static const _signHere = 300;
 
   static const _seal = [
     (0.0, 0.0, -5.0),
@@ -917,7 +954,10 @@ class _Paper extends StatelessWidget {
               top: -16,
               child: _CheckPop(
                 // Once the signature is drawn.
-                at: _Paper.signAt(arriving) + 850,
+                at:
+                    _Paper.signAt(arriving) +
+                    SignatureStroke.draw.inMilliseconds +
+                    50,
                 on: arriving,
                 child: const ReceivedCheck(key: Key("share_done_check")),
               ),

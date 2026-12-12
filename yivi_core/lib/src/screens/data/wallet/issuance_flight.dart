@@ -49,7 +49,7 @@ class IssuanceFlight {
   static const insertAt = Duration(milliseconds: 190);
 
   /// The flight.
-  static const duration = Duration(milliseconds: 950);
+  static const duration = Flight.carryLong;
 
   /// How long the curtain takes to fade out.
   static const curtainFade = Duration(milliseconds: 460);
@@ -107,7 +107,7 @@ class IssuanceFlight {
         if (rect != null) first = false;
         return rect;
       },
-      keys: FlightKey.carry(lift: 0.2, hold: 0.8, startTurn: -0.035),
+      keys: Flight.carryKeys(startTurn: -0.035),
       duration: duration,
       lift: Flight.liftCarried,
       shadow: Flight.shadowCarried,
@@ -250,7 +250,7 @@ class IssuanceFlight {
       context,
       fromRect: from.rect,
       to: (overlay) => place(),
-      keys: FlightKey.carry(lift: 0.2, hold: 0.8, startTurn: from.turn),
+      keys: Flight.carryKeys(startTurn: from.turn),
       duration: duration,
       // After the card that leads, and under it.
       delay: Duration(milliseconds: 70 * (n + 1)),

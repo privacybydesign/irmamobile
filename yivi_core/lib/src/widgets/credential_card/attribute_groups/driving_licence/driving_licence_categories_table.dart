@@ -9,6 +9,7 @@ import "../../../../theme/yivi_motion.dart";
 import "../../../../theme/yivi_palette.dart";
 import "../../../../theme/yivi_space.dart";
 import "../../../../util/i18n.dart";
+import "../../../../util/scroll_to.dart";
 import "../../attribute_list/pinned_path.dart";
 import "../../attribute_list/show_more_link.dart";
 import "../attribute_group.dart";
@@ -86,15 +87,13 @@ class _DrivingLicenceCategoriesTableState
         .clamp(position.minScrollExtent, position.maxScrollExtent);
     if ((target - position.pixels).abs() < 1) return;
 
-    if (MediaQuery.disableAnimationsOf(context)) {
-      position.jumpTo(target);
-    } else {
-      position.animateTo(
-        target,
-        duration: YiviMotion.standard,
-        curve: Curves.easeInOut,
-      );
-    }
+    scrollToOrJump(
+      context,
+      position,
+      target,
+      duration: YiviMotion.standard,
+      curve: Curves.easeInOut,
+    );
   }
 
   DrivingLicenceCategoriesView get view => widget.view;
@@ -390,11 +389,9 @@ Widget _icon(String asset, BuildContext context) => SvgPicture.asset(
   _ => ("car", false),
 };
 
-Color _comparisonColor(
-  BuildContext context,
-  AttributeComparison comparison,
-) => switch (comparison) {
-  AttributeComparison.none => AttributeColors.of(context).value,
-  AttributeComparison.match => YiviPalette.of(context).successTextInk,
-  AttributeComparison.mismatch => YiviPalette.of(context).danger,
-};
+Color _comparisonColor(BuildContext context, AttributeComparison comparison) =>
+    switch (comparison) {
+      AttributeComparison.none => AttributeColors.of(context).value,
+      AttributeComparison.match => YiviPalette.of(context).successTextInk,
+      AttributeComparison.mismatch => YiviPalette.of(context).danger,
+    };

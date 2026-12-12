@@ -147,6 +147,14 @@ class _AddSheetState extends ConsumerState<AddSheet> {
     _flow.open(_queue.first);
   }
 
+  /// How long the picture takes to rise into the card of the details.
+  static const _riseDuration = Duration(milliseconds: 620);
+
+  /// How long the sheet stays when a card is carried out of it: about as
+  /// long as the card takes to be picked up (the first fifth of
+  /// [Flight.carryLong]), so it leaves the sheet before the sheet goes.
+  static const _sheetStays = Duration(milliseconds: 180);
+
   /// The picture at [from] rises into the card at the top of the details
   /// of [d] as its page comes in (2.8).
   void _rise(GlobalKey from, CredentialDescriptor d) {
@@ -159,7 +167,7 @@ class _AddSheetState extends ConsumerState<AddSheet> {
         from: from,
         to: Flight.boxOf(hero),
         keys: FlightKey.carry(startOpacity: 0.6),
-        duration: const Duration(milliseconds: 620),
+        duration: _riseDuration,
         lift: Flight.liftCarried,
         shadow: Flight.shadowCarried,
         // It lands as the card at the top of the details: the same card,
@@ -272,11 +280,11 @@ class _AddSheetState extends ConsumerState<AddSheet> {
         context,
         from: from,
         to: landing.to,
-        keys: FlightKey.carry(lift: 0.2, hold: 0.8, startTurn: -0.035),
-        duration: const Duration(milliseconds: 950),
+        keys: Flight.carryKeys(startTurn: -0.035),
+        duration: Flight.carryLong,
         lift: Flight.liftCarried,
         shadow: Flight.shadowCarried,
-        radius: const BorderRadius.all(Radius.circular(4)),
+        radius: Flight.carriedRadius,
         // The card it is carried from too: it goes with its copy, not
         // also down with the sheet.
         hide: [...landing.keys, from],
@@ -292,7 +300,7 @@ class _AddSheetState extends ConsumerState<AddSheet> {
             CredentialCardArt(credential: card, width: frame.size.width),
       );
       if (flew && mounted) {
-        Sheet.of(context).delayClose(const Duration(milliseconds: 180));
+        Sheet.of(context).delayClose(_sheetStays);
       }
     }
     if (mounted) closeIssueSheet(context, ref, _config);

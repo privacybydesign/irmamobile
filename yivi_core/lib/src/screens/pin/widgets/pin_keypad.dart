@@ -275,9 +275,14 @@ class _KeyFaceState extends State<_KeyFace>
     with SingleTickerProviderStateMixin {
   late final AnimationController _press = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 10), // shrink + light up
-    reverseDuration: const Duration(milliseconds: 180), // settle back
+    duration: _pressIn,
+    reverseDuration: _settle,
   )..addStatusListener(_onStatus);
+
+  /// A key shrinks and lights up at once as it is pressed, and settles back
+  /// as it is let go.
+  static const _pressIn = Duration(milliseconds: 10);
+  static const _settle = Duration(milliseconds: 180);
 
   int _held = 0;
 

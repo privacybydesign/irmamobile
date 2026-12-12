@@ -2,6 +2,7 @@ import "dart:math";
 
 import "package:material_ui/material_ui.dart";
 
+import "../../theme/page_transitions.dart";
 import "../../theme/yivi_corners.dart";
 import "../../theme/yivi_motion.dart";
 import "../../theme/yivi_palette.dart";
@@ -57,7 +58,7 @@ Future<T?> showYiviMenu<T>(
   );
 }
 
-class _MenuRoute<T> extends PopupRoute<T> {
+class _MenuRoute<T> extends PopupRoute<T> with ReduceMotionFade<T> {
   final Rect anchor;
   final List<MenuItem<T>> items;
   final String? footnote;
@@ -103,15 +104,12 @@ class _MenuRoute<T> extends PopupRoute<T> {
   }
 
   @override
-  Widget buildTransitions(
+  Widget buildMotion(
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    if (MediaQuery.disableAnimationsOf(context)) {
-      return FadeTransition(opacity: animation, child: child);
-    }
     // It grows out of the button: from the corner under it.
     final placement = _MenuPlacement.below(anchor, MediaQuery.sizeOf(context));
     final alignment = Alignment(rtl ? 1 : -1, placement ? -1 : 1);

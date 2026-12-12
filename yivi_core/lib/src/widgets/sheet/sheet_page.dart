@@ -887,9 +887,7 @@ class _FadingButtonsState extends State<_FadingButtons> {
     final shown = widget.visible ? widget.child : _leaving;
     return AnimatedOpacity(
       opacity: widget.visible ? 1 : 0,
-      duration: MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : YiviMotion.quick,
+      duration: YiviMotion.duration(context, YiviMotion.quick),
       onEnd: () {
         if (!widget.visible && _leaving != null) {
           setState(() => _leaving = null);

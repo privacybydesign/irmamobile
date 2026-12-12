@@ -110,10 +110,10 @@ class _StackView extends ConsumerWidget {
 /// only to make room for the new card.
 Duration _slideForFlight() {
   final flight = IssuanceFlight.state.value;
-  return flight != null && !flight.inserted
-      ? Duration.zero
-      : const Duration(milliseconds: 400);
+  return flight != null && !flight.inserted ? Duration.zero : _slideDuration;
 }
+
+const _slideDuration = Duration(milliseconds: 400);
 
 /// The card open in the detail pane slides [_StackView.nudge] to the right,
 /// out of the stack toward its details, and tilts a little to the right
@@ -642,6 +642,10 @@ class _CardButton extends StatefulWidget {
 class _CardButtonState extends State<_CardButton> {
   bool _pressed = false;
 
+  /// A card goes down quickly as it is pressed, and springs back.
+  static const _pressIn = Duration(milliseconds: 90);
+  static const _pressOut = Duration(milliseconds: 260);
+
   void _press(bool pressed) {
     if (mounted && pressed != _pressed) setState(() => _pressed = pressed);
   }
@@ -700,7 +704,7 @@ class _CardButtonState extends State<_CardButton> {
         onTap: open,
         child: TweenAnimationBuilder<double>(
           tween: Tween(end: _pressed && !reduceMotion ? depth : 0),
-          duration: Duration(milliseconds: _pressed ? 90 : 260),
+          duration: _pressed ? _pressIn : _pressOut,
           curve: _pressed ? Curves.easeOut : Curves.easeOutBack,
           child: widget.child,
           builder: (context, dy, child) =>

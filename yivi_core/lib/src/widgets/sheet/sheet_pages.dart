@@ -26,7 +26,8 @@ class SheetPages extends StatefulWidget {
   /// fast as any page.
   static const slideDuration = Duration(milliseconds: 500);
 
-  /// How far the page under a new one moves left, as a fraction of the width.
+  /// How far the page under a new one moves left, as a fraction of the
+  /// width: a little less than under the app's pages (a third).
   static const underShift = 0.3;
 
   /// The page of these pages around [context]; null outside pages. It
@@ -305,10 +306,8 @@ class _SheetCurve extends Animation<double>
     if (t == 0 || t == 1 || linear()) return t;
     final back = parent.status == AnimationStatus.reverse;
     final curve = under
-        ? (back ? Curves.easeInToLinear : Curves.linearToEaseOut)
-        : (back
-              ? Curves.fastEaseInToSlowEaseOut.flipped
-              : Curves.fastEaseInToSlowEaseOut);
+        ? PushCurves.under(reverse: back)
+        : PushCurves.top(reverse: back);
     return curve.transform(t);
   }
 }
@@ -401,11 +400,7 @@ class _SheetPageHostState extends State<_SheetPageHost> {
   void _dragUpdate(DragUpdateDetails d, double width) {
     final delta = (d.primaryDelta ?? 0) / width;
     if (_innerDrag case final inner?) return inner.update(delta);
-    final swipe = _swipe;
-    if (swipe == null) return;
-    swipe.update(delta);
-    // Dragged back past where it started: the page stays fully open.
-    if (swipe.controller.value > 1) swipe.controller.value = 1;
+    _swipe?.drag(delta);
   }
 
   void _dragEnd(double velocity, double width) {

@@ -8,6 +8,7 @@ import "../../../util/adaptive_layout.dart";
 import "../../../widgets/bars/floating_bar_placement.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "enrollment_page.dart";
+import "enrollment_step_page.dart";
 
 /// A step's buttons: the way on ([primary], the red one), and on a question
 /// the other answer ([secondary], a text button at its left).
@@ -117,16 +118,13 @@ class _EnrollmentActionsLayerState extends State<EnrollmentActionsLayer> {
   /// The last buttons there were, to fade out with when a step has none.
   EnrollmentStepActions? _last;
 
-  /// As long as the steps' own change (the shared axis).
-  static const _duration = Duration(milliseconds: 410);
-
   @override
   Widget build(BuildContext context) {
     final actions = widget.actions ?? _last;
     if (widget.actions != null) _last = widget.actions;
     final shown = widget.actions != null;
-    final still = MediaQuery.disableAnimationsOf(context);
-    final duration = still ? Duration.zero : _duration;
+    // As long as the steps' own change (the shared axis).
+    final duration = YiviMotion.duration(context, enrollmentStepDuration);
     if (actions == null) return const SizedBox.shrink();
     return Positioned(
       left: YiviSpace.pageSide,
@@ -137,7 +135,7 @@ class _EnrollmentActionsLayerState extends State<EnrollmentActionsLayer> {
         ignoring: !shown,
         child: AnimatedOpacity(
           opacity: shown ? 1 : 0,
-          duration: still ? Duration.zero : YiviMotion.standard,
+          duration: YiviMotion.duration(context, YiviMotion.standard),
           child: AnimatedSlide(
             offset: shown ? Offset.zero : const Offset(0, 0.3),
             duration: duration,
@@ -210,11 +208,12 @@ class _Fade extends StatelessWidget {
 
   const _Fade({required this.id, required this.child});
 
+  /// How long the labels take to cross-fade.
+  static const _length = Duration(milliseconds: 220);
+
   @override
   Widget build(BuildContext context) => AnimatedSwitcher(
-    duration: MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : const Duration(milliseconds: 220),
+    duration: YiviMotion.duration(context, _length),
     layoutBuilder: (current, previous) =>
         Stack(fit: StackFit.expand, children: [...previous, ?current]),
     child: KeyedSubtree(key: ValueKey(id), child: child),

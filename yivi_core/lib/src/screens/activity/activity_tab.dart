@@ -642,7 +642,7 @@ class _ActivityTabState extends ConsumerState<ActivityTab> {
     // Next to the field: Cancel while typing; after Enter the filter, as
     // Cancel makes room for it.
     final fieldAction = AnimatedSwitcher(
-      duration: YiviMotion.standard,
+      duration: YiviMotion.duration(context, YiviMotion.standard),
       switchInCurve: Curves.easeOut,
       switchOutCurve: Curves.easeIn,
       layoutBuilder: (current, previous) => Row(

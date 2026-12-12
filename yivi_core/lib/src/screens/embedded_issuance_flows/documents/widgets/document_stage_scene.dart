@@ -259,7 +259,7 @@ class StageDocument {
     size: Size(156, 220),
     face: DocumentFaceKind.passportOpen,
     preview: 0.5,
-    lead: StageTimes.rest + 1100 + 1500,
+    lead: StageTimes.rest + StageTimes.passportTurn + 1500,
     tail: 1300,
     opens: true,
   );
@@ -330,6 +330,9 @@ abstract final class StageTimes {
 
   /// How long a document lies still before it is turned or opened.
   static const double rest = 1100;
+
+  /// How long the passport takes to turn, spine across, before it opens.
+  static const double passportTurn = 1100;
 
   /// The moves between pages.
   static const double intoCamera = 800;
@@ -488,6 +491,10 @@ class StageScene {
 
   /// How large the document shows on the device's camera screen.
   double get previewScale => document.preview * _dev.previewScale;
+
+  /// How far the camera preview moves the other way when the device is
+  /// [offset] from where it hovers, so the preview stays over the document.
+  double _previewShift(double offset) => -offset * previewScale * 0.8;
 
   /// The part of the picture the views are fitted into.
   Rect get fitArea => Rect.fromLTRB(
@@ -814,10 +821,13 @@ class StageScene {
     final lead = document.lead, end = _scanEnd, rest = StageTimes.rest;
     final t = clamp01((ms - lead) / StageTimes.main);
     final turn = document.opens
-        ? seg(ms, rest, rest + 1100) - seg(ms, end + 700, end + 1300)
+        ? seg(ms, rest, rest + StageTimes.passportTurn) -
+              seg(ms, end + 700, end + 1300)
         : 0.0;
     final open = document.opens
-        ? 180 * (seg(ms, rest + 1100, lead) - seg(ms, end, end + 700))
+        ? 180 *
+              (seg(ms, rest + StageTimes.passportTurn, lead) -
+                  seg(ms, end, end + 700))
         : 0.0;
     final flip = document.turnsOver
         ? 180 * (seg(ms, rest, lead) - seg(ms, end, end + 1000))
@@ -879,7 +889,8 @@ class StageScene {
   // The passport lies down already turned (spine across), so the scan's own
   // quarter turn is skipped: its time starts shortly before the cover opens
   // and stops when the cover has closed again.
-  double get _t0 => document.opens ? StageTimes.rest + 1100 - 350 : 0;
+  double get _t0 =>
+      document.opens ? StageTimes.rest + StageTimes.passportTurn - 350 : 0;
   double get _span => document.opens ? _scanEnd + 700 - _t0 : _scanLoop;
   static const double _standStill = 1200;
   double get _lieDown => document.opens ? 1500 : 1300;
@@ -1060,8 +1071,8 @@ class StageScene {
             from[Pose.py] +
             (_hover.py - from[Pose.py]) * kp -
             math.sin(math.pi * kp) * 16;
-        changes[Pose.pvx] = -(px - _hover.px) * previewScale * 0.8;
-        changes[Pose.pvy] = -(pz - _hover.pz) * previewScale * 0.8;
+        changes[Pose.pvx] = _previewShift(px - _hover.px);
+        changes[Pose.pvy] = _previewShift(pz - _hover.pz);
       }
     }
     if (from[Pose.pa] < 0.05) {
@@ -1074,8 +1085,8 @@ class StageScene {
         ..[Pose.pz] = f.pz
         ..[Pose.pa] = 1
         ..[Pose.cam] = 1
-        ..[Pose.pvx] = -(f.px - _hover.px) * previewScale * 0.8
-        ..[Pose.pvy] = -(f.pz - _hover.pz) * previewScale * 0.8
+        ..[Pose.pvx] = _previewShift(f.px - _hover.px)
+        ..[Pose.pvy] = _previewShift(f.pz - _hover.pz)
         ..[Pose.framed] = seg(u, 0.25, 0.45, easeOut);
     }
     return p.copyWith(changes);

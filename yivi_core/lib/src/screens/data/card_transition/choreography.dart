@@ -85,6 +85,10 @@ class Choreography {
 
   int get _picked => snapshot.picked;
 
+  /// How far the picked card is on its way when what is around it (the
+  /// header, the tab's other rows) is gone, and the details start to come.
+  static const _othersGone = 0.35;
+
   /// A damped spring from 0 to 1, [ms] after it started, starting at
   /// [velocity] (of the whole way per second: a finger let go). The cards
   /// above the picked one ([above]) take their own, slower time.
@@ -149,14 +153,14 @@ class Choreography {
   /// of its way ([picked]).
   double headerOpacity({required double picked, required double top}) {
     if (snapshot.firstSeen < _picked) return 1 - top.clamp(0.0, 1.0);
-    return 1 - (picked / 0.35).clamp(0.0, 1.0);
+    return 1 - (picked / _othersGone).clamp(0.0, 1.0);
   }
 
   /// The tab around a tile (its rows, title, banner) at the picked card's
   /// progress [picked]: gone by 35 % of the way, back as the card lands. All
   /// there for the stack (its cards and header follow on their own).
   double othersOpacity(double picked) =>
-      snapshot.origin.isStack ? 1 : 1 - (picked / 0.35).clamp(0.0, 1.0);
+      snapshot.origin.isStack ? 1 : 1 - (picked / _othersGone).clamp(0.0, 1.0);
 
   /// The band and the details under the card at the picked card's progress
   /// [picked]. The stack: there opening, faded out in the first half of the
@@ -165,7 +169,7 @@ class Choreography {
     if (snapshot.origin.isStack) {
       return closing ? ((picked - 0.5) / 0.5).clamp(0.0, 1.0) : 1;
     }
-    return ((picked - 0.35) / 0.65).clamp(0.0, 1.0);
+    return ((picked - _othersGone) / (1 - _othersGone)).clamp(0.0, 1.0);
   }
 }
 

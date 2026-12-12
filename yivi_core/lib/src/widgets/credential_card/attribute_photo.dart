@@ -194,10 +194,14 @@ class _PhotoRoute extends PageRoute<void> {
   bool get maintainState => true;
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 320);
+  Duration get transitionDuration => _open;
 
   @override
-  Duration get reverseTransitionDuration => const Duration(milliseconds: 260);
+  Duration get reverseTransitionDuration => _close;
+
+  /// The photo opening over the page, and closing a little quicker.
+  static const _open = Duration(milliseconds: 320);
+  static const _close = Duration(milliseconds: 260);
 
   @override
   Widget buildPage(
