@@ -19,7 +19,7 @@ final enrollmentProvider =
       EnrollmentNotifier.new,
     );
 
-/// The enrollment: the welcome page, then the numbered steps: the terms, a
+/// The enrollment: the welcome page, then the steps: the terms, a
 /// PIN (twice), and Face ID when the device has it. The e-mail address is
 /// linked later, from the app.
 ///
@@ -54,21 +54,8 @@ class EnrollmentNotifier extends Notifier<EnrollmentState> {
       .enroll(email: "", pin: _pin!, language: _language)
       .then((event) => event is EnrollmentFailureEvent ? event.error : null);
 
-  /// The terms, error reports, the PIN, the PIN again, and Face ID when it
-  /// is offered.
-  int get _stepCount => 4 + (_offerBiometric ? 1 : 0);
-
-  EnrollmentStepNumber get _termsStep => EnrollmentStepNumber(1, _stepCount);
-
-  EnrollmentStepNumber get _errorsStep => EnrollmentStepNumber(2, _stepCount);
-
-  EnrollmentStepNumber get _pinStep => EnrollmentStepNumber(3, _stepCount);
-
-  EnrollmentStepNumber get _confirmStep => EnrollmentStepNumber(4, _stepCount);
-
-  EnrollmentState _biometricOrDone() => _offerBiometric
-      ? EnrollmentBiometric(step: EnrollmentStepNumber(5, _stepCount))
-      : Enrolling();
+  EnrollmentState _biometricOrDone() =>
+      _offerBiometric ? EnrollmentBiometric() : Enrolling();
 
   /// Runs [job] after every action before it.
   Future<void> _run(FutureOr<void> Function() job) => _queue.add(() async {
@@ -106,7 +93,7 @@ class EnrollmentNotifier extends Notifier<EnrollmentState> {
         available &&
         !ref.read(biometricEnabledProvider) &&
         !ref.read(biometricPromptDismissedProvider);
-    state = EnrollmentTerms(step: _termsStep);
+    state = EnrollmentTerms();
   });
 
   /// Accept and continue: the latest terms are accepted (which version, and
@@ -115,7 +102,7 @@ class EnrollmentNotifier extends Notifier<EnrollmentState> {
     if (state is! EnrollmentTerms) return;
     await ref.read(preferencesProvider).acceptLatestTerms(true);
     if (!ref.mounted) return;
-    state = EnrollmentErrorReports(step: _errorsStep);
+    state = EnrollmentErrorReports();
   });
 
   /// Help improve Yivi?: Share reports ([share]) or Don't share. Stored as
@@ -124,7 +111,7 @@ class EnrollmentNotifier extends Notifier<EnrollmentState> {
     if (state is! EnrollmentErrorReports) return;
     await ref.read(preferencesProvider).reportErrors.set(share);
     if (!ref.mounted) return;
-    state = EnrollmentChoosePin(step: _pinStep);
+    state = EnrollmentChoosePin();
   });
 
   void back() => _run(() {
@@ -132,15 +119,15 @@ class EnrollmentNotifier extends Notifier<EnrollmentState> {
       case EnrollmentTerms():
         state = EnrollmentWelcome();
       case EnrollmentErrorReports():
-        state = EnrollmentTerms(step: _termsStep);
+        state = EnrollmentTerms();
       case EnrollmentChoosePin():
-        state = EnrollmentErrorReports(step: _errorsStep);
+        state = EnrollmentErrorReports();
       case EnrollmentConfirmPin():
-        state = EnrollmentChoosePin(step: _pinStep);
+        state = EnrollmentChoosePin();
       case EnrollmentFailed():
         // Start over from the PIN: the account was not made with this one.
         _account = null;
-        state = EnrollmentChoosePin(step: _pinStep);
+        state = EnrollmentChoosePin();
       default:
     }
   });
@@ -148,7 +135,7 @@ class EnrollmentNotifier extends Notifier<EnrollmentState> {
   void pinChosen(String pin) => _run(() {
     if (state is! EnrollmentChoosePin) return;
     _pin = pin;
-    state = EnrollmentConfirmPin(step: _confirmStep);
+    state = EnrollmentConfirmPin();
   });
 
   /// The confirm screen compares the two PINs itself: a different one comes
@@ -161,7 +148,7 @@ class EnrollmentNotifier extends Notifier<EnrollmentState> {
 
   void pinMismatch() => _run(() {
     if (state is EnrollmentConfirmPin) {
-      state = EnrollmentChoosePin(step: _pinStep);
+      state = EnrollmentChoosePin();
     }
   });
 

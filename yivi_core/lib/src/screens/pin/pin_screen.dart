@@ -215,7 +215,15 @@ class _PinScreenState extends ConsumerState<PinScreen>
     // nothing happens and `_autoTriggered` stays true — the user falls back to
     // the PIN pad or the manual button.
     final biometricImmediate = ref.watch(biometricImmediateProvider);
-    if (showBiometric && biometricImmediate && !_autoTriggered) {
+    //
+    // Only once the app is active: the lock screen is already built on the
+    // first step back from the background, before the app can be seen, and a
+    // prompt raised then would come up over the cover that still hides the
+    // app. `resumed` rebuilds this (see [didChangeAppLifecycleState]). Not
+    // known (null) is a start of the app, which is active.
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    final active = lifecycle == null || lifecycle == AppLifecycleState.resumed;
+    if (showBiometric && biometricImmediate && !_autoTriggered && active) {
       _autoTriggered = true;
       final lock = ref.read(appLockProvider);
       afterFrame(() {

@@ -1,13 +1,26 @@
-import "../util/stream_mirror.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
-/// `AppLock.locked` as a provider, so widgets `ref.watch` it instead of
-/// building a StreamBuilder.
+import "irma_repository_provider.dart";
+
+/// Whether the app is locked, so widgets `ref.watch` it.
 ///
-/// The first value is `true` ("lock by default"): the lock is itself seeded
-/// `true`, so the subscription confirms it on the
-/// first emission. Treating "unknown" as locked is the safe choice if
-/// anything ever races.
-final appLockedProvider = mirrorProvider<bool>(
-  (repo) => repo.appLock.locked,
-  first: (_) => true,
+/// Follows `AppLock.lockedNow`, not the `locked` stream: a stream hands a
+/// value on later, and in that time a frame can be drawn. A lock on the way
+/// back from the background has to be in the first frame after it, or what
+/// was open shows before the lock screen does.
+///
+/// Locked from the start, as the lock itself is.
+final appLockedProvider = NotifierProvider<AppLockedNotifier, bool>(
+  AppLockedNotifier.new,
 );
+
+class AppLockedNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    final lock = ref.watch(irmaRepositoryProvider).appLock;
+    void follow() => state = lock.isLocked;
+    lock.lockedNow.addListener(follow);
+    ref.onDispose(() => lock.lockedNow.removeListener(follow));
+    return lock.isLocked;
+  }
+}

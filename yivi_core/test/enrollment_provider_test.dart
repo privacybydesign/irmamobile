@@ -154,28 +154,24 @@ void main() {
 
   int enrollments() => bridge.dispatched.whereType<EnrollEvent>().length;
 
-  test("the steps are numbered: terms, error reports, PIN, PIN again, "
+  test("the steps in order: terms, error reports, PIN, PIN again, "
       "Face ID", () async {
     final enrollment = newEnrollment();
     final terms = await next(enrollment, EnrollmentNextPressed());
     expect(terms, isA<EnrollmentTerms>());
-    expect((terms as EnrollmentTerms).step.number, 1);
-    expect(terms.step.total, 5);
 
     final errors = await next(enrollment, EnrollmentTermsContinued());
-    expect((errors as EnrollmentErrorReports).step.number, 2);
+    expect(errors, isA<EnrollmentErrorReports>());
     final pin = await next(
       enrollment,
       EnrollmentErrorReportsChosen(share: false),
     );
-    expect((pin as EnrollmentChoosePin).step?.number, 3);
+    expect(pin, isA<EnrollmentChoosePin>());
 
     final confirm = await next(enrollment, EnrollmentPinChosen("12345"));
-    expect((confirm as EnrollmentConfirmPin).step?.number, 4);
+    expect(confirm, isA<EnrollmentConfirmPin>());
     final bio = await next(enrollment, EnrollmentPinConfirmed("12345"));
     expect(bio, isA<EnrollmentBiometric>());
-    expect((bio as EnrollmentBiometric).step.number, 5);
-    expect(bio.step.total, 5);
   });
 
   test("Accept and continue accepts the latest terms", () async {
@@ -241,7 +237,7 @@ void main() {
   test("Face ID is the last step", () async {
     final enrollment = newEnrollment();
     final bio = await toAfterPin(enrollment);
-    expect((bio as EnrollmentBiometric).step.total, 5);
+    expect(bio, isA<EnrollmentBiometric>());
 
     enrollment.add(EnrollmentBiometricDone());
     await expectLater(
@@ -250,11 +246,10 @@ void main() {
     );
   });
 
-  test("without Face ID there are 4 steps and the app is set up straight "
-      "after the PIN", () async {
+  test("without Face ID the app is set up straight after the PIN", () async {
     final enrollment = newEnrollment(biometric: false);
     final pin = await toPin(enrollment);
-    expect((pin as EnrollmentChoosePin).step?.total, 4);
+    expect(pin, isA<EnrollmentChoosePin>());
 
     await next(enrollment, EnrollmentPinChosen("12345"));
     enrollment.add(EnrollmentPinConfirmed("12345"));

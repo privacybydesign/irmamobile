@@ -52,8 +52,9 @@ final cardMovementEffectProvider = Provider<void>((ref) {
   ref.onDispose(subscription.cancel);
 });
 
-/// The privacy screen (no screenshots, a blurred app switcher) follows the
-/// screenshot preference.
+/// The privacy screen (no screenshots or recordings, a blur as soon as the
+/// app is no longer active) follows the screenshot preference. The app is
+/// covered in the background whatever it says, see [PrivacyScreen.reveal].
 final privacyScreenProvider = Provider<void>((ref) {
   final subscription = ref
       .watch(preferencesProvider)
@@ -87,17 +88,12 @@ final idleLockProvider = Provider<IdleLock>((ref) {
   final repo = ref.watch(irmaRepositoryProvider);
   final lock = ref.watch(appLockProvider);
 
-  /// Only a wallet that exists and is open can be locked.
-  Future<void> lockIfOpen() async {
-    final status = await repo.getEnrollmentStatus().firstWhere(
-      (s) => s != EnrollmentStatus.undetermined,
-    );
-    if (!ref.mounted) return;
-    if (status != EnrollmentStatus.enrolled) return;
-
-    if (await lock.locked.first) return;
-    if (!ref.mounted) return;
-
+  /// Only a wallet that exists and is open can be locked. Decided from what is
+  /// known right now, without an await: on the way back from the background
+  /// the lock has to be in the first frame that is drawn.
+  void lockIfOpen() {
+    if (repo.enrollmentStatus != EnrollmentStatus.enrolled) return;
+    if (lock.isLocked) return;
     lock.lock();
   }
 
@@ -105,6 +101,7 @@ final idleLockProvider = Provider<IdleLock>((ref) {
     background: ref.watch(idleLockThresholdProvider),
     foreground: ref.watch(foregroundIdleLockThresholdProvider),
     lock: lockIfOpen,
+    reveal: PrivacyScreen.reveal,
   );
   ref.onDispose(idle.dispose);
   return idle;

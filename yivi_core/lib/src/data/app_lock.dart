@@ -1,3 +1,4 @@
+import "package:flutter/foundation.dart";
 import "package:rxdart/rxdart.dart";
 
 import "../models/authentication_events.dart";
@@ -32,7 +33,19 @@ class AppLock {
   /// passed on only when it changes.
   Stream<bool> get locked => _locked.distinct().asBroadcastStream();
 
-  bool get isLocked => _locked.value;
+  bool get isLocked => _lockedNow.value;
+
+  /// [locked] without the wait of a stream: its listeners hear of a lock in
+  /// the call that locks. The lock screen follows this one, so that a lock on
+  /// the way back from the background is in the first frame drawn after it.
+  ValueListenable<bool> get lockedNow => _lockedNow;
+
+  final _lockedNow = ValueNotifier<bool>(true);
+
+  void _setLocked(bool locked) {
+    _lockedNow.value = locked;
+    _locked.add(locked);
+  }
 
   /// Until when wrong PINs block an unlock; null when nothing blocks.
   /// Nothing before the first lock.
@@ -59,7 +72,7 @@ class AppLock {
   /// restore the token (only a PIN does), so the token goes first.
   void lock({DateTime? unblockTime}) {
     _dispatch(DeleteKeyshareTokensEvent());
-    _locked.add(true);
+    _setLocked(true);
     _blocked.add(unblockTime);
   }
 
@@ -108,11 +121,11 @@ class AppLock {
   /// Unlocks the app shell only (after biometric authentication), WITHOUT
   /// authenticating against the keyshare server: the first session started
   /// afterwards still hits `SessionStatus.requestPin` and asks for the PIN.
-  void unlockLocally() => _locked.add(false);
+  void unlockLocally() => _setLocked(false);
 
   /// Unlocked with nothing blocking: a new enrollment, or all data cleared.
   void clear() {
-    _locked.add(false);
+    _setLocked(false);
     _blocked.add(null);
   }
 
@@ -124,10 +137,10 @@ class AppLock {
         _authentication.add(event);
         if (event is AuthenticationSuccessEvent) clear();
       case ErrorEvent(fatal: true):
-        _locked.add(false);
+        _setLocked(false);
       case EnrollmentStatusEvent()
           when event.unenrolledSchemeManagerIds.contains(_scheme):
-        _locked.add(false);
+        _setLocked(false);
       case ClearAllDataEvent():
         clear();
       default:

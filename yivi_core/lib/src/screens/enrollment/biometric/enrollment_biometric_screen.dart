@@ -12,6 +12,7 @@ import "../../../util/adaptive_layout.dart";
 import "../../../widgets/surfaces/icon_square.dart";
 import "../../pin/providers/biometric_provider.dart";
 import "../../pin/widgets/biometric_glyph.dart";
+import "../done/enrollment_done_page.dart";
 import "../widgets/enrollment_actions.dart";
 import "../widgets/enrollment_page.dart";
 
@@ -48,12 +49,15 @@ class EnrollmentBiometricScreen extends ConsumerWidget {
     final glyph = tablet ? 92.0 : 72.0;
     final icon = Center(
       child: ExcludeSemantics(
-        child: IconSquare(
-          fill: palette.surface,
-          size: tile,
-          radius: YiviCorners.iconTile,
-          side: YiviEdges.block(context),
-          child: BiometricGlyph(type: type, color: palette.link, size: glyph),
+        // Turns into the lock of the done page when that comes in.
+        child: enrollmentBiometricTile(
+          IconSquare(
+            fill: palette.surface,
+            size: tile,
+            radius: YiviCorners.iconTile,
+            side: YiviEdges.block(context),
+            child: BiometricGlyph(type: type, color: palette.link, size: glyph),
+          ),
         ),
       ),
     );

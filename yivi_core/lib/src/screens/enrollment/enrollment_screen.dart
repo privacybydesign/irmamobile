@@ -38,6 +38,13 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
   final _navigator = GlobalKey<NavigatorState>();
   final _welcome = GlobalKey<WelcomeScreenState>();
 
+  /// One for as long as the screen is there. Made anew on every build, a
+  /// rebuild between a page coming in and the frame after it (the account
+  /// already made during Face ID: setting up, then done at once) took the
+  /// navigator from the controller that was about to start the flight, and
+  /// nothing flew.
+  final _heroes = MaterialApp.createMaterialHeroController();
+
   /// Use Face ID waits for the system prompt.
   var _biometricBusy = false;
 
@@ -49,7 +56,21 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
     ref.read(preferencesProvider).longPin.set(false);
   }
 
+  @override
+  void dispose() {
+    _heroes.dispose();
+    super.dispose();
+  }
+
   var _leaving = false;
+
+  /// The Face ID step was shown: the done page comes in over it, and its
+  /// tile turns into the lock.
+  var _biometricShown = false;
+
+  /// The done page says "You're all set": Continue is there from then on,
+  /// not while it still says the app is being set up.
+  var _doneRevealed = false;
 
   /// Continue on the done page: into the app.
   Future<void> _onEnrollmentCompleted(BuildContext context) async {
@@ -59,11 +80,6 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
     // locked after enrollment.
     if (context.mounted) context.goHomeScreen();
   }
-
-  String _step(BuildContext context, EnrollmentStepNumber step) => context.tr(
-    "enrollment.step",
-    {"current": "${step.number}", "total": "${step.total}"},
-  );
 
   /// How far into the steps [state] is: the pages up to it are stacked, so
   /// each step comes in over the one before and back takes it away. The PIN
@@ -152,7 +168,10 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
         );
       case 5:
         // Done: Continue, into the app, once the account is there.
-        if (ref.watch(enrollmentProvider) is! EnrollmentCompleted) return null;
+        if (ref.watch(enrollmentProvider) is! EnrollmentCompleted ||
+            !_doneRevealed) {
+          return null;
+        }
         return EnrollmentStepActions(
           primary: context.tr("ui.continue"),
           primaryKey: const Key("enrollment_continue"),
@@ -251,6 +270,12 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
             child: EnrollmentDonePage(
               ready: state is EnrollmentCompleted,
               actions: _actionsAt(context, 5),
+              heroTag: _biometricShown
+                  ? enrollmentBiometricHeroTag
+                  : enrollmentLockHeroTag,
+              onRevealed: () {
+                if (mounted) setState(() => _doneRevealed = true);
+              },
             ),
           ),
         ),
@@ -272,13 +297,18 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
   Widget build(BuildContext context) {
     final enrollment = ref.read(enrollmentProvider.notifier);
     final state = ref.watch(enrollmentProvider);
-    final step = switch (state) {
-      EnrollmentTerms(:final step) => step,
-      EnrollmentErrorReports(:final step) => step,
-      EnrollmentChoosePin(:final step) => step,
-      EnrollmentConfirmPin(:final step) => step,
-      EnrollmentBiometric(:final step) => step,
-      _ => null,
+    if (state is EnrollmentBiometric) _biometricShown = true;
+    // Set up again after a failure: the done page starts over.
+    if (state is! EnrollmentCompleted) _doneRevealed = false;
+    // The bar (back) is there on the steps, not on the welcome page nor
+    // while setting up.
+    final onStep = switch (state) {
+      EnrollmentTerms() ||
+      EnrollmentErrorReports() ||
+      EnrollmentChoosePin() ||
+      EnrollmentConfirmPin() ||
+      EnrollmentBiometric() => true,
+      _ => false,
     };
     final layered = EnrollmentActionsScope.fits(context);
 
@@ -304,7 +334,7 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
                   enabled: _hasBack(state),
                   onPopWithResult: (_) => _navigator.currentState?.maybePop(),
                   child: HeroControllerScope(
-                    controller: MaterialApp.createMaterialHeroController(),
+                    controller: _heroes,
                     // A sheet goes over the bar and the buttons too.
                     child: SheetsOverEverything(
                       child: Navigator(
@@ -321,8 +351,7 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
                   right: 0,
                   top: 0,
                   child: EnrollmentBar(
-                    step: step,
-                    label: step == null ? "" : _step(context, step),
+                    visible: onStep,
                     onBack: _hasBack(state) ? enrollment.back : null,
                   ),
                 ),
@@ -340,8 +369,11 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
   }
 }
 
-/// A page that fades in over the steps (setting up, a failure) instead of
-/// sliding: it is not a step.
+/// A page that comes in over the steps (setting up, a failure) without
+/// sliding: it is not a step. The step under it fades away first and only
+/// then the page's own content comes in, so the two are never read through
+/// each other; what flies between them (the lock) is all that is seen to
+/// move.
 class _FadePage extends Page<void> {
   final Widget child;
   final Duration duration;
@@ -394,5 +426,20 @@ class _FadeRoute extends PageRoute<void> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) => FadeTransition(opacity: animation, child: child);
+  ) => Stack(
+    fit: StackFit.expand,
+    children: [
+      // The page colour over the step: the step going.
+      FadeTransition(
+        opacity: CurveTween(curve: const Interval(0, 0.4)).animate(animation),
+        child: ColoredBox(color: YiviPalette.of(context).background),
+      ),
+      FadeTransition(
+        opacity: CurveTween(
+          curve: const Interval(0.4, 1, curve: YiviMotion.ease),
+        ).animate(animation),
+        child: child,
+      ),
+    ],
+  );
 }

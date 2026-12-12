@@ -19,15 +19,22 @@ import "package:material_ui/material_ui.dart";
 /// went to the background is what is left when it comes back, so short trips
 /// to another app cannot postpone the lock for ever.
 ///
-/// Only `paused` and `resumed` count as leaving and coming back: `inactive`
-/// and `hidden` alone (Apple Pay, a brief pull of Control Center) are no
-/// backgrounding.
+/// Only `paused` counts as leaving: `inactive` and `hidden` alone (Apple Pay,
+/// a brief pull of Control Center) are no backgrounding.
+///
+/// Coming back is decided on the first lifecycle step after `paused`, and
+/// without an await, so the lock is in the first frame that is drawn on the
+/// return: what was open before must never show, not for one frame. Until
+/// that frame is on screen the platform keeps the app covered, and [reveal]
+/// tells it the cover can go (see `PrivacyScreen.reveal`).
 class IdleLock {
   IdleLock({
     required this.background,
     required this.foreground,
-    required Future<void> Function() lock,
-  }) : _lock = lock {
+    required VoidCallback lock,
+    VoidCallback? reveal,
+  }) : _lock = lock,
+       _reveal = reveal {
     _lifecycle = AppLifecycleListener(onStateChange: _onStateChange);
     HardwareKeyboard.instance.addHandler(_onKeyEvent);
     // TalkBack, VoiceOver, Switch Access and Voice Access activate a control
@@ -47,7 +54,12 @@ class IdleLock {
   final Duration foreground;
 
   /// Locks the app, when there is a wallet to lock and it is not locked yet.
-  final Future<void> Function() _lock;
+  /// At once: the lock screen is in the next frame.
+  final VoidCallback _lock;
+
+  /// Takes away the cover the platform holds over the app while it comes
+  /// back from the background.
+  final VoidCallback? _reveal;
 
   late final AppLifecycleListener _lifecycle;
   SemanticsActionEventCallback? _frameworkSemanticsActionHandler;
@@ -93,21 +105,53 @@ class IdleLock {
         }
         _pausedAt = now;
         _foregroundTimer?.cancel();
+      case AppLifecycleState.detached:
+        break;
+      case AppLifecycleState.hidden:
+      case AppLifecycleState.inactive:
       case AppLifecycleState.resumed:
-        // Without a pause the app was only briefly inactive and the timer
-        // kept running.
-        final pausedAt = _pausedAt;
-        _pausedAt = null;
-        if (pausedAt == null) return;
-        if (DateTime.now().difference(pausedAt) > background) {
-          noteUse();
-          _lock();
-          return;
-        }
-        // Coming back is not use of the app: go on with what was left.
-        _startForeground(_foregroundLeftAtPause ?? foreground);
-      default:
+        _onReturn();
     }
+  }
+
+  /// The first step back after a pause; without one the app was only briefly
+  /// inactive and the timer kept running.
+  void _onReturn() {
+    final pausedAt = _pausedAt;
+    if (pausedAt == null) return;
+    _pausedAt = null;
+    if (DateTime.now().difference(pausedAt) > background) {
+      noteUse();
+      _lock();
+    } else {
+      // Coming back is not use of the app: go on with what was left.
+      _startForeground(_foregroundLeftAtPause ?? foreground);
+    }
+    _revealWhenDrawn();
+  }
+
+  /// Lets the cover go once the app has drawn itself as it is now, locked or
+  /// not: after the second frame, so the first is on its way to the screen.
+  ///
+  /// Not left until `resumed`: that step does not come while system UI is in
+  /// front of the app, and a biometric prompt can be there right from the
+  /// return (the lock screen's own scan, or one that was open when the app
+  /// went to the background and is shown again). The cover would then stay
+  /// over the lock screen for as long as the prompt does. The platform itself
+  /// waits until it has a surface again and a frame on it.
+  void _revealWhenDrawn() {
+    final reveal = _reveal;
+    if (reveal == null) return;
+    final binding = WidgetsBinding.instance;
+    var frames = 0;
+    void next(Duration _) {
+      if (++frames == 2) return reveal();
+      binding.addPostFrameCallback(next);
+      binding.scheduleFrame();
+    }
+
+    binding.addPostFrameCallback(next);
+    binding.scheduleFrame();
   }
 
   void _onFocusChange() {

@@ -353,7 +353,6 @@
       "title": "Portefeuille supprimé",
       "body": "Votre portefeuille a été supprimé et toutes ses données ont été effacées"
     },
-    "step": "Étape {current} sur {total}",
     "setting_up": "Configuration de votre appli",
     "welcome": {
       "title": "Votre identité numérique, en sécurité sur votre téléphone",
@@ -934,7 +933,7 @@
     "card_movement": "Mouvement des cartes",
     "card_movement_explanation": "Les cartes se déplacent d’un endroit à l’autre, par exemple quand vous les partagez ou les ajoutez. Désactivé, elles apparaissent directement à leur place.",
     "enable_screenshots": "Autoriser les captures d'écran",
-    "enable_screenshots_explanation": "Lorsque cette option est activée, des captures et des enregistrements d'écran de Yivi peuvent être réalisés, et l'appli est visible dans le sélecteur d'applications.",
+    "enable_screenshots_explanation": "Lorsque cette option est activée, des captures et des enregistrements d'écran de Yivi peuvent être réalisés.",
     "enable_screen_recording": "Autoriser l'enregistrement de l'écran",
     "enable_screen_recording_explanation": "Lorsque cette option est activée, Yivi n'est pas masqué pendant que votre écran est enregistré ou partagé, et n'est pas flouté dans le sélecteur d'applications.",
     "developer_mode": "Mode développeur",

@@ -1,8 +1,10 @@
 // What the app does by itself, outside any screen: the privacy screen, the
 // scheme update, the idle lock and the name change notice.
+import "package:flutter/widgets.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:yivi_core/src/models/delete_keyshare_tokens_event.dart";
 import "package:yivi_core/src/models/update_schemes_event.dart";
+import "package:yivi_core/src/screens/pin/pin_screen.dart";
 
 import "support/app_harness.dart";
 
@@ -115,6 +117,27 @@ void main() {
       await away(tester, const Duration(milliseconds: 50));
 
       expect(await locked(), isTrue);
+      await app.unmount(tester);
+    });
+
+    testWidgets("the first frame back is the lock screen: what was open "
+        "never shows", (tester) async {
+      await home(tester, const Duration(milliseconds: 10));
+      expect(find.byType(PinScreen), findsNothing);
+
+      app.background(tester);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      // Only the first step back, as iOS sends it before the app is active,
+      // and one frame.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump();
+
+      expect(find.byType(PinScreen), findsOneWidget);
+      app.foreground(tester);
+      await app.run(tester);
       await app.unmount(tester);
     });
 

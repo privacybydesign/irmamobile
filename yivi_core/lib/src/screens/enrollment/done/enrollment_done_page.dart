@@ -4,6 +4,7 @@ import "dart:ui" show lerpDouble;
 
 import "package:material_ui/material_ui.dart";
 
+import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
@@ -16,6 +17,11 @@ import "../widgets/enrollment_page.dart";
 /// as the done page comes in ([enrollmentLockHero]).
 const enrollmentLockHeroTag = "enrollment_lock";
 
+/// The same lock when the done page comes in over the Face ID step: that
+/// step's tile turns into it ([enrollmentBiometricTile]). A tag of its own,
+/// so the dots of the PIN don't fly into the tile when that step comes in.
+const enrollmentBiometricHeroTag = "enrollment_biometric";
+
 /// The last page: the app is set up, then done. The lock from the PIN is in
 /// the middle and its own ring is the progress: an arc fills it while the
 /// app sets up ("Setting up your app"). Once [ready], the arc closes, the
@@ -26,7 +32,21 @@ class EnrollmentDonePage extends StatefulWidget {
   final bool ready;
   final EnrollmentStepActions? actions;
 
-  const EnrollmentDonePage({super.key, required this.ready, this.actions});
+  /// What flies into the lock as the page comes in: the dots of the PIN
+  /// ([enrollmentLockHeroTag]) or the tile of the Face ID step
+  /// ([enrollmentBiometricHeroTag]).
+  final Object heroTag;
+
+  /// The page says "You're all set": the moment for Continue to come in.
+  final VoidCallback? onRevealed;
+
+  const EnrollmentDonePage({
+    super.key,
+    required this.ready,
+    this.actions,
+    this.heroTag = enrollmentLockHeroTag,
+    this.onRevealed,
+  });
 
   @override
   State<EnrollmentDonePage> createState() => _EnrollmentDonePageState();
@@ -81,6 +101,7 @@ class _EnrollmentDonePageState extends State<EnrollmentDonePage>
     if (MediaQuery.disableAnimationsOf(context)) {
       _progress.value = 1;
       _reveal.value = 1;
+      widget.onRevealed?.call();
       return;
     }
     if (_progress.value < _least) {
@@ -101,6 +122,14 @@ class _EnrollmentDonePageState extends State<EnrollmentDonePage>
     );
     if (!mounted) return;
     Haptics.success();
+    // Continue comes in with the line under "You're all set".
+    void said() {
+      if (_reveal.value < 0.5) return;
+      _reveal.removeListener(said);
+      widget.onRevealed?.call();
+    }
+
+    _reveal.addListener(said);
     await _reveal.forward();
   }
 
@@ -125,6 +154,7 @@ class _EnrollmentDonePageState extends State<EnrollmentDonePage>
           builder: (context, _) =>
               EnrollmentLock(progress: _progress.value, reveal: _reveal.value),
         ),
+        tag: widget.heroTag,
       ),
     );
 
@@ -208,33 +238,110 @@ class _EnrollmentDonePageState extends State<EnrollmentDonePage>
 
 /// [child] as the lock's hero: the dots of the PIN entered again fly into
 /// it, shrinking together while the lock grows out of them.
-Widget enrollmentLockHero(Widget child) => Hero(
-  tag: enrollmentLockHeroTag,
-  createRectTween: (begin, end) => RectTween(begin: begin, end: end),
-  flightShuttleBuilder: (context, animation, direction, from, to) {
-    final dots = (from.widget as Hero).child;
-    return AnimatedBuilder(
-      animation: animation,
-      builder: (context, _) {
-        final t = animation.value;
-        final out = const Interval(0, 0.45).transform(t);
-        final grow = const Interval(
-          0.25,
-          1,
-          curve: YiviMotion.overshoot,
-        ).transform(t);
+///
+/// With [enrollmentBiometricHeroTag] the tile of the Face ID step flies in
+/// instead, and turns into the lock on the way ([_tileToLock]).
+Widget enrollmentLockHero(Widget child, {Object tag = enrollmentLockHeroTag}) =>
+    Hero(
+      tag: tag,
+      createRectTween: (begin, end) => tag == enrollmentBiometricHeroTag
+          ? _EasedRectTween(begin: begin, end: end)
+          : RectTween(begin: begin, end: end),
+      flightShuttleBuilder: (context, animation, direction, from, to) {
+        if (tag == enrollmentBiometricHeroTag) {
+          return _tileToLock(animation, (from.widget as Hero).child);
+        }
+        final dots = (from.widget as Hero).child;
+        return AnimatedBuilder(
+          animation: animation,
+          builder: (context, _) {
+            final t = animation.value;
+            final out = const Interval(0, 0.45).transform(t);
+            final grow = const Interval(
+              0.25,
+              1,
+              curve: YiviMotion.overshoot,
+            ).transform(t);
+            return Stack(
+              fit: StackFit.expand,
+              clipBehavior: Clip.none,
+              children: [
+                Opacity(
+                  opacity: 1 - out,
+                  child: FittedBox(fit: BoxFit.scaleDown, child: dots),
+                ),
+                Opacity(
+                  opacity: const Interval(0.25, 0.6).transform(t),
+                  child: Transform.scale(
+                    scale: lerpDouble(0.4, 1, grow)!,
+                    child: const FittedBox(
+                      child: EnrollmentLock(progress: 0, reveal: 0),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+      child: child,
+    );
+
+/// The tile of the Face ID step, as what turns into the lock when the done
+/// page comes in over it.
+Widget enrollmentBiometricTile(Widget tile) =>
+    Hero(tag: enrollmentBiometricHeroTag, child: tile);
+
+/// The tile on its way to the lock: its corners round off until it is the
+/// lock's circle, its glyph goes, and the lock comes up in it. One shape the
+/// whole way, never two pictures over each other.
+Widget _tileToLock(Animation<double> animation, Widget tile) => AnimatedBuilder(
+  animation: animation,
+  builder: (context, _) {
+    final t = animation.value;
+    final round = const Interval(0, 0.6, curve: YiviMotion.ease).transform(t);
+    final tileGone = const Interval(0.2, 0.55).transform(t);
+    final lockIn = const Interval(0.45, 0.85).transform(t);
+    final lockGrow = const Interval(
+      0.45,
+      1,
+      curve: YiviMotion.overshoot,
+    ).transform(t);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final side = box.biggest.shortestSide;
+        // The tile's own corners at the size it has now, then a circle.
+        final corner = lerpDouble(
+          YiviCorners.iconTile * side / 132,
+          side / 2,
+          round,
+        )!;
         return Stack(
           fit: StackFit.expand,
           clipBehavior: Clip.none,
           children: [
+            // The lock's white circle under the tile: it is what is left
+            // when the tile has gone.
             Opacity(
-              opacity: 1 - out,
-              child: FittedBox(fit: BoxFit.scaleDown, child: dots),
+              opacity: const Interval(0.2, 0.5).transform(t),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: YiviPalette.of(context).surface,
+                  borderRadius: BorderRadius.circular(corner),
+                ),
+              ),
             ),
             Opacity(
-              opacity: const Interval(0.25, 0.6).transform(t),
+              opacity: 1 - tileGone,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(corner),
+                child: FittedBox(child: tile),
+              ),
+            ),
+            Opacity(
+              opacity: lockIn,
               child: Transform.scale(
-                scale: lerpDouble(0.4, 1, grow)!,
+                scale: lerpDouble(0.7, 1, lockGrow)!,
                 child: const FittedBox(
                   child: EnrollmentLock(progress: 0, reveal: 0),
                 ),
@@ -245,8 +352,16 @@ Widget enrollmentLockHero(Widget child) => Hero(
       },
     );
   },
-  child: child,
 );
+
+/// From one place to the other with an ease, where the route itself runs
+/// evenly.
+class _EasedRectTween extends RectTween {
+  _EasedRectTween({super.begin, super.end});
+
+  @override
+  Rect? lerp(double t) => super.lerp(YiviMotion.ease.transform(t));
+}
 
 /// The lock in its circle, 96 across, with its ring as progress ([progress]
 /// 0 to 1), and the way to done ([reveal] 0 to 1): the green fill, the lock

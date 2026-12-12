@@ -353,7 +353,6 @@
       "title": "Wallet entfernt",
       "body": "Ihre Wallet wurde entfernt und alle Ihre Daten wurden gelöscht"
     },
-    "step": "Schritt {current} von {total}",
     "setting_up": "Ihre App wird eingerichtet",
     "welcome": {
       "title": "Ihre digitale Identität, sicher auf Ihrem Handy",
@@ -934,7 +933,7 @@
     "card_movement": "Karten bewegen",
     "card_movement_explanation": "Karten bewegen sich von einem Ort zum nächsten, zum Beispiel beim Teilen oder Hinzufügen. Aus erscheinen sie direkt an ihrem Platz.",
     "enable_screenshots": "Screenshots aktivieren",
-    "enable_screenshots_explanation": "Wenn aktiviert, können Screenshots und Bildschirmaufnahmen von Yivi gemacht werden, und die App ist im App-Umschalter sichtbar.",
+    "enable_screenshots_explanation": "Wenn aktiviert, können Screenshots und Bildschirmaufnahmen von Yivi gemacht werden.",
     "enable_screen_recording": "Bildschirmaufnahme erlauben",
     "enable_screen_recording_explanation": "Wenn aktiviert, wird Yivi nicht ausgeblendet, während Ihr Bildschirm aufgezeichnet oder geteilt wird, und im App-Umschalter nicht unscharf dargestellt.",
     "developer_mode": "Entwicklermodus",

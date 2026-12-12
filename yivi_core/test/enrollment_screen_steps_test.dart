@@ -1,9 +1,11 @@
 import "package:flutter_test/flutter_test.dart";
 import "package:go_router/go_router.dart";
+import "package:local_auth/local_auth.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/models/enrollment_events.dart";
 import "package:yivi_core/src/providers/email_linking_provider.dart";
+import "package:yivi_core/src/screens/enrollment/biometric/enrollment_biometric_screen.dart";
 import "package:yivi_core/src/screens/enrollment/done/enrollment_done_page.dart";
 import "package:yivi_core/src/screens/enrollment/enrollment_screen.dart";
 import "package:yivi_core/src/screens/enrollment/error_reports/enrollment_error_reports_screen.dart";
@@ -14,6 +16,7 @@ import "package:yivi_core/src/screens/enrollment/widgets/enrollment_actions.dart
 import "package:yivi_core/src/screens/pin/pin_entry.dart";
 import "package:yivi_core/src/screens/pin/providers/biometric_provider.dart";
 import "package:yivi_core/src/widgets/sheet/sheet.dart";
+import "package:yivi_core/src/widgets/surfaces/icon_square.dart";
 
 import "support/onboarding_v2_harness.dart";
 
@@ -81,17 +84,32 @@ void main() {
     of: find.byKey(const Key("enrollment_bar")),
     matching: find.byKey(const Key("irma_app_bar_leading")),
   );
-  String label(WidgetTester tester) =>
-      tester.widget<Text>(find.byKey(const Key("enrollment_step_label"))).data!;
 
-  testWidgets("the bar counts the steps and goes back a step", (tester) async {
+  /// The bar is there: its back button can be seen and used.
+  bool barShown(WidgetTester tester) =>
+      tester
+          .widget<AnimatedOpacity>(
+            find
+                .ancestor(
+                  of: find.byKey(const Key("enrollment_bar")),
+                  matching: find.byType(AnimatedOpacity),
+                )
+                .first,
+          )
+          .opacity ==
+      1;
+
+  testWidgets("the bar is there on the steps and goes back a step", (
+    tester,
+  ) async {
     await pumpEnrollment(tester);
     expect(find.byType(WelcomeScreen), findsOneWidget);
-    expect(label(tester), "");
+    expect(barShown(tester), isFalse);
 
     await tapVisible(tester, start);
     expect(find.text("Before you start"), findsOneWidget);
-    expect(label(tester), "Step 1 of 4");
+    expect(barShown(tester), isTrue);
+    expect(find.textContaining("Step "), findsNothing);
 
     // Back from the terms: the welcome page again, without the bar, and
     // the cards and the rest back in place. Twice: it goes again.
@@ -109,7 +127,7 @@ void main() {
       await tester.tap(barBack);
       await settle(tester);
       expect(find.byType(EnrollmentTermsScreen), findsNothing);
-      expect(label(tester), "");
+      expect(barShown(tester), isFalse);
       expect(shown(), 1);
       expect(start, findsOneWidget);
       if (round == 0) await tapVisible(tester, start);
@@ -118,16 +136,13 @@ void main() {
     await tapVisible(tester, start);
     await tapVisible(tester, accept);
     expect(find.byType(EnrollmentErrorReportsScreen), findsOneWidget);
-    expect(label(tester), "Step 2 of 4");
 
     await tapVisible(tester, dontShare);
     expect(find.byType(EnrollmentPinPage), findsOneWidget);
-    expect(label(tester), "Step 3 of 4");
 
     await tester.tap(barBack);
     await settle(tester);
     expect(find.byType(EnrollmentErrorReportsScreen), findsOneWidget);
-    expect(label(tester), "Step 2 of 4");
   });
 
   testWidgets("accepting records the terms, the answer the reports", (
@@ -219,10 +234,10 @@ void main() {
     }
 
     await follow(() => tester.tap(accept));
-    expect(label(tester), "Step 2 of 4");
+    expect(find.byType(EnrollmentErrorReportsScreen), findsOneWidget);
     final restLeft = tester.getRect(heading).left;
     await follow(() => tester.tap(barBack));
-    expect(label(tester), "Step 1 of 4");
+    expect(find.byType(EnrollmentErrorReportsScreen), findsNothing);
     await tester.ensureVisible(accept);
     await settle(tester);
     await follow(() => tester.tap(accept));
@@ -239,7 +254,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await settle(tester);
     expect(find.byType(EnrollmentPinPage), findsNothing);
-    expect(label(tester), "Step 2 of 4");
+    expect(find.byType(EnrollmentErrorReportsScreen), findsOneWidget);
   });
 
   testWidgets("a sheet goes over the bar and the buttons", (tester) async {
@@ -326,5 +341,72 @@ void main() {
     await tester.tap(find.byKey(const Key("enrollment_continue")));
     await settle(tester);
     expect(currentLocation(router), "/home");
+  });
+
+  testWidgets("after Face ID the step's tile turns into the lock of the done "
+      "page, and Continue comes with You're all set", (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    await pumpRoutes(
+      tester,
+      repo: repo,
+      initialLocation: "/enrollment",
+      overrides: [
+        biometricAvailableProvider.overrideWith((ref) async => true),
+        biometricTypeProvider.overrideWith(
+          (ref) async => BiometricType.fingerprint,
+        ),
+        emailLinkingOfferedProvider.overrideWithValue(false),
+      ],
+      routes: [
+        GoRoute(
+          path: "/enrollment",
+          builder: (context, state) => EnrollmentScreen(),
+        ),
+        GoRoute(path: "/home", builder: (context, state) => const SizedBox()),
+      ],
+    );
+    await settle(tester);
+    await tapVisible(tester, start);
+    await tapVisible(tester, accept);
+    await tapVisible(tester, dontShare);
+    Future<void> type(String pin) async {
+      for (final d in pin.split("")) {
+        await tester.tap(find.byKey(Key("number_pad_key_$d")));
+        await tester.pump(const Duration(milliseconds: 60));
+      }
+    }
+
+    await type("58193");
+    await settle(tester);
+    await type("58193");
+    await tester.pump(pinSealPause);
+    await settle(tester);
+    expect(find.byType(EnrollmentBiometricScreen), findsOneWidget);
+    expect(find.textContaining("Step "), findsNothing);
+
+    final tile = find.byType(IconSquare);
+    final tileRest = tester.getRect(tile);
+    await tester.tap(find.byKey(const Key("biometric_not_now")));
+    await tester.pump();
+    await tester.pump();
+
+    // On the way: one tile, smaller than it was and not yet the lock's
+    // size, while the step's own text has gone and the done page's is not
+    // there to read through it.
+    await tester.pump(const Duration(milliseconds: 200));
+    final flying = tester.getRect(tile);
+    expect(tile, findsOneWidget);
+    expect(flying.width, lessThan(tileRest.width));
+    expect(flying.width, greaterThan(EnrollmentLock.size));
+    expect(find.byKey(const Key("enrollment_continue")), findsNothing);
+
+    for (var i = 0; i < 40; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text("You’re all set"), findsOneWidget);
+    expect(find.byKey(const Key("enrollment_continue")), findsOneWidget);
   });
 }

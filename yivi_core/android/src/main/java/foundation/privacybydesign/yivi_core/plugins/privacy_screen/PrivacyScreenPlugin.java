@@ -36,6 +36,7 @@ public class PrivacyScreenPlugin implements MethodCallHandler, FlutterPlugin, Ac
     public void onAttachedToActivity(ActivityPluginBinding binding) {
         mainActivity = binding.getActivity();
         applySecureFlag();
+        hideFromRecents(mainActivity);
         protectAgainstOverlays(mainActivity);
         hideFromUntrustedAccessibilityServices(mainActivity);
     }
@@ -47,6 +48,18 @@ public class PrivacyScreenPlugin implements MethodCallHandler, FlutterPlugin, Ac
                     WindowManager.LayoutParams.FLAG_SECURE);
         } else {
             mainActivity.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        }
+    }
+
+    // The picture Android keeps of the app for the recents view is also what it
+    // shows while the app is opened again, before the app has drawn anything. The
+    // app locks after a while in the background but only finds out when it is back,
+    // so that picture would show what was open before the lock screen. FLAG_SECURE
+    // already blanks it; this does the same when screenshots are allowed. From
+    // Android 13 on; before that there is no way to do so without FLAG_SECURE.
+    private static void hideFromRecents(Activity activity) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            activity.setRecentsScreenshotEnabled(false);
         }
     }
 
@@ -103,12 +116,13 @@ public class PrivacyScreenPlugin implements MethodCallHandler, FlutterPlugin, Ac
             applySecureFlag();
             result.success(null);
         }
-        // Nothing to suspend here: the Android privacy screen is FLAG_SECURE, which
+        // Nothing to suspend or reveal here: the Android privacy screen is FLAG_SECURE, which
         // keeps the window out of screenshots and the recents view but draws nothing
         // on top of the app, so system UI shown during a flow is unaffected by it.
         // Accepted rather than left unimplemented so the channel behaves the same on
         // both platforms and callers need no platform check.
-        else if (call.method.equals("suspendPrivacyScreen") || call.method.equals("resumePrivacyScreen")) {
+        else if (call.method.equals("suspendPrivacyScreen") || call.method.equals("resumePrivacyScreen")
+                || call.method.equals("reveal") || call.method.equals("setCoverColor")) {
             result.success(null);
         }
         else {

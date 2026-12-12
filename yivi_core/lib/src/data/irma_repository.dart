@@ -293,17 +293,28 @@ class IrmaRepository {
       yield EnrollmentStatus.undetermined;
     }
 
-    yield* _enrollmentStatusEventSubject.map((event) {
-      if (event.enrolledSchemeManagerIds.contains(defaultKeyshareScheme)) {
-        return EnrollmentStatus.enrolled;
-      } else if (event.unenrolledSchemeManagerIds.contains(
-        defaultKeyshareScheme,
-      )) {
-        return EnrollmentStatus.unenrolled;
-      } else {
-        return EnrollmentStatus.undetermined;
-      }
-    });
+    yield* _enrollmentStatusEventSubject.map(_enrollmentStatusOf);
+  }
+
+  /// The enrollment status as it is known right now, without waiting for the
+  /// stream: for a decision that has to land before the next frame.
+  EnrollmentStatus get enrollmentStatus {
+    final event = _enrollmentStatusEventSubject.valueOrNull;
+    return event == null
+        ? EnrollmentStatus.undetermined
+        : _enrollmentStatusOf(event);
+  }
+
+  EnrollmentStatus _enrollmentStatusOf(EnrollmentStatusEvent event) {
+    if (event.enrolledSchemeManagerIds.contains(defaultKeyshareScheme)) {
+      return EnrollmentStatus.enrolled;
+    } else if (event.unenrolledSchemeManagerIds.contains(
+      defaultKeyshareScheme,
+    )) {
+      return EnrollmentStatus.unenrolled;
+    } else {
+      return EnrollmentStatus.undetermined;
+    }
   }
 
   Stream<EnrollmentStatusEvent> getEnrollmentStatusEvent() =>

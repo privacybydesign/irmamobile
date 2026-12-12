@@ -353,7 +353,6 @@
       "title": "Wallet removed",
       "body": "Your wallet has been removed and all its data has been deleted"
     },
-    "step": "Step {current} of {total}",
     "setting_up": "Setting up your app",
     "welcome": {
       "title": "Your digital identity, safe on your phone",
@@ -934,7 +933,7 @@
     "card_movement": "Card movement",
     "card_movement_explanation": "Cards move from one place to the next, for example when you share or add one. Off, they simply appear where they belong.",
     "enable_screenshots": "Enable screenshots",
-    "enable_screenshots_explanation": "When enabled, screenshots and screen recordings of Yivi can be made, and the app is shown in the app switcher.",
+    "enable_screenshots_explanation": "When enabled, screenshots and screen recordings of Yivi can be made.",
     "enable_screen_recording": "Allow screen recording",
     "enable_screen_recording_explanation": "When enabled, Yivi is not hidden while your screen is recorded or shared, and not blurred in the app switcher.",
     "developer_mode": "Developer mode",

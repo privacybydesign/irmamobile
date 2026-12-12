@@ -61,6 +61,34 @@ class PrivacyScreen {
     }
   }
 
+  /// Takes away the cover iOS holds over the app from the moment it goes to
+  /// the background until it is back and has drawn itself again. Without the
+  /// cover the last frame from before the background (and the system's
+  /// picture of it) would show on the return, before the lock screen.
+  ///
+  /// Called once the first frames after the return are drawn; iOS takes the
+  /// cover away as soon as one of them is on screen. Android has no cover:
+  /// its surface is new on every return, so there is no old frame to show.
+  static Future<void> reveal() async {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return;
+    try {
+      await _channel.invokeMethod("reveal");
+    } on MissingPluginException {
+      // No native side, as in a test: there is no cover to take away.
+    }
+  }
+
+  /// Sets the colour of that cover: the background of the lock screen, so the
+  /// cover turns into the lock screen without a visible change.
+  static Future<void> setCoverColor(Color color) async {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return;
+    try {
+      await _channel.invokeMethod("setCoverColor", color.toARGB32());
+    } on MissingPluginException {
+      // No native side, as in a test: there is no cover to colour.
+    }
+  }
+
   /// Runs [action] with the privacy screen held back, for flows that put system
   /// UI on top of the app: the iOS NFC reader sheet and the OS biometric
   /// prompt. Both resign the app active without backgrounding it, and the app
@@ -77,8 +105,8 @@ class PrivacyScreen {
   /// prompt. The price is that a suspension which never made it back holds the
   /// resign-active blur for the rest of the process. Only a debug hot restart
   /// gets there, since the native count is static and a killed isolate takes
-  /// the process with it, and the blur that hides the app in the switcher is
-  /// added whatever the count says, so it is never the one at stake.
+  /// the process with it, and the cover that hides the app in the background
+  /// is added whatever the count says, so it is never the one at stake.
   static Future<T> suspendDuring<T>(Future<T> Function() action) async {
     await _channel.invokeMethod("suspendPrivacyScreen");
     try {

@@ -3,9 +3,11 @@ import "package:go_router/go_router.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../routing.dart";
+import "../../platform/privacy_screen.dart";
 import "../../providers/app_locked_provider.dart";
 import "../../providers/irma_repository_provider.dart";
 import "../../providers/preferences_provider.dart";
+import "../../theme/yivi_palette.dart";
 import "../../util/after_frame.dart";
 import "../../util/i18n.dart";
 import "../../util/rebuild_when_safe.dart";
@@ -58,6 +60,21 @@ class _LockGateState extends ConsumerState<LockGate> with RebuildWhenSafe {
   bool _overlayShown = false;
 
   late final GoRouter _router = ref.read(routerProvider);
+
+  // The colour last given to the cover iOS holds over the app while it comes
+  // back from the background.
+  Color? _coverColor;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The lock screen's background, light or dark as the app is, so the cover
+    // turns into the lock screen without a visible change.
+    final background = YiviPalette.of(context).background;
+    if (background == _coverColor) return;
+    _coverColor = background;
+    PrivacyScreen.setCoverColor(background);
+  }
 
   @override
   void initState() {
