@@ -38,7 +38,7 @@ void main() {
       return YiviPinScaffold(
         key: scaffoldKey,
         body: YiviPinScreen(
-          instructionKey: "choose_pin.header",
+          instruction: "choose_pin.header",
           maxPinSize: size,
           checkSecurePin: true,
           onSubmit: onSubmit ?? (_) {},
@@ -199,7 +199,7 @@ void main() {
       _app(
         YiviPinScaffold(
           body: YiviPinScreen(
-            instructionKey: "pin.subtitle",
+            instruction: "Enter your PIN",
             maxPinSize: 5,
             onSubmit: (_) {},
             detail:
@@ -236,7 +236,7 @@ void main() {
             _app(
               YiviPinScaffold(
                 body: YiviPinScreen(
-                  instructionKey: "pin.subtitle",
+                  instruction: "Enter your PIN",
                   maxPinSize: 5,
                   centreUpper: centre,
                   onSubmit: (_) {},
@@ -276,7 +276,7 @@ void main() {
   group("fast typing", () {
     Widget enter(List<String> committed) => YiviPinScaffold(
       body: YiviPinScreen(
-        instructionKey: "pin.title",
+        instruction: "pin.title",
         maxPinSize: 5,
         listener: (_, state) => committed.add(state.pin.join()),
         onSubmit: (_) {},

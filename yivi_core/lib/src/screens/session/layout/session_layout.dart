@@ -1,3 +1,5 @@
+import "dart:math" as math;
+
 import "package:material_ui/material_ui.dart";
 
 import "../../../theme/yivi_space.dart";
@@ -11,7 +13,7 @@ import "../../../widgets/layout/centred_max_width.dart";
 double sidewaysMargin(BuildContext context, {bool end = false}) {
   final insets = MediaQuery.paddingOf(context);
   final inset = end ? insets.right : insets.left;
-  return inset < YiviSpace.pageSide ? YiviSpace.pageSide : inset;
+  return math.max(YiviSpace.pageSide, inset);
 }
 
 /// Where the left column ([SidewaysLayout.panel]) starts on a screen with
@@ -62,27 +64,12 @@ class SidewaysLayout extends StatelessWidget {
   }
 }
 
-/// How a session screen is laid out.
-enum SessionLayout {
-  /// A phone held upright: one column, the button in the bar at the bottom.
-  upright,
-
-  /// Wider than high (a phone held sideways, a tablet on its side): two
-  /// columns, the panel at the left.
-  sideways,
-
-  /// A tablet held upright: the two columns too.
-  columns;
-
-  static SessionLayout of(BuildContext context) => _useSessionColumns(context)
-      ? columns
-      : useSheetColumns(context)
-      ? sideways
-      : upright;
-
-  /// Two columns: a [SessionPanel] at the left, the rest at the right.
-  bool get split => this != upright;
-}
+/// Whether a session screen is split in two columns, a [SessionPanel] at
+/// the left and the rest at the right: wider than high (a phone held
+/// sideways, a tablet on its side), and on a tablet held upright. Else one
+/// column, the button in the bar at the bottom.
+bool useSessionSplit(BuildContext context) =>
+    _useSessionColumns(context) || useSheetColumns(context);
 
 /// The left column of a split session screen ([SidewaysLayout.panel]): [top]
 /// (the title, who asks, the result's picture) scrolls if it doesn't fit;

@@ -20,6 +20,7 @@ class SessionErrorScreen extends StatelessWidget {
   final SupportParty? organisation;
 
   const SessionErrorScreen({
+    super.key,
     required this.error,
     required this.onTapClose,
     this.onTapRetry,

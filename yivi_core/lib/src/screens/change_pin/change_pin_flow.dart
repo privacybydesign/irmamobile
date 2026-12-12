@@ -60,9 +60,10 @@ class ChangePinFlow extends Notifier<ChangePinStep> {
 
   Future<void> submitOld(String pin) async {
     final lock = ref.read(appLockProvider);
-    final before = state is EnterOldPin
-        ? (state as EnterOldPin).feedback
-        : const PinFeedback();
+    final before = switch (state) {
+      EnterOldPin(:final feedback) => feedback,
+      _ => const PinFeedback(),
+    };
     // While it is checked the keypad is off.
     state = EnterOldPin(feedback: before.copyWith(busy: true));
     final event = await lock.unlock(pin);

@@ -151,7 +151,7 @@ class AddDataDetailsContent extends StatelessWidget {
                   ),
           );
     final issuer = [
-      _Label(context.tr("data.add.details.issuer")),
+      SectionHeader(context.tr("data.add.details.issuer")),
       KeyedSubtree(
         key: const Key("add_data_details_issuer"),
         child: RequestorCard.compact(
@@ -164,7 +164,7 @@ class AddDataDetailsContent extends StatelessWidget {
     final youGet = [
       // Under the title (as close as before), or at the top of the right
       // column held sideways.
-      _Label(
+      SectionHeader(
         context.tr("data.add.details.you_get"),
         top: part == AddDataDetailsPart.end ? 0 : YiviSpace.x24,
       ),
@@ -217,15 +217,4 @@ class AddDataDetailsContent extends StatelessWidget {
       children: children,
     );
   }
-}
-
-/// The section heading above a block.
-class _Label extends StatelessWidget {
-  final String text;
-  final double top;
-
-  const _Label(this.text, {this.top = YiviSpace.x32});
-
-  @override
-  Widget build(BuildContext context) => SectionHeader(text, top: top);
 }

@@ -445,6 +445,7 @@ class _IssueDetailsPage extends StatelessWidget {
         : _AllowedValuesSection(requestor: requestor!, attributes: choices);
     // A way of several cards: which one this is ("Kaartje 1 van 2").
     final set = cardOfSet;
+    final palette = YiviPalette.of(context);
     final setLine = set == null
         ? null
         : Padding(
@@ -455,9 +456,9 @@ class _IssueDetailsPage extends StatelessWidget {
                 "total": "${set.total}",
               }),
               key: const Key("add_details_card_of_set"),
-              style: YiviPalette.of(context)
+              style: palette
                   .body(14, weight: FontWeight.w600)
-                  .copyWith(color: YiviPalette.of(context).secondaryText),
+                  .copyWith(color: palette.secondaryText),
             ),
           );
     // A phone held sideways: the card, its name and the intro at the left,
@@ -951,11 +952,12 @@ class _IssueSuccessPage extends StatelessWidget {
         ),
       ),
     );
+    final headingKey = keys.title("done_${cards.map((c) => c.hash).join("+")}");
     final heading = Semantics(
       header: true,
       child: Text(
         context.tr("issuance.success_feedback.header"),
-        key: keys.title("done_${cards.map((c) => c.hash).join("+")}"),
+        key: headingKey,
         style: palette.titleStep.copyWith(color: palette.text),
       ),
     );
@@ -966,9 +968,7 @@ class _IssueSuccessPage extends StatelessWidget {
     );
     final title = SheetTitle(
       context.tr("issuance.success_feedback.header"),
-      reveal: SheetTitleReveal.under(
-        keys.title("done_${cards.map((c) => c.hash).join("+")}"),
-      ),
+      reveal: SheetTitleReveal.under(headingKey),
     );
     // A phone held sideways: "Success", the words and the way on at the
     // left; the card with its check at the right.

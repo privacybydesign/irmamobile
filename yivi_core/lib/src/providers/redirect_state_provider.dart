@@ -3,6 +3,7 @@ import "package:rxdart/rxdart.dart";
 
 import "../models/enrollment_status.dart";
 import "../models/version_information.dart";
+import "../routing/route_paths.dart";
 import "device_protection_providers.dart";
 import "irma_repository_provider.dart";
 import "preferences_provider.dart";
@@ -39,14 +40,14 @@ class RedirectState {
   /// Where the router sends the user from [location], or null to let them go
   /// where they were going.
   String? redirect([String location = ""]) {
-    if (integrityBlocked) return "/app_integrity_blocked";
-    if (deviceLockRequired) return "/device_lock_required";
+    if (integrityBlocked) return RoutePaths.appIntegrityBlocked;
+    if (deviceLockRequired) return RoutePaths.deviceLockRequired;
     // A screen lock was set: on from the page that asked for it.
-    if (location == "/device_lock_required") return "/loading";
-    if (showRootedWarning) return "/rooted_warning";
-    if (enrollment == EnrollmentStatus.unenrolled) return "/enrollment";
+    if (location == RoutePaths.deviceLockRequired) return RoutePaths.loading;
+    if (showRootedWarning) return RoutePaths.rootedWarning;
+    if (enrollment == EnrollmentStatus.unenrolled) return RoutePaths.enrollment;
     if (showNameChanged) return "/name_changed";
-    if (version?.updateRequired() ?? false) return "/update_required";
+    if (version?.updateRequired() ?? false) return RoutePaths.updateRequired;
     return null;
   }
 

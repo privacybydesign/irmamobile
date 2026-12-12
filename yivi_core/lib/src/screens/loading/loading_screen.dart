@@ -16,6 +16,8 @@ import "../splash_screen/splash_screen.dart";
 /// home or the enrollment. A fatal error shows the error screen, and so does
 /// waiting longer than [_statusTimeout].
 class LoadingScreen extends ConsumerStatefulWidget {
+  const LoadingScreen({super.key});
+
   @override
   ConsumerState<LoadingScreen> createState() => _LoadingScreenState();
 }

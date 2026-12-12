@@ -11,7 +11,11 @@ class BottomBarBase extends StatelessWidget {
   /// [FloatingBarPlacement.buttonBottom]).
   final bool endsWithTextButton;
 
-  const BottomBarBase({required this.child, this.endsWithTextButton = false});
+  const BottomBarBase({
+    super.key,
+    required this.child,
+    this.endsWithTextButton = false,
+  });
 
   /// The room in the band above what it holds.
   static const double top = YiviSpace.x8;

@@ -131,7 +131,7 @@ class _TagPill extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: PressScale(
-          scale: PressScale.glass,
+          scale: PressScale.grow,
           child: Container(
             height: _activityTagHeight,
             padding: EdgeInsets.fromLTRB(
@@ -207,7 +207,7 @@ class ActivityToggleTag extends StatelessWidget {
         child: GestureDetector(
           onTap: faded ? null : onTap,
           child: PressScale(
-            scale: faded ? 1 : PressScale.glass,
+            scale: faded ? 1 : PressScale.grow,
             // Flat, on the sheet: a thin edge, no shadow.
             child: Container(
               decoration: ShapeDecoration(

@@ -176,7 +176,7 @@ class _IssueWebsiteScreenState extends State<IssueWebsiteScreen>
     // Held sideways, and on a tablet: the words at the left with the button
     // at their foot; the picture and the steps at the right, as the
     // permission screen.
-    final columns = SessionLayout.of(context).split;
+    final columns = useSessionSplit(context);
     final parts = _WebsiteParts(
       context,
       host: widget.host,

@@ -69,7 +69,7 @@ Future<void> pushRequestorTrustPage({
       routes: routes,
     ),
   );
-  return routes?.push(context, route) ?? Navigator.of(context).push(route);
+  return PushedRoutes.pushOn(routes, context, route);
 }
 
 /// The party's page: who it is (the logo, the name, who vouches and the
@@ -136,9 +136,7 @@ class RequestorTrustPage extends StatelessWidget {
       requestor: requestor,
       issuer: issuer,
       past: past,
-      split: inSheet
-          ? useSheetColumns(context)
-          : SessionLayout.of(context).split,
+      split: inSheet ? useSheetColumns(context) : useSessionSplit(context),
       onDontShare: onDontShare,
       logoHeroTag: logoHeroTag,
       onTechnicalDetails: inSheet || groups == null
@@ -148,7 +146,7 @@ class RequestorTrustPage extends StatelessWidget {
                 builder: (_) =>
                     TechnicalDetailsPage(groups: groups, intro: technicalIntro),
               );
-              routes?.push(context, route) ?? Navigator.of(context).push(route);
+              PushedRoutes.pushOn(routes, context, route);
             },
     );
     final page = inSheet
@@ -161,7 +159,7 @@ class RequestorTrustPage extends StatelessWidget {
 
   Widget _pushed(BuildContext context, List<Widget> who, List<Widget> facts) {
     const back = YiviBackButton(key: Key("trust_page_back"));
-    return SessionLayout.of(context).split
+    return useSessionSplit(context)
         ? SessionScaffold(
             wide: true,
             scrollsUnderBars: true,
@@ -183,7 +181,7 @@ class RequestorTrustPage extends StatelessWidget {
             leading: back,
             body: Builder(
               builder: (context) {
-                final insets = BarInsets.of(context);
+                final insets = MediaQuery.paddingOf(context);
                 return SingleChildScrollView(
                   padding: EdgeInsets.fromLTRB(
                     YiviSpace.x16 + insets.left,

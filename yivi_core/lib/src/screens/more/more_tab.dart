@@ -28,7 +28,7 @@ import "widgets/tiles_card.dart";
 import "widgets/version_button.dart";
 
 class MoreTab extends ConsumerStatefulWidget {
-  final Function(HomeTab tab) onChangeTab;
+  final ValueChanged<HomeTab> onChangeTab;
 
   const MoreTab({required this.onChangeTab});
 
@@ -49,9 +49,10 @@ class _MoreTabState extends ConsumerState<MoreTab> {
         ? ref.read(selectedMorePageProvider.notifier).select(p)
         : push();
 
-    Widget buildHeaderText(String translationKey, {double? top}) => top == null
-        ? SectionHeader(context.tr(translationKey))
-        : SectionHeader(context.tr(translationKey), top: top);
+    Widget buildHeaderText(
+      String translationKey, {
+      double top = YiviSpace.x32,
+    }) => SectionHeader(context.tr(translationKey), top: top);
     // Right under the large title App-beheer sits closer to it; after the
     // "finish setting up" row it keeps the usual room.
     final setupUnfinished = ref.watch(setupUnfinishedProvider);
@@ -61,7 +62,7 @@ class _MoreTabState extends ConsumerState<MoreTab> {
         sortKey: const OrdinalSortKey(0),
         child: buildHeaderText(
           "more_tab.app_management",
-          top: setupUnfinished ? null : YiviSpace.x12,
+          top: setupUnfinished ? YiviSpace.x32 : YiviSpace.x12,
         ),
       ),
       TilesCard(

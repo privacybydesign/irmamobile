@@ -509,19 +509,6 @@ class _ActivityCompactBar extends StatelessWidget {
   }
 }
 
-/// The heading above a section's cards ("You received"), only when an
-/// entry has more than one: otherwise the header says it already.
-class _ActivitySectionLabel extends StatelessWidget {
-  final ActivityRole role;
-
-  const _ActivitySectionLabel({required this.role});
-
-  @override
-  Widget build(BuildContext context) {
-    return SectionHeader(context.tr(role.titleKey));
-  }
-}
-
 /// One card of a log entry, as a share screen tile: small card art, its
 /// name and issuer, "Deleted" when it was, and the values in the log (only the
 /// shared ones for a disclosure).
@@ -920,7 +907,7 @@ class ActivityDetailBody extends StatelessWidget {
                 ] else
                   for (final section in sections) ...[
                     if (sections.length > 1)
-                      _ActivitySectionLabel(role: section.role)
+                      SectionHeader(context.tr(section.role.titleKey))
                     else
                       const SizedBox(height: YiviSpace.x24),
                     for (final (i, card) in section.cards.indexed) ...[

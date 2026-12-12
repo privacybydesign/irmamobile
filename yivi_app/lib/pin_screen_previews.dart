@@ -153,17 +153,19 @@ Widget _pin({
   return YiviPinScaffold(
     key: scaffoldKey,
     appBar: YiviAppBar(titleString: ""),
-    body: YiviPinScreen(
-      instructionKey: instructionKey,
-      maxPinSize: maxPinSize,
-      onSubmit: (_) {},
-      checkSecurePin: checkSecurePin,
-      onForgotPin: forgot ? () {} : null,
-      onBiometricUnlock: biometric ? () {} : null,
-      biometricGlyph: biometric
-          ? (biometricGlyph ?? const Icon(Icons.fingerprint, size: 28))
-          : null,
-      onTogglePinSize: toggle ? () {} : null,
+    body: Builder(
+      builder: (context) => YiviPinScreen(
+        instruction: FlutterI18n.translate(context, instructionKey),
+        maxPinSize: maxPinSize,
+        onSubmit: (_) {},
+        checkSecurePin: checkSecurePin,
+        onForgotPin: forgot ? () {} : null,
+        onBiometricUnlock: biometric ? () {} : null,
+        biometricGlyph: biometric
+            ? (biometricGlyph ?? const Icon(Icons.fingerprint, size: 28))
+            : null,
+        onTogglePinSize: toggle ? () {} : null,
+      ),
     ),
   );
 }

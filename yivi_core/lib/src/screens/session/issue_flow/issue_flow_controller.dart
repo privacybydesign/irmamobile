@@ -593,8 +593,13 @@ class IssueFlowController extends Notifier<IssueFlowState>
   /// so it may be called while the sheet builds.
   void startClosing() {
     _closing = true;
-    if (state.sessionId != null) _repo;
-    if (state.opened) _launcher;
+    // Read now what the end needs: ref can't be used there.
+    if (state.sessionId != null) {
+      _repoRead ??= ref.read(irmaRepositoryProvider);
+    }
+    if (state.opened) {
+      _launcherRead ??= ref.read(issuanceLauncherProvider);
+    }
   }
 
   // ---------- the issuance ----------

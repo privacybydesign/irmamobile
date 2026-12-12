@@ -77,9 +77,6 @@ class _DateInputFieldState extends State<DateInputField> {
                 lastDate: DateTime(2100),
               );
               if (pickedDate != null && mounted) {
-                if (!context.mounted) {
-                  return;
-                }
                 final text = _dateFormat.format(pickedDate);
                 // Set both text and caret to end to avoid selection glitches.
                 widget.controller.value = widget.controller.value.copyWith(

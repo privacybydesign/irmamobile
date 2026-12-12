@@ -7,6 +7,7 @@ import "../../../widgets/surfaces/inset_group.dart";
 import "tiles.dart";
 
 class RadioTilesCard extends StatefulWidget {
+  /// The options' labels, in the user's language.
   final List<String> options;
 
   final Function(int index) onChanged;
@@ -55,7 +56,7 @@ class _RadioTilesCardState extends State<RadioTilesCard> {
               inMutuallyExclusiveGroup: true,
               child: Tile(
                 isLink: false,
-                labelTranslationKey: option,
+                label: option,
                 onTap: () => _onChangeOptions(i),
                 trailing: i == _selectedIndex
                     ? Icon(Icons.check_rounded, color: check)

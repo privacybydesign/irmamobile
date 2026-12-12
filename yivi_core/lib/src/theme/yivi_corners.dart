@@ -2,9 +2,7 @@ import "package:flutter/widgets.dart";
 
 /// Corner radii by role. Corners are plain circular arcs (no squircles):
 /// draw them with [RoundedRectangleBorder] and clip with [ClipRRect].
-class YiviCorners {
-  YiviCorners._();
-
+abstract final class YiviCorners {
   /// Cards, grouped blocks, and picture and camera boxes.
   static const card = 12.0;
 

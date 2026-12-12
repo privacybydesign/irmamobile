@@ -100,7 +100,7 @@ void main() {
     ),
     (
       "a result",
-      IssuanceSuccessScreen(credentials: [ticket], onDismiss: (_) {}),
+      IssuanceSuccessScreen(credentials: [ticket], onDismiss: () {}),
       find.byKey(const Key("ok_button")),
     ),
   ]) {

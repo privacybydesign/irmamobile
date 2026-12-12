@@ -33,7 +33,7 @@ class SchemeManagerDetailScreen extends ConsumerWidget {
     final repo = repositoryOf(context);
     final navigator = Navigator.of(context);
 
-    final hasLongPin = await repo.preferences.longPin.stream.first;
+    final hasLongPin = repo.preferences.longPin.value;
     final maxPinSize = hasLongPin ? longPinSize : shortPinSize;
 
     return navigator.push(

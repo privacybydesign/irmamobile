@@ -48,7 +48,7 @@ Object barButtonLook(BuildContext context, Widget button) => switch (button) {
 
 /// The round back button ([YiviIconButton]) at the start of an app bar.
 class YiviBackButton extends StatelessWidget {
-  final Function()? onTap;
+  final VoidCallback? onTap;
 
   const YiviBackButton({super.key, this.onTap});
 
@@ -58,13 +58,7 @@ class YiviBackButton extends StatelessWidget {
       key: const Key("irma_app_bar_leading"),
       label: context.tr("ui.go_back"),
       icon: CupertinoIcons.arrow_left,
-      onTap: () {
-        if (onTap == null) {
-          Navigator.of(context).pop();
-        } else {
-          onTap!();
-        }
-      },
+      onTap: onTap ?? () => Navigator.of(context).pop(),
       look: IconButtonLook.bar,
     );
   }
@@ -73,7 +67,7 @@ class YiviBackButton extends StatelessWidget {
 /// The bar at the top of a screen: no bar of its own, but the title and
 /// round buttons ([YiviIconButton]) over the page, 16 from the edges, with
 /// a hard scroll edge behind them once content scrolls underneath (see
-/// [BarInsets] and `extendBodyBehindAppBar`).
+/// [BarInsetsBuilder] and `extendBodyBehindAppBar`).
 ///
 /// Unlike Material's AppBar it does not clip what reaches past it.
 class YiviAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -327,27 +321,18 @@ class YiviAppBar extends StatelessWidget implements PreferredSizeWidget {
 /// `extendBodyBehindAppBar` and `extendBody` the scaffold reports both bars
 /// in the body's media padding, and the scrolling content adds them to its
 /// own padding, so it starts below the bars but scrolls underneath them.
-class BarInsets {
-  BarInsets._();
-
-  /// [base] plus the bars (and the safe areas) above and below the content.
-  static EdgeInsets of(
-    BuildContext context, [
-    EdgeInsets base = EdgeInsets.zero,
-  ]) {
-    return base + MediaQuery.paddingOf(context);
-  }
-}
-
-/// Builds [builder] with [BarInsets.of] its own context: use it directly in a
-/// scaffold's body, where the screen's own context does not see the bars yet.
+/// Builds [builder] with the room the bars (and the safe areas) take above
+/// and below the content, from its own context's padding: use it directly
+/// in a scaffold's body, where the screen's own context does not see the
+/// bars yet.
 class BarInsetsBuilder extends StatelessWidget {
   final Widget Function(BuildContext context, EdgeInsets insets) builder;
 
   const BarInsetsBuilder({super.key, required this.builder});
 
   @override
-  Widget build(BuildContext context) => builder(context, BarInsets.of(context));
+  Widget build(BuildContext context) =>
+      builder(context, MediaQuery.paddingOf(context));
 }
 
 /// The scroll edge of an [YiviAppBar]: it follows the page's scroll view

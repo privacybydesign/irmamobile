@@ -1,6 +1,5 @@
 import "package:material_ui/material_ui.dart";
 
-import "../../../../theme/yivi_palette.dart";
 import "../../../../util/i18n.dart";
 import "../../../../widgets/bars/floating_bar_placement.dart";
 import "../../../../widgets/buttons/pill_buttons.dart";
@@ -115,9 +114,3 @@ class DocumentFlowFooter extends StatelessWidget {
     );
   }
 }
-
-/// Title above a line of text on the document flow screens: the display face
-/// of the redesign, in the colours of the app brightness (the same on a
-/// sheet as on a page).
-TextStyle documentFlowTitleStyle(YiviPalette palette) =>
-    YiviPalette.forBrightness(palette.brightness).titleStep;

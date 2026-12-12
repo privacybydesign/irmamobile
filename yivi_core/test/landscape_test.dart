@@ -5,6 +5,7 @@ import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/models/log_entry.dart";
 import "package:yivi_core/src/models/session_state.dart";
 import "package:yivi_core/src/screens/session/issuance/issuance_permission.dart";
+import "package:yivi_core/src/screens/session/models/session_outcome.dart";
 import "package:yivi_core/src/screens/session/result/disclosure_feedback_screen.dart";
 import "package:yivi_core/src/screens/session/result/issuance_success_screen.dart";
 import "package:yivi_core/src/widgets/bars/bottom_bar_base.dart";
@@ -103,7 +104,7 @@ void main() {
         "right", (tester) async {
       await pump(
         tester,
-        IssuanceSuccessScreen(credentials: [ticket], onDismiss: (_) {}),
+        IssuanceSuccessScreen(credentials: [ticket], onDismiss: () {}),
       );
       final panel = find.byKey(const Key("result_panel"));
       expect(
@@ -127,7 +128,7 @@ void main() {
         requestor: testParty("Webshop"),
         isSignatureSession: false,
         // On another device: with Done.
-        onOtherDevice: true,
+        next: const OtherDevice(),
         shared: [
           SelectableCredentialInstance(
             credentialId: "email",
@@ -140,7 +141,7 @@ void main() {
             revocationSupported: false,
           ),
         ],
-        onDismiss: (_) {},
+        onDismiss: () {},
       ),
     );
     final hero = tester.getRect(find.byKey(const Key("share_done_handover")));

@@ -171,7 +171,7 @@ class _ChoicePageFrameState extends State<ChoicePageFrame>
     );
     final back = YiviBackButton(key: widget.backKey, onTap: widget.onBack);
 
-    if (SessionLayout.of(context).split) {
+    if (useSessionSplit(context)) {
       return SessionScaffold(
         wide: true,
         scrollsUnderBars: true,
@@ -203,7 +203,7 @@ class _ChoicePageFrameState extends State<ChoicePageFrame>
       bottomNavigationBar: FlowBar.slot(context, content: button),
       body: Builder(
         builder: (context) {
-          final insets = BarInsets.of(context);
+          final insets = MediaQuery.paddingOf(context);
           return watchHeader(
             child: FillScrollView(
               key: widget.contentKey,

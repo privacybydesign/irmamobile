@@ -87,7 +87,7 @@ class InternalLinkTile extends StatelessWidget {
   /// null: the quiet tinted square.
   final Color? iconFill;
   final String labelTranslationKey;
-  final Function() onTap;
+  final VoidCallback onTap;
 
   /// Whether the detail pane shows this page.
   final bool selected;
@@ -189,7 +189,11 @@ class Tile extends StatelessWidget {
   /// The colour of the icon's square, with a white icon (as iOS Settings);
   /// null: the quiet tinted square.
   final Color? iconFill;
-  final String labelTranslationKey;
+
+  /// The label: a translation key ([labelTranslationKey]), or text that is
+  /// already in the user's language ([label]).
+  final String? labelTranslationKey;
+  final String? label;
 
   /// Grey text under the label.
   final String? subtitleTranslationKey;
@@ -197,7 +201,7 @@ class Tile extends StatelessWidget {
   /// Grey text at the end of the row, before the chevron, e.g. the current
   /// language.
   final String? value;
-  final Function() onTap;
+  final VoidCallback onTap;
   final Widget? trailing;
   final bool isLink;
 
@@ -218,7 +222,8 @@ class Tile extends StatelessWidget {
     super.key,
     this.iconFill,
     this.iconData,
-    required this.labelTranslationKey,
+    this.labelTranslationKey,
+    this.label,
     this.subtitleTranslationKey,
     this.value,
     required this.onTap,
@@ -228,7 +233,7 @@ class Tile extends StatelessWidget {
     this.indent = 0,
     this.enabled = true,
     this.selected = false,
-  });
+  }) : assert((labelTranslationKey == null) != (label == null));
 
   @override
   Widget build(BuildContext context) {
@@ -249,7 +254,7 @@ class Tile extends StatelessWidget {
           );
 
     return ListRow(
-      title: context.tr(labelTranslationKey),
+      title: label ?? context.tr(labelTranslationKey!),
       subtitle: subtitleTranslationKey == null
           ? null
           : context.tr(subtitleTranslationKey!),

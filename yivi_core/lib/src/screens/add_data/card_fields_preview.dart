@@ -33,7 +33,6 @@ class _CardFieldNamesState extends State<CardFieldNames> {
 
   @override
   Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
     final names = widget.names;
     final folds = names.length > CardFieldNames._all;
     final shown = folds && !_open
@@ -49,7 +48,7 @@ class _CardFieldNamesState extends State<CardFieldNames> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final (i, n) in shown.indexed)
-                  _NameRow(name: n, divided: i > 0, palette: palette),
+                  _NameRow(name: n, divided: i > 0),
                 if (folds) _foldRow(context, rest),
               ],
             ),
@@ -113,33 +112,33 @@ class _CardFieldNamesState extends State<CardFieldNames> {
 class _NameRow extends StatelessWidget {
   final String name;
   final bool divided;
-  final YiviPalette palette;
 
-  const _NameRow({
-    required this.name,
-    required this.divided,
-    required this.palette,
-  });
+  const _NameRow({required this.name, required this.divided});
 
   @override
-  Widget build(BuildContext context) => Container(
-    key: const Key("add_data_field_name"),
-    constraints: const BoxConstraints(minHeight: 46),
-    margin: const EdgeInsetsDirectional.only(start: YiviSpace.x16),
-    padding: const EdgeInsetsDirectional.only(
-      end: YiviSpace.x16,
-      top: 11,
-      bottom: 11,
-    ),
-    alignment: AlignmentDirectional.centerStart,
-    decoration: BoxDecoration(
-      border: divided ? Border(top: BorderSide(color: palette.divider)) : null,
-    ),
-    child: Text(
-      name,
-      style: palette
-          .body(15.5)
-          .copyWith(height: 21 / 15.5, color: palette.text),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final palette = YiviPalette.of(context);
+    return Container(
+      key: const Key("add_data_field_name"),
+      constraints: const BoxConstraints(minHeight: 46),
+      margin: const EdgeInsetsDirectional.only(start: YiviSpace.x16),
+      padding: const EdgeInsetsDirectional.only(
+        end: YiviSpace.x16,
+        top: 11,
+        bottom: 11,
+      ),
+      alignment: AlignmentDirectional.centerStart,
+      decoration: BoxDecoration(
+        border: divided
+            ? Border(top: BorderSide(color: palette.divider))
+            : null,
+      ),
+      child: Text(
+        name,
+        style: palette
+            .body(15.5)
+            .copyWith(height: 21 / 15.5, color: palette.text),
+      ),
+    );
+  }
 }

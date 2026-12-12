@@ -235,11 +235,7 @@ class SessionPinPage extends ConsumerWidget {
           ? null
           : _sessionPinDetail(
               context,
-              kind: switch (type) {
-                SessionType.issuance => "issuance",
-                SessionType.signature => "signature",
-                SessionType.disclosure => "disclosure",
-              },
+              type: type,
               // Adding: who gives the cards, as the offer said (the first
               // card's issuer); else who asks.
               requestor: switch (state.offeredCredentials?.firstOrNull) {
@@ -264,9 +260,11 @@ class SessionPinPage extends ConsumerWidget {
 /// {requestor}", "to add data from …" or "to sign for …".
 String? _sessionPinDetail(
   BuildContext context, {
-  required String kind,
+  required SessionType type,
   required String requestor,
 }) {
   if (requestor.isEmpty) return null;
-  return context.tr("session_pin.detail.$kind", {"requestor": requestor});
+  return context.tr("session_pin.detail.${type.name}", {
+    "requestor": requestor,
+  });
 }

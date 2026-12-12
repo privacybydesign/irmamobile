@@ -299,7 +299,7 @@ void main() {
       home: IssuanceSuccessScreen(
         credentials: [_received],
         flyHome: true,
-        onDismiss: (_) => dismissed++,
+        onDismiss: () => dismissed++,
       ),
     );
     await settle(tester);

@@ -30,9 +30,9 @@ void main() {
       // (the forgot-PIN link's InkWell) and a bounded height.
       YiviPinScaffold(
         body: YiviPinScreen(
-          instructionKey: "pin.subtitle",
+          instruction: "Enter your PIN",
           maxPinSize: 5,
-          submitLabel: "pin.unlock",
+          submitLabel: "Unlock",
           onSubmit: (_) {},
         ),
       ),

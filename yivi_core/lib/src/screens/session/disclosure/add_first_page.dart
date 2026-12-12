@@ -109,8 +109,8 @@ class _AddFirstPageState extends ConsumerState<AddFirstPage>
     final picture = addStepPictureRow(plan, fixed, wallet: wallet);
     final blocked = header.title == AddStepTitle.blocked;
     final unknown = requestorTrustOf(session.requestor).risky;
-    final layout = SessionLayout.of(context);
-    if (!layout.split) afterFrame(checkHeader);
+    final split = useSessionSplit(context);
+    if (!split) afterFrame(checkHeader);
 
     final params = {"requestor": requestor};
     // What blocks it: several cards, one to renew, or one to add.
@@ -341,7 +341,7 @@ class _AddFirstPageState extends ConsumerState<AddFirstPage>
       onDismiss: widget.onDismiss,
       unknown: unknown,
       header: top,
-      bar: FlowBar.slot(context, content: barContent, panel: layout.split),
+      bar: FlowBar.slot(context, content: barContent, panel: split),
       content: content,
       contentKey: DisclosureKeys.addStep,
       scrolledPast: headerUnder,
@@ -539,16 +539,20 @@ class _AddRow extends StatelessWidget {
           for (final s in option.slots)
             if (way.todo.contains(s))
               if (addableFor(s) case final d?)
-                _TypeArt(descriptor: d)
+                CredentialTypeThumbnail(
+                  descriptor: d,
+                  width: CardTile.miniWidth,
+                )
               else
-                _Blank()
+                _blank
             else if (s.candidates.firstWhereOrNull(usable) case final c?)
               _OwnedArt(card: c, spot: spots.firstOf("add", c.hash, drawn)),
         ];
       case AddRowState.severalCards || AddRowState.severalThings:
         arts = [
           for (final w in row.ways.take(3))
-            if (addableFor(w.todo.first) case final d?) _TypeArt(descriptor: d),
+            if (addableFor(w.todo.first) case final d?)
+              CredentialTypeThumbnail(descriptor: d, width: CardTile.miniWidth),
         ];
     }
 
@@ -986,18 +990,6 @@ class _Help extends StatelessWidget {
   }
 }
 
-/// A card to add: its type's picture, drawn empty, solid.
-class _TypeArt extends StatelessWidget {
-  final CredentialDescriptor descriptor;
-  const _TypeArt({required this.descriptor});
-
-  @override
-  Widget build(BuildContext context) => CredentialTypeThumbnail(
-    descriptor: descriptor,
-    width: CardTile.miniWidth,
-  );
-}
-
 /// A card in the app: its picture, solid.
 class _OwnedArt extends ConsumerWidget {
   final SelectableCredentialInstance card;
@@ -1014,11 +1006,8 @@ class _OwnedArt extends ConsumerWidget {
   );
 }
 
-class _Blank extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) =>
-      const SizedBox(width: CardTile.miniWidth, height: 37);
-}
+/// The room of a card's picture with nothing drawn in it.
+const _blank = SizedBox(width: CardTile.miniWidth, height: 37);
 
 /// The badge on a row's pictures: a plus (to add), or "not possible".
 enum _Badge { plus, blocked }
@@ -1068,7 +1057,7 @@ class _Fan extends StatelessWidget {
             Positioned(
               left: 0,
               top: 4,
-              child: FlightSpot(flightKey: landingKey, child: _Blank()),
+              child: FlightSpot(flightKey: landingKey, child: _blank),
             ),
           if (badge == _Badge.plus)
             Positioned(right: -2, bottom: -2, child: AddPlusBadge.small())

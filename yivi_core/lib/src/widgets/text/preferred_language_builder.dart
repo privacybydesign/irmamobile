@@ -9,7 +9,7 @@ typedef PreferredLocaleBuilderType =
 class PreferredLocaleBuilder extends ConsumerWidget {
   final PreferredLocaleBuilderType builder;
 
-  const PreferredLocaleBuilder({required this.builder});
+  const PreferredLocaleBuilder({super.key, required this.builder});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

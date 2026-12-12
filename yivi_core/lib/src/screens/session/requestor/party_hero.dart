@@ -88,7 +88,7 @@ class PartyHero extends StatelessWidget {
   static const double logoSize = 96;
 
   /// Where the hero starts on a page that scrolls under the bars
-  /// ([BarInsets]): 16 under the row of the bar's buttons (the close
+  /// ([BarInsetsBuilder]): 16 under the row of the bar's buttons (the close
   /// button), so the logo is clear of them.
   static double top(EdgeInsets insets) =>
       insets.top -

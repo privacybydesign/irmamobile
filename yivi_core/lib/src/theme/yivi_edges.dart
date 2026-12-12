@@ -3,9 +3,7 @@ import "package:flutter/widgets.dart";
 import "yivi_palette.dart";
 
 /// Outlines of the flat blocks on a page.
-class YiviEdges {
-  YiviEdges._();
-
+abstract final class YiviEdges {
   /// The soft shadow that lifts a floating bar (the tab bar, a rail or a
   /// sidebar) off the page.
   static BoxShadow floatingShadow(YiviPalette palette) => BoxShadow(

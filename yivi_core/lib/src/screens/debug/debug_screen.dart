@@ -28,24 +28,6 @@ class DebugScreen extends ConsumerStatefulWidget {
 }
 
 class _DebugScreenState extends ConsumerState<DebugScreen> {
-  /// A row with [icon] white on a square in [fill], as More and Settings.
-  Widget _buildListTile(
-    IconData icon,
-    Color fill,
-    String translationKey, {
-    required Function() onTap,
-    bool danger = false,
-    Key? key,
-  }) => Tile(
-    key: key,
-    isLink: false,
-    iconData: icon,
-    iconFill: fill,
-    labelTranslationKey: translationKey,
-    danger: danger,
-    onTap: onTap,
-  );
-
   @override
   initState() {
     super.initState();
@@ -55,7 +37,7 @@ class _DebugScreenState extends ConsumerState<DebugScreen> {
 
   /// Builds a debug issuance request from the schemes, once they are there.
   Future<String> _issuanceRequest(
-    Future<String> Function(DebugHelper helper) build,
+    String Function(DebugHelper helper) build,
   ) async =>
       build(DebugHelper(schemes: await ref.read(debugSchemesProvider.future)));
 
@@ -130,16 +112,18 @@ class _DebugScreenState extends ConsumerState<DebugScreen> {
             InsetGroup(
               dividerIndent: ListRow.iconRowIndent,
               children: [
-                _buildListTile(
-                  Icons.list_alt,
-                  palette.squareBlue,
-                  "debug.scheme_management.title",
+                Tile(
+                  isLink: false,
+                  iconData: Icons.list_alt,
+                  iconFill: palette.squareBlue,
+                  labelTranslationKey: "debug.scheme_management.title",
                   onTap: _onOpenSchemeManagement,
                 ),
-                _buildListTile(
-                  Icons.verified_outlined,
-                  palette.squareGreen,
-                  "debug.cert_management.title",
+                Tile(
+                  isLink: false,
+                  iconData: Icons.verified_outlined,
+                  iconFill: palette.squareGreen,
+                  labelTranslationKey: "debug.cert_management.title",
                   onTap: _onOpenCertManagement,
                 ),
                 const LocalBackendsTile(),
@@ -149,10 +133,11 @@ class _DebugScreenState extends ConsumerState<DebugScreen> {
             InsetGroup(
               dividerIndent: ListRow.iconRowIndent,
               children: [
-                _buildListTile(
-                  Icons.badge,
-                  palette.squarePurple,
-                  "debug.issue_digid",
+                Tile(
+                  isLink: false,
+                  iconData: Icons.badge,
+                  iconFill: palette.squarePurple,
+                  labelTranslationKey: "debug.issue_digid",
                   onTap: () async {
                     final digidIssuanceRequest = await _issuanceRequest(
                       (helper) => helper.digidProefIssuanceRequest(),
@@ -160,10 +145,11 @@ class _DebugScreenState extends ConsumerState<DebugScreen> {
                     await repo.startTestSession(digidIssuanceRequest);
                   },
                 ),
-                _buildListTile(
-                  Icons.exposure_plus_2,
-                  palette.squareAmber,
-                  "debug.random_issuance",
+                Tile(
+                  isLink: false,
+                  iconData: Icons.exposure_plus_2,
+                  iconFill: palette.squareAmber,
+                  labelTranslationKey: "debug.random_issuance",
                   onTap: () async {
                     final randomIssuanceRequest = await _issuanceRequest(
                       (helper) => helper.randomIssuanceRequest(2),
@@ -171,10 +157,11 @@ class _DebugScreenState extends ConsumerState<DebugScreen> {
                     await repo.startTestSession(randomIssuanceRequest);
                   },
                 ),
-                _buildListTile(
-                  Icons.share,
-                  palette.squareRose,
-                  "debug.start_session",
+                Tile(
+                  isLink: false,
+                  iconData: Icons.share,
+                  iconFill: palette.squareRose,
+                  labelTranslationKey: "debug.start_session",
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => SessionHelperScreen(
@@ -188,10 +175,11 @@ class _DebugScreenState extends ConsumerState<DebugScreen> {
             const SizedBox(height: YiviSpace.x24),
             InsetGroup(
               children: [
-                _buildListTile(
-                  Icons.delete_outline_rounded,
-                  palette.squareDanger,
-                  "debug.delete_credentials.delete",
+                Tile(
+                  isLink: false,
+                  iconData: Icons.delete_outline_rounded,
+                  iconFill: palette.squareDanger,
+                  labelTranslationKey: "debug.delete_credentials.delete",
                   danger: true,
                   onTap: () => _deleteAllDeletableCards(repo),
                 ),

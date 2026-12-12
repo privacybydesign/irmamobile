@@ -5,7 +5,6 @@ import "../../theme/yivi_space.dart";
 import "../../theme/yivi_tone.dart";
 import "../../util/adaptive_layout.dart";
 import "../../util/test_detection.dart";
-import "../bars/app_bar.dart";
 import "../layout/centred_max_width.dart";
 
 /// The middle of a status screen (an error, a warning, "update required"):
@@ -62,15 +61,14 @@ class StatusBody extends StatelessWidget {
             hasDisc &&
             constraints.maxWidth > constraints.maxHeight &&
             constraints.maxWidth >= 560;
-        final insets = BarInsets.of(
-          context,
-          const EdgeInsets.fromLTRB(
-            YiviSpace.x32,
-            YiviSpace.x24,
-            YiviSpace.x32,
-            YiviSpace.x32,
-          ),
-        );
+        final insets =
+            const EdgeInsets.fromLTRB(
+              YiviSpace.x32,
+              YiviSpace.x24,
+              YiviSpace.x32,
+              YiviSpace.x32,
+            ) +
+            MediaQuery.paddingOf(context);
         if (!sideways) {
           return Center(
             child: SingleChildScrollView(

@@ -182,9 +182,12 @@ class _ActivityTabState extends ConsumerState<ActivityTab> {
 
   void _loadMoreLogs() => ref.read(activityLogProvider.notifier).loadMore();
 
-  void _addPostFrameCallback() {
-    // After list is initially rendered, there might not be enough logs to trigger the scroll controller.
-    // In that case, load more logs to fully fill the screen.
+  /// How close to the end of the list more logs are loaded.
+  static const _loadMoreWithin = 80;
+
+  /// After the list is rendered there might not be enough logs to trigger
+  /// the scroll controller: then more are loaded to fill the screen.
+  void _loadMoreIfShort() {
     afterFrame(() {
       if (!_scrollController.hasClients ||
           !_scrollController.position.haveDimensions) {
@@ -192,7 +195,7 @@ class _ActivityTabState extends ConsumerState<ActivityTab> {
       }
       if (_scrollController.position.maxScrollExtent -
               _scrollController.position.minScrollExtent <
-          80) {
+          _loadMoreWithin) {
         _loadMoreLogs();
       }
     });
@@ -203,7 +206,7 @@ class _ActivityTabState extends ConsumerState<ActivityTab> {
     if (_scrollController.hasClients &&
         _scrollController.position.maxScrollExtent -
                 _scrollController.position.pixels <
-            80) {
+            _loadMoreWithin) {
       _loadMoreLogs();
     }
   }
@@ -449,7 +452,7 @@ class _ActivityTabState extends ConsumerState<ActivityTab> {
     final logEntries = state.entries;
     final moreLogsAvailable = state.moreAvailable;
     final query = state.filter;
-    _addPostFrameCallback();
+    _loadMoreIfShort();
     final local = FlutterI18n.currentLocale(context).toString();
     final palette = YiviPalette.of(context);
     final padding = MediaQuery.paddingOf(context);

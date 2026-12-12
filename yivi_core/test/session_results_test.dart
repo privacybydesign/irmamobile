@@ -8,12 +8,14 @@ import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/event.dart";
 import "package:yivi_core/src/models/log_entry.dart";
+import "package:yivi_core/src/models/return_url.dart";
 import "package:yivi_core/src/models/session_state.dart";
 import "package:yivi_core/src/providers/irma_repository_provider.dart";
 import "package:yivi_core/src/providers/preferences_provider.dart";
 import "package:yivi_core/src/providers/session_state_provider.dart";
 import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 import "package:yivi_core/src/screens/session/call_info_screen.dart";
+import "package:yivi_core/src/screens/session/models/session_outcome.dart";
 import "package:yivi_core/src/screens/session/pairing_required.dart";
 import "package:yivi_core/src/screens/session/requestor/party_hero.dart";
 import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
@@ -120,7 +122,7 @@ void main() {
         tester,
         IssuanceSuccessScreen(
           credentials: [testCredential("email")],
-          onDismiss: (_) {},
+          onDismiss: () {},
         ),
       );
 
@@ -135,7 +137,7 @@ void main() {
         tester,
         IssuanceSuccessScreen(
           credentials: [testCredential("a"), testCredential("b")],
-          onDismiss: (_) {},
+          onDismiss: () {},
         ),
       );
 
@@ -156,7 +158,7 @@ void main() {
           IssuanceSuccessScreen(
             key: ValueKey(n),
             credentials: [for (var i = 0; i < n; i++) testCredential("c$i")],
-            onDismiss: (_) {},
+            onDismiss: () {},
           ),
         );
         return tester.getSize(find.byKey(const Key("card_pile"))).height;
@@ -191,7 +193,7 @@ void main() {
         tester,
         IssuanceSuccessScreen(
           credentials: [testCredential("a"), testCredential("b")],
-          onDismiss: (_) {},
+          onDismiss: () {},
         ),
       );
 
@@ -218,7 +220,7 @@ void main() {
         IssuanceSuccessScreen(
           credentials: [testCredential("email")],
           backTo: "Webshop",
-          onDismiss: (_) => dismissed++,
+          onDismiss: () => dismissed++,
         ),
       );
 
@@ -286,13 +288,18 @@ void main() {
         requestor: testParty("Webshop"),
         isSignatureSession: signature,
         message: message,
-        onOtherDevice: onOtherDevice,
-        returnHost: returnHost,
-        onReturn: onReturn,
-        goBackYourself: goBackYourself,
-        onBackToWebsite: onBackToWebsite,
+        next: returnHost != null
+            ? ReturnTo(returnHost, ReturnURL.parse("https://$returnHost")!)
+            : onBackToWebsite != null
+            ? const BackToWebsite()
+            : goBackYourself
+            ? const GoBackYourself()
+            : onOtherDevice
+            ? const OtherDevice()
+            : null,
+        onNext: onReturn ?? onBackToWebsite,
         shared: shared,
-        onDismiss: (_) => onDone?.call(),
+        onDismiss: () => onDone?.call(),
         onContinue: onContinue,
         received: received,
       ),
@@ -474,7 +481,7 @@ void main() {
                         pageBuilder: (_, _, _) => DisclosureFeedbackScreen(
                           requestor: testParty("Webshop"),
                           shared: [email],
-                          onDismiss: (_) {},
+                          onDismiss: () {},
                         ),
                       ),
                     );

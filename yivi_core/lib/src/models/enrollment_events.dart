@@ -45,7 +45,7 @@ class EnrollEvent extends Event implements BridgeEvent {
   Map<String, dynamic> toJson() => _$EnrollEventToJson(this);
 }
 
-class EnrollmentEvent extends Event {}
+abstract class EnrollmentEvent extends Event {}
 
 @JsonSerializable(fieldRename: FieldRename.snake)
 class EnrollmentFailureEvent extends EnrollmentEvent {

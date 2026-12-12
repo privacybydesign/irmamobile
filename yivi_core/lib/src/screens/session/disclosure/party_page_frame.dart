@@ -6,7 +6,6 @@ import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
 import "../../../util/pushed_routes.dart";
-import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/bars/compact_bar.dart";
 import "../../../widgets/layout/fill_scroll_view.dart";
 import "../layout/session_layout.dart";
@@ -84,7 +83,7 @@ class PartyPageFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wrapScroll = this.wrapScroll;
-    if (SessionLayout.of(context).split) {
+    if (useSessionSplit(context)) {
       final panelContent = SessionPanelContent(
         key: contentKey,
         scrollKey: DisclosureKeys.scrollView,
@@ -134,7 +133,7 @@ class PartyPageFrame extends StatelessWidget {
         fill: true,
         child: Builder(
           builder: (context) {
-            final insets = BarInsets.of(context);
+            final insets = MediaQuery.paddingOf(context);
             final scroll = watchHeader(
               child: FillScrollView(
                 key: contentKey,

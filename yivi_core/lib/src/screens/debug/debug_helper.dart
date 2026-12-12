@@ -57,7 +57,7 @@ class DebugHelper {
     return attributeValues[_random.nextInt(attributeValues.length)];
   }
 
-  Future<String> digidProefIssuanceRequest() async {
+  String digidProefIssuanceRequest() {
     // We assume this credential is present.
     final credentialType = schemes.credentialTypes.firstWhere(
       (type) => type.id == "irma-demo.digidproef.personalData",
@@ -75,7 +75,7 @@ class DebugHelper {
     ]);
   }
 
-  Future<String> randomIssuanceRequest(int amount) async {
+  String randomIssuanceRequest(int amount) {
     final credentialTypes = schemes.credentialTypes
         .where((ct) => ct.schemeManagerId == "irma-demo")
         .toList();

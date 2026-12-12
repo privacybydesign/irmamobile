@@ -27,6 +27,17 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
   /// none of their own: the screen goes).
   List<Page<void>> _pages = const [];
 
+  /// One for as long as the screen is there, as enrollment's: made anew on
+  /// every build, a rebuild between a page coming in and the frame after it
+  /// would drop the flight.
+  final _heroes = MaterialApp.createMaterialHeroController();
+
+  @override
+  void dispose() {
+    _heroes.dispose();
+    super.dispose();
+  }
+
   ChangePinFlow get _flow => ref.read(changePinFlowProvider.notifier);
 
   /// Back to Settings: popped, so the screen slides out as any pushed page
@@ -122,7 +133,7 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
     if (pages != null) _pages = pages;
 
     return HeroControllerScope(
-      controller: MaterialApp.createMaterialHeroController(),
+      controller: _heroes,
       // Not clipped: while this screen is pushed or popped, its bar's back
       // button and title stay where they are on the screen, outside the
       // page as it slides (see RouteFixedBar).

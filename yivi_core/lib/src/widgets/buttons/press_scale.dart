@@ -40,10 +40,10 @@ class _PressScaleState extends State<_PressScale> {
 }
 
 /// How a button answers a press: a round or pill-shaped control grows
-/// ([glass]), a button gives way ([button]), a card a little less ([card]).
+/// ([grow]), a button gives way ([button]), a card a little less ([card]).
 class PressScale extends StatelessWidget {
-  /// Glass buttons, glass pills and tags, as on iOS.
-  static const glass = 1.08;
+  /// Round buttons, pills and tags that grow under the finger, as on iOS.
+  static const grow = 1.08;
 
   /// Pills, links, plain icons, tabs.
   static const button = 0.97;

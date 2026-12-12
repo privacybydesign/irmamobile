@@ -107,8 +107,7 @@ bool useSheetColumns(BuildContext context) {
   // Outside a sheet: whenever the window is wider than high, a phone held
   // sideways as well as an unfolded phone or a tablet, so a session screen
   // keeps its panel and button at the left on every one.
-  final size = MediaQuery.sizeOf(context);
-  return size.width > size.height;
+  return isWiderThanHigh(context);
 }
 
 /// The home tabs as a list with the picked item's details beside it: on a

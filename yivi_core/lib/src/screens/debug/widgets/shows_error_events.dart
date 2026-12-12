@@ -28,12 +28,7 @@ mixin ShowsErrorEvents<T extends StatefulWidget> on State<T> {
   Future<void> _onErrorEvent(ErrorEvent event) async {
     final navigator = Navigator.of(context);
     // ErrorEvents are automatically reported by the IrmaRepository if error reporting is enabled.
-    final errorReported = await repositoryOf(
-      context,
-    ).preferences.reportErrors.stream.first;
-
-    if (!mounted) return;
-
+    final errorReported = repositoryOf(context).preferences.reportErrors.value;
     navigator.push(
       MaterialPageRoute(
         builder: (context) => ErrorScreen.fromEvent(

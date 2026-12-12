@@ -98,12 +98,14 @@ class CardNotice extends StatelessWidget {
                 actionLabel!,
                 withIcon: actionIcon != null,
               );
-        final titleWidth = (TextPainter(
+        final titlePainter = TextPainter(
           text: TextSpan(text: title, style: titleStyle),
           textDirection: Directionality.of(context),
           textScaler: scaler,
           maxLines: 1,
-        )..layout()).width;
+        )..layout();
+        final titleWidth = titlePainter.width;
+        titlePainter.dispose();
         // The pill beside the title, or (large text) under the text.
         final stacked =
             action != null && titleWidth > textRoom - _gap - pillWidth;

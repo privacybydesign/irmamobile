@@ -156,16 +156,16 @@ class MrzScannerState extends ConsumerState<MrzScanner>
     );
   }
 
-  Future _processImage(CameraImage inputImage) async {
+  Future<void> _processImage(CameraImage inputImage) async {
     // A frame can still come in after the camera was asked to stop.
-    if (!_wanted) return false;
-    if (_isBusy) return false;
+    if (!_wanted) return;
+    if (_isBusy) return;
     _isBusy = true;
 
     try {
       final rotation = _feed.imageRotation();
       if (rotation == null) {
-        return false;
+        return;
       }
 
       final ocr = await ref
@@ -192,7 +192,7 @@ class MrzScannerState extends ConsumerState<MrzScanner>
         });
         _tell();
         await Future.delayed(Duration(seconds: 1));
-        if (!mounted) return false;
+        if (!mounted) return;
         setState(() {
           _showSuccessCheck = false;
         });

@@ -6,7 +6,7 @@ import "../../widgets/active_indicator.dart";
 class SchemeManagerTile extends StatelessWidget {
   final DebugSchemeManager schemeManager;
   final bool? isActive;
-  final Function()? onTap;
+  final VoidCallback? onTap;
 
   const SchemeManagerTile({
     required this.schemeManager,

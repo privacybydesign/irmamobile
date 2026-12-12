@@ -20,6 +20,14 @@ class PushedRoutes {
     ).push(route).whenComplete(() => _routes.remove(route));
   }
 
+  /// Pushes [route] with [routes] when there are, else on [context]'s
+  /// navigator.
+  static Future<T?> pushOn<T>(
+    PushedRoutes? routes,
+    BuildContext context,
+    Route<T> route,
+  ) => routes?.push(context, route) ?? Navigator.of(context).push(route);
+
   /// Takes the pages still open away, after this frame (the navigator may
   /// be building).
   void dispose() {

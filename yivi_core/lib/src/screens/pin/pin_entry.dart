@@ -230,41 +230,62 @@ class _PinEntryState extends ConsumerState<PinEntry> {
         maxPinSize: maxPinSize,
         onForgotPin: onForgotPin,
       ),
-      VerifyOldEntry() => YiviPinScreen(
-        instructionKey: "change_pin.enter_pin.instruction",
-        lockIcon: true,
+      VerifyOldEntry() => _verifyOld(
+        attempts,
         maxPinSize: maxPinSize,
-        busy: feedback.busy,
-        enabled: !feedback.busy,
-        onSubmit: feedback.busy ? (_) {} : widget.onSubmit,
         onForgotPin: onForgotPin,
-        detail: attempts.line,
-        detailKind: PinDetailKind.error,
-        pinError: attempts.pinError,
-        listener: submitWhenFull(maxPinSize, widget.onSubmit),
       ),
-      ChooseEntry() => YiviPinScreen(
-        lockIcon: true,
-        instructionKey: "choose_pin.instruction.${long ? "long" : "short"}",
-        maxPinSize: maxPinSize,
-        onSubmit: widget.onSubmit,
-        onTogglePinSize: () => setState(() => _longChosen = !long),
-        // A long PIN's rule; a PIN that is possibly not secure says so in
-        // this line instead (checkSecurePin).
-        detail: long ? context.tr("choose_pin.long_rule") : null,
-        checkSecurePin: true,
-        // A secure short PIN goes on by itself; one that is possibly not
-        // secure, and a long PIN, by the arrow.
-        listener: (context, state) {
-          if (maxPinSize == shortPinSize && state.goodEnough) {
-            widget.onSubmit(state.toString());
-          }
-        },
-      ),
+      ChooseEntry() => _choose(long: long, maxPinSize: maxPinSize),
       ConfirmEntry() && final mode => _confirm(mode),
     };
     // A wrong PIN: a fresh pad, with an empty buffer.
     return KeyedSubtree(key: ValueKey(feedback.clearCount), child: pad);
+  }
+
+  /// The current PIN, to change it.
+  Widget _verifyOld(
+    PinAttempts attempts, {
+    required int maxPinSize,
+    required VoidCallback onForgotPin,
+  }) {
+    final feedback = widget.feedback;
+    return YiviPinScreen(
+      instruction: context.tr("change_pin.enter_pin.instruction"),
+      lockIcon: true,
+      maxPinSize: maxPinSize,
+      busy: feedback.busy,
+      enabled: !feedback.busy,
+      onSubmit: feedback.busy ? (_) {} : widget.onSubmit,
+      onForgotPin: onForgotPin,
+      detail: attempts.line,
+      detailKind: PinDetailKind.error,
+      pinError: attempts.pinError,
+      listener: submitWhenFull(maxPinSize, widget.onSubmit),
+    );
+  }
+
+  /// A new PIN, short or [long].
+  Widget _choose({required bool long, required int maxPinSize}) {
+    return YiviPinScreen(
+      lockIcon: true,
+      instruction: context.tr(
+        "choose_pin.instruction.${long ? "long" : "short"}",
+      ),
+      maxPinSize: maxPinSize,
+      onSubmit: widget.onSubmit,
+      onTogglePinSize: () => setState(() => _longChosen = !long),
+      // A long PIN's rule; a PIN that is possibly not secure says so in
+      // this line instead (checkSecurePin).
+      detail: long ? context.tr("choose_pin.long_rule") : null,
+      checkSecurePin: true,
+      // A secure short PIN goes on by itself; one that is possibly not
+      // secure, and a long PIN, by the arrow.
+      listener: (context, state) {
+        if (maxPinSize == shortPinSize && state.goodEnough) {
+          widget.onSubmit(state.toString());
+        }
+      },
+    );
   }
 
   Widget _confirm(ConfirmEntry mode) {
@@ -293,7 +314,7 @@ class _PinEntryState extends ConsumerState<PinEntry> {
 
     return YiviPinScreen(
       lockIcon: true,
-      instructionKey: mode.instructionKey,
+      instruction: context.tr(mode.instructionKey),
       maxPinSize: length,
       chosenPin: mode.chosen,
       againError: _mismatch ? context.tr("choose_pin.mismatch") : null,
@@ -336,7 +357,7 @@ class _PinEntryState extends ConsumerState<PinEntry> {
       busy: busy,
       pinError: attempts.pinError,
       maxPinSize: maxPinSize,
-      submitLabel: "pin.unlock",
+      submitLabel: context.tr("pin.unlock"),
       onSubmit: enabled ? widget.onSubmit : (_) {},
       enabled: enabled,
       onForgotPin: onForgotPin,
@@ -387,7 +408,7 @@ class _PinEntryState extends ConsumerState<PinEntry> {
       pinError: attempts.pinError,
       maxPinSize: maxPinSize,
       enabled: !busy && !blocked,
-      submitLabel: "session_pin.submit",
+      submitLabel: context.tr("session_pin.submit"),
       onSubmit: submit,
       onForgotPin: onForgotPin,
       listener: submitWhenFull(maxPinSize, submit),

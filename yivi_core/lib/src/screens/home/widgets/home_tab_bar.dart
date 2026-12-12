@@ -1060,7 +1060,7 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
         ),
       );
     }
-    final light = palette.brightness == Brightness.light;
+    final light = !palette.isDark;
     // A box [_reach] larger than the lens all round; outside the lens the
     // shader leaves the backdrop as it is.
     return Positioned.fromRect(

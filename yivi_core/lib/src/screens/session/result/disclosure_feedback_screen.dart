@@ -20,6 +20,7 @@ import "../../../widgets/flight/card_movement.dart";
 import "../../../widgets/flight/flight.dart";
 import "../disclosure/signed_message.dart";
 import "../models/disclosure_plan_view.dart";
+import "../models/session_outcome.dart";
 import "../requestor/requestor_card.dart";
 import "done_flight.dart";
 import "session_result.dart";
@@ -40,7 +41,7 @@ import "signature_stroke.dart";
 class DisclosureFeedbackScreen extends ConsumerStatefulWidget {
   /// Who asked: their name in the words, their logo that takes the cards.
   final TrustedParty requestor;
-  final Function(BuildContext) onDismiss;
+  final VoidCallback onDismiss;
   final bool isSignatureSession;
 
   /// The message that was signed.
@@ -49,22 +50,13 @@ class DisclosureFeedbackScreen extends ConsumerStatefulWidget {
   /// The cards (with only the shared attributes) the user just shared.
   final List<SelectableCredentialInstance> shared;
 
-  /// The session continues on another device (the one that showed the QR
-  /// code).
-  final bool onOtherDevice;
-
-  /// The same phone, with a link back: "Back to {host}" opens it
-  /// ([onReturn]).
-  final String? returnHost;
-  final VoidCallback? onReturn;
-
-  /// The same phone without a link back, on iOS: the user goes back
-  /// themselves, with ◀ at the top left.
-  final bool goBackYourself;
-
-  /// The same phone without a link back, on Android: "Back to the website"
-  /// puts Yivi in the background ([onBackToWebsite]).
-  final VoidCallback? onBackToWebsite;
+  /// What to do now: the result is on the other device ([OtherDevice]);
+  /// "Back to {host}" ([ReturnTo]) or "Back to the website"
+  /// ([BackToWebsite]), which run [onNext]; on iOS the user goes back
+  /// themselves, with ◀ at the top left ([GoBackYourself]). None: just
+  /// Done.
+  final SharedNext? next;
+  final VoidCallback? onNext;
 
   /// The cards received in return (share and receive): the text says the
   /// first is in the app now.
@@ -81,11 +73,8 @@ class DisclosureFeedbackScreen extends ConsumerStatefulWidget {
     this.isSignatureSession = false,
     this.message,
     this.shared = const [],
-    this.onOtherDevice = false,
-    this.returnHost,
-    this.onReturn,
-    this.goBackYourself = false,
-    this.onBackToWebsite,
+    this.next,
+    this.onNext,
     this.received = const [],
     this.onContinue,
   });
@@ -137,7 +126,7 @@ class DisclosureFeedbackScreenState
       Flight.show([..._cardKeys, _paperKey, _logoKey]);
       return;
     }
-    final cards = _cards();
+    final cards = _cards(ref.read(walletCardsProvider));
     final flying = DoneFlight.land(
       context,
       cards: [
@@ -175,11 +164,10 @@ class DisclosureFeedbackScreenState
     super.dispose();
   }
 
-  /// All the shared cards, as pictures.
-  List<Credential> _cards() {
-    final wallet = ref.read(walletCardsProvider);
-    return [for (final i in widget.shared) sharedCardFor(i, wallet)];
-  }
+  /// All the shared cards, as pictures, from [wallet].
+  List<Credential> _cards(List<Credential> wallet) => [
+    for (final i in widget.shared) sharedCardFor(i, wallet),
+  ];
 
   /// The turn of the pile's card [i], in radians (see [_pilePlace]).
   double _turnOf(int i) =>
@@ -209,11 +197,11 @@ class DisclosureFeedbackScreenState
   @override
   Widget build(BuildContext context) {
     final shared = widget.shared;
-    ref.watch(walletCardsProvider);
-    final cards = _cards();
+    final cards = _cards(ref.watch(walletCardsProvider));
     final requestor = widget.requestor.name;
     final sign = widget.isSignatureSession;
-    final host = widget.returnHost;
+    final next = widget.next;
+    final onOtherDevice = next is OtherDevice;
 
     final title = shared.isEmpty && !sign
         ? context.tr("share.done.title_none")
@@ -231,8 +219,7 @@ class DisclosureFeedbackScreenState
         context.tr("share.receive.done_text", {
           "name": widget.received.first.name,
         }),
-        if (widget.onOtherDevice && !more)
-          context.tr("share.done.other_device"),
+        if (onOtherDevice && !more) context.tr("share.done.other_device"),
       ] else ...[
         sign
             ? context.tr("share.done.signed_text")
@@ -241,28 +228,26 @@ class DisclosureFeedbackScreenState
             : context.tr("share.done.shared_many", {
                 "count": "${shared.length}",
               }),
-        if (widget.onOtherDevice && !more)
-          context.tr("share.done.other_device"),
+        if (onOtherDevice && !more) context.tr("share.done.other_device"),
         context.tr("share.done.in_activity"),
       ],
       if (more) context.tr("share.done.more", {"requestor": requestor}),
     ].join(" ");
-    final nextBox = widget.goBackYourself && !more
+    final goBackYourself = next is GoBackYourself;
+    final nextBox = goBackYourself && !more
         ? _NextBox(
             head: context.tr("share.done.next.back_head"),
             text: context.tr("share.done.next.back_text"),
           )
         : null;
-    final label = host != null
-        ? context.tr("share.done.next.return_head", {"host": host})
-        : widget.onBackToWebsite != null
-        ? context.tr("share.done.back_website")
-        : context.tr("share.done.button");
-    void done() => host != null
-        ? widget.onReturn?.call()
-        : widget.onBackToWebsite != null
-        ? widget.onBackToWebsite!()
-        : widget.onDismiss(context);
+    final (label, done) = switch (next) {
+      ReturnTo(:final host) => (
+        context.tr("share.done.next.return_head", {"host": host}),
+        widget.onNext,
+      ),
+      BackToWebsite() => (context.tr("share.done.back_website"), widget.onNext),
+      _ => (context.tr("share.done.button"), widget.onDismiss),
+    };
     // On iOS on the same phone there is nothing to do but go back with ◀
     // (or close): no button.
     final button = more
@@ -271,12 +256,12 @@ class DisclosureFeedbackScreenState
             label: context.tr("share.done.continue"),
             onPressed: widget.onContinue,
           )
-        : widget.goBackYourself
+        : goBackYourself
         ? null
         : PrimaryPillButton(
             key: const Key("ok_button"),
             label: label,
-            onPressed: done,
+            onPressed: () => done?.call(),
           );
 
     final hero = _message != null
@@ -307,7 +292,7 @@ class DisclosureFeedbackScreenState
     // Held sideways, and on a tablet: the pile (or the paper) at the left
     // with the button under it; the words at the right, scrolling.
     return SessionResult(
-      onClose: () => widget.onDismiss(context),
+      onClose: widget.onDismiss,
       hero: hero,
       heroGap: _message != null ? 12 : 28,
       title: title,
@@ -332,7 +317,7 @@ class DisclosureFeedbackScreenState
   Future<void> didChangeAppLifecycleState(AppLifecycleState state) async {
     // If the app is resumed remove the route with this screen from the stack.
     if (state == AppLifecycleState.resumed) {
-      widget.onDismiss(context);
+      widget.onDismiss();
     }
   }
 }
@@ -1032,12 +1017,7 @@ class _NextBox extends StatelessWidget {
     final palette = YiviPalette.of(context);
     return Container(
       key: const Key("share_done_next"),
-      padding: const EdgeInsets.fromLTRB(
-        YiviSpace.x16,
-        YiviSpace.x16,
-        YiviSpace.x16,
-        YiviSpace.x16,
-      ),
+      padding: const EdgeInsets.all(YiviSpace.x16),
       decoration: ShapeDecoration(
         color: palette.infoSurface,
         shape: const RoundedRectangleBorder(

@@ -112,20 +112,13 @@ final idleLockProvider = Provider<IdleLock>((ref) {
 final nameChangedResetProvider = Provider<void>((ref) {
   final repo = ref.watch(irmaRepositoryProvider);
   final prefs = ref.watch(preferencesProvider);
+  if (!prefs.showNameChangedNotification.value) return;
   StreamSubscription<EnrollmentStatus>? subscription;
-  var disposed = false;
-  ref.onDispose(() {
-    disposed = true;
-    subscription?.cancel();
+  subscription = repo.getEnrollmentStatus().listen((status) {
+    if (status == EnrollmentStatus.unenrolled) {
+      prefs.showNameChangedNotification.set(false);
+      subscription?.cancel();
+    }
   });
-
-  prefs.showNameChangedNotification.stream.first.then((show) {
-    if (!show || disposed) return;
-    subscription = repo.getEnrollmentStatus().listen((status) {
-      if (status == EnrollmentStatus.unenrolled) {
-        prefs.showNameChangedNotification.set(false);
-        subscription?.cancel();
-      }
-    });
-  });
+  ref.onDispose(() => subscription?.cancel());
 });

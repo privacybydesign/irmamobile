@@ -58,7 +58,7 @@ class TechnicalDetailsPage extends StatelessWidget {
             leading: const YiviBackButton(key: Key("technical_details_back")),
             body: Builder(
               builder: (context) {
-                final insets = BarInsets.of(context);
+                final insets = MediaQuery.paddingOf(context);
                 return SingleChildScrollView(
                   padding: EdgeInsets.fromLTRB(
                     YiviSpace.x16 + insets.left,

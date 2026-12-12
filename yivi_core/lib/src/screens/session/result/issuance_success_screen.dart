@@ -25,7 +25,7 @@ import "session_result.dart";
 /// Inside a request ([backTo] is its requestor), it says that the request
 /// comes next and the button goes back to it.
 class IssuanceSuccessScreen extends StatefulWidget {
-  final Function(BuildContext) onDismiss;
+  final VoidCallback onDismiss;
 
   /// The credentials just added.
   final List<Credential> credentials;
@@ -60,7 +60,7 @@ class _IssuanceSuccessScreenState extends State<IssuanceSuccessScreen> {
       // The curtain hides the switch, so no pop animation.
       context.goHomeScreenWithoutTransition();
     } else {
-      widget.onDismiss(context);
+      widget.onDismiss();
     }
   }
 

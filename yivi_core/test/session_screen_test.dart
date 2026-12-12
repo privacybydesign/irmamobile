@@ -16,6 +16,7 @@ import "package:yivi_core/src/screens/session/disclosure/disclosure_flow.dart";
 import "package:yivi_core/src/screens/session/issuance/issuance_permission.dart";
 import "package:yivi_core/src/screens/session/issuance/issue_website_step.dart";
 import "package:yivi_core/src/screens/session/issuance/openid4vci_preauth_txcode_screen.dart";
+import "package:yivi_core/src/screens/session/models/session_outcome.dart";
 import "package:yivi_core/src/screens/session/pairing_required.dart";
 import "package:yivi_core/src/screens/session/result/disclosure_feedback_screen.dart";
 import "package:yivi_core/src/screens/session/result/issuance_success_screen.dart";
@@ -691,8 +692,7 @@ void main() {
       final done = tester.widget<DisclosureFeedbackScreen>(
         find.byType(DisclosureFeedbackScreen),
       );
-      expect(done.onOtherDevice, isTrue);
-      expect(done.returnHost, isNull);
+      expect(done.next, isA<OtherDevice>());
       expect(h.browser.opened, isEmpty);
       await tester.tap(find.byKey(const Key("ok_button")));
       await _settle(tester);
@@ -715,7 +715,7 @@ void main() {
       final done = tester.widget<DisclosureFeedbackScreen>(
         find.byType(DisclosureFeedbackScreen),
       );
-      expect(done.returnHost, "shop.example");
+      expect((done.next! as ReturnTo).host, "shop.example");
       expect(h.browser.opened, isEmpty);
       await tester.tap(find.byKey(const Key("ok_button")));
       await _settle(tester);
@@ -801,8 +801,8 @@ void main() {
       final done = tester.widget<DisclosureFeedbackScreen>(
         find.byType(DisclosureFeedbackScreen),
       );
-      expect(done.onBackToWebsite, isNotNull);
-      expect(done.goBackYourself, isFalse);
+      expect(done.next, isA<BackToWebsite>());
+      expect(done.onNext, isNotNull);
       expect(h.sent<AndroidSendToBackgroundEvent>(), isEmpty);
       await tester.tap(find.byKey(const Key("ok_button")));
       await _settle(tester);

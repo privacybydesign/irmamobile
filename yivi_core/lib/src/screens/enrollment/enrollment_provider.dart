@@ -54,20 +54,11 @@ class EnrollmentNotifier extends Notifier<EnrollmentState> {
       .enroll(email: "", pin: _pin!, language: _language)
       .then((event) => event is EnrollmentFailureEvent ? event.error : null);
 
-  EnrollmentState _biometricOrDone() =>
-      _offerBiometric ? EnrollmentBiometric() : Enrolling();
-
   /// Runs [job] after every action before it.
   Future<void> _run(FutureOr<void> Function() job) => _queue.add(() async {
     if (!ref.mounted) return;
     await job();
   });
-
-  /// Goes to [next], creating the account first when that is [Enrolling].
-  Future<void> _goTo(EnrollmentState next) async {
-    if (next is Enrolling) return _finish();
-    state = next;
-  }
 
   /// After the last step: the home screen once the account is there.
   Future<void> _finish() async {
@@ -143,7 +134,11 @@ class EnrollmentNotifier extends Notifier<EnrollmentState> {
   void pinConfirmed(String pin) => _run(() async {
     if (state is! EnrollmentConfirmPin) return;
     unawaited(_startAccount());
-    await _goTo(_biometricOrDone());
+    if (_offerBiometric) {
+      state = EnrollmentBiometric();
+    } else {
+      await _finish();
+    }
   });
 
   void pinMismatch() => _run(() {
@@ -157,12 +152,9 @@ class EnrollmentNotifier extends Notifier<EnrollmentState> {
     if (state is EnrollmentBiometric) await _finish();
   });
 
-  void retry() => _run(() async {
-    state = Enrolling();
-    final error = await _startAccount();
-    if (!ref.mounted) return;
-    state = error != null
-        ? EnrollmentFailed(error: error)
-        : EnrollmentCompleted();
+  /// Tries to make the account again.
+  void retry() => _run(() {
+    _account = null;
+    return _finish();
   });
 }

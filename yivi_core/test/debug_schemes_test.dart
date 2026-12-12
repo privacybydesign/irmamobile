@@ -198,9 +198,7 @@ void main() {
     test("random issuance uses irma-demo types with all attributes", () async {
       // Random picks: ask often enough to see more than one.
       for (var i = 0; i < 10; i++) {
-        final requested = credentials(
-          await _debugHelper().randomIssuanceRequest(2),
-        );
+        final requested = credentials(_debugHelper().randomIssuanceRequest(2));
         expect(requested, hasLength(2));
         for (final credential in requested) {
           final id = credential["credential"] as String;
@@ -212,9 +210,7 @@ void main() {
     });
 
     test("DigiD proef puts the portrait in the portrait attribute", () async {
-      final requested = credentials(
-        await _debugHelper().digidProefIssuanceRequest(),
-      );
+      final requested = credentials(_debugHelper().digidProefIssuanceRequest());
       expect(requested, hasLength(1));
       expect(
         requested.single["credential"],

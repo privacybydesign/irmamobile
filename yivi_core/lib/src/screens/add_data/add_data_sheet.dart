@@ -532,7 +532,7 @@ class _AddDataListPageState extends ConsumerState<_AddDataListPage> {
     };
 
     final justAdded = widget.justAdded;
-    final page = SheetPage.scroll(
+    return SheetPage.scroll(
       title: SheetTitle(
         context.tr("data.add.title"),
         widget: _inBar
@@ -624,7 +624,6 @@ class _AddDataListPageState extends ConsumerState<_AddDataListPage> {
         ...body,
       ],
     );
-    return page;
   }
 
   /// [sliver] 16 from the sides, as all but the list's bands.

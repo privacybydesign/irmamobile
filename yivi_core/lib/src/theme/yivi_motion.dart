@@ -1,9 +1,7 @@
 import "package:flutter/widgets.dart";
 
 /// Easing curves by role.
-class YiviMotion {
-  YiviMotion._();
-
+abstract final class YiviMotion {
   /// Quick to start and long to settle: how the redesign's own pages, cards
   /// and pictures move into place.
   static const ease = Cubic(0.2, 0.8, 0.2, 1);

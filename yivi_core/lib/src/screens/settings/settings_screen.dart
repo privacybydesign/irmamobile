@@ -192,7 +192,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               header: context.tr("settings.appearance"),
               options: [
                 for (final a in Appearance.values)
-                  "settings.appearance_${a.name}",
+                  context.tr("settings.appearance_${a.name}"),
               ],
               defaultSelectedIndex: appearance.index,
               onChanged: (i) =>

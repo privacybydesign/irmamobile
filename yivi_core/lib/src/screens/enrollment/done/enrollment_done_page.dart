@@ -253,51 +253,56 @@ class _EnrollmentDonePageState extends State<EnrollmentDonePage>
 ///
 /// With [enrollmentBiometricHeroTag] the tile of the Face ID step flies in
 /// instead, and turns into the lock on the way ([_tileToLock]).
-Widget enrollmentLockHero(Widget child, {Object tag = enrollmentLockHeroTag}) =>
-    Hero(
-      tag: tag,
-      createRectTween: (begin, end) => tag == enrollmentBiometricHeroTag
-          ? _EasedRectTween(begin: begin, end: end)
-          : RectTween(begin: begin, end: end),
-      flightShuttleBuilder: (context, animation, direction, from, to) {
-        if (tag == enrollmentBiometricHeroTag) {
-          return _tileToLock(animation, (from.widget as Hero).child);
-        }
-        final dots = (from.widget as Hero).child;
-        return AnimatedBuilder(
-          animation: animation,
-          builder: (context, _) {
-            final t = animation.value;
-            final out = const Interval(0, 0.45).transform(t);
-            final grow = const Interval(
-              0.25,
-              1,
-              curve: YiviMotion.overshoot,
-            ).transform(t);
-            return Stack(
-              fit: StackFit.expand,
-              clipBehavior: Clip.none,
-              children: [
-                Opacity(
-                  opacity: 1 - out,
-                  child: FittedBox(fit: BoxFit.scaleDown, child: dots),
-                ),
-                Opacity(
-                  opacity: const Interval(0.25, 0.6).transform(t),
-                  child: Transform.scale(
-                    scale: lerpDouble(0.4, 1, grow)!,
-                    child: const FittedBox(
-                      child: EnrollmentLock(progress: 0, reveal: 0),
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
-        );
-      },
-      child: child,
+Widget enrollmentLockHero(Widget child, {Object tag = enrollmentLockHeroTag}) {
+  final fromTile = tag == enrollmentBiometricHeroTag;
+  return Hero(
+    tag: tag,
+    createRectTween: (begin, end) => fromTile
+        ? _EasedRectTween(begin: begin, end: end)
+        : RectTween(begin: begin, end: end),
+    flightShuttleBuilder: (context, animation, direction, from, to) {
+      final flying = (from.widget as Hero).child;
+      return fromTile
+          ? _tileToLock(animation, flying)
+          : _dotsToLock(animation, flying);
+    },
+    child: child,
+  );
+}
+
+/// The dots of the PIN entered again on their way to the lock: they shrink
+/// together while the lock grows out of them.
+Widget _dotsToLock(Animation<double> animation, Widget dots) => AnimatedBuilder(
+  animation: animation,
+  builder: (context, _) {
+    final t = animation.value;
+    final out = const Interval(0, 0.45).transform(t);
+    final grow = const Interval(
+      0.25,
+      1,
+      curve: YiviMotion.overshoot,
+    ).transform(t);
+    return Stack(
+      fit: StackFit.expand,
+      clipBehavior: Clip.none,
+      children: [
+        Opacity(
+          opacity: 1 - out,
+          child: FittedBox(fit: BoxFit.scaleDown, child: dots),
+        ),
+        Opacity(
+          opacity: const Interval(0.25, 0.6).transform(t),
+          child: Transform.scale(
+            scale: lerpDouble(0.4, 1, grow)!,
+            child: const FittedBox(
+              child: EnrollmentLock(progress: 0, reveal: 0),
+            ),
+          ),
+        ),
+      ],
     );
+  },
+);
 
 /// The tile of the Face ID step, as what turns into the lock when the done
 /// page comes in over it.

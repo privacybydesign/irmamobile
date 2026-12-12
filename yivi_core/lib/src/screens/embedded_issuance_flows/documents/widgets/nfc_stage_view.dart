@@ -71,7 +71,7 @@ class NfcStageScaffold extends StatelessWidget {
               titleKey,
               translationParams: textParams,
               textAlign: .center,
-              style: documentFlowTitleStyle(YiviPalette.of(context)),
+              style: YiviPalette.of(context).titleStep,
             ),
             TranslatedText(
               bodyKey,

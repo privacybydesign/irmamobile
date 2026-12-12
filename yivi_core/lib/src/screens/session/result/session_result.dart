@@ -64,7 +64,7 @@ class SessionResult extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final columns = SessionLayout.of(context).split;
+    final columns = useSessionSplit(context);
     final below = this.below;
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -105,19 +105,16 @@ class SessionResult extends StatelessWidget {
         wide: true,
         scrollsUnderBars: true,
         cornerClose: true,
-        // The body's own context sees the bars.
-        body: Builder(
-          builder: (context) => SidewaysLayout(
-            panel: SessionPanel(
-              key: const Key("result_panel"),
-              top: Center(child: hero),
-              action: action,
-              fitTop: true,
-            ),
-            content: SessionPanelContent(
-              scrollKey: const Key("share_done_scroll"),
-              children: [shown],
-            ),
+        body: SidewaysLayout(
+          panel: SessionPanel(
+            key: const Key("result_panel"),
+            top: Center(child: hero),
+            action: action,
+            fitTop: true,
+          ),
+          content: SessionPanelContent(
+            scrollKey: const Key("result_scroll"),
+            children: [shown],
           ),
         ),
       );

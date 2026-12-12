@@ -150,7 +150,7 @@ class StagePose {
   }
 
   /// This pose with the view of [view].
-  StagePose seenFrom(StageView view) => copyWith(view.entries);
+  StagePose withView(StageView view) => copyWith(view.entries);
 
   /// The view of this pose.
   StageView get view => StageView(
@@ -505,14 +505,13 @@ class StageScene {
   );
 
   late final StagePose base;
-  late final Map<String, StageView> _views;
 
   /// The chip introduction's views: close from the front, from the side,
   /// on the screen, and the device with the document behind it whole.
-  StageView get near => _views["near"]!;
-  StageView get side => _views["side"]!;
-  StageView get screen => _views["screen"]!;
-  StageView get whole => _views["whole"]!;
+  late final StageView near;
+  late final StageView side;
+  late final StageView screen;
+  late final StageView whole;
 
   late final ({double px, double py, double pz}) _hover;
   late final ({double px, double py, double pz}) _far;
@@ -680,17 +679,15 @@ class StageScene {
         ];
       }
 
-      _views = {
-        "near": _flatFit(0, tilt, [...dev, ...docAt(0, 0), ...floor], 1.6),
-        "side": _flatFit(sideYaw, sidePitch, [
-          ...dev,
-          ...docAt(0, 0),
-          ...docAt(1, 0),
-          ...floor,
-        ], 1.4),
-        "whole": _flatFit(0, tilt, [...dev, ...docAt(1, 1), ...floor], 1.5),
-        "screen": _flatFit(0, tilt, [...dev, ...floor], 1.9),
-      };
+      near = _flatFit(0, tilt, [...dev, ...docAt(0, 0), ...floor], 1.6);
+      side = _flatFit(sideYaw, sidePitch, [
+        ...dev,
+        ...docAt(0, 0),
+        ...docAt(1, 0),
+        ...floor,
+      ], 1.4);
+      whole = _flatFit(0, tilt, [...dev, ...docAt(1, 1), ...floor], 1.5);
+      screen = _flatFit(0, tilt, [...dev, ...floor], 1.9);
     } else {
       final zoom = [
         1.9,
@@ -699,28 +696,26 @@ class StageScene {
         if (!tapToStart) vs / (h + 18),
         vs / (gBot - uTop + 22),
       ].reduce(math.min);
-      _views = {
-        "near": StageView(0, tilt, 1.14, -(cw + 16) / 2, py + 8),
-        "side": StageView(
-          sideYaw,
-          sidePitch,
-          document.opens ? 0.88 : 1.08,
-          0,
-          py - (document.opens ? 16 : 6),
-        ),
-        "screen": StageView(0, tilt, zoom, 0, py + (uTop + gBot) / 2),
-        "whole": StageView(
-          0,
-          tilt,
-          [
-            document.opens ? 1.18 : 1.42,
-            vs / (gBot - uTop + 18),
-            hw / (math.max(w, cw) + 18),
-          ].reduce(math.min),
-          0,
-          py + (uTop + gBot) / 2,
-        ),
-      };
+      near = StageView(0, tilt, 1.14, -(cw + 16) / 2, py + 8);
+      side = StageView(
+        sideYaw,
+        sidePitch,
+        document.opens ? 0.88 : 1.08,
+        0,
+        py - (document.opens ? 16 : 6),
+      );
+      screen = StageView(0, tilt, zoom, 0, py + (uTop + gBot) / 2);
+      whole = StageView(
+        0,
+        tilt,
+        [
+          document.opens ? 1.18 : 1.42,
+          vs / (gBot - uTop + 18),
+          hw / (math.max(w, cw) + 18),
+        ].reduce(math.min),
+        0,
+        py + (uTop + gBot) / 2,
+      );
     }
 
     // The camera introduction: looking down at an angle on the document on
@@ -779,7 +774,7 @@ class StageScene {
       [floorX + cw / 2, -_lift - ch, 0],
       [floorX, 0, 0],
     ], [1.28, (hw - 90) / cw, (vs - 90) / ch].reduce(math.min));
-    stand = _lay0.seenFrom(frontCam).copyWith({
+    stand = _lay0.withView(frontCam).copyWith({
       Pose.pa: 0,
       Pose.cam: 0,
       Pose.drx: 0,
@@ -789,12 +784,12 @@ class StageScene {
       Pose.fls: base[Pose.fls],
     });
     chip0 = chipAt(0);
-    ready = base.seenFrom(whole).copyWith({
+    ready = base.withView(whole).copyWith({
       Pose.round: 1,
       Pose.press: 1,
       ...chipDocument(1, 1),
     });
-    done = base.seenFrom(near).copyWith({
+    done = base.withView(near).copyWith({
       ...chipDocument(0, 0),
       Pose.p: 1,
       Pose.ok: 1,
@@ -844,7 +839,7 @@ class StageScene {
     final framed = seg(t, 0.2, 0.32, easeOut);
     final ok = seg(t, 0.58, 0.66, easeOut);
     final s = previewScale;
-    return base.seenFrom(_layCam).copyWith({
+    return base.withView(_layCam).copyWith({
       Pose.px: f.px,
       Pose.py: py,
       Pose.pz: f.pz,
@@ -991,7 +986,7 @@ class StageScene {
         seg(m, a + 0.72 * rise, there, easeOut) -
         seg(m, t.leaveAt, t.leaveAt + 0.35 * back, easeInto);
     const tapAt = ChipTimes.tapAt;
-    return base.seenFrom(cam).copyWith({
+    return base.withView(cam).copyWith({
       Pose.round: round,
       Pose.press: press,
       ...chipDocument(round, press),
@@ -1280,7 +1275,7 @@ class StageScene {
     double tri(double a, double b) =>
         math.sin(math.pi * clamp01((m - a) / (b - a)));
     return _faceBase
-        .seenFrom(StageView.lerp(faceOver, faceSide, side))
+        .withView(StageView.lerp(faceOver, faceSide, side))
         .copyWith({
           Pose.prz: -1.2 + math.sin(m / 330) * 0.5 * held,
           Pose.py: standY - 7 + math.sin(m / 370) * 0.9 * held,

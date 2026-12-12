@@ -207,7 +207,7 @@ class IssuanceOfferContent extends StatelessWidget {
     final note = this.note;
     final after = this.after;
     return [
-      _YouGetLabel(top: top),
+      SectionHeader(context.tr("data.add.details.you_get"), top: top),
       if (note != null)
         Padding(
           padding: const EdgeInsets.only(bottom: YiviSpace.x12),
@@ -281,17 +281,6 @@ class IssuanceOfferContent extends StatelessWidget {
       context.lang,
     );
   }
-}
-
-/// "This goes in your app", above the values of an offer of one card.
-class _YouGetLabel extends StatelessWidget {
-  final double top;
-
-  const _YouGetLabel({this.top = YiviSpace.x24});
-
-  @override
-  Widget build(BuildContext context) =>
-      SectionHeader(context.tr("data.add.details.you_get"), top: top);
 }
 
 /// At the top of a card's block: its picture (56 wide), its name, and

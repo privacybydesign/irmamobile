@@ -6,14 +6,10 @@ import "../../../routing.dart";
 import "../../providers/app_locked_provider.dart";
 import "../../providers/preferences_provider.dart";
 import "../../providers/store_review_provider.dart";
+import "../../routing/route_paths.dart";
 import "../../util/after_frame.dart";
 import "../../util/rebuild_when_safe.dart";
 import "store_review_gate_dialog.dart";
-
-/// The only route on which the review prompt may appear: the idle home screen.
-/// An exact match means nothing is stacked above the dashboard (a session,
-/// the success screen, a sub-page), so the prompt never lands mid-flow.
-const _homePath = "/home";
 
 /// Watches for the moment the user is back on an idle home screen with enough
 /// successful sessions behind them, then shows the sentiment gate once. Sits in
@@ -92,8 +88,12 @@ class _StoreReviewGateState extends ConsumerState<StoreReviewGate>
     // where the prompt is meant to appear anyway.
     final locked = ref.watch(appLockedProvider);
 
+    // The only route on which the review prompt may appear: the idle home
+    // screen. An exact match means nothing is stacked above the dashboard
+    // (a session, the success screen, a sub-page), so the prompt never lands
+    // mid-flow.
     final path = _router.routerDelegate.currentConfiguration.uri.path;
-    if (!locked && path == _homePath) {
+    if (!locked && path == RoutePaths.home) {
       afterFrame(() => _maybeAsk());
     }
 

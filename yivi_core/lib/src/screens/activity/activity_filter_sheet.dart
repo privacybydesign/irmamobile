@@ -201,14 +201,14 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _readback(palette),
-                _heading(_t("sheet.kinds"), _t("sheet.many")),
+                SectionHeader(_t("sheet.kinds"), hint: _t("sheet.many")),
                 _kinds(),
-                _heading(_t("sheet.card"), _t("sheet.one")),
+                SectionHeader(_t("sheet.card"), hint: _t("sheet.one")),
                 _cardRow(palette),
                 if (_q.card != null) ..._fields(palette),
-                _heading(_t("sheet.party"), _t("sheet.one")),
+                SectionHeader(_t("sheet.party"), hint: _t("sheet.one")),
                 _partyList(palette),
-                _heading(_t("sheet.when"), null),
+                SectionHeader(_t("sheet.when")),
                 _periods(palette),
               ],
             ),
@@ -248,37 +248,29 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
     ),
   );
 
-  Widget _heading(String title, String? hint) =>
-      SectionHeader(title, hint: hint);
-
   Widget _kinds() => Wrap(
     spacing: YiviSpace.x8,
     runSpacing: YiviSpace.x8,
-    children: [
-      for (final kind in ActivityKind.ordered)
-        Builder(
-          builder: (context) {
-            final type = kind.logType;
-            final on = _q.kinds.contains(type);
-            final faded = !on && !_fits("kind:${kind.name}");
-            return ActivityToggleTag(
-              key: Key("activity_filter_kind_${kind.name}"),
-              label: context.tr(kind.labelKey),
-              kind: kind,
-              selected: on,
-              faded: faded,
-              onTap: () => _set(
-                _q.copyWith(
-                  kinds: on
-                      ? ({..._q.kinds}..remove(type))
-                      : {..._q.kinds, type},
-                ),
-              ),
-            );
-          },
-        ),
-    ],
+    children: [for (final kind in ActivityKind.ordered) _kindTag(kind)],
   );
+
+  Widget _kindTag(ActivityKind kind) {
+    final type = kind.logType;
+    final on = _q.kinds.contains(type);
+    final faded = !on && !_fits("kind:${kind.name}");
+    return ActivityToggleTag(
+      key: Key("activity_filter_kind_${kind.name}"),
+      label: context.tr(kind.labelKey),
+      kind: kind,
+      selected: on,
+      faded: faded,
+      onTap: () => _set(
+        _q.copyWith(
+          kinds: on ? ({..._q.kinds}..remove(type)) : {..._q.kinds, type},
+        ),
+      ),
+    );
+  }
 
   /// One row of a list in the sheet: something to pick, with a check when
   /// it is picked, and faded when it would leave nothing.
@@ -486,7 +478,10 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
     final groups = claimTokenGroups(card.art.attributes);
     if (groups.isEmpty) return const [];
     return [
-      _heading(_t("sheet.fields", {"card": card.name}), _t("sheet.many")),
+      SectionHeader(
+        _t("sheet.fields", {"card": card.name}),
+        hint: _t("sheet.many"),
+      ),
       for (final g in groups) ...[
         if (g.title != null)
           Padding(
@@ -623,6 +618,33 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
     );
   }
 
+  Widget _periodTag(ActivityPeriod p) {
+    final on = _q.period == p;
+    return ActivityToggleTag(
+      key: Key("activity_filter_period_${p.name}"),
+      label: context.tr(p.labelKey),
+      selected: on,
+      faded: !on && !_fits("period:${p.name}"),
+      onTap: () {
+        if (p == ActivityPeriod.custom) {
+          // The range starts as all of it: from the first
+          // entry (or a year back) up to today.
+          final today = DateTime.now();
+          _set(
+            _q.copyWith(
+              period: p,
+              from: () =>
+                  _q.from ?? DateTime(today.year - 1, today.month, today.day),
+              to: () => _q.to ?? DateTime(today.year, today.month, today.day),
+            ),
+          );
+        } else {
+          _set(_q.copyWith(period: p, from: () => null, to: () => null));
+        }
+      },
+    );
+  }
+
   Widget _periods(YiviPalette palette) {
     final custom = _q.period == ActivityPeriod.custom;
     return Column(
@@ -631,50 +653,7 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
         Wrap(
           spacing: YiviSpace.x8,
           runSpacing: YiviSpace.x8,
-          children: [
-            for (final p in ActivityPeriod.values)
-              Builder(
-                builder: (context) {
-                  final on = _q.period == p;
-                  return ActivityToggleTag(
-                    key: Key("activity_filter_period_${p.name}"),
-                    label: context.tr(p.labelKey),
-                    selected: on,
-                    faded: !on && !_fits("period:${p.name}"),
-                    onTap: () {
-                      if (p == ActivityPeriod.custom) {
-                        // The range starts as all of it: from the first
-                        // entry (or a year back) up to today.
-                        final today = DateTime.now();
-                        _set(
-                          _q.copyWith(
-                            period: p,
-                            from: () =>
-                                _q.from ??
-                                DateTime(
-                                  today.year - 1,
-                                  today.month,
-                                  today.day,
-                                ),
-                            to: () =>
-                                _q.to ??
-                                DateTime(today.year, today.month, today.day),
-                          ),
-                        );
-                      } else {
-                        _set(
-                          _q.copyWith(
-                            period: p,
-                            from: () => null,
-                            to: () => null,
-                          ),
-                        );
-                      }
-                    },
-                  );
-                },
-              ),
-          ],
+          children: [for (final p in ActivityPeriod.values) _periodTag(p)],
         ),
         // The range, only for a custom period.
         if (custom) ...[

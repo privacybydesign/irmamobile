@@ -421,27 +421,21 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
   Widget _buildSuccess(SessionState session, SessionOutcome outcome) {
     // "Shared with {requestor}", with what to do now.
     Widget shared({
-      bool onOtherDevice = false,
-      String? returnHost,
-      VoidCallback? onReturn,
-      bool goBackYourself = false,
-      VoidCallback? onBackToWebsite,
+      SharedNext? next,
+      VoidCallback? onNext,
       VoidCallback? onContinue,
     }) => DisclosureFeedbackScreen(
       isSignatureSession: session.type == .signature,
       message: session.type == .signature ? session.messageToSign : null,
       requestor: session.requestor,
-      onDismiss: (_) {
+      onDismiss: () {
         // Closed before a follow-up request: it is given up.
         if (onContinue != null) _sessions.dismissSession(widget.sessionId);
         _popToUnderlyingOrHome();
       },
       shared: _sharedInstances,
-      onOtherDevice: onOtherDevice,
-      returnHost: returnHost,
-      onReturn: onReturn,
-      goBackYourself: goBackYourself,
-      onBackToWebsite: onBackToWebsite,
+      next: next,
+      onNext: onNext,
       onContinue: onContinue,
       received: session.type == .disclosure
           ? session.offeredCredentials ?? const []
@@ -470,14 +464,14 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
       AddedForRequest() => IssuanceSuccessScreen(
         credentials: session.offeredCredentials ?? const [],
         backTo: _underlying?.requestor.name,
-        onDismiss: (_) {
+        onDismiss: () {
           if (mounted) context.popToUnderlyingSession();
         },
       ),
       // "Success", with the card flying into the data tab on OK.
       Added() => IssuanceSuccessScreen(
         credentials: session.offeredCredentials ?? const [],
-        onDismiss: (_) => _popToUnderlyingOrHome(),
+        onDismiss: _popToUnderlyingOrHome,
         flyHome: true,
       ),
       CallVia(:final url) => CallInfoScreen(
@@ -497,26 +491,24 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
       ),
       // A follow-up request: "Verder" starts it on this screen; closing
       // gives it up (the share stays done).
-      SharedMoreToCome() => shared(
-        onOtherDevice: session.continueOnSecondDevice,
-        onContinue: _continueNext,
-      ),
-      Shared(next: OtherDevice()) => shared(onOtherDevice: true),
+      SharedMoreToCome() => shared(onContinue: _continueNext),
+      Shared(next: final OtherDevice next) => shared(next: next),
       // A return URL that could not be opened: the error, until closed.
       Shared(next: ReturnTo()) || OpenReturnUrl()
           when _returnUrlError != null =>
         _buildError(_returnUrlError!),
       // After sharing, they first see what was shared, with "Back to
       // {host}" to go there.
-      Shared(next: ReturnTo(:final host, :final url)) => shared(
-        returnHost: host,
-        onReturn: () => _goToReturnUrl(url),
+      Shared(next: final ReturnTo next) => shared(
+        next: next,
+        onNext: () => _goToReturnUrl(next.url),
       ),
-      Shared(next: GoBackYourself()) => shared(goBackYourself: true),
+      Shared(next: final GoBackYourself next) => shared(next: next),
       // Moves the task to the background so the OS surfaces the previous
       // app.
-      Shared(next: BackToWebsite()) => shared(
-        onBackToWebsite: () {
+      Shared(next: final BackToWebsite next) => shared(
+        next: next,
+        onNext: () {
           _repo.bridgedDispatch(AndroidSendToBackgroundEvent());
           _popToUnderlyingOrHome();
         },

@@ -3,6 +3,7 @@ import "package:go_router/go_router.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../models/log_entry.dart";
+import "route_paths.dart";
 
 extension RoutingHelpers on BuildContext {
   void pushErrorScreen({required String message}) {
@@ -16,7 +17,7 @@ extension RoutingHelpers on BuildContext {
   }
 
   void pushResetPinScreen() {
-    push("/reset_pin");
+    push(RoutePaths.resetPin);
   }
 
   /// Pops back to the nearest session screen below the current one.
@@ -58,7 +59,7 @@ extension RoutingHelpers on BuildContext {
   }
 
   void goHomeScreen() {
-    go("/home");
+    go(RoutePaths.home);
   }
 
   void goSettingsScreen() {
@@ -74,7 +75,7 @@ extension RoutingHelpers on BuildContext {
   }
 
   void goEnrollmentScreen() {
-    go("/enrollment");
+    go(RoutePaths.enrollment);
   }
 
   void pushLanguageSettingsScreen() {
@@ -136,7 +137,7 @@ class ErrorRouteArgs {
 
   const ErrorRouteArgs(this.message);
 
-  String get location => "/error";
+  String get location => RoutePaths.error;
   Object get extra => message;
 
   static ErrorRouteArgs fromState(GoRouterState state) =>
@@ -172,7 +173,7 @@ class ActivityRouteArgs {
 class TransitionStyleProvider extends StatefulWidget {
   final Widget child;
 
-  const TransitionStyleProvider({required this.child});
+  const TransitionStyleProvider({super.key, required this.child});
 
   static void performInstantTransitionToHomeScreen(BuildContext context) {
     final state = context

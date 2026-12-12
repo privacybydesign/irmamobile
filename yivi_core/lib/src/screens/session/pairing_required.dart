@@ -20,7 +20,7 @@ import "requestor/requestor_trust_page.dart";
 class PairingRequired extends StatefulWidget {
   final String pairingCode;
   final TrustedParty? requestor;
-  final Function() onDismiss;
+  final VoidCallback onDismiss;
 
   const PairingRequired({
     super.key,

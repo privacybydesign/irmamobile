@@ -127,7 +127,7 @@ class _IssuancePermissionState extends State<IssuancePermission>
     // Held sideways, and on a tablet: the card, the title and where it
     // comes from at the left with the button at its foot; the values at
     // the right.
-    if (SessionLayout.of(context).split) {
+    if (useSessionSplit(context)) {
       return SessionScaffold(
         wide: true,
         scrollsUnderBars: true,
@@ -233,37 +233,19 @@ class _IssuanceMismatchNote extends StatelessWidget {
     );
   }
 
-  @override
-  Widget build(BuildContext context) => _MismatchBox(
-    head: context.tr("share.offer.other_value", {"requestor": requestor}),
-    asks: context.tr("share.offer.asks", {"requestor": requestor}),
-    asked:
-        "${miss.attributeName} ${localizedAttributeText(context, miss.required) ?? ""}",
-    has: context.tr("share.offer.has"),
-    got:
-        "${miss.attributeName} ${localizedAttributeText(context, miss.offered) ?? "–"}",
-  );
-}
-
-/// "This card doesn't count for {requestor}", with what they ask and what
-/// the card has under it, the card's value in red.
-class _MismatchBox extends StatelessWidget {
-  final String head;
-  final String asks;
-  final String asked;
-  final String has;
-  final String got;
-
-  const _MismatchBox({
-    required this.head,
-    required this.asks,
-    required this.asked,
-    required this.has,
-    required this.got,
-  });
-
+  /// The note: what they ask and what the card has under it, the card's
+  /// value in red.
   @override
   Widget build(BuildContext context) {
+    final head = context.tr("share.offer.other_value", {
+      "requestor": requestor,
+    });
+    final asks = context.tr("share.offer.asks", {"requestor": requestor});
+    final asked =
+        "${miss.attributeName} ${localizedAttributeText(context, miss.required) ?? ""}";
+    final has = context.tr("share.offer.has");
+    final got =
+        "${miss.attributeName} ${localizedAttributeText(context, miss.offered) ?? "–"}";
     final palette = YiviPalette.of(context);
     Widget row(String label, String value, {bool bad = false}) => Row(
       crossAxisAlignment: CrossAxisAlignment.start,

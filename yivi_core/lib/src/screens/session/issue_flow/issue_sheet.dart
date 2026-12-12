@@ -484,17 +484,15 @@ class IssueSheetFlow extends ConsumerState<IssueFlowScope>
       // every page of adding. Sideways the way on is in the bar, in the
       // close button's place, with the progress.
       child: SheetKeepsClose(
-        child: Builder(
-          builder: (_) => SheetPages(
-            onBack: back,
-            pages: closing && _shownPages != null
-                ? _shownPages!
-                : _shownPages = [
-                    if (root != null && (!s.direct || s.adding == null))
-                      KeyedSubtree(key: ValueKey(rootKey), child: root),
-                    ...issueFlowPages(this),
-                  ],
-          ),
+        child: SheetPages(
+          onBack: back,
+          pages: closing && _shownPages != null
+              ? _shownPages!
+              : _shownPages = [
+                  if (root != null && (!s.direct || s.adding == null))
+                    KeyedSubtree(key: ValueKey(rootKey), child: root),
+                  ...issueFlowPages(this),
+                ],
         ),
       ),
     );

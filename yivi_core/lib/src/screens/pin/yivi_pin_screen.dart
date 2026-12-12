@@ -40,7 +40,6 @@ part "unsecure_pin_rules.dart";
 part "yivi_pin_scaffold.dart";
 
 typedef PinQuality = Set<SecurePinAttribute>;
-typedef StringCallback = void Function(String);
 
 /// Between the keypad and the link under it. The link's own 44 pt tap area
 /// sits straight on the bottom of the safe area, so the keypad is as low as
@@ -86,7 +85,7 @@ class YiviPinScreen extends ConsumerStatefulWidget {
   static const double markSize = 64;
 
   final int maxPinSize;
-  final StringCallback onSubmit;
+  final ValueChanged<String> onSubmit;
   final VoidCallback? onForgotPin;
 
   /// When non-null, a biometric-unlock button fills the keypad's bottom-left
@@ -115,8 +114,10 @@ class YiviPinScreen extends ConsumerStatefulWidget {
 
   /// Shows the logo (or lock) at all.
   final bool showMark;
-  final String? instructionKey;
-  final String? instruction;
+
+  /// What to do, in the user's language: the screen's heading, or a quiet
+  /// line under a [header].
+  final String instruction;
 
   /// In the place of the logo: what the PIN is for (the request waiting
   /// behind the lock screen). The instruction is then a quiet line under it,
@@ -144,9 +145,10 @@ class YiviPinScreen extends ConsumerStatefulWidget {
   /// The PIN just entered was wrong: the dots ring red until the next digit.
   final bool pinError;
 
-  /// Translation key of the arrow that submits a long PIN, for screen
-  /// readers: "Next" by default, "Unlock" or "Confirm" where that fits better.
-  final String submitLabel;
+  /// The label of the arrow that submits a long PIN, for screen readers, in
+  /// the user's language: "Next" when null, "Unlock" or "Confirm" where that
+  /// fits better.
+  final String? submitLabel;
   final bool enabled;
   final void Function(BuildContext, EnterPinState)? listener;
 
@@ -170,8 +172,7 @@ class YiviPinScreen extends ConsumerStatefulWidget {
 
   const YiviPinScreen({
     Key key = const Key("pin_screen"),
-    this.instructionKey,
-    this.instruction,
+    required this.instruction,
     this.header,
     this.centreUpper = false,
     this.detail,
@@ -189,18 +190,14 @@ class YiviPinScreen extends ConsumerStatefulWidget {
     this.lockIcon = false,
     this.mark,
     this.showMark = true,
-    this.submitLabel = "choose_pin.next",
+    this.submitLabel,
     this.enabled = true,
     this.listener,
     this.chosenPin,
     this.againError,
     this.sealed = false,
     this.againFieldWrapper,
-  }) : assert(
-         instructionKey != null && instruction == null ||
-             instruction != null && instructionKey == null,
-       ),
-       super(key: key);
+  }) : super(key: key);
 
   @override
   ConsumerState<YiviPinScreen> createState() => _YiviPinScreenState();
@@ -1004,7 +1001,7 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
     icon: Icons.arrow_forward_rounded,
     size: 40,
     iconSize: 22,
-    label: context.tr(widget.submitLabel),
+    label: widget.submitLabel ?? context.tr("choose_pin.next"),
     onPressed: _canSubmit
         ? () {
             Haptics.key();
@@ -1022,43 +1019,33 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
     );
   }
 
+  /// The eye that shows or hides the PIN: 44 across, as every icon button,
+  /// a 20 icon, black in light mode, in the secondary colour in dark.
   Widget _buildListeningPinVisibilityButton() {
     return ValueListenableBuilder<bool>(
       valueListenable: pinVisibilityValue,
       builder: (context, visible, _) {
+        final palette = YiviPalette.of(context);
         return ScaleTransition(
           scale: _jumpScale,
-          child: _buildPinVisibilityButton(
-            context,
-            visible ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-            'pin_accessibility.${visible ? 'hide' : 'show'}_pin',
-            () {
+          child: YiviIconButton(
+            icon: visible
+                ? Icons.visibility_off_outlined
+                : Icons.visibility_outlined,
+            label: context.tr(
+              'pin_accessibility.${visible ? 'hide' : 'show'}_pin',
+            ),
+            onTap: () {
               Haptics.key();
               pinVisibilityValue.value = !visible;
               _pinVisible?.set(!visible);
               _jumpController.forward(from: 0);
             },
+            iconSize: 20,
+            iconColor: palette.isDark ? palette.secondaryText : palette.text,
           ),
         );
       },
-    );
-  }
-
-  Widget _buildPinVisibilityButton(
-    BuildContext context,
-    IconData icon,
-    String semanticLabelKey,
-    VoidCallback fn,
-  ) {
-    // 44 across, as every icon button: a 20 icon, black in light mode, in
-    // the secondary colour in dark.
-    final palette = YiviPalette.of(context);
-    return YiviIconButton(
-      icon: icon,
-      label: context.tr(semanticLabelKey),
-      onTap: fn,
-      iconSize: 20,
-      iconColor: palette.isDark ? palette.secondaryText : palette.text,
     );
   }
 
@@ -1079,7 +1066,7 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
         // heading with the PIN-dots entry state into a single announcement.
         container: true,
         child: Text(
-          widget.instruction ?? context.tr(widget.instructionKey!),
+          widget.instruction,
           textAlign: TextAlign.center,
           // As a line, quiet.
           style: _instructionAsLine

@@ -73,9 +73,8 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     _all = [];
     final generation = ++_generation;
     _queue.add(() async {
-      final stored =
-          await _repo.preferences.serializedNotifications.stream.first;
       if (generation != _generation) return;
+      final stored = _repo.preferences.serializedNotifications.value;
       _records = _recordsFromJson(stored);
       await _refresh(generation);
     });

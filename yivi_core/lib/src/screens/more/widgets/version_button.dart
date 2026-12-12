@@ -19,11 +19,13 @@ class VersionButton extends StatefulWidget {
 class _VersionButtonState extends State<VersionButton> {
   int _tapCounter = 0;
 
+  final _info = PackageInfo.fromPlatform();
+
   String _buildVersionString(AsyncSnapshot<PackageInfo> info) {
-    final String buildHash = version.substring(
-      0,
-      version != "debugbuild" && 8 < version.length ? 8 : version.length,
-    );
+    // The first 8 characters of the commit hash; a debug build says so.
+    final buildHash = version == "debugbuild" || version.length <= 8
+        ? version
+        : version.substring(0, 8);
     if (info.hasData) {
       return "${info.data?.version} (${info.data?.buildNumber}, $buildHash)";
     } else {
@@ -67,24 +69,13 @@ class _VersionButtonState extends State<VersionButton> {
               onTap: onTap,
               child: Padding(
                 padding: const EdgeInsets.only(left: YiviSpace.x16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    FutureBuilder<PackageInfo>(
-                      future: PackageInfo.fromPlatform(),
-                      builder:
-                          (
-                            BuildContext context,
-                            AsyncSnapshot<PackageInfo> info,
-                          ) => TranslatedText(
-                            "more_tab.version",
-                            translationParams: {
-                              "version": _buildVersionString(info),
-                            },
-                            style: textStyle,
-                          ),
-                    ),
-                  ],
+                child: FutureBuilder<PackageInfo>(
+                  future: _info,
+                  builder: (context, info) => TranslatedText(
+                    "more_tab.version",
+                    translationParams: {"version": _buildVersionString(info)},
+                    style: textStyle,
+                  ),
                 ),
               ),
             ),

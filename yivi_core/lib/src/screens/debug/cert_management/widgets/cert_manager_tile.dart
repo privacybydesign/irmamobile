@@ -6,8 +6,8 @@ import "../../../../widgets/buttons/pill_buttons.dart";
 
 class CertManagerTile extends StatelessWidget {
   final Cert cert;
-  final Function()? onTap;
-  final Function()? onDelete;
+  final VoidCallback? onTap;
+  final VoidCallback? onDelete;
 
   const CertManagerTile({required this.cert, this.onTap, this.onDelete});
 

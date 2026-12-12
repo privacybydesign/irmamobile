@@ -14,6 +14,7 @@ import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/adaptive_layout.dart";
+import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
 import "../../../util/test_detection.dart";
 import "../../../widgets/sheet/sheet_actions.dart";
@@ -729,7 +730,12 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     final width = math.min(size.width, sidewaysMaxWidth);
     final column = (width - sidewaysColumnGap) / 2;
     final left = (size.width - width) / 2 + column + sidewaysColumnGap;
-    return Rect.fromLTWH(left, YiviSpace.x12, column, size.height - 12);
+    return Rect.fromLTWH(
+      left,
+      YiviSpace.x12,
+      column,
+      size.height - YiviSpace.x12,
+    );
   }
 
   void _measureEnd() {
@@ -1266,8 +1272,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     if (_chip == NfcChipState.cancelled &&
         _start == ChipStart.onTap &&
         flow.top is ChipStep) {
-      SchedulerBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
+      afterFrame(() {
         final now = ref.read(documentFlowProvider(widget.type));
         if (now.top is ChipStep && _chip == NfcChipState.cancelled) {
           _flow.back();
@@ -1282,8 +1287,8 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     final before = _lastTop;
     _lastTop = flow.top;
     if (to != (_fadingTo ?? _move?.to ?? page)) {
-      SchedulerBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || to == (_fadingTo ?? _move?.to ?? page)) return;
+      afterFrame(() {
+        if (to == (_fadingTo ?? _move?.to ?? page)) return;
         // Under the cover while the face service puts up its own screen:
         // only the introduction again (the cover goes back onto the device)
         // or, after a moment, what the stage shows next.
@@ -1465,7 +1470,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
                       child: const SizedBox.expand(),
                     ),
                   ),
-                if (scene.tapToStart == false)
+                if (!scene.tapToStart)
                   Positioned(
                     left: _split ? _endIn(size).left : YiviSpace.x24,
                     right: _split
@@ -1596,38 +1601,32 @@ class _Words extends StatelessWidget {
           ),
       ],
     );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(
-          liveRegion: true,
-          header: true,
-          child: AnimatedSwitcher(
-            duration: still ? Duration.zero : _ScanTimes.words,
-            // One after the other: the old words fade and drop away in the
-            // first half, the new ones rise in the second.
-            switchInCurve: const Interval(0.5, 1, curve: Curves.easeOut),
-            switchOutCurve: const Interval(0.5, 1, curve: Curves.easeIn),
-            layoutBuilder: (current, previous) => Stack(
-              alignment: split ? Alignment.topLeft : Alignment.topCenter,
-              children: [...previous, ?current],
+    return Semantics(
+      liveRegion: true,
+      header: true,
+      child: AnimatedSwitcher(
+        duration: still ? Duration.zero : _ScanTimes.words,
+        // One after the other: the old words fade and drop away in the
+        // first half, the new ones rise in the second.
+        switchInCurve: const Interval(0.5, 1, curve: Curves.easeOut),
+        switchOutCurve: const Interval(0.5, 1, curve: Curves.easeIn),
+        layoutBuilder: (current, previous) => Stack(
+          alignment: split ? Alignment.topLeft : Alignment.topCenter,
+          children: [...previous, ?current],
+        ),
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
+          child: AnimatedBuilder(
+            animation: animation,
+            child: child,
+            builder: (context, child) => Transform.translate(
+              offset: Offset(0, 7 * (1 - animation.value)),
+              child: child,
             ),
-            transitionBuilder: (child, animation) => FadeTransition(
-              opacity: animation,
-              child: AnimatedBuilder(
-                animation: animation,
-                child: child,
-                builder: (context, child) => Transform.translate(
-                  offset: Offset(0, 7 * (1 - animation.value)),
-                  child: child,
-                ),
-              ),
-            ),
-            child: words,
           ),
         ),
-      ],
+        child: words,
+      ),
     );
   }
 }

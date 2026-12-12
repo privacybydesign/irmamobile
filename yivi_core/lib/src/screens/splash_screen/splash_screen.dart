@@ -12,7 +12,7 @@ import "../../widgets/feedback/spinner.dart";
 /// bottom, in the dark theme in the colours of the dark app icon, and a
 /// spinner under the logo.
 class SplashScreen extends StatelessWidget {
-  const SplashScreen();
+  const SplashScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

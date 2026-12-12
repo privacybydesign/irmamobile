@@ -25,7 +25,7 @@ class YiviMarkdown extends StatelessWidget {
   final String data;
   final MarkdownStyleSheet? styleSheet;
 
-  const YiviMarkdown(this.data, {this.styleSheet});
+  const YiviMarkdown(this.data, {super.key, this.styleSheet});
 
   @override
   Widget build(BuildContext context) {

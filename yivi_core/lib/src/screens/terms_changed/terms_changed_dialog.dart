@@ -10,14 +10,13 @@ import "../../widgets/feedback/dialog.dart";
 import "../../widgets/text/translated_text.dart";
 
 class TermsChangedListener extends ConsumerStatefulWidget {
-  const TermsChangedListener({required this.child});
+  const TermsChangedListener({super.key, required this.child});
 
   final Widget child;
 
   @override
-  ConsumerState<ConsumerStatefulWidget> createState() {
-    return _TermsChangedListenerState();
-  }
+  ConsumerState<TermsChangedListener> createState() =>
+      _TermsChangedListenerState();
 }
 
 class _TermsChangedListenerState extends ConsumerState<TermsChangedListener> {
@@ -25,11 +24,8 @@ class _TermsChangedListenerState extends ConsumerState<TermsChangedListener> {
   bool _dialogActive = false;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-
-    _subscription?.cancel();
-
+  void initState() {
+    super.initState();
     final preferences = ref.read(preferencesProvider);
     final stream = preferences.acceptedLatestTerms.stream;
 
@@ -37,11 +33,9 @@ class _TermsChangedListenerState extends ConsumerState<TermsChangedListener> {
       if (!accepted && mounted && !_dialogActive) {
         // making sure the dialog is only showing once, not in a stack...
         _dialogActive = true;
-        await showDialog(
+        await showDialog<void>(
           context: context,
-          builder: (context) {
-            return _TermsChangedDialog();
-          },
+          builder: (context) => const _TermsChangedDialog(),
         );
         _dialogActive = false;
       }
@@ -50,8 +44,8 @@ class _TermsChangedListenerState extends ConsumerState<TermsChangedListener> {
 
   @override
   void dispose() {
-    super.dispose();
     _subscription?.cancel();
+    super.dispose();
   }
 
   @override
@@ -62,18 +56,11 @@ class _TermsChangedListenerState extends ConsumerState<TermsChangedListener> {
 
 // ==================================================================================
 
-class _TermsChangedDialog extends ConsumerStatefulWidget {
+class _TermsChangedDialog extends ConsumerWidget {
   const _TermsChangedDialog();
 
   @override
-  ConsumerState<ConsumerStatefulWidget> createState() {
-    return _TermsChangedDialogState();
-  }
-}
-
-class _TermsChangedDialogState extends ConsumerState<_TermsChangedDialog> {
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final prefs = ref.watch(preferencesProvider);
 
     final termsUrl = prefs.termsUrlFor(context.lang);

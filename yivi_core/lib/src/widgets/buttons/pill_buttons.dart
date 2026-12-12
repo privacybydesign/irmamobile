@@ -473,10 +473,12 @@ class SmallPill extends StatelessWidget {
       textScaler: scaler,
       maxLines: 1,
     )..layout();
+    final textWidth = text.width;
+    text.dispose();
     final icon = withIcon ? scaler.scale(_iconSize) + _gap : 0.0;
     return math.max(
       YiviSpace.minTap,
-      2 * _side + icon + text.width.ceilToDouble(),
+      2 * _side + icon + textWidth.ceilToDouble(),
     );
   }
 

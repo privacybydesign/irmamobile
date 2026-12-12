@@ -18,6 +18,7 @@ import "../../providers/irma_repository_provider.dart";
 import "../../sentry/sentry.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
+import "../../util/after_frame.dart";
 import "../../util/i18n.dart";
 import "../../widgets/buttons/pill_buttons.dart";
 import "../../widgets/input/search_input.dart";
@@ -541,9 +542,7 @@ class _NeedHelpOrganisationSearchScreenState
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _focusNode.requestFocus();
-    });
+    afterFrame(_focusNode.requestFocus);
   }
 
   @override

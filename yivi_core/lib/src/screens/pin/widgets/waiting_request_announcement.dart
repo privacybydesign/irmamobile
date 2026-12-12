@@ -71,17 +71,11 @@ class _Parts {
 
   factory _Parts.of(BuildContext context, WaitingRequest request) {
     final preview = request.preview;
-    final kind = switch (preview.kind) {
-      SessionPreviewKind.disclosure => "disclosure",
-      SessionPreviewKind.issuance => "issuance",
-      SessionPreviewKind.signature => "signature",
-      SessionPreviewKind.unknown => null,
-    };
-    final badge = switch (preview.kind) {
-      SessionPreviewKind.disclosure => _Badge.share,
-      SessionPreviewKind.issuance => _Badge.add,
-      SessionPreviewKind.signature => _Badge.sign,
-      SessionPreviewKind.unknown => null,
+    final (kind, badge) = switch (preview.kind) {
+      SessionPreviewKind.disclosure => ("disclosure", _Badge.share),
+      SessionPreviewKind.issuance => ("issuance", _Badge.add),
+      SessionPreviewKind.signature => ("signature", _Badge.sign),
+      SessionPreviewKind.unknown => (null, null),
     };
 
     // The link in a confirmation email: what it adds.

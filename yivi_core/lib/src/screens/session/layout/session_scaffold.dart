@@ -21,7 +21,7 @@ class SessionScaffold extends StatelessWidget {
   final bool wide;
 
   /// The body pads its own scrolling content for the floating bars (with
-  /// [BarInsets]), so it scrolls underneath them. Otherwise the body is
+  /// [BarInsetsBuilder]), so it scrolls underneath them. Otherwise the body is
   /// kept between the bars.
   final bool scrollsUnderBars;
 

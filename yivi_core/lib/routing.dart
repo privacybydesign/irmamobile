@@ -9,6 +9,7 @@ import "src/providers/preferences_provider.dart";
 import "src/providers/redirect_state_provider.dart";
 import "src/routing/adaptive_page.dart";
 import "src/routing/navigation.dart";
+import "src/routing/route_paths.dart";
 import "src/screens/activity/activity_detail_screen.dart";
 import "src/screens/app_integrity/app_integrity_blocked_screen.dart";
 import "src/screens/change_language/change_language_screen.dart";
@@ -73,26 +74,26 @@ GoRouter _createRouter(Ref ref, ValueListenable<RedirectState> redirectState) {
   return GoRouter(
     navigatorKey: rootNavigatorKey,
     observers: [routeObserver],
-    initialLocation: "/loading",
+    initialLocation: RoutePaths.loading,
     refreshListenable: redirectState,
     errorBuilder: (context, state) => RouteNotFoundScreen(),
     routes: [
       _adaptive(
         mode: PresentationMode.sheet,
-        path: "/error",
+        path: RoutePaths.error,
         builder: (context, state) => ErrorScreen(
           details: ErrorRouteArgs.fromState(state).message,
           onTapClose: context.pop,
         ),
       ),
       GoRoute(
-        path: "/loading",
+        path: RoutePaths.loading,
         pageBuilder: (context, state) =>
-            NoTransitionPage(name: "/loading", child: LoadingScreen()),
+            NoTransitionPage(name: RoutePaths.loading, child: LoadingScreen()),
       ),
       _adaptive(
         mode: PresentationMode.full,
-        path: "/reset_pin",
+        path: RoutePaths.resetPin,
         builder: (context, state) => ResetPinScreen(),
       ),
       // Not under /home/settings: the screen has a navigator of its own.
@@ -105,11 +106,11 @@ GoRouter _createRouter(Ref ref, ValueListenable<RedirectState> redirectState) {
       // window is wider than high), so it gets the whole window.
       _adaptive(
         mode: PresentationMode.window,
-        path: "/enrollment",
+        path: RoutePaths.enrollment,
         builder: (context, state) => EnrollmentScreen(),
       ),
       GoRoute(
-        path: "/home",
+        path: RoutePaths.home,
         pageBuilder: (context, state) {
           final instant =
               TransitionStyleProvider.shouldPerformInstantTransitionToHome(
@@ -205,7 +206,7 @@ GoRouter _createRouter(Ref ref, ValueListenable<RedirectState> redirectState) {
       ),
       _adaptive(
         mode: PresentationMode.full,
-        path: "/device_lock_required",
+        path: RoutePaths.deviceLockRequired,
         builder: (context, state) {
           final requirement = ref.read(deviceLockRequirementProvider);
           return DeviceLockRequiredScreen(
@@ -217,12 +218,12 @@ GoRouter _createRouter(Ref ref, ValueListenable<RedirectState> redirectState) {
       ),
       _adaptive(
         mode: PresentationMode.full,
-        path: "/app_integrity_blocked",
+        path: RoutePaths.appIntegrityBlocked,
         builder: (context, state) => const AppIntegrityBlockedScreen(),
       ),
       _adaptive(
         mode: PresentationMode.full,
-        path: "/rooted_warning",
+        path: RoutePaths.rootedWarning,
         // The warning follows the risk that is due, so accepting the first
         // makes way for the second without leaving the route.
         builder: (context, state) => Consumer(
@@ -254,7 +255,7 @@ GoRouter _createRouter(Ref ref, ValueListenable<RedirectState> redirectState) {
       ),
       _adaptive(
         mode: PresentationMode.full,
-        path: "/update_required",
+        path: RoutePaths.updateRequired,
         builder: (context, state) => RequiredUpdateScreen(),
       ),
     ],
@@ -293,7 +294,7 @@ class _HomePage extends MaterialPage<void> {
     required super.key,
     required this.instant,
     required super.child,
-  }) : super(name: "/home");
+  }) : super(name: RoutePaths.home);
 
   @override
   Route<void> createRoute(BuildContext context) => instant

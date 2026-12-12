@@ -136,8 +136,8 @@ class _DisclosureOverviewPageState extends ConsumerState<DisclosureOverviewPage>
     // The warning before sharing is about data: sharing nothing needs none
     // (the wash still says who this is).
     final risky = unknown && cards.isNotEmpty;
-    final layout = SessionLayout.of(context);
-    if (!layout.split) afterFrame(checkHeader);
+    final split = useSessionSplit(context);
+    if (!split) afterFrame(checkHeader);
 
     void openTrust() => openPartyPage(
       context,
@@ -169,8 +169,7 @@ class _DisclosureOverviewPageState extends ConsumerState<DisclosureOverviewPage>
     // The page under the header (beside it, held sideways), 32 under it.
     final list = <Widget>[
       if (messageText != null) ...[
-        _Gap.section,
-        _SectionLabel(t("share.message_label")),
+        SectionHeader(t("share.message_label"), top: 0),
         FlightSpot(
           flightKey: _messageKey,
           child: SignedMessage(
@@ -188,13 +187,13 @@ class _DisclosureOverviewPageState extends ConsumerState<DisclosureOverviewPage>
       ],
       if (blocks.isNotEmpty) ...[
         // "Dit deel je"; under a message, "Dit zet je eronder".
-        _Gap.section,
-        _SectionLabel(
+        SectionHeader(
           t(
             signing
                 ? "share.section.with_signature"
                 : "share.section.you_share",
           ),
+          top: messageText == null ? 0 : YiviSpace.sectionGap,
         ),
         MoreCueRows(
           child: Column(
@@ -240,9 +239,14 @@ class _DisclosureOverviewPageState extends ConsumerState<DisclosureOverviewPage>
           head: t("share.keep.head", {"requestor": requestor}),
           names: joinAnd(context, kept),
         ),
-      if (offered.isNotEmpty) ...[
-        _Gap.section,
-        _SectionLabel(t("share.section.you_receive")),
+    ];
+    if (offered.isNotEmpty) {
+      list.addAll([
+        // The first section sits right under the header.
+        SectionHeader(
+          t("share.section.you_receive"),
+          top: list.isEmpty ? 0 : YiviSpace.sectionGap,
+        ),
         for (final (n, card) in offered.indexed)
           Padding(
             padding: EdgeInsets.only(top: n == 0 ? 0 : YiviSpace.x8),
@@ -252,8 +256,8 @@ class _DisclosureOverviewPageState extends ConsumerState<DisclosureOverviewPage>
               subtitle: card.issuer.name,
             ),
           ),
-      ],
-    ];
+      ]);
+    }
 
     void share() {
       DoneFlight.capture(
@@ -306,7 +310,7 @@ class _DisclosureOverviewPageState extends ConsumerState<DisclosureOverviewPage>
           : share,
     );
     // In the flow its bar holds the button; held sideways, the panel's.
-    final bar = FlowBar.slot(context, content: shareBar, panel: layout.split);
+    final bar = FlowBar.slot(context, content: shareBar, panel: split);
 
     return PartyPageFrame(
       session: session,
@@ -314,7 +318,7 @@ class _DisclosureOverviewPageState extends ConsumerState<DisclosureOverviewPage>
       unknown: unknown,
       header: header,
       bar: bar,
-      content: _dropFirstGap(list),
+      content: list,
       contentKey: DisclosureKeys.overview,
       controller: _scroll,
       scrolledPast: headerUnder,
@@ -366,9 +370,6 @@ class _DisclosureOverviewPageState extends ConsumerState<DisclosureOverviewPage>
     ];
   }
 
-  static List<Widget> _dropFirstGap(List<Widget> list) =>
-      list.isNotEmpty && list.first is _Gap ? list.sublist(1) : list;
-
   /// "Delen met een partij die Yivi niet kent?": the safe answer is the big
   /// button. When [signing], its buttons say so ("Onderteken niet",
   /// "Onderteken toch").
@@ -413,25 +414,6 @@ class _DisclosureOverviewPageState extends ConsumerState<DisclosureOverviewPage>
         ) ??
         false;
   }
-}
-
-/// The room above a section label.
-class _Gap extends StatelessWidget {
-  final double height;
-  const _Gap(this.height);
-
-  static const section = _Gap(YiviSpace.sectionGap);
-
-  @override
-  Widget build(BuildContext context) => SizedBox(height: height);
-}
-
-class _SectionLabel extends StatelessWidget {
-  final String title;
-  const _SectionLabel(this.title);
-
-  @override
-  Widget build(BuildContext context) => SectionHeader(title, top: 0);
 }
 
 /// One block of the list: the values of its cards, a hairline above it

@@ -119,7 +119,7 @@ class _FlowBarHostState extends State<FlowBarHost> {
       host: this,
       child: SheetsOverEverything(child: widget.builder(context, _observer)),
     );
-    if (!SessionLayout.of(context).split) {
+    if (!useSessionSplit(context)) {
       // At the bottom, over the pages, which keep its room free.
       return Stack(
         children: [

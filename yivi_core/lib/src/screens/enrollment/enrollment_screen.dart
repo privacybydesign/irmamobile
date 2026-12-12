@@ -25,6 +25,8 @@ import "widgets/enrollment_step_page.dart";
 import "widgets/wallet_deleted_confirmation.dart";
 
 class EnrollmentScreen extends ConsumerStatefulWidget {
+  const EnrollmentScreen({super.key});
+
   @override
   ConsumerState<EnrollmentScreen> createState() => _EnrollmentScreenState();
 }
@@ -81,27 +83,6 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
     if (context.mounted) context.goHomeScreen();
   }
 
-  /// How far into the steps [state] is: the pages up to it are stacked, so
-  /// each step comes in over the one before and back takes it away. The PIN
-  /// is one page, chosen and then entered again on it.
-  static int _depth(EnrollmentState state) => switch (state) {
-    EnrollmentWelcome() => 0,
-    EnrollmentTerms() => 1,
-    EnrollmentErrorReports() => 2,
-    EnrollmentChoosePin() || EnrollmentConfirmPin() => 3,
-    EnrollmentBiometric() => 4,
-    // Setting up or failed: over the last step.
-    _ => 5,
-  };
-
-  static const _keys = [
-    ValueKey("welcome"),
-    ValueKey("terms"),
-    ValueKey("error_reports"),
-    ValueKey("pin"),
-    ValueKey("biometric"),
-  ];
-
   /// The steps a back swipe or the system back button may leave: the terms,
   /// error reports and choosing the PIN (back while entering it again goes
   /// back to choosing, on the same page). Face ID can't go back (the account
@@ -131,23 +112,23 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
     ref.read(enrollmentProvider.notifier).biometricDone();
   }
 
-  /// The buttons of the step at [depth] (null: none, as on the PIN).
-  EnrollmentStepActions? _actionsAt(BuildContext context, int depth) {
+  /// The buttons of [step] (null: none, as on the PIN).
+  EnrollmentStepActions? _actionsAt(BuildContext context, _Step step) {
     final enrollment = ref.read(enrollmentProvider.notifier);
-    switch (depth) {
-      case 0:
+    switch (step) {
+      case _Step.welcome:
         return EnrollmentStepActions(
           primary: context.tr("enrollment.welcome.start"),
           primaryKey: const Key("enrollment_next_button"),
           onPrimary: () => _welcome.currentState?.start(),
         );
-      case 1:
+      case _Step.terms:
         return EnrollmentStepActions(
           primary: context.tr("enrollment.terms.accept"),
           primaryKey: const Key("enrollment_terms_continue"),
           onPrimary: enrollment.termsAccepted,
         );
-      case 2:
+      case _Step.errorReports:
         return EnrollmentStepActions(
           primary: context.tr("enrollment.error_reports.share"),
           primaryKey: const Key("error_reports_share"),
@@ -156,7 +137,7 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
           secondaryKey: const Key("error_reports_dont_share"),
           onSecondary: () => enrollment.errorReportsChosen(share: false),
         );
-      case 4:
+      case _Step.biometric:
         final kind = biometricKindOf(ref.watch(biometricTypeProvider).value);
         return EnrollmentStepActions(
           primary: context.tr("enrollment.biometric.use_$kind"),
@@ -166,7 +147,7 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
           secondaryKey: const Key("biometric_not_now"),
           onSecondary: _biometricBusy ? null : _biometricNotNow,
         );
-      case 5:
+      case _Step.done:
         // Done: Continue, into the app, once the account is there.
         if (ref.watch(enrollmentProvider) is! EnrollmentCompleted ||
             !_doneRevealed) {
@@ -177,25 +158,27 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
           primaryKey: const Key("enrollment_continue"),
           onPrimary: () => _onEnrollmentCompleted(context),
         );
-      default:
+      case _Step.pin:
         return null;
     }
   }
 
   List<Page<Object?>> _pages(BuildContext context, EnrollmentState state) {
     final enrollment = ref.read(enrollmentProvider.notifier);
-    final depth = _depth(state);
+    final at = _Step.of(state);
     final space = enrollmentBarHeight + YiviSpace.x8;
     Widget step(Widget child) =>
         EnrollmentBarSpace(height: space, child: child);
-    Page<Object?> page(int index, Widget child, {bool canPop = true}) =>
+    Page<Object?> page(_Step which, Widget child, {bool canPop = true}) =>
         EnrollmentStepPage(
-          key: _keys[index],
+          key: which.key!,
           child: PopScope(
             canPop: canPop,
             // Entering the PIN again: back goes back to choosing, here.
             onPopInvokedWithResult: (didPop, _) {
-              if (!didPop && state is EnrollmentConfirmPin && index == 3) {
+              if (!didPop &&
+                  state is EnrollmentConfirmPin &&
+                  which == _Step.pin) {
                 enrollment.back();
               }
             },
@@ -205,27 +188,31 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
 
     return [
       page(
-        0,
+        _Step.welcome,
         WelcomeScreen(
           key: _welcome,
           onContinue: () => enrollment.next(language: context.lang),
         ),
       ),
-      if (depth >= 1)
+      if (at.reached(_Step.terms))
         page(
-          1,
-          step(EnrollmentTermsScreen(actions: _actionsAt(context, 1)!)),
+          _Step.terms,
+          step(EnrollmentTermsScreen(actions: _actionsAt(context, .terms)!)),
           canPop: state is EnrollmentTerms,
         ),
-      if (depth >= 2)
+      if (at.reached(_Step.errorReports))
         page(
-          2,
-          step(EnrollmentErrorReportsScreen(actions: _actionsAt(context, 2)!)),
+          _Step.errorReports,
+          step(
+            EnrollmentErrorReportsScreen(
+              actions: _actionsAt(context, .errorReports)!,
+            ),
+          ),
           canPop: state is EnrollmentErrorReports,
         ),
-      if (depth >= 3)
+      if (at.reached(_Step.pin))
         page(
-          3,
+          _Step.pin,
           step(
             EnrollmentPinPage(
               // Chosen until choosing starts over: confirmed, the page
@@ -241,10 +228,14 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
           ),
           canPop: state is EnrollmentChoosePin,
         ),
-      if (depth >= 4 && state is! EnrollmentFailed)
+      if (at.reached(_Step.biometric) && state is! EnrollmentFailed)
         page(
-          4,
-          step(EnrollmentBiometricScreen(actions: _actionsAt(context, 4)!)),
+          _Step.biometric,
+          step(
+            EnrollmentBiometricScreen(
+              actions: _actionsAt(context, .biometric)!,
+            ),
+          ),
           canPop: false,
         ),
       if (state case EnrollmentFailed(:final error))
@@ -259,7 +250,7 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
             ),
           ),
         )
-      else if (depth >= 5)
+      else if (at == _Step.done)
         // After the last step: the app sets up around the lock from the
         // PIN, then it's done, and Continue goes into the app.
         _FadePage(
@@ -269,7 +260,7 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
             canPop: false,
             child: EnrollmentDonePage(
               ready: state is EnrollmentCompleted,
-              actions: _actionsAt(context, 5),
+              actions: _actionsAt(context, .done),
               heroTag: _biometricShown
                   ? enrollmentBiometricHeroTag
                   : enrollmentLockHeroTag,
@@ -287,8 +278,8 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
   /// enrollment itself takes away need nothing.
   void _removed(Page<Object?> page) {
     final state = ref.read(enrollmentProvider);
-    final depth = _depth(state);
-    if (depth < _keys.length && page.key == _keys[depth] && _canGoBack(state)) {
+    final key = _Step.of(state).key;
+    if (key != null && page.key == key && _canGoBack(state)) {
       ref.read(enrollmentProvider.notifier).back();
     }
   }
@@ -302,14 +293,8 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
     if (state is! EnrollmentCompleted) _doneRevealed = false;
     // The bar (back) is there on the steps, not on the welcome page nor
     // while setting up.
-    final onStep = switch (state) {
-      EnrollmentTerms() ||
-      EnrollmentErrorReports() ||
-      EnrollmentChoosePin() ||
-      EnrollmentConfirmPin() ||
-      EnrollmentBiometric() => true,
-      _ => false,
-    };
+    final at = _Step.of(state);
+    final onStep = at != _Step.welcome && at != _Step.done;
     final layered = EnrollmentActionsScope.fits(context);
 
     return WalletDeletedConfirmation(
@@ -357,9 +342,7 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
                 ),
                 // The buttons too, on a phone held upright.
                 if (layered)
-                  EnrollmentActionsLayer(
-                    actions: _actionsAt(context, _depth(state)),
-                  ),
+                  EnrollmentActionsLayer(actions: _actionsAt(context, at)),
               ],
             ),
           ),
@@ -367,6 +350,44 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
       ),
     );
   }
+}
+
+/// The steps of the enrollment, in order. The pages up to the one on
+/// screen are stacked, so each step comes in over the one before and back
+/// takes it away. The PIN is one page, chosen and then entered again on it.
+enum _Step {
+  welcome,
+  terms,
+  errorReports,
+  pin,
+  biometric,
+
+  /// Setting up or failed: over the last step.
+  done;
+
+  /// Where [state] is.
+  static _Step of(EnrollmentState state) => switch (state) {
+    EnrollmentWelcome() => welcome,
+    EnrollmentTerms() => terms,
+    EnrollmentErrorReports() => errorReports,
+    EnrollmentChoosePin() || EnrollmentConfirmPin() => pin,
+    EnrollmentBiometric() => biometric,
+    Enrolling() || EnrollmentCompleted() || EnrollmentFailed() => done,
+  };
+
+  /// The step's page key; none after the last step (its page is not a
+  /// step).
+  ValueKey<String>? get key => switch (this) {
+    welcome => const ValueKey("welcome"),
+    terms => const ValueKey("terms"),
+    errorReports => const ValueKey("error_reports"),
+    pin => const ValueKey("pin"),
+    biometric => const ValueKey("biometric"),
+    done => null,
+  };
+
+  /// Whether [step] is this one or one before it.
+  bool reached(_Step step) => index >= step.index;
 }
 
 /// A page that comes in over the steps (setting up, a failure) without

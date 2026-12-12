@@ -7,6 +7,7 @@ import "../../platform/privacy_screen.dart";
 import "../../providers/app_locked_provider.dart";
 import "../../providers/irma_repository_provider.dart";
 import "../../providers/preferences_provider.dart";
+import "../../routing/route_paths.dart";
 import "../../theme/yivi_palette.dart";
 import "../../util/after_frame.dart";
 import "../../util/i18n.dart";
@@ -24,14 +25,14 @@ import "widgets/biometric_opt_in_dialog.dart";
 
 /// Routes the lock overlay does not cover.
 const _unlockedPathPrefixes = {
-  "/loading",
-  "/enrollment",
-  "/reset_pin",
-  "/device_lock_required",
-  "/app_integrity_blocked",
-  "/rooted_warning",
-  "/update_required",
-  "/error",
+  RoutePaths.loading,
+  RoutePaths.enrollment,
+  RoutePaths.resetPin,
+  RoutePaths.deviceLockRequired,
+  RoutePaths.appIntegrityBlocked,
+  RoutePaths.rootedWarning,
+  RoutePaths.updateRequired,
+  RoutePaths.error,
 };
 
 /// Top-level overlay-style lock. Sits inside `MaterialApp.router`'s
