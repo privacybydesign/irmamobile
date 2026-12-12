@@ -1,14 +1,9 @@
 {
   "accessibility": {
     "irma_logo": "Yivi Logo",
-    "slideshow": "Folie {i} von {n}: {description}",
     "close": "Schließen",
     "alert": "Hinweis",
-    "expanded": "Ausgeklappt",
-    "collapsed": "Eingeklappt",
-    "remove": "Entfernen",
-    "expand_hint": "Doppeltippen zum Erweitern",
-    "collapse_hint": "Doppeltippen zum Einklappen"
+    "remove": "Entfernen"
   },
   "new_terms_and_conditions": {
     "title": "Neue Nutzungsbedingungen",
@@ -47,9 +42,6 @@
       "signed_with": "Du hast signiert mit",
       "deleted": "Du hast gelöscht"
     },
-    "card_count-0": "{count} Karten",
-    "card_count-1": "{count} Karte",
-    "card_count-2": "{count} Karten",
     "ago": {
       "today": "Heute",
       "days-0": "vor {count} Tagen",
@@ -211,10 +203,7 @@
       "confirm_delete": "Sind Sie sicher, dass Sie diese Daten löschen möchten?",
       "delete_success": "Erfolgreich! Die Daten wurden gelöscht."
     },
-    "about_to_expire": "Läuft bald ab",
-    "expired": "Abgelaufen",
     "revoked": "Widerrufen",
-    "not_obtainable": "Diese Daten können nicht abgerufen werden. Bitte kontaktieren Sie {issuerName}, um diese Daten zu erhalten.",
     "boolean_yes": "Ja",
     "boolean_no": "Nein",
     "driving_licence_categories": {
@@ -668,13 +657,6 @@
       }
     }
   },
-  "back_to_website": {
-    "title": "Gehen Sie zurück zur Website",
-    "sketch_button": "Yivi-App öffnen",
-    "hint": "Funktioniert es nicht? Laden Sie die Seite auf der Website neu und versuchen Sie es noch einmal.",
-    "step_1": "Wechseln Sie zurück zu Ihrem Browser, zu der Website, die nach Yivi gefragt hat.",
-    "step_2": "Tippen Sie dort auf „Yivi-App öffnen“. Yivi zeigt dann, was die Website fragt."
-  },
   "issuance": {
     "title": "Daten hinzufügen",
     "success_feedback": {
@@ -694,7 +676,6 @@
         "body": "{issuer} hat Ihnen einen Transaktionscode gesendet. Geben Sie ihn unten ein, um {credential} zu erhalten.",
         "body_multiple": "{issuer} hat Ihnen einen Transaktionscode gesendet. Geben Sie ihn unten ein, um {count} Daten zu erhalten.",
         "continue": "Weiter",
-        "cancel": "Abbrechen",
         "invalid_code_error-0": "Falscher Code. Noch {count} Versuche übrig.",
         "invalid_code_error-1": "Falscher Code. Noch {count} Versuch übrig.",
         "invalid_code_error-2": "Falscher Code. Noch {count} Versuche übrig.",
@@ -720,8 +701,6 @@
     "cards_count": "{count} Karten",
     "title_add_many": "{count} Karten hinzufügen",
     "source": {
-      "from": "Von",
-      "semantics": "Von {issuer}, {status}. Mehr über diese Partei",
       "issued_by": "Ausgestellt von",
       "issued_semantics": "Ausgestellt von {issuer}, {status}. Mehr über diese Partei",
       "chip": {
@@ -783,9 +762,6 @@
       "label": "Telefonnummer"
     }
   },
-  "embedded_issuance": {
-    "code_label": "Bestätigungscode"
-  },
   "more_tab": {
     "app_management": "App-Verwaltung",
     "settings": "Einstellungen",
@@ -801,7 +777,6 @@
     "irma_website_link": "https://www.yivi.app/en",
     "privacy_policy": "Yivi-Datenschutzrichtlinie",
     "privacy_policy_link": "https://www.yivi.app/en/privacy",
-    "app_id": "App-ID {id}",
     "log_out": "Abmelden",
     "logged_out_toast": "Sie wurden abgemeldet"
   },
@@ -907,9 +882,6 @@
     "why": "Warum?"
   },
   "session": {
-    "navigation_bar": {
-      "cancel": "Abbrechen"
-    },
     "pairing": {
       "title": "Zusätzliche Sicherheitsprüfung",
       "instruction": "Geben Sie diesen Bestätigungscode auf der Webseite ein, um die Sicherheit zu erhöhen.",
@@ -968,7 +940,6 @@
     "continue": "Fortfahren",
     "retry": "Erneut versuchen",
     "error": "Etwas ist schiefgelaufen",
-    "unknown": "Unbekannt",
     "go_back": "Zurück",
     "add": "Hinzufügen",
     "activate": "Aktivieren"
@@ -1768,7 +1739,6 @@
     "sent_to_email": "Code gesendet an",
     "sent_to_phone": "Code per SMS an",
     "change": "Ändern",
-    "code_label_email": "Code aus der E-Mail",
     "hint_email": "Nicht angekommen? Sieh auch im Spam nach.",
     "hint_phone": "Das kann eine Minute dauern.",
     "send_again": "Erneut senden",
@@ -1847,7 +1817,6 @@
       "text": "Verknüpfen Sie Ihre E-Mail-Adresse, damit Sie die App sperren können, wenn Sie Ihr Handy verlieren.",
       "todo": "1 Sache zu erledigen"
     },
-    "chip": "Sichert auch Ihre App",
-    "more_todo": "Mehr, 1 Sache zu erledigen"
+    "chip": "Sichert auch Ihre App"
   }
 }

@@ -1,14 +1,9 @@
 {
   "accessibility": {
     "irma_logo": "Logo Yivi",
-    "slideshow": "Diapositive {i} sur {n} : {description}",
     "close": "Fermer",
     "alert": "Alerte",
-    "expanded": "Développé",
-    "collapsed": "Réduit",
-    "remove": "Supprimer",
-    "expand_hint": "Appuyez deux fois pour développer",
-    "collapse_hint": "Appuyez deux fois pour réduire"
+    "remove": "Supprimer"
   },
   "new_terms_and_conditions": {
     "title": "Nouvelles conditions générales",
@@ -47,9 +42,6 @@
       "signed_with": "Vous avez signé avec",
       "deleted": "Vous avez supprimé"
     },
-    "card_count-0": "{count} cartes",
-    "card_count-1": "{count} carte",
-    "card_count-2": "{count} cartes",
     "ago": {
       "today": "Aujourd'hui",
       "days-0": "Il y a {count} jour",
@@ -211,10 +203,7 @@
       "confirm_delete": "Voulez-vous vraiment supprimer ces données ?",
       "delete_success": "Les données ont bien été supprimées."
     },
-    "about_to_expire": "Bientôt expiré",
-    "expired": "Expiré",
     "revoked": "Révoqué",
-    "not_obtainable": "Ces données ne peuvent pas être obtenues. Veuillez contacter {issuerName} pour obtenir ces données.",
     "boolean_yes": "Oui",
     "boolean_no": "Non",
     "driving_licence_categories": {
@@ -668,13 +657,6 @@
       }
     }
   },
-  "back_to_website": {
-    "title": "Retourner sur le site web",
-    "sketch_button": "Ouvrir l'appli Yivi",
-    "hint": "Ça ne marche pas ? Rechargez la page du site web et réessayez.",
-    "step_1": "Revenez à votre navigateur, sur le site web qui a demandé Yivi.",
-    "step_2": "Appuyez sur « Ouvrir l'appli Yivi » sur ce site. Yivi affiche alors ce que le site demande."
-  },
   "issuance": {
     "title": "Ajouter des données",
     "success_feedback": {
@@ -694,7 +676,6 @@
         "body": "{issuer} vous a envoyé un code de transaction. Saisissez-le ci-dessous pour recevoir {credential}.",
         "body_multiple": "{issuer} vous a envoyé un code de transaction. Saisissez-le ci-dessous pour recevoir {count} attestations.",
         "continue": "Continuer",
-        "cancel": "Annuler",
         "invalid_code_error-0": "Code incorrect. {count} tentative restante.",
         "invalid_code_error-1": "Code incorrect. {count} tentative restante.",
         "invalid_code_error-2": "Code incorrect. {count} tentatives restantes.",
@@ -720,8 +701,6 @@
     "cards_count": "{count} cartes",
     "title_add_many": "Ajouter {count} cartes",
     "source": {
-      "from": "De",
-      "semantics": "De {issuer}, {status}. En savoir plus sur cette partie",
       "issued_by": "Émise par",
       "issued_semantics": "Émise par {issuer}, {status}. En savoir plus sur cette partie",
       "chip": {
@@ -783,9 +762,6 @@
       "label": "Numéro de téléphone"
     }
   },
-  "embedded_issuance": {
-    "code_label": "Code de vérification"
-  },
   "more_tab": {
     "app_management": "Gestion de l'appli",
     "settings": "Paramètres",
@@ -801,7 +777,6 @@
     "irma_website_link": "https://www.yivi.app/en",
     "privacy_policy": "Politique de confidentialité de Yivi",
     "privacy_policy_link": "https://www.yivi.app/en/privacy",
-    "app_id": "ID de l'appli {id}",
     "log_out": "Se déconnecter",
     "logged_out_toast": "Vous avez été déconnecté"
   },
@@ -907,9 +882,6 @@
     "why": "Pourquoi ?"
   },
   "session": {
-    "navigation_bar": {
-      "cancel": "Annuler"
-    },
     "pairing": {
       "title": "Contrôle de sécurité supplémentaire",
       "instruction": "Saisissez ce code de vérification sur le site web pour plus de sécurité.",
@@ -968,7 +940,6 @@
     "continue": "Continuer",
     "retry": "Réessayer",
     "error": "Une erreur s'est produite",
-    "unknown": "Inconnu",
     "go_back": "Retour",
     "add": "Ajouter",
     "activate": "Activer"
@@ -1768,7 +1739,6 @@
     "sent_to_email": "Code envoyé à",
     "sent_to_phone": "Code envoyé par SMS au",
     "change": "Modifier",
-    "code_label_email": "Code de l'e-mail",
     "hint_email": "Vous ne le trouvez pas ? Vérifiez vos spams.",
     "hint_phone": "Cela peut prendre une minute.",
     "send_again": "Renvoyer",
@@ -1847,7 +1817,6 @@
       "text": "Liez votre adresse e-mail, pour pouvoir bloquer l’appli si vous perdez votre téléphone.",
       "todo": "1 chose à faire"
     },
-    "chip": "Sécurise aussi votre appli",
-    "more_todo": "Plus, 1 chose à faire"
+    "chip": "Sécurise aussi votre appli"
   }
 }

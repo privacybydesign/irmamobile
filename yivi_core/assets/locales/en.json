@@ -1,14 +1,9 @@
 {
   "accessibility": {
     "irma_logo": "Yivi Logo",
-    "slideshow": "Slide {i} of {n}: {description}",
     "close": "Close",
     "alert": "Alert",
-    "expanded": "Expanded",
-    "collapsed": "Collapsed",
-    "remove": "Remove",
-    "expand_hint": "Double tap to expand",
-    "collapse_hint": "Double tap to collapse"
+    "remove": "Remove"
   },
   "new_terms_and_conditions": {
     "title": "New terms and conditions",
@@ -47,9 +42,6 @@
       "signed_with": "You signed with",
       "deleted": "You deleted"
     },
-    "card_count-0": "{count} cards",
-    "card_count-1": "{count} card",
-    "card_count-2": "{count} cards",
     "ago": {
       "today": "Today",
       "days-0": "{count} days ago",
@@ -211,10 +203,7 @@
       "confirm_delete": "Are you sure you want to delete this data?",
       "delete_success": "Success! The data has been deleted."
     },
-    "about_to_expire": "About to expire",
-    "expired": "Expired",
     "revoked": "Revoked",
-    "not_obtainable": "This data cannot be obtained. Please contact {issuerName} to obtain this data.",
     "boolean_yes": "Yes",
     "boolean_no": "No",
     "driving_licence_categories": {
@@ -668,13 +657,6 @@
       }
     }
   },
-  "back_to_website": {
-    "title": "Go back to the website",
-    "sketch_button": "Open Yivi app",
-    "hint": "Not working? Reload the page on the website and try again.",
-    "step_1": "Switch back to your browser, to the website that asked for Yivi.",
-    "step_2": "Tap “Open Yivi app” there. Yivi then shows what the website asks."
-  },
   "issuance": {
     "title": "Add data",
     "success_feedback": {
@@ -694,7 +676,6 @@
         "body": "{issuer} sent you a transaction code. Enter it below to receive {credential}.",
         "body_multiple": "{issuer} sent you a transaction code. Enter it below to receive {count} credentials.",
         "continue": "Continue",
-        "cancel": "Cancel",
         "invalid_code_error-0": "Incorrect code. {count} attempts remaining.",
         "invalid_code_error-1": "Incorrect code. {count} attempt remaining.",
         "invalid_code_error-2": "Incorrect code. {count} attempts remaining.",
@@ -720,8 +701,6 @@
     "cards_count": "{count} cards",
     "title_add_many": "Add {count} cards",
     "source": {
-      "from": "From",
-      "semantics": "From {issuer}, {status}. More about this party",
       "issued_by": "Issued by",
       "issued_semantics": "Issued by {issuer}, {status}. More about this party",
       "chip": {
@@ -783,9 +762,6 @@
       "label": "Phone number"
     }
   },
-  "embedded_issuance": {
-    "code_label": "Verification code"
-  },
   "more_tab": {
     "app_management": "App management",
     "settings": "Settings",
@@ -801,7 +777,6 @@
     "irma_website_link": "https://www.yivi.app/en",
     "privacy_policy": "Yivi's privacy policy",
     "privacy_policy_link": "https://www.yivi.app/en/privacy",
-    "app_id": "App ID {id}",
     "log_out": "Log out",
     "logged_out_toast": "You have been logged out"
   },
@@ -907,9 +882,6 @@
     "why": "Why?"
   },
   "session": {
-    "navigation_bar": {
-      "cancel": "Cancel"
-    },
     "pairing": {
       "title": "Extra safety check",
       "instruction": "Enter this verification code on the website for extra security.",
@@ -968,7 +940,6 @@
     "continue": "Continue",
     "retry": "Try again",
     "error": "Something went wrong",
-    "unknown": "Unknown",
     "go_back": "Go back",
     "add": "Add",
     "activate": "Activate"
@@ -1768,7 +1739,6 @@
     "sent_to_email": "Code sent to",
     "sent_to_phone": "Code texted to",
     "change": "Change",
-    "code_label_email": "Code from the email",
     "hint_email": "Not there? Check your spam.",
     "hint_phone": "It can take a minute.",
     "send_again": "Send again",
@@ -1847,7 +1817,6 @@
       "text": "Link your email address, so you can block the app if you lose your phone.",
       "todo": "1 thing to do"
     },
-    "chip": "Also secures your app",
-    "more_todo": "More, 1 thing to do"
+    "chip": "Also secures your app"
   }
 }
