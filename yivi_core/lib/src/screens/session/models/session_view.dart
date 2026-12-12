@@ -106,6 +106,11 @@ final class SessionDismissed extends SessionView {
   final SessionState state;
 }
 
+/// The translation key of the bar title of a session of [type]: an
+/// issuance's own, else the request's (also while the type is unknown).
+String sessionTitleKey(SessionType? type) =>
+    type == SessionType.issuance ? "issuance.title" : "disclosure.title";
+
 /// What [state] shows. [awaiting]: a tap was sent to Go and its answer has
 /// not come yet; a spinner then, except on the PIN, which stays (it shows
 /// its own spinner). [lastTxCodeAttempts]: the last transaction-code

@@ -6,6 +6,7 @@ import "../../theme/yivi_tone.dart";
 import "../../util/i18n.dart";
 import "../../widgets/bars/action_bar.dart";
 import "../../widgets/bars/app_bar.dart";
+import "../../widgets/feedback/status_body.dart";
 import "../../widgets/feedback/status_screen.dart";
 
 class BlockedScreen extends StatelessWidget {
@@ -24,15 +25,17 @@ class BlockedScreen extends StatelessWidget {
           titleTranslationKey: "error.blocked_title",
           leading: null,
         ),
-        icon: Icons.block_rounded,
-        tone: YiviTone.danger,
-        title: context.tr("error.blocked_title"),
-        message: context.tr("error.types.blocked"),
         actions: ActionBar.single(
           label: context.tr("error.button_reset"),
           onTap: () =>
               repositoryOf(context).bridgedDispatch(ClearAllDataEvent()),
           danger: true,
+        ),
+        body: StatusBody(
+          icon: Icons.block_rounded,
+          tone: YiviTone.danger,
+          title: context.tr("error.blocked_title"),
+          message: context.tr("error.types.blocked"),
         ),
       ),
     );

@@ -15,7 +15,7 @@ import "../../../widgets/sheet/sheet_actions.dart";
 import "../../error/session_error_screen.dart";
 import "../../error/tx_code_lockout_screen.dart";
 import "../../need_help/support_party.dart";
-import "../models/disclosure_plan_view.dart";
+import "../disclosure/disclosure_words.dart";
 import "../models/issuance_view_model.dart";
 import "../models/session_view.dart";
 import "issue_flow_controller.dart";
@@ -31,11 +31,6 @@ final issuerOpenerProvider =
               .read(issuanceLauncherProvider)
               .open(d.credentialId, d.issueURL),
     );
-
-/// [name] as it reads inside a sentence in the app's language
-/// ([inSentence]).
-String inSentenceAt(BuildContext context, String name) =>
-    inSentence(name, language: context.lang);
 
 /// Where a card stands in a way of several cards a request only accepts
 /// together: card [n] of [total].
@@ -365,9 +360,13 @@ class IssueSheetFlow extends ConsumerState<IssueFlowScope>
 
   // ---------- the steps ----------
 
-  /// How adding [d] goes: Yivi's own steps or the issuer's website.
-  IssuePlan planOf(CredentialDescriptor d) =>
-      issuePlanOf(d, embeddedFlowOf(d.credentialId));
+  /// The line that says how adding [d] goes (Yivi's own steps or the
+  /// issuer's website), if it has one.
+  String? howIntroOf(BuildContext context, CredentialDescriptor d) =>
+      switch (issuePlanOf(d, embeddedFlowOf(d.credentialId)).howIntroKey) {
+        final key? => context.tr(key),
+        null => null,
+      };
 
   /// "Add" on the details: Yivi's own e-mail, phone or document steps in the
   /// sheet, or the issuer's website with the sheet waiting for what comes
@@ -417,10 +416,7 @@ class IssueSheetFlow extends ConsumerState<IssueFlowScope>
 
   /// Closes the sheet on the page it is on; what is left running ends once
   /// it has gone.
-  void close() {
-    controller.startClosing();
-    Navigator.of(context).pop();
-  }
+  void close() => closeIssueSheet(context, ref, config);
 
   /// "Stop adding {name}?" before a started adding is left. When the sheet
   /// is [closing] it stays on its page while it goes, and the adding ends
@@ -437,7 +433,7 @@ class IssueSheetFlow extends ConsumerState<IssueFlowScope>
             title: d == null
                 ? context.tr("issuance.stop.title")
                 : context.tr("share.sheet.stop_title", {
-                    "name": inSentenceAt(context, d.name),
+                    "name": inSentenceOf(context, d.name),
                   }),
             message: d == null
                 ? context.tr("issuance.stop.text")

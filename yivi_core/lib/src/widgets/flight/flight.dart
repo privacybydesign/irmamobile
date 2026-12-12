@@ -239,6 +239,20 @@ class Flight {
     return true;
   }
 
+  /// The root overlay's box, the one flights are measured in.
+  static RenderBox? overlayBox(BuildContext context) =>
+      Overlay.of(context, rootOverlay: true).context.findRenderObject()
+          as RenderBox?;
+
+  /// A copy that fills the flight's frame with [picture], stretched.
+  static Widget Function(BuildContext context, FlightFrame frame) filled(
+    Widget picture,
+  ) =>
+      (context, frame) => SizedBox.fromSize(
+        size: frame.size,
+        child: FittedBox(fit: BoxFit.fill, child: picture),
+      );
+
   static final _zOf = Expando<int>();
 
   /// The box of [key] in the overlay's coordinates, for a [FlightTarget].

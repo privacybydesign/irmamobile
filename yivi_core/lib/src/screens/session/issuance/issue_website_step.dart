@@ -64,21 +64,12 @@ class IssueWebsiteStep extends StatefulWidget {
   State<IssueWebsiteStep> createState() => _IssueWebsiteStepState();
 }
 
-class _IssueWebsiteStepState extends State<IssueWebsiteStep> {
-  var _opening = false;
-
+class _IssueWebsiteStepState extends State<IssueWebsiteStep>
+    with _OpensWebsite {
   /// The heading, for the bar's title once it has scrolled under the bar.
   final _headingKey = GlobalKey(debugLabel: "website_heading");
 
-  Future<void> _open() async {
-    if (_opening) return;
-    setState(() => _opening = true);
-    try {
-      await widget.onOpen();
-    } finally {
-      if (mounted) setState(() => _opening = false);
-    }
-  }
+  Future<void> _open() => open(widget.onOpen);
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +92,7 @@ class _IssueWebsiteStepState extends State<IssueWebsiteStep> {
     final action = SheetAction(
       key: const Key("sheet_open_website"),
       label: parts.openLabel,
-      busy: _opening,
+      busy: opening,
       onTap: _open,
     );
 
@@ -174,22 +165,11 @@ class IssueWebsiteScreen extends StatefulWidget {
   State<IssueWebsiteScreen> createState() => _IssueWebsiteScreenState();
 }
 
-class _IssueWebsiteScreenState extends State<IssueWebsiteScreen> {
-  var _opening = false;
+class _IssueWebsiteScreenState extends State<IssueWebsiteScreen>
+    with _OpensWebsite {
   var _opened = false;
 
-  Future<void> _open() async {
-    if (_opening) return;
-    setState(() {
-      _opening = true;
-      _opened = true;
-    });
-    try {
-      await widget.onOpen();
-    } finally {
-      if (mounted) setState(() => _opening = false);
-    }
-  }
+  Future<void> _open() => open(widget.onOpen, also: () => _opened = true);
 
   @override
   Widget build(BuildContext context) {
@@ -204,7 +184,7 @@ class _IssueWebsiteScreenState extends State<IssueWebsiteScreen> {
       opened: _opened,
       sideways: columns,
     );
-    final onOpen = _opening ? null : _open;
+    final onOpen = opening ? null : _open;
     if (columns) {
       return SessionScaffold(
         wide: true,
@@ -269,6 +249,29 @@ class _IssueWebsiteScreenState extends State<IssueWebsiteScreen> {
 }
 
 /// What the website step says and shows, for a sheet page and full screen.
+/// Opens the issuer's website once at a time: [opening] while it does.
+mixin _OpensWebsite<T extends StatefulWidget> on State<T> {
+  var opening = false;
+
+  /// Runs [onOpen] unless it runs already; [also] changes more state as it
+  /// starts.
+  Future<void> open(
+    Future<void> Function() onOpen, {
+    VoidCallback? also,
+  }) async {
+    if (opening) return;
+    setState(() {
+      opening = true;
+      also?.call();
+    });
+    try {
+      await onOpen();
+    } finally {
+      if (mounted) setState(() => opening = false);
+    }
+  }
+}
+
 class _WebsiteParts {
   final Widget heading, lead, picture;
   final Widget? steps, other;

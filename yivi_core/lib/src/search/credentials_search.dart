@@ -2,6 +2,8 @@ import "dart:math";
 
 import "package:collection/collection.dart";
 
+import "credential_field_search.dart";
+
 /// A single candidate the search algorithm scores against.
 ///
 /// [credentialType] and [issuerName] are expected to be pre-normalised via
@@ -23,15 +25,8 @@ class SearchEntry {
 /// Normalise text for searching: lowercase, fold common Latin-1 diacritics
 /// to ASCII (`café` → `cafe`), strip hyphens, trim. Apply to both query
 /// and target so accented credential names match unaccented user input.
-String normaliseForSearch(String s) {
-  final lower = s.toLowerCase().trim().replaceAll("-", "");
-  if (!_hasDiacritic(lower)) return lower;
-  final sb = StringBuffer();
-  for (final code in lower.codeUnits) {
-    sb.write(_folded[code] ?? String.fromCharCode(code));
-  }
-  return sb.toString();
-}
+/// The field search's fold ([foldQuery]), without the hyphens.
+String normaliseForSearch(String s) => foldQuery(s).replaceAll("-", "");
 
 /// Filter and sort [candidates] by relevance to [query]. Best matches first.
 /// Candidates below the 0.25 relevance floor are dropped.
@@ -146,13 +141,6 @@ int _damerauLevenshtein(String a, String b) {
 /// The ASCII form of one lowercased character [code], as
 /// [normaliseForSearch] folds it (`é` → `e`, `ß` → `ss`).
 String foldCharacter(int code) => _folded[code] ?? String.fromCharCode(code);
-
-bool _hasDiacritic(String s) {
-  for (final code in s.codeUnits) {
-    if (_folded.containsKey(code)) return true;
-  }
-  return false;
-}
 
 // Latin-1 supplement + a few extras (œ, ß). Covers Dutch/German/French
 // diacritics typical of European credential names. Multi-byte chars (e.g.

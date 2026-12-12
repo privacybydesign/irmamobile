@@ -14,6 +14,16 @@ import "../models/credential_card_layout.dart";
 // attribute group renderers, so a group can match the look of ordinary rows.
 // Renderers are free not to use them.
 
+/// The colour of a value checked against what was asked: green when it
+/// [matches], red when not, the plain value colour when it was not checked
+/// (null).
+Color comparedValueColor(BuildContext context, bool? matches) =>
+    switch (matches) {
+      null => AttributeColors.of(context).value,
+      true => YiviPalette.of(context).successTextInk,
+      false => YiviPalette.of(context).danger,
+    };
+
 /// Text colours for attribute rows, which follow the app's brightness so the
 /// list stays readable in dark mode.
 class AttributeColors {

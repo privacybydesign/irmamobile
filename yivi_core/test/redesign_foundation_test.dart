@@ -104,9 +104,11 @@ void main() {
         tester,
         _app(
           home: const StatusScreen(
-            title: "Confirm",
-            message: "Cancel",
-            icon: Icons.warning_amber_rounded,
+            body: StatusBody(
+              title: "Confirm",
+              message: "Cancel",
+              icon: Icons.warning_amber_rounded,
+            ),
           ),
         ),
       );

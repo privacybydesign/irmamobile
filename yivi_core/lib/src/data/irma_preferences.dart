@@ -18,6 +18,10 @@ class IrmaPreferences {
   final String mostRecentTermsUrlNl;
   final String mostRecentTermsUrlEn;
 
+  /// The latest terms in the language [lang]: Dutch, else English.
+  String termsUrlFor(String lang) =>
+      lang == "nl" ? mostRecentTermsUrlNl : mostRecentTermsUrlEn;
+
   IrmaPreferences(
     StreamingSharedPreferences p, {
     required this.mostRecentTermsUrlNl,

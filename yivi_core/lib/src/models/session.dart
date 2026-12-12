@@ -189,6 +189,17 @@ final class SessionPointer implements Pointer {
     openid4vciRedirectUri: openid4vciRedirectUri,
   );
 
+  /// The pointer in the answer [body] of an IRMA server that started a
+  /// session (its `sessionPtr`), continued on this device unless
+  /// [continueOnSecondDevice] says otherwise.
+  factory SessionPointer.fromSessionResponse(
+    String body, {
+    bool continueOnSecondDevice = true,
+  }) => SessionPointer.fromJson(
+    (jsonDecode(body) as Map<String, dynamic>)["sessionPtr"]
+        as Map<String, dynamic>,
+  ).copyWith(continueOnSecondDevice: continueOnSecondDevice);
+
   factory SessionPointer.fromJson(Map<String, dynamic> json) =>
       _$SessionPointerFromJson(json);
   Map<String, dynamic> toJson() => _$SessionPointerToJson(this);

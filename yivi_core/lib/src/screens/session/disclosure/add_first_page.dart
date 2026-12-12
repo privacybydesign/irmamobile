@@ -279,7 +279,7 @@ class _AddFirstPageState extends ConsumerState<AddFirstPage> {
         _BlockedPicture(
           key: rowKey(row),
           card: blockedCard,
-          name: addableFor(blockedSlot!)?.name ?? slotName(blockedSlot),
+          name: addName(blockedSlot!),
           reason: [
             _blockedReason(context, row, blockedCard.issuer.name),
             t("share.blocked.reopen"),
@@ -463,7 +463,6 @@ _Words _wordsOf(BuildContext context, DisclosurePlan plan, AddStepRow row) {
   final t = context.tr;
   final choice = plan.choices[row.choice];
   String orList(List<String> xs) => joinOr(context, xs);
-  String name(DisclosureSlot s) => addableFor(s)?.name ?? slotName(s);
 
   final String title;
   String? sub;
@@ -478,7 +477,7 @@ _Words _wordsOf(BuildContext context, DisclosurePlan plan, AddStepRow row) {
     case AddRowState.blocked:
       final slot = row.blockedSlot;
       final d = slot == null ? null : addableFor(slot);
-      title = slot == null ? "" : name(slot);
+      title = slot == null ? "" : addName(slot);
       final issuer = d?.issuer.name ?? "";
       // Under the name, what to do: the block under the rows says to open
       // the request again.
@@ -488,7 +487,7 @@ _Words _wordsOf(BuildContext context, DisclosurePlan plan, AddStepRow row) {
     case AddRowState.oneWay:
       final way = row.ways.single;
       final option = choice.options[way.option];
-      title = [for (final s in option.slots) name(s)].join(" + ");
+      title = [for (final s in option.slots) addName(s)].join(" + ");
       if (row.otherValue case final o?) {
         sub = t("share.addstep.in_app", {
           "name": o.have.effectiveDisplayName,
@@ -507,10 +506,10 @@ _Words _wordsOf(BuildContext context, DisclosurePlan plan, AddStepRow row) {
         sub = addableFor(way.todo.first)?.issuer.name;
       }
     case AddRowState.severalCards:
-      title = orList([for (final w in row.ways) name(w.todo.first)]);
+      title = orList([for (final w in row.ways) addName(w.todo.first)]);
       if (row.problemWay case final w?) {
         sub = t("share.problem.one_of_bad", {
-          "name": name(w.todo.first),
+          "name": addName(w.todo.first),
           "problem": inSentenceOf(context, problemWord(context, w.problem!)),
         });
         tone = _Tone.bad;
@@ -530,7 +529,9 @@ _Words _wordsOf(BuildContext context, DisclosurePlan plan, AddStepRow row) {
       });
       sub = [
         for (final w in row.ways)
-          [for (final s in choice.options[w.option].slots) name(s)].join(" + "),
+          [
+            for (final s in choice.options[w.option].slots) addName(s),
+          ].join(" + "),
       ].join(" · ");
   }
   if (row.otherValue == null) {

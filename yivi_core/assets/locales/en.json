@@ -1567,6 +1567,7 @@
       }
     },
     "and": " and ",
+    "another": "another {name}",
     "optional": {
       "chip": "Not required",
       "hint_one": "You can share one more thing if you like",

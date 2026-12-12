@@ -1,7 +1,7 @@
-import "package:flutter/scheduler.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../providers/irma_repository_provider.dart";
+import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/feedback/dialog.dart";
@@ -25,8 +25,7 @@ class _WalletDeletedConfirmationState extends State<WalletDeletedConfirmation> {
     super.initState();
 
     // Post-frame: the navigator is only reachable once this subtree is mounted.
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+    afterFrame(() {
       if (!repositoryOf(context).consumeWalletDeleted()) return;
 
       showDialog<void>(

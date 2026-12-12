@@ -58,19 +58,10 @@ class PillTextField extends StatelessWidget {
       maxLines: maxLines,
       cursorColor: palette.link,
       style: palette.rowTitle,
-      decoration: InputDecoration(
-        isDense: true,
-        filled: true,
-        fillColor: palette.surface,
-        hintText: hint,
-        hintStyle: palette.rowTitle.copyWith(color: palette.secondaryText),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 20,
-          vertical: 17,
-        ),
-        enabledBorder: pillFieldBorder(palette.outline),
-        focusedBorder: pillFieldBorder(palette.link),
-      ),
+      decoration: pillInputDecoration(
+        context,
+        hint: hint,
+      ).copyWith(isDense: true),
     );
 
     return Column(
@@ -131,9 +122,7 @@ class FieldError extends StatelessWidget {
               child: Text(
                 text,
                 textAlign: align,
-                style: palette
-                    .body(14, weight: FontWeight.w600)
-                    .copyWith(height: 20 / 14, color: palette.danger),
+                style: fieldLabelStyle(context).copyWith(color: palette.danger),
               ),
             ),
           ],

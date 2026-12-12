@@ -29,26 +29,21 @@ class EnrollmentPinPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final chosen = this.chosen;
     return YiviPinScaffold(
       // The bar over the steps has the back button: only its room here.
       appBar: PreferredSize(
         preferredSize: Size.fromHeight(EnrollmentBarSpace.of(context)),
         child: const SizedBox.shrink(),
       ),
-      body: PinEntry(
-        mode: chosen == null
-            ? const ChooseEntry()
-            : ConfirmEntry(
-                chosen: chosen,
-                instructionKey: "choose_pin.again",
-                onMismatch: onMismatch,
-                // A match: the dots go green and fly into the lock of the
-                // done page (or Face ID comes first).
-                seal: true,
-                againFieldWrapper: enrollmentLockHero,
-              ),
-        onSubmit: chosen == null ? onChosen : onConfirmed,
+      body: PinEntry.newPin(
+        chosen: chosen,
+        onChosen: onChosen,
+        onConfirmed: onConfirmed,
+        onMismatch: onMismatch,
+        // A match: the dots go green and fly into the lock of the done page
+        // (or Face ID comes first).
+        seal: true,
+        againFieldWrapper: enrollmentLockHero,
       ),
     );
   }

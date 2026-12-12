@@ -392,3 +392,26 @@ class ContactResend extends StatelessWidget {
     );
   }
 }
+
+/// The field of the contact step (an e-mail address or a phone number):
+/// what the step gives it.
+abstract class ContactEntry extends StatefulWidget {
+  final FocusNode focusNode;
+
+  /// Called whenever what is typed turns valid or invalid.
+  final ValueChanged<bool> onValidChanged;
+
+  /// The keyboard's return key ("Next"): the step's way on.
+  final VoidCallback onSubmitted;
+
+  /// What was typed before, when coming back from the code.
+  final String initial;
+
+  const ContactEntry({
+    super.key,
+    required this.focusNode,
+    required this.onValidChanged,
+    required this.onSubmitted,
+    required this.initial,
+  });
+}

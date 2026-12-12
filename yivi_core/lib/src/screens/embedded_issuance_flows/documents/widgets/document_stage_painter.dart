@@ -255,11 +255,10 @@ class DocumentStagePainter extends CustomPainter {
     canvas.scale(1 / StageScene.unitsPerPoint);
     final m = scene.seenFrom(p.view);
     final t = now?.call() ?? 0;
-    final float = now == null ? 0.0 : math.sin(t / 1000) * 2.4 * p[Pose.flt];
+    final float = now == null ? 0.0 : floatAt(t, p[Pose.flt]);
     final docFloat = now == null
         ? 0.0
-        : (math.sin(t / 1000 + 1.4) * 2.4 * p[Pose.flt] - float) *
-              (1 - clamp01(p[Pose.press]));
+        : (floatAt(t, p[Pose.flt], 1.4) - float) * (1 - clamp01(p[Pose.press]));
 
     _paintFloor(canvas, m, p, size);
     _paintDocumentShadow(canvas, m, p);
@@ -283,7 +282,7 @@ class DocumentStagePainter extends CustomPainter {
       m,
       p,
       float,
-      now == null ? 0.0 : math.sin(t / 1000 + 2.3) * 2.4 * p[Pose.flt],
+      now == null ? 0.0 : floatAt(t, p[Pose.flt], 2.3),
     );
     canvas.restore();
   }
@@ -499,13 +498,10 @@ class DocumentStagePainter extends CustomPainter {
     final pulse = p[Pose.pulse];
     if (pulse < 0) return;
     final times = scene.chip;
-    final s = m.storage;
-    final x = p[Pose.px];
-    final y = p[Pose.py] + scene.spotY;
-    final z = p[Pose.pz] - StageScene.thickness / 2 - scene.document.thick / 2;
-    final spot = Offset(
-      s[0] * x + s[4] * y + s[8] * z + s[12],
-      s[1] * x + s[5] * y + s[9] * z + s[13],
+    final spot = projector(m)(
+      p[Pose.px],
+      p[Pose.py] + scene.spotY,
+      p[Pose.pz] - StageScene.thickness / 2 - scene.document.thick / 2,
     );
     final color = Color.lerp(_blue, _green, clamp01(p[Pose.ok]))!;
     for (var i = 0; i < 2; i++) {
@@ -575,23 +571,19 @@ class DocumentStagePainter extends CustomPainter {
     final d = m.clone()
       ..translateByDouble(p[Pose.dx], p[Pose.dy] + float, p[Pose.dz], 1)
       ..rotateX(p[Pose.drx] * degree);
-    if (da < 1) {
-      final doc = scene.document.size;
-      canvas.saveLayer(
-        // Open, it is two pages wide.
-        _around(
-          d,
-          math.sqrt(4 * doc.width * doc.width + doc.height * doc.height),
-        ),
-        Paint()..color = _white.withValues(alpha: da),
-      );
-    }
-    if (scene.document.opens) {
-      _paintPassport(canvas, d, p);
-    } else {
-      _paintCard(canvas, d, p);
-    }
-    if (da < 1) canvas.restore();
+    final doc = scene.document.size;
+    paintFaded(
+      canvas,
+      // Open, it is two pages wide.
+      _around(
+        d,
+        math.sqrt(4 * doc.width * doc.width + doc.height * doc.height),
+      ),
+      da,
+      () => scene.document.opens
+          ? _paintPassport(canvas, d, p)
+          : _paintCard(canvas, d, p),
+    );
   }
 
   /// A card: one leaf with two faces and its edge, turned over sideways
@@ -849,10 +841,7 @@ class DocumentStagePainter extends CustomPainter {
   void _paintWalls(Canvas canvas, Matrix4 device) {
     const t = StageScene.thickness;
     final s = device.storage;
-    Offset at(double x, double y, double z) => Offset(
-      s[0] * x + s[4] * y + s[8] * z + s[12],
-      s[1] * x + s[5] * y + s[9] * z + s[13],
-    );
+    final at = projector(device);
     final points = _outline;
     final paint = Paint();
     for (var i = 0; i < points.length; i++) {
@@ -896,23 +885,18 @@ class DocumentStagePainter extends CustomPainter {
     final back = device.clone()
       ..rotateY(180 * degree)
       ..translateByDouble(0, 0, t / 2, 1);
-    if (pa < 1) {
-      canvas.saveLayer(
-        _around(device, math.sqrt(w * w + h * h)),
-        Paint()..color = _white.withValues(alpha: pa),
-      );
-    }
-    _paintWalls(canvas, device);
-    if (facesViewer(front)) {
-      enterPlane(canvas, front..translateByDouble(-w / 2, -h / 2, 0, 1));
-      _paintFront(canvas, p);
-      canvas.restore();
-    } else if (facesViewer(back)) {
-      enterPlane(canvas, back..translateByDouble(-w / 2, -h / 2, 0, 1));
-      _paintBack(canvas);
-      canvas.restore();
-    }
-    if (pa < 1) canvas.restore();
+    paintFaded(canvas, _around(device, math.sqrt(w * w + h * h)), pa, () {
+      _paintWalls(canvas, device);
+      if (facesViewer(front)) {
+        enterPlane(canvas, front..translateByDouble(-w / 2, -h / 2, 0, 1));
+        _paintFront(canvas, p);
+        canvas.restore();
+      } else if (facesViewer(back)) {
+        enterPlane(canvas, back..translateByDouble(-w / 2, -h / 2, 0, 1));
+        _paintBack(canvas);
+        canvas.restore();
+      }
+    });
   }
 
   /// The camera's look at the document in the camera introduction: four
@@ -926,11 +910,7 @@ class DocumentStagePainter extends CustomPainter {
         clamp01(1 - (90 - p[Pose.prx]) / 12) *
         clamp01(p[Pose.pa]);
     if (a <= 0.004) return;
-    final s = m.storage;
-    Offset at(double x, double y, double z) => Offset(
-      s[0] * x + s[4] * y + s[8] * z + s[12],
-      s[1] * x + s[5] * y + s[9] * z + s[13],
-    );
+    final at = projector(m);
     const t = StageScene.thickness;
     final lens = at(
       p[Pose.px] + scene.lens.dx,
@@ -1042,12 +1022,7 @@ class DocumentStagePainter extends CustomPainter {
         ..shader = ui.Gradient.linear(
           Offset.zero,
           Offset(0, screen.height),
-          look.dark
-              ? const [
-                  DocumentColors.phoneScreenTop,
-                  DocumentColors.phoneScreenBottom,
-                ]
-              : const [Color(0xFFFBFCFD), Color(0xFFEEF1F5)],
+          _phoneScreen,
         ),
     );
     final tap = scene.tapToStart && !tablet;
@@ -1063,37 +1038,27 @@ class DocumentStagePainter extends CustomPainter {
     if (tap) _paintStart(canvas, p, screen);
     final cam = clamp01(p[Pose.cam]);
     if (cam > 0.004) {
-      if (cam < 1) {
-        canvas.saveLayer(
-          Offset.zero & screen,
-          Paint()..color = _white.withValues(alpha: cam),
-        );
-      }
-      _paintCamera(canvas, p, screen);
-      if (cam < 1) canvas.restore();
+      paintFaded(
+        canvas,
+        Offset.zero & screen,
+        cam,
+        () => _paintCamera(canvas, p, screen),
+      );
     }
     final sel = clamp01(p[Pose.sel]);
     if (sel > 0.004) {
-      if (sel < 1) {
-        canvas.saveLayer(
-          Offset.zero & screen,
-          Paint()..color = _white.withValues(alpha: sel),
-        );
-      }
-      _paintSelfie(canvas, p, screen);
-      if (sel < 1) canvas.restore();
+      paintFaded(
+        canvas,
+        Offset.zero & screen,
+        sel,
+        () => _paintSelfie(canvas, p, screen),
+      );
     }
     final fok = clamp01(p[Pose.fok]);
     if (fok > 0.004) {
-      // A layer only while it fades.
-      if (fok < 1) {
-        canvas.saveLayer(
-          Offset.zero & screen,
-          Paint()..color = _white.withValues(alpha: fok),
-        );
-      }
-      _paintSuccess(canvas, screen);
-      if (fok < 1) canvas.restore();
+      paintFaded(canvas, Offset.zero & screen, fok, () {
+        _paintSuccess(canvas, screen);
+      });
     }
     if (!tablet) {
       final black = Paint()..color = _black;
@@ -1112,6 +1077,11 @@ class DocumentStagePainter extends CustomPainter {
     canvas.restore();
   }
 
+  /// The drawn phone's screen from top to bottom: dark in dark mode.
+  List<Color> get _phoneScreen => look.dark
+      ? const [DocumentColors.phoneScreenTop, DocumentColors.phoneScreenBottom]
+      : const [Color(0xFFFBFCFD), Color(0xFFEEF1F5)];
+
   /// The colour of the face check's marks: blue, turning green with
   /// [Pose.hok].
   static Color _faceColor(StagePose p) =>
@@ -1129,7 +1099,7 @@ class DocumentStagePainter extends CustomPainter {
         ..shader = ui.Gradient.linear(
           Offset.zero,
           Offset(0, screen.height),
-          const [Color(0xFF39424E), Color(0xFF262D36)],
+          _selfieScreen,
         ),
     );
     if (hideSelfie) return;
@@ -1137,31 +1107,14 @@ class DocumentStagePainter extends CustomPainter {
     canvas.save();
     canvas.clipRect(box);
     canvas.translate(0.92 * screen.width * clamp01((90 - p[Pose.pry]) / 76), 0);
-    // The drawing (88 by 190) filling the screen, cut to it.
-    final scale = math.max(screen.width / 88, screen.height / 190);
-    canvas.translate(
-      (screen.width - 88 * scale) / 2,
-      (screen.height - 190 * scale) / 2,
-    );
-    canvas.scale(scale);
-    _paintSelfiePerson(canvas);
+    // The drawing filling the screen, cut to it.
+    _paintSelfieFilling(canvas, screen);
     canvas.restore();
-    canvas.drawOval(
-      Rect.fromLTWH(
-        0.14 * screen.width,
-        0.17 * screen.height,
-        0.72 * screen.width,
-        0.47 * screen.height,
-      ),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.5
-        ..color = Color.lerp(_white, _green, hok)!,
-    );
+    _paintSelfieOval(canvas, box, Color.lerp(_white, _green, hok)!);
     if (hok > 0) {
       canvas.save();
       canvas.translate(screen.width / 2, 0.84 * screen.height);
-      canvas.scale(0.5 + 0.5 * hok + 0.15 * math.sin(math.pi * hok));
+      canvas.scale(checkPop(hok));
       paintCheckBadge(canvas, 13, hok);
       canvas.restore();
     }
@@ -1175,12 +1128,7 @@ class DocumentStagePainter extends CustomPainter {
         ..shader = ui.Gradient.linear(
           Offset.zero,
           Offset(0, screen.height),
-          look.dark
-              ? const [
-                  DocumentColors.phoneScreenTop,
-                  DocumentColors.phoneScreenBottom,
-                ]
-              : const [Color(0xFFFBFCFD), Color(0xFFEEF1F5)],
+          _phoneScreen,
         ),
     );
     canvas.save();
@@ -1341,7 +1289,7 @@ class DocumentStagePainter extends CustomPainter {
     final chk = clamp01(p[Pose.chk]);
     if (chk > 0) {
       final okc = clamp01(p[Pose.okc]);
-      canvas.scale(0.5 + 0.5 * okc + 0.15 * math.sin(math.pi * okc));
+      canvas.scale(checkPop(okc));
       paintCheckBadge(canvas, 13, chk);
     }
     canvas.restore();
@@ -1351,12 +1299,13 @@ class DocumentStagePainter extends CustomPainter {
   /// it the waves while waiting, the percentage while reading, the check
   /// when done.
   void _paintRing(Canvas canvas, StagePose p) {
+    final fill = ringFill(p);
     _paintProgressRing(
       canvas,
       progress: clamp01(p[Pose.p]),
       done: clamp01(p[Pose.ok]),
-      waves: p[Pose.rd] > 0.5 || p[Pose.ok] > 0 ? 0 : 1,
-      percent: p[Pose.rd] > 0.5 ? clamp01(1 - p[Pose.ok] * 2) : 0,
+      waves: fill.waves,
+      percent: fill.percent,
       track: look.track,
       ink: look.ink,
       write: (text, opacity) => _write(
@@ -1770,6 +1719,17 @@ class DocumentStage extends StatelessWidget {
   );
 }
 
+/// What the progress ring shows of the read at [p]: the waves while it
+/// waits, the percentage while it reads.
+({double waves, double percent}) ringFill(StagePose p) {
+  final reading = p[Pose.rd] > 0.5;
+  final ok = p[Pose.ok];
+  return (
+    waves: reading || ok > 0 ? 0.0 : 1.0,
+    percent: reading ? clamp01(1 - ok * 2) : 0.0,
+  );
+}
+
 /// The progress ring at a moment: on the drawn screen, on its way out, or
 /// large in the sheet while the chip is read. In the page's points.
 @immutable
@@ -1918,12 +1878,12 @@ void _paintFacePerson(
       [c, c, c.withValues(alpha: 0)],
       const [0, 0.8, 0.99],
     );
-  canvas.drawPath(paths.neck, fading(const Color(0xFFA9BCDA)));
-  canvas.drawPath(HeadShape.top, fading(const Color(0xFF7F97BD)));
-  canvas.drawPath(paths.hair, Paint()..color = const Color(0xFF5E769F));
+  canvas.drawPath(paths.neck, fading(DocumentColors.personLightest));
+  canvas.drawPath(HeadShape.top, fading(DocumentColors.personMid));
+  canvas.drawPath(paths.hair, Paint()..color = DocumentColors.personDark);
   canvas.drawOval(
     Rect.fromCenter(center: Offset(shape.earX, 90), width: 12, height: 19),
-    Paint()..color = const Color(0xFF93A8CB),
+    Paint()..color = DocumentColors.personLight,
   );
   final features = clamp01(1 - 1.5 * t);
   if (features > 0) {
@@ -1935,7 +1895,7 @@ void _paintFacePerson(
         width: 5.4,
         height: 6.8 * (1 - 0.88 * blink),
       ),
-      Paint()..color = const Color(0xFF3E5177).withValues(alpha: features),
+      Paint()..color = DocumentColors.personDarkest.withValues(alpha: features),
     );
     canvas.drawPath(
       _brow,
@@ -1943,7 +1903,7 @@ void _paintFacePerson(
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.4
         ..strokeCap = StrokeCap.round
-        ..color = const Color(0xFF5E769F).withValues(alpha: features),
+        ..color = DocumentColors.personDark.withValues(alpha: features),
     );
     canvas.restore();
   }
@@ -1956,7 +1916,7 @@ void _paintFacePerson(
       Paint()
         ..strokeWidth = 2.4
         ..strokeCap = StrokeCap.round
-        ..color = const Color(0xFF6C83AC).withValues(alpha: mouth),
+        ..color = DocumentColors.personMouth.withValues(alpha: mouth),
     );
   }
   if (bandOpacity > 0.004) {
@@ -2032,13 +1992,42 @@ final Path _brow = Path()
 
 /// The selfie camera's picture of the person from the front, on an 88 by
 /// 190 grid.
+/// The selfie camera's dark screen, from top to bottom.
+const _selfieScreen = [Color(0xFF39424E), Color(0xFF262D36)];
+
+/// The person of [_paintSelfiePerson] (88 by 190) filling [size], centred,
+/// from the canvas's origin.
+void _paintSelfieFilling(Canvas canvas, Size size) {
+  final scale = math.max(size.width / 88, size.height / 190);
+  canvas.translate(
+    (size.width - 88 * scale) / 2,
+    (size.height - 190 * scale) / 2,
+  );
+  canvas.scale(scale);
+  _paintSelfiePerson(canvas);
+}
+
+/// The oval the face goes in, on the selfie camera's screen [box].
+void _paintSelfieOval(Canvas canvas, Rect box, Color color) => canvas.drawOval(
+  Rect.fromLTWH(
+    box.left + 0.14 * box.width,
+    box.top + 0.17 * box.height,
+    0.72 * box.width,
+    0.47 * box.height,
+  ),
+  Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 2.5
+    ..color = color,
+);
+
 void _paintSelfiePerson(Canvas canvas) {
-  Paint fill(int c) => Paint()..color = Color(c);
-  Paint line(int c, double w) => Paint()
+  Paint fill(Color c) => Paint()..color = c;
+  Paint line(Color c, double w) => Paint()
     ..style = PaintingStyle.stroke
     ..strokeWidth = w
     ..strokeCap = StrokeCap.round
-    ..color = Color(c);
+    ..color = c;
   canvas.drawPath(
     Path()
       ..moveTo(2, 190)
@@ -2046,7 +2035,7 @@ void _paintSelfiePerson(Canvas canvas) {
       ..lineTo(54, 131)
       ..quadraticBezierTo(86, 140, 86, 190)
       ..close(),
-    fill(0xFF7F97BD),
+    fill(DocumentColors.personMid),
   );
   canvas.drawPath(
     Path()
@@ -2055,17 +2044,17 @@ void _paintSelfiePerson(Canvas canvas) {
       ..lineTo(54, 130)
       ..quadraticBezierTo(44, 139, 34, 130)
       ..close(),
-    fill(0xFF93A8CB),
+    fill(DocumentColors.personLight),
   );
   for (final x in const [19.5, 68.5]) {
     canvas.drawOval(
       Rect.fromCenter(center: Offset(x, 82), width: 8, height: 14),
-      fill(0xFF93A8CB),
+      fill(DocumentColors.personLight),
     );
   }
   canvas.drawOval(
     Rect.fromCenter(center: const Offset(44, 79), width: 48, height: 60),
-    fill(0xFFA9BCDA),
+    fill(DocumentColors.personLightest),
   );
   canvas.drawPath(
     Path()
@@ -2076,12 +2065,12 @@ void _paintSelfiePerson(Canvas canvas) {
       ..quadraticBezierTo(40, 62, 28, 57)
       ..quadraticBezierTo(21, 62, 19, 78)
       ..close(),
-    fill(0xFF5E769F),
+    fill(DocumentColors.personDark),
   );
   for (final x in const [35.5, 52.5]) {
     canvas.drawOval(
       Rect.fromCenter(center: Offset(x, 80), width: 5.2, height: 6.4),
-      fill(0xFF3E5177),
+      fill(DocumentColors.personDarkest),
     );
   }
   canvas.drawPath(
@@ -2090,17 +2079,17 @@ void _paintSelfiePerson(Canvas canvas) {
       ..quadraticBezierTo(35.5, 71, 40, 73.5)
       ..moveTo(48, 73.5)
       ..quadraticBezierTo(52.5, 71, 57, 73.5),
-    line(0xFF5E769F, 2),
+    line(DocumentColors.personDark, 2),
   );
   canvas.drawLine(
     const Offset(44, 82),
     const Offset(44, 90),
-    line(0xFF93A8CB, 2),
+    line(DocumentColors.personLight, 2),
   );
   canvas.drawLine(
     const Offset(39, 97),
     const Offset(49, 97),
-    line(0xFF6C83AC, 2.2),
+    line(DocumentColors.personMouth, 2.2),
   );
 }
 
@@ -2161,10 +2150,11 @@ class StageCoverPainter extends CustomPainter {
     canvas.drawRect(
       box,
       Paint()
-        ..shader = ui.Gradient.linear(box.topCenter, box.bottomCenter, const [
-          Color(0xFF39424E),
-          Color(0xFF262D36),
-        ]),
+        ..shader = ui.Gradient.linear(
+          box.topCenter,
+          box.bottomCenter,
+          _selfieScreen,
+        ),
     );
     if (c.picture > 0.004) {
       canvas.saveLayer(
@@ -2173,26 +2163,9 @@ class StageCoverPainter extends CustomPainter {
       );
       canvas.save();
       canvas.translate(box.left + c.shift * box.width, box.top);
-      final scale = math.max(box.width / 88, box.height / 190);
-      canvas.translate(
-        (box.width - 88 * scale) / 2,
-        (box.height - 190 * scale) / 2,
-      );
-      canvas.scale(scale);
-      _paintSelfiePerson(canvas);
+      _paintSelfieFilling(canvas, box.size);
       canvas.restore();
-      canvas.drawOval(
-        Rect.fromLTWH(
-          box.left + 0.14 * box.width,
-          box.top + 0.17 * box.height,
-          0.72 * box.width,
-          0.47 * box.height,
-        ),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.5
-          ..color = const Color(0xFFFFFFFF),
-      );
+      _paintSelfieOval(canvas, box, const Color(0xFFFFFFFF));
       canvas.restore();
     }
     canvas.restore();

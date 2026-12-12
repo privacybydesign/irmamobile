@@ -107,10 +107,7 @@ InstanceHint instanceHintFor(Credential credential, Iterable<Credential> all) {
     }
   }
 
-  final issued = credential.issuanceDate;
-  if (issued != null) {
-    return AddedHint(DateTime.fromMillisecondsSinceEpoch(issued * 1000));
-  }
+  if (credential.issuedAt case final issued?) return AddedHint(issued);
   return const NoHint();
 }
 

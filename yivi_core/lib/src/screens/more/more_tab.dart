@@ -77,8 +77,8 @@ class _MoreTabState extends ConsumerState<MoreTab> {
           InternalLinkTile(
             key: const Key("open_need_help_button"),
             labelTranslationKey: "more_tab.need_help",
-            iconData: Icons.support_outlined,
-            iconFill: palette.squareAmber,
+            iconData: needHelpIcon,
+            iconFill: needHelpFill(palette),
             selected: withPane && page == MorePage.needHelp,
             onTap: () => open(MorePage.needHelp, context.goNeedHelpScreen),
           ),

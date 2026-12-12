@@ -10,11 +10,11 @@ import "package:flutter_svg/flutter_svg.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../theme/yivi_corners.dart";
+import "../../../theme/yivi_edges.dart";
 import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
-import "../../../widgets/bars/floating_bar_placement.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/buttons/press_scale.dart";
 import "../../add_data/secure_app.dart";
@@ -248,13 +248,7 @@ ShapeDecoration _floating(YiviPalette palette, OutlinedBorder shape) =>
     ShapeDecoration(
       color: palette.surface,
       shape: shape.copyWith(side: BorderSide(color: palette.divider)),
-      shadows: [
-        BoxShadow(
-          color: palette.glassShadow,
-          blurRadius: 24,
-          offset: const Offset(0, 8),
-        ),
-      ],
+      shadows: [YiviEdges.floatingShadow(palette)],
     );
 
 /// A rail or sidebar docked at the left: the surface with a line at its

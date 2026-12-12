@@ -177,11 +177,7 @@ class _LockGateState extends ConsumerState<LockGate> with RebuildWhenSafe {
                           ScaffoldMessenger.of(
                             innerCtx,
                           ).removeCurrentSnackBar();
-                          Navigator.of(innerCtx).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => ResetPinScreen(),
-                            ),
-                          );
+                          pushResetPin(innerCtx);
                         },
                         leading: QrCodeBarButton(
                           // Same sheet entry point as the home-screen QR

@@ -6,7 +6,6 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../../models/authentication_events.dart";
 import "../../../models/session.dart";
 import "../../../providers/irma_repository_provider.dart";
-import "../../../util/haptics.dart";
 import "../pin_feedback.dart";
 
 /// App-unlock authentication state: a single [Notifier] holds the auth
@@ -99,23 +98,14 @@ class PinUnlockNotifier extends Notifier<PinUnlockState> {
         authenticated: true,
         clearCount: clearCount,
       ),
-      // To have some timing slack we add some time to the blocked duration.
-      AuthenticationFailedEvent(
-        :final remainingAttempts,
-        :final blockedDuration,
-      )
-          when blockedDuration > 0 =>
-        PinUnlockState(
-          pinInvalid: true,
-          remainingAttempts: remainingAttempts,
-          blockedUntil: DateTime.now().add(
-            Duration(seconds: blockedDuration + 5),
-          ),
-          clearCount: clearCount + 1,
-        ),
       AuthenticationFailedEvent(:final remainingAttempts) => PinUnlockState(
         pinInvalid: true,
         remainingAttempts: remainingAttempts,
+        blockedUntil: pinBlockedUntil(
+          event,
+          blocked: (e) => e.blockedDuration > 0,
+          slack: _blockSlack,
+        ),
         clearCount: clearCount + 1,
       ),
       AuthenticationErrorEvent(:final error) => PinUnlockState(
@@ -126,13 +116,12 @@ class PinUnlockNotifier extends Notifier<PinUnlockState> {
     };
     // Here, where the answer arrives: a pad shown twice (the lock screen
     // under the scanner sheet) buzzes once.
-    if (state.authenticated) {
-      Haptics.success();
-    } else {
-      Haptics.error();
-    }
+    pinResultHaptic(event);
   }
 }
+
+/// Some timing slack, added to the time a wrong PIN blocks.
+const _blockSlack = Duration(seconds: 5);
 
 final pinUnlockProvider = NotifierProvider<PinUnlockNotifier, PinUnlockState>(
   PinUnlockNotifier.new,

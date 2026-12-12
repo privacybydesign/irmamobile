@@ -8,6 +8,7 @@ import "../../theme/yivi_space.dart";
 import "../../theme/yivi_tone.dart";
 import "../../util/i18n.dart";
 import "../buttons/pill_buttons.dart";
+import "status_body.dart";
 import "status_screen.dart";
 
 enum ErrorType { general, expired, pairingRejected }
@@ -61,22 +62,24 @@ class ErrorStatusScreen extends StatelessWidget {
     final expired = type == ErrorType.expired;
     return StatusScreen(
       appBar: appBar,
-      icon: expired ? Icons.schedule_rounded : Icons.warning_rounded,
-      tone: expired ? YiviTone.warning : YiviTone.danger,
-      title: title ?? context.tr(_titleKeys[type]!),
-      message: message ?? context.tr(_messageKeys[type]!),
-      note: reportable && message == null ? context.tr("error.report") : null,
-      footer: report == null && details == null
-          ? null
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: YiviSpace.x8,
-              children: [
-                ?report,
-                if (details != null) _ErrorDetails(details: details!),
-              ],
-            ),
       actions: actions,
+      body: StatusBody(
+        icon: expired ? Icons.schedule_rounded : Icons.warning_rounded,
+        tone: expired ? YiviTone.warning : YiviTone.danger,
+        title: title ?? context.tr(_titleKeys[type]!),
+        message: message ?? context.tr(_messageKeys[type]!),
+        note: reportable && message == null ? context.tr("error.report") : null,
+        footer: report == null && details == null
+            ? null
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: YiviSpace.x8,
+                children: [
+                  ?report,
+                  if (details != null) _ErrorDetails(details: details!),
+                ],
+              ),
+      ),
     );
   }
 }

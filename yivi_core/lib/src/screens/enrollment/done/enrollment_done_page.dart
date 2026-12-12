@@ -8,6 +8,7 @@ import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
+import "../../../util/after_frame.dart";
 import "../../../util/haptics.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../widgets/enrollment_actions.dart";
@@ -99,9 +100,7 @@ class _EnrollmentDonePageState extends State<EnrollmentDonePage>
     );
     // Already set up (during Face ID): done once the page is there.
     if (widget.ready) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _finish();
-      });
+      afterFrame(_finish);
     }
   }
 

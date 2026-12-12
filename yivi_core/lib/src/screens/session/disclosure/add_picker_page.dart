@@ -213,7 +213,7 @@ class _AddSheetState extends ConsumerState<AddSheet> {
       return SheetAction(
         key: const Key("sheet_together_next"),
         label: context.tr("share.sheet.together_add_next", {
-          "next": inSentenceAt(context, next.name),
+          "next": inSentenceOf(context, next.name),
         }),
         onTap: () => setState(() {
           _flow
@@ -244,7 +244,7 @@ class _AddSheetState extends ConsumerState<AddSheet> {
     if (next != null) {
       return context.tr("share.sheet.together_added", {
         ...params,
-        "next": inSentenceAt(context, next.name),
+        "next": inSentenceOf(context, next.name),
       });
     }
     final count = _queue.length > 1 ? _queue.length : cards.length;
@@ -382,8 +382,7 @@ class _AddSheetState extends ConsumerState<AddSheet> {
                     names: [
                       for (final s
                           in choice?.options[way.option].slots ?? way.todo)
-                        if (way.todo.contains(s))
-                          addableFor(s)?.name ?? slotName(s),
+                        if (way.todo.contains(s)) addName(s),
                     ],
                     onTap: () => _pick(way),
                   ),

@@ -1,4 +1,3 @@
-import "dart:convert";
 import "dart:io" show HttpStatus;
 
 import "package:http/http.dart" as http;
@@ -32,8 +31,6 @@ class DefaultKeyshareEmailLinkApi implements KeyshareEmailLinkApi {
       );
     }
 
-    return SessionPointer.fromJson(
-      jsonDecode(response.body)["sessionPtr"],
-    ).copyWith(continueOnSecondDevice: true);
+    return SessionPointer.fromSessionResponse(response.body);
   }
 }

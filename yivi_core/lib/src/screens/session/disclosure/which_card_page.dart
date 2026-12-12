@@ -3,10 +3,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../models/session_state.dart";
-import "../../../providers/last_shared_provider.dart";
-import "../../../providers/session_state_provider.dart";
 import "../../../providers/session_user_choices_provider.dart";
-import "../../../providers/wallet_cards_provider.dart";
 import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
@@ -73,19 +70,17 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
     final t = context.tr;
     final palette = YiviPalette.of(context);
     final id = widget.sessionId;
-    final session = ref.watch(sessionStateProvider(id)).value;
-    final plan = session?.disclosurePlan;
-    if (session == null ||
-        plan == null ||
-        widget.choice >= plan.choices.length) {
-      return const SizedBox.shrink();
-    }
-    final selection = ref.watch(disclosureSelectionProvider(id));
-    final sharesOf = ref.watch(sharesOfProvider(id));
-    final wallet = ref.watch(walletCardsProvider);
-    final requestor = session.requestor.name;
-    final signing = session.type == SessionType.signature;
-    final choice = plan.choices[widget.choice];
+    final read = choiceContextOf(ref, id, widget.choice);
+    if (read == null) return const SizedBox.shrink();
+    final (
+      :plan,
+      :choice,
+      :selection,
+      :sharesOf,
+      :wallet,
+      :requestor,
+      :signing,
+    ) = read;
     // The slot of the page, as the plan has it now.
     final slot = widget.slot == null
         ? null

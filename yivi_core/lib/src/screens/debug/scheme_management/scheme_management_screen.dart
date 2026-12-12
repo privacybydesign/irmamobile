@@ -7,14 +7,12 @@ import "package:material_ui/material_ui.dart";
 import "package:rxdart/rxdart.dart";
 
 import "../../../models/enrollment_events.dart";
-import "../../../models/error_event.dart";
 import "../../../models/scheme_events.dart";
 import "../../../models/scheme_rules.dart";
 import "../../../models/update_schemes_event.dart";
 import "../../../providers/irma_repository_provider.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
-import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/bars/action_bar.dart";
 import "../../../widgets/bars/app_bar.dart";
@@ -23,8 +21,8 @@ import "../../../widgets/feedback/app_toast.dart";
 import "../../../widgets/feedback/dialog.dart";
 import "../../../widgets/feedback/spinner.dart";
 import "../../../widgets/surfaces/inset_group.dart";
-import "../../error/error_screen.dart";
 import "../debug_schemes.dart";
+import "../widgets/shows_error_events.dart";
 import "requestor_scheme_detail_screen.dart";
 import "scheme_manager_detail_screen.dart";
 import "widgets/provide_scheme_url_dialog.dart";
@@ -36,42 +34,8 @@ class SchemeManagementScreen extends ConsumerStatefulWidget {
       _SchemeManagementScreenState();
 }
 
-class _SchemeManagementScreenState
-    extends ConsumerState<SchemeManagementScreen> {
-  StreamSubscription? _errorSubscription;
-
-  @override
-  void initState() {
-    super.initState();
-
-    afterFrame(() async {
-      final repo = repositoryOf(context);
-      _errorSubscription = repo.getEvents().whereType<ErrorEvent>().listen(
-        _onErrorEvent,
-      );
-    });
-  }
-
-  Future<void> _onErrorEvent(ErrorEvent event) async {
-    final navigator = Navigator.of(context);
-    // ErrorEvents are automatically reported by the IrmaRepository if error reporting is enabled.
-    final errorReported = await repositoryOf(
-      context,
-    ).preferences.reportErrors.stream.first;
-
-    if (!mounted) return;
-
-    navigator.push(
-      MaterialPageRoute(
-        builder: (context) => ErrorScreen.fromEvent(
-          error: event,
-          onTapClose: navigator.pop,
-          reportable: !errorReported,
-        ),
-      ),
-    );
-  }
-
+class _SchemeManagementScreenState extends ConsumerState<SchemeManagementScreen>
+    with ShowsErrorEvents {
   Future<void> _onInstallScheme() async {
     final repo = repositoryOf(context);
 
@@ -152,7 +116,7 @@ class _SchemeManagementScreenState
         const Duration(minutes: 1),
       );
     } on TimeoutException {
-      // Installing the scheme took too long. We therefore assume that it failed.
+      // Updating the schemes took too long. We therefore assume that it failed.
       // Error is sent as ErrorEvent and will be handled by a listener in initState.
       return;
     }
@@ -171,12 +135,6 @@ class _SchemeManagementScreenState
           builder: (context) => SchemeManagerDetailScreen(schemeManagerId),
         ),
       );
-
-  @override
-  void dispose() {
-    _errorSubscription?.cancel();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {

@@ -643,14 +643,8 @@ class _ActivityValuesState extends State<_ActivityValues> {
     Map<String, Rect> boxes, {
     required String from,
     required String to,
-  }) => _spots.carry(
-    context,
-    from: boxes,
-    page: to,
-    fromPage: from,
-    settled: true,
-    art: _artOf,
-  );
+  }) =>
+      _spots.carryBetweenPages(context, boxes, from: from, to: to, art: _artOf);
 
   /// "Bekijk": the cards' page slides in, the cards flying from the pile to
   /// their places on it.

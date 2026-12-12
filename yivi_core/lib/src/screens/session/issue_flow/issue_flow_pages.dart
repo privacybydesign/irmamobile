@@ -401,10 +401,7 @@ class _IssueDetailsPage extends StatelessWidget {
       label: context.tr("data.add.details.get_button"),
       onTap: () => flow.add(d),
     );
-    final howIntro = switch (flow.planOf(d).howIntroKey) {
-      final key? => context.tr(key),
-      null => null,
-    };
+    final howIntro = flow.howIntroOf(context, d);
     // Add data's e-mail card while nothing is linked: adding it also secures
     // the app (its "Success" offers that), and the page says so. Not when
     // it is added for a request: then that "Success" doesn't.
@@ -519,10 +516,7 @@ class _IssueDetailsInfoPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final howIntro = switch (flow.planOf(d).howIntroKey) {
-      final key? => context.tr(key),
-      null => null,
-    };
+    final howIntro = flow.howIntroOf(context, d);
     final info = DetailsInfo.of(faq, howIntro: howIntro);
     final title = DetailsInfo.titleOf(context, kind);
     final heading = flow.keys.title("details_info_${d.credentialId}");

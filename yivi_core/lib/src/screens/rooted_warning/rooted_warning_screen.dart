@@ -3,6 +3,7 @@ import "package:material_ui/material_ui.dart";
 import "../../theme/yivi_tone.dart";
 import "../../util/i18n.dart";
 import "../../widgets/bars/action_bar.dart";
+import "../../widgets/feedback/status_body.dart";
 import "../../widgets/feedback/status_screen.dart";
 import "repository.dart";
 
@@ -22,14 +23,16 @@ class RootedWarningScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StatusScreen(
-      icon: Icons.gpp_maybe_rounded,
-      tone: YiviTone.warning,
-      title: context.tr("rooted_warning.title"),
-      message: context.tr(risk.explanationTranslationKey),
       actions: ActionBar.single(
         key: const Key("warning_screen_accept_button"),
         label: context.tr("rooted_warning.accept_risk"),
         onTap: onAccept,
+      ),
+      body: StatusBody(
+        icon: Icons.gpp_maybe_rounded,
+        tone: YiviTone.warning,
+        title: context.tr("rooted_warning.title"),
+        message: context.tr(risk.explanationTranslationKey),
       ),
     );
   }

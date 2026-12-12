@@ -63,4 +63,13 @@ class DocumentColors {
   static const phoneBody = Color(0xFF15181C);
   static const phoneScreenTop = Color(0xFF2B323B);
   static const phoneScreenBottom = Color(0xFF20262E);
+
+  /// The person of the face check, seen from the side and in the selfie:
+  /// its blues from light to dark, and the mouth.
+  static const personLightest = Color(0xFFA9BCDA);
+  static const personLight = Color(0xFF93A8CB);
+  static const personMid = Color(0xFF7F97BD);
+  static const personDark = Color(0xFF5E769F);
+  static const personDarkest = Color(0xFF3E5177);
+  static const personMouth = Color(0xFF6C83AC);
 }

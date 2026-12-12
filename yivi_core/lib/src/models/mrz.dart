@@ -13,18 +13,30 @@ sealed class ScannedMrz {
   });
 }
 
-/// The MRZ of a card in ID-card format (TD1): an ID card or, with
-/// [documentType] residencePermit, a residence permit. Both read the same way,
-/// but they are issued as different credentials.
-class ScannedIdCardMrz extends ScannedMrz {
+/// The MRZ of a document that unlocks its chip with the holder's dates (an
+/// ID card or a passport).
+sealed class ScannedDatedMrz extends ScannedMrz {
   final DateTime dateOfBirth;
   final DateTime dateOfExpiry;
 
+  ScannedDatedMrz({
+    required super.documentNumber,
+    required super.countryCode,
+    required super.documentType,
+    required this.dateOfBirth,
+    required this.dateOfExpiry,
+  });
+}
+
+/// The MRZ of a card in ID-card format (TD1): an ID card or, with
+/// [documentType] residencePermit, a residence permit. Both read the same way,
+/// but they are issued as different credentials.
+class ScannedIdCardMrz extends ScannedDatedMrz {
   ScannedIdCardMrz({
     required super.documentNumber,
     required super.countryCode,
-    required this.dateOfBirth,
-    required this.dateOfExpiry,
+    required super.dateOfBirth,
+    required super.dateOfExpiry,
     super.documentType = .identityCard,
   }) : assert(
          documentType == .identityCard || documentType == .residencePermit,
@@ -73,15 +85,12 @@ class ScannedIdCardMrz extends ScannedMrz {
       Object.hash(dateOfBirth, dateOfExpiry, documentNumber, documentType);
 }
 
-class ScannedPassportMrz extends ScannedMrz {
-  final DateTime dateOfBirth;
-  final DateTime dateOfExpiry;
-
+class ScannedPassportMrz extends ScannedDatedMrz {
   ScannedPassportMrz({
     required super.documentNumber,
     required super.countryCode,
-    required this.dateOfBirth,
-    required this.dateOfExpiry,
+    required super.dateOfBirth,
+    required super.dateOfExpiry,
   }) : super(documentType: .passport);
 
   factory ScannedPassportMrz.fromMRZResult(PassportMrzResult mrz) {

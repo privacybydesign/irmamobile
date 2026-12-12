@@ -7,7 +7,6 @@ import "../../../models/log_entry.dart";
 import "../../../providers/irma_repository_provider.dart";
 import "../../../providers/search_query_provider.dart";
 import "../../../providers/wallet_cards_provider.dart";
-import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
@@ -414,9 +413,7 @@ class _Details extends ConsumerWidget {
     );
     final format = _formatLabel(credential);
     final source = _sourceLabel(context, credential);
-    final issued = credential.issuanceDate == null
-        ? null
-        : DateTime.fromMillisecondsSinceEpoch(credential.issuanceDate! * 1000);
+    final issued = credential.issuedAt;
     final canReobtain = (credential.issueUrl ?? "").isNotEmpty;
     final notice = _notice(context, status, lang);
     final canDelete = credential.credentialInstanceIds.isNotEmpty;
@@ -539,7 +536,6 @@ class _Details extends ConsumerWidget {
               : YiviSpace.x32,
         ),
         PinnedPathFrame(
-          radius: YiviCorners.cardRadius,
           child: SurfaceCard(
             clipBehavior: Clip.antiAlias,
             // The rows keep their own room above and below (an iOS grouped
@@ -872,7 +868,7 @@ class _FoundFieldState extends State<_FoundField> {
       // Opened from a card (the card transition): once the card is in its
       // place and the details' bar is there, so what scrolls under it goes
       // under the bar, as when scrolling by hand.
-      final transition = CardTransitionScope.maybeOf(context)?.current.value;
+      final transition = CardTransitionScope.currentOf(context);
       if (transition != null && transition.phase == TransitionPhase.opening) {
         final phase = transition.phaseListenable;
         void open() {

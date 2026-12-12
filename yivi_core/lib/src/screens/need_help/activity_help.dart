@@ -86,8 +86,8 @@ class ActivityNeedHelp extends StatelessWidget {
               key: const Key("activity_need_help_button"),
               // The square of Need help on the More page.
               leading: IconSquare(
-                icon: Icons.support_outlined,
-                fill: palette.squareAmber,
+                icon: needHelpIcon,
+                fill: needHelpFill(palette),
                 ink: Colors.white,
                 iconSize: 22,
               ),

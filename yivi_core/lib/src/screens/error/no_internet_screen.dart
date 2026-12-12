@@ -4,6 +4,7 @@ import "../../theme/yivi_tone.dart";
 import "../../util/i18n.dart";
 import "../../widgets/bars/action_bar.dart";
 import "../../widgets/bars/app_bar.dart";
+import "../../widgets/feedback/status_body.dart";
 import "../../widgets/feedback/status_screen.dart";
 
 class NoInternetScreen extends StatelessWidget {
@@ -20,10 +21,6 @@ class NoInternetScreen extends StatelessWidget {
         titleTranslationKey: "error.details_title",
         leading: YiviBackButton(onTap: onTapClose),
       ),
-      icon: Icons.wifi_off_rounded,
-      tone: YiviTone.info,
-      title: context.tr("error.no_internet_title"),
-      message: context.tr("error.types.no_internet"),
       actions: ActionBar(
         actions: [
           ActionBar.primary(
@@ -36,6 +33,12 @@ class NoInternetScreen extends StatelessWidget {
               onTap: onTapRetry,
             ),
         ],
+      ),
+      body: StatusBody(
+        icon: Icons.wifi_off_rounded,
+        tone: YiviTone.info,
+        title: context.tr("error.no_internet_title"),
+        message: context.tr("error.types.no_internet"),
       ),
     );
   }

@@ -19,3 +19,7 @@ String? hostOfUrl(String? url) {
   if (host.isEmpty) return null;
   return host.withoutWww();
 }
+
+/// [text] with its first letter as a capital ("Twee mogelijkheden").
+String capitalised(String text) =>
+    text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);

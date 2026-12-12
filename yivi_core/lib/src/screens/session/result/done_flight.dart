@@ -38,9 +38,7 @@ class DoneFlight {
     GlobalKey? logoKey,
     List<(GlobalKey, String)> cards = const [],
   }) {
-    final overlay =
-        Overlay.of(context, rootOverlay: true).context.findRenderObject()
-            as RenderBox?;
+    final overlay = Flight.overlayBox(context);
     if (overlay == null || !overlay.hasSize) return;
     final height = overlay.size.height;
     Rect clamp(Rect r) => r.top < -r.height
@@ -118,10 +116,7 @@ class DoneFlight {
         delay: _wait + _stagger * n,
         hide: [c.key],
         z: 8 + c.z,
-        copy: (context, frame) => SizedBox.fromSize(
-          size: frame.size,
-          child: FittedBox(fit: BoxFit.fill, child: c.picture),
-        ),
+        copy: Flight.filled(c.picture),
       );
     }
     final message = captured.message;
@@ -171,10 +166,7 @@ class DoneFlight {
         hide: [logo],
         z: 20,
         copyKey: const Key("done_logo_flight"),
-        copy: (context, frame) => SizedBox.fromSize(
-          size: frame.size,
-          child: FittedBox(fit: BoxFit.fill, child: logoCopy),
-        ),
+        copy: Flight.filled(logoCopy),
       );
     }
     return flying;
@@ -203,10 +195,7 @@ class DoneFlight {
       hide: [logo],
       z: 20,
       copyKey: const Key("pin_logo_flight"),
-      copy: (context, frame) => SizedBox.fromSize(
-        size: frame.size,
-        child: FittedBox(fit: BoxFit.fill, child: copy),
-      ),
+      copy: Flight.filled(copy),
     );
   }
 
@@ -215,9 +204,7 @@ class DoneFlight {
   static void moveLogo(BuildContext context, GlobalKey logoKey) {
     final captured = _captured;
     if (captured == null) return;
-    final overlay =
-        Overlay.of(context, rootOverlay: true).context.findRenderObject()
-            as RenderBox?;
+    final overlay = Flight.overlayBox(context);
     if (overlay == null || !overlay.hasSize) return;
     _captured = captured.withLogo(logoKey.currentContext.rectIn(overlay));
   }

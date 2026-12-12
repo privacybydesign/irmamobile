@@ -18,6 +18,7 @@ import "../../theme/yivi_space.dart";
 import "../../util/adaptive_layout.dart";
 import "../../util/after_frame.dart";
 import "../../util/i18n.dart";
+import "../../util/string.dart";
 import "../../widgets/bars/scroll_edge.dart";
 import "../../widgets/bars/title_scroll_edge.dart";
 import "../../widgets/buttons/pill_buttons.dart";
@@ -808,5 +809,5 @@ String _dayTitle(BuildContext context, DateTime time, String locale) {
       : "EEEE d MMMM y";
   final text = DateFormat(pattern, locale).format(day);
   // "zaterdag 17 oktober": only the first letter up, the month as it is.
-  return text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
+  return capitalised(text);
 }

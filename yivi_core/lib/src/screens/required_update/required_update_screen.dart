@@ -6,6 +6,7 @@ import "package:url_launcher/url_launcher.dart";
 import "../../theme/yivi_tone.dart";
 import "../../util/i18n.dart";
 import "../../widgets/bars/action_bar.dart";
+import "../../widgets/feedback/status_body.dart";
 import "../../widgets/feedback/status_screen.dart";
 
 class RequiredUpdateScreen extends StatelessWidget {
@@ -19,10 +20,6 @@ class RequiredUpdateScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StatusScreen(
-      icon: Icons.download_rounded,
-      tone: YiviTone.info,
-      title: context.tr("update.title"),
-      message: context.tr("update.explanation"),
       actions: ActionBar.single(
         label: context.tr("update.update_app"),
         onTap: () {
@@ -36,6 +33,12 @@ class RequiredUpdateScreen extends StatelessWidget {
             mode: LaunchMode.externalNonBrowserApplication,
           );
         },
+      ),
+      body: StatusBody(
+        icon: Icons.download_rounded,
+        tone: YiviTone.info,
+        title: context.tr("update.title"),
+        message: context.tr("update.explanation"),
       ),
     );
   }

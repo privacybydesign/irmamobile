@@ -190,15 +190,12 @@ class _NewPin extends StatelessWidget {
           titleTranslationKey: "settings.change_pin",
           leading: YiviBackButton(onTap: onBack),
         ),
-        body: PinEntry(
-          mode: chosen == null
-              ? ChooseEntry(previous: previous)
-              : ConfirmEntry(
-                  chosen: chosen,
-                  instructionKey: "choose_pin.again",
-                  onMismatch: onMismatch,
-                ),
-          onSubmit: chosen == null ? onChosen : onConfirmed,
+        body: PinEntry.newPin(
+          chosen: chosen,
+          previous: previous,
+          onChosen: onChosen,
+          onConfirmed: onConfirmed,
+          onMismatch: onMismatch,
         ),
       ),
     );

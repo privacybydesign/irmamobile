@@ -31,6 +31,13 @@ enum PillSize {
   /// The heights as constants, for layout that needs one.
   static const double largeHeight = 56;
   static const double regularHeight = 52;
+
+  /// The room left and right of a pill's label (a bar's is 16).
+  static const double labelSide = 20;
+
+  /// The label of a text pill: [size] 16, or 15 in a bar's capsule.
+  static TextStyle labelStyle(YiviPalette palette, [double size = 16]) =>
+      palette.display(size, weight: FontWeight.w700);
 }
 
 /// The primary action: a rounded rectangle in the faceted Yivi red
@@ -70,9 +77,10 @@ class PrimaryPillButton extends StatelessWidget {
     final palette = YiviPalette.of(context);
     final enabled = onPressed != null;
     final bar = size == PillSize.bar;
-    final style = palette
-        .display(bar ? 15 : 16, weight: FontWeight.w700)
-        .copyWith(color: enabled ? Colors.white : palette.secondaryText);
+    final style = PillSize.labelStyle(
+      palette,
+      bar ? 15 : 16,
+    ).copyWith(color: enabled ? Colors.white : palette.secondaryText);
     Widget textOf(String shown) => AnimatedDefaultTextStyle(
       duration: enableFade,
       curve: Curves.easeOut,
@@ -144,7 +152,7 @@ class PrimaryPillButton extends StatelessWidget {
                   ),
                   child: Padding(
                     padding: EdgeInsets.symmetric(
-                      horizontal: bar ? 16 : 20,
+                      horizontal: bar ? 16 : PillSize.labelSide,
                       vertical: bar ? 0 : 8,
                     ),
                     child: Row(
@@ -377,7 +385,7 @@ class PillButton extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: 20,
+          horizontal: PillSize.labelSide,
           vertical: YiviSpace.x8,
         ),
         child: Row(
@@ -390,9 +398,7 @@ class PillButton extends StatelessWidget {
               child: Text(
                 label,
                 textAlign: TextAlign.center,
-                style: palette
-                    .display(16, weight: FontWeight.w700)
-                    .copyWith(color: fg),
+                style: PillSize.labelStyle(palette).copyWith(color: fg),
               ),
             ),
           ],

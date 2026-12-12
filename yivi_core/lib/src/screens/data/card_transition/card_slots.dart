@@ -57,7 +57,7 @@ class CardSlots {
   /// A built card of the Data tab, for bringing it into view next to a
   /// pane.
   CardSlotEntry? find(String hash) {
-    for (final view in _dataViews) {
+    for (final view in dataViews) {
       if (_byView[view]![hash] case final slot?) return slot._entry;
     }
     return null;
@@ -65,12 +65,13 @@ class CardSlots {
 
   /// Every built card of the Data tab.
   Iterable<CardSlotEntry> get built => [
-    for (final view in _dataViews)
+    for (final view in dataViews)
       for (final slot in _byView[view]!.values)
         if (slot.mounted) slot._entry,
   ];
 
-  static const _dataViews = [
+  /// The views of the Data tab, in the order a card is looked for.
+  static const dataViews = [
     CardSlotView.stack,
     CardSlotView.list,
     CardSlotView.grid,

@@ -166,6 +166,23 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     }
   }
 
+  /// What decides where [session] goes once it ends.
+  SessionFacts _factsOf(
+    SessionState session, {
+    required bool inAppLaunched,
+    bool keyshareLink = false,
+    bool nextPending = false,
+  }) => SessionFacts(
+    type: session.type,
+    returnUrl: session.parsedClientReturnUrl,
+    platform: _platform,
+    secondDevice: session.continueOnSecondDevice,
+    inAppLaunched: inAppLaunched,
+    forRequest: widget.hasUnderlyingSession,
+    keyshareLink: keyshareLink,
+    nextPending: nextPending,
+  );
+
   /// What the success screen is for [session]. The first time, it reads
   /// whether the issuance was launched in the app and forgets the launches.
   SessionOutcome _outcomeOf(SessionState session) {
@@ -173,13 +190,9 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
         ref.read(emailLinkingProvider).disclosureSessionId == widget.sessionId;
     final flow = ref.read(sessionFlowProvider(widget.sessionId).notifier);
     return sessionOutcomeOf(
-      SessionFacts(
-        type: session.type,
-        returnUrl: session.parsedClientReturnUrl,
-        platform: _platform,
-        secondDevice: session.continueOnSecondDevice,
+      _factsOf(
+        session,
         inAppLaunched: !keyshareLink && flow.inAppLaunchedOnSuccess(session),
-        forRequest: widget.hasUnderlyingSession,
         keyshareLink: keyshareLink,
         nextPending: session.nextSessionPending,
       ),
@@ -376,21 +389,11 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     if (confirmed && mounted) _dismissSession();
   }
 
-  String _getAppBarTitle(SessionState session) {
-    return switch (session.type) {
-      .issuance => "issuance.title",
-      .signature => "disclosure.title",
-      .disclosure => "disclosure.title",
-    };
-  }
-
   Widget _buildLoadingScreen(SessionState? session) {
     return SessionScaffold(
       body: Center(child: Spinner()),
       onDismiss: _dismissSession,
-      appBarTitle: session != null
-          ? _getAppBarTitle(session)
-          : "disclosure.title",
+      appBarTitle: sessionTitleKey(session?.type),
     );
   }
 
@@ -530,19 +533,14 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     final close = session == null
         ? null
         : sessionCloseOf(
-            SessionFacts(
-              type: session.type,
-              returnUrl: session.parsedClientReturnUrl,
-              platform: _platform,
-              secondDevice: session.continueOnSecondDevice,
+            _factsOf(
+              session,
               // Don't silently reopen the issuer's return URL when the user
               // originated this issuance from inside the app — they expect
               // to land back in Yivi, not bounced back to a browser.
               inAppLaunched:
                   _flow.inAppLaunched ??
                   _launcher.didIssueInAppLaunchedCredential(session),
-              forRequest: widget.hasUnderlyingSession,
-              keyshareLink: false,
             ),
             error: _returnUrlError ?? session.error,
           );

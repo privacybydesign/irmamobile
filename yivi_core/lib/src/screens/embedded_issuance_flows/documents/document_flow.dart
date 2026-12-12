@@ -28,6 +28,10 @@ sealed class DocumentStep {
   /// The page of the stage.
   static const LocalKey stagePage = ValueKey("stage");
 
+  /// The chip read this step is about: the chip, the loader after the face
+  /// check, and the face check's intro.
+  ChipRead? get chipRead => null;
+
   /// Whether this step is a state of the stage.
   bool get onStage => pageKey == stagePage;
 }
@@ -68,6 +72,8 @@ final class ChipStep extends DocumentStep {
   const ChipStep(this.read);
   final ChipRead read;
   @override
+  ChipRead get chipRead => read;
+  @override
   String titleKey(DocumentType type) => type.nfcTitleKey;
   @override
   LocalKey get pageKey => DocumentStep.stagePage;
@@ -79,6 +85,8 @@ final class PreparingStep extends DocumentStep {
   const PreparingStep(this.read);
   final ChipRead read;
   @override
+  ChipRead get chipRead => read;
+  @override
   String titleKey(DocumentType type) => "face_verification.preparing_title";
   @override
   LocalKey get pageKey => DocumentStep.stagePage;
@@ -89,6 +97,8 @@ final class PreparingStep extends DocumentStep {
 final class FaceIntroStep extends DocumentStep {
   const FaceIntroStep(this.read);
   final ChipRead read;
+  @override
+  ChipRead get chipRead => read;
   @override
   String titleKey(DocumentType type) => "face_verification.title";
   @override
@@ -222,10 +232,7 @@ class DocumentFlow extends Notifier<DocumentFlowState> {
       (s) => s is ChipStep || s is PreparingStep,
     );
     if (i < 0) return;
-    final mrz = switch (state.stack[i]) {
-      ChipStep(:final read) || PreparingStep(:final read) => read.mrz,
-      _ => throw StateError("not a chip step"),
-    };
+    final mrz = state.stack[i].chipRead!.mrz;
     final face = _face;
     _face = null;
     if (face != null && !face.isCompleted) face.complete(false);
@@ -242,10 +249,7 @@ class DocumentFlow extends Notifier<DocumentFlowState> {
     final stack = [...state.stack];
     final i = stack.lastIndexWhere((s) => s is ChipStep || s is PreparingStep);
     if (i < 0) return;
-    final read = switch (stack[i]) {
-      ChipStep(:final read) || PreparingStep(:final read) => read,
-      _ => throw StateError("not a chip step"),
-    };
+    final read = stack[i].chipRead!;
     final next = preparing ? PreparingStep(read) : ChipStep(read);
     if (stack[i].runtimeType == next.runtimeType) return;
     stack[i] = next;
@@ -258,10 +262,7 @@ class DocumentFlow extends Notifier<DocumentFlowState> {
     final chip = state.stack.lastWhere(
       (s) => s is ChipStep || s is PreparingStep,
     );
-    final read = switch (chip) {
-      ChipStep(:final read) || PreparingStep(:final read) => read,
-      _ => throw StateError("not a chip step"),
-    };
+    final read = chip.chipRead!;
     final face = _face = Completer<bool>();
     state = state.copyWith(stack: [...state.stack, FaceIntroStep(read)]);
     return face.future;

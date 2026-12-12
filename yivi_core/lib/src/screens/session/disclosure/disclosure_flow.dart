@@ -60,12 +60,19 @@ class DisclosureFlow extends ConsumerStatefulWidget {
 
 enum _Phase { add, overview }
 
+/// A page the flow opens over another: its route, while it is open.
+class _OpenPage {
+  Route<void>? route;
+
+  bool get isOpen => route?.isActive ?? false;
+}
+
 class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
   /// "Bekijk wat je deelt" was tapped: the add step is done with.
   late bool _reviewed = widget.sent;
 
   /// "Kies wat je deelt", while it is open.
-  Route<void>? _changeRoute;
+  final _change = _OpenPage();
 
   final _spots = CardSpots();
 
@@ -102,7 +109,7 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
   /// when set: it slides in as every page does, the cards flying from the
   /// pile to their places on it; back takes it away again (2.8).
   void _openChange(int? choice) {
-    if (_changeRoute?.isActive ?? false) return;
+    if (_change.isOpen) return;
     final boxes = _spots.boxes(context, "overview");
     final route = MaterialPageRoute<void>(
       builder: (_) => Consumer(
@@ -115,38 +122,60 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
         ),
       ),
     );
-    _changeRoute = route;
-    _push(route).whenComplete(() {
-      if (_changeRoute == route) _changeRoute = null;
-    });
-    _carryBetweenPages(boxes, from: "overview", to: "change");
+    _openOver(_change, route, boxes, from: "overview", to: "change");
   }
 
   /// "Klaar" or back on "Kies wat je deelt": the page goes and its cards
   /// fly back into the pile. A swipe takes the page away under the finger,
   /// its cards with it.
   void _closeChange() {
-    final route = _changeRoute;
+    _closeOver(
+      _change,
+      () => _spots.boxes(context, "change"),
+      from: "change",
+      to: "overview",
+    );
+  }
+
+  /// Pushes [route] as [page], the cards at [boxes] on page [from] flying to
+  /// their places on page [to].
+  void _openOver(
+    _OpenPage page,
+    Route<void> route,
+    Map<String, Rect> boxes, {
+    required String from,
+    required String to,
+  }) {
+    page.route = route;
+    _push(route).whenComplete(() {
+      if (page.route == route) page.route = null;
+    });
+    _carryBetweenPages(boxes, from: from, to: to);
+  }
+
+  /// Takes [page] away when it is on top, the cards at [boxes] on page
+  /// [from] flying back to their places on page [to].
+  void _closeOver(
+    _OpenPage page,
+    Map<String, Rect> Function() boxes, {
+    required String from,
+    required String to,
+  }) {
+    final route = page.route;
     if (route == null || !route.isCurrent) return;
-    final boxes = _spots.boxes(context, "change");
+    final taken = boxes();
     route.navigator?.pop();
-    _carryBetweenPages(boxes, from: "change", to: "overview");
+    _carryBetweenPages(taken, from: from, to: to);
   }
 
   /// The cards at [boxes] on page [from] fly to their places on page [to]
-  /// while the pages slide, landing where those will be once they stop.
+  /// while the pages slide ([CardSpots.carryBetweenPages]).
   void _carryBetweenPages(
     Map<String, Rect> boxes, {
     required String from,
     required String to,
-  }) => _spots.carry(
-    context,
-    from: boxes,
-    page: to,
-    fromPage: from,
-    settled: true,
-    art: _artOf,
-  );
+  }) =>
+      _spots.carryBetweenPages(context, boxes, from: from, to: to, art: _artOf);
 
   @override
   void dispose() {
@@ -191,7 +220,7 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
 
   /// "Welk kaartje deel je?" or "Welke combinatie deel je?", while it is
   /// open over "Kies wat je deelt".
-  Route<void>? _choiceRoute;
+  final _choice = _OpenPage();
 
   /// Opens the choice page [page] for [choice] over "Kies wat je deelt": it
   /// slides in as every page does, the cards of that choice flying from
@@ -201,27 +230,24 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
     Widget Function(VoidCallback onDone) page, {
     DisclosureSlot? slot,
   }) {
-    if (_choiceRoute?.isActive ?? false) return;
+    if (_choice.isOpen) return;
     final boxes = _boxesOf(choice, "change", slot: slot);
     final route = MaterialPageRoute<void>(
       builder: (_) => page(() => _closeChoice(choice, slot: slot)),
     );
-    _choiceRoute = route;
-    _push(route).whenComplete(() {
-      if (_choiceRoute == route) _choiceRoute = null;
-    });
-    _carryBetweenPages(boxes, from: "change", to: "choice");
+    _openOver(_choice, route, boxes, from: "change", to: "choice");
   }
 
   /// The button or the back arrow of a choice page: it goes, and the cards
   /// [choice] shares now fly back to their places on "Kies wat je deelt". A
   /// swipe takes the page away under the finger, its cards with it.
   void _closeChoice(int choice, {DisclosureSlot? slot}) {
-    final route = _choiceRoute;
-    if (route == null || !route.isCurrent) return;
-    final boxes = _boxesOf(choice, "choice", slot: slot);
-    route.navigator?.pop();
-    _carryBetweenPages(boxes, from: "choice", to: "change");
+    _closeOver(
+      _choice,
+      () => _boxesOf(choice, "choice", slot: slot),
+      from: "choice",
+      to: "change",
+    );
   }
 
   /// Adds one of [ways] for [choice] in a sheet over its choice page (2.2):
@@ -232,7 +258,7 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
   /// out again, so the card has a place to land on.
   Future<void> _addFromChoice(int choice, List<AddWay> ways) async {
     if (ways.isEmpty) return;
-    final page = _choiceRoute;
+    final page = _choice.route;
     var added = false;
     void closePage() {
       if (page == null || !page.isActive) return;

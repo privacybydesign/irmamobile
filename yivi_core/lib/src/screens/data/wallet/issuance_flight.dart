@@ -54,6 +54,16 @@ class IssuanceFlight {
   /// How long the curtain takes to fade out.
   static const curtainFade = Duration(milliseconds: 460);
 
+  /// The page's colour over what is under the flight at [elapsed], lifting
+  /// in [curtainFade].
+  static Widget _curtain(YiviPalette palette, Duration elapsed) => ColoredBox(
+    color: palette.background.withValues(
+      alpha:
+          1 -
+          (elapsed.inMicroseconds / curtainFade.inMicroseconds).clamp(0.0, 1.0),
+    ),
+  );
+
   /// How the other cards slide down to make room.
   static const curve = YiviMotion.ease;
 
@@ -117,18 +127,7 @@ class IssuanceFlight {
       copyKey: const Key("issuance_flight_card"),
       copy: (context, frame) =>
           CredentialCardArt(credential: card, width: frame.size.width),
-      backdrop: curtain
-          ? (elapsed) => ColoredBox(
-              color: palette.background.withValues(
-                alpha:
-                    1 -
-                    (elapsed.inMicroseconds / curtainFade.inMicroseconds).clamp(
-                      0.0,
-                      1.0,
-                    ),
-              ),
-            )
-          : null,
+      backdrop: curtain ? (elapsed) => _curtain(palette, elapsed) : null,
       onTick: (elapsed) {
         final flight = state.value;
         if (flight != null && !flight.inserted && elapsed >= insertAt) {
@@ -159,9 +158,7 @@ class IssuanceFlight {
         : received.indexWhere((c) => c.credentialId == first.credentialId);
     if (i < 0 || i >= received.length || i >= sources.length) return false;
     // Before the tab changes: where the other cards lie now.
-    final overlay =
-        Overlay.of(context, rootOverlay: true).context.findRenderObject()
-            as RenderBox?;
+    final overlay = Flight.overlayBox(context);
     final others = [
       if (overlay != null && overlay.hasSize)
         for (final (j, c) in received.indexed)
@@ -199,16 +196,7 @@ class IssuanceFlight {
         curve: Curves.linear,
         z: -100,
         copy: (_, _) => const SizedBox.shrink(),
-        backdrop: (elapsed) => ColoredBox(
-          color: palette.background.withValues(
-            alpha:
-                1 -
-                (elapsed.inMicroseconds / curtainFade.inMicroseconds).clamp(
-                  0.0,
-                  1.0,
-                ),
-          ),
-        ),
+        backdrop: (elapsed) => _curtain(palette, elapsed),
       );
     }
     final slots = CardSlots.of(context);
@@ -235,11 +223,7 @@ class IssuanceFlight {
     int n,
   ) {
     Rect? place() {
-      for (final view in const [
-        CardSlotView.stack,
-        CardSlotView.list,
-        CardSlotView.grid,
-      ]) {
+      for (final view in CardSlots.dataViews) {
         if (slots.rectOf(card.hash, view) case final rect?) return rect;
       }
       return null;

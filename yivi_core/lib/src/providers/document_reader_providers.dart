@@ -4,84 +4,51 @@ import "package:vcmrtd/vcmrtd.dart";
 
 import "../models/mrz.dart";
 
+/// The reader of a passport's or ID card's chip (they share their data
+/// groups, so one parser): PACE always, and BAC as well when [bac].
+DocumentReader<PassportData> _passportLikeReader(
+  ScannedDatedMrz mrz, {
+  required bool bac,
+}) {
+  final nfc = NfcProvider();
+  final dgReader = DataGroupReader(
+    nfc,
+    DF1.PassportAID,
+    bacAccessKey: bac
+        ? DBAKey(mrz.documentNumber, mrz.dateOfBirth, mrz.dateOfExpiry)
+        : null,
+    paceAccessKey: DBAKey(
+      mrz.documentNumber,
+      mrz.dateOfBirth,
+      mrz.dateOfExpiry,
+      paceMode: true,
+    ),
+  );
+  return DocumentReader(
+    documentParser: PassportParser(),
+    dataGroupReader: dgReader,
+    nfc: nfc,
+    config: DocumentReaderConfig(
+      readIfAvailable: {.dg1, .dg2, .dg11, .dg15},
+      // The NFC screen offers a button to carry on when iOS ends the session.
+      askToResumeAfterSessionEnded: true,
+    ),
+  );
+}
+
 final idCardReaderProvider = NotifierProvider.autoDispose
     .family<
       DocumentReader<PassportData>,
       DocumentReaderState,
       ScannedIdCardMrz
-    >((mrz) {
-      final nfc = NfcProvider();
-
-      // ID-cards are always PACE
-      final accessKey = DBAKey(
-        mrz.documentNumber,
-        mrz.dateOfBirth,
-        mrz.dateOfExpiry,
-        paceMode: true,
-      );
-
-      final dgReader = DataGroupReader(
-        nfc,
-        DF1.PassportAID,
-        paceAccessKey: accessKey,
-      );
-
-      // ID-cards have the exact same data groups as passports, so we'll just use the same parser
-      final parser = PassportParser();
-      final docReader = DocumentReader(
-        documentParser: parser,
-        dataGroupReader: dgReader,
-        nfc: nfc,
-        config: DocumentReaderConfig(
-          readIfAvailable: {.dg1, .dg2, .dg11, .dg15},
-          // The NFC screen offers a button to carry on when iOS ends the session.
-          askToResumeAfterSessionEnded: true,
-        ),
-      );
-
-      return docReader;
-    });
+    >((mrz) => _passportLikeReader(mrz, bac: false)); // ID cards: PACE only
 
 final passportReaderProvider = NotifierProvider.autoDispose
     .family<
       DocumentReader<PassportData>,
       DocumentReaderState,
       ScannedPassportMrz
-    >((mrz) {
-      final nfc = NfcProvider();
-      final bacAccessKey = DBAKey(
-        mrz.documentNumber,
-        mrz.dateOfBirth,
-        mrz.dateOfExpiry,
-      );
-
-      final paceAccessKey = DBAKey(
-        mrz.documentNumber,
-        mrz.dateOfBirth,
-        mrz.dateOfExpiry,
-        paceMode: true,
-      );
-
-      final dgReader = DataGroupReader(
-        nfc,
-        DF1.PassportAID,
-        bacAccessKey: bacAccessKey,
-        paceAccessKey: paceAccessKey,
-      );
-      final parser = PassportParser();
-      final docReader = DocumentReader(
-        documentParser: parser,
-        dataGroupReader: dgReader,
-        nfc: nfc,
-        config: DocumentReaderConfig(
-          readIfAvailable: {.dg1, .dg2, .dg11, .dg15},
-          // The NFC screen offers a button to carry on when iOS ends the session.
-          askToResumeAfterSessionEnded: true,
-        ),
-      );
-
-      return docReader;
-    });
+    >((mrz) => _passportLikeReader(mrz, bac: true));
 
 final drivingLicenceReaderProvider = NotifierProvider.autoDispose
     .family<

@@ -230,9 +230,7 @@ class SessionPinPage extends ConsumerWidget {
     final type = state?.type ?? SessionType.issuance;
     return SessionPinEntryScreen(
       inSheet: inSheet,
-      title: type == SessionType.issuance
-          ? "issuance.title"
-          : "disclosure.title",
+      title: sessionTitleKey(type),
       detail: state == null
           ? null
           : _sessionPinDetail(

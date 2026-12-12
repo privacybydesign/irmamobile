@@ -236,12 +236,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
 
   /// The chip read on the stage, if the flow is that far.
   static ChipRead? _chipRead(DocumentFlowState flow) =>
-      switch (flow.stack.lastWhere((s) => s.onStage)) {
-        ChipStep(:final read) ||
-        PreparingStep(:final read) ||
-        FaceIntroStep(:final read) => read,
-        _ => null,
-      };
+      flow.stack.lastWhere((s) => s.onStage).chipRead;
 
   /// The page of the flow's step on the stage, and for the chip where its
   /// read is ([chip]).
@@ -754,14 +749,12 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     double mx(double a, double b) => a + (b - a) * rk;
     const k = StageScene.unitsPerPoint;
     final p = pose();
-    final float = _still ? 0.0 : math.sin(_now / 1000) * 2.4 * p[Pose.flt];
+    final float = _still ? 0.0 : floatAt(_now, p[Pose.flt]);
     final c = scene.ringAt(p, float);
     final rest = _ringRest(_size);
     final d0 = c.diameter / k;
-    final reading = p[Pose.rd] > 0.5;
     final ok = clamp01(p[Pose.ok]);
-    var percent = reading ? clamp01(1 - ok * 2) : 0.0;
-    var waves = reading || ok > 0 ? 0.0 : 1.0;
+    var (:waves, :percent) = ringFill(p);
     if (_move?.kind == _MoveKind.ringOut) {
       // Emptying on the way: one after the other, never on top.
       final rd = p[Pose.rd];
@@ -917,11 +910,24 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
 
   String get _doc => widget.type.keySegment;
 
+  /// The document's name and the device's, in the words.
+  String get _name => context.tr(widget.type.nameKey);
+  String get _deviceWord =>
+      context.tr("document_flow.stage.device.${_device.name}");
+
+  /// [painter] over the whole stage, repainted each frame: on its own
+  /// layer, so the words and the buttons are not.
+  static Widget _paintLayer(CustomPainter painter) => Positioned.fill(
+    child: RepaintBoundary(
+      child: IgnorePointer(child: CustomPaint(painter: painter)),
+    ),
+  );
+
   /// The title and the line under it, in step with the picture.
   (String, String) _wordsFor(StageScene scene) {
     final to = _move?.to ?? page;
-    final device = context.tr("document_flow.stage.device.${_device.name}");
-    final name = context.tr(widget.type.nameKey);
+    final device = _deviceWord;
+    final name = _name;
     const k = "document_flow.stage";
     switch (to) {
       case StagePage.intro:
@@ -1061,12 +1067,12 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
       StagePage.intro => context.tr("$k.intro.$_doc.image_alt"),
       StagePage.camera => null,
       StagePage.chipIntro => context.tr("$k.chip.image_alt", {
-        "document": context.tr(widget.type.nameKey),
-        "device": context.tr("$k.device.${_device.name}"),
+        "document": _name,
+        "device": _deviceWord,
       }),
       StagePage.face => context.tr("$k.face.image_alt", {
-        "document": context.tr(widget.type.nameKey),
-        "device": context.tr("$k.device.${_device.name}"),
+        "document": _name,
+        "device": _deviceWord,
       }),
       _ => null,
     };
@@ -1080,6 +1086,15 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     VoidCallback idle(VoidCallback action) => () {
       if (_move == null && _fadingTo == null) action();
     };
+    // Cancel while the chip is read: back to the chip introduction.
+    final cancel = DocumentFlowButton(
+      key: const Key("document_flow_nfc_cancel"),
+      labelKey: "document_flow.cancel",
+      style: DocumentFlowButtonStyle.secondary,
+      onPressed: () => _onRead(
+        (read) => ref.read(documentIssuanceProvider(read).notifier).cancel(),
+      ),
+    );
     return switch (_move?.to ?? page) {
       StagePage.intro => [
         DocumentFlowButton(
@@ -1134,27 +1149,9 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
                 .resumeAfterSessionEnded();
           }),
         ),
-        DocumentFlowButton(
-          key: const Key("document_flow_nfc_cancel"),
-          labelKey: "document_flow.cancel",
-          style: DocumentFlowButtonStyle.secondary,
-          onPressed: () => _onRead(
-            (read) =>
-                ref.read(documentIssuanceProvider(read).notifier).cancel(),
-          ),
-        ),
+        cancel,
       ],
-      StagePage.reading when _chip == NfcChipState.waitingForNfc => [
-        DocumentFlowButton(
-          key: const Key("document_flow_nfc_cancel"),
-          labelKey: "document_flow.cancel",
-          style: DocumentFlowButtonStyle.secondary,
-          onPressed: () => _onRead(
-            (read) =>
-                ref.read(documentIssuanceProvider(read).notifier).cancel(),
-          ),
-        ),
-      ],
+      StagePage.reading when _chip == NfcChipState.waitingForNfc => [cancel],
       _ => [],
     };
   }
@@ -1435,20 +1432,8 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
                     ),
                   ),
                 ),
-                Positioned.fill(
-                  // Repainted each frame: on its own layer, so the words and
-                  // the buttons are not.
-                  child: RepaintBoundary(
-                    child: IgnorePointer(
-                      child: CustomPaint(
-                        painter: StagePanelPainter(
-                          _panel,
-                          front: false,
-                          repaint: _frame,
-                        ),
-                      ),
-                    ),
-                  ),
+                _paintLayer(
+                  StagePanelPainter(_panel, front: false, repaint: _frame),
                 ),
                 if (cameraUp && _panelRest != null)
                   Positioned.fromRect(
@@ -1465,35 +1450,11 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
                       ),
                     ),
                   ),
-                Positioned.fill(
-                  // Repainted each frame: on its own layer, so the words and
-                  // the buttons are not.
-                  child: RepaintBoundary(
-                    child: IgnorePointer(
-                      child: CustomPaint(
-                        painter: StagePanelPainter(
-                          _panel,
-                          front: true,
-                          repaint: _frame,
-                        ),
-                      ),
-                    ),
-                  ),
+                _paintLayer(
+                  StagePanelPainter(_panel, front: true, repaint: _frame),
                 ),
-                Positioned.fill(
-                  // Repainted each frame: on its own layer, so the words and
-                  // the buttons are not.
-                  child: RepaintBoundary(
-                    child: IgnorePointer(
-                      child: CustomPaint(
-                        painter: StageRingPainter(
-                          _ring,
-                          look: look,
-                          repaint: _frame,
-                        ),
-                      ),
-                    ),
-                  ),
+                _paintLayer(
+                  StageRingPainter(_ring, look: look, repaint: _frame),
                 ),
                 if (page == StagePage.reading && _reads && _move == null)
                   Positioned.fromRect(
@@ -1520,13 +1481,8 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
                       type: widget.type,
                       device: _device,
                       text: _chip == NfcChipState.reconnecting
-                          ? _reposition(context.tr(widget.type.nameKey))
-                          : _reminder(
-                              context.tr(widget.type.nameKey),
-                              context.tr(
-                                "document_flow.stage.device.${_device.name}",
-                              ),
-                            ),
+                          ? _reposition(_name)
+                          : _reminder(_name, _deviceWord),
                     ),
                   ),
                 if (label != null)
@@ -1562,15 +1518,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
                 else
                   Positioned(left: 0, right: 0, top: 0, child: wordsWidget),
                 // The face check's dark cover, over everything on the page.
-                Positioned.fill(
-                  child: RepaintBoundary(
-                    child: IgnorePointer(
-                      child: CustomPaint(
-                        painter: StageCoverPainter(_cover, repaint: _frame),
-                      ),
-                    ),
-                  ),
-                ),
+                _paintLayer(StageCoverPainter(_cover, repaint: _frame)),
               ],
             ),
           ),

@@ -1567,6 +1567,7 @@
       }
     },
     "and": " en ",
+    "another": "Ander(e) {name}",
     "optional": {
       "chip": "Niet verplicht",
       "hint_one": "Je kunt nog één ding delen als je wil",

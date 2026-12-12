@@ -393,24 +393,13 @@ IssueSuccessOffer firstCardOffer(
   BuildContext context, {
   required VoidCallback onSecure,
   required VoidCallback onNotNow,
-}) => (
+}) => _secureOffer(
+  context,
   title: context.tr("secure.offer.title"),
   text: context.tr("secure.offer.text"),
-  reasons: [
-    (Icons.phonelink_lock_rounded, context.tr("secure.reason.block")),
-    (Icons.history_rounded, context.tr("secure.reason.activity")),
-    (Icons.mail_outline_rounded, context.tr("secure.reason.minute")),
-  ],
-  action: SheetAction(
-    key: const Key("secure_offer_secure"),
-    label: context.tr("secure.offer.secure"),
-    onTap: onSecure,
-  ),
-  later: SheetAction(
-    key: const Key("secure_offer_not_now"),
-    label: context.tr("secure.offer.not_now"),
-    onTap: onNotNow,
-  ),
+  third: (Icons.mail_outline_rounded, context.tr("secure.reason.minute")),
+  onSecure: onSecure,
+  onNotNow: onNotNow,
 );
 
 /// The offer for an e-mail card just added (C): use this address.
@@ -419,13 +408,32 @@ IssueSuccessOffer emailCardOffer(
   Credential card, {
   required VoidCallback onSecure,
   required VoidCallback onNotNow,
-}) => (
+}) => _secureOffer(
+  context,
   title: context.tr("secure.offer.with_title"),
   text: context.tr("secure.offer.with_text", {"email": _emailAddressOf(card)}),
+  third: (Icons.verified_outlined, context.tr("secure.reason.no_code")),
+  onSecure: onSecure,
+  onNotNow: onNotNow,
+);
+
+/// An offer to secure the app with [title] and [text]: blocking it and its
+/// activity as the first two reasons, [third] as the last; Secure and Not
+/// now.
+IssueSuccessOffer _secureOffer(
+  BuildContext context, {
+  required String title,
+  required String text,
+  required (IconData, String) third,
+  required VoidCallback onSecure,
+  required VoidCallback onNotNow,
+}) => (
+  title: title,
+  text: text,
   reasons: [
     (Icons.phonelink_lock_rounded, context.tr("secure.reason.block")),
     (Icons.history_rounded, context.tr("secure.reason.activity")),
-    (Icons.verified_outlined, context.tr("secure.reason.no_code")),
+    third,
   ],
   action: SheetAction(
     key: const Key("secure_offer_secure"),

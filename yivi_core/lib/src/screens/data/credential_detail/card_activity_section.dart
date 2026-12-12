@@ -37,9 +37,7 @@ class CardActivitySection extends ConsumerWidget {
     final palette = YiviPalette.of(context);
     final activity = ref.watch(cardActivityProvider(credential.hash)).value;
     final entries = activity?.entries ?? const <LogInfo>[];
-    final issued = credential.issuanceDate == null
-        ? null
-        : DateTime.fromMillisecondsSinceEpoch(credential.issuanceDate! * 1000);
+    final issued = credential.issuedAt;
 
     String summary() {
       final a = activity!;
@@ -217,7 +215,7 @@ void _askActivityTab(BuildContext context, WidgetRef ref, ActivityQuery query) {
 
 /// The card transition the details are part of, if they are.
 CardTransition? _openCard(BuildContext context) =>
-    CardTransitionScope.maybeOf(context)?.current.value;
+    CardTransitionScope.currentOf(context);
 
 /// Opens [log] as a page over the card: it slides in from the side, with
 /// back (to the card) at the left and close (the card too) at the right.

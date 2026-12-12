@@ -1,5 +1,6 @@
 import "package:flutter/foundation.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
+import "package:flutter_riverpod/misc.dart" show ProviderOrFamily;
 import "package:vcmrtd/vcmrtd.dart" show DocumentType;
 
 import "../../../data/irma_repository.dart";
@@ -165,6 +166,9 @@ final class IssueFlowState {
 
   /// The PIN page is shown: asked for now, or kept under "Success".
   bool get pinShown => stack.any((s) => s is PinStep);
+
+  /// A session taken without a type picked first (a scanned QR).
+  bool get takenSession => standalone && adding == null;
 
   /// An issuance is in the sheet: started, or finished on "Success".
   bool get hasSession => sessionId != null || added != null;
@@ -350,12 +354,17 @@ class IssueFlowController extends Notifier<IssueFlowState>
       if (!closing) return;
       if (s.opened) launcher?.clearInAppLaunches();
       if (s.contact != null) {
-        container
-          ..invalidate(contactIssuanceProvider(ContactFlow.email))
-          ..invalidate(contactIssuanceProvider(ContactFlow.phone))
-          ..invalidate(contactIssuanceProvider(ContactFlow.linkEmail));
+        _forgetContacts(container.invalidate);
       }
     });
+  }
+
+  /// Ends the e-mail and phone steps, with [invalidate] of the provider or
+  /// of its container.
+  static void _forgetContacts(void Function(ProviderOrFamily) invalidate) {
+    for (final flow in ContactFlow.values) {
+      invalidate(contactIssuanceProvider(flow));
+    }
   }
 
   /// Sets [next] and follows its issuance, if it has another one.
@@ -517,7 +526,7 @@ class IssueFlowController extends Notifier<IssueFlowState>
         _repo.sessions.dismissSession(sessionId);
       case IssueSessionStep(:final sessionId):
         _repo.sessions.dismissSession(sessionId);
-        if (s.standalone && s.adding == null) return;
+        if (s.takenSession) return;
         _set(_forget(s));
         _backToChip();
       case DocumentStepPage():
@@ -556,10 +565,7 @@ class IssueFlowController extends Notifier<IssueFlowState>
     _hosts.unregister(this);
     if (s.opened) _launcher.clearInAppLaunches();
     if (s.contact != null) {
-      ref
-        ..invalidate(contactIssuanceProvider(ContactFlow.email))
-        ..invalidate(contactIssuanceProvider(ContactFlow.phone))
-        ..invalidate(contactIssuanceProvider(ContactFlow.linkEmail));
+      _forgetContacts(ref.invalidate);
     }
     _set(_clearSteps(_forget(s)));
   }
@@ -629,16 +635,10 @@ class IssueFlowController extends Notifier<IssueFlowState>
     if (previous != null && previous != sessionId) {
       repo.sessions.dismissSession(previous);
     }
+    final forgotten = _forget(s);
     _set(
-      s.copyWith(
-        stack: [
-          ..._below<IssueSessionStep>(s.stack),
-          IssueSessionStep(sessionId),
-        ],
-        granted: false,
-        lastOffer: () => null,
-        txCode: () => null,
-        txCodeGone: false,
+      forgotten.copyWith(
+        stack: [...forgotten.stack, IssueSessionStep(sessionId)],
       ),
     );
   }
@@ -704,7 +704,7 @@ class IssueFlowController extends Notifier<IssueFlowState>
     if (next is SessionDismissed) {
       if (previous is SessionDismissed) return;
       _set(_forget(s));
-      if (s.standalone && s.adding == null) {
+      if (s.takenSession) {
         _sheet?.onSessionEnded();
         return;
       }
@@ -731,7 +731,7 @@ class IssueFlowController extends Notifier<IssueFlowState>
           _overSheet = false;
           if (!ref.mounted) return;
           _set(_forget(state));
-          if (state.standalone && state.adding == null) {
+          if (state.takenSession) {
             _sheet?.onSessionEnded();
           }
         });
@@ -740,7 +740,7 @@ class IssueFlowController extends Notifier<IssueFlowState>
       case SessionPairing() || SessionShare():
         _set(_forget(state));
         _sheet?.handOver(next.state!.id);
-        if (s.standalone && s.adding == null) _sheet?.onSessionEnded();
+        if (s.takenSession) _sheet?.onSessionEnded();
       // The offer and OpenID4VCI's own steps are pages of the sheet.
       case _:
     }

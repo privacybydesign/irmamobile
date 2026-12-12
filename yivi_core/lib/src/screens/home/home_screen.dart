@@ -103,7 +103,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   CardTransition? _openCard(BuildContext context) =>
-      CardTransitionScope.maybeOf(context)?.current.value;
+      CardTransitionScope.currentOf(context);
 
   /// The open card, in the pane of the tab it opened from, and its
   /// transition ended: the layout has a pane now (the phone turned).

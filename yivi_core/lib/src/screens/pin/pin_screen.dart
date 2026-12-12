@@ -164,7 +164,7 @@ class _PinScreenState extends ConsumerState<PinScreen>
     // itself says whether it holds: the auto-scan must not fire then.
     final blocked = blockedFor != null
         ? blockedFor.inSeconds > 0
-        : blockedUntil != null && DateTime.now().isBefore(blockedUntil);
+        : pinBlockedAt(blockedUntil);
 
     final biometricAvailable =
         ref.watch(biometricAvailableProvider).value ?? false;

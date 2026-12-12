@@ -1,5 +1,12 @@
+import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../../models/credential.dart";
+import "../../../models/session_state.dart";
+import "../../../providers/last_shared_provider.dart";
+import "../../../providers/session_state_provider.dart";
+import "../../../providers/session_user_choices_provider.dart";
+import "../../../providers/wallet_cards_provider.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
@@ -9,7 +16,37 @@ import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/layout/fill_scroll_view.dart";
 import "../layout/session_layout.dart";
 import "../layout/session_scaffold.dart";
+import "../models/disclosure_plan_view.dart";
 import "flow_bar.dart";
+
+/// What a choice page reads of its request: choice [choice] of session
+/// [sessionId], with what is picked and the cards in the app. Null while
+/// the session or the choice is not there.
+({
+  DisclosurePlan plan,
+  DisclosureChoice choice,
+  DisclosureSelection selection,
+  SharesOf sharesOf,
+  List<Credential> wallet,
+  String requestor,
+  bool signing,
+})?
+choiceContextOf(WidgetRef ref, int sessionId, int choice) {
+  final session = ref.watch(sessionStateProvider(sessionId)).value;
+  final plan = session?.disclosurePlan;
+  if (session == null || plan == null || choice >= plan.choices.length) {
+    return null;
+  }
+  return (
+    selection: ref.watch(disclosureSelectionProvider(sessionId)),
+    sharesOf: ref.watch(sharesOfProvider(sessionId)),
+    wallet: ref.watch(walletCardsProvider),
+    requestor: session.requestor.name,
+    signing: session.type == SessionType.signature,
+    plan: plan,
+    choice: plan.choices[choice],
+  );
+}
 
 /// The button at the bottom of a choice page (2.1): "Kies" applies what is
 /// picked, "Klaar" where several are ticked or nothing can be picked.

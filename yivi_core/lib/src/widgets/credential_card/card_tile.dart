@@ -101,6 +101,6 @@ class CardTile extends StatelessWidget {
     );
     // Values in it pin their path under the page's bar.
     if (body.isEmpty) return tile;
-    return PinnedPathFrame(radius: YiviCorners.cardRadius, child: tile);
+    return PinnedPathFrame(child: tile);
   }
 }

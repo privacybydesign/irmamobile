@@ -113,6 +113,33 @@ class PinEntry extends ConsumerStatefulWidget {
     this.onForgotPin,
   });
 
+  /// A new PIN ([chosen] null, after [previous] when it replaces one), then
+  /// the same again on the same screen: the chosen one to [onChosen], the
+  /// same again to [onConfirmed], another to [onMismatch]. [seal] and
+  /// [againFieldWrapper] as for [ConfirmEntry].
+  factory PinEntry.newPin({
+    Key? key,
+    required String? chosen,
+    required ValueChanged<String> onChosen,
+    required ValueChanged<String> onConfirmed,
+    required VoidCallback onMismatch,
+    String previous = "",
+    bool seal = false,
+    Widget Function(Widget field)? againFieldWrapper,
+  }) => PinEntry(
+    key: key,
+    mode: chosen == null
+        ? ChooseEntry(previous: previous)
+        : ConfirmEntry(
+            chosen: chosen,
+            instructionKey: "choose_pin.again",
+            onMismatch: onMismatch,
+            seal: seal,
+            againFieldWrapper: againFieldWrapper,
+          ),
+    onSubmit: chosen == null ? onChosen : onConfirmed,
+  );
+
   final PinEntryMode mode;
   final ValueChanged<String> onSubmit;
   final PinFeedback feedback;

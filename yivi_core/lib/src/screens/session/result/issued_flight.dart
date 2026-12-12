@@ -33,9 +33,7 @@ class IssuedFlight {
   /// them is not on screen.
   static void capture(BuildContext context, List<GlobalKey> cards) {
     _captured = null;
-    final overlay =
-        Overlay.of(context, rootOverlay: true).context.findRenderObject()
-            as RenderBox?;
+    final overlay = Flight.overlayBox(context);
     if (overlay == null || !overlay.hasSize) return;
     final found = <({GlobalKey key, Rect rect, double turn})>[];
     for (final key in cards) {
@@ -60,9 +58,7 @@ class IssuedFlight {
     final captured = _captured;
     _captured = null;
     if (captured == null || captured.length != places.length) return const {};
-    final overlay =
-        Overlay.of(context, rootOverlay: true).context.findRenderObject()
-            as RenderBox?;
+    final overlay = Flight.overlayBox(context);
     if (overlay == null) return const {};
     final flying = <GlobalKey>{};
     final stagger = staggerFor(places.length);
@@ -86,10 +82,7 @@ class IssuedFlight {
         delay: _wait + stagger * n,
         hide: [pair.to.key, pair.from.key],
         z: 8 + pair.to.z,
-        copy: (context, frame) => SizedBox.fromSize(
-          size: frame.size,
-          child: FittedBox(fit: BoxFit.fill, child: pair.to.picture),
-        ),
+        copy: Flight.filled(pair.to.picture),
       );
       if (flies) flying.add(pair.to.key);
     }

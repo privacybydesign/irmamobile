@@ -6,6 +6,7 @@ import "package:material_ui/material_ui.dart";
 import "../../theme/yivi_tone.dart";
 import "../../util/i18n.dart";
 import "../../widgets/bars/action_bar.dart";
+import "../../widgets/feedback/status_body.dart";
 import "../../widgets/feedback/status_screen.dart";
 
 /// Shown instead of the app while the device has no screen lock. There is no way
@@ -34,14 +35,6 @@ class DeviceLockRequiredScreen extends StatelessWidget {
       canPop: false,
       child: StatusScreen(
         key: const Key("device_lock_required"),
-        icon: Icons.lock_outline_rounded,
-        tone: YiviTone.warning,
-        title: context.tr("device_lock_required.title"),
-        message: context.tr(
-          canOpenSettings
-              ? "device_lock_required.explanation_android"
-              : "device_lock_required.explanation_ios",
-        ),
         actions: ActionBar(
           key: const Key("device_lock_required_bottom_bar"),
           actions: [
@@ -57,12 +50,20 @@ class DeviceLockRequiredScreen extends StatelessWidget {
             ),
             if (skip != null)
               ActionBar.secondary(
-                label: context.tr(
-                  "device_lock_required.continue_anyway_debug",
-                ),
+                label: context.tr("device_lock_required.continue_anyway_debug"),
                 onTap: skip,
               ),
           ],
+        ),
+        body: StatusBody(
+          icon: Icons.lock_outline_rounded,
+          tone: YiviTone.warning,
+          title: context.tr("device_lock_required.title"),
+          message: context.tr(
+            canOpenSettings
+                ? "device_lock_required.explanation_android"
+                : "device_lock_required.explanation_ios",
+          ),
         ),
       ),
     );

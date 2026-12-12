@@ -126,6 +126,10 @@ String slotName(DisclosureSlot slot) =>
     slot.obtainable.firstOrNull?.name ??
     slot.id;
 
+/// The name of the card to add for [slot]: of what [addableFor] adds,
+/// else [slotName].
+String addName(DisclosureSlot slot) => addableFor(slot)?.name ?? slotName(slot);
+
 /// The issuer of [slot]'s kind, as for [slotName].
 TrustedParty? slotIssuer(DisclosureSlot slot) =>
     slot.candidates.firstOrNull?.issuer ?? slot.obtainable.firstOrNull?.issuer;
@@ -581,12 +585,7 @@ OtherValue? _otherValueOf(DisclosureChoice choice, List<Credential> wallet) {
           for (final asked in d.attributes) {
             final allowed = allowedValues(asked);
             if (allowed.isEmpty) continue;
-            final have = card.attributes.firstWhereOrNull(
-              (a) => const ListEquality<dynamic>().equals(
-                a.claimPath,
-                asked.claimPath,
-              ),
-            );
+            final have = attributeAt(card.attributes, asked.claimPath);
             if (have == null || allowed.any((v) => sameValue(have.value, v))) {
               continue;
             }
@@ -858,8 +857,7 @@ class NextAction {
 
   /// The names of what [way] still needs, joined by the screen with " + ".
   List<String> names(DisclosurePlan plan) => [
-    for (final slot in way?.todo ?? const <DisclosureSlot>[])
-      addableFor(slot)?.name ?? slotName(slot),
+    for (final slot in way?.todo ?? const <DisclosureSlot>[]) addName(slot),
   ];
 }
 
@@ -1391,6 +1389,12 @@ String inSentence(String name, {String? language}) {
       first != first.toLowerCase() && second == second.toLowerCase();
   return ordinary ? first.toLowerCase() + name.substring(1) : name;
 }
+
+/// The attribute of [attributes] at [claimPath], if there is one.
+Attribute? attributeAt(List<Attribute> attributes, List<dynamic> claimPath) =>
+    attributes.firstWhereOrNull(
+      (a) => const ListEquality<dynamic>().equals(a.claimPath, claimPath),
+    );
 
 /// Whether [a] holds the same value as [b] (type and content).
 bool sameValue(AttributeValue? a, AttributeValue b) =>

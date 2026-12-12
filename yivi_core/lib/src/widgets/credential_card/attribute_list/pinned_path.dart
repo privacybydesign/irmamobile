@@ -6,10 +6,12 @@ import "package:flutter/rendering.dart";
 import "package:flutter/scheduler.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
+import "../../../util/laid_out_box.dart";
 import "../../../util/scroll_to.dart";
 import "../../bars/app_bar.dart";
 import "../../sheet/sheet.dart";
@@ -30,7 +32,8 @@ import "../../sheet/sheet.dart";
 
 /// A white block (a card, the share screen's block of values) whose lists
 /// of values pin their path under the page's bar while it scrolls (see
-/// above). [radius] is the block's top corners, [color] its fill.
+/// above). [radius] is the block's top corners (a card's by default),
+/// [color] its fill.
 class PinnedPathFrame extends StatefulWidget {
   final BorderRadius radius;
   final Color? color;
@@ -38,7 +41,7 @@ class PinnedPathFrame extends StatefulWidget {
 
   const PinnedPathFrame({
     super.key,
-    required this.radius,
+    this.radius = YiviCorners.cardRadius,
     this.color,
     required this.child,
   });
@@ -175,13 +178,8 @@ class _PinnedPathFrameState extends State<PinnedPathFrame> {
 
   _Layout? _measure() {
     final scrollable = _scrollable;
-    final frame = context.findRenderObject();
-    if (scrollable == null ||
-        frame is! RenderBox ||
-        !frame.attached ||
-        !frame.hasSize) {
-      return null;
-    }
+    final frame = context.laidOutBox;
+    if (scrollable == null || frame == null) return null;
     // The bar's bottom: the status bar and the bar, or the top of the
     // scroll view where that is lower (a sheet, a pane under a bar).
     final viewport = scrollable.context.findRenderObject();
@@ -196,13 +194,9 @@ class _PinnedPathFrameState extends State<PinnedPathFrame> {
       rows: [
         for (final mark in _marks)
           if (mark.attached && mark.hasSize)
-            (
-              mark: mark,
-              top: mark.localToGlobal(Offset.zero, ancestor: frame).dy,
-              bottom:
-                  mark.localToGlobal(Offset.zero, ancestor: frame).dy +
-                  mark.size.height,
-            ),
+            if (mark.localToGlobal(Offset.zero, ancestor: frame).dy
+                case final top)
+              (mark: mark, top: top, bottom: top + mark.size.height),
       ],
     );
   }

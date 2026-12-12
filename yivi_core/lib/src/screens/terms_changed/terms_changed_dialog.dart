@@ -76,10 +76,7 @@ class _TermsChangedDialogState extends ConsumerState<_TermsChangedDialog> {
   Widget build(BuildContext context) {
     final prefs = ref.watch(preferencesProvider);
 
-    final isDutch = (context.lang) == "nl";
-    final termsUrl = isDutch
-        ? prefs.mostRecentTermsUrlNl
-        : prefs.mostRecentTermsUrlEn;
+    final termsUrl = prefs.termsUrlFor(context.lang);
 
     // `Navigator.of` (not GoRouter's `context.pop`) because the dialog
     // may be hosted in a local Navigator (e.g. `LockGate`'s overlay) that

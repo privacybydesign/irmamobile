@@ -450,10 +450,32 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
   /// The room under the PIN field for its line: two lines and the space
   /// above them.
   double _lineRoom(BuildContext context) =>
-      _lineGap + 2 * MediaQuery.textScalerOf(context).scale(20);
+      _lineGap + 2 * MediaQuery.textScalerOf(context).scale(_lineHeight);
 
   /// Between the PIN field and its line.
   static const double _lineGap = YiviSpace.x8;
+
+  /// The height of a line of the PIN field's line.
+  static const double _lineHeight = 20;
+
+  /// The PIN field's line of [kind]: grey for information, bold and coloured
+  /// for an error or a warning.
+  static TextStyle _lineStyle(YiviPalette palette, PinDetailKind kind) =>
+      palette
+          .body(
+            14,
+            weight: kind == PinDetailKind.info
+                ? FontWeight.w400
+                : FontWeight.w600,
+          )
+          .copyWith(
+            height: _lineHeight / 14,
+            color: switch (kind) {
+              PinDetailKind.info => palette.secondaryText,
+              PinDetailKind.error => palette.errorText,
+              PinDetailKind.warning => palette.warningText,
+            },
+          );
 
   /// Entering the chosen PIN again, on the same screen: the lock folds away,
   /// the title moves up and becomes the new one, the chosen PIN moves up out
@@ -546,12 +568,7 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
                           widget.againError!,
                           key: const Key("pin_again_error"),
                           textAlign: TextAlign.center,
-                          style: palette
-                              .body(14, weight: FontWeight.w600)
-                              .copyWith(
-                                height: 20 / 14,
-                                color: palette.errorText,
-                              ),
+                          style: _lineStyle(palette, PinDetailKind.error),
                         ),
                       ),
                     ),
@@ -810,19 +827,8 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
     if (line == null) return null;
     final (text, kind) = line;
     final palette = YiviPalette.of(context);
-    final color = switch (kind) {
-      PinDetailKind.info => palette.secondaryText,
-      PinDetailKind.error => palette.errorText,
-      PinDetailKind.warning => palette.warningText,
-    };
-    final style = palette
-        .body(
-          14,
-          weight: kind == PinDetailKind.info
-              ? FontWeight.w400
-              : FontWeight.w600,
-        )
-        .copyWith(height: 20 / 14, color: color);
+    final style = _lineStyle(palette, kind);
+    final color = style.color;
     final icon = kind == PinDetailKind.warning
         ? Icons.warning_amber_rounded
         : widget.detailClock

@@ -6,6 +6,7 @@ import "package:local_auth/local_auth.dart";
 import "../../../platform/privacy_screen.dart";
 import "../../../providers/irma_repository_provider.dart";
 import "../../../providers/preferences_provider.dart";
+import "pin_countdown_provider.dart";
 import "pin_unlock_provider.dart";
 
 /// The local_auth entry point, behind a provider so tests can override it.
@@ -116,8 +117,7 @@ class BiometricService {
   /// the lock screen's own PIN pad just got.
   bool _blocked() {
     if (_ref.read(appLockProvider).isBlocked) return true;
-    final until = _ref.read(pinUnlockProvider).blockedUntil;
-    return until != null && DateTime.now().isBefore(until);
+    return pinBlockedAt(_ref.read(pinUnlockProvider).blockedUntil);
   }
 
   /// Turns biometric unlock on once the user confirmed it with a biometric

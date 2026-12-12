@@ -1,5 +1,10 @@
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
+/// Whether a PIN block until [until] is in force now, read from the clock
+/// (no countdown).
+bool pinBlockedAt(DateTime? until) =>
+    until != null && DateTime.now().isBefore(until);
+
 /// Time left until [until], once a second; zero when it is null or past.
 /// For a PIN block: the lock screen's and a session's.
 final pinCountdownProvider = StreamProvider.autoDispose

@@ -51,3 +51,40 @@ void enterPlane(Canvas canvas, Matrix4 transform) {
       ..[15] = 1,
   );
 }
+
+/// From a point in the space of [transform] to the picture: the plane's
+/// 2D place of a 3D point (no perspective, as [enterPlane]).
+Offset Function(double x, double y, double z) projector(Matrix4 transform) {
+  final s = transform.storage;
+  return (x, y, z) => Offset(
+    s[0] * x + s[4] * y + s[8] * z + s[12],
+    s[1] * x + s[5] * y + s[9] * z + s[13],
+  );
+}
+
+/// How far a thing that floats is up at [ms] of the clock, for a float of
+/// [strength] ([Pose.flt]); [phase] sets it apart from the others.
+double floatAt(double ms, double strength, [double phase = 0]) =>
+    math.sin(ms / 1000 + phase) * 2.4 * strength;
+
+/// The size of a check that pops in as [k] goes from 0 to 1: a little over
+/// its size on the way.
+double checkPop(double k) => 0.5 + 0.5 * k + 0.15 * math.sin(math.pi * k);
+
+/// Paints with [paint] at [alpha]: on a layer over [bounds] only while it
+/// fades.
+void paintFaded(
+  Canvas canvas,
+  Rect bounds,
+  double alpha,
+  void Function() paint,
+) {
+  if (alpha < 1) {
+    canvas.saveLayer(
+      bounds,
+      Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: alpha),
+    );
+  }
+  paint();
+  if (alpha < 1) canvas.restore();
+}

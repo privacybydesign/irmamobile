@@ -52,14 +52,8 @@ class PrivacyScreen {
 
   /// Sets the text of the cover shown while the screen is recorded or shared.
   /// Only iOS has such a cover: Android keeps the app out of a capture itself.
-  static Future<void> setCaptureCoverText(String text) async {
-    if (defaultTargetPlatform != TargetPlatform.iOS) return;
-    try {
-      await _channel.invokeMethod("setCaptureCoverText", text);
-    } on MissingPluginException {
-      // No native side, as in a test: there is no cover to label.
-    }
-  }
+  static Future<void> setCaptureCoverText(String text) =>
+      _invokeOnIos("setCaptureCoverText", text);
 
   /// Takes away the cover iOS holds over the app from the moment it goes to
   /// the background until it is back and has drawn itself again. Without the
@@ -69,23 +63,20 @@ class PrivacyScreen {
   /// Called once the first frames after the return are drawn; iOS takes the
   /// cover away as soon as one of them is on screen. Android has no cover:
   /// its surface is new on every return, so there is no old frame to show.
-  static Future<void> reveal() async {
-    if (defaultTargetPlatform != TargetPlatform.iOS) return;
-    try {
-      await _channel.invokeMethod("reveal");
-    } on MissingPluginException {
-      // No native side, as in a test: there is no cover to take away.
-    }
-  }
+  static Future<void> reveal() => _invokeOnIos("reveal");
 
   /// Sets the colour of that cover: the background of the lock screen, so the
   /// cover turns into the lock screen without a visible change.
-  static Future<void> setCoverColor(Color color) async {
+  static Future<void> setCoverColor(Color color) =>
+      _invokeOnIos("setCoverColor", color.toARGB32());
+
+  /// Calls [method] of the cover, which only iOS has.
+  static Future<void> _invokeOnIos(String method, [Object? argument]) async {
     if (defaultTargetPlatform != TargetPlatform.iOS) return;
     try {
-      await _channel.invokeMethod("setCoverColor", color.toARGB32());
+      await _channel.invokeMethod(method, argument);
     } on MissingPluginException {
-      // No native side, as in a test: there is no cover to colour.
+      // No native side, as in a test: there is no cover.
     }
   }
 

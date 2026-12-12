@@ -41,9 +41,7 @@ class CardSpots {
   /// The boxes of the cards on [page] that are on screen now, by hash: as
   /// they would lie unturned, around the same middle (see [_placeOf]).
   Map<String, Rect> boxes(BuildContext context, String page) {
-    final overlay =
-        Overlay.of(context, rootOverlay: true).context.findRenderObject()
-            as RenderBox?;
+    final overlay = Flight.overlayBox(context);
     if (overlay == null) return const {};
     final result = <String, Rect>{};
     for (final MapEntry(:key, :value) in _keys.entries) {
@@ -113,6 +111,23 @@ class CardSpots {
     return order;
   }
 
+  /// The cards at [boxes] on page [from] fly to their places on page [to]
+  /// while the pages slide, landing where those will be once they stop.
+  bool carryBetweenPages(
+    BuildContext context,
+    Map<String, Rect> boxes, {
+    required String from,
+    required String to,
+    required Credential? Function(String hash) art,
+  }) => carry(
+    context,
+    from: boxes,
+    page: to,
+    fromPage: from,
+    settled: true,
+    art: art,
+  );
+
   /// Flies the cards at [from] (boxes by hash, taken before the page
   /// changed) to their places on [page], which are hidden until they land.
   /// Their places on [fromPage] are hidden while they fly, so a card is
@@ -144,9 +159,7 @@ class CardSpots {
     Flight.hide(keys.values);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!context.mounted) return;
-      final overlay =
-          Overlay.of(context, rootOverlay: true).context.findRenderObject()
-              as RenderBox?;
+      final overlay = Flight.overlayBox(context);
       // On top of each other as they will lie where they land, so none
       // changes places as it is put down.
       final painted = overlay == null

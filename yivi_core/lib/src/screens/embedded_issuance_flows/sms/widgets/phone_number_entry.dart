@@ -20,6 +20,7 @@ import "../../../../util/after_frame.dart";
 import "../../../../util/i18n.dart";
 import "../../../../widgets/buttons/press_scale.dart";
 import "../../../../widgets/input/pill_text_field.dart";
+import "../../widgets/contact_widgets.dart";
 import "country_picker_sheet.dart";
 
 /// Alpha-2 codes of countries excluded from the phone number input. Most are
@@ -77,27 +78,18 @@ const excludedSmsCountryCodes = {
 /// neighbours first, unsupported countries left out). The number is
 /// formatted as it is typed, filled in with the number typed before (when
 /// coming back from the code), and [onValidChanged] follows whether it is a
-/// valid number. The contact step of the sheet shows it.
+/// valid number. The contact step of the sheet shows it. The keyboard's
+/// return key ([onSubmitted]) is missing from the phone pad on iOS.
 ///
 /// [PhoneNumberEntryState.submittable] returns the number to send the code
 /// to (international format), or null while it is not valid.
-class PhoneNumberEntry extends StatefulWidget {
-  final FocusNode focusNode;
-  final ValueChanged<bool> onValidChanged;
-
-  /// The keyboard's return key ("Next"): the step's way on. The phone pad
-  /// has none on iOS; elsewhere it does.
-  final VoidCallback onSubmitted;
-
-  /// The number typed before, when coming back from the code.
-  final String initial;
-
+class PhoneNumberEntry extends ContactEntry {
   const PhoneNumberEntry({
     super.key,
-    required this.focusNode,
-    required this.onValidChanged,
-    required this.onSubmitted,
-    required this.initial,
+    required super.focusNode,
+    required super.onValidChanged,
+    required super.onSubmitted,
+    required super.initial,
   });
 
   @override

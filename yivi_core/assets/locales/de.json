@@ -1567,6 +1567,7 @@
       }
     },
     "and": " und ",
+    "another": "Andere Karte „{name}“",
     "optional": {
       "chip": "Nicht erforderlich",
       "hint_one": "Du kannst noch eine Sache teilen, wenn du willst",

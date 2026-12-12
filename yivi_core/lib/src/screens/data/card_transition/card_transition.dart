@@ -4,6 +4,7 @@ import "package:flutter/scheduler.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../theme/yivi_motion.dart";
+import "../../../util/laid_out_box.dart";
 
 import "card_origin.dart";
 import "card_slots.dart";
@@ -246,9 +247,7 @@ class CardTransition extends ChangeNotifier {
   /// The details' list ([detailsScroll]) on screen, when it is laid out.
   RenderBox? get _listBox {
     if (!detailsScroll.hasClients) return null;
-    final box = detailsScroll.position.context.notificationContext
-        ?.findRenderObject();
-    return box is RenderBox && box.attached && box.hasSize ? box : null;
+    return detailsScroll.position.context.notificationContext.laidOutBox;
   }
 
   /// The card in the details' list scrolled to its top, in the list's own
@@ -256,10 +255,9 @@ class CardTransition extends ChangeNotifier {
   Rect? _cardInList;
 
   void _measureCardInList() {
-    final card = cardKey.currentContext?.findRenderObject();
+    final card = cardKey.currentContext.laidOutBox;
     final list = _listBox;
-    if (card is! RenderBox || !card.attached || !card.hasSize) return;
-    if (list == null) return;
+    if (card == null || list == null) return;
     final position = detailsScroll.position;
     _cardInList = MatrixUtils.transformRect(
       card.getTransformTo(list),
@@ -428,8 +426,8 @@ class CardTransition extends ChangeNotifier {
         ..start();
       return notifyListeners();
     }
-    final card = cardKey.currentContext?.findRenderObject();
-    final built = card is RenderBox && card.attached && card.hasSize;
+    final card = cardKey.currentContext.laidOutBox;
+    final built = card != null;
     if (built) _measureCardInList();
     // Scrolled so far down that the list dropped the card: it is where it
     // is at the top of the details, that far up.
@@ -449,9 +447,8 @@ class CardTransition extends ChangeNotifier {
       _detailsCard =
           _cardOnScreen(scrolled) ?? snapshot.target.translate(0, -scrolled);
     } else if (_phase == TransitionPhase.open) {
-      card as RenderBox;
       _detailsCard = MatrixUtils.transformRect(
-        card.getTransformTo(null),
+        card!.getTransformTo(null),
         Offset.zero & card.size,
       );
       scroll = Scrollable.maybeOf(cardKey.currentContext!)?.position;
@@ -646,6 +643,10 @@ class CardTransitionScope extends InheritedWidget {
 
   static CardTransitionsState? maybeOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<CardTransitionScope>()?.state;
+
+  /// The card transition running now, if any.
+  static CardTransition? currentOf(BuildContext context) =>
+      maybeOf(context)?.current.value;
 
   @override
   bool updateShouldNotify(CardTransitionScope oldWidget) =>

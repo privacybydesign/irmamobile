@@ -133,12 +133,16 @@ class _LeafContent extends StatelessWidget {
   }
 
   Color _valueColor(BuildContext context, AttributeValue? val) {
-    if (node.mismatch) return YiviPalette.of(context).danger;
-    if (node.match) return YiviPalette.of(context).successTextInk;
-    if (!node.hasCompareTo) return AttributeColors.of(context).value;
-    return attributeValuesEqual(val, node.compareToValue)
-        ? YiviPalette.of(context).successTextInk
-        : YiviPalette.of(context).danger;
+    return comparedValueColor(
+      context,
+      node.mismatch
+          ? false
+          : node.match
+          ? true
+          : node.hasCompareTo
+          ? attributeValuesEqual(val, node.compareToValue)
+          : null,
+    );
   }
 
   Widget _buildValue(BuildContext context) {

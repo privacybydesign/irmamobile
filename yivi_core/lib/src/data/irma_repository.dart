@@ -446,8 +446,8 @@ Future<SessionPointer> createTestSession(
     throw "Status ${response.statusCode}: $responseBody";
   }
 
-  final responseObject = jsonDecode(responseBody) as Map<String, dynamic>;
-  return SessionPointer.fromJson(
-    responseObject["sessionPtr"] as Map<String, dynamic>,
-  ).copyWith(continueOnSecondDevice: continueOnSecondDevice);
+  return SessionPointer.fromSessionResponse(
+    responseBody,
+    continueOnSecondDevice: continueOnSecondDevice,
+  );
 }

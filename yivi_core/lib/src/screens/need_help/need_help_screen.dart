@@ -118,6 +118,10 @@ String _tr(
   Map<String, String> params = const {},
 }) => context.tr(key, {"org": _orgName(context, org), ...params});
 
+/// The square of Need help: on the More page, and where a page offers it.
+const needHelpIcon = Icons.support_outlined;
+Color needHelpFill(YiviPalette palette) => palette.squareAmber;
+
 Future<void> _openExternally(BuildContext context, Uri uri) async {
   try {
     await browserOf(context).openExternally(uri.toString());

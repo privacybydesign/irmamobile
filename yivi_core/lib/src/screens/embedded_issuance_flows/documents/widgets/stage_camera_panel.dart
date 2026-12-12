@@ -183,9 +183,7 @@ class StagePanelPainter extends CustomPainter {
     }
     if (p.check > 0) {
       canvas.save();
-      canvas.scale(
-        p.scale * (0.5 + 0.5 * p.read + 0.15 * math.sin(math.pi * p.read)),
-      );
+      canvas.scale(p.scale * checkPop(p.read));
       paintCheckBadge(canvas, 13, clamp01(p.check));
       canvas.restore();
     }

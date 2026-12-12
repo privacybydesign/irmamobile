@@ -6,7 +6,6 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../../../package_name.dart";
 import "../../../../theme/yivi_motion.dart";
-import "../../../../theme/yivi_palette.dart";
 import "../../../../theme/yivi_space.dart";
 import "../../../../util/i18n.dart";
 import "../../../../util/scroll_to.dart";
@@ -390,8 +389,8 @@ Widget _icon(String asset, BuildContext context) => SvgPicture.asset(
 };
 
 Color _comparisonColor(BuildContext context, AttributeComparison comparison) =>
-    switch (comparison) {
-      AttributeComparison.none => AttributeColors.of(context).value,
-      AttributeComparison.match => YiviPalette.of(context).successTextInk,
-      AttributeComparison.mismatch => YiviPalette.of(context).danger,
-    };
+    comparedValueColor(context, switch (comparison) {
+      AttributeComparison.none => null,
+      AttributeComparison.match => true,
+      AttributeComparison.mismatch => false,
+    });

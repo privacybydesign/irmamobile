@@ -47,12 +47,7 @@ class SessionState {
 
   /// [protocol], or null for one this app does not know (the technical
   /// details then show irmago's name for it).
-  Protocol? get knownProtocol => switch (protocol) {
-    "irma" => Protocol.irma,
-    "openid4vp" => Protocol.openid4vp,
-    "openid4vci" => Protocol.openid4vci,
-    _ => null,
-  };
+  Protocol? get knownProtocol => protocolNamed(protocol);
 
   final SessionType type;
   final SessionStatus status;

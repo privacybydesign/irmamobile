@@ -10,7 +10,7 @@ import "../../../models/session_state.dart";
 import "../../../widgets/credential_card/attribute_groups/attribute_group.dart"
     show claimPathKey;
 import "disclosure_plan_view.dart"
-    show allowedValues, missingDescriptors, sameValue;
+    show allowedValues, attributeAt, missingDescriptors, sameValue;
 
 // What the screens that ask whether to add a card show, worked out from the
 // offer and the request waiting underneath only. Pure, so the rules can be
@@ -172,12 +172,7 @@ List<IssuanceMismatch> issuanceMismatches(
       for (final wanted in template.attributes) {
         final allowed = allowedValues(wanted);
         if (allowed.isEmpty) continue;
-        final got = card.attributes.firstWhereOrNull(
-          (a) => const ListEquality<dynamic>().equals(
-            a.claimPath,
-            wanted.claimPath,
-          ),
-        );
+        final got = attributeAt(card.attributes, wanted.claimPath);
         if (allowed.any((v) => sameValue(got?.value, v))) continue;
         out.add(
           IssuanceMismatch(

@@ -184,9 +184,7 @@ class _LegalSheet extends ConsumerWidget {
     // The terms in the version the user accepts, as everywhere in the app;
     // the privacy policy where the More tab links to it.
     final url = terms
-        ? (context.lang == "nl"
-              ? preferences.mostRecentTermsUrlNl
-              : preferences.mostRecentTermsUrlEn)
+        ? preferences.termsUrlFor(context.lang)
         : context.tr("more_tab.privacy_policy_link");
     final points = terms ? _termsPoints : _privacyPoints;
     return SheetPage.scroll(

@@ -13,17 +13,18 @@ String countWord(BuildContext context, int n) =>
     n >= 2 && n <= 5 ? context.tr("share.count.$n") : "$n";
 
 /// [names] joined with commas and the language's "and" before the last.
-String joinAnd(BuildContext context, List<String> names) {
-  if (names.length < 2) return names.firstOrNull ?? "";
-  return "${names.sublist(0, names.length - 1).join(", ")}"
-      "${context.tr("share.and")}${names.last}";
-}
+String joinAnd(BuildContext context, List<String> names) =>
+    _join(context, names, "share.and");
 
 /// [names] joined with commas and the language's "or" before the last.
-String joinOr(BuildContext context, List<String> names) {
+String joinOr(BuildContext context, List<String> names) =>
+    _join(context, names, "share.or");
+
+/// [names] joined with commas and the word at [key] before the last.
+String _join(BuildContext context, List<String> names, String key) {
   if (names.length < 2) return names.firstOrNull ?? "";
   return "${names.sublist(0, names.length - 1).join(", ")}"
-      "${context.tr("share.or")}${names.last}";
+      "${context.tr(key)}${names.last}";
 }
 
 /// [text] as it reads after the first words of a line ("geregistreerd bij
@@ -71,7 +72,7 @@ String problemWord(BuildContext context, CardProblem problem) =>
 /// [name], at the start of a link; with [midSentence] in the middle of one,
 /// after its verb ("Kies ander e-mailadres"), so not capitalised in Dutch.
 /// Dutch guesses de/het from the last word and falls back to "Ander(e)";
-/// the other languages say "another …" in their own way.
+/// the other languages say "another …" as their locale file has it.
 String anotherOf(
   BuildContext context,
   String name, {
@@ -79,22 +80,17 @@ String anotherOf(
 }) {
   final lang = context.lang;
   final lower = inSentence(name, language: lang);
-  switch (lang) {
-    case "nl":
-      final last = name.toLowerCase().split(RegExp(r"[\s-]+")).last;
-      final prefix = _hetEndings.any(last.endsWith)
-          ? "Ander"
-          : _deEndings.any(last.endsWith)
-          ? "Andere"
-          : "Ander(e)";
-      return "${midSentence ? prefix.toLowerCase() : prefix} $lower";
-    case "de":
-      return "Andere Karte „$name“";
-    case "fr":
-      return "une autre carte « $name »";
-    default:
-      return "another $lower";
+  if (lang != "nl") {
+    // In quotes, French keeps the card's name as it is.
+    return context.tr("share.another", {"name": lang == "fr" ? name : lower});
   }
+  final last = name.toLowerCase().split(RegExp(r"[\s-]+")).last;
+  final prefix = _hetEndings.any(last.endsWith)
+      ? "Ander"
+      : _deEndings.any(last.endsWith)
+      ? "Andere"
+      : "Ander(e)";
+  return "${midSentence ? prefix.toLowerCase() : prefix} $lower";
 }
 
 const _hetEndings = [
@@ -130,7 +126,3 @@ const _deEndings = [
   "licentie",
   "identiteit",
 ];
-
-/// [text] with its first letter as a capital ("Twee mogelijkheden").
-String capitalised(String text) =>
-    text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);

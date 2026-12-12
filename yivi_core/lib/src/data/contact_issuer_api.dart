@@ -82,9 +82,7 @@ Future<SessionPointer> _startIssuerSession(
   if (response.statusCode != 200) {
     throw Exception("Store failed: ${response.statusCode} ${response.body}");
   }
-  return SessionPointer.fromJson(
-    json.decode(response.body)["sessionPtr"],
-  ).copyWith(continueOnSecondDevice: true);
+  return SessionPointer.fromSessionResponse(response.body);
 }
 
 /// The issuer's answer to a right code: its signed request and its IRMA

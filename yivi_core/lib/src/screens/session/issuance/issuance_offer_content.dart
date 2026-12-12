@@ -2,7 +2,6 @@ import "package:collection/collection.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../models/credential.dart";
-import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/date_formatter.dart";
@@ -239,7 +238,6 @@ class IssuanceOfferContent extends StatelessWidget {
     // As Details on a card's own page: the rows keep their own room above
     // and below.
     return PinnedPathFrame(
-      radius: YiviCorners.cardRadius,
       child: SurfaceCard(
         padding: EdgeInsets.zero,
         child: Column(

@@ -4,10 +4,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../models/credential.dart";
 import "../../../models/session_state.dart";
-import "../../../providers/last_shared_provider.dart";
-import "../../../providers/session_state_provider.dart";
 import "../../../providers/session_user_choices_provider.dart";
-import "../../../providers/wallet_cards_provider.dart";
 import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
@@ -67,19 +64,17 @@ class _WhichCombinationPageState extends ConsumerState<WhichCombinationPage> {
     final t = context.tr;
     final palette = YiviPalette.of(context);
     final id = widget.sessionId;
-    final session = ref.watch(sessionStateProvider(id)).value;
-    final plan = session?.disclosurePlan;
-    if (session == null ||
-        plan == null ||
-        widget.choice >= plan.choices.length) {
-      return const SizedBox.shrink();
-    }
-    final selection = ref.watch(disclosureSelectionProvider(id));
-    final sharesOf = ref.watch(sharesOfProvider(id));
-    final wallet = ref.watch(walletCardsProvider);
-    final requestor = session.requestor.name;
-    final signing = session.type == SessionType.signature;
-    final choice = plan.choices[widget.choice];
+    final read = choiceContextOf(ref, id, widget.choice);
+    if (read == null) return const SizedBox.shrink();
+    final (
+      :plan,
+      :choice,
+      :selection,
+      :sharesOf,
+      :wallet,
+      :requestor,
+      :signing,
+    ) = read;
     final sheet = combinationBlocks(
       widget.choice,
       plan,
@@ -224,9 +219,7 @@ class _OptionBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     final t = context.tr;
-    final names = [
-      for (final s in option.slots) addableFor(s)?.name ?? slotName(s),
-    ];
+    final names = [for (final s in option.slots) addName(s)];
     return PickRow(
       radio: radio,
       multiple: false,
@@ -277,10 +270,7 @@ class _OptionBlock extends StatelessWidget {
           if (!block.complete) ...[
             Text(
               t("share.combination.still_add", {
-                "names": [
-                  for (final s in block.missing)
-                    addableFor(s)?.name ?? slotName(s),
-                ].join(", "),
+                "names": [for (final s in block.missing) addName(s)].join(", "),
               }),
               style: palette.rowSubtitle.copyWith(color: palette.secondaryText),
             ),

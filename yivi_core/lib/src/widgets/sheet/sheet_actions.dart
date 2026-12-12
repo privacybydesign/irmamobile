@@ -76,9 +76,7 @@ class SheetActionRow extends StatelessWidget {
             : secondaryLabel == null
             ? constraints.maxWidth
             : (constraints.maxWidth - YiviSpace.x8) / 2;
-        final style = YiviPalette.of(
-          context,
-        ).display(16, weight: FontWeight.w700);
+        final style = PillSize.labelStyle(YiviPalette.of(context));
         return _row(
           context,
           labelThatFits(
@@ -86,7 +84,10 @@ class SheetActionRow extends StatelessWidget {
             full: primaryLabel!,
             short: short,
             style: style,
-            width: button - 2 * 20 - (primaryLeading == null ? 0 : 24),
+            width:
+                button -
+                2 * PillSize.labelSide -
+                (primaryLeading == null ? 0 : 24),
           ),
         );
       },

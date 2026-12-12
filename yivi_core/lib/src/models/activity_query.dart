@@ -1,5 +1,6 @@
 import "package:collection/collection.dart";
 
+import "../util/string.dart";
 import "credential.dart";
 import "log_entry.dart";
 
@@ -77,8 +78,7 @@ Map<String, String> _groupNames(List<Attribute> attributes) => {
 };
 
 String _groupName(Map<String, String> names, String group) =>
-    names[group] ??
-    (group.isEmpty ? group : group[0].toUpperCase() + group.substring(1));
+    names[group] ?? capitalised(group);
 
 /// What can be picked from a card with [attributes]: its loose fields and
 /// lists first, then each group with its "everything" token and its fields.

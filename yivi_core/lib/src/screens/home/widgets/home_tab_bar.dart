@@ -23,13 +23,6 @@ class HomeTabBar extends StatefulWidget {
   /// The docked bar's height above the system's inset.
   static const double dockedHeight = 66;
 
-  /// How far above the screen's bottom the bar's top is: what a list leaves
-  /// free at its end, and where a tip over the bar sits.
-  static double topFromBottom(BuildContext context) =>
-      HomeNavigation.docked(context)
-      ? dockedHeight + MediaQuery.viewPaddingOf(context).bottom
-      : FloatingBarPlacement.tabBarBottom(context) + floatingHeight;
-
   @override
   State<HomeTabBar> createState() => _HomeTabBarState();
 }
@@ -1009,13 +1002,7 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
           child: DecoratedBox(
             decoration: ShapeDecoration(
               shape: const StadiumBorder(),
-              shadows: [
-                BoxShadow(
-                  color: palette.glassShadow,
-                  blurRadius: 24,
-                  offset: const Offset(0, 8),
-                ),
-              ],
+              shadows: [YiviEdges.floatingShadow(palette)],
             ),
             child: CustomPaint(painter: _CapsulePainter(palette)),
           ),

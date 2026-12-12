@@ -4,7 +4,6 @@ import "../../models/authentication_events.dart";
 import "../../models/change_pin_events.dart";
 import "../../models/session.dart";
 import "../../providers/irma_repository_provider.dart";
-import "../../util/haptics.dart";
 import "../pin/pin_feedback.dart";
 
 /// Where Change PIN is.
@@ -70,16 +69,16 @@ class ChangePinFlow extends Notifier<ChangePinStep> {
     if (!ref.mounted) return;
     switch (event) {
       case AuthenticationSuccessEvent():
-        Haptics.success();
+        pinResultHaptic(event);
         _oldPin = pin;
         state = const ChooseNewPin();
-      case AuthenticationFailedEvent(
-        :final remainingAttempts,
-        :final blockedDuration,
-      ):
-        Haptics.error();
-        if (remainingAttempts <= 0) {
-          final until = DateTime.now().add(Duration(seconds: blockedDuration));
+      case AuthenticationFailedEvent(:final remainingAttempts):
+        pinResultHaptic(event);
+        final until = pinBlockedUntil(
+          event,
+          blocked: (e) => e.remainingAttempts <= 0,
+        );
+        if (until != null) {
           state = ChangePinBlocked(until);
           lock.lock(unblockTime: until);
         } else {
@@ -93,7 +92,7 @@ class ChangePinFlow extends Notifier<ChangePinStep> {
           );
         }
       case AuthenticationErrorEvent(:final error):
-        Haptics.error();
+        pinResultHaptic(event);
         // Back from the error, the pad is empty.
         state = ChangePinFailed(
           error,

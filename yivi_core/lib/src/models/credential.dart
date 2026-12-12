@@ -1,5 +1,6 @@
 import "package:json_annotation/json_annotation.dart";
 
+import "../util/string.dart";
 import "event.dart";
 import "log_entry.dart";
 
@@ -128,7 +129,7 @@ String readableClaimKey(String key) {
       if (w.length > 1 && w == w.toUpperCase())
         w
       else if (i == 0)
-        w[0].toUpperCase() + w.substring(1)
+        capitalised(w)
       else
         w[0].toLowerCase() + w.substring(1),
   ].join(" ");
@@ -441,6 +442,12 @@ class Credential {
   final Map<CredentialFormat, int?> batchInstanceCountsRemaining;
   final List<Attribute> attributes;
   final int? issuanceDate;
+
+  /// When the card was issued ([issuanceDate]), if known.
+  DateTime? get issuedAt => switch (issuanceDate) {
+    final s? => DateTime.fromMillisecondsSinceEpoch(s * 1000),
+    null => null,
+  };
   final int? expiryDate;
   final bool revoked;
   final bool revocationSupported;

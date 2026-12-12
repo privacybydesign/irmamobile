@@ -1,7 +1,6 @@
 import "package:material_ui/material_ui.dart";
 
 import "../../../models/credential.dart";
-import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/date_formatter.dart";
@@ -32,7 +31,6 @@ class DocumentIssuanceData extends StatelessWidget {
     );
 
     return PinnedPathFrame(
-      radius: YiviCorners.cardRadius,
       child: SurfaceCard(
         child: Column(
           crossAxisAlignment: .stretch,

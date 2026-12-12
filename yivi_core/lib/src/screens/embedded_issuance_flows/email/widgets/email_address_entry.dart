@@ -3,6 +3,7 @@ import "package:material_ui/material_ui.dart";
 import "../../../../util/after_frame.dart";
 import "../../../../util/i18n.dart";
 import "../../../../widgets/input/pill_text_field.dart";
+import "../../widgets/contact_widgets.dart";
 
 final _emailPattern = RegExp(
   r"^(?:[a-zA-Z0-9_+-])+(?:[\.+](?:[a-zA-Z0-9_-])+)*@(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$",
@@ -17,22 +18,13 @@ bool isValidEmail(String value) => _emailPattern.hasMatch(value);
 ///
 /// [EmailAddressEntryState.submittable] validates (showing what is wrong)
 /// and returns the address to send to, or null.
-class EmailAddressEntry extends StatefulWidget {
-  final FocusNode focusNode;
-  final ValueChanged<bool> onValidChanged;
-
-  /// The keyboard's return key ("Next"): the step's way on.
-  final VoidCallback onSubmitted;
-
-  /// The address typed before, when coming back from the code.
-  final String initial;
-
+class EmailAddressEntry extends ContactEntry {
   const EmailAddressEntry({
     super.key,
-    required this.focusNode,
-    required this.onValidChanged,
-    required this.onSubmitted,
-    required this.initial,
+    required super.focusNode,
+    required super.onValidChanged,
+    required super.onSubmitted,
+    required super.initial,
   });
 
   @override
