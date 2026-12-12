@@ -1,9 +1,10 @@
 import "dart:async";
-import "dart:math";
 
 import "package:material_ui/material_ui.dart";
 
 import "../../../models/credential.dart";
+import "../../../models/credential_types.dart";
+import "../../../util/angle.dart";
 import "../../../util/i18n.dart";
 import "../../../util/test_detection.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
@@ -67,7 +68,7 @@ class WelcomeCardFan extends StatelessWidget {
   );
 
   Widget _fan(BuildContext context) {
-    final height = width / CredentialCardArt.aspectRatio;
+    final height = CredentialCardArt.heightFor(width);
     final unit = width / 180;
     final flyUnit = width / 230;
     // The card's corners, as on the card art (12 at its 358 wide design).
@@ -89,7 +90,7 @@ class WelcomeCardFan extends StatelessWidget {
         builder: (context, child) {
           final f = p.flyTime.transform(flight.value);
           return Transform.rotate(
-            angle: (p.degrees * t + p.flyDegrees * f) * pi / 180,
+            angle: radians(p.degrees * t + p.flyDegrees * f),
             alignment: Alignment.bottomCenter,
             child: Transform.translate(
               offset: Offset(
@@ -234,7 +235,7 @@ Credential _address(BuildContext context) => _card(
 
 Credential _email(BuildContext context) => _card(
   context,
-  id: "pbdf.sidn-pbdf.email",
+  id: "pbdf.$emailCardType",
   nameKey: "email",
   issuerKey: "yivi",
   values: {"email": "sanne@devries.example", "domain": "devries.example"},

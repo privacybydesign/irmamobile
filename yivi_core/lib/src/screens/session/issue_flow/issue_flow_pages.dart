@@ -915,9 +915,6 @@ class _IssueSuccessPage extends StatelessWidget {
 
   const _IssueSuccessPage({required this.flow, required this.cards});
 
-  /// The added card's width on "Success".
-  static const double _receivedWidth = 298;
-
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
@@ -962,7 +959,7 @@ class _IssueSuccessPage extends StatelessWidget {
       child: SizedBox(
         // The card at about four fifths of the page's width (the success
         // picture is the card minus 48 of room for its check).
-        width: _receivedWidth + 48,
+        width: IssuanceReceived.heroWidth,
         child: IssuanceReceived(
           cards: cards,
           cardKeys: keys.added(cards),
@@ -982,7 +979,7 @@ class _IssueSuccessPage extends StatelessWidget {
     final text = Text(
       host.successText(cards),
       key: const Key("sheet_added_text"),
-      style: palette.rowTitle.copyWith(height: 24 / 16),
+      style: palette.lead,
     );
     final title = SheetTitle(
       context.tr("issuance.success_feedback.header"),
@@ -1163,7 +1160,7 @@ class _SuccessOfferPage extends StatelessWidget {
             child: Text(
               offer.text,
               textAlign: TextAlign.center,
-              style: palette.rowTitle.copyWith(height: 24 / 16),
+              style: palette.lead,
             ),
           ),
           const SizedBox(height: YiviSpace.x24),

@@ -103,7 +103,7 @@ class _PairingRequiredState extends State<PairingRequired> {
                 Text(
                   instruction,
                   textAlign: TextAlign.center,
-                  style: palette.rowTitle.copyWith(height: 24 / 16),
+                  style: palette.lead,
                 ),
               ],
               const SizedBox(height: YiviSpace.x32),

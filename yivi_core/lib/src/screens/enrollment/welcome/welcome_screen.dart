@@ -127,7 +127,7 @@ class WelcomeScreenState extends State<WelcomeScreen>
 
     final values = _fades(
       InsetGroup(
-        dividerIndent: 68,
+        dividerIndent: EnrollmentPointRow.dividerIndent,
         children: [
           for (final (icon, title, text) in _values)
             EnrollmentPointRow(icon: icon, titleKey: title, textKey: text),

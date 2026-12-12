@@ -706,7 +706,7 @@ class ChangeLinkRow extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: const BoxConstraints(minHeight: YiviSpace.minTap),
           child: Row(
             spacing: YiviSpace.x8,
             children: [

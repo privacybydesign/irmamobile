@@ -82,6 +82,10 @@ enum PinDetailKind { info, error, warning }
 /// [listener]); a long PIN is one field whose arrow submits it. Both are the
 /// same height, so the keypad never moves.
 class YiviPinScreen extends ConsumerStatefulWidget {
+  /// The size of the mark above the PIN: the lock's disc, a requestor's
+  /// logo (and its copy that flies on to the done screen).
+  static const double markSize = 64;
+
   final int maxPinSize;
   final StringCallback onSubmit;
   final VoidCallback? onForgotPin;
@@ -876,7 +880,7 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const SizedBox(width: 44),
+            const SizedBox(width: YiviIconButton.size),
             (widget.againFieldWrapper ?? (field) => field)(
               _PinIndicator(
                 maxPinSize: widget.maxPinSize,
@@ -888,7 +892,7 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
               ),
             ),
             SizedBox(
-              width: 44,
+              width: YiviIconButton.size,
               child: Align(
                 alignment: Alignment.centerRight,
                 child: AnimatedOpacity(
@@ -1087,8 +1091,8 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
     }
     final palette = YiviPalette.of(context);
     return Container(
-      width: 64,
-      height: 64,
+      width: YiviPinScreen.markSize,
+      height: YiviPinScreen.markSize,
       decoration: BoxDecoration(
         color: palette.surface,
         shape: BoxShape.circle,

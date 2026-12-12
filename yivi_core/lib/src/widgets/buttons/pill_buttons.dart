@@ -468,7 +468,10 @@ class SmallPill extends StatelessWidget {
       maxLines: 1,
     )..layout();
     final icon = withIcon ? scaler.scale(_iconSize) + _gap : 0.0;
-    return math.max(44, 2 * _side + icon + text.width.ceilToDouble());
+    return math.max(
+      YiviSpace.minTap,
+      2 * _side + icon + text.width.ceilToDouble(),
+    );
   }
 
   @override
@@ -484,7 +487,10 @@ class SmallPill extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: // Its own size, centred; a large text size makes it taller.
       ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: height, minWidth: 44),
+        constraints: const BoxConstraints(
+          minHeight: height,
+          minWidth: YiviSpace.minTap,
+        ),
         child: Align(
           widthFactor: 1,
           heightFactor: 1,
@@ -546,7 +552,10 @@ class TextLink extends StatelessWidget {
       onTap: onPressed,
       label: label,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+        constraints: const BoxConstraints(
+          minHeight: YiviSpace.minTap,
+          minWidth: YiviSpace.minTap,
+        ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x8),
           child: Center(

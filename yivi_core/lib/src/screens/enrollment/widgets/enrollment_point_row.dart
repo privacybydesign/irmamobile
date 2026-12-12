@@ -20,6 +20,22 @@ class EnrollmentPointRow extends StatelessWidget {
     required this.textKey,
   });
 
+  /// The icon square's size.
+  static const double _iconSize = 40;
+
+  /// Where the text starts: the divider indent of a group of these rows.
+  static const double dividerIndent = YiviSpace.x16 + _iconSize + YiviSpace.x12;
+
+  /// The icon square in front, also of the terms' document rows.
+  static Widget iconSquare(YiviPalette palette, IconData icon) => IconSquare(
+    icon: icon,
+    fill: palette.tint,
+    ink: palette.link,
+    size: _iconSize,
+    iconSize: 22,
+    radius: 10,
+  );
+
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
@@ -33,16 +49,7 @@ class EnrollmentPointRow extends StatelessWidget {
         child: Row(
           spacing: YiviSpace.x12,
           children: [
-            ExcludeSemantics(
-              child: IconSquare(
-                icon: icon,
-                fill: palette.tint,
-                ink: palette.link,
-                size: 40,
-                iconSize: 22,
-                radius: 10,
-              ),
-            ),
+            ExcludeSemantics(child: iconSquare(palette, icon)),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

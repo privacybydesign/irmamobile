@@ -64,13 +64,16 @@ class CredentialCardArt extends StatelessWidget {
   static ShapeBorder _shapeFor(double width) =>
       RoundedRectangleBorder(borderRadius: radiusFor(width));
 
+  /// The height of a card [width] wide.
+  static double heightFor(double width) => width / aspectRatio;
+
   /// The corner radius of a card of [width], for shapes that follow it.
   static BorderRadius radiusFor(double width) =>
       BorderRadius.circular(cornerRadius * width / designWidth);
 
   @override
   Widget build(BuildContext context) {
-    final height = width / aspectRatio;
+    final height = heightFor(width);
     final shape = _shapeFor(width);
     final (template, builtin) = _template(context);
 
@@ -355,8 +358,9 @@ class _FacetsPainter extends CustomPainter {
     // btn-bg.svg's shards (343 × 124), scaled onto the card's right side.
     final sx = size.width / CredentialCardArt.designWidth;
     final sy = size.height / CredentialCardArt.designHeight;
-    double x(double v) => (358 - (343 - v) * 0.62) * sx;
-    double y(double v) => v * 226 / 124 * sy;
+    double x(double v) =>
+        (CredentialCardArt.designWidth - (343 - v) * 0.62) * sx;
+    double y(double v) => v * CredentialCardArt.designHeight / 124 * sy;
     Path shard(List<(double, double)> points) =>
         Path()..addPolygon([for (final (a, b) in points) Offset(a, b)], true);
     final f = colours.facets;

@@ -32,7 +32,7 @@ class _StackView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final cardHeight = width / CredentialCardArt.aspectRatio;
+    final cardHeight = CredentialCardArt.heightFor(width);
     final onMove = _reorder(ref);
     final flight = IssuanceFlight.state.value;
     return DragToArrange(
@@ -218,10 +218,7 @@ class _ListView extends ConsumerWidget {
         line(_ListRow.secondStyle(context)) +
         (matchLine ? line(_MatchLine.style(context)) : 0);
     return 2 * _ListRow.padding +
-        max(
-          _ListRow.picture / CredentialCardArt.aspectRatio,
-          text,
-        ).ceilToDouble();
+        max(CredentialCardArt.heightFor(_ListRow.picture), text).ceilToDouble();
   }
 
   @override
@@ -496,8 +493,7 @@ class _GridView extends ConsumerWidget {
     final cardWidth = (width - gap) / 2;
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final captionHeight = 8 + 40 * textScale;
-    final cellHeight =
-        cardWidth / CredentialCardArt.aspectRatio + captionHeight;
+    final cellHeight = CredentialCardArt.heightFor(cardWidth) + captionHeight;
     final rows = (cards.length + 1) ~/ 2;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final onMove = _reorder(ref);

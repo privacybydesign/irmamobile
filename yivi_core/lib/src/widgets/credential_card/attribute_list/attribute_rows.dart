@@ -16,7 +16,7 @@ class _FlatRow extends StatelessWidget {
   // them 69), 2 between a label and its value. What holds the list has no
   // padding of its own above and below it.
   static const _padding = 8.0;
-  static const _minHeight = 44.0;
+  static const _minHeight = YiviSpace.minTap;
 
   @override
   Widget build(BuildContext context) {

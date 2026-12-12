@@ -2,6 +2,7 @@ import "package:collection/collection.dart";
 import "package:flutter/rendering.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../../util/adaptive_layout.dart";
 import "../../../util/after_frame.dart";
 import "../../../widgets/bars/action_bar.dart";
 import "../../../widgets/bars/floating_bar_placement.dart";

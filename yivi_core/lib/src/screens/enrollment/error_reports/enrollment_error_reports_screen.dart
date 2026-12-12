@@ -72,7 +72,7 @@ class EnrollmentErrorReportsScreen extends StatelessWidget {
         // What is sent, in short: what the reporting details sheet held.
         InsetGroup(
           key: const Key("error_reports_points"),
-          dividerIndent: 68,
+          dividerIndent: EnrollmentPointRow.dividerIndent,
           children: [
             for (final (icon, title, text) in _points)
               EnrollmentPointRow(icon: icon, titleKey: title, textKey: text),

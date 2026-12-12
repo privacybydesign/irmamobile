@@ -8,6 +8,29 @@ const double expandedLayoutBreakpoint = 900;
 /// tablets in portrait or split view.
 const double mediumContentMaxWidth = 640;
 
+/// The most a readable column is wide on a tablet: a full-screen state, the
+/// enrollment held upright, an issuance's details, an activity in a pane.
+const double readableColumnWidth = 560;
+
+/// The widest a details column is: an open card and its details (the card
+/// lands where the details page draws it), an activity's details.
+const double detailsColumnWidth = 460;
+
+/// The most each column of a sideways two-column layout is wide (a session
+/// screen's, a sheet step's): on a phone held sideways about the screen
+/// less the safe areas, halved.
+const double sidewaysColumnWidth = 399;
+
+/// The room between the two columns of a sideways layout.
+const double sidewaysColumnGap = 40;
+
+/// The most a sideways two-column layout is wide, centred.
+const double sidewaysMaxWidth = 2 * sidewaysColumnWidth + sidewaysColumnGap;
+
+/// The most two columns are wide together on a tablet held sideways (the
+/// enrollment's pages, a status screen with its disc on the left).
+const double wideColumnsMaxWidth = 1000;
+
 /// Width of the list pane in the tablet layouts.
 const double listPaneWidth = 392;
 

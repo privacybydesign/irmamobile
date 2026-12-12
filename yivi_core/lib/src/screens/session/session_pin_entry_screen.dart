@@ -93,7 +93,7 @@ class _SessionPinEntryScreenState extends ConsumerState<SessionPinEntryScreen> {
               copy: RequestorLogo(
                 requestor: requestor,
                 style: RequestorTrustStyle.of(context, requestor),
-                size: 64,
+                size: YiviPinScreen.markSize,
               ),
             )) {
           Flight.show([_logoKey]);

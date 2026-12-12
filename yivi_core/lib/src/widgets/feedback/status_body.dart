@@ -3,6 +3,7 @@ import "package:material_ui/material_ui.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../../theme/yivi_tone.dart";
+import "../../util/adaptive_layout.dart";
 import "../../util/test_detection.dart";
 import "../bars/app_bar.dart";
 import "../layout/centred_max_width.dart";
@@ -95,7 +96,7 @@ class StatusBody extends StatelessWidget {
         return Padding(
           padding: EdgeInsets.only(left: insets.left, right: insets.right),
           child: CentredMaxWidth(
-            maxWidth: 1000,
+            maxWidth: wideColumnsMaxWidth,
             child: Row(
               spacing: YiviSpace.x48,
               children: [
@@ -129,11 +130,7 @@ class StatusBody extends StatelessWidget {
     if ((message ?? "").isNotEmpty)
       Padding(
         padding: const EdgeInsets.only(top: YiviSpace.x12),
-        child: Text(
-          message!,
-          textAlign: align,
-          style: palette.rowTitle.copyWith(height: 24 / 16),
-        ),
+        child: Text(message!, textAlign: align, style: palette.lead),
       ),
     if ((note ?? "").isNotEmpty)
       Padding(

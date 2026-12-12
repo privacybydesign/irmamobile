@@ -4,6 +4,7 @@ import "../../../models/credential.dart";
 import "../../../models/session_state.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
+import "../../../util/adaptive_layout.dart";
 import "../../../util/i18n.dart";
 import "../../../util/pushed_routes.dart";
 import "../../../widgets/bars/action_bar.dart";
@@ -195,7 +196,7 @@ class _IssuancePermissionState extends State<IssuancePermission> {
                     YiviSpace.x24,
                   ),
               child: CentredMaxWidth(
-                maxWidth: 560,
+                maxWidth: readableColumnWidth,
                 child: part(AddDataDetailsPart.all),
               ),
             ),

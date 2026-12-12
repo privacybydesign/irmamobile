@@ -6,6 +6,7 @@ import "package:material_ui/material_ui.dart";
 import "../../../models/credential.dart";
 import "../../../providers/pane_selection_provider.dart";
 import "../../../providers/search_query_provider.dart";
+import "../../../theme/yivi_space.dart";
 import "../../../util/adaptive_layout.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
@@ -14,7 +15,6 @@ import "../credential_detail/credential_detail_screen.dart";
 import "card_origin.dart";
 import "card_slots.dart";
 import "card_transition.dart";
-import "card_transition_layer.dart";
 import "choreography.dart";
 
 /// Opens [credential]'s details from where it is on screen ([from], the
@@ -87,18 +87,18 @@ TransitionSnapshot? cardSnapshot(
 }
 
 /// Where the card rests on the details: under the bar, at most
-/// [OpenCardLayer.detailsMaxWidth] wide, in the middle.
+/// [detailsColumnWidth] wide, in the middle.
 Rect _target(BuildContext context) {
   final screen = MediaQuery.sizeOf(context);
   final width = min(
-    screen.width - 32,
-    OpenCardLayer.detailsMaxWidth,
+    screen.width - 2 * YiviSpace.pageSide,
+    detailsColumnWidth,
   ).toDouble();
   return Rect.fromLTWH(
     (screen.width - width) / 2,
     MediaQuery.paddingOf(context).top + YiviAppBar.contentTop,
     width,
-    width / CredentialCardArt.aspectRatio,
+    CredentialCardArt.heightFor(width),
   );
 }
 

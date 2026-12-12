@@ -41,11 +41,9 @@ class CallInfoScreen extends StatelessWidget {
     return SessionResult(
       appBarTitle: mail ? "share.mail.bar" : "disclosure_permission.call.title",
       onBack: () => onCancel?.call(),
-      hero: ToneDisc(
+      hero: ToneDisc.result(
         icon: mail ? Icons.mail_outline_rounded : Icons.phone_outlined,
         tone: YiviTone.success,
-        size: 84,
-        iconSize: 40,
       ),
       title: t(mail ? "share.mail.title" : "share.call.title"),
       titleKey: Key(mail ? "mail_title" : "call_title"),

@@ -450,11 +450,9 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
       EmailLinked() => SessionResult(
         key: const Key("email_linked"),
         onClose: _popToUnderlyingOrHome,
-        hero: const ToneDisc(
+        hero: const ToneDisc.result(
           icon: Icons.check_rounded,
           tone: YiviTone.success,
-          size: 84,
-          iconSize: 40,
         ),
         title: context.tr("email_linking.done.title"),
         text: context.tr("email_linking.done.body"),

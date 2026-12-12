@@ -6,6 +6,7 @@ import "../../../util/adaptive_layout.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/bars/floating_bar_placement.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
+import "../../../widgets/input/search_input.dart";
 import "../../../widgets/layout/two_pane.dart";
 import "home_tab_top.dart";
 import "search_scroll_edge.dart";
@@ -80,8 +81,11 @@ class SearchTabScaffold extends StatelessWidget {
     this.placeholder,
   });
 
+  /// The field's height over the list.
+  static const double _listFieldHeight = 48;
+
   /// The field's row and the gap under it.
-  static const double rowHeight = 48 + YiviSpace.x8;
+  static const double rowHeight = _listFieldHeight + YiviSpace.x8;
 
   /// Where the row over the list starts.
   static double rowTop(BuildContext context) =>
@@ -103,7 +107,7 @@ class SearchTabScaffold extends StatelessWidget {
         searchRow: Row(
           spacing: YiviSpace.x4,
           children: [
-            Expanded(child: field(44)),
+            Expanded(child: field(SearchInput.barHeight)),
             barAction,
           ],
         ),
@@ -121,7 +125,7 @@ class SearchTabScaffold extends StatelessWidget {
       final fieldRow = Row(
         spacing: YiviSpace.x8,
         children: [
-          Expanded(child: field(48)),
+          Expanded(child: field(_listFieldHeight)),
           rowAction,
         ],
       );

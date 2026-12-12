@@ -7,6 +7,7 @@ import "../../../models/requestor_trust.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../theme/yivi_tone.dart";
+import "../../../util/adaptive_layout.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/bars/compact_bar.dart";
@@ -419,7 +420,7 @@ class ActivityHeroHeader extends StatelessWidget {
           )
         else
           ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
+            constraints: const BoxConstraints(minHeight: YiviSpace.minTap),
             child: Center(
               heightFactor: 1,
               child: Text(
@@ -784,7 +785,7 @@ class _ActivityCardsPage extends StatelessWidget {
         ),
         children: [
           CentredMaxWidth(
-            maxWidth: 460,
+            maxWidth: detailsColumnWidth,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: YiviSpace.x8,
@@ -885,7 +886,7 @@ class ActivityDetailBody extends StatelessWidget {
     required this.top,
     this.nameKey,
     this.compactHeader = false,
-    this.maxWidth = 460,
+    this.maxWidth = detailsColumnWidth,
   });
 
   @override

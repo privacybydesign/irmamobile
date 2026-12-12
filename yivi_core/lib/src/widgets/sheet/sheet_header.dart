@@ -213,7 +213,7 @@ class SheetHeader extends StatelessWidget {
         YiviSpace.x4,
       ),
       child: SizedBox(
-        height: 44,
+        height: YiviIconButton.size,
         child: CustomMultiChildLayout(
           delegate: _BarLayout(
             Directionality.of(context),
@@ -277,7 +277,7 @@ class SheetHeader extends StatelessWidget {
         YiviSpace.x4,
       ),
       child: SizedBox(
-        height: 44,
+        height: YiviIconButton.size,
         child: Row(
           spacing: YiviSpace.x12,
           children: [
@@ -359,7 +359,7 @@ class SheetHeader extends StatelessWidget {
         YiviSpace.x4,
       ),
       child: SizedBox(
-        height: 44,
+        height: YiviIconButton.size,
         child: Row(
           spacing: YiviSpace.x12,
           children: [
@@ -481,7 +481,10 @@ class _BarTextButton extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+          constraints: const BoxConstraints(
+            minHeight: YiviSpace.minTap,
+            minWidth: YiviSpace.minTap,
+          ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [

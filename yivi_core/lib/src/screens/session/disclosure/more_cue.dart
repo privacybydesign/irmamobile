@@ -229,7 +229,7 @@ class _Pill extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: Container(
-            constraints: const BoxConstraints(minHeight: 44),
+            constraints: const BoxConstraints(minHeight: YiviSpace.minTap),
             padding: const EdgeInsets.symmetric(horizontal: 18),
             decoration: BoxDecoration(
               color: palette.isDark ? YiviPalette.dark.tint : palette.surface,

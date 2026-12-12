@@ -425,7 +425,11 @@ class DocumentFaces {
   static final ui.Shader _coverFill = ui.Gradient.linear(
     Offset.zero,
     const Offset(100, 0),
-    const [Color(0xFF6B1827), Color(0xFF7F2032), Color(0xFF74192B)],
+    const [
+      DocumentColors.passportBack,
+      DocumentColors.passportCoverLight,
+      DocumentColors.passportCover,
+    ],
     const [0, 0.18, 1],
   );
 

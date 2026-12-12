@@ -58,9 +58,9 @@ class EnrollmentBar extends StatelessWidget {
           height: YiviAppBar.toolbarHeight,
           child: Padding(
             padding: EdgeInsets.fromLTRB(
-              16 + padding.left,
+              YiviAppBar.sideInset + padding.left,
               YiviAppBar.buttonTop,
-              16 + padding.right,
+              YiviAppBar.sideInset + padding.right,
               YiviSpace.x4,
             ),
             child: Stack(

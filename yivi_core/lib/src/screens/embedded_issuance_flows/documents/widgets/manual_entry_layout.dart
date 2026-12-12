@@ -139,10 +139,7 @@ class ManualEntryLayout extends StatelessWidget {
             YiviSpace.x4,
             0,
           ),
-          child: TranslatedText(
-            explanationKey,
-            style: palette.rowTitle.copyWith(height: 24 / 16),
-          ),
+          child: TranslatedText(explanationKey, style: palette.lead),
         ),
         SurfaceCard(
           margin: const EdgeInsets.only(top: YiviSpace.x24),

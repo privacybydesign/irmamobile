@@ -170,7 +170,7 @@ class NeedHelpScreen extends StatelessWidget {
           InsetGroup(
             header: context.tr(known.sectionKey),
             headerTop: headerTop,
-            dividerIndent: 68,
+            dividerIndent: ListRow.iconRowIndent,
             children: [
               _HelpRow(
                 key: const Key("need_help_context_option"),
@@ -190,7 +190,7 @@ class NeedHelpScreen extends StatelessWidget {
           InsetGroup(
             header: context.tr(headerKey),
             headerTop: headerTop,
-            dividerIndent: 68,
+            dividerIndent: ListRow.iconRowIndent,
             children: [
               for (final problem in problems)
                 _HelpRow(
@@ -314,7 +314,7 @@ class NeedHelpAnswerScreen extends StatelessWidget {
         InsetGroup(
           header: context.tr("need_help.answer.question"),
           headerTop: YiviSpace.x8,
-          dividerIndent: 68,
+          dividerIndent: ListRow.iconRowIndent,
           children: [
             _HelpRow(
               key: const Key("need_help_solved_button"),
@@ -354,7 +354,7 @@ class _AnswerStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final style = palette.rowTitle.copyWith(height: 24 / 16);
+    final style = palette.lead;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 14),
       child: Row(
@@ -437,7 +437,7 @@ class _ContactAsk extends StatelessWidget {
       title: _tr(context, problem.askKey("title")),
       children: [
         InsetGroup(
-          dividerIndent: 68,
+          dividerIndent: ListRow.iconRowIndent,
           children: [
             _HelpRow(
               key: const Key("need_help_ask_organisation"),
@@ -482,7 +482,7 @@ class _ContactChooseOrganisation extends ConsumerWidget {
         if (recent.isNotEmpty)
           InsetGroup(
             header: context.tr("need_help.organisation.recent"),
-            dividerIndent: 68,
+            dividerIndent: ListRow.iconRowIndent,
             children: [
               for (final r in recent)
                 _HelpRow(
@@ -496,7 +496,7 @@ class _ContactChooseOrganisation extends ConsumerWidget {
             ],
           ),
         InsetGroup(
-          dividerIndent: 68,
+          dividerIndent: ListRow.iconRowIndent,
           children: [
             _HelpRow(
               key: const Key("need_help_search_organisation"),
@@ -578,7 +578,7 @@ class _NeedHelpOrganisationSearchScreenState
         ),
         if (matches.isNotEmpty)
           InsetGroup(
-            dividerIndent: 68,
+            dividerIndent: ListRow.iconRowIndent,
             children: [
               for (final org in matches)
                 _HelpRow(

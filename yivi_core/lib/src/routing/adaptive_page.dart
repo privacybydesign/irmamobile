@@ -154,7 +154,7 @@ class _AdaptiveRoute<T> extends PageRoute<T>
     if (_page.mode == PresentationMode.full) {
       // Wider than high the screen has the room to lay itself out sideways.
       if (isWiderThanHigh(context)) return child;
-      final width = fullColumnWidth.clamp(0.0, safeWidth);
+      final width = readableColumnWidth.clamp(0.0, safeWidth);
       return ColoredBox(
         color: palette.background,
         child: Padding(
@@ -306,9 +306,6 @@ class _AdaptiveRoute<T> extends PageRoute<T>
 
   @override
   String get debugLabel => "${super.debugLabel}(${_page.name})";
-
-  /// Width of the centred column of a full-screen state on a tablet.
-  static const fullColumnWidth = 560.0;
 }
 
 /// A sheet step over another one in the same frame on a tablet: it fades in

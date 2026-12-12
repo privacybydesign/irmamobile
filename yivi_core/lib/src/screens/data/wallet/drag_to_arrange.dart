@@ -6,6 +6,7 @@ import "package:material_ui/material_ui.dart";
 import "../../../theme/yivi_corners.dart";
 import "../../../util/haptics.dart";
 import "../../../util/i18n.dart";
+import "../../../widgets/flight/flight.dart";
 import "../../../widgets/layout/tab_layout.dart";
 
 /// Cards at fixed places (the stack's strips, the grid's cells) that can be
@@ -419,11 +420,11 @@ class _DragToArrangeState extends State<DragToArrange> {
                     borderRadius: widget.liftRadius,
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(
-                          0x38102846,
-                        ).withValues(alpha: 0.22 * t),
-                        blurRadius: 34,
-                        offset: const Offset(0, 14),
+                        color: Flight.shadowLifted.color.withValues(
+                          alpha: 0.22 * t,
+                        ),
+                        blurRadius: Flight.shadowLifted.blurRadius,
+                        offset: Flight.shadowLifted.offset,
                       ),
                     ],
                   ),

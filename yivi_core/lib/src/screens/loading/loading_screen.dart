@@ -14,11 +14,14 @@ import "../splash_screen/splash_screen.dart";
 
 /// The splash screen while the app finds out whether it is enrolled: then
 /// home or the enrollment. A fatal error shows the error screen, and so does
-/// waiting longer than 15 s.
+/// waiting longer than [_statusTimeout].
 class LoadingScreen extends ConsumerStatefulWidget {
   @override
   ConsumerState<LoadingScreen> createState() => _LoadingScreenState();
 }
+
+/// How long the screen waits for the enrollment status.
+const _statusTimeout = Duration(seconds: 15);
 
 class _LoadingScreenState extends ConsumerState<LoadingScreen> {
   /// One timer for the screen's life: a rebuild does not restart it.
@@ -27,14 +30,15 @@ class _LoadingScreenState extends ConsumerState<LoadingScreen> {
   @override
   void initState() {
     super.initState();
-    _timeout = Timer(const Duration(seconds: 15), () {
+    _timeout = Timer(_statusTimeout, () {
       if (!mounted) return;
       ref
           .read(irmaRepositoryProvider)
           .dispatch(
             ErrorEvent(
               exception:
-                  "Timeout: enrollment status could not be determined within 15 seconds",
+                  "Timeout: enrollment status could not be determined within "
+                  "${_statusTimeout.inSeconds} seconds",
               stack: "",
               fatal: true,
             ),

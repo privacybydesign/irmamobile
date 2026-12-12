@@ -33,6 +33,15 @@ class ToneDisc extends StatelessWidget {
     this.semanticLabel,
   });
 
+  /// The hero of a result screen ([SessionResult]): 84 across, a 40 icon.
+  const ToneDisc.result({
+    super.key,
+    required this.icon,
+    required this.tone,
+    this.semanticLabel,
+  }) : size = 84,
+       iconSize = 40;
+
   @override
   Widget build(BuildContext context) {
     final (fill, ink) = YiviPalette.of(context).tone(tone);

@@ -760,7 +760,7 @@ class DocumentStagePainter extends CustomPainter {
         ..translateByDouble(0, 0, thick / 2, 1);
       if (facesViewer(bk)) {
         enterPlane(canvas, bk);
-        _slab(canvas, half, 9, const Color(0xFF74192B));
+        _slab(canvas, half, 9, DocumentColors.passportCover);
         canvas.restore();
       }
       return;

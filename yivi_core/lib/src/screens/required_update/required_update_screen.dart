@@ -11,6 +11,11 @@ import "../../widgets/feedback/status_screen.dart";
 class RequiredUpdateScreen extends StatelessWidget {
   const RequiredUpdateScreen({super.key});
 
+  /// The app in the stores.
+  static const _playStoreUrl =
+      "https://play.google.com/store/apps/details?id=org.irmacard.cardemu";
+  static const _appStoreUrl = "https://apps.apple.com/app/id1294092994";
+
   @override
   Widget build(BuildContext context) {
     return StatusScreen(
@@ -21,15 +26,11 @@ class RequiredUpdateScreen extends StatelessWidget {
       actions: ActionBar.single(
         label: context.tr("update.update_app"),
         onTap: () {
-          late String url;
-          if (Platform.isAndroid) {
-            url =
-                "https://play.google.com/store/apps/details?id=org.irmacard.cardemu";
-          } else if (Platform.isIOS) {
-            url = "https://apps.apple.com/app/id1294092994";
-          } else {
-            throw Exception("Unsupported platform");
-          }
+          final url = Platform.isAndroid
+              ? _playStoreUrl
+              : Platform.isIOS
+              ? _appStoreUrl
+              : throw Exception("Unsupported platform");
           launchUrl(
             Uri.parse(url),
             mode: LaunchMode.externalNonBrowserApplication,

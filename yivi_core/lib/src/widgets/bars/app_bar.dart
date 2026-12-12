@@ -83,6 +83,10 @@ class YiviAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// button can stay where it is while the page under it changes.
   static const double toolbarHeight = 52;
 
+  /// How far in from each side of the safe area a bar's buttons and title
+  /// sit.
+  static const double sideInset = 16;
+
   /// Where a bar's buttons start, under the status bar.
   static const double buttonTop = 4;
 
@@ -231,9 +235,9 @@ class YiviAppBar extends StatelessWidget implements PreferredSizeWidget {
       height: toolbarHeight,
       child: Padding(
         padding: EdgeInsets.fromLTRB(
-          16 + padding.left,
+          sideInset + padding.left,
           corner ? cornerInset : buttonTop,
-          corner ? cornerInset : 16 + padding.right,
+          corner ? cornerInset : sideInset + padding.right,
           corner ? 0 : 4,
         ),
         child: Stack(

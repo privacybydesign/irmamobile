@@ -8,8 +8,12 @@ import "irma_repository_provider.dart";
 import "session_state_provider.dart";
 import "wallet_cards_provider.dart";
 
+/// How many of a card's shares are asked for.
+const _sharesAsked = 50;
+
 /// The disclosures (and signatures) of the card with [hash], newest first:
-/// who it was shared with, and when. The last 50 are enough to know.
+/// who it was shared with, and when. The last [_sharesAsked] are enough to
+/// know.
 final _cardSharesProvider = FutureProvider.autoDispose
     .family<List<LogInfo>, String>((ref, hash) async {
       final page = await ref
@@ -20,7 +24,7 @@ final _cardSharesProvider = FutureProvider.autoDispose
                 types: const [LogType.disclosure, LogType.signature],
                 credentialHash: hash,
               ),
-              limit: 50,
+              limit: _sharesAsked,
             ),
           );
       return page.entries;

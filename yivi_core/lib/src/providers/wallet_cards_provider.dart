@@ -57,6 +57,9 @@ final credentialOrderControllerProvider =
     );
 
 class CredentialOrderController extends AsyncNotifier<List<Credential>> {
+  /// How long the order has to stay put before it is saved.
+  static const _saveDelay = Duration(milliseconds: 400);
+
   Timer? _debounce;
   StreamSubscription<WalletCredentials>? _subscription;
   StreamSubscription<Event>? _deletes;
@@ -177,7 +180,7 @@ class CredentialOrderController extends AsyncNotifier<List<Credential>> {
 
   void _debouncedSave() {
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 400), () async {
+    _debounce = Timer(_saveDelay, () async {
       if (!ref.mounted) return;
       await ref.read(credentialOrderRepoProvider).saveOrder(_order);
     });

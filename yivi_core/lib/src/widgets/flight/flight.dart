@@ -88,6 +88,14 @@ class Flight {
   /// The lift of a card carried between a page and a sheet.
   static const liftCarried = 1.05;
 
+  /// The shadow of a lifted card in flight ([start]'s default), and of a
+  /// card lifted to be dragged or landing on the done screen.
+  static const shadowLifted = BoxShadow(
+    color: Color(0x38102846),
+    blurRadius: 34,
+    offset: Offset(0, 14),
+  );
+
   /// The shadow of a card carried between a page and a sheet.
   static const shadowCarried = BoxShadow(
     color: Color(0x3D102846),
@@ -135,11 +143,7 @@ class Flight {
     double lift = _liftCard,
     BorderRadius radius = BorderRadius.zero,
     BorderRadius Function(Size size)? shadowRadius,
-    BoxShadow shadow = const BoxShadow(
-      color: Color(0x38102846),
-      blurRadius: 34,
-      offset: Offset(0, 14),
-    ),
+    BoxShadow shadow = shadowLifted,
     Iterable<Key> hide = const [],
     int z = 0,
     VoidCallback? onLanded,

@@ -6,6 +6,7 @@ import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/bars/app_bar.dart";
+import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/buttons/press_scale.dart";
 import "../../../widgets/text/balanced_text.dart";
 import "../../activity/activity_entry.dart";
@@ -93,11 +94,8 @@ class PartyHero extends StatelessWidget {
       insets.top -
       YiviAppBar.toolbarHeight +
       YiviAppBar.buttonTop +
-      _barButton +
+      YiviIconButton.size +
       YiviSpace.x16;
-
-  /// The height of the bar's round buttons (the close button).
-  static const double _barButton = 44;
 
   @override
   Widget build(BuildContext context) {
@@ -280,7 +278,7 @@ class PartyLine extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
+            constraints: const BoxConstraints(minHeight: YiviSpace.minTap),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x8),
               // The shield before the first word and the chevron after the

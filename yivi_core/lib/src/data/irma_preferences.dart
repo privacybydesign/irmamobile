@@ -74,19 +74,13 @@ class IrmaPreferences {
          p.getString("preference.notifications", defaultValue: ""),
        ),
        _acceptedTermsUrl = Pref.of(
-         p.getString(
-           "preference.accepted_terms_url",
-           defaultValue: _noTermsAccepted,
-         ),
+         p.getString(_acceptedTermsUrlKey, defaultValue: _noTermsAccepted),
        ),
        _acceptedTermsAt = Pref.of(
          p.getInt("preference.accepted_terms_at_epoch_ms", defaultValue: 0),
        ),
        acceptedLatestTerms = Pref.mapped<String, bool>(
-         p.getString(
-           "preference.accepted_terms_url",
-           defaultValue: _noTermsAccepted,
-         ),
+         p.getString(_acceptedTermsUrlKey, defaultValue: _noTermsAccepted),
          decode: (url) => url == mostRecentTermsUrlNl,
          encode: (accepted) =>
              accepted ? mostRecentTermsUrlNl : _noTermsAccepted,
@@ -149,6 +143,9 @@ class IrmaPreferences {
   );
 
   static const _noTermsAccepted = "no-terms-accepted";
+
+  /// The terms accepted last, by their URL.
+  static const _acceptedTermsUrlKey = "preference.accepted_terms_url";
 
   /// Retired: the notification that IRMA was about to become Yivi, the old
   /// developer mode toggle visibility, the pins of the old type-based data

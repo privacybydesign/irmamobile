@@ -33,6 +33,11 @@ class DocumentColors {
   /// outside of the cover, the gold printed on it.
   static const passportInside = Color(0xFF7A1E2E);
   static const passportBack = Color(0xFF6B1827);
+
+  /// The outside of the passport's cover seen face on: its lighter band
+  /// near the spine, and the cover itself (also its back side as it turns).
+  static const passportCoverLight = Color(0xFF7F2032);
+  static const passportCover = Color(0xFF74192B);
   static const passportGold = Color(0xFFD9B36A);
 
   /// The passport's pages: the paper, the two tones of the page block seen

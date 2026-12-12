@@ -187,7 +187,7 @@ class _OpenID4VCIPreAuthTxCodeScreenState
           ),
           child: Text(
             _getTextReplacements(bodyTemplate, context),
-            style: palette.rowTitle.copyWith(height: 24 / 16),
+            style: palette.lead,
           ),
         ),
         // The room a label above the field had: the heading says what goes

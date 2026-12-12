@@ -85,7 +85,7 @@ class EnterPinState {
       set._applyRules(pin);
       goodEnough = set._hasCompleteSecurePinAttributes();
     } else {
-      for (int i = 0; i < pin.length - 4; i++) {
+      for (int i = 0; i < pin.length - shortPinSize + 1; i++) {
         final sub = pin.sublist(i, i + shortPinSize);
 
         // report the last pin secure attributes

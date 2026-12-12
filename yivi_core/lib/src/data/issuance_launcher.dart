@@ -2,6 +2,7 @@ import "package:flutter/foundation.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:vcmrtd/vcmrtd.dart" show DocumentType;
 
+import "../models/credential_types.dart";
 import "../models/session_state.dart";
 import "../providers/contact_issuer_api_provider.dart";
 import "../providers/irma_repository_provider.dart";
@@ -126,26 +127,25 @@ class IssuanceLauncher {
     TargetPlatform.iOS: {
       "pbdf.gemeente.address",
       "pbdf.gemeente.personalData",
-      "pbdf.PubHubs.account",
-      "irma-demo.PubHubs.account",
-      // The VOG issuer first asks the user to disclose their identity and
-      // only then offers to issue the VOG. Its page has to survive the trip
-      // to Yivi and back, which the in-app browser does not allow.
-      "pbdf.pbdf.vog",
-      "pbdf-staging.pbdf.vog",
+      ..._externalBrowserTypesEverywhere,
     },
     TargetPlatform.android: {
       "pbdf.pbdf.idin",
       // Shares iDIN's issuer website.
       "pbdf.pbdf.ageLimits",
-      "pbdf.PubHubs.account",
-      "irma-demo.PubHubs.account",
-      // The VOG issuer first asks the user to disclose their identity and
-      // only then offers to issue the VOG. Its page has to survive the trip
-      // to Yivi and back, which the in-app browser does not allow.
-      "pbdf.pbdf.vog",
-      "pbdf-staging.pbdf.vog",
+      ..._externalBrowserTypesEverywhere,
     },
+  };
+
+  /// Of [_externalBrowserTypes], those on every platform.
+  static const _externalBrowserTypesEverywhere = {
+    "pbdf.PubHubs.account",
+    "irma-demo.PubHubs.account",
+    // The VOG issuer first asks the user to disclose their identity and
+    // only then offers to issue the VOG. Its page has to survive the trip
+    // to Yivi and back, which the in-app browser does not allow.
+    "pbdf.pbdf.vog",
+    "pbdf-staging.pbdf.vog",
   };
 
   /// Whether the issue URL of [credentialId] opens in the browser outside
@@ -179,10 +179,10 @@ enum EmbeddedFlow { email, phone, document }
 /// e-mail address, in production and staging.
 const _embeddedFlowIds = {
   ...nfcRequiringCredentialIds,
-  "pbdf.sidn-pbdf.mobilenumber",
-  "pbdf.sidn-pbdf.email",
-  "pbdf-staging.sidn-pbdf.mobilenumber",
-  "pbdf-staging.sidn-pbdf.email",
+  "pbdf.$mobileNumberCardType",
+  "pbdf.$emailCardType",
+  "pbdf-staging.$mobileNumberCardType",
+  "pbdf-staging.$emailCardType",
 };
 
 /// Whether Yivi issues [credentialId] itself, in its own screens (e-mail,
@@ -195,8 +195,8 @@ EmbeddedFlow? embeddedFlowOf(String credentialId) {
   final type = credentialId.split(".").skip(1).join(".");
   return switch (type) {
     _ when !_hasEmbeddedFlow(credentialId) => null,
-    "sidn-pbdf.email" => EmbeddedFlow.email,
-    "sidn-pbdf.mobilenumber" => EmbeddedFlow.phone,
+    emailCardType => EmbeddedFlow.email,
+    mobileNumberCardType => EmbeddedFlow.phone,
     _ => EmbeddedFlow.document,
   };
 }

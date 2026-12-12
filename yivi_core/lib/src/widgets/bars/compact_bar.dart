@@ -4,12 +4,13 @@ import "package:material_ui/material_ui.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../../util/laid_out_box.dart";
+import "../buttons/pill_buttons.dart";
 import "app_bar.dart";
 import "scroll_edge.dart";
 
 /// Where the top bar's buttons end, from the top of the safe area: 16 above
 /// the 44 pt buttons of an `YiviAppBar`, and the buttons.
-const double _barButtonsBottom = 16 + 44;
+const double _barButtonsBottom = 16 + YiviIconButton.size;
 
 /// How far under the bottom of a bar's band [headerUnderBar] counts a
 /// heading as under the bar: the bar takes over its title while the last
@@ -89,7 +90,7 @@ class CompactBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     return SizedBox(
-      height: 44,
+      height: YiviIconButton.size,
       child: Row(
         spacing: YiviSpace.x8,
         children: [

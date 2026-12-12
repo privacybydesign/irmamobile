@@ -348,7 +348,7 @@ class _PinEntryState extends ConsumerState<PinEntry> {
           key: const Key("session_pin_requestor"),
           requestor: requestor,
           style: RequestorTrustStyle.of(context, requestor),
-          size: 64,
+          size: YiviPinScreen.markSize,
           flightKey: mode.logoKey,
         ),
         null => null,

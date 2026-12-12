@@ -92,11 +92,9 @@ class _IssuanceSuccessScreenState extends State<IssuanceSuccessScreen> {
       // about four fifths of a phone's width (the success picture is the
       // card and 48 of room for its check).
       hero: cards.isEmpty
-          ? const ToneDisc(
+          ? const ToneDisc.result(
               icon: Icons.check_rounded,
               tone: YiviTone.success,
-              size: 84,
-              iconSize: 40,
             )
           // Its own height: it fills no more than the card (or pile) does,
           // at the top of the column beside the words.
@@ -104,7 +102,7 @@ class _IssuanceSuccessScreenState extends State<IssuanceSuccessScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 SizedBox(
-                  width: _receivedWidth + 48,
+                  width: IssuanceReceived.heroWidth,
                   child: IssuanceReceived(cards: cards, cardKeys: _cardKeys),
                 ),
               ],
@@ -123,9 +121,6 @@ class _IssuanceSuccessScreenState extends State<IssuanceSuccessScreen> {
       ),
     );
   }
-
-  /// The added card's width, as on "Success" in a sheet.
-  static const double _receivedWidth = 298;
 }
 
 /// The received card with a green check, or the pile of cards with one
@@ -148,6 +143,10 @@ class IssuanceReceived extends StatefulWidget {
     required this.cardKeys,
     this.flyIn = false,
   }) : assert(cards.length == cardKeys.length);
+
+  /// The width to give it: the added card, 298 wide, and 48 of room for
+  /// its check. The same on the success screen and on "Success" in a sheet.
+  static const double heroWidth = 298 + 48;
 
   @override
   State<IssuanceReceived> createState() => _IssuanceReceivedState();

@@ -46,7 +46,7 @@ import "card_activity_section.dart";
 /// The widest the card and its details are: any wider, on a tablet or a
 /// phone held sideways, and they would stretch. The card transition lands
 /// the card at this width too.
-const _maxWidth = OpenCardLayer.detailsMaxWidth;
+const _maxWidth = detailsColumnWidth;
 
 /// Full-screen detail of one card (credential instance).
 ///
@@ -151,7 +151,9 @@ class _CredentialDetailScreenState
         if (credential == null) return const SizedBox.shrink();
         return LayoutBuilder(
           builder: (context, constraints) {
-            final width = _cardWidth(constraints.maxWidth - 32);
+            final width = _cardWidth(
+              constraints.maxWidth - 2 * YiviSpace.pageSide,
+            );
             return NotificationListener<ScrollNotification>(
               onNotification: _onScroll,
               child: ListView(
@@ -789,7 +791,7 @@ class _AboutFact extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 44),
+      constraints: const BoxConstraints(minHeight: YiviSpace.minTap),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: YiviSpace.x8),
         child: Column(

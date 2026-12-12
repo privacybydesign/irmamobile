@@ -71,12 +71,6 @@ class SheetSplit extends StatelessWidget {
   /// of scrolling.
   final bool endFills;
 
-  /// The most each column is wide.
-  static const double columnMaxWidth = 399;
-
-  /// The room between the columns.
-  static const double gap = 40;
-
   const SheetSplit({
     super.key,
     required this.start,
@@ -116,12 +110,10 @@ class SheetSplit extends StatelessWidget {
         padding: const EdgeInsets.only(top: YiviSpace.x12),
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: 2 * columnMaxWidth + gap,
-            ),
+            constraints: const BoxConstraints(maxWidth: sidewaysMaxWidth),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: gap,
+              spacing: sidewaysColumnGap,
               children: [
                 Expanded(
                   child: Padding(

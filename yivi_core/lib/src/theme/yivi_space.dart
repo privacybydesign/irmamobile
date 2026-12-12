@@ -42,4 +42,8 @@ abstract final class YiviSpace {
 
   /// Between sections on a page.
   static const double sectionGap = x32;
+
+  /// The smallest tap target, as Apple's 44 pt: the least height (and
+  /// width) of anything that can be tapped.
+  static const double minTap = 44;
 }

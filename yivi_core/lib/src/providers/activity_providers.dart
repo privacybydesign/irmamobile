@@ -225,12 +225,18 @@ final activityPartiesProvider = FutureProvider.autoDispose<List<PartySummary>>((
   return log.listParties(const LogFilter(includeHidden: false));
 });
 
+/// How many of the latest removals are asked for.
+const _removalsAsked = 200;
+
 /// The latest removals in the log, asked again when the log changes.
 final _removalLogProvider = FutureProvider.autoDispose<LogPage>((ref) {
   final log = ref.watch(activityLogClientProvider);
   _refetchOnLogChange(ref, log);
   return log.queryLogs(
-    const LogQuery(filter: LogFilter(types: [LogType.removal]), limit: 200),
+    const LogQuery(
+      filter: LogFilter(types: [LogType.removal]),
+      limit: _removalsAsked,
+    ),
   );
 });
 

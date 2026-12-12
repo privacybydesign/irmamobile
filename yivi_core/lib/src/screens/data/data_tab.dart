@@ -481,7 +481,7 @@ class _CardList extends ConsumerWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final contentWidth = min(
-          constraints.maxWidth - 32,
+          constraints.maxWidth - 2 * YiviSpace.pageSide,
           mediumContentMaxWidth,
         );
         final side = (constraints.maxWidth - contentWidth) / 2;

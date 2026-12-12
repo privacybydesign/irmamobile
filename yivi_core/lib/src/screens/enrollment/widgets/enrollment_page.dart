@@ -6,6 +6,7 @@ import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/adaptive_layout.dart";
 import "../../../widgets/bars/floating_bar_placement.dart";
+import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/layout/centred_max_width.dart";
 import "../../../widgets/layout/fill_scroll_view.dart";
 import "../../../widgets/text/translated_text.dart";
@@ -15,14 +16,8 @@ import "enrollment_bar.dart";
 /// is wider than high, on a phone and on a tablet.
 bool enrollmentSideways(BuildContext context) => isWiderThanHigh(context);
 
-/// Most a tablet's upright column is wide.
-const double _enrollmentColumnMaxWidth = 560;
-
-/// Most the two columns are wide together on a tablet held sideways.
-const double _sidewaysMaxWidth = 1000;
-
 /// The height of the bar with the back and Skip buttons.
-const double _topBarHeight = 44;
+const double _topBarHeight = YiviIconButton.size;
 
 /// One page of the enrollment, in every size, by one rule:
 /// - wider than high (a phone or tablet held sideways): two columns, what
@@ -31,7 +26,7 @@ const double _topBarHeight = 44;
 /// - a phone held upright: [about] fills the top and [action] sits low, its
 ///   lowest button where the app's bottom-bar buttons are;
 /// - a tablet held upright: one centred column of at most
-///   [_enrollmentColumnMaxWidth].
+///   [readableColumnWidth].
 ///
 /// [trailing] (close) floats in a bar at the top. On the steps the
 /// page leaves room for the [EnrollmentBar] over it ([EnrollmentBarSpace]).
@@ -185,7 +180,7 @@ class _Sideways extends StatelessWidget {
       padding: EdgeInsets.symmetric(
         horizontal: tablet ? YiviSpace.x48 : YiviSpace.pageSide,
       ),
-      child: CentredMaxWidth(maxWidth: _sidewaysMaxWidth, child: columns),
+      child: CentredMaxWidth(maxWidth: wideColumnsMaxWidth, child: columns),
     );
   }
 }
@@ -211,7 +206,7 @@ class _UprightTablet extends StatelessWidget {
         YiviSpace.x24,
       ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: _enrollmentColumnMaxWidth),
+        constraints: const BoxConstraints(maxWidth: readableColumnWidth),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

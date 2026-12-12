@@ -1,11 +1,10 @@
-import "dart:math";
-
 import "package:flutter/gestures.dart" show Drag;
 import "package:flutter/rendering.dart";
 import "package:flutter/scheduler.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../theme/yivi_palette.dart";
+import "../../../util/angle.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/buttons/close_button.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
@@ -24,10 +23,6 @@ import "repaints_with.dart";
 /// shown as they are, and take touches. Nothing is built again per frame:
 /// only where they are painted changes ([_RenderOpenCard]).
 class OpenCardLayer extends StatelessWidget {
-  /// The widest the open card and its details are, here and on the details
-  /// page, so the card lands where the page draws it.
-  static const double detailsMaxWidth = 460;
-
   const OpenCardLayer({super.key});
 
   @override
@@ -162,12 +157,12 @@ class _TurningClose extends StatelessWidget {
     final padding = MediaQuery.paddingOf(context);
     return Positioned(
       top: padding.top + YiviAppBar.buttonTop,
-      right: 16 + padding.right,
+      right: YiviAppBar.sideInset + padding.right,
       child: IgnorePointer(
         child: ExcludeSemantics(
           child: CardTransitionFollow(
             opacity: (t) => t.closeButton.$1,
-            turn: (t) => t.still ? 0 : t.closeButton.$2 * pi / 180,
+            turn: (t) => t.still ? 0 : radians(t.closeButton.$2),
             child: const YiviCloseButton(),
           ),
         ),

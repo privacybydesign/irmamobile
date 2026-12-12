@@ -3,6 +3,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../data/irma_repository.dart";
 import "../../models/credential_store.dart";
+import "../../models/credential_types.dart";
 import "../../providers/email_linking_provider.dart";
 import "../../providers/irma_repository_provider.dart";
 import "../../providers/session_launcher.dart";
@@ -13,7 +14,7 @@ import "secure_app.dart";
 /// The e-mail type of the default keyshare scheme in the credential store
 /// (its issue URL names the issuer); null when the store has none.
 Future<CredentialDescriptor?> _keyshareEmailType(IrmaRepository repo) async {
-  final credentialId = "${repo.defaultKeyshareScheme}.sidn-pbdf.email";
+  final credentialId = "${repo.defaultKeyshareScheme}.$emailCardType";
   final store = await repo.getCredentialStoreItems().first;
   return store
       .where((item) => item.credential.credentialId == credentialId)
@@ -41,9 +42,7 @@ Future<void> openEmailLinking(BuildContext context) async {
     }
     type = found;
   } catch (e) {
-    if (context.mounted) {
-      context.pushErrorScreen(message: "error linking e-mail address: $e");
-    }
+    if (context.mounted) _linkingFailed(context, e);
     return;
   }
   if (!context.mounted) return;
@@ -80,6 +79,10 @@ Future<void> shareEmailWithKeyshare(
     }
   } catch (e) {
     if (!context.mounted) return;
-    context.pushErrorScreen(message: "error linking e-mail address: $e");
+    _linkingFailed(context, e);
   }
 }
+
+/// Shows the error screen for [error] while linking.
+void _linkingFailed(BuildContext context, Object error) =>
+    context.pushErrorScreen(message: "error linking e-mail address: $error");

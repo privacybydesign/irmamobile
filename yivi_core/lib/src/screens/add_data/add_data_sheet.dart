@@ -551,7 +551,7 @@ class _AddDataListPageState extends ConsumerState<_AddDataListPage> {
                 hintKey: "data.add.search",
                 controller: _search,
                 focusNode: _focus,
-                height: 44,
+                height: SearchInput.barHeight,
                 onChanged: (_) => setState(() {}),
               )
             : null,

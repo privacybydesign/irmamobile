@@ -20,13 +20,16 @@ class IconSquare extends StatelessWidget {
   /// An outline, e.g. [YiviEdges.block] for a tile on the page.
   final BorderSide side;
 
+  /// The size in front of a row.
+  static const double rowSize = 36;
+
   const IconSquare({
     super.key,
     this.icon,
     this.child,
     required this.fill,
     this.ink,
-    this.size = 36,
+    this.size = rowSize,
     this.iconSize = 20,
     this.radius = YiviCorners.card,
     this.side = BorderSide.none,

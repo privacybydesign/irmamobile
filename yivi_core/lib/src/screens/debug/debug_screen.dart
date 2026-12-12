@@ -11,6 +11,7 @@ import "../../widgets/bars/app_bar.dart";
 import "../../widgets/feedback/app_toast.dart";
 import "../../widgets/feedback/dialog.dart";
 import "../../widgets/surfaces/inset_group.dart";
+import "../../widgets/surfaces/list_row.dart";
 import "../more/widgets/tiles.dart";
 import "cert_management/cert_management_screen.dart";
 import "debug_helper.dart";
@@ -127,7 +128,7 @@ class _DebugScreenState extends ConsumerState<DebugScreen> {
               ),
           children: [
             InsetGroup(
-              dividerIndent: 68,
+              dividerIndent: ListRow.iconRowIndent,
               children: [
                 _buildListTile(
                   Icons.list_alt,
@@ -146,7 +147,7 @@ class _DebugScreenState extends ConsumerState<DebugScreen> {
             ),
             const SizedBox(height: YiviSpace.x24),
             InsetGroup(
-              dividerIndent: 68,
+              dividerIndent: ListRow.iconRowIndent,
               children: [
                 _buildListTile(
                   Icons.badge,

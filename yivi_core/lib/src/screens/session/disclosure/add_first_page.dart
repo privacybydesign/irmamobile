@@ -19,6 +19,7 @@ import "../../../widgets/buttons/press_scale.dart";
 import "../../../widgets/credential_card/add_plus_badge.dart";
 import "../../../widgets/credential_card/card_art/card_art_support.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
+import "../../../widgets/credential_card/card_tile.dart";
 import "../../../widgets/credential_card/credential_type_thumbnail.dart";
 import "../../../widgets/flight/flight.dart";
 import "../../../widgets/layout/fill_scroll_view.dart";
@@ -367,7 +368,7 @@ class _AddFirstPageState extends ConsumerState<AddFirstPage> {
         body: TrustWash(
           on: unknown,
           washKey: DisclosureKeys.trustWash,
-          height: 300,
+          height: TrustWash.sidewaysHeight,
           fill: true,
           child: SidewaysLayout(
             panel: SessionPanel(
@@ -596,7 +597,12 @@ class _AddRow extends StatelessWidget {
         final d = slot == null ? null : addableFor(slot);
         arts = [
           if (d != null)
-            _Greyed(child: CredentialTypeThumbnail(descriptor: d, width: 58)),
+            _Greyed(
+              child: CredentialTypeThumbnail(
+                descriptor: d,
+                width: CardTile.miniWidth,
+              ),
+            ),
         ];
       case AddRowState.oneWay:
         final way = row.ways.single;
@@ -728,11 +734,14 @@ class _AddPicture extends StatelessWidget {
     (Offset(100, 40), 12.0),
   ];
 
+  /// The width of the one card, and of each card of a fan.
+  static const _single = 190.0, _fanned = 152.0;
+
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     final fanned = cards.length > 1;
-    final width = fanned ? 152.0 : 190.0;
+    final width = fanned ? _fanned : _single;
     Widget card(CredentialDescriptor d, {required bool front}) => DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: CredentialCardArt.radiusFor(width),
@@ -760,8 +769,8 @@ class _AddPicture extends StatelessWidget {
     final Widget picture;
     if (!fanned) {
       picture = SizedBox(
-        width: 190,
-        height: CredentialTypeThumbnail.heightOf(190),
+        width: _single,
+        height: CredentialTypeThumbnail.heightOf(_single),
         child: Stack(
           clipBehavior: Clip.none,
           children: [
@@ -877,13 +886,16 @@ class _BlockedPicture extends StatelessWidget {
         Center(
           child: SizedBox(
             key: DisclosureKeys.addPicture,
-            width: 190,
-            height: CredentialTypeThumbnail.heightOf(190),
+            width: _AddPicture._single,
+            height: CredentialTypeThumbnail.heightOf(_AddPicture._single),
             child: Stack(
               clipBehavior: Clip.none,
               children: [
                 _Greyed(
-                  child: CredentialTypeCard(descriptor: card, width: 190),
+                  child: CredentialTypeCard(
+                    descriptor: card,
+                    width: _AddPicture._single,
+                  ),
                 ),
                 const Positioned(
                   right: -12,
@@ -1070,8 +1082,10 @@ class _TypeArt extends StatelessWidget {
   const _TypeArt({required this.descriptor});
 
   @override
-  Widget build(BuildContext context) =>
-      CredentialTypeThumbnail(descriptor: descriptor, width: 58);
+  Widget build(BuildContext context) => CredentialTypeThumbnail(
+    descriptor: descriptor,
+    width: CardTile.miniWidth,
+  );
 }
 
 /// A card in the app: its picture, solid.
@@ -1085,14 +1099,15 @@ class _OwnedArt extends ConsumerWidget {
     spot,
     CredentialCardArt(
       credential: sharedCardFor(card, ref.watch(walletCardsProvider)),
-      width: 58,
+      width: CardTile.miniWidth,
     ),
   );
 }
 
 class _Blank extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => const SizedBox(width: 58, height: 37);
+  Widget build(BuildContext context) =>
+      const SizedBox(width: CardTile.miniWidth, height: 37);
 }
 
 /// The badge on a row's pictures: a plus (to add), or "not possible".

@@ -57,7 +57,8 @@ class WalletDetailScaffold extends StatefulWidget {
 
   /// How far in from each side of the bar the title stays: the close
   /// button's room (its inset, the button and a gap), on both sides.
-  static const double titleInset = 16 + YiviIconButton.size + 8;
+  static const double titleInset =
+      YiviAppBar.sideInset + YiviIconButton.size + 8;
 
   @override
   State<WalletDetailScaffold> createState() => _WalletDetailScaffoldState();
@@ -274,8 +275,8 @@ class _WalletDetailScaffoldState extends State<WalletDetailScaffold>
                 // unfolded phone's side panel.
                 Positioned(
                   top: padding.top + YiviAppBar.buttonTop,
-                  left: 16 + padding.left,
-                  right: 16 + padding.right,
+                  left: YiviAppBar.sideInset + padding.left,
+                  right: YiviAppBar.sideInset + padding.right,
                   // Faded by the surface itself (Surface.opacity). Where it
                   // is while a page is pushed over the card: a page with a
                   // ✕ there too keeps it as it is ([RouteFixedBar]).

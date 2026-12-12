@@ -689,12 +689,9 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
   Rect _endIn(Size size) {
     final measured = _endColumn;
     if (measured != null) return measured;
-    final width = math.min(
-      size.width,
-      2 * SheetSplit.columnMaxWidth + SheetSplit.gap,
-    );
-    final column = (width - SheetSplit.gap) / 2;
-    final left = (size.width - width) / 2 + column + SheetSplit.gap;
+    final width = math.min(size.width, sidewaysMaxWidth);
+    final column = (width - sidewaysColumnGap) / 2;
+    final left = (size.width - width) / 2 + column + sidewaysColumnGap;
     return Rect.fromLTWH(left, YiviSpace.x12, column, size.height - 12);
   }
 
@@ -1592,9 +1589,7 @@ class _Words extends StatelessWidget {
             child: Text(
               body,
               textAlign: split ? TextAlign.start : TextAlign.center,
-              style: split
-                  ? documentSplitBodyStyle(palette)
-                  : palette.rowTitle.copyWith(height: 24 / 16),
+              style: split ? documentSplitBodyStyle(palette) : palette.lead,
             ),
           ),
       ],

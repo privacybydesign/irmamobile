@@ -77,7 +77,7 @@ class NfcStageScaffold extends StatelessWidget {
               bodyKey,
               translationParams: textParams,
               textAlign: .center,
-              style: YiviPalette.of(context).rowTitle.copyWith(height: 24 / 16),
+              style: YiviPalette.of(context).lead,
             ),
             ?below,
           ],

@@ -1,5 +1,6 @@
 import "package:rxdart/rxdart.dart";
 
+import "../models/app_links.dart";
 import "../models/event.dart";
 import "../models/handle_url_event.dart";
 import "../models/native_events.dart";
@@ -62,8 +63,8 @@ class PendingPointerQueue {
     switch (event) {
       case HandleURLEvent(:final url):
         try {
-          if (url.startsWith("app.yivi.open://auth-callback") ||
-              url.startsWith("https://open.yivi.app/-/auth-callback")) {
+          if (url.startsWith(appAuthCallback) ||
+              url.startsWith(productionAuthCallback)) {
             await _onAuthCallback(url);
             return;
           }

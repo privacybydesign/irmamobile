@@ -11,6 +11,7 @@ import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/after_frame.dart";
+import "../../../util/angle.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
@@ -712,7 +713,7 @@ class _HandoverState extends State<_Handover>
     final centre = Offset(left + size.width / 2, top + size.height / 2);
     final to = logo - centre;
     final scale = (1 + 0.04 * lift) * (1 - 0.74 * go);
-    final turn = place.turn * (1 - go) * math.pi / 180;
+    final turn = radians(place.turn * (1 - go));
     final up = lift * (1 - go);
     return Positioned(
       left: left,
@@ -726,7 +727,7 @@ class _HandoverState extends State<_Handover>
           transform: Matrix4.identity()
             ..setEntry(3, 2, 0.0012)
             ..translateByDouble(to.dx * go, -14 * lift + to.dy * go, 0, 1)
-            ..rotateX(22 * math.pi / 180 * go)
+            ..rotateX(radians(22) * go)
             ..scaleByDouble(scale, scale, 1, 1),
           // The spot is the unturned box, where a card flies in to.
           child: FlightSpot(
@@ -740,7 +741,7 @@ class _HandoverState extends State<_Handover>
                     BoxShadow(
                       color: Color.lerp(
                         const Color(0x1F000000),
-                        const Color(0x38102846),
+                        Flight.shadowLifted.color,
                         up,
                       )!,
                       blurRadius: 18 + 20 * up,
@@ -783,7 +784,7 @@ class _HandoverState extends State<_Handover>
         child: Transform.translate(
           offset: Offset(34 + (dx - 34) * e, -30 + (dy + 30) * e),
           child: Transform.rotate(
-            angle: turn * e * math.pi / 180,
+            angle: radians(turn * e),
             child: Transform.scale(
               scale: 0.3 + 0.7 * e,
               child: DecoratedBox(

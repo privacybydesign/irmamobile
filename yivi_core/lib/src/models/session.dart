@@ -2,6 +2,7 @@ import "dart:convert";
 
 import "package:json_annotation/json_annotation.dart";
 
+import "app_links.dart";
 import "protocol.dart";
 
 part "email_code_pointer.dart";
@@ -22,8 +23,6 @@ class MissingPointer implements Exception {
   }
 }
 
-const universalLinkHosts = {"open.yivi.app", "open.staging.yivi.app"};
-
 /// What a link or QR code points to: a new session ([SessionPointer]) or
 /// the code from a verification e-mail ([EmailCodePointer]).
 sealed class Pointer {
@@ -33,13 +32,13 @@ sealed class Pointer {
     // recognized host (notably the staging host), derive the callback URI
     // from that host so staging issuers redirect back to the staging
     // bounce page. The wallet ships this to the Go core per-session.
-    String openid4vciRedirectUri = "https://open.yivi.app/-/auth-callback";
+    String openid4vciRedirectUri = productionAuthCallback;
 
     final parsed = Uri.tryParse(content);
     if (parsed != null &&
         parsed.scheme == "https" &&
         universalLinkHosts.contains(parsed.host)) {
-      openid4vciRedirectUri = "https://${parsed.host}/-/auth-callback";
+      openid4vciRedirectUri = authCallbackUrl(parsed.host);
       if (parsed.path == "/-/openid4vp" || parsed.path == "/-/openid4vp/") {
         content = "openid4vp://?${parsed.query}";
       } else if (parsed.path == "/-/openid-credential-offer" ||
@@ -88,12 +87,12 @@ sealed class Pointer {
       RegExp("(?<=^irma://qr/json/).*"),
       RegExp("(?<=^cardemu://qr/json/).*"),
       RegExp("(?<=^intent://qr/json/).*(?=#)"),
-      RegExp("(?<=^https://irma.app/-/session#).*"),
-      RegExp("(?<=^https://irma.app/-pilot/session#).*"),
-      RegExp("(?<=^https://open.yivi.app/-/session#).*"),
-      RegExp("(?<=^https://open.yivi.app/-pilot/session#).*"),
-      RegExp("(?<=^https://open.staging.yivi.app/-/session#).*"),
-      RegExp("(?<=^https://open.staging.yivi.app/-pilot/session#).*"),
+      RegExp("(?<=^https://$legacyLinkHost/-/session#).*"),
+      RegExp("(?<=^https://$legacyLinkHost/-pilot/session#).*"),
+      RegExp("(?<=^https://$productionLinkHost/-/session#).*"),
+      RegExp("(?<=^https://$productionLinkHost/-pilot/session#).*"),
+      RegExp("(?<=^https://$stagingLinkHost/-/session#).*"),
+      RegExp("(?<=^https://$stagingLinkHost/-pilot/session#).*"),
       RegExp(".*", multiLine: true, dotAll: true),
     ];
 

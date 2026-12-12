@@ -17,6 +17,9 @@ import "qr_overlay.dart";
 import "scan_status.dart";
 import "torch_button.dart";
 
+/// Behind the camera's picture, until it shows.
+const _cameraBackground = Color(0xFF15181C);
+
 /// The camera with the scan window and, under the window, what the scanner
 /// says in a pill; the torch in the middle of a panel on the sheet itself:
 /// under the camera upright (and in a tablet's sheet), in a column at the
@@ -98,7 +101,7 @@ class QRScannerState extends State<QRScanner>
     final state = _state;
     final camera = ClipRect(
       child: ColoredBox(
-        color: const Color(0xFF15181C),
+        color: _cameraBackground,
         child: LayoutBuilder(
           builder: (context, constraints) {
             final window = windowFor(constraints.biggest);

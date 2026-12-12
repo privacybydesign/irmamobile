@@ -2,6 +2,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
+import "icon_square.dart";
 import "row_highlight.dart";
 
 /// What stands at the end of a [ListRow].
@@ -88,6 +89,10 @@ class ListRow extends StatelessWidget {
   static const double side = YiviSpace.x16;
   static const double gap = YiviSpace.x16;
   static const double gapDense = YiviSpace.x12;
+
+  /// Where the text of a row with an icon square in front starts: the
+  /// divider indent of a group of such rows.
+  static const double iconRowIndent = side + IconSquare.rowSize + gap;
 
   @override
   Widget build(BuildContext context) {

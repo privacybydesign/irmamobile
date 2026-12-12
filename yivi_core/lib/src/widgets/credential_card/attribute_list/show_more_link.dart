@@ -23,7 +23,7 @@ class ShowMoreLink extends StatelessWidget {
     this.bleed = EdgeInsets.zero,
   });
 
-  static const double _minHeight = 44;
+  static const double _minHeight = YiviSpace.minTap;
 
   @override
   Widget build(BuildContext context) {

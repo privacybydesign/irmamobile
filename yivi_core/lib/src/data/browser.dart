@@ -4,6 +4,7 @@ import "package:flutter/services.dart";
 import "package:flutter_web_auth_2/flutter_web_auth_2.dart";
 import "package:url_launcher/url_launcher.dart";
 
+import "../models/app_links.dart";
 import "session_repository.dart";
 
 /// Opens links: in the browser inside the app, in the one outside it, and
@@ -59,7 +60,7 @@ class Browser {
     try {
       result = await FlutterWebAuth2.authenticate(
         url: authorizationRequestUrl,
-        callbackUrlScheme: "app.yivi.open",
+        callbackUrlScheme: appUrlScheme,
       );
     } on PlatformException catch (e) {
       // User dismissed the browser sheet. The session stays in

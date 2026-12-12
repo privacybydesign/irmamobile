@@ -87,10 +87,7 @@ class SessionResult extends StatelessWidget {
             text,
             key: textKey,
             textAlign: columns ? TextAlign.start : TextAlign.center,
-            style: palette.rowTitle.copyWith(
-              height: 24 / 16,
-              color: palette.text,
-            ),
+            style: palette.lead.copyWith(color: palette.text),
           ),
         ),
         if (below != null) ...[const SizedBox(height: YiviSpace.x16), below],

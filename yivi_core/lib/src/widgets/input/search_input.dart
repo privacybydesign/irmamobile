@@ -46,6 +46,9 @@ class SearchInput extends StatefulWidget {
   final FocusNode? focusNode;
   final double height;
 
+  /// The field's [height] in a bar, beside the bar's 44 pt buttons.
+  static const double barHeight = 44;
+
   const SearchInput({
     super.key,
     required this.hintKey,

@@ -6,16 +6,6 @@ import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/bars/floating_bar_placement.dart";
 import "../../../widgets/layout/centred_max_width.dart";
 
-/// The most each column of a session screen's sideways layout is wide (on
-/// a phone held sideways about this: the screen less the safe areas, halved).
-const double _sidewaysColumnMaxWidth = 399;
-
-/// The room between the two columns of a sideways layout.
-const double sidewaysColumnGap = 40;
-
-/// The most a session screen's sideways layout is wide, centred.
-const double sidewaysMaxWidth = 2 * _sidewaysColumnMaxWidth + sidewaysColumnGap;
-
 /// The side margin of a sideways layout: the safe area (59 on an iPhone held
 /// sideways), at least 16.
 double sidewaysMargin(BuildContext context, {bool end = false}) {
@@ -41,7 +31,7 @@ double _aboveBar(BuildContext context) =>
 
 /// A session screen's sideways layout (the share screen's, the issuance's,
 /// the done screen's), and the same on a tablet: two equal columns, 40
-/// apart, inside the safe areas, each at most [_sidewaysColumnMaxWidth]; on
+/// apart, inside the safe areas, each at most [sidewaysColumnWidth]; on
 /// a wide screen centred. The [panel] at the left stays put (who asks, the
 /// button); the [content] at the right scrolls.
 class SidewaysLayout extends StatelessWidget {

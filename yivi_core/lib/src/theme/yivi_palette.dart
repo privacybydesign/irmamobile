@@ -486,6 +486,9 @@ class YiviPalette {
   /// The title of a list row.
   TextStyle get rowTitle => body(16);
 
+  /// The running text under the title of a result, a status or a step.
+  TextStyle get lead => rowTitle.copyWith(height: 24 / 16);
+
   /// Running text. (`text` is the colour.)
   TextStyle get paragraph => body(15);
 

@@ -183,8 +183,8 @@ class _HomeTabTopState extends State<HomeTabTop> {
       ),
       bar: [
         Positioned(
-          left: 16 + padding.left,
-          right: 16 + padding.right,
+          left: YiviAppBar.sideInset + padding.left,
+          right: YiviAppBar.sideInset + padding.right,
           top: padding.top,
           height: HomeTabTop.barHeight,
           // While a page is pushed over the tab the bar's buttons stay where

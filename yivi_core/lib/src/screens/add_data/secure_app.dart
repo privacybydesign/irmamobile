@@ -4,6 +4,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../models/credential.dart";
+import "../../models/credential_types.dart";
 import "../../providers/credentials_provider.dart";
 import "../../providers/email_linking_provider.dart";
 import "../../providers/session_state_provider.dart";
@@ -23,7 +24,7 @@ import "email_linking.dart";
 /// Whether [credentialId] is an e-mail card (of any scheme: pbdf, staging,
 /// the demo scheme).
 bool isEmailCard(String credentialId) =>
-    credentialId.endsWith(".sidn-pbdf.email");
+    credentialId.endsWith(".$emailCardType");
 
 /// The e-mail cards in the app, oldest first.
 final _emailCardsProvider = Provider<List<Credential>>((ref) {
@@ -187,10 +188,7 @@ class _SecureAppSheetState extends State<_SecureAppSheet> {
             ),
           ),
           const SizedBox(height: YiviSpace.x8),
-          Text(
-            context.tr("secure.sheet.text"),
-            style: palette.rowTitle.copyWith(height: 24 / 16),
-          ),
+          Text(context.tr("secure.sheet.text"), style: palette.lead),
           // Under the title and its text: their 24 kept. In line with the
           // tiles' pictures (the outline's 3 and the tile's 12).
           SectionHeader(

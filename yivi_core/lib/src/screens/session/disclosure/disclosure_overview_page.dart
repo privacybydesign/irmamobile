@@ -330,7 +330,7 @@ class _DisclosureOverviewPageState
         body: TrustWash(
           on: unknown,
           washKey: DisclosureKeys.trustWash,
-          height: 300,
+          height: TrustWash.sidewaysHeight,
           fill: true,
           child: SidewaysLayout(
             panel: SessionPanel(
@@ -603,7 +603,7 @@ class _HintRow extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: const BoxConstraints(minHeight: YiviSpace.minTap),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
               10,

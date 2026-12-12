@@ -6,6 +6,7 @@ import "package:yivi_core/src/screens/data/card_transition/card_transition.dart"
 import "package:yivi_core/src/screens/data/card_transition/card_transition_layer.dart";
 import "package:yivi_core/src/screens/data/card_transition/choreography.dart";
 import "package:yivi_core/src/screens/data/credential_detail/credential_detail_screen.dart";
+import "package:yivi_core/src/util/adaptive_layout.dart";
 import "package:yivi_core/src/widgets/bars/app_bar.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
 
@@ -36,10 +37,7 @@ class CardDetailsHost {
   }) {
     final state = _transitions.currentState!;
     final media = MediaQuery.of(state.context);
-    final width = min(
-      media.size.width - 32,
-      OpenCardLayer.detailsMaxWidth,
-    ).toDouble();
+    final width = min(media.size.width - 32, detailsColumnWidth).toDouble();
     state.open(
       snapshot: TransitionSnapshot(
         origin: CardOrigin.listRow,

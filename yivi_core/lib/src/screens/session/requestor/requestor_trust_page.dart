@@ -585,7 +585,7 @@ class _FactRow extends StatelessWidget {
       _FactKind.info => (Icons.info_outline_rounded, palette.link),
     };
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 44),
+      constraints: const BoxConstraints(minHeight: YiviSpace.minTap),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: YiviSpace.x8),
         child: Row(

@@ -1,9 +1,9 @@
-import "dart:math" as math;
-
 import "package:material_ui/material_ui.dart";
 
 import "../../../models/credential.dart";
+import "../../../util/angle.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
+import "../../../widgets/credential_card/credential_type_thumbnail.dart";
 import "../../../widgets/flight/flight.dart";
 
 /// Several cards as a small, loose pile: each one slightly tilted and
@@ -47,10 +47,7 @@ class CardPile extends StatelessWidget {
     degrees: _degrees[index % _degrees.length],
   );
 
-  double get cardHeight =>
-      cardWidth *
-      CredentialCardArt.designHeight /
-      CredentialCardArt.designWidth;
+  double get cardHeight => CredentialTypeThumbnail.heightOf(cardWidth);
 
   /// The height of a pile of [count] cards.
   double heightFor(int count) =>
@@ -73,7 +70,7 @@ class CardPile extends StatelessWidget {
                     left: centre + placementOf(i).dx,
                     top: margin + i * stepFor(cards.length),
                     child: Transform.rotate(
-                      angle: placementOf(i).degrees * math.pi / 180,
+                      angle: radians(placementOf(i).degrees),
                       // A card a flight starts from hides while it flies.
                       child: FlightSpot.maybe(
                         i < cardKeys.length ? cardKeys[i] : null,

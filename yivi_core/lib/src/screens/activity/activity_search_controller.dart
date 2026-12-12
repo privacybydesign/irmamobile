@@ -80,6 +80,10 @@ final activitySearchProvider =
 /// What the Activity tab's search does. The field, its focus and the
 /// scrolling stay with the tab, which follows this state.
 class ActivitySearchController extends Notifier<ActivitySearch> {
+  /// How long typing has to stop before the log and the suggestions'
+  /// counts follow it.
+  static const _settleDelay = Duration(milliseconds: 150);
+
   Timer? _liveDelay;
   Timer? _countDelay;
   late final _counter = ActivityOptionCounter(
@@ -153,7 +157,7 @@ class ActivitySearchController extends Notifier<ActivitySearch> {
     if (now) {
       show();
     } else {
-      _liveDelay = Timer(const Duration(milliseconds: 150), show);
+      _liveDelay = Timer(_settleDelay, show);
     }
   }
 
@@ -238,7 +242,7 @@ class ActivitySearchController extends Notifier<ActivitySearch> {
   /// Counts what each suggestion would leave, a moment after typing stops.
   void _scheduleCounts(ActivityWords words) {
     _countDelay?.cancel();
-    _countDelay = Timer(const Duration(milliseconds: 150), () async {
+    _countDelay = Timer(_settleDelay, () async {
       if (!ref.mounted || !state.searching) return;
       final options = activitySuggestions(
         asked: asked,

@@ -401,6 +401,9 @@ class TrustWash extends StatelessWidget {
     required this.child,
   });
 
+  /// The wash's [height] behind a sideways layout.
+  static const double sidewaysHeight = 300;
+
   @override
   Widget build(BuildContext context) {
     if (!on) return child;

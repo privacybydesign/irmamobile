@@ -562,10 +562,13 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
     ];
   }
 
+  /// How many parties the list shows until all are asked for.
+  static const _partiesShown = 5;
+
   Widget _partyList(YiviPalette palette) {
     final parties = ref.watch(activityPartiesProvider).value ?? const [];
     final picked = _q.party;
-    final shown = [...(_allParties ? parties : parties.take(5))];
+    final shown = [...(_allParties ? parties : parties.take(_partiesShown))];
     if (picked != null && !shown.any((p) => p.key == picked.key)) {
       shown.add(picked);
     }
@@ -595,7 +598,7 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
               );
             },
           ),
-        if (!_allParties && parties.length > 5)
+        if (!_allParties && parties.length > _partiesShown)
           Builder(
             builder: (context) => InkWell(
               key: const Key("activity_filter_all_parties"),

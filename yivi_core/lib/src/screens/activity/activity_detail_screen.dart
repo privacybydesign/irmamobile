@@ -142,7 +142,7 @@ class ActivityDetailPane extends ConsumerWidget {
         ActivityDetailBody(
           entry: entry,
           top: padding.top,
-          maxWidth: 560,
+          maxWidth: readableColumnWidth,
           compactHeader: usePhoneLandscape(context),
         ),
       ],

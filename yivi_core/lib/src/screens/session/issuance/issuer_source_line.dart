@@ -176,7 +176,7 @@ class IssuerSourceLine extends StatelessWidget {
       _ => "$from ${issuer.name}",
     };
     final body = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 44),
+      constraints: const BoxConstraints(minHeight: YiviSpace.minTap),
       child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: centred ? YiviSpace.x4 : 0,

@@ -53,7 +53,7 @@ class EnrollmentTermsScreen extends ConsumerWidget {
         EnrollmentLead("enrollment.terms.lead", textAlign: align),
         const SizedBox(height: YiviSpace.x24),
         InsetGroup(
-          dividerIndent: 68,
+          dividerIndent: EnrollmentPointRow.dividerIndent,
           children: [
             _DocumentRow(
               key: const Key("enrollment_terms_open"),
@@ -115,14 +115,7 @@ class _DocumentRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     return ListRow(
-      leading: IconSquare(
-        icon: icon,
-        fill: palette.tint,
-        ink: palette.link,
-        size: 40,
-        iconSize: 22,
-        radius: 10,
-      ),
+      leading: EnrollmentPointRow.iconSquare(palette, icon),
       title: context.tr(titleKey),
       subtitle: context.tr(textKey),
       subtitleMaxLines: 2,
@@ -220,7 +213,7 @@ class _LegalSheet extends ConsumerWidget {
             top: YiviSpace.x24,
           ),
           InsetGroup(
-            dividerIndent: 68,
+            dividerIndent: EnrollmentPointRow.dividerIndent,
             children: [
               for (final (icon, title, text) in points)
                 EnrollmentPointRow(icon: icon, titleKey: title, textKey: text),

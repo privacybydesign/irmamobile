@@ -400,9 +400,9 @@ class _PhotoViewerState extends State<_PhotoViewer>
                           // The title beside the close button, where every
                           // page's bar has its buttons.
                           padding: EdgeInsets.fromLTRB(
-                            16 + padding.left,
+                            YiviAppBar.sideInset + padding.left,
                             padding.top + YiviAppBar.buttonTop,
-                            16 + padding.right,
+                            YiviAppBar.sideInset + padding.right,
                             YiviSpace.x24,
                           ),
                           // As high as the close button: the title in
@@ -439,7 +439,7 @@ class _PhotoViewerState extends State<_PhotoViewer>
                 // not in it: the bar fades through an Opacity.
                 Positioned(
                   top: padding.top + YiviAppBar.buttonTop,
-                  right: 16 + padding.right,
+                  right: YiviAppBar.sideInset + padding.right,
                   child: TweenAnimationBuilder<double>(
                     tween: Tween(
                       end: _chrome && !_dragging && _drag == 0
