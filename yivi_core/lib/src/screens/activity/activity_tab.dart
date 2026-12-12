@@ -510,9 +510,9 @@ class _ActivityTabState extends ConsumerState<ActivityTab> {
                 child: Text(
                   activityResults(context, count),
                   key: const Key("activity_result_count"),
-                  style: palette
-                      .body(13)
-                      .copyWith(color: palette.secondaryText),
+                  style: palette.rowSubtitle.copyWith(
+                    color: palette.secondaryText,
+                  ),
                 ),
               ),
             ),
@@ -525,7 +525,9 @@ class _ActivityTabState extends ConsumerState<ActivityTab> {
                   child: Text(
                     activityResults(context, count),
                     key: const Key("activity_result_count"),
-                    style: palette.body(14).copyWith(color: palette.heading),
+                    style: palette.paragraphSmall.copyWith(
+                      color: palette.heading,
+                    ),
                   ),
                 ),
                 clear,

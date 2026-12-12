@@ -38,7 +38,7 @@ class _PinDotState extends State<_PinDot> with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: _dotPopDuration, // pop in
-    reverseDuration: const Duration(milliseconds: 200), // shrink out
+    reverseDuration: YiviMotion.quick, // shrink out
   );
 
   late final Animation<double> _scale = CurvedAnimation(

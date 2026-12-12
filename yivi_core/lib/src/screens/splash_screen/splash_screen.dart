@@ -63,9 +63,10 @@ class SplashScreen extends StatelessWidget {
               child: Text(
                 context.tr("more_tab.slogan"),
                 textAlign: TextAlign.center,
-                style: palette
-                    .body(14)
-                    .copyWith(height: 20 / 14, color: palette.secondaryText),
+                style: palette.paragraphSmall.copyWith(
+                  height: 20 / 14,
+                  color: palette.secondaryText,
+                ),
               ),
             ),
           ],

@@ -5,6 +5,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
+import "../../../theme/yivi_space.dart";
 import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/buttons/press_scale.dart";
@@ -200,7 +201,6 @@ class _MoreCueState extends State<MoreCue> {
 /// small pill above the button.
 class _Pill extends StatelessWidget {
   static const maxTextScale = 1.5;
-  static const _darkFill = Color(0xFF2C2C2E);
 
   final int count;
   final VoidCallback onTap;
@@ -232,7 +232,7 @@ class _Pill extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 44),
             padding: const EdgeInsets.symmetric(horizontal: 18),
             decoration: BoxDecoration(
-              color: palette.isDark ? _darkFill : palette.surface,
+              color: palette.isDark ? YiviPalette.dark.tint : palette.surface,
               borderRadius: BorderRadius.circular(22),
               boxShadow: const [
                 BoxShadow(
@@ -246,7 +246,7 @@ class _Pill extends StatelessWidget {
               maxScaleFactor: maxTextScale,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
-                spacing: 8,
+                spacing: YiviSpace.x8,
                 children: [
                   Flexible(
                     child: Text(

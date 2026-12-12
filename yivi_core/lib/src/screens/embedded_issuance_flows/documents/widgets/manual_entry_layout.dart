@@ -141,7 +141,7 @@ class ManualEntryLayout extends StatelessWidget {
           ),
           child: TranslatedText(
             explanationKey,
-            style: palette.body(16).copyWith(height: 24 / 16),
+            style: palette.rowTitle.copyWith(height: 24 / 16),
           ),
         ),
         SurfaceCard(
@@ -279,5 +279,5 @@ InputDecoration documentFieldDecoration(
 /// The text style inside a manual entry field.
 TextStyle documentFieldText(BuildContext context, {double spacing = 0}) {
   final palette = YiviPalette.of(context);
-  return palette.body(16).copyWith(color: palette.text, letterSpacing: spacing);
+  return palette.rowTitle.copyWith(color: palette.text, letterSpacing: spacing);
 }

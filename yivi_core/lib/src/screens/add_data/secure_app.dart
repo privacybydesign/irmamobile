@@ -189,7 +189,7 @@ class _SecureAppSheetState extends State<_SecureAppSheet> {
           const SizedBox(height: YiviSpace.x8),
           Text(
             context.tr("secure.sheet.text"),
-            style: palette.body(16).copyWith(height: 24 / 16),
+            style: palette.rowTitle.copyWith(height: 24 / 16),
           ),
           // Under the title and its text: their 24 kept. In line with the
           // tiles' pictures (the outline's 3 and the tile's 12).
@@ -213,7 +213,7 @@ class _SecureAppSheetState extends State<_SecureAppSheet> {
                 onTap: _another,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: YiviSpace.x16,
-                  vertical: 2,
+                  vertical: YiviSpace.x2,
                 ),
                 leading: _DashedAdd(color: palette.link),
                 title: Text(

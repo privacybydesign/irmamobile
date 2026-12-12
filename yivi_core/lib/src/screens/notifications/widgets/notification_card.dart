@@ -126,7 +126,7 @@ class NotificationCard extends ConsumerWidget {
                   children: [
                     Text(
                       localizedTimeStamp,
-                      style: palette.body(12).copyWith(color: palette.heading),
+                      style: palette.caption.copyWith(color: palette.heading),
                     ),
                     const SizedBox(height: YiviSpace.x2),
                     Row(
@@ -145,7 +145,7 @@ class NotificationCard extends ConsumerWidget {
                       ],
                     ),
                     const SizedBox(height: YiviSpace.x2),
-                    Text(contentMessage, style: palette.body(14)),
+                    Text(contentMessage, style: palette.paragraphSmall),
                   ],
                 ),
               ),

@@ -160,7 +160,12 @@ class IssuanceOfferContent extends StatelessWidget {
       ];
     }
     final title = Padding(
-      padding: const EdgeInsets.fromLTRB(4, YiviSpace.x12, 4, 0),
+      padding: const EdgeInsets.fromLTRB(
+        YiviSpace.x4,
+        YiviSpace.x12,
+        YiviSpace.x4,
+        0,
+      ),
       child: Semantics(
         header: true,
         child: KeyedSubtree(
@@ -175,9 +180,7 @@ class IssuanceOfferContent extends StatelessWidget {
                   }),
             key: titleKey,
             textAlign: TextAlign.center,
-            style: palette
-                .display(24, weight: FontWeight.w700)
-                .copyWith(height: 30 / 24, color: palette.text),
+            style: palette.titleStep,
           ),
         ),
       ),
@@ -247,7 +250,7 @@ class IssuanceOfferContent extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   YiviSpace.x16,
-                  2,
+                  YiviSpace.x2,
                   YiviSpace.x16,
                   0,
                 ),
@@ -334,12 +337,10 @@ class _CardHead extends StatelessWidget {
                   Text(
                     context.tr("wallet.detail.valid_until", {"date": until}),
                     key: const Key("issuance_valid_until"),
-                    style: palette
-                        .body(13)
-                        .copyWith(
-                          height: 18 / 13,
-                          color: palette.secondaryText,
-                        ),
+                    style: palette.rowSubtitle.copyWith(
+                      height: 18 / 13,
+                      color: palette.secondaryText,
+                    ),
                   ),
               ],
             ),

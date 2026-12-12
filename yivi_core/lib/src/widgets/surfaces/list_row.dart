@@ -149,7 +149,7 @@ class ListRow extends StatelessWidget {
                     ),
                   if (below case final below?)
                     Padding(
-                      padding: const EdgeInsets.only(top: 4),
+                      padding: const EdgeInsets.only(top: YiviSpace.x4),
                       child: below,
                     ),
                 ],

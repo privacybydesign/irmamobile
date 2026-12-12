@@ -73,7 +73,9 @@ class CardActivitySection extends ConsumerWidget {
             child: Text(
               summary(),
               key: const Key("card_activity_summary"),
-              style: palette.body(14).copyWith(color: palette.secondaryText),
+              style: palette.paragraphSmall.copyWith(
+                color: palette.secondaryText,
+              ),
             ),
           )
         else
@@ -110,9 +112,9 @@ class CardActivitySection extends ConsumerWidget {
                     padding: const EdgeInsets.all(YiviSpace.x16),
                     child: Text(
                       context.tr("wallet.detail.activity_empty"),
-                      style: palette
-                          .body(13)
-                          .copyWith(color: palette.secondaryText),
+                      style: palette.rowSubtitle.copyWith(
+                        color: palette.secondaryText,
+                      ),
                     ),
                   ),
               ],
@@ -150,9 +152,10 @@ class _SeeAll extends ConsumerWidget {
         child: Center(
           child: Text(
             context.tr("wallet.detail.see_all", {"count": "$total"}),
-            style: palette
-                .body(15)
-                .copyWith(fontWeight: FontWeight.w600, color: palette.link),
+            style: palette.paragraph.copyWith(
+              fontWeight: FontWeight.w600,
+              color: palette.link,
+            ),
           ),
         ),
       ),
@@ -180,14 +183,15 @@ class _AddedRow extends StatelessWidget {
           Expanded(
             child: Text(
               context.tr("wallet.detail.added_to_yivi"),
-              style: palette
-                  .body(14)
-                  .copyWith(fontWeight: FontWeight.w600, color: palette.text),
+              style: palette.paragraphSmall.copyWith(
+                fontWeight: FontWeight.w600,
+                color: palette.text,
+              ),
             ),
           ),
           Text(
             date,
-            style: palette.body(13).copyWith(color: palette.secondaryText),
+            style: palette.rowSubtitle.copyWith(color: palette.secondaryText),
           ),
         ],
       ),

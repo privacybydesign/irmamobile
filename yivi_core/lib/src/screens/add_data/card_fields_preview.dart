@@ -1,5 +1,6 @@
 import "package:material_ui/material_ui.dart";
 
+import "../../theme/yivi_motion.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../../util/i18n.dart";
@@ -92,7 +93,7 @@ class _CardFieldNamesState extends State<CardFieldNames> {
               ),
               AnimatedRotation(
                 turns: _open ? 0.5 : 0,
-                duration: const Duration(milliseconds: 200),
+                duration: YiviMotion.quick,
                 curve: Curves.easeOut,
                 child: Icon(
                   Icons.keyboard_arrow_down_rounded,

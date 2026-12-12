@@ -33,12 +33,12 @@ class AttributeColors {
 
   static AttributeColors of(BuildContext context) {
     if (YiviPalette.of(context).isDark) {
-      return const AttributeColors._(
-        value: Color(0xFFF2F2F4),
-        label: Color(0xFFB4B4BC),
-        eyebrow: Color(0xFF9A9AA3),
-        muted: Color(0xFF85858E),
-        divider: Color(0x24FFFFFF),
+      return AttributeColors._(
+        value: YiviPalette.dark.text,
+        label: const Color(0xFFB4B4BC),
+        eyebrow: const Color(0xFF9A9AA3),
+        muted: const Color(0xFF85858E),
+        divider: const Color(0x24FFFFFF),
       );
     }
     return AttributeColors._(

@@ -2,6 +2,7 @@ import "package:flutter/services.dart";
 import "package:material_ui/material_ui.dart";
 
 import "page_transitions.dart";
+import "yivi_palette.dart";
 
 class YiviThemeData {
   /// Light or dark. The colour fields below keep their names in both
@@ -14,7 +15,7 @@ class YiviThemeData {
   bool get isDark => brightness == Brightness.dark;
 
   // Main colors
-  final Color primary = const Color(0xFFBA3354);
+  final Color primary = YiviPalette.light.primary;
   Color get secondary => neutralExtraDark; // Used for buttons and headlines
 
   /// Text and icons on [primary] and other coloured fills.

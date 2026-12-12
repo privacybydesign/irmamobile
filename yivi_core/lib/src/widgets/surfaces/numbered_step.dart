@@ -58,9 +58,10 @@ class NumberedStep extends StatelessWidget {
             // The first line's middle level with the disc's.
             padding: EdgeInsets.only(top: compact ? 0 : (disc - _line) / 2),
             child: DefaultTextStyle.merge(
-              style: palette
-                  .body(15)
-                  .copyWith(height: _line / 15, color: palette.heading),
+              style: palette.paragraph.copyWith(
+                height: _line / 15,
+                color: palette.heading,
+              ),
               child: child,
             ),
           ),

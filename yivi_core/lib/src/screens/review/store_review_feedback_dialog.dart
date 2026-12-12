@@ -91,9 +91,10 @@ class _StoreReviewFeedbackDialogState
             ),
             child: Text(
               context.tr("review.feedback.privacy"),
-              style: palette
-                  .body(13)
-                  .copyWith(height: 18 / 13, color: palette.secondaryText),
+              style: palette.rowSubtitle.copyWith(
+                height: 18 / 13,
+                color: palette.secondaryText,
+              ),
             ),
           ),
         ],

@@ -27,7 +27,7 @@ class SearchInput extends StatefulWidget {
 
   /// The hint's style.
   static TextStyle hintStyle(YiviPalette palette) =>
-      palette.body(16).copyWith(color: palette.secondaryText);
+      palette.rowTitle.copyWith(color: palette.secondaryText);
 
   final String hintKey;
   final ValueChanged<String> onChanged;
@@ -152,7 +152,7 @@ class _SearchInputState extends State<SearchInput> {
                     onChanged: widget.onChanged,
                     onSubmitted: widget.onSubmitted,
                     textInputAction: TextInputAction.search,
-                    style: palette.body(16),
+                    style: palette.rowTitle,
                     cursorColor: palette.primary,
                     decoration: InputDecoration(
                       isCollapsed: true,

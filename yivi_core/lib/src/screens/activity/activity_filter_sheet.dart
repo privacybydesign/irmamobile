@@ -234,7 +234,7 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
             child: Text(
               activityQuerySentence(context, _q, _total),
               key: const Key("activity_filter_readback"),
-              style: palette.body(15).copyWith(color: palette.text),
+              style: palette.paragraph.copyWith(color: palette.text),
             ),
           ),
         ),
@@ -427,7 +427,7 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
                 _t("sheet.no_cards"),
                 key: const Key("activity_filter_card_none"),
                 textAlign: TextAlign.center,
-                style: palette.body(15).copyWith(color: palette.secondaryText),
+                style: palette.paragraph.copyWith(color: palette.secondaryText),
               ),
             ),
           )
@@ -498,12 +498,10 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
             ),
             child: Text(
               g.title!,
-              style: palette
-                  .body(13)
-                  .copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: palette.secondaryText,
-                  ),
+              style: palette.rowSubtitle.copyWith(
+                fontWeight: FontWeight.w600,
+                color: palette.secondaryText,
+              ),
             ),
           ),
         Wrap(
@@ -609,12 +607,10 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
                 child: Center(
                   child: Text(
                     _t("sheet.all_parties", {"count": "${parties.length}"}),
-                    style: palette
-                        .body(15)
-                        .copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: palette.link,
-                        ),
+                    style: palette.paragraph.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: palette.link,
+                    ),
                   ),
                 ),
               ),
@@ -713,7 +709,7 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
                 liveRegion: true,
                 child: Text(
                   _t("sheet.range_wrong"),
-                  style: palette.body(13).copyWith(color: palette.danger),
+                  style: palette.rowSubtitle.copyWith(color: palette.danger),
                 ),
               ),
             ),
@@ -767,17 +763,15 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
               children: [
                 Text(
                   label,
-                  style: palette
-                      .body(12)
-                      .copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: palette.secondaryText,
-                      ),
+                  style: palette.caption.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: palette.secondaryText,
+                  ),
                 ),
                 const SizedBox(height: YiviSpace.x2),
                 Text(
                   shown,
-                  style: palette.body(15).copyWith(color: palette.text),
+                  style: palette.paragraph.copyWith(color: palette.text),
                 ),
               ],
             ),

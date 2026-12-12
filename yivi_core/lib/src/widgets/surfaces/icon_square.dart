@@ -1,5 +1,6 @@
 import "package:material_ui/material_ui.dart";
 
+import "../../theme/yivi_corners.dart";
 import "../../theme/yivi_edges.dart";
 
 /// A rounded square with an [icon] (or a [child], centred) in it: the icon
@@ -27,7 +28,7 @@ class IconSquare extends StatelessWidget {
     this.ink,
     this.size = 36,
     this.iconSize = 20,
-    this.radius = 12,
+    this.radius = YiviCorners.card,
     this.side = BorderSide.none,
   }) : assert((icon == null) != (child == null), "an icon or a child");
 

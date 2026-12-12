@@ -6,6 +6,7 @@ import "../../../models/session_state.dart";
 import "../../../providers/last_shared_provider.dart";
 import "../../../providers/session_user_choices_provider.dart";
 import "../../../providers/wallet_cards_provider.dart";
+import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/after_frame.dart";
@@ -155,12 +156,12 @@ class _DisclosureChangePageState extends ConsumerState<DisclosureChangePage> {
         items.add(
           head == null
               ? const SizedBox(height: YiviSpace.x24)
-              : SectionHeader(head, top: first ? 22 : 32),
+              : SectionHeader(head, top: first ? 22 : YiviSpace.sectionGap),
         );
         heading = head;
         first = false;
       } else {
-        items.add(const SizedBox(height: 8));
+        items.add(const SizedBox(height: YiviSpace.x8));
       }
       if (card != null) {
         items.add(
@@ -210,22 +211,22 @@ class _DisclosureChangePageState extends ConsumerState<DisclosureChangePage> {
     );
     final titleBlock = <Widget>[
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Text(
-          title,
-          key: _titleKey,
-          style: palette
-              .display(24, weight: FontWeight.w700)
-              .copyWith(height: 30 / 24),
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x4),
+        child: Text(title, key: _titleKey, style: palette.titleStep),
       ),
       Padding(
-        padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+        padding: const EdgeInsets.fromLTRB(
+          YiviSpace.x4,
+          YiviSpace.x8,
+          YiviSpace.x4,
+          0,
+        ),
         child: Text(
           t(signing ? "share.change.lead_sign" : "share.change.lead"),
-          style: palette
-              .body(15)
-              .copyWith(height: 21 / 15, color: palette.text),
+          style: palette.paragraph.copyWith(
+            height: 21 / 15,
+            color: palette.text,
+          ),
         ),
       ),
     ];
@@ -280,10 +281,10 @@ class _DisclosureChangePageState extends ConsumerState<DisclosureChangePage> {
                     key: const Key("change_page"),
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: EdgeInsets.fromLTRB(
-                      16 + insets.left,
-                      16 + insets.top,
-                      16 + insets.right,
-                      16 + insets.bottom,
+                      YiviSpace.pageSide + insets.left,
+                      YiviSpace.pageSide + insets.top,
+                      YiviSpace.pageSide + insets.right,
+                      YiviSpace.pageSide + insets.bottom,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -350,14 +351,14 @@ class _ChoiceCard extends ConsumerWidget {
           padding: EdgeInsets.fromLTRB(
             n == 0 ? 16 : 0,
             14,
-            16,
+            YiviSpace.x16,
             change.slotLinks[slot.id] == null ? 2 : 6,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final (k, card) in shown.indexed) ...[
-                if (k > 0) const SizedBox(height: 8),
+                if (k > 0) const SizedBox(height: YiviSpace.x8),
                 SharedCardBlock(
                   card: card,
                   children: [
@@ -372,7 +373,7 @@ class _ChoiceCard extends ConsumerWidget {
                       name: card.name,
                       issuer: card.issuer.name,
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: YiviSpace.x2),
                     DisclosureValueList(
                       card: card,
                       requestor: requestor,
@@ -425,12 +426,14 @@ class _ChoiceCard extends ConsumerWidget {
                   border: Border(top: BorderSide(color: palette.divider)),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: YiviSpace.x16,
+                  ),
                   child: row,
                 ),
               )
             : Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
                 child: row,
               ),
       );
@@ -442,7 +445,7 @@ class _ChoiceCard extends ConsumerWidget {
             border: Border(top: BorderSide(color: palette.divider)),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
             child: ChangeLinkRow(
               key: Key("change_optional_off_$i"),
               label: t("share.optional.stop"),
@@ -457,7 +460,10 @@ class _ChoiceCard extends ConsumerWidget {
       key: cardKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [...children, const SizedBox(height: 4)],
+        children: [
+          ...children,
+          const SizedBox(height: YiviSpace.x4),
+        ],
       ),
     );
   }
@@ -520,14 +526,19 @@ class _OptionalCard extends ConsumerWidget {
     return _WhiteCard(
       key: Key("change_optional_${item.choice}"),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+        padding: const EdgeInsets.fromLTRB(
+          YiviSpace.x16,
+          14,
+          YiviSpace.x16,
+          YiviSpace.x4,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             CardHead(
               art: Row(
                 mainAxisSize: MainAxisSize.min,
-                spacing: 4,
+                spacing: YiviSpace.x4,
                 children: arts,
               ),
               name: name,
@@ -576,7 +587,7 @@ class _WhiteCard extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
       color: YiviPalette.of(context).surface,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: YiviCorners.cardRadius,
     ),
     child: child,
   );
@@ -645,9 +656,10 @@ class CardHead extends StatelessWidget {
               if (issuer.isNotEmpty)
                 Text(
                   issuer,
-                  style: palette
-                      .body(13)
-                      .copyWith(height: 18 / 13, color: palette.secondaryText),
+                  style: palette.rowSubtitle.copyWith(
+                    height: 18 / 13,
+                    color: palette.secondaryText,
+                  ),
                 ),
             ],
           ),
@@ -696,7 +708,7 @@ class ChangeLinkRow extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44),
           child: Row(
-            spacing: 8,
+            spacing: YiviSpace.x8,
             children: [
               if (disc case final icon?)
                 Container(

@@ -75,22 +75,22 @@ class SessionResult extends StatelessWidget {
             title,
             key: titleKey,
             textAlign: columns ? TextAlign.start : TextAlign.center,
-            style: palette.titleResult.copyWith(
-              height: 34 / 26,
-              color: palette.text,
-            ),
+            style: palette.titleResult,
           ),
         ),
-        SizedBox(height: columns ? 12 : 16),
+        SizedBox(height: columns ? YiviSpace.x12 : YiviSpace.x16),
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: columns ? 0 : 24),
+          padding: EdgeInsets.symmetric(
+            horizontal: columns ? 0 : YiviSpace.x24,
+          ),
           child: Text(
             text,
             key: textKey,
             textAlign: columns ? TextAlign.start : TextAlign.center,
-            style: palette
-                .body(16)
-                .copyWith(height: 24 / 16, color: palette.text),
+            style: palette.rowTitle.copyWith(
+              height: 24 / 16,
+              color: palette.text,
+            ),
           ),
         ),
         if (below != null) ...[const SizedBox(height: YiviSpace.x16), below],

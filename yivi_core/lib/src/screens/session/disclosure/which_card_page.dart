@@ -7,7 +7,9 @@ import "../../../providers/last_shared_provider.dart";
 import "../../../providers/session_state_provider.dart";
 import "../../../providers/session_user_choices_provider.dart";
 import "../../../providers/wallet_cards_provider.dart";
+import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_palette.dart";
+import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/flight/flight.dart";
@@ -168,7 +170,12 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
     // gap to the first row is the separation.
     final head = sheet.oneKind && first != null
         ? Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+            padding: const EdgeInsets.fromLTRB(
+              YiviSpace.x16,
+              14,
+              YiviSpace.x16,
+              YiviSpace.x4,
+            ),
             child: CardHead(
               // The place of the card picked on the page: after "Kies" it
               // flies from here to its place on "Kies wat je deelt".
@@ -231,7 +238,7 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
                   name: r.group.first.name,
                   issuer: r.group.first.issuer.name,
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: YiviSpace.x2),
               ],
               DisclosureValueList(card: r.group.first, requestor: requestor),
               if (r.group.count > 1)
@@ -239,9 +246,9 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
                   t("share.pick.same_values", {
                     "count": countWord(context, r.group.count),
                   }),
-                  style: palette
-                      .body(13)
-                      .copyWith(color: palette.secondaryText),
+                  style: palette.rowSubtitle.copyWith(
+                    color: palette.secondaryText,
+                  ),
                 ),
               if (r.problem case final p?)
                 Text(
@@ -260,7 +267,7 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
         ),
       if (sheet.addable.isNotEmpty)
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
           child: KeyedSubtree(
             // For tests: the type(s) it adds.
             key: Key(
@@ -303,7 +310,7 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
           ? Text(
               t("share.pick.linked"),
               key: const Key("which_card_linked"),
-              style: palette.body(14).copyWith(color: palette.text),
+              style: palette.paragraphSmall.copyWith(color: palette.text),
             )
           : null,
       onBack: widget.onDone,
@@ -329,7 +336,7 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
         DecoratedBox(
           decoration: BoxDecoration(
             color: palette.surface,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: YiviCorners.cardRadius,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -388,12 +395,12 @@ class PickRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final row = Padding(
-      padding: EdgeInsets.fromLTRB(16, top, 16, bottom),
+      padding: EdgeInsets.fromLTRB(YiviSpace.x16, top, YiviSpace.x16, bottom),
       child: Row(
         crossAxisAlignment: centred
             ? CrossAxisAlignment.center
             : CrossAxisAlignment.start,
-        spacing: 12,
+        spacing: YiviSpace.x12,
         children: [
           Expanded(
             child: Opacity(opacity: muted ? 0.6 : 1, child: child),

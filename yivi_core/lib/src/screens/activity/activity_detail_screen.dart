@@ -4,6 +4,7 @@ import "package:material_ui/material_ui.dart";
 import "../../models/log_entry.dart";
 import "../../providers/wallet_cards_provider.dart";
 import "../../theme/yivi_palette.dart";
+import "../../theme/yivi_space.dart";
 import "../../util/adaptive_layout.dart";
 import "../../util/after_frame.dart";
 import "../../widgets/bars/app_bar.dart";
@@ -108,7 +109,7 @@ class _ActivityDetailPageState extends ConsumerState<ActivityDetailPage> {
         controller: _scroll,
         // Short or long, it scrolls (and bounces), as any page.
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.only(bottom: padding.bottom + 32),
+        padding: EdgeInsets.only(bottom: padding.bottom + YiviSpace.sectionGap),
         children: [
           ActivityDetailBody(
             entry: entry,

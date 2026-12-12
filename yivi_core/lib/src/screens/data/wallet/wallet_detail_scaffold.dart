@@ -3,6 +3,7 @@ import "dart:math";
 import "package:flutter/cupertino.dart" show CupertinoIcons;
 import "package:material_ui/material_ui.dart";
 
+import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/bars/app_bar.dart";
@@ -77,7 +78,7 @@ class _WalletDetailScaffoldState extends State<WalletDetailScaffold>
   /// dismiss.
   late final _springBack = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 420),
+    duration: YiviMotion.page,
   );
   double _springFrom = 0;
   double _springFromSwipe = 0;

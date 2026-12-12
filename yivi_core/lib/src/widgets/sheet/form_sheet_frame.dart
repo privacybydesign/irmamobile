@@ -61,12 +61,12 @@ class FormSheetFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final media = MediaQuery.of(context);
-    final screen = media.size.height;
+    final size = MediaQuery.sizeOf(context);
+    final padding = MediaQuery.paddingOf(context);
+    final screen = size.height;
     // In the safe area: clear of a side panel (an unfolded phone held
     // sideways), a notch or the Dynamic Island.
-    final safeWidth =
-        media.size.width - media.padding.left - media.padding.right;
+    final safeWidth = size.width - padding.left - padding.right;
     final w = width(safeWidth).clamp(0.0, safeWidth);
     final h = height(screen);
     final lowest = (screen - h) / 2;
@@ -76,17 +76,17 @@ class FormSheetFrame extends StatelessWidget {
       // With the keyboard up it moves up, centred in the room above the
       // keyboard but no higher than 12 below the safe area. What still
       // falls behind the keyboard, the content ends above.
-      final keyboard = media.viewInsets.bottom;
+      final keyboard = MediaQuery.viewInsetsOf(context).bottom;
       top = ((screen - keyboard - h) / 2)
-          .clamp(math.min(media.padding.top + 12, lowest), lowest)
+          .clamp(math.min(padding.top + 12, lowest), lowest)
           .toDouble();
       covered = math.max(0.0, top + h - (screen - keyboard));
     }
     return Padding(
       padding: EdgeInsets.only(
         top: top,
-        left: media.padding.left,
-        right: media.padding.right,
+        left: padding.left,
+        right: padding.right,
       ),
       child: Align(
         alignment: Alignment.topCenter,

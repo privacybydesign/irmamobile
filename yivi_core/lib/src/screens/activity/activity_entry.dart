@@ -13,7 +13,7 @@ enum ActivityKind {
     semanticsKey: "activity.data_shared_semantics",
     relationKey: "activity.shared_with",
     icon: Icons.arrow_upward_rounded,
-    badge: Color(0xFF1D4E89),
+    badge: YiviPalette.lightLink,
   ),
   received(
     labelKey: "activity.kind.received",
@@ -34,7 +34,7 @@ enum ActivityKind {
     semanticsKey: "activity.data_deleted_semantics",
     relationKey: "activity.deleted_from",
     icon: Icons.delete_outline_rounded,
-    badge: Color(0xFFBD1919),
+    badge: YiviPalette.lightDanger,
   );
 
   /// The short label: on the tags and the detail header ("Shared").

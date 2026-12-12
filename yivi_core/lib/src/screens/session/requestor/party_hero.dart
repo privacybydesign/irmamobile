@@ -3,6 +3,7 @@ import "package:material_ui/material_ui.dart";
 import "../../../models/credential.dart";
 import "../../../models/requestor_trust.dart";
 import "../../../theme/yivi_palette.dart";
+import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/buttons/press_scale.dart";
@@ -93,7 +94,7 @@ class PartyHero extends StatelessWidget {
       YiviAppBar.toolbarHeight +
       YiviAppBar.buttonTop +
       _barButton +
-      16;
+      YiviSpace.x16;
 
   /// The height of the bar's round buttons (the close button).
   static const double _barButton = 44;
@@ -106,7 +107,7 @@ class PartyHero extends StatelessWidget {
     // for a party nobody vouches for).
     final ring = style.trust.risky ? palette.errorSurface : palette.background;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x12),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -136,7 +137,7 @@ class PartyHero extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: YiviSpace.x16),
           PartyHeroText(
             requestor: requestor,
             sentence: sentence,
@@ -206,7 +207,7 @@ class PartyHeroText extends StatelessWidget {
                     .display(15, weight: FontWeight.w600)
                     .copyWith(height: 20 / 15, color: palette.secondaryText),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: YiviSpace.x2),
               BalancedText(
                 requestor.name,
                 textKey: headingKey,
@@ -220,7 +221,7 @@ class PartyHeroText extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: YiviSpace.x2),
         Center(
           child: PartyLine(key: lineKey, requestor: requestor, onTap: onInfo),
         ),
@@ -281,7 +282,7 @@ class PartyLine extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 44),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x8),
               // The shield before the first word and the chevron after the
               // last, also when the text wraps.
               child: Center(
@@ -313,7 +314,7 @@ class PartyLine extends StatelessWidget {
                             // 1 under the middle, where the eye puts it.
                             padding: const EdgeInsetsDirectional.only(
                               start: 5,
-                              top: 2,
+                              top: YiviSpace.x2,
                             ),
                             child: CustomPaint(
                               size: const Size(5.5, 9),
@@ -354,7 +355,7 @@ class PartyBarTitle extends StatelessWidget {
     return Row(
       key: const Key("party_bar_title"),
       mainAxisSize: MainAxisSize.min,
-      spacing: 8,
+      spacing: YiviSpace.x8,
       children: [
         RequestorLogo(requestor: requestor, style: style, size: 30),
         Flexible(
@@ -376,9 +377,7 @@ class PartyBarTitle extends StatelessWidget {
                   key: const Key("party_bar_trust"),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: palette
-                      .body(12)
-                      .copyWith(height: 16 / 12, color: palette.secondaryText),
+                  style: palette.caption.copyWith(color: palette.secondaryText),
                 ),
             ],
           ),

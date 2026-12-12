@@ -479,7 +479,7 @@ class _SheetPageState extends State<SheetPage> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
               YiviSpace.x16,
-              4,
+              YiviSpace.x4,
               YiviSpace.x16,
               10,
             ),

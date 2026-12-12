@@ -7,15 +7,15 @@ import "package:material_ui/material_ui.dart";
 import "package:yivi_core/yivi_core.dart";
 
 /// Yivi brand palette, mirrored from `YiviThemeData` (yivi_core theme.dart) so
-/// the Regula liveness UI matches the rest of the app. Kept as plain constants
-/// because the Regula customization is applied at SDK-init time, without a
-/// BuildContext.
+/// the Regula liveness UI matches the rest of the app. Read from the light
+/// [YiviPalette] or kept as plain constants, because the Regula customization
+/// is applied at SDK-init time, without a BuildContext.
 class _Yivi {
-  static const primary = Color(0xFFBA3354); // Yivi magenta (buttons/accents)
+  static final primary = YiviPalette.light.primary; // buttons/accents
   static const textDark = Color(0xFF484747); // neutralExtraDark (titles)
   static const textMuted = Color(0xFF757375); // neutralDark (subtitles/hints)
-  static const stroke = Color(0xFFCFE4EF); // tertiary (inactive stroke)
-  static const background = Color(0xFFFFFFFF); // light
+  static final stroke = YiviPalette.light.outline; // inactive stroke
+  static final background = YiviPalette.light.surface;
   static const onPrimary = Color(0xFFFFFFFF); // text/icon on magenta
 }
 

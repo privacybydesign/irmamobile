@@ -237,9 +237,10 @@ class CameraPermissionFallback extends ConsumerWidget {
             TranslatedText(
               "mrz_camera_permissions.content",
               textAlign: TextAlign.center,
-              style: palette
-                  .body(16)
-                  .copyWith(height: 24 / 16, color: const Color(0xD9FFFFFF)),
+              style: palette.rowTitle.copyWith(
+                height: 24 / 16,
+                color: const Color(0xD9FFFFFF),
+              ),
             ),
             TextLink(
               label: context.tr("mrz_camera_permissions.open_settings"),

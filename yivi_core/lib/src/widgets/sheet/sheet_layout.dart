@@ -43,9 +43,9 @@ class SheetBottomBar extends StatelessWidget {
     }
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        16,
-        8,
-        16,
+        YiviSpace.x16,
+        YiviSpace.x8,
+        YiviSpace.x16,
         // The sheet ends at the screen's bottom edge.
         FloatingBarPlacement.buttonBottom(context),
       ),

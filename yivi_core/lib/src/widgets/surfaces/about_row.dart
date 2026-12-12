@@ -34,7 +34,9 @@ class AboutRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: palette.body(14).copyWith(color: palette.secondaryText),
+              style: palette.paragraphSmall.copyWith(
+                color: palette.secondaryText,
+              ),
             ),
           ),
           Expanded(
@@ -42,7 +44,7 @@ class AboutRow extends StatelessWidget {
               value,
               key: valueKey,
               textAlign: TextAlign.right,
-              style: palette.body(14).copyWith(color: palette.heading),
+              style: palette.paragraphSmall.copyWith(color: palette.heading),
             ),
           ),
         ],

@@ -1,5 +1,6 @@
 import "package:material_ui/material_ui.dart";
 
+import "../../theme/yivi_corners.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../buttons/pill_buttons.dart";
@@ -74,7 +75,7 @@ class CardNotice extends StatelessWidget {
           Text(title, style: titleStyle),
           if (message != null)
             Padding(
-              padding: const EdgeInsets.only(top: 2),
+              padding: const EdgeInsets.only(top: YiviSpace.x2),
               child: Text(message!, key: messageKey, style: messageStyle),
             ),
         ],
@@ -141,16 +142,24 @@ class CardNotice extends StatelessWidget {
         return DecoratedBox(
           decoration: ShapeDecoration(
             color: fill,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
+            shape: RoundedRectangleBorder(borderRadius: YiviCorners.cardRadius),
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
             child: Padding(
               padding: twoLines
-                  ? const EdgeInsetsDirectional.fromSTEB(_start, 12, _start, 12)
-                  : const EdgeInsetsDirectional.fromSTEB(_start, 8, 8, 8),
+                  ? const EdgeInsetsDirectional.fromSTEB(
+                      _start,
+                      YiviSpace.x12,
+                      _start,
+                      YiviSpace.x12,
+                    )
+                  : const EdgeInsetsDirectional.fromSTEB(
+                      _start,
+                      YiviSpace.x8,
+                      YiviSpace.x8,
+                      YiviSpace.x8,
+                    ),
               child: content,
             ),
           ),

@@ -414,9 +414,10 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
                 TranslatedText(
                   "face_verification.preparing",
                   textAlign: .center,
-                  style: palette
-                      .body(16)
-                      .copyWith(height: 24 / 16, color: palette.heading),
+                  style: palette.rowTitle.copyWith(
+                    height: 24 / 16,
+                    color: palette.heading,
+                  ),
                 ),
               ],
             ),

@@ -68,12 +68,10 @@ class CallInfoScreen extends StatelessWidget {
                 ),
                 child: Text(
                   number,
-                  style: palette
-                      .body(15)
-                      .copyWith(
-                        color: palette.text,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
+                  style: palette.paragraph.copyWith(
+                    color: palette.text,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ),
             ),

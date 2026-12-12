@@ -170,8 +170,8 @@ class _CountryPickerState extends State<_CountryPicker> {
               sliver: SliverGrid.builder(
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 3,
-                  mainAxisSpacing: 8,
-                  crossAxisSpacing: 8,
+                  mainAxisSpacing: YiviSpace.x8,
+                  crossAxisSpacing: YiviSpace.x8,
                   mainAxisExtent:
                       52 *
                       MediaQuery.textScalerOf(context).scale(1).clamp(1, 2),
@@ -218,7 +218,7 @@ class _CountryPickerState extends State<_CountryPicker> {
               child: Text(
                 _t("country_none"),
                 textAlign: TextAlign.center,
-                style: palette.body(16).copyWith(color: palette.secondaryText),
+                style: palette.rowTitle.copyWith(color: palette.secondaryText),
               ),
             ),
           )

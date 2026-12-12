@@ -1,6 +1,7 @@
 import "package:material_ui/material_ui.dart";
 
 import "../../../theme/yivi_palette.dart";
+import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/bars/compact_bar.dart";
@@ -81,30 +82,42 @@ class _ChoicePageFrameState extends State<ChoicePageFrame> {
     final note = widget.note;
     final titleBlock = <Widget>[
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x4),
         child: Semantics(
           header: true,
           child: Text(
             context.tr(widget.titleKey),
             key: _titleKey,
-            style: palette
-                .display(24, weight: FontWeight.w700)
-                .copyWith(height: 30 / 24),
+            style: palette.titleStep,
           ),
         ),
       ),
       if (lead != null)
         Padding(
-          padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+          padding: const EdgeInsets.fromLTRB(
+            YiviSpace.x4,
+            YiviSpace.x8,
+            YiviSpace.x4,
+            0,
+          ),
           child: Text(
             lead,
-            style: palette
-                .body(15)
-                .copyWith(height: 21 / 15, color: palette.text),
+            style: palette.paragraph.copyWith(
+              height: 21 / 15,
+              color: palette.text,
+            ),
           ),
         ),
       if (note != null)
-        Padding(padding: const EdgeInsets.fromLTRB(4, 8, 4, 0), child: note),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            YiviSpace.x4,
+            YiviSpace.x8,
+            YiviSpace.x4,
+            0,
+          ),
+          child: note,
+        ),
     ];
     final b = widget.button;
     final button = KeyedSubtree(
@@ -156,16 +169,16 @@ class _ChoicePageFrameState extends State<ChoicePageFrame> {
               key: const Key("choice_page"),
               physics: const AlwaysScrollableScrollPhysics(),
               padding: EdgeInsets.fromLTRB(
-                16 + insets.left,
-                16 + insets.top,
-                16 + insets.right,
-                16 + insets.bottom,
+                YiviSpace.pageSide + insets.left,
+                YiviSpace.pageSide + insets.top,
+                YiviSpace.pageSide + insets.right,
+                YiviSpace.pageSide + insets.bottom,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ...titleBlock,
-                  const SizedBox(height: 16),
+                  const SizedBox(height: YiviSpace.x16),
                   ...widget.children,
                 ],
               ),

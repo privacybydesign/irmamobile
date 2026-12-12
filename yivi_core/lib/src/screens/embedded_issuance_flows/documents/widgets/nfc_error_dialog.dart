@@ -80,7 +80,9 @@ class _NfcErrorDialogState extends State<NfcErrorDialog> {
             child: SingleChildScrollView(
               child: Text(
                 _showSensitiveLogs ? widget.sensitiveLogs! : widget.logs,
-                style: palette.body(13).copyWith(color: palette.secondaryText),
+                style: palette.rowSubtitle.copyWith(
+                  color: palette.secondaryText,
+                ),
               ),
             ),
           ),

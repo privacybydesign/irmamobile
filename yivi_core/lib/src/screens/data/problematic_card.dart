@@ -34,12 +34,14 @@ class _ProblematicCredentialCard extends ConsumerWidget {
                   const SizedBox(height: YiviSpace.x4),
                   Text(
                     context.tr("data.problematic.explanation"),
-                    style: palette.body(14).copyWith(color: palette.heading),
+                    style: palette.paragraphSmall.copyWith(
+                      color: palette.heading,
+                    ),
                   ),
                   const SizedBox(height: YiviSpace.x4),
                   Text(
                     credential.reason,
-                    style: palette.body(12).copyWith(color: palette.heading),
+                    style: palette.caption.copyWith(color: palette.heading),
                   ),
                 ],
               ),

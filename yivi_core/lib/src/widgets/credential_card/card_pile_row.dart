@@ -49,7 +49,10 @@ class CardPileRow extends StatelessWidget {
     final keyOf = this.keyOf;
     final words = Text(
       text,
-      style: palette.body(14).copyWith(height: 20 / 14, color: palette.text),
+      style: palette.paragraphSmall.copyWith(
+        height: 20 / 14,
+        color: palette.text,
+      ),
     );
     final change = Row(
       key: actionKey,
@@ -80,7 +83,12 @@ class CardPileRow extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 56),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 14, 4, 8),
+            padding: const EdgeInsets.fromLTRB(
+              10,
+              14,
+              YiviSpace.x4,
+              YiviSpace.x8,
+            ),
             child: Row(
               spacing: YiviSpace.x12,
               children: [
@@ -111,7 +119,7 @@ class CardPileRow extends StatelessWidget {
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 4,
+                      spacing: YiviSpace.x4,
                       children: [words, if (onTap != null) change],
                     ),
                   )

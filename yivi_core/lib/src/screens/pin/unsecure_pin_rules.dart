@@ -7,7 +7,7 @@ void _showSecurePinRules(BuildContext context, EnterPinState state) {
   // OrientationBuilder builds a widget tree that can depend on the parent
   // widget's orientation (distinct from the device orientation). In this
   // case, OrientationBuilder gives false results. Hence MediaQuery.
-  if (MediaQuery.of(context).orientation == Orientation.landscape) {
+  if (MediaQuery.orientationOf(context) == Orientation.landscape) {
     Navigator.of(context).push(
       PageRouteBuilder(
         opaque: false,
@@ -29,7 +29,7 @@ void _showSecurePinRules(BuildContext context, EnterPinState state) {
           const SizedBox(height: YiviSpace.pageSide),
           Text(
             context.tr("secure_pin.subtitle"),
-            style: YiviPalette.of(context).body(16),
+            style: YiviPalette.of(context).rowTitle,
           ),
           const SizedBox(height: YiviSpace.pageSide),
           ..._listBuilder(context, state),

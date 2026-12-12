@@ -450,7 +450,7 @@ class _AddDataListPageState extends ConsumerState<_AddDataListPage> {
           SliverToBoxAdapter(
             child: Text(
               error.toString(),
-              style: palette.body(14).copyWith(color: palette.danger),
+              style: palette.paragraphSmall.copyWith(color: palette.danger),
             ),
           ),
         ),
@@ -473,7 +473,7 @@ class _AddDataListPageState extends ConsumerState<_AddDataListPage> {
                     }),
                     key: const Key("add_data_no_results"),
                     textAlign: TextAlign.center,
-                    style: palette.body(16).copyWith(color: palette.heading),
+                    style: palette.rowTitle.copyWith(color: palette.heading),
                   ),
                 ),
               ),

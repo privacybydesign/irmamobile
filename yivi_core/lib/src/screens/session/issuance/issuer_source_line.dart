@@ -91,9 +91,10 @@ class IssuerSourceLine extends StatelessWidget {
     final palette = YiviPalette.of(context);
     final style = RequestorTrustStyle.of(context, issuer);
     final tap = style.trust == RequestorTrust.unevaluated ? null : onTap;
-    final textStyle = palette
-        .body(15)
-        .copyWith(height: 20 / 15, color: palette.secondaryText);
+    final textStyle = palette.paragraph.copyWith(
+      height: 20 / 15,
+      color: palette.secondaryText,
+    );
     final nameStyle = TextStyle(
       fontWeight: FontWeight.w600,
       color: palette.text,
@@ -115,7 +116,7 @@ class IssuerSourceLine extends StatelessWidget {
             WidgetSpan(
               alignment: PlaceholderAlignment.middle,
               child: Padding(
-                padding: const EdgeInsetsDirectional.only(start: 2),
+                padding: const EdgeInsetsDirectional.only(start: YiviSpace.x2),
                 child: Icon(
                   Icons.chevron_right_rounded,
                   size: 20,
@@ -150,15 +151,16 @@ class IssuerSourceLine extends StatelessWidget {
         crossAxisAlignment: centred
             ? CrossAxisAlignment.center
             : CrossAxisAlignment.start,
-        spacing: 2,
+        spacing: YiviSpace.x2,
         children: [
           Text(
             context.tr(_fromKey),
             key: const Key("issuance_source_issued_label"),
             textAlign: centred ? TextAlign.center : TextAlign.start,
-            style: palette
-                .body(13)
-                .copyWith(height: 18 / 13, color: palette.secondaryText),
+            style: palette.rowSubtitle.copyWith(
+              height: 18 / 13,
+              color: palette.secondaryText,
+            ),
           ),
           textLine(withFrom: false),
         ],

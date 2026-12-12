@@ -8,6 +8,7 @@ import "package:material_ui/material_ui.dart";
 import "../../../models/session.dart";
 import "../../../providers/qr_scanner_factory_provider.dart";
 import "../../../theme/yivi_motion.dart";
+import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/bars/floating_bar_placement.dart";
@@ -129,9 +130,9 @@ class QRScannerState extends State<QRScanner>
                   ),
                 ),
                 Positioned(
-                  left: 16,
-                  right: 16,
-                  top: window.bottom + 24,
+                  left: YiviSpace.pageSide,
+                  right: YiviSpace.pageSide,
+                  top: window.bottom + YiviSpace.x24,
                   child: Center(child: ScanPill(state: state)),
                 ),
               ],
@@ -254,7 +255,9 @@ class _ResultDisc extends StatelessWidget {
           height: 76,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: success ? const Color(0xFF21915A) : const Color(0xFFC42B2B),
+            color: success
+                ? const Color(0xFF21915A)
+                : YiviPalette.dark.dangerFill,
           ),
           child: Icon(
             success ? Icons.check_rounded : Icons.close_rounded,

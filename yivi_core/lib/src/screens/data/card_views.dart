@@ -351,9 +351,10 @@ class _ListRow extends StatelessWidget {
   /// The hint, or the issuer.
   static TextStyle secondStyle(BuildContext context) {
     final palette = YiviPalette.of(context);
-    return palette
-        .body(14)
-        .copyWith(height: 20 / 14, color: palette.secondaryText);
+    return palette.paragraphSmall.copyWith(
+      height: 20 / 14,
+      color: palette.secondaryText,
+    );
   }
 
   /// Whether the row says why the search found it: only when its name and
@@ -471,7 +472,7 @@ class _ListRow extends StatelessWidget {
 /// Two cards a row, each with its name and hint under it. Hold a card to
 /// drag it to another place.
 class _GridView extends ConsumerWidget {
-  static const double gap = 16;
+  static const double gap = YiviSpace.x16;
 
   final List<Credential> cards;
   final Map<String, String> hintTexts;
@@ -585,7 +586,7 @@ class _GridView extends ConsumerWidget {
                       hintTexts[c.hash] ?? "",
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: palette.body(12).copyWith(color: palette.heading),
+                      style: palette.caption.copyWith(color: palette.heading),
                     ),
                   ),
                 ],
@@ -726,7 +727,7 @@ class _MatchLine extends StatelessWidget {
 
   static TextStyle style(BuildContext context) {
     final palette = YiviPalette.of(context);
-    return palette.body(13).copyWith(color: palette.heading);
+    return palette.rowSubtitle.copyWith(color: palette.heading);
   }
 
   String _more(BuildContext context) => result.hits.length > 1

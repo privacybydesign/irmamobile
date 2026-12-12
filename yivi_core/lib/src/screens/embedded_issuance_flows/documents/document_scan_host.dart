@@ -1588,13 +1588,13 @@ class _Words extends StatelessWidget {
           Padding(
             padding: split
                 ? const EdgeInsets.only(top: YiviSpace.x8)
-                : const EdgeInsets.fromLTRB(30, 8, 30, 0),
+                : const EdgeInsets.fromLTRB(30, YiviSpace.x8, 30, 0),
             child: Text(
               body,
               textAlign: split ? TextAlign.start : TextAlign.center,
               style: split
                   ? documentSplitBodyStyle(palette)
-                  : palette.body(16).copyWith(height: 24 / 16),
+                  : palette.rowTitle.copyWith(height: 24 / 16),
             ),
           ),
       ],
@@ -1709,7 +1709,7 @@ class _Reminder extends StatelessWidget {
               Text(
                 shown ? text : "",
                 textAlign: TextAlign.center,
-                style: palette.body(15).copyWith(height: 22 / 15),
+                style: palette.paragraph.copyWith(height: 22 / 15),
               ),
             ],
           ),

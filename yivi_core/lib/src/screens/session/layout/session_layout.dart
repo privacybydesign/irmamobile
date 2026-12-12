@@ -21,7 +21,7 @@ const double sidewaysMaxWidth = 2 * _sidewaysColumnMaxWidth + sidewaysColumnGap;
 double sidewaysMargin(BuildContext context, {bool end = false}) {
   final insets = MediaQuery.paddingOf(context);
   final inset = end ? insets.right : insets.left;
-  return inset < 16 ? 16 : inset;
+  return inset < YiviSpace.pageSide ? YiviSpace.pageSide : inset;
 }
 
 /// Where the left column ([SidewaysLayout.panel]) starts on a screen with

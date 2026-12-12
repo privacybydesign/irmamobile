@@ -2,6 +2,7 @@ import "dart:math";
 
 import "package:material_ui/material_ui.dart";
 
+import "../../theme/yivi_corners.dart";
 import "../../theme/yivi_motion.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
@@ -203,7 +204,7 @@ class _Menu<T> extends StatelessWidget {
       color: palette.secondaryText.withValues(alpha: 0.08),
     );
     const shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(20)),
+      borderRadius: BorderRadius.all(Radius.circular(YiviCorners.dialog)),
     );
     return Surface(
       shape: shape,
@@ -306,7 +307,7 @@ class _Row<T> extends StatelessWidget {
                 Expanded(
                   child: Text(
                     item.label,
-                    style: palette.body(16).copyWith(color: palette.text),
+                    style: palette.rowTitle.copyWith(color: palette.text),
                   ),
                 ),
                 Icon(item.icon, size: 20, color: palette.text),

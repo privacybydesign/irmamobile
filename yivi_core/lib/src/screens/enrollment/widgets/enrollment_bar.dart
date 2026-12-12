@@ -2,6 +2,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
+import "../../../theme/yivi_space.dart";
 import "../../../widgets/bars/app_bar.dart";
 
 /// The height of the enrollment's bar under the status bar: the app bar's
@@ -60,7 +61,7 @@ class EnrollmentBar extends StatelessWidget {
               16 + padding.left,
               YiviAppBar.buttonTop,
               16 + padding.right,
-              4,
+              YiviSpace.x4,
             ),
             child: Stack(
               alignment: Alignment.center,

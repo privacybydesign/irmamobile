@@ -7,6 +7,7 @@ import "../../../models/session_state.dart";
 import "../../../providers/credential_store_provider.dart";
 import "../../../providers/session_flow_provider.dart";
 import "../../../providers/session_state_provider.dart";
+import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/adaptive_layout.dart";
@@ -540,16 +541,15 @@ class _IssueDetailsInfoPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(4, 4, 4, 18),
+            padding: const EdgeInsets.fromLTRB(
+              YiviSpace.x4,
+              YiviSpace.x4,
+              YiviSpace.x4,
+              18,
+            ),
             child: Semantics(
               header: true,
-              child: Text(
-                title,
-                key: heading,
-                style: palette
-                    .display(24, weight: FontWeight.w700)
-                    .copyWith(height: 30 / 24, color: palette.text),
-              ),
+              child: Text(title, key: heading, style: palette.titleStep),
             ),
           ),
           DetailsInfoContent(info: info, kind: kind),
@@ -585,7 +585,7 @@ class _AllowedValuesSection extends StatelessWidget {
         DecoratedBox(
           decoration: BoxDecoration(
             color: palette.surface,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: YiviCorners.cardRadius,
           ),
           child: Padding(
             padding: const EdgeInsets.all(YiviSpace.x16),
@@ -982,7 +982,7 @@ class _IssueSuccessPage extends StatelessWidget {
     final text = Text(
       host.successText(cards),
       key: const Key("sheet_added_text"),
-      style: palette.body(16).copyWith(height: 24 / 16),
+      style: palette.rowTitle.copyWith(height: 24 / 16),
     );
     final title = SheetTitle(
       context.tr("issuance.success_feedback.header"),
@@ -1076,7 +1076,12 @@ class _SuccessOfferPage extends StatelessWidget {
           const SizedBox(height: YiviSpace.x8),
           SurfaceCard(
             key: const Key("sheet_success_offer_added"),
-            padding: const EdgeInsets.fromLTRB(12, 12, 16, 12),
+            padding: const EdgeInsets.fromLTRB(
+              YiviSpace.x12,
+              YiviSpace.x12,
+              YiviSpace.x16,
+              YiviSpace.x12,
+            ),
             child: Row(
               spacing: YiviSpace.x16,
               children: [
@@ -1158,7 +1163,7 @@ class _SuccessOfferPage extends StatelessWidget {
             child: Text(
               offer.text,
               textAlign: TextAlign.center,
-              style: palette.body(16).copyWith(height: 24 / 16),
+              style: palette.rowTitle.copyWith(height: 24 / 16),
             ),
           ),
           const SizedBox(height: YiviSpace.x24),
@@ -1176,7 +1181,7 @@ class _SuccessOfferPage extends StatelessWidget {
                       spacing: YiviSpace.x12,
                       children: [
                         Icon(icon, size: 22, color: palette.link),
-                        Expanded(child: Text(text, style: palette.body(15))),
+                        Expanded(child: Text(text, style: palette.paragraph)),
                       ],
                     ),
                   ),

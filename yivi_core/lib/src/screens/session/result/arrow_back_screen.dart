@@ -161,9 +161,9 @@ class _ArrowBackState extends State<ArrowBack> with WidgetsBindingObserver {
                                 Flexible(
                                   child: TranslatedText(
                                     "arrow_back.safari",
-                                    style: palette
-                                        .body(16)
-                                        .copyWith(height: 24 / 16),
+                                    style: palette.rowTitle.copyWith(
+                                      height: 24 / 16,
+                                    ),
                                     textAlign: TextAlign.center,
                                   ),
                                 ),

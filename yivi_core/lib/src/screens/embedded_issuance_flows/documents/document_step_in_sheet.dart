@@ -107,9 +107,10 @@ class DocumentTipBox extends StatelessWidget {
           Expanded(
             child: TranslatedText(
               textKey,
-              style: palette
-                  .body(14)
-                  .copyWith(height: 20 / 14, color: palette.noteText),
+              style: palette.paragraphSmall.copyWith(
+                height: 20 / 14,
+                color: palette.noteText,
+              ),
             ),
           ),
         ],

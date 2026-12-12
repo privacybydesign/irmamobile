@@ -8,6 +8,7 @@ import "../../../providers/last_shared_provider.dart";
 import "../../../providers/session_state_provider.dart";
 import "../../../providers/session_user_choices_provider.dart";
 import "../../../providers/wallet_cards_provider.dart";
+import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
@@ -184,7 +185,7 @@ class _Block extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
       color: YiviPalette.of(context).surface,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: YiviCorners.cardRadius,
     ),
     child: child,
   );
@@ -281,7 +282,7 @@ class _OptionBlock extends StatelessWidget {
                     addableFor(s)?.name ?? slotName(s),
                 ].join(", "),
               }),
-              style: palette.body(13).copyWith(color: palette.secondaryText),
+              style: palette.rowSubtitle.copyWith(color: palette.secondaryText),
             ),
             ChangeLinkRow(
               key: Key("combination_add_${block.option}"),

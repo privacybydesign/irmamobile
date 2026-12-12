@@ -8,6 +8,7 @@ import "../../../models/session_user_interaction.dart";
 import "../../../providers/last_shared_provider.dart";
 import "../../../providers/session_user_choices_provider.dart";
 import "../../../providers/wallet_cards_provider.dart";
+import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../theme/yivi_tone.dart";
@@ -383,10 +384,10 @@ class _DisclosureOverviewPageState
                   controller: _scroll,
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: EdgeInsets.fromLTRB(
-                    16 + insets.left,
+                    YiviSpace.pageSide + insets.left,
                     PartyHero.top(insets),
-                    16 + insets.right,
-                    16 + insets.bottom,
+                    YiviSpace.pageSide + insets.right,
+                    YiviSpace.pageSide + insets.bottom,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -501,7 +502,7 @@ class _Gap extends StatelessWidget {
   final double height;
   const _Gap(this.height);
 
-  static const section = _Gap(32);
+  static const section = _Gap(YiviSpace.sectionGap);
 
   @override
   Widget build(BuildContext context) => SizedBox(height: height);
@@ -540,14 +541,14 @@ class _ValueBlock extends StatelessWidget {
             )
           : null,
       // The list's rows keep their own room above and below.
-      padding: EdgeInsets.fromLTRB(0, chip ? 12 : 8, 0, 8),
+      padding: EdgeInsets.fromLTRB(0, chip ? 12 : 8, 0, YiviSpace.x8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (chip)
             Container(
               alignment: AlignmentDirectional.centerStart,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
                 decoration: BoxDecoration(
@@ -567,7 +568,7 @@ class _ValueBlock extends StatelessWidget {
             if (i > 0 && cards[i - 1].hash != card.hash) const CardValuesLine(),
             Padding(
               key: ValueKey(card.hash),
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
               child: DisclosureValueList(
                 card: card,
                 requestor: requestor,
@@ -604,7 +605,12 @@ class _HintRow extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 8, 6, 8),
+            padding: const EdgeInsets.fromLTRB(
+              10,
+              YiviSpace.x8,
+              6,
+              YiviSpace.x8,
+            ),
             child: Row(
               spacing: 10,
               children: [
@@ -636,10 +642,10 @@ class _KeepCard extends StatelessWidget {
     return Container(
       key: DisclosureKeys.keepCard,
       margin: const EdgeInsets.only(top: 14),
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      padding: const EdgeInsets.fromLTRB(YiviSpace.x16, 14, YiviSpace.x16, 14),
       decoration: BoxDecoration(
         color: palette.keepSurface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: YiviCorners.cardRadius,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -656,7 +662,7 @@ class _KeepCard extends StatelessWidget {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 2,
+              spacing: YiviSpace.x2,
               children: [
                 Text(
                   head,

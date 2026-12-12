@@ -227,7 +227,7 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
   /// again ([YiviPinScreen.chosenPin]).
   late final _again = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 420),
+    duration: YiviMotion.page,
     value: widget.chosenPin == null ? 0 : 1,
   );
   late final Animation<double> _againT = CurvedAnimation(
@@ -417,7 +417,7 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
     return [
       if (header != null && withHeader) ...[
         header,
-        const SizedBox(height: 8),
+        const SizedBox(height: YiviSpace.x8),
       ] else if (header == null && widget.showMark) ...[
         _buildHeaderMark(context),
         const SizedBox(height: YiviSpace.x24),
@@ -456,7 +456,7 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
     final long = chosen.length != shortPinSize;
     // From the field's middle up to the grey row's middle.
     const rowHeight = 20.0;
-    const rowGap = 16.0;
+    const rowGap = YiviSpace.x16;
     const rise = rowHeight / 2 + rowGap + _pinFieldHeight / 2;
     final grey = _ChosenPinRow(length: chosen.length, long: long);
     return AnimatedBuilder(
@@ -670,7 +670,7 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
                 // than held upright.
                 final scale = [
                   1.0,
-                  (constraints.maxHeight - 8) / PinKeypad.height,
+                  (constraints.maxHeight - YiviSpace.x8) / PinKeypad.height,
                   constraints.maxWidth / PinKeypad.width,
                 ].reduce(min);
                 return Center(
@@ -926,12 +926,10 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
                   ),
                   Text(
                     "${_state.pin.length}/${widget.maxPinSize}",
-                    style: palette
-                        .body(12)
-                        .copyWith(
-                          color: palette.secondaryText,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                    style: palette.caption.copyWith(
+                      color: palette.secondaryText,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                   _buildListeningPinVisibilityButton(),
                   _buildSubmitArrow(context),

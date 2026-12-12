@@ -2,6 +2,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../models/credential_store.dart";
 import "../../theme/yivi_palette.dart";
+import "../../theme/yivi_space.dart";
 import "../../util/i18n.dart";
 import "../../widgets/credential_card/credential_type_thumbnail.dart";
 import "../../widgets/surfaces/list_row.dart";
@@ -93,10 +94,13 @@ class SecuresAppChip extends StatelessWidget {
             borderRadius: BorderRadius.circular(11),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            padding: const EdgeInsets.symmetric(
+              horizontal: YiviSpace.x8,
+              vertical: 3,
+            ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
-              spacing: 4,
+              spacing: YiviSpace.x4,
               children: [
                 Icon(
                   Icons.shield_outlined,

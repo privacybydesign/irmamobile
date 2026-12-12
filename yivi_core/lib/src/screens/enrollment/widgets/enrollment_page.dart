@@ -66,7 +66,7 @@ class EnrollmentPage extends StatelessWidget {
     final tablet = isTabletWindow(context);
     final hasBar = trailing != null;
     final barSpace = max(
-      hasBar ? _topBarHeight + 8 : 0.0,
+      hasBar ? _topBarHeight + YiviSpace.x8 : 0.0,
       EnrollmentBarSpace.of(context),
     );
 
@@ -101,8 +101,8 @@ class EnrollmentPage extends StatelessWidget {
             Positioned.fill(child: body),
             if (hasBar)
               Positioned(
-                left: 16,
-                right: 16,
+                left: YiviSpace.pageSide,
+                right: YiviSpace.pageSide,
                 top: FloatingBarPlacement.topGap(context),
                 child: SizedBox(
                   height: _topBarHeight,
@@ -159,7 +159,7 @@ class _Sideways extends StatelessWidget {
     );
     final columns = Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tablet ? 80 : 24,
+      spacing: tablet ? 80 : YiviSpace.x24,
       children: [
         if (about != null)
           Expanded(
@@ -182,7 +182,9 @@ class _Sideways extends StatelessWidget {
       ],
     );
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: tablet ? YiviSpace.x48 : 16),
+      padding: EdgeInsets.symmetric(
+        horizontal: tablet ? YiviSpace.x48 : YiviSpace.pageSide,
+      ),
       child: CentredMaxWidth(maxWidth: _sidewaysMaxWidth, child: columns),
     );
   }
@@ -204,7 +206,7 @@ class _UprightTablet extends StatelessWidget {
     return _Centred(
       padding: EdgeInsets.fromLTRB(
         YiviSpace.x48,
-        top + 24,
+        top + YiviSpace.x24,
         YiviSpace.x48,
         YiviSpace.x24,
       ),
@@ -239,7 +241,9 @@ class _UprightPhone extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // The keyboard takes the bottom: the action then ends just above it.
-    final bottom = keyboard ? 16.0 : FloatingBarPlacement.buttonBottom(context);
+    final bottom = keyboard
+        ? YiviSpace.x16
+        : FloatingBarPlacement.buttonBottom(context);
     // At least the height of the screen: the empty first child and the two
     // equal gaps put [about] in the middle of the room above [action]. No
     // intrinsic sizes, which a field with a LayoutBuilder cannot give.

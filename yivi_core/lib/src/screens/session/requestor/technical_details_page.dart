@@ -108,9 +108,10 @@ class _TechnicalDetails extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x8),
           child: Text(
             intro ?? context.tr("share.tech.intro"),
-            style: palette
-                .body(14)
-                .copyWith(height: 20 / 14, color: palette.secondaryText),
+            style: palette.paragraphSmall.copyWith(
+              height: 20 / 14,
+              color: palette.secondaryText,
+            ),
           ),
         ),
         if (useSheetColumns(context))

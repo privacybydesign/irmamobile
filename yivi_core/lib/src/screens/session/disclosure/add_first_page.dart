@@ -6,7 +6,9 @@ import "../../../models/credential_store.dart";
 import "../../../models/requestor_trust.dart";
 import "../../../models/session_state.dart";
 import "../../../providers/wallet_cards_provider.dart";
+import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_palette.dart";
+import "../../../theme/yivi_space.dart";
 import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
 import "../../../util/pushed_routes.dart";
@@ -215,9 +217,10 @@ class _AddFirstPageState extends ConsumerState<AddFirstPage> {
               blockedLine,
               key: DisclosureKeys.addStepLine,
               textAlign: TextAlign.center,
-              style: palette
-                  .body(15)
-                  .copyWith(height: 20 / 15, color: palette.secondaryText),
+              style: palette.paragraph.copyWith(
+                height: 20 / 15,
+                color: palette.secondaryText,
+              ),
             ),
           ),
         KeyedSubtree(
@@ -300,7 +303,7 @@ class _AddFirstPageState extends ConsumerState<AddFirstPage> {
         DecoratedBox(
           decoration: BoxDecoration(
             color: palette.surface,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: YiviCorners.cardRadius,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -321,13 +324,19 @@ class _AddFirstPageState extends ConsumerState<AddFirstPage> {
         ),
         if (blocked)
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 14, 12, 0),
+            padding: const EdgeInsets.fromLTRB(
+              YiviSpace.x12,
+              14,
+              YiviSpace.x12,
+              0,
+            ),
             child: BalancedText(
               t("share.blocked.reopen"),
               textKey: DisclosureKeys.addReopen,
-              style: palette
-                  .body(15)
-                  .copyWith(height: 21 / 15, color: palette.secondaryText),
+              style: palette.paragraph.copyWith(
+                height: 21 / 15,
+                color: palette.secondaryText,
+              ),
             ),
           ),
         if (header.otherValueHelp)
@@ -400,10 +409,10 @@ class _AddFirstPageState extends ConsumerState<AddFirstPage> {
                 scrollKey: DisclosureKeys.scrollView,
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: EdgeInsets.fromLTRB(
-                  16 + insets.left,
+                  YiviSpace.pageSide + insets.left,
                   PartyHero.top(insets),
-                  16 + insets.right,
-                  16 + insets.bottom,
+                  YiviSpace.pageSide + insets.right,
+                  YiviSpace.pageSide + insets.bottom,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -618,7 +627,7 @@ class _AddRow extends StatelessWidget {
                 border: Border(top: BorderSide(color: palette.divider)),
               )
             : null,
-        padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+        padding: const EdgeInsets.fromLTRB(YiviSpace.x16, 14, 14, 14),
         child: Row(
           spacing: 14,
           children: [
@@ -634,7 +643,7 @@ class _AddRow extends StatelessWidget {
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 2,
+                spacing: YiviSpace.x2,
                 children: [
                   Text(
                     words.title,
@@ -800,7 +809,12 @@ class _AddPicture extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: _WhiteBlock(
-            padding: const EdgeInsets.fromLTRB(16, 26, 16, 22),
+            padding: const EdgeInsets.fromLTRB(
+              YiviSpace.x16,
+              26,
+              YiviSpace.x16,
+              22,
+            ),
             children: [
               Center(
                 child: KeyedSubtree(
@@ -812,7 +826,12 @@ class _AddPicture extends StatelessWidget {
               _Caption(words.title),
               if (sub != null && sub.isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 2, 12, 0),
+                  padding: const EdgeInsets.fromLTRB(
+                    YiviSpace.x12,
+                    YiviSpace.x2,
+                    YiviSpace.x12,
+                    0,
+                  ),
                   child: Text(
                     sub,
                     textAlign: TextAlign.center,
@@ -853,7 +872,7 @@ class _BlockedPicture extends StatelessWidget {
     final palette = YiviPalette.of(context);
     final issuer = card.issuer.name;
     return _WhiteBlock(
-      padding: const EdgeInsets.fromLTRB(16, 26, 16, 20),
+      padding: const EdgeInsets.fromLTRB(YiviSpace.x16, 26, YiviSpace.x16, 20),
       children: [
         Center(
           child: SizedBox(
@@ -879,7 +898,12 @@ class _BlockedPicture extends StatelessWidget {
         _Caption(name),
         if (issuer.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 2, 12, 0),
+            padding: const EdgeInsets.fromLTRB(
+              YiviSpace.x12,
+              YiviSpace.x2,
+              YiviSpace.x12,
+              0,
+            ),
             child: Text(
               issuer,
               textAlign: TextAlign.center,
@@ -889,16 +913,17 @@ class _BlockedPicture extends StatelessWidget {
             ),
           ),
         Container(
-          margin: const EdgeInsets.only(top: 16),
-          padding: const EdgeInsets.fromLTRB(8, 14, 8, 0),
+          margin: const EdgeInsets.only(top: YiviSpace.x16),
+          padding: const EdgeInsets.fromLTRB(YiviSpace.x8, 14, YiviSpace.x8, 0),
           decoration: BoxDecoration(
             border: Border(top: BorderSide(color: palette.divider)),
           ),
           child: BalancedText(
             reason,
-            style: palette
-                .body(15)
-                .copyWith(height: 21 / 15, color: palette.text),
+            style: palette.paragraph.copyWith(
+              height: 21 / 15,
+              color: palette.text,
+            ),
           ),
         ),
       ],
@@ -915,7 +940,7 @@ class _Caption extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x12),
       child: Text(
         text,
         textAlign: TextAlign.center,
@@ -939,7 +964,7 @@ class _WhiteBlock extends StatelessWidget {
     padding: padding,
     decoration: BoxDecoration(
       color: YiviPalette.of(context).surface,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: YiviCorners.cardRadius,
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1004,11 +1029,11 @@ class _AskedTagChip extends StatelessWidget {
     final palette = YiviPalette.of(context);
     return Container(
       key: const Key("add_step_asked"),
-      margin: const EdgeInsets.only(top: 4),
+      margin: const EdgeInsets.only(top: YiviSpace.x4),
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
       decoration: BoxDecoration(
         color: palette.infoSurface,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: YiviCorners.chipRadius,
       ),
       child: Text(
         text,
@@ -1028,7 +1053,7 @@ class _Help extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 14, 4, 0),
+      padding: const EdgeInsets.fromLTRB(YiviSpace.x4, 14, YiviSpace.x4, 0),
       child: Text(
         text,
         style: palette

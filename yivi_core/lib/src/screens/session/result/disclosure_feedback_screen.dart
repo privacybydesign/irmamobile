@@ -1062,9 +1062,10 @@ class _NextBox extends StatelessWidget {
           Text(head, style: palette.titleSmall.copyWith(color: palette.text)),
           Text(
             text,
-            style: palette
-                .body(15)
-                .copyWith(height: 21 / 15, color: palette.heading),
+            style: palette.paragraph.copyWith(
+              height: 21 / 15,
+              color: palette.heading,
+            ),
           ),
         ],
       ),

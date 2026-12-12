@@ -82,7 +82,7 @@ class EnrollmentErrorReportsScreen extends StatelessWidget {
         Text(
           context.tr("enrollment.error_reports.later"),
           textAlign: align,
-          style: palette.body(14).copyWith(color: palette.secondaryText),
+          style: palette.paragraphSmall.copyWith(color: palette.secondaryText),
         ),
       ],
     );

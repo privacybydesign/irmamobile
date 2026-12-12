@@ -60,7 +60,7 @@ class NfcStageScaffold extends StatelessWidget {
       liveRegion: true,
       child: SingleChildScrollView(
         padding: .symmetric(
-          horizontal: 32,
+          horizontal: YiviSpace.sectionGap,
           vertical: isLandscape ? YiviSpace.x16 : 0,
         ),
         child: Column(
@@ -77,7 +77,7 @@ class NfcStageScaffold extends StatelessWidget {
               bodyKey,
               translationParams: textParams,
               textAlign: .center,
-              style: YiviPalette.of(context).body(16).copyWith(height: 24 / 16),
+              style: YiviPalette.of(context).rowTitle.copyWith(height: 24 / 16),
             ),
             ?below,
           ],

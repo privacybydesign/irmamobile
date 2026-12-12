@@ -373,7 +373,7 @@ class _Content extends ConsumerWidget {
           child: TranslatedText(
             "error.title",
             textAlign: TextAlign.center,
-            style: palette.body(16),
+            style: palette.rowTitle,
           ),
         ),
       ),
@@ -694,7 +694,9 @@ class _NoResults extends StatelessWidget {
           TranslatedText(
             "wallet.no_results.body",
             textAlign: TextAlign.center,
-            style: palette.body(14).copyWith(color: palette.secondaryText),
+            style: palette.paragraphSmall.copyWith(
+              color: palette.secondaryText,
+            ),
           ),
         ],
       ),

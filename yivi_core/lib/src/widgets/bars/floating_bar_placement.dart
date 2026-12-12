@@ -20,9 +20,8 @@ abstract final class FloatingBarPlacement {
   /// on a phone the buttons go to the side: then the bottom has no inset.
   static bool buttonNavigation(BuildContext context) {
     if (Theme.of(context).platform != TargetPlatform.android) return false;
-    final media = MediaQuery.of(context);
-    final gestures = media.systemGestureInsets;
-    return media.viewPadding.bottom > 0 &&
+    final gestures = MediaQuery.systemGestureInsetsOf(context);
+    return MediaQuery.viewPaddingOf(context).bottom > 0 &&
         gestures.left == 0 &&
         gestures.right == 0;
   }
@@ -63,8 +62,9 @@ abstract final class FloatingBarPlacement {
   /// The padding under the lowest button that puts it at [buttonBottom], less
   /// what a [SafeArea] around it already takes of the inset.
   static double buttonPadding(BuildContext context, {bool text = false}) {
-    final media = MediaQuery.of(context);
-    final taken = media.viewPadding.bottom - media.padding.bottom;
+    final taken =
+        MediaQuery.viewPaddingOf(context).bottom -
+        MediaQuery.paddingOf(context).bottom;
     return (buttonBottom(context, text: text) - taken).clamp(
       0.0,
       double.infinity,

@@ -64,9 +64,9 @@ class TorchButton extends StatelessWidget {
                   const SizedBox(height: 5),
                   Text(
                     label,
-                    style: palette
-                        .body(12)
-                        .copyWith(color: palette.secondaryText),
+                    style: palette.caption.copyWith(
+                      color: palette.secondaryText,
+                    ),
                   ),
                 ],
               ),

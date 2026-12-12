@@ -3,7 +3,9 @@ import "package:material_ui/material_ui.dart";
 import "../../../models/credential.dart";
 import "../../../models/log_entry.dart";
 import "../../../models/session_state.dart";
+import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_palette.dart";
+import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/credential_card/attribute_groups/attribute_value_formatting.dart";
 import "../../../widgets/credential_card/attribute_list/pinned_path.dart";
@@ -55,10 +57,10 @@ class DisclosureValueList extends StatelessWidget {
       return AttributeRowMark(
         child: Padding(
           // As a row of the list.
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: YiviSpace.x8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 2,
+            spacing: YiviSpace.x2,
             children: [
               Text(name, style: attributeLabelStyle(context)),
               Text(
@@ -91,7 +93,7 @@ class DisclosureValueCard extends StatelessWidget {
   final List<Widget> children;
   const DisclosureValueCard({super.key, required this.children});
 
-  static const _radius = BorderRadius.all(Radius.circular(12));
+  static const _radius = YiviCorners.cardRadius;
 
   @override
   Widget build(BuildContext context) => PinnedPathFrame(
@@ -119,7 +121,7 @@ class CardValuesLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 8),
+    padding: const EdgeInsets.symmetric(vertical: YiviSpace.x8),
     child: Container(
       key: lineKey,
       height: 1,

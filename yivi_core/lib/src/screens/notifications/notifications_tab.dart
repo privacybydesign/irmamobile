@@ -213,9 +213,9 @@ class _NotificationsTabState extends ConsumerState<NotificationsTab> {
                                     context.tr("notifications.new_count", {
                                       "count": "$unread",
                                     }),
-                                    style: palette
-                                        .body(14)
-                                        .copyWith(color: palette.heading),
+                                    style: palette.paragraphSmall.copyWith(
+                                      color: palette.heading,
+                                    ),
                                   ),
                               ],
                             ),
@@ -249,9 +249,9 @@ class _NotificationsTabState extends ConsumerState<NotificationsTab> {
                               child: TranslatedText(
                                 "notifications.swipe_hint",
                                 textAlign: TextAlign.center,
-                                style: palette
-                                    .body(12)
-                                    .copyWith(color: palette.secondaryText),
+                                style: palette.caption.copyWith(
+                                  color: palette.secondaryText,
+                                ),
                               ),
                             ),
                           ],

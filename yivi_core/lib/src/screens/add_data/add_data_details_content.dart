@@ -116,16 +116,19 @@ class AddDataDetailsContent extends StatelessWidget {
       ),
     );
     final title = Padding(
-      padding: const EdgeInsets.fromLTRB(4, YiviSpace.x24, 4, 0),
+      padding: const EdgeInsets.fromLTRB(
+        YiviSpace.x4,
+        YiviSpace.x24,
+        YiviSpace.x4,
+        0,
+      ),
       child: Semantics(
         header: true,
         child: Text(
           context.tr("data.add.details.title_add", {"name": credential.name}),
           key: titleKey ?? const Key("add_data_details_name"),
           textAlign: TextAlign.center,
-          style: palette
-              .display(24, weight: FontWeight.w700)
-              .copyWith(height: 30 / 24, color: palette.text),
+          style: palette.titleStep,
         ),
       ),
     );
@@ -135,7 +138,12 @@ class AddDataDetailsContent extends StatelessWidget {
             builder: (context, ref, _) => !ref.watch(emailLinkAvailableProvider)
                 ? const SizedBox.shrink()
                 : const Padding(
-                    padding: EdgeInsets.fromLTRB(4, 8, 4, 0),
+                    padding: EdgeInsets.fromLTRB(
+                      YiviSpace.x4,
+                      YiviSpace.x8,
+                      YiviSpace.x4,
+                      0,
+                    ),
                     child: Align(
                       alignment: Alignment.center,
                       child: SecuresAppChip(),

@@ -289,9 +289,10 @@ class _MismatchBox extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: palette
-                .body(14)
-                .copyWith(height: 20 / 14, color: palette.heading),
+            style: palette.paragraphSmall.copyWith(
+              height: 20 / 14,
+              color: palette.heading,
+            ),
           ),
         ),
         Flexible(

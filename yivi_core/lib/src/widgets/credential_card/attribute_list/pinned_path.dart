@@ -358,9 +358,10 @@ class _Strip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final style = palette
-        .body(13)
-        .copyWith(height: 18 / 13, color: palette.secondaryText);
+    final style = palette.rowSubtitle.copyWith(
+      height: 18 / 13,
+      color: palette.secondaryText,
+    );
     final parts = shown(path);
     return Semantics(
       button: true,

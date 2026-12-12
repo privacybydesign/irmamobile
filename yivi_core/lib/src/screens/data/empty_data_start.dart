@@ -77,9 +77,10 @@ class EmptyDataQuiet extends StatelessWidget {
           Text(
             context.tr("data_tab.start.lead"),
             textAlign: TextAlign.center,
-            style: palette
-                .body(15)
-                .copyWith(color: palette.secondaryText, height: 22 / 15),
+            style: palette.paragraph.copyWith(
+              color: palette.secondaryText,
+              height: 22 / 15,
+            ),
           ),
           const SizedBox(height: YiviSpace.x4),
           TextLink(
@@ -222,18 +223,20 @@ class _EmptyDataGuideState extends State<_EmptyDataGuide> {
           Text(
             t("body"),
             textAlign: TextAlign.center,
-            style: palette
-                .body(15)
-                .copyWith(color: palette.secondaryText, height: 22 / 15),
+            style: palette.paragraph.copyWith(
+              color: palette.secondaryText,
+              height: 22 / 15,
+            ),
           ),
           if (note != null) ...[
             const SizedBox(height: YiviSpace.x12),
             Text(
               note,
               textAlign: TextAlign.center,
-              style: palette
-                  .body(13)
-                  .copyWith(color: palette.secondaryText, height: 19 / 13),
+              style: palette.rowSubtitle.copyWith(
+                color: palette.secondaryText,
+                height: 19 / 13,
+              ),
             ),
           ],
         ],

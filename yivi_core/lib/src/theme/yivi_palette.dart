@@ -137,6 +137,11 @@ class YiviPalette {
   /// badge: the same in both themes.
   static const successMark = Color(0xFF00973A);
 
+  /// The light [link] and [danger] as constants, for the activity badges
+  /// (an enum, so they cannot read a palette).
+  static const lightLink = Color(0xFF1D4E89);
+  static const lightDanger = Color(0xFFBD1919);
+
   const YiviPalette._({
     required this.brightness,
     required this.background,
@@ -200,7 +205,7 @@ class YiviPalette {
     divider: Color(0xFFEAE5E2),
     outline: Color(0xFFCFE4EF),
     handle: Color(0xFFD7D2CD),
-    link: Color(0xFF1D4E89),
+    link: lightLink,
     infoSurface: Color(0xFFDCEAF6),
     noteText: Color(0xFF123254),
     successSurface: Color(0xFFD7EFE0),
@@ -211,7 +216,7 @@ class YiviPalette {
     keepText: Color(0xFF3D2700),
     errorSurface: Color(0xFFF5DBDB),
     errorText: Color(0xFF9E1414),
-    danger: Color(0xFFBD1919),
+    danger: lightDanger,
     selectedTab: Color(0xFFBA3354),
     glassShadow: Color(0x1A000000),
     dangerFill: Color(0xFFBD1919),

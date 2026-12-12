@@ -182,9 +182,9 @@ class ActivityCard extends ConsumerWidget {
                               ),
                               Text(
                                 timestamp,
-                                style: palette
-                                    .body(13)
-                                    .copyWith(color: palette.secondaryText),
+                                style: palette.rowSubtitle.copyWith(
+                                  color: palette.secondaryText,
+                                ),
                               ),
                             ],
                           ),
@@ -202,9 +202,9 @@ class ActivityCard extends ConsumerWidget {
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: palette
-                                .body(14)
-                                .copyWith(color: palette.heading),
+                            style: palette.paragraphSmall.copyWith(
+                              color: palette.heading,
+                            ),
                           ),
                           if (!onCard && !deleted && entry.cards.isNotEmpty)
                             Padding(

@@ -132,7 +132,7 @@ class StatusBody extends StatelessWidget {
         child: Text(
           message!,
           textAlign: align,
-          style: palette.body(16).copyWith(height: 24 / 16),
+          style: palette.rowTitle.copyWith(height: 24 / 16),
         ),
       ),
     if ((note ?? "").isNotEmpty)
@@ -141,9 +141,10 @@ class StatusBody extends StatelessWidget {
         child: Text(
           note!,
           textAlign: align,
-          style: palette
-              .body(14)
-              .copyWith(height: 20 / 14, color: palette.secondaryText),
+          style: palette.paragraphSmall.copyWith(
+            height: 20 / 14,
+            color: palette.secondaryText,
+          ),
         ),
       ),
     if (footer != null)

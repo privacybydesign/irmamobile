@@ -116,7 +116,7 @@ class YiviDialog extends StatelessWidget {
               message!,
               key: const Key("dialog_message"),
               textAlign: TextAlign.center,
-              style: palette.body(15).copyWith(height: 22 / 15),
+              style: palette.paragraph.copyWith(height: 22 / 15),
             ),
           ),
         if (body != null)

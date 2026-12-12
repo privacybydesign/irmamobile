@@ -41,9 +41,10 @@ class SheetHeading extends StatelessWidget {
             Text(
               lead,
               key: const Key("sheet_heading_lead"),
-              style: palette
-                  .body(15)
-                  .copyWith(height: 21 / 15, color: palette.secondaryText),
+              style: palette.paragraph.copyWith(
+                height: 21 / 15,
+                color: palette.secondaryText,
+              ),
             ),
           ],
         ],

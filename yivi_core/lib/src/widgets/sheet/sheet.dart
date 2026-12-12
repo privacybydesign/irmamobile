@@ -107,7 +107,7 @@ class SheetMotion {
 
   /// Every other sheet.
   static const standard = SheetMotion(
-    open: Duration(milliseconds: 420),
+    open: YiviMotion.page,
     close: Duration(milliseconds: 320),
   );
 
@@ -123,7 +123,7 @@ class SheetMotion {
 
   /// The sheet a card is added in.
   static const issue = SheetMotion(
-    open: Duration(milliseconds: 420),
+    open: YiviMotion.page,
     close: Duration(milliseconds: 360),
     openCurve: YiviMotion.ease,
     closeCurve: YiviMotion.leave,

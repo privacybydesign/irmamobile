@@ -50,12 +50,13 @@ void Function(String message, {Key? key, ToastAction? action}) appToastFor(
   // At the top: a floating snack bar is placed from the bottom, so from
   // there it is the screen less the status bar, the bar, a gap and its own
   // height.
-  final media = MediaQuery.of(context);
+  final size = MediaQuery.sizeOf(context);
+  final padding = MediaQuery.paddingOf(context);
   final bottom = atTop
-      ? media.size.height -
-            media.padding.top -
+      ? size.height -
+            padding.top -
             YiviAppBar.toolbarHeight -
-            media.padding.bottom -
+            padding.bottom -
             8 -
             _toastHeight
       : overTabBar

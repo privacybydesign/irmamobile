@@ -93,7 +93,7 @@ class ContactCodeField extends StatelessWidget {
     this.boxHeight = 60,
   });
 
-  static const double _gap = 8;
+  static const double _gap = YiviSpace.x8;
 
   @override
   Widget build(BuildContext context) {
@@ -333,7 +333,7 @@ class _ContactResendRow extends StatelessWidget {
       child: Row(
         // Sideways, outside the split's narrow column, on one line: the link
         // right after the hint.
-        spacing: inline ? 16 : 0,
+        spacing: inline ? YiviSpace.x16 : 0,
         children: [
           Flexible(
             fit: inline ? FlexFit.loose : FlexFit.tight,
@@ -341,9 +341,10 @@ class _ContactResendRow extends StatelessWidget {
               liveRegion: true,
               child: Text(
                 hint,
-                style: palette
-                    .body(15)
-                    .copyWith(height: 20 / 15, color: palette.secondaryText),
+                style: palette.paragraph.copyWith(
+                  height: 20 / 15,
+                  color: palette.secondaryText,
+                ),
               ),
             ),
           ),

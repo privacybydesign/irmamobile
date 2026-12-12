@@ -436,9 +436,10 @@ class _TrustSemantics extends StatelessWidget {
           ],
         ),
         textAlign: TextAlign.center,
-        style: palette
-            .body(15)
-            .copyWith(height: 20 / 15, color: palette.heading),
+        style: palette.paragraph.copyWith(
+          height: 20 / 15,
+          color: palette.heading,
+        ),
       ),
     ],
   ];

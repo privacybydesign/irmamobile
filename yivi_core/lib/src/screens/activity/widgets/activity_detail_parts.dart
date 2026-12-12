@@ -391,7 +391,7 @@ class ActivityHeroHeader extends StatelessWidget {
                     .display(15, weight: FontWeight.w600)
                     .copyWith(height: 20 / 15, color: palette.secondaryText),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: YiviSpace.x2),
               BalancedText(
                 name,
                 textKey: nameKey,
@@ -404,7 +404,7 @@ class ActivityHeroHeader extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: YiviSpace.x2),
         // Who vouches for the party, as the share screen says it. No web
         // address: it can differ from the name and confuse; the party's
         // page has it.
@@ -695,7 +695,7 @@ class _ActivityValuesState extends State<_ActivityValues> {
           children: [
             Padding(
               // As the share screen's block; its rows keep their own room.
-              padding: const EdgeInsets.symmetric(vertical: 8),
+              padding: const EdgeInsets.symmetric(vertical: YiviSpace.x8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -704,7 +704,9 @@ class _ActivityValuesState extends State<_ActivityValues> {
                     if (i > 0 && !_sameCard(cards[i - 1], card))
                       const CardValuesLine(),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: YiviSpace.x16,
+                      ),
                       child: DisclosureValueList.logged(
                         card: card.credential,
                         requestor: entry.party.name,
@@ -778,7 +780,7 @@ class _ActivityCardsPage extends StatelessWidget {
           YiviSpace.x16,
           padding.top + YiviAppBar.contentTop,
           YiviSpace.x16,
-          padding.bottom + 32,
+          padding.bottom + YiviSpace.sectionGap,
         ),
         children: [
           CentredMaxWidth(
@@ -796,12 +798,10 @@ class _ActivityCardsPage extends StatelessWidget {
                           : "activity.cards.lead_shared",
                       {"party": entry.party.name},
                     ),
-                    style: palette
-                        .body(14)
-                        .copyWith(
-                          height: 20 / 14,
-                          color: palette.secondaryText,
-                        ),
+                    style: palette.paragraphSmall.copyWith(
+                      height: 20 / 14,
+                      color: palette.secondaryText,
+                    ),
                   ),
                 ),
                 for (final card in cards)
@@ -848,9 +848,10 @@ class _ActivityFootnote extends StatelessWidget {
           Expanded(
             child: Text(
               context.tr("activity.note.deleted"),
-              style: palette
-                  .body(13)
-                  .copyWith(height: 19 / 13, color: palette.secondaryText),
+              style: palette.rowSubtitle.copyWith(
+                height: 19 / 13,
+                color: palette.secondaryText,
+              ),
             ),
           ),
         ],

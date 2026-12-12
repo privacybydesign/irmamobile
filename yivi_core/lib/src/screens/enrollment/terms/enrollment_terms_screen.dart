@@ -82,9 +82,10 @@ class EnrollmentTermsScreen extends ConsumerWidget {
           context.tr("enrollment.terms.agree"),
           key: const Key("enrollment_terms_agree"),
           textAlign: TextAlign.center,
-          style: palette
-              .body(13)
-              .copyWith(color: palette.secondaryText, height: 19 / 13),
+          style: palette.rowSubtitle.copyWith(
+            color: palette.secondaryText,
+            height: 19 / 13,
+          ),
         ),
         const SizedBox(height: YiviSpace.x12),
         EnrollmentStepButtons(actions: actions),

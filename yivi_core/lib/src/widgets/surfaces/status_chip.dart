@@ -48,7 +48,7 @@ class StatusChip extends StatelessWidget {
       height: height,
       constraints: const BoxConstraints(minWidth: height),
       padding: EdgeInsetsDirectional.only(
-        start: icon == null ? 12 : 8,
+        start: icon == null ? YiviSpace.x12 : YiviSpace.x8,
         end: YiviSpace.x12,
       ),
       decoration: ShapeDecoration(

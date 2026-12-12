@@ -129,8 +129,8 @@ class _EnrollmentActionsLayerState extends State<EnrollmentActionsLayer> {
     final duration = still ? Duration.zero : _duration;
     if (actions == null) return const SizedBox.shrink();
     return Positioned(
-      left: 16,
-      right: 16,
+      left: YiviSpace.pageSide,
+      right: YiviSpace.pageSide,
       bottom: FloatingBarPlacement.buttonBottom(context),
       height: PillSize.regularHeight,
       child: IgnorePointer(

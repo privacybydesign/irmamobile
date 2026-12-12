@@ -162,7 +162,7 @@ class _CredentialDetailScreenState
                   YiviSpace.x16,
                   padding.top + YiviAppBar.contentTop,
                   YiviSpace.x16,
-                  padding.bottom + 32,
+                  padding.bottom + YiviSpace.sectionGap,
                 ),
                 children: [
                   Center(
@@ -516,7 +516,7 @@ class _Details extends ConsumerWidget {
                               hintTexts[s.hash] ?? "",
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: palette.body(12),
+                              style: palette.caption,
                             ),
                           ),
                         ],
@@ -577,9 +577,7 @@ class _Details extends ConsumerWidget {
                 ),
                 Text(
                   context.tr("wallet.detail.sharable_explanation"),
-                  style: palette
-                      .body(12)
-                      .copyWith(color: palette.secondaryText),
+                  style: palette.caption.copyWith(color: palette.secondaryText),
                 ),
               ],
             ),
@@ -797,7 +795,7 @@ class _AboutFact extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
-          spacing: 2,
+          spacing: YiviSpace.x2,
           children: [
             Text(label, style: attributeLabelStyle(context)),
             Text(
