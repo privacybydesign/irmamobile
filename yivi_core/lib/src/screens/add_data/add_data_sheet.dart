@@ -18,7 +18,6 @@ import "../../theme/yivi_tone.dart";
 import "../../util/adaptive_layout.dart";
 import "../../util/after_frame.dart";
 import "../../util/i18n.dart";
-import "../../widgets/buttons/pill_buttons.dart";
 import "../../widgets/feedback/dialog.dart";
 import "../../widgets/feedback/spinner.dart";
 import "../../widgets/input/search_input.dart";
@@ -290,20 +289,11 @@ class _AddDataSheetState extends ConsumerState<AddDataSheet> {
   /// Explains that the credential cannot be loaded because the device has
   /// no NFC hardware.
   void _showNfcUnsupportedDialog() {
-    showDialog<void>(
-      context: context,
-      builder: (context) => YiviDialog(
-        icon: const ToneDisc(icon: Icons.nfc_rounded, tone: YiviTone.warning),
-        title: context.tr("data.add.nfc_unsupported.title"),
-        message: context.tr("data.add.nfc_unsupported.body"),
-        actions: [
-          PrimaryPillButton(
-            label: context.tr("error.button_ok"),
-            size: PillSize.regular,
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-        ],
-      ),
+    showNoticeDialog(
+      context,
+      icon: const ToneDisc(icon: Icons.nfc_rounded, tone: YiviTone.warning),
+      titleKey: "data.add.nfc_unsupported.title",
+      messageKey: "data.add.nfc_unsupported.body",
     );
   }
 

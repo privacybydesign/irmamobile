@@ -1,16 +1,14 @@
 import "package:material_ui/material_ui.dart";
 
-import "../../../theme/yivi_corners.dart";
-import "../../../theme/yivi_edges.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/adaptive_layout.dart";
 import "../../../util/i18n.dart";
-import "../../../widgets/surfaces/icon_square.dart";
 import "../../../widgets/surfaces/inset_group.dart";
 import "../widgets/enrollment_actions.dart";
 import "../widgets/enrollment_page.dart";
 import "../widgets/enrollment_point_row.dart";
+import "../widgets/enrollment_tile_page.dart";
 
 /// Error reports, "Help improve Yivi?": whether the app may send error reports and
 /// now and then its status, in the layout of the Face ID step, with what is
@@ -45,21 +43,6 @@ class EnrollmentErrorReportsScreen extends StatelessWidget {
     final tablet = isTabletWindow(context);
     final sideways = enrollmentSideways(context);
     final align = sideways ? TextAlign.start : TextAlign.center;
-    final tile = tablet ? 168.0 : 132.0;
-
-    final icon = Center(
-      child: ExcludeSemantics(
-        child: IconSquare(
-          icon: Icons.bug_report_outlined,
-          fill: palette.surface,
-          ink: palette.link,
-          size: tile,
-          iconSize: tablet ? 88 : 68,
-          radius: YiviCorners.iconTile,
-          side: YiviEdges.block(context),
-        ),
-      ),
-    );
 
     final text = Column(
       mainAxisSize: MainAxisSize.min,
@@ -86,35 +69,21 @@ class EnrollmentErrorReportsScreen extends StatelessWidget {
         ),
       ],
     );
-    final buttons = SizedBox(
-      width: double.infinity,
-      child: EnrollmentStepButtons(actions: actions),
+    return EnrollmentTilePage(
+      tile: EnrollmentTilePage.square(
+        context,
+        icon: Icons.bug_report_outlined,
+        ink: palette.link,
+        iconSize: tablet ? 88 : 68,
+      ),
+      text: text,
+      buttons: SizedBox(
+        width: double.infinity,
+        child: EnrollmentStepButtons(actions: actions),
+      ),
+      uprightAlignment: CrossAxisAlignment.center,
+      sidewaysAlignment: CrossAxisAlignment.start,
+      sidewaysGap: YiviSpace.x16,
     );
-
-    // Upright the icon and the text together in the middle, the buttons
-    // low; sideways the text with the buttons beside the icon.
-    if (!sideways) {
-      return EnrollmentPage(
-        about: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            icon,
-            const SizedBox(height: YiviSpace.x24),
-            text,
-          ],
-        ),
-        action: buttons,
-      );
-    }
-    final action = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        text,
-        const SizedBox(height: YiviSpace.x16),
-        buttons,
-      ],
-    );
-    return EnrollmentPage(about: icon, action: action);
   }
 }

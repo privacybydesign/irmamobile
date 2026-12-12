@@ -10,7 +10,6 @@ import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/after_frame.dart";
 import "../../../util/haptics.dart";
-import "../../../widgets/buttons/pill_buttons.dart";
 import "../widgets/enrollment_actions.dart";
 import "../widgets/enrollment_page.dart";
 
@@ -230,9 +229,7 @@ class _EnrollmentDonePageState extends State<EnrollmentDonePage>
             mainAxisSize: MainAxisSize.min,
             children: [lock, const SizedBox(height: 80), text],
           );
-    final buttons = actions == null
-        ? const SizedBox(height: PillSize.regularHeight)
-        : EnrollmentStepButtons(actions: actions);
+    final buttons = EnrollmentStepButtons(actions: actions);
     final action = sideways
         ? Column(
             mainAxisSize: MainAxisSize.min,

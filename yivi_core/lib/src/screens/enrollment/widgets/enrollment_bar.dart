@@ -2,7 +2,6 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
-import "../../../theme/yivi_space.dart";
 import "../../../widgets/bars/app_bar.dart";
 
 /// The height of the enrollment's bar under the status bar: the app bar's
@@ -57,30 +56,20 @@ class EnrollmentBar extends StatelessWidget {
         child: SizedBox(
           height: YiviAppBar.toolbarHeight,
           child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              YiviAppBar.sideInset + padding.left,
-              YiviAppBar.buttonTop,
-              YiviAppBar.sideInset + padding.right,
-              YiviSpace.x4,
-            ),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: AnimatedOpacity(
-                    opacity: onBack == null ? 0 : 1,
-                    duration: YiviMotion.duration(context, YiviMotion.quick),
-                    child: IgnorePointer(
-                      ignoring: onBack == null,
-                      child: ExcludeSemantics(
-                        excluding: onBack == null,
-                        child: YiviBackButton(onTap: onBack ?? () {}),
-                      ),
-                    ),
+            padding: YiviAppBar.toolbarPadding(context),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: AnimatedOpacity(
+                opacity: onBack == null ? 0 : 1,
+                duration: YiviMotion.duration(context, YiviMotion.quick),
+                child: IgnorePointer(
+                  ignoring: onBack == null,
+                  child: ExcludeSemantics(
+                    excluding: onBack == null,
+                    child: YiviBackButton(onTap: onBack ?? () {}),
                   ),
                 ),
-              ],
+              ),
             ),
           ),
         ),

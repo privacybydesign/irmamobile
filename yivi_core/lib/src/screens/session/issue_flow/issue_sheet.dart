@@ -8,7 +8,6 @@ import "../../../models/session_state.dart";
 import "../../../routing/navigation.dart";
 import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
-import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/feedback/dialog.dart";
 import "../../../widgets/sheet/sheet.dart";
 import "../../../widgets/sheet/sheet_actions.dart";
@@ -424,37 +423,20 @@ class IssueSheetFlow extends ConsumerState<IssueFlowScope>
   Future<bool> confirmStop({bool closing = true}) async {
     final d = now.adding;
     if (!now.started) return true;
-    final stop =
-        await showDialog<bool>(
-          context: context,
-          builder: (dialogContext) => YiviDialog(
-            cardKey: const Key("sheet_stop_dialog"),
-            // Without a type picked first (a scanned QR) there is no name.
-            title: d == null
-                ? context.tr("issuance.stop.title")
-                : context.tr("share.sheet.stop_title", {
-                    "name": inSentenceOf(context, d.name),
-                  }),
-            message: d == null
-                ? context.tr("issuance.stop.text")
-                : host.stopText(),
-            actions: [
-              PillButton(
-                key: const Key("sheet_stop_confirm"),
-                label: context.tr("share.sheet.stop_confirm"),
-                style: PillStyle.dangerFilled,
-                onPressed: () => Navigator.of(dialogContext).pop(true),
-              ),
-              PillButton(
-                key: const Key("sheet_stop_keep"),
-                label: context.tr("share.sheet.keep_going"),
-                style: PillStyle.text,
-                onPressed: () => Navigator.of(dialogContext).pop(false),
-              ),
-            ],
-          ),
-        ) ??
-        false;
+    final stop = await showConfirmDialog(
+      context,
+      cardKey: const Key("sheet_stop_dialog"),
+      // Without a type picked first (a scanned QR) there is no name.
+      titleKey: d == null ? "issuance.stop.title" : "share.sheet.stop_title",
+      titleParams: d == null ? null : {"name": inSentenceOf(context, d.name)},
+      messageKey: d == null ? "issuance.stop.text" : null,
+      message: d == null ? null : host.stopText(),
+      confirmKey: "share.sheet.stop_confirm",
+      cancelKey: "share.sheet.keep_going",
+      destructive: true,
+      confirmButtonKey: const Key("sheet_stop_confirm"),
+      cancelButtonKey: const Key("sheet_stop_keep"),
+    );
     if (stop && closing) {
       controller.startClosing();
     } else if (stop) {

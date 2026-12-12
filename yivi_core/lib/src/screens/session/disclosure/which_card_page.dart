@@ -4,12 +4,12 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../models/session_state.dart";
 import "../../../providers/session_user_choices_provider.dart";
-import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/flight/flight.dart";
+import "../../../widgets/surfaces/surface_card.dart";
 import "../models/disclosure_plan_view.dart";
 import "card_spots.dart";
 import "choice_page.dart";
@@ -197,12 +197,7 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
           multiple: false,
           selected: nothingPicked,
           onTap: () => setState(() => _pick = const _Pick()),
-          child: Text(
-            t("share.change.not_sharing"),
-            style: palette
-                .display(15, weight: FontWeight.w600)
-                .copyWith(color: palette.text),
-          ),
+          child: const NotSharingLabel(),
         ),
       ?head,
       for (final r in sheet.rows)
@@ -328,11 +323,7 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
               onTap: apply,
             ),
       children: [
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: palette.surface,
-            borderRadius: YiviCorners.cardRadius,
-          ),
+        SurfaceCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -398,7 +389,10 @@ class PickRow extends StatelessWidget {
         spacing: YiviSpace.x12,
         children: [
           Expanded(
-            child: Opacity(opacity: muted ? 0.6 : 1, child: child),
+            child: Opacity(
+              opacity: muted ? CardHead.mutedOpacity : 1,
+              child: child,
+            ),
           ),
           if (radio)
             Padding(
@@ -457,4 +451,15 @@ class _Radio extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "Niet delen": the row of a choice page that shares nothing of it.
+class NotSharingLabel extends StatelessWidget {
+  const NotSharingLabel({super.key});
+
+  @override
+  Widget build(BuildContext context) => Text(
+    context.tr("share.change.not_sharing"),
+    style: CardHead.nameStyle(YiviPalette.of(context), naturalHeight: true),
+  );
 }

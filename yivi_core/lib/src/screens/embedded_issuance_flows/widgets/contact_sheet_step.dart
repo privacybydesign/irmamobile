@@ -264,6 +264,7 @@ class _ContactSheetStepState extends ConsumerState<ContactSheetStep> {
       );
     }
     final state = ref.watch(contactIssuanceProvider(widget.flow));
+    final sideways = useSheetColumns(context);
     final code = widget.code;
     final atCode = state.stage == ContactStage.code;
     final sending = state.stage == ContactStage.sending;
@@ -288,7 +289,6 @@ class _ContactSheetStepState extends ConsumerState<ContactSheetStep> {
         busy: _c.verifying,
         onTap: complete ? () => _verify(_c.code.text) : null,
       );
-      final sideways = useSheetColumns(context);
       final resend = ContactResend(
         until: _flow.resendAt(state.target),
         hint: _c.sentAgain
@@ -384,14 +384,12 @@ class _ContactSheetStepState extends ConsumerState<ContactSheetStep> {
       body = _split(
         [
           Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: useSheetColumns(context) ? 0 : 4,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: sideways ? 0 : 4),
             child: Text(
               _linking
                   ? context.tr("email_linking.enter_email.body")
                   : _k("intro"),
-              style: useSheetColumns(context)
+              style: sideways
                   ? YiviPalette.of(
                       context,
                     ).paragraphSmall.copyWith(height: 20 / 14)
@@ -432,39 +430,29 @@ class _ContactSheetStepState extends ConsumerState<ContactSheetStep> {
       );
     }
 
-    final landscape = useSheetColumns(context);
-    return landscape
+    // Two steps of their own: the address, then the code.
+    final title = SheetTitle(
+      context.tr(
+        _linking
+            ? "email_linking.enter_email.title"
+            : _email
+            ? "email_issuance.enter_email.title"
+            : "sms_issuance.enter_phone.title",
+      ),
+      reveal: SheetTitleReveal.under(_headingKey),
+    );
+    // Left by dragging its header down: no close button.
+    final exits = SheetExits(onBack: _back, close: SheetClose.none);
+    return sideways
         ? SheetPage.split(
-            // Two steps of their own: the address, then the code.
-            title: SheetTitle(
-              context.tr(
-                _linking
-                    ? "email_linking.enter_email.title"
-                    : _email
-                    ? "email_issuance.enter_email.title"
-                    : "sms_issuance.enter_phone.title",
-              ),
-              reveal: SheetTitleReveal.under(_headingKey),
-            ),
-            // Left by dragging its header down: no close button.
-            exits: SheetExits(onBack: _back, close: SheetClose.none),
+            title: title,
+            exits: exits,
             action: action,
             child: body,
           )
         : SheetPage.scroll(
-            // Two steps of their own: the address, then the code.
-            title: SheetTitle(
-              context.tr(
-                _linking
-                    ? "email_linking.enter_email.title"
-                    : _email
-                    ? "email_issuance.enter_email.title"
-                    : "sms_issuance.enter_phone.title",
-              ),
-              reveal: SheetTitleReveal.under(_headingKey),
-            ),
-            // Left by dragging its header down: no close button.
-            exits: SheetExits(onBack: _back, close: SheetClose.none),
+            title: title,
+            exits: exits,
             padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
             action: action,
             child: Padding(

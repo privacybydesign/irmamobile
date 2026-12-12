@@ -120,6 +120,11 @@ class BiometricService {
     return pinBlockedAt(_ref.read(pinUnlockProvider).blockedUntil);
   }
 
+  /// The translation key of the [localizedReason] when turning biometric
+  /// unlock on ([confirmAndEnable]): from the opt-in prompt and from the
+  /// enrollment's Face ID step.
+  static const confirmReasonKey = "pin.biometric_confirm_reason";
+
   /// Turns biometric unlock on once the user confirmed it with a biometric
   /// check ([localizedReason]); true when that succeeded. Either way the
   /// opt-in question is answered for now; only a success stops it coming

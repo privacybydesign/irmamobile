@@ -35,6 +35,19 @@ class IconSquare extends StatelessWidget {
     this.side = BorderSide.none,
   }) : assert((icon == null) != (child == null), "an icon or a child");
 
+  /// The square in front of a row: [icon] at 22 in [ink] (white by
+  /// default, as iOS Settings) on [fill].
+  const IconSquare.row({
+    super.key,
+    required IconData this.icon,
+    required this.fill,
+    this.ink = Colors.white,
+  }) : child = null,
+       size = rowSize,
+       iconSize = 22,
+       radius = YiviCorners.card,
+       side = BorderSide.none;
+
   @override
   Widget build(BuildContext context) => Container(
     width: size,

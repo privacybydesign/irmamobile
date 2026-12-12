@@ -188,36 +188,13 @@ class PartyHeroText extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // One heading: what happens and with whom.
-        Semantics(
+        PartyHeroHeading(
           key: headingBoxKey,
-          header: true,
-          label: semanticsHeading ?? "$sentence ${requestor.name}",
-          excludeSemantics: true,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              BalancedText(
-                sentence,
-                textKey: const Key("party_hero_sentence"),
-                maxScale: 2,
-                style: palette
-                    .display(15, weight: FontWeight.w600)
-                    .copyWith(height: 20 / 15, color: palette.secondaryText),
-              ),
-              const SizedBox(height: YiviSpace.x2),
-              BalancedText(
-                requestor.name,
-                textKey: headingKey,
-                // At the largest sizes it stays a heading, in whole words.
-                maxScale: 2,
-                keepWords: true,
-                style: palette
-                    .display(26, weight: FontWeight.w700)
-                    .copyWith(height: 32 / 26, color: palette.text),
-              ),
-            ],
-          ),
+          sentence: sentence,
+          name: requestor.name,
+          label: semanticsHeading,
+          sentenceKey: const Key("party_hero_sentence"),
+          nameKey: headingKey,
         ),
         const SizedBox(height: YiviSpace.x2),
         Center(
@@ -232,6 +209,61 @@ class PartyHeroText extends StatelessWidget {
                 .copyWith(height: 23 / 16.5, color: palette.secondaryText),
           ),
       ],
+    );
+  }
+}
+
+/// The heading of a party's hero, read as one: what happens (or happened)
+/// in a grey sentence, over [name] large. [label] is what a screen reader
+/// hears, by default the two together.
+class PartyHeroHeading extends StatelessWidget {
+  final String sentence;
+  final String name;
+  final String? label;
+  final Key sentenceKey;
+  final Key? nameKey;
+
+  const PartyHeroHeading({
+    super.key,
+    required this.sentence,
+    required this.name,
+    required this.sentenceKey,
+    this.label,
+    this.nameKey,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YiviPalette.of(context);
+    return Semantics(
+      header: true,
+      label: label ?? "$sentence $name",
+      excludeSemantics: true,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BalancedText(
+            sentence,
+            textKey: sentenceKey,
+            maxScale: 2,
+            style: palette
+                .display(15, weight: FontWeight.w600)
+                .copyWith(height: 20 / 15, color: palette.secondaryText),
+          ),
+          const SizedBox(height: YiviSpace.x2),
+          BalancedText(
+            name,
+            textKey: nameKey,
+            // At the largest sizes it stays a heading, in whole words.
+            maxScale: 2,
+            keepWords: true,
+            style: palette
+                .display(26, weight: FontWeight.w700)
+                .copyWith(height: 32 / 26, color: palette.text),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -252,6 +284,11 @@ String _partyLineOf(BuildContext context, TrustedParty requestor) =>
 /// by its text, at least 44 pt high. Blue; red for a party nobody vouches
 /// for. A long text wraps; it is never cut off.
 class PartyLine extends StatelessWidget {
+  /// The line's text, in [ink]: 15.5 semibold, 22 high.
+  static TextStyle textStyle(YiviPalette palette, Color ink) => palette
+      .body(15.5, weight: FontWeight.w600)
+      .copyWith(height: 22 / 15.5, color: ink);
+
   final TrustedParty requestor;
 
   /// Opens the party's page; without it the line only says who vouches (no
@@ -323,9 +360,7 @@ class PartyLine extends StatelessWidget {
                     ],
                   ),
                   textAlign: TextAlign.center,
-                  style: palette
-                      .body(15.5, weight: FontWeight.w600)
-                      .copyWith(height: 22 / 15.5, color: ink),
+                  style: PartyLine.textStyle(palette, ink),
                 ),
               ),
             ),

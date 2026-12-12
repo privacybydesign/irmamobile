@@ -255,12 +255,7 @@ class Tile extends StatelessWidget {
           : context.tr(subtitleTranslationKey!),
       leading: iconData == null
           ? null
-          : IconSquare(
-              icon: iconData!,
-              fill: squareFill,
-              ink: iconColor,
-              iconSize: 22,
-            ),
+          : IconSquare.row(icon: iconData!, fill: squareFill, ink: iconColor),
       value: value,
       trailingWidget: trailing,
       onTap: onTap,

@@ -12,9 +12,8 @@ import "../../../theme/yivi_space.dart";
 import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
 import "../../../util/pushed_routes.dart";
-import "../../../widgets/bars/app_bar.dart";
+import "../../../widgets/bars/action_bar.dart";
 import "../../../widgets/bars/compact_bar.dart";
-import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/buttons/press_scale.dart";
 import "../../../widgets/credential_card/add_plus_badge.dart";
 import "../../../widgets/credential_card/card_art/card_art_support.dart";
@@ -22,20 +21,18 @@ import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/credential_card/card_tile.dart";
 import "../../../widgets/credential_card/credential_type_thumbnail.dart";
 import "../../../widgets/flight/flight.dart";
-import "../../../widgets/layout/fill_scroll_view.dart";
+import "../../../widgets/surfaces/surface_card.dart";
 import "../../../widgets/text/balanced_text.dart";
 import "../../../widgets/text/section_header.dart";
 import "../layout/session_layout.dart";
-import "../layout/session_scaffold.dart";
 import "../models/disclosure_plan_view.dart";
-import "../models/technical_details.dart";
 import "../requestor/party_hero.dart";
-import "../requestor/requestor_card.dart";
-import "../requestor/requestor_trust_page.dart";
 import "card_spots.dart";
+import "disclosure_change_page.dart";
 import "disclosure_keys.dart";
 import "disclosure_words.dart";
 import "flow_bar.dart";
+import "party_page_frame.dart";
 
 /// "Eerst toevoegen" (2.1): who asks at the top ([PartyHero]: "{party}
 /// vraagt om gegevens die je nog mist"), then the required choices that
@@ -87,22 +84,12 @@ class AddFirstPage extends ConsumerStatefulWidget {
   ConsumerState<AddFirstPage> createState() => _AddFirstPageState();
 }
 
-class _AddFirstPageState extends ConsumerState<AddFirstPage> {
-  /// The header's heading (the party's name), and whether it has
-  /// scrolled under the bar (the bar then shows the party).
-  final _headerKey = GlobalKey(debugLabel: "add_step_header");
-  final _scrolledPast = ValueNotifier(false);
-
+class _AddFirstPageState extends ConsumerState<AddFirstPage>
+    with HeaderUnderBarState {
+  /// The header's heading (the party's name); once it has scrolled under
+  /// the bar ([headerUnder]), the bar shows the party.
   @override
-  void dispose() {
-    _scrolledPast.dispose();
-    super.dispose();
-  }
-
-  void _checkHeader() {
-    if (!mounted) return;
-    _scrolledPast.value = headerUnderBar(context, _headerKey) ?? false;
-  }
+  final headerKey = GlobalKey(debugLabel: "add_step_header");
 
   @override
   Widget build(BuildContext context) {
@@ -123,21 +110,24 @@ class _AddFirstPageState extends ConsumerState<AddFirstPage> {
     final blocked = header.title == AddStepTitle.blocked;
     final unknown = requestorTrustOf(session.requestor).risky;
     final layout = SessionLayout.of(context);
-    if (!layout.split) afterFrame(_checkHeader);
+    if (!layout.split) afterFrame(checkHeader);
 
     final params = {"requestor": requestor};
+    // What blocks it: several cards, one to renew, or one to add.
+    final blockedBy = rows.length > 1
+        ? _Blocked.many
+        : rows.singleOrNull?.problem != null
+        ? _Blocked.renew
+        : _Blocked.one;
     // What a screen reader hears for the heading: who asks, and for what.
     final heading = switch (header.title) {
       AddStepTitle.cards ||
       AddStepTitle.things => t("share.addstep.heading", params),
-      AddStepTitle.blocked => t(
-        rows.length > 1
-            ? "share.blocked.heading_many"
-            : rows.singleOrNull?.problem != null
-            ? "share.blocked.heading_renew"
-            : "share.blocked.heading_add",
-        params,
-      ),
+      AddStepTitle.blocked => t(switch (blockedBy) {
+        _Blocked.many => "share.blocked.heading_many",
+        _Blocked.renew => "share.blocked.heading_renew",
+        _Blocked.one => "share.blocked.heading_add",
+      }, params),
       _ => null,
     };
     // Above the rows: what to do with them, or what is the matter.
@@ -154,13 +144,11 @@ class _AddFirstPageState extends ConsumerState<AddFirstPage> {
       ),
       AddStepTitle.done => t("share.addstep.title_done"),
       AddStepTitle.otherValue => t("share.addstep.other_title"),
-      AddStepTitle.blocked => t(
-        rows.length > 1
-            ? "share.blocked.section_many"
-            : rows.singleOrNull?.problem != null
-            ? "share.blocked.section_renew"
-            : "share.blocked.section_one",
-      ),
+      AddStepTitle.blocked => t(switch (blockedBy) {
+        _Blocked.many => "share.blocked.section_many",
+        _Blocked.renew => "share.blocked.section_renew",
+        _Blocked.one => "share.blocked.section_one",
+      }),
     };
     final sentence = switch (header.title) {
       AddStepTitle.otherValue => t("share.addstep.other_lead", params),
@@ -197,12 +185,11 @@ class _AddFirstPageState extends ConsumerState<AddFirstPage> {
         widget.onAdd(row.choice, row.ways.length == 1 ? row.ways.single : null);
 
     final wrong = plan.wrongCredentialIssued;
-    void openTrust() => pushRequestorTrustPage(
-      context: context,
-      requestor: session.requestor,
-      logoHeroTag: requestorLogoHeroTag(session.requestor),
-      onDontShare: widget.onClose,
-      technicalDetails: technicalDetailsOf(session, const [], t),
+    void openTrust() => openPartyPage(
+      context,
+      session,
+      cards: const [],
+      onClose: widget.onClose,
       routes: widget.routes,
     );
 
@@ -227,23 +214,18 @@ class _AddFirstPageState extends ConsumerState<AddFirstPage> {
         KeyedSubtree(
           key: DisclosureKeys.next,
           // Nothing can be done here: closing is not the main action.
-          child: next.kind == NextKind.close
-              ? PillButton(
-                  label: label,
-                  style: PillStyle.neutral,
-                  size: PillSize.large,
-                  onPressed: go,
-                )
-              : PrimaryPillButton(
-                  label: label,
-                  shortLabel: shortLabel,
-                  onPressed: go,
-                ),
+          child: ActionBar.primary(
+            key: null,
+            label: label,
+            shortLabel: shortLabel,
+            onTap: go,
+            neutral: next.kind == NextKind.close,
+          ),
         ),
       ],
     );
     final top = PartyHero(
-      headingBoxKey: _headerKey,
+      headingBoxKey: headerKey,
       requestor: session.requestor,
       // Everything is added: what comes next is sharing.
       sentence: header.title == AddStepTitle.done
@@ -301,11 +283,7 @@ class _AddFirstPageState extends ConsumerState<AddFirstPage> {
     } else {
       content = [
         sectionLabel,
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: palette.surface,
-            borderRadius: YiviCorners.cardRadius,
-          ),
+        SurfaceCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -358,75 +336,23 @@ class _AddFirstPageState extends ConsumerState<AddFirstPage> {
 
     // Held sideways, and on a tablet: who asks and the button in the panel
     // at the left; the picture or the rows at the right (5.6).
-    if (layout.split) {
-      return SessionScaffold(
-        barTitle: PartyBarTitle(requestor: session.requestor),
-        onDismiss: widget.onDismiss,
-        wide: true,
-        scrollsUnderBars: true,
-        cornerClose: true,
-        body: TrustWash(
-          on: unknown,
-          washKey: DisclosureKeys.trustWash,
-          height: TrustWash.sidewaysHeight,
-          fill: true,
-          child: SidewaysLayout(
-            panel: SessionPanel(
-              key: DisclosureKeys.panel,
-              top: top,
-              action: FlowBar.slot(context, content: barContent, panel: true),
-            ),
-            content: SessionPanelContent(
-              key: DisclosureKeys.addStep,
-              scrollKey: DisclosureKeys.scrollView,
-              children: content,
-            ),
-          ),
-        ),
-      );
-    }
-
-    return SessionScaffold(
-      barTitle: PartyBarTitle(requestor: session.requestor),
+    return PartyPageFrame(
+      session: session,
       onDismiss: widget.onDismiss,
-      scrollsUnderBars: true,
-      bottomNavigationBar: FlowBar.slot(context, content: barContent),
-      edgeColor: unknown ? palette.errorSurface : null,
-      barTitleVisibility: _scrolledPast,
-      body: TrustWash(
-        on: unknown,
-        washKey: DisclosureKeys.trustWash,
-        fill: true,
-        child: Builder(
-          builder: (context) {
-            final insets = BarInsets.of(context);
-            return NotificationListener<ScrollNotification>(
-              onNotification: (_) {
-                _checkHeader();
-                return false;
-              },
-              child: FillScrollView(
-                key: DisclosureKeys.addStep,
-                scrollKey: DisclosureKeys.scrollView,
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(
-                  YiviSpace.pageSide + insets.left,
-                  PartyHero.top(insets),
-                  YiviSpace.pageSide + insets.right,
-                  YiviSpace.pageSide + insets.bottom,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [top, const SizedBox(height: 18), ...content],
-                ),
-              ),
-            );
-          },
-        ),
-      ),
+      unknown: unknown,
+      header: top,
+      bar: FlowBar.slot(context, content: barContent, panel: layout.split),
+      content: content,
+      contentKey: DisclosureKeys.addStep,
+      scrolledPast: headerUnder,
+      watchHeader: watchHeader,
     );
   }
 }
+
+/// What blocks the add step: several cards, one card to renew, or one
+/// card to add.
+enum _Blocked { many, renew, one }
 
 /// The cards of [row] to draw in its picture: its one card, or up to three
 /// of the cards it offers, the first in front.
@@ -468,6 +394,17 @@ _Words _wordsOf(BuildContext context, DisclosurePlan plan, AddStepRow row) {
   String? sub;
   var tone = _Tone.plain;
   final asked = <String>[];
+  // What is in the app instead of the value asked: it, in red, and the
+  // value asked.
+  void inApp(OtherValue o) {
+    sub = t("share.addstep.in_app", {
+      "name": o.have.effectiveDisplayName,
+      "value": localizedAttributeText(context, o.have.value) ?? "",
+    });
+    tone = _Tone.bad;
+    asked.add(askedText(context, o.asked));
+  }
+
   switch (row.state) {
     case AddRowState.done:
       final option = choice.options[row.doneOption!];
@@ -489,12 +426,7 @@ _Words _wordsOf(BuildContext context, DisclosurePlan plan, AddStepRow row) {
       final option = choice.options[way.option];
       title = [for (final s in option.slots) addName(s)].join(" + ");
       if (row.otherValue case final o?) {
-        sub = t("share.addstep.in_app", {
-          "name": o.have.effectiveDisplayName,
-          "value": localizedAttributeText(context, o.have.value) ?? "",
-        });
-        tone = _Tone.bad;
-        asked.add(askedText(context, o.asked));
+        inApp(o);
       } else if (row.problem case final p?) {
         sub = t("share.problem.add_again", {
           "problem": problemWord(context, p),
@@ -514,12 +446,7 @@ _Words _wordsOf(BuildContext context, DisclosurePlan plan, AddStepRow row) {
         });
         tone = _Tone.bad;
       } else if (row.otherValue case final o?) {
-        sub = t("share.addstep.in_app", {
-          "name": o.have.effectiveDisplayName,
-          "value": localizedAttributeText(context, o.have.value) ?? "",
-        });
-        tone = _Tone.bad;
-        asked.add(askedText(context, o.asked));
+        inApp(o);
       } else {
         sub = t("share.addstep.one_enough");
       }
@@ -652,12 +579,7 @@ class _AddRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: YiviSpace.x2,
                 children: [
-                  Text(
-                    words.title,
-                    style: palette
-                        .display(15, weight: FontWeight.w600)
-                        .copyWith(height: 20 / 15, color: palette.text),
-                  ),
+                  Text(words.title, style: CardHead.nameStyle(palette)),
                   if (sub != null && sub.isNotEmpty)
                     Text(
                       sub,
@@ -740,7 +662,6 @@ class _AddPicture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
     final fanned = cards.length > 1;
     final width = fanned ? _fanned : _single;
     Widget card(CredentialDescriptor d, {required bool front}) => DecoratedBox(
@@ -769,21 +690,7 @@ class _AddPicture extends StatelessWidget {
     const plus = AddPlusBadge();
     final Widget picture;
     if (!fanned) {
-      picture = SizedBox(
-        width: _single,
-        height: CredentialTypeThumbnail.heightOf(_single),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            front,
-            const Positioned(
-              right: -AddPlusBadge.overhang,
-              bottom: -AddPlusBadge.overhang,
-              child: plus,
-            ),
-          ],
-        ),
-      );
+      picture = _SingleCardPicture(card: front, badge: plus);
     } else {
       final shown = cards.take(3).toList();
       picture = SizedBox(
@@ -818,43 +725,29 @@ class _AddPicture extends StatelessWidget {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
-          child: _WhiteBlock(
+          child: SurfaceCard(
             padding: const EdgeInsets.fromLTRB(
               YiviSpace.x16,
               26,
               YiviSpace.x16,
               22,
             ),
-            children: [
-              Center(
-                child: KeyedSubtree(
-                  key: DisclosureKeys.addPicture,
-                  child: picture,
-                ),
-              ),
-              SizedBox(height: fanned ? 26 : 14),
-              _Caption(words.title),
-              if (sub != null && sub.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    YiviSpace.x12,
-                    YiviSpace.x2,
-                    YiviSpace.x12,
-                    0,
-                  ),
-                  child: Text(
-                    sub,
-                    textAlign: TextAlign.center,
-                    style: _subStyle(
-                      palette,
-                      words.tone,
-                      13.5,
-                    ).copyWith(height: 19 / 13.5),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: KeyedSubtree(
+                    key: DisclosureKeys.addPicture,
+                    child: picture,
                   ),
                 ),
-              for (final a in words.asked)
-                Center(child: _AskedTagChip(text: a)),
-            ],
+                SizedBox(height: fanned ? 26 : 14),
+                _Caption(words.title),
+                if (sub != null && sub.isNotEmpty) _PictureSub(sub, words.tone),
+                for (final a in words.asked)
+                  Center(child: _AskedTagChip(text: a)),
+              ],
+            ),
           ),
         ),
       ),
@@ -881,67 +774,106 @@ class _BlockedPicture extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     final issuer = card.issuer.name;
-    return _WhiteBlock(
+    return SurfaceCard(
       padding: const EdgeInsets.fromLTRB(YiviSpace.x16, 26, YiviSpace.x16, 20),
-      children: [
-        Center(
-          child: SizedBox(
-            key: DisclosureKeys.addPicture,
-            width: _AddPicture._single,
-            height: CredentialTypeThumbnail.heightOf(_AddPicture._single),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                _Greyed(
-                  child: CredentialTypeCard(
-                    descriptor: card,
-                    width: _AddPicture._single,
-                  ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: _SingleCardPicture(
+              key: DisclosureKeys.addPicture,
+              card: _Greyed(
+                child: CredentialTypeCard(
+                  descriptor: card,
+                  width: _AddPicture._single,
                 ),
-                const Positioned(
-                  right: -12,
-                  bottom: -12,
-                  child: _BlockedBadge(size: 36),
-                ),
-              ],
+              ),
+              badge: const _BlockedBadge(size: 36),
             ),
           ),
-        ),
-        const SizedBox(height: 14),
-        _Caption(name),
-        if (issuer.isNotEmpty)
-          Padding(
+          const SizedBox(height: 14),
+          _Caption(name),
+          if (issuer.isNotEmpty) _PictureSub(issuer, _Tone.plain),
+          Container(
+            margin: const EdgeInsets.only(top: YiviSpace.x16),
             padding: const EdgeInsets.fromLTRB(
-              YiviSpace.x12,
-              YiviSpace.x2,
-              YiviSpace.x12,
+              YiviSpace.x8,
+              14,
+              YiviSpace.x8,
               0,
             ),
-            child: Text(
-              issuer,
-              textAlign: TextAlign.center,
-              style: palette
-                  .body(13.5)
-                  .copyWith(height: 19 / 13.5, color: palette.secondaryText),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: palette.divider)),
+            ),
+            child: BalancedText(
+              reason,
+              style: palette.paragraph.copyWith(
+                height: 21 / 15,
+                color: palette.text,
+              ),
             ),
           ),
-        Container(
-          margin: const EdgeInsets.only(top: YiviSpace.x16),
-          padding: const EdgeInsets.fromLTRB(YiviSpace.x8, 14, YiviSpace.x8, 0),
-          decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: palette.divider)),
-          ),
-          child: BalancedText(
-            reason,
-            style: palette.paragraph.copyWith(
-              height: 21 / 15,
-              color: palette.text,
-            ),
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
+}
+
+/// One card in a picture ([_AddPicture], [_BlockedPicture]), as wide as
+/// [_AddPicture._single], with [badge] on its bottom right corner.
+class _SingleCardPicture extends StatelessWidget {
+  final Widget card;
+  final Widget badge;
+
+  const _SingleCardPicture({
+    super.key,
+    required this.card,
+    required this.badge,
+  });
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: _AddPicture._single,
+    height: CredentialTypeThumbnail.heightOf(_AddPicture._single),
+    child: Stack(
+      clipBehavior: Clip.none,
+      children: [
+        card,
+        Positioned(
+          right: -AddPlusBadge.overhang,
+          bottom: -AddPlusBadge.overhang,
+          child: badge,
+        ),
+      ],
+    ),
+  );
+}
+
+/// The line under a picture's [_Caption]: centred, 13.5/19, in [tone].
+class _PictureSub extends StatelessWidget {
+  final String text;
+  final _Tone tone;
+
+  const _PictureSub(this.text, this.tone);
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      YiviSpace.x12,
+      YiviSpace.x2,
+      YiviSpace.x12,
+      0,
+    ),
+    child: Text(
+      text,
+      textAlign: TextAlign.center,
+      style: _subStyle(
+        YiviPalette.of(context),
+        tone,
+        13.5,
+      ).copyWith(height: 19 / 13.5),
+    ),
+  );
 }
 
 /// The card names under a picture: centred, 15/20, semibold.
@@ -957,33 +889,10 @@ class _Caption extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: palette
-            .display(15, weight: FontWeight.w600)
-            .copyWith(height: 20 / 15, color: palette.text),
+        style: CardHead.nameStyle(palette),
       ),
     );
   }
-}
-
-/// The white block the picture is drawn in, as wide as the rows' block.
-class _WhiteBlock extends StatelessWidget {
-  final EdgeInsets padding;
-  final List<Widget> children;
-
-  const _WhiteBlock({required this.padding, required this.children});
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: padding,
-    decoration: BoxDecoration(
-      color: YiviPalette.of(context).surface,
-      borderRadius: YiviCorners.cardRadius,
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: children,
-    ),
-  );
 }
 
 /// "Not possible": a grey disc with a white ring and a barred circle, on a
@@ -1162,30 +1071,7 @@ class _Fan extends StatelessWidget {
               child: FlightSpot(flightKey: landingKey, child: _Blank()),
             ),
           if (badge == _Badge.plus)
-            Positioned(
-              right: -2,
-              bottom: -2,
-              child: Container(
-                width: 22,
-                height: 22,
-                decoration: const BoxDecoration(
-                  color: AddPlusBadge.disc,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Color(0x33000000),
-                      blurRadius: 3,
-                      offset: Offset(0, 1),
-                    ),
-                  ],
-                ),
-                child: Icon(
-                  Icons.add_rounded,
-                  size: 16,
-                  color: AddPlusBadge.plus,
-                ),
-              ),
-            )
+            Positioned(right: -2, bottom: -2, child: AddPlusBadge.small())
           else if (badge == _Badge.blocked)
             const Positioned(
               right: -2,

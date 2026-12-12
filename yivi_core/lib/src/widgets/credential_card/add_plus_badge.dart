@@ -4,9 +4,35 @@ import "../../theme/yivi_palette.dart";
 
 /// The large plus on the corner of a card that is not in the app yet (the
 /// share screen's card to add, the details of a card to add): a white disc
-/// of 36 with a soft shadow and a blue plus, in both themes.
+/// of 36 with a soft shadow and a blue plus, in both themes. [small]: the
+/// plus of 22 on a small card (a row of the add step).
 class AddPlusBadge extends StatelessWidget {
-  const AddPlusBadge({super.key});
+  final double size;
+  final double iconSize;
+  final List<BoxShadow> shadows;
+
+  const AddPlusBadge({super.key})
+    : size = 36,
+      iconSize = 22,
+      shadows = const [
+        BoxShadow(color: Color(0x1A000000), spreadRadius: 1),
+        BoxShadow(
+          color: Color(0x2E000000),
+          blurRadius: 8,
+          offset: Offset(0, 3),
+        ),
+      ];
+
+  const AddPlusBadge.small({super.key})
+    : size = 22,
+      iconSize = 16,
+      shadows = const [
+        BoxShadow(
+          color: Color(0x33000000),
+          blurRadius: 3,
+          offset: Offset(0, 1),
+        ),
+      ];
 
   /// How far it reaches past the card's right and bottom edges.
   static const double overhang = 12;
@@ -20,21 +46,14 @@ class AddPlusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 36,
-      height: 36,
+      width: size,
+      height: size,
       decoration: BoxDecoration(
         color: disc,
         shape: BoxShape.circle,
-        boxShadow: const [
-          BoxShadow(color: Color(0x1A000000), spreadRadius: 1),
-          BoxShadow(
-            color: Color(0x2E000000),
-            blurRadius: 8,
-            offset: Offset(0, 3),
-          ),
-        ],
+        boxShadow: shadows,
       ),
-      child: Icon(Icons.add_rounded, size: 22, color: plus),
+      child: Icon(Icons.add_rounded, size: iconSize, color: plus),
     );
   }
 }

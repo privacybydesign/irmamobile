@@ -7,12 +7,12 @@ import "../../../models/session_state.dart";
 import "../../../providers/credential_store_provider.dart";
 import "../../../providers/session_flow_provider.dart";
 import "../../../providers/session_state_provider.dart";
-import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/adaptive_layout.dart";
 import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
+import "../../../widgets/bars/action_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/credential_card/attribute_groups/attribute_value_formatting.dart";
 import "../../../widgets/credential_card/card_art/card_art_support.dart";
@@ -576,36 +576,30 @@ class _AllowedValuesSection extends StatelessWidget {
           context.tr("share.addstep.asked_section", {"requestor": requestor}),
           top: YiviSpace.x16,
         ),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: palette.surface,
-            borderRadius: YiviCorners.cardRadius,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(YiviSpace.x16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: YiviSpace.x12,
-              children: [
-                for (final a in attributes)
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        a.effectiveDisplayName,
-                        style: attributeLabelStyle(context),
-                      ),
-                      Text(
-                        joinOr(context, [
-                          for (final v in allowedValues(a))
-                            localizedAttributeText(context, v) ?? "",
-                        ]),
-                        style: attributeValueStyle(context, palette.text),
-                      ),
-                    ],
-                  ),
-              ],
-            ),
+        SurfaceCard(
+          padding: const EdgeInsets.all(YiviSpace.x16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: YiviSpace.x12,
+            children: [
+              for (final a in attributes)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      a.effectiveDisplayName,
+                      style: attributeLabelStyle(context),
+                    ),
+                    Text(
+                      joinOr(context, [
+                        for (final v in allowedValues(a))
+                          localizedAttributeText(context, v) ?? "",
+                      ]),
+                      style: attributeValueStyle(context, palette.text),
+                    ),
+                  ],
+                ),
+            ],
           ),
         ),
       ],
@@ -712,21 +706,16 @@ class _IssueOfferPage extends StatelessWidget {
     final requestor = offerState.requestor?.name ?? "";
     final signing = flow.host.request?.type == SessionType.signature;
     final bottom = offerState.mismatched && offerState.link != null
-        ? Text(
+        ? ButtonReason(
             context.tr(
               signing
                   ? "share.offer.other_value_sign"
                   : "share.offer.other_value",
               {"requestor": requestor},
             ),
-            key: const Key("add_offer_warning"),
+            textKey: const Key("add_offer_warning"),
             textAlign: align,
-            style: YiviPalette.of(context)
-                .body(14, weight: FontWeight.w600)
-                .copyWith(
-                  height: 20 / 14,
-                  color: YiviPalette.of(context).errorText,
-                ),
+            size: 14,
           )
         : risky
         ? IssuanceUnknownIssuer(textAlign: align)

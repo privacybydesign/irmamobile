@@ -905,12 +905,7 @@ class _HelpRow extends StatelessWidget {
           leading ??
           (icon == null
               ? null
-              : IconSquare(
-                  icon: icon!,
-                  fill: tone.fill(palette),
-                  ink: Colors.white,
-                  iconSize: 22,
-                )),
+              : IconSquare.row(icon: icon!, fill: tone.fill(palette))),
       onTap: onTap,
     );
   }

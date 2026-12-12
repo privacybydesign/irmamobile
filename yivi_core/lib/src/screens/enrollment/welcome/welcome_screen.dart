@@ -4,7 +4,6 @@ import "../../../theme/yivi_space.dart";
 import "../../../util/adaptive_layout.dart";
 import "../../../util/i18n.dart";
 import "../../../util/test_detection.dart";
-import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/surfaces/inset_group.dart";
 import "../widgets/enrollment_actions.dart";
 import "../widgets/enrollment_page.dart";
@@ -139,17 +138,17 @@ class WelcomeScreenState extends State<WelcomeScreen>
     );
 
     // Upright on a phone the button is the enrollment's (it turns into the
-    // next step's); else this page's own, fading with the rest.
-    final startButton = EnrollmentActionsScope.layeredOf(context)
-        ? const SizedBox(height: PillSize.regularHeight)
-        : _fades(
-            PrimaryPillButton(
-              key: const Key("enrollment_next_button"),
-              label: context.tr("enrollment.welcome.start"),
-              size: tablet ? PillSize.large : PillSize.regular,
-              onPressed: start,
-            ),
-          );
+    // next step's) and this keeps its room; else this page's own, fading
+    // with the rest.
+    final startButton = _fades(
+      EnrollmentStepButtons(
+        actions: EnrollmentStepActions(
+          primary: context.tr("enrollment.welcome.start"),
+          primaryKey: const Key("enrollment_next_button"),
+          onPrimary: start,
+        ),
+      ),
+    );
 
     final action = scrollValues
         ? Column(

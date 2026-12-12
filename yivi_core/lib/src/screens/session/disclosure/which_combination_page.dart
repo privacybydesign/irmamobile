@@ -5,19 +5,18 @@ import "package:material_ui/material_ui.dart";
 import "../../../models/credential.dart";
 import "../../../models/session_state.dart";
 import "../../../providers/session_user_choices_provider.dart";
-import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
-import "../../../widgets/credential_card/credential_type_thumbnail.dart";
 import "../../../widgets/flight/flight.dart";
+import "../../../widgets/surfaces/surface_card.dart";
 import "../models/disclosure_plan_view.dart";
 import "card_spots.dart";
 import "choice_page.dart";
 import "disclosure_change_page.dart" show CardHead, ChangeLinkRow;
 import "disclosure_value_list.dart";
-import "which_card_page.dart" show PickRow;
+import "which_card_page.dart" show NotSharingLabel, PickRow;
 
 /// "Welke combinatie deel je?" (2.5.2, 2.1 of round 2) for [choice]: a page
 /// of its own over "Kies wat je deelt", one block per option, complete ones
@@ -62,7 +61,6 @@ class _WhichCombinationPageState extends ConsumerState<WhichCombinationPage> {
   @override
   Widget build(BuildContext context) {
     final t = context.tr;
-    final palette = YiviPalette.of(context);
     final id = widget.sessionId;
     final read = choiceContextOf(ref, id, widget.choice);
     if (read == null) return const SizedBox.shrink();
@@ -98,23 +96,18 @@ class _WhichCombinationPageState extends ConsumerState<WhichCombinationPage> {
 
     final blocks = <Widget>[
       if (sheet.nothingRow)
-        _Block(
+        SurfaceCard(
           child: PickRow(
             key: const Key("combination_nothing"),
             radio: true,
             multiple: false,
             selected: pick < 0,
             onTap: () => setState(() => _pick = -1),
-            child: Text(
-              t("share.change.not_sharing"),
-              style: palette
-                  .display(15, weight: FontWeight.w600)
-                  .copyWith(color: palette.text),
-            ),
+            child: const NotSharingLabel(),
           ),
         ),
       for (final b in sheet.blocks)
-        _Block(
+        SurfaceCard(
           child: _OptionBlock(
             key: Key("combination_option_${b.option}"),
             option: choice.options[b.option],
@@ -170,20 +163,6 @@ class _WhichCombinationPageState extends ConsumerState<WhichCombinationPage> {
       ],
     );
   }
-}
-
-class _Block extends StatelessWidget {
-  final Widget child;
-  const _Block({required this.child});
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: YiviPalette.of(context).surface,
-      borderRadius: YiviCorners.cardRadius,
-    ),
-    child: child,
-  );
 }
 
 /// One option: its names joined with " + " and the radio, then per slot the
@@ -256,13 +235,7 @@ class _OptionBlock extends StatelessWidget {
               )
             else if (addableFor(s) case final d?)
               CardHead(
-                art: Opacity(
-                  opacity: 0.45,
-                  child: CredentialTypeThumbnail(
-                    descriptor: d,
-                    width: CardHead.artWidth,
-                  ),
-                ),
+                art: CardHead.missingArt(d),
                 name: d.name,
                 issuer: d.issuer.name,
                 muted: true,

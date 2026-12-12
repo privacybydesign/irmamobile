@@ -2,6 +2,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
+import "../disclosure/disclosure_change_page.dart";
 
 /// The card in the middle of an add sheet's bar ([SheetTitle.widget]), once
 /// the page has scrolled: its [picture] (30 wide) and its [name].
@@ -31,9 +32,7 @@ class SheetCardTitle extends StatelessWidget {
               name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: palette
-                  .display(15, weight: FontWeight.w600)
-                  .copyWith(color: palette.text),
+              style: CardHead.nameStyle(palette, naturalHeight: true),
             ),
           ),
         ],

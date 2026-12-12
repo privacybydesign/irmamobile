@@ -20,7 +20,6 @@ import "../../util/adaptive_layout.dart";
 import "../../util/haptics.dart";
 import "../../util/i18n.dart";
 import "../../widgets/bars/app_bar.dart";
-import "../../widgets/buttons/link.dart";
 import "../../widgets/buttons/pill_buttons.dart";
 import "../../widgets/feedback/dialog.dart";
 import "../../widgets/feedback/spinner.dart";
@@ -799,9 +798,14 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
       maintainSize: true,
       maintainAnimation: true,
       maintainState: true,
-      child: Link(
-        onTap: widget.onTogglePinSize ?? widget.onForgotPin ?? () {},
-        label: context.tr(isToggle ? _pinSizeToggleKey() : "pin.button_forgot"),
+      child: Semantics(
+        link: true,
+        child: TextLink(
+          label: context.tr(
+            isToggle ? _pinSizeToggleKey() : "pin.button_forgot",
+          ),
+          onPressed: widget.onTogglePinSize ?? widget.onForgotPin ?? () {},
+        ),
       ),
     );
   }

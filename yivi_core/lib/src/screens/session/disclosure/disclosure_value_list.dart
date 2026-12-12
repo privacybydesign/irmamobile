@@ -10,6 +10,7 @@ import "../../../util/i18n.dart";
 import "../../../widgets/credential_card/attribute_groups/attribute_value_formatting.dart";
 import "../../../widgets/credential_card/attribute_list/pinned_path.dart";
 import "../../../widgets/credential_card/card_attribute_list.dart";
+import "../../../widgets/surfaces/surface_card.dart";
 
 /// The values of [card] as the disclosure screens show them: the app's
 /// attribute list without a card around it, the name above each value. A
@@ -93,16 +94,10 @@ class DisclosureValueCard extends StatelessWidget {
   final List<Widget> children;
   const DisclosureValueCard({super.key, required this.children});
 
-  static const _radius = YiviCorners.cardRadius;
-
   @override
   Widget build(BuildContext context) => PinnedPathFrame(
-    radius: _radius,
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: YiviPalette.of(context).surface,
-        borderRadius: _radius,
-      ),
+    radius: YiviCorners.cardRadius,
+    child: SurfaceCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: children,

@@ -113,6 +113,32 @@ class RequestorTrustBadge extends StatelessWidget {
 Object requestorLogoHeroTag(TrustedParty requestor) =>
     ("requestor_logo", requestor.id, requestor.name);
 
+/// A party's logo (with what is on it) as a hero with [tag] into the
+/// party's page and back, also back when that page is swiped or dragged
+/// away. In flight it is drawn on no material of its own. Without a tag
+/// just [child].
+class LogoHero extends StatelessWidget {
+  final Object? tag;
+  final Widget child;
+
+  const LogoHero({super.key, required this.tag, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final tag = this.tag;
+    if (tag == null) return child;
+    return Hero(
+      tag: tag,
+      transitionOnUserGestures: true,
+      flightShuttleBuilder: (_, _, _, _, to) => Material(
+        type: MaterialType.transparency,
+        child: (to.widget as Hero).child,
+      ),
+      child: child,
+    );
+  }
+}
+
 /// A requestor's logo with its trust badge on the corner, at [size]. It is
 /// drawn at one size and scaled, so the badge keeps its place at any size
 /// and the logo can fly between the card (52 pt) and the party's page (84 pt)
@@ -210,16 +236,7 @@ class RequestorLogo extends StatelessWidget {
     );
     final key = flightKey;
     if (heroTag case final tag?) {
-      final flies = Hero(
-        tag: tag,
-        // Also back into the card when the sheet is dragged closed.
-        transitionOnUserGestures: true,
-        flightShuttleBuilder: (_, _, _, _, to) => Material(
-          type: MaterialType.transparency,
-          child: (to.widget as Hero).child,
-        ),
-        child: logo,
-      );
+      final flies = LogoHero(tag: tag, child: logo);
       // Still found by [flightKey], for the flight into the done screen.
       return key == null ? flies : KeyedSubtree(key: key, child: flies);
     }

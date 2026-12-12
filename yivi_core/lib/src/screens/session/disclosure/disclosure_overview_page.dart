@@ -15,22 +15,17 @@ import "../../../theme/yivi_tone.dart";
 import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
 import "../../../util/pushed_routes.dart";
-import "../../../widgets/bars/app_bar.dart";
+import "../../../widgets/bars/action_bar.dart";
 import "../../../widgets/bars/compact_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/credential_card/card_pile_row.dart";
 import "../../../widgets/feedback/dialog.dart";
 import "../../../widgets/flight/flight.dart";
-import "../../../widgets/layout/fill_scroll_view.dart";
 import "../../../widgets/text/section_header.dart";
 import "../issuance/received_card_tile.dart";
 import "../layout/session_layout.dart";
-import "../layout/session_scaffold.dart";
 import "../models/disclosure_plan_view.dart";
-import "../models/technical_details.dart";
 import "../requestor/party_hero.dart";
-import "../requestor/requestor_card.dart";
-import "../requestor/requestor_trust_page.dart";
 import "../result/done_flight.dart";
 import "card_spots.dart";
 import "disclosure_keys.dart";
@@ -38,6 +33,7 @@ import "disclosure_value_list.dart";
 import "disclosure_words.dart";
 import "flow_bar.dart";
 import "more_cue.dart";
+import "party_page_frame.dart";
 import "signed_message.dart";
 
 /// "Het overzicht" (2.2): who asks at the top ([PartyHero]: the logo, the
@@ -92,12 +88,12 @@ class DisclosureOverviewPage extends ConsumerStatefulWidget {
       _DisclosureOverviewPageState();
 }
 
-class _DisclosureOverviewPageState
-    extends ConsumerState<DisclosureOverviewPage> {
-  /// The header's heading (the party's name), and whether it has
-  /// scrolled under the bar (the bar then shows the party).
-  final _headerKey = GlobalKey(debugLabel: "share_heading");
-  final _scrolledPast = ValueNotifier(false);
+class _DisclosureOverviewPageState extends ConsumerState<DisclosureOverviewPage>
+    with HeaderUnderBarState {
+  /// The header's heading (the party's name); once it has scrolled under
+  /// the bar ([headerUnder]), the bar shows the party.
+  @override
+  final headerKey = GlobalKey(debugLabel: "share_heading");
   final _scroll = ScrollController();
 
   /// What flies into the done screen: the message, the logo (in the
@@ -110,19 +106,12 @@ class _DisclosureOverviewPageState
 
   @override
   void dispose() {
-    _scrolledPast.dispose();
     _scroll.dispose();
     super.dispose();
   }
 
-  void _checkHeader() {
-    if (!mounted) return;
-    _scrolledPast.value = headerUnderBar(context, _headerKey) ?? false;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
     final t = context.tr;
     final session = widget.session;
     final requestor = session.requestor.name;
@@ -148,20 +137,19 @@ class _DisclosureOverviewPageState
     // (the wash still says who this is).
     final risky = unknown && cards.isNotEmpty;
     final layout = SessionLayout.of(context);
-    if (!layout.split) afterFrame(_checkHeader);
+    if (!layout.split) afterFrame(checkHeader);
 
-    void openTrust() => pushRequestorTrustPage(
-      context: context,
-      requestor: session.requestor,
-      logoHeroTag: requestorLogoHeroTag(session.requestor),
-      onDontShare: widget.onClose,
-      technicalDetails: technicalDetailsOf(session, cards, t),
+    void openTrust() => openPartyPage(
+      context,
+      session,
+      cards: cards,
+      onClose: widget.onClose,
       routes: widget.routes,
     );
 
     // When nothing is required, the header says so.
     final header = PartyHero(
-      headingBoxKey: _headerKey,
+      headingBoxKey: headerKey,
       requestor: session.requestor,
       sentence: t("share.hero.$kind"),
       direction: PartyDirection.give,
@@ -320,90 +308,20 @@ class _DisclosureOverviewPageState
     // In the flow its bar holds the button; held sideways, the panel's.
     final bar = FlowBar.slot(context, content: shareBar, panel: layout.split);
 
-    if (layout.split) {
-      return SessionScaffold(
-        barTitle: PartyBarTitle(requestor: session.requestor),
-        onDismiss: widget.onDismiss,
-        wide: true,
-        scrollsUnderBars: true,
-        cornerClose: true,
-        body: TrustWash(
-          on: unknown,
-          washKey: DisclosureKeys.trustWash,
-          height: TrustWash.sidewaysHeight,
-          fill: true,
-          child: SidewaysLayout(
-            panel: SessionPanel(
-              key: DisclosureKeys.panel,
-              top: header,
-              action: bar,
-            ),
-            content: Builder(
-              builder: (context) => MoreCue(
-                controller: _scroll,
-                bottom: MediaQuery.paddingOf(context).bottom,
-                child: SessionPanelContent(
-                  key: DisclosureKeys.overview,
-                  scrollKey: DisclosureKeys.scrollView,
-                  controller: _scroll,
-                  children: _dropFirstGap(list),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return SessionScaffold(
-      barTitle: PartyBarTitle(requestor: session.requestor),
+    return PartyPageFrame(
+      session: session,
       onDismiss: widget.onDismiss,
-      scrollsUnderBars: true,
-      bottomNavigationBar: bar,
-      edgeColor: unknown ? palette.errorSurface : null,
-      barTitleVisibility: _scrolledPast,
-      body: TrustWash(
-        on: unknown,
-        washKey: DisclosureKeys.trustWash,
-        fill: true,
-        child: Builder(
-          builder: (context) {
-            final insets = BarInsets.of(context);
-            return MoreCue(
-              controller: _scroll,
-              // The top of the bar's band: the pill sits just above it.
-              bottom: insets.bottom,
-              child: NotificationListener<ScrollNotification>(
-                onNotification: (n) {
-                  _checkHeader();
-                  return false;
-                },
-                child: FillScrollView(
-                  key: DisclosureKeys.overview,
-                  scrollKey: DisclosureKeys.scrollView,
-                  controller: _scroll,
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(
-                    YiviSpace.pageSide + insets.left,
-                    PartyHero.top(insets),
-                    YiviSpace.pageSide + insets.right,
-                    YiviSpace.pageSide + insets.bottom,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      header,
-                      // 18 under the line's room to touch, as drawn.
-                      const SizedBox(height: 18),
-                      ..._dropFirstGap(list),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
-      ),
+      unknown: unknown,
+      header: header,
+      bar: bar,
+      content: _dropFirstGap(list),
+      contentKey: DisclosureKeys.overview,
+      controller: _scroll,
+      scrolledPast: headerUnder,
+      watchHeader: watchHeader,
+      // The top of the bar's band: the pill sits just above it.
+      wrapScroll: (bottom, child) =>
+          MoreCue(controller: _scroll, bottom: bottom, child: child),
     );
   }
 
@@ -702,32 +620,22 @@ class _ShareBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (reason case final r?) ...[
-          Text(
-            r,
-            key: DisclosureKeys.reason,
-            textAlign: TextAlign.center,
-            style: palette
-                .body(15, weight: FontWeight.w600)
-                .copyWith(height: 20 / 15, color: palette.errorText),
-          ),
+          ButtonReason(r, textKey: DisclosureKeys.reason),
           const SizedBox(height: YiviSpace.x8),
         ],
         KeyedSubtree(
           key: DisclosureKeys.button,
-          child: risky
-              ? PillButton(
-                  label: label,
-                  style: PillStyle.neutral,
-                  size: PillSize.large,
-                  onPressed: onPressed,
-                )
-              : PrimaryPillButton(label: label, onPressed: onPressed),
+          child: ActionBar.primary(
+            key: null,
+            label: label,
+            onTap: onPressed,
+            neutral: risky,
+          ),
         ),
       ],
     );

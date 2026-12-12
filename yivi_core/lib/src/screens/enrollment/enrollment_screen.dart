@@ -119,7 +119,7 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
     await ref
         .read(biometricServiceProvider)
         .confirmAndEnable(
-          localizedReason: context.tr("pin.biometric_confirm_reason"),
+          localizedReason: context.tr(BiometricService.confirmReasonKey),
         );
     if (!mounted) return;
     setState(() => _biometricBusy = false);

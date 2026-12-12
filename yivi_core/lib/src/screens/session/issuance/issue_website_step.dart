@@ -201,11 +201,7 @@ class _IssueWebsiteScreenState extends State<IssueWebsiteScreen>
                 spacing: YiviSpace.x12,
                 children: [parts.heading, parts.lead],
               ),
-              action: PrimaryPillButton(
-                key: const Key("bottom_bar_primary"),
-                label: parts.openLabel,
-                onPressed: onOpen,
-              ),
+              action: ActionBar.primary(label: parts.openLabel, onTap: onOpen),
             ),
             content: SessionPanelContent(
               scrollKey: const Key("website_screen"),

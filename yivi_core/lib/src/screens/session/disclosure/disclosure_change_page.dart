@@ -2,34 +2,29 @@ import "package:collection/collection.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../../models/credential_store.dart";
 import "../../../models/session_state.dart";
 import "../../../providers/last_shared_provider.dart";
 import "../../../providers/session_user_choices_provider.dart";
 import "../../../providers/wallet_cards_provider.dart";
-import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
 import "../../../util/string.dart";
 import "../../../util/text_fit.dart";
-import "../../../widgets/bars/app_bar.dart";
-import "../../../widgets/bars/compact_bar.dart";
-import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/credential_card/card_tile.dart";
 import "../../../widgets/credential_card/credential_type_thumbnail.dart";
 import "../../../widgets/flight/flight.dart";
-import "../../../widgets/layout/fill_scroll_view.dart";
+import "../../../widgets/surfaces/surface_card.dart";
 import "../../../widgets/text/section_header.dart";
-import "../layout/session_layout.dart";
-import "../layout/session_scaffold.dart";
 import "../models/disclosure_plan_view.dart";
 import "card_spots.dart";
+import "choice_page.dart";
 import "disclosure_keys.dart";
 import "disclosure_value_list.dart";
 import "disclosure_words.dart";
-import "flow_bar.dart";
 
 /// What the change page asks of the flow: the choice pages it opens and
 /// adding.
@@ -84,8 +79,6 @@ class DisclosureChangePage extends ConsumerStatefulWidget {
 }
 
 class _DisclosureChangePageState extends ConsumerState<DisclosureChangePage> {
-  final _titleKey = GlobalKey(debugLabel: "change_title");
-  final _titleUnder = ValueNotifier(false);
   final _cardKeys = <int, GlobalKey>{};
 
   GlobalKey _cardKey(int i) =>
@@ -104,19 +97,7 @@ class _DisclosureChangePageState extends ConsumerState<DisclosureChangePage> {
   }
 
   @override
-  void dispose() {
-    _titleUnder.dispose();
-    super.dispose();
-  }
-
-  void _checkTitle() {
-    if (!mounted) return;
-    _titleUnder.value = headerUnderBar(context, _titleKey) ?? false;
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
     final t = context.tr;
     final session = widget.session;
     final id = session.id;
@@ -133,7 +114,6 @@ class _DisclosureChangePageState extends ConsumerState<DisclosureChangePage> {
         o.choice: o,
     };
     final signing = session.type == SessionType.signature;
-    final title = t(signing ? "share.change.title_sign" : "share.change.title");
     final requestor = session.requestor.name;
     final notifier = ref.read(disclosureSelectionProvider(id).notifier);
 
@@ -203,99 +183,27 @@ class _DisclosureChangePageState extends ConsumerState<DisclosureChangePage> {
       }
     }
 
-    final done = KeyedSubtree(
-      key: const Key("change_done"),
-      child: PrimaryPillButton(
-        label: t("share.change.done"),
-        onPressed: widget.onDone,
-      ),
-    );
-    final titleBlock = <Widget>[
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x4),
-        child: Text(title, key: _titleKey, style: palette.titleStep),
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(
-          YiviSpace.x4,
-          YiviSpace.x8,
-          YiviSpace.x4,
-          0,
-        ),
-        child: Text(
-          t(signing ? "share.change.lead_sign" : "share.change.lead"),
-          style: palette.paragraph.copyWith(
-            height: 21 / 15,
-            color: palette.text,
-          ),
-        ),
-      ),
-    ];
-    final split = SessionLayout.of(context).split;
     // Back to the share screen, as "Klaar", the system back and a swipe
-    // anywhere on the page do: it is a page of its own.
-    final back = YiviBackButton(
-      key: const Key("change_back"),
-      onTap: widget.onDone,
+    // anywhere on the page do: it is a page of its own. Held sideways, and
+    // on a tablet: the title and "Klaar" in the panel at the left; the
+    // cards at the right (5.6).
+    return ChoicePageFrame(
+      titleKey: signing ? "share.change.title_sign" : "share.change.title",
+      lead: t(signing ? "share.change.lead_sign" : "share.change.lead"),
+      onBack: widget.onDone,
+      backKey: const Key("change_back"),
+      panelKey: DisclosureKeys.panel,
+      contentKey: const Key("change_page"),
+      // The cards start with their own gap or heading.
+      gapAfterTitle: 0,
+      trimPanelGap: true,
+      button: ChoiceButton(
+        key: const Key("change_done"),
+        label: t("share.change.done"),
+        onTap: widget.onDone,
+      ),
+      children: items,
     );
-
-    // Held sideways, and on a tablet: the title and "Klaar" in the panel at
-    // the left; the cards at the right (5.6).
-    return split
-        ? SessionScaffold(
-            wide: true,
-            scrollsUnderBars: true,
-            cornerClose: true,
-            leading: back,
-            body: SidewaysLayout(
-              panel: SessionPanel(
-                key: DisclosureKeys.panel,
-                top: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: titleBlock,
-                ),
-                action: FlowBar.slot(context, content: done, panel: true),
-              ),
-              content: SessionPanelContent(
-                key: const Key("change_page"),
-                children: items.skipWhile((w) => w is SizedBox).toList(),
-              ),
-            ),
-          )
-        : SessionScaffold(
-            appBarTitle: signing
-                ? "share.change.title_sign"
-                : "share.change.title",
-            barTitleVisibility: _titleUnder,
-            scrollsUnderBars: true,
-            leading: back,
-            bottomNavigationBar: FlowBar.slot(context, content: done),
-            body: Builder(
-              builder: (context) {
-                final insets = BarInsets.of(context);
-                return NotificationListener<ScrollNotification>(
-                  onNotification: (_) {
-                    _checkTitle();
-                    return false;
-                  },
-                  child: FillScrollView(
-                    key: const Key("change_page"),
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: EdgeInsets.fromLTRB(
-                      YiviSpace.pageSide + insets.left,
-                      YiviSpace.pageSide + insets.top,
-                      YiviSpace.pageSide + insets.right,
-                      YiviSpace.pageSide + insets.bottom,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [...titleBlock, ...items],
-                    ),
-                  ),
-                );
-              },
-            ),
-          );
   }
 }
 
@@ -457,7 +365,7 @@ class _ChoiceCard extends ConsumerWidget {
         ),
       );
     }
-    return _WhiteCard(
+    return SurfaceCard(
       key: cardKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -499,13 +407,7 @@ class _OptionalCard extends ConsumerWidget {
             width: CardHead.artWidth,
           )
         else if (addableFor(s) case final d?)
-          Opacity(
-            opacity: 0.45,
-            child: CredentialTypeThumbnail(
-              descriptor: d,
-              width: CardHead.artWidth,
-            ),
-          ),
+          CardHead.missingArt(d),
     ];
     final several = choice.options.length > 1;
     final name = several
@@ -524,7 +426,7 @@ class _OptionalCard extends ConsumerWidget {
           ].join(" · ")
         : slotIssuer(option.slots.first)?.name ?? "";
     final link = item.link;
-    return _WhiteCard(
+    return SurfaceCard(
       key: Key("change_optional_${item.choice}"),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
@@ -580,20 +482,6 @@ class _OptionalCard extends ConsumerWidget {
   }
 }
 
-class _WhiteCard extends StatelessWidget {
-  final Widget child;
-  const _WhiteCard({super.key, required this.child});
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: YiviPalette.of(context).surface,
-      borderRadius: YiviCorners.cardRadius,
-    ),
-    child: child,
-  );
-}
-
 /// One card that is shared, on the change page: lays out [children] (its
 /// head and its values) as a column. [card] is not read here: it marks the
 /// card for the integration tests' `findCredentialCards`.
@@ -621,6 +509,33 @@ class CardHead extends StatelessWidget {
   /// (activity, adding a card).
   static const double artWidth = CardTile.miniWidth;
 
+  /// How a [muted] head's picture is faded.
+  static const double mutedOpacity = 0.6;
+
+  /// How the picture of a card that is not in the app is faded
+  /// ([missingArt]).
+  static const double missingOpacity = 0.45;
+
+  /// The picture of a card of type [descriptor] that is not in the app:
+  /// empty and faded.
+  static Widget missingArt(CredentialDescriptor descriptor) => Opacity(
+    opacity: missingOpacity,
+    child: CredentialTypeThumbnail(descriptor: descriptor, width: artWidth),
+  );
+
+  /// A card's name: 15 semibold in the text colour, 20 high; with
+  /// [naturalHeight] the face's own line height (a name on one line in a
+  /// bar).
+  static TextStyle nameStyle(
+    YiviPalette palette, {
+    bool naturalHeight = false,
+  }) {
+    final style = palette
+        .display(15, weight: FontWeight.w600)
+        .copyWith(color: palette.text);
+    return naturalHeight ? style : style.copyWith(height: 20 / 15);
+  }
+
   final Widget art;
   final String name;
   final String issuer;
@@ -640,19 +555,16 @@ class CardHead extends StatelessWidget {
     return Row(
       spacing: YiviSpace.x12,
       children: [
-        Opacity(opacity: muted ? 0.6 : 1, child: art),
+        Opacity(opacity: muted ? mutedOpacity : 1, child: art),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 name,
-                style: palette
-                    .display(15, weight: FontWeight.w600)
-                    .copyWith(
-                      height: 20 / 15,
-                      color: muted ? palette.secondaryText : palette.text,
-                    ),
+                style: muted
+                    ? nameStyle(palette).copyWith(color: palette.secondaryText)
+                    : nameStyle(palette),
               ),
               if (issuer.isNotEmpty)
                 Text(

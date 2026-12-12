@@ -24,7 +24,6 @@ import "../../../widgets/surfaces/list_row.dart";
 import "../../../widgets/surfaces/party_avatar.dart";
 import "../../../widgets/surfaces/status_chip.dart";
 import "../../../widgets/surfaces/surface_card.dart";
-import "../../../widgets/text/balanced_text.dart";
 import "../../../widgets/text/section_header.dart";
 import "../../../widgets/text/translated_text.dart";
 import "../../need_help/activity_help.dart";
@@ -34,6 +33,7 @@ import "../../session/disclosure/disclosure_words.dart";
 import "../../session/disclosure/signed_message.dart";
 import "../../session/models/technical_details.dart";
 import "../../session/requestor/party_hero.dart";
+import "../../session/requestor/requestor_card.dart";
 import "../../session/requestor/requestor_trust_page.dart";
 import "../activity_entry.dart";
 
@@ -283,17 +283,7 @@ class ActivityHeroHeader extends StatelessWidget {
 
     // As one hero into the party's page: what is on the logo flies with
     // it, so it is never under it on the way back.
-    Widget flies(Widget logo) => heroTag == null
-        ? logo
-        : Hero(
-            tag: heroTag,
-            transitionOnUserGestures: true,
-            flightShuttleBuilder: (_, _, _, _, to) => Material(
-              type: MaterialType.transparency,
-              child: (to.widget as Hero).child,
-            ),
-            child: logo,
-          );
+    Widget flies(Widget logo) => LogoHero(tag: heroTag, child: logo);
 
     final Widget picture;
     if (deleted) {
@@ -377,33 +367,11 @@ class ActivityHeroHeader extends StatelessWidget {
           ),
         const SizedBox(height: YiviSpace.x16),
         // One heading: what happened and with whom.
-        Semantics(
-          header: true,
-          label: "$sentence $name",
-          excludeSemantics: true,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              BalancedText(
-                sentence,
-                textKey: const Key("activity_hero_sentence"),
-                maxScale: 2,
-                style: palette
-                    .display(15, weight: FontWeight.w600)
-                    .copyWith(height: 20 / 15, color: palette.secondaryText),
-              ),
-              const SizedBox(height: YiviSpace.x2),
-              BalancedText(
-                name,
-                textKey: nameKey,
-                maxScale: 2,
-                keepWords: true,
-                style: palette
-                    .display(26, weight: FontWeight.w700)
-                    .copyWith(height: 32 / 26, color: palette.text),
-              ),
-            ],
-          ),
+        PartyHeroHeading(
+          sentence: sentence,
+          name: name,
+          sentenceKey: const Key("activity_hero_sentence"),
+          nameKey: nameKey,
         ),
         const SizedBox(height: YiviSpace.x2),
         // Who vouches for the party, as the share screen says it. No web
@@ -427,9 +395,7 @@ class ActivityHeroHeader extends StatelessWidget {
                 context.tr("activity.unknown_party"),
                 key: const Key("activity_hero_trust"),
                 textAlign: TextAlign.center,
-                style: palette
-                    .body(15.5, weight: FontWeight.w600)
-                    .copyWith(height: 22 / 15.5, color: palette.secondaryText),
+                style: PartyLine.textStyle(palette, palette.secondaryText),
               ),
             ),
           ),

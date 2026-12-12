@@ -6,7 +6,6 @@ import "package:package_info_plus/package_info_plus.dart";
 import "../../../sentry_dsn.dart";
 import "../../providers/irma_repository_provider.dart";
 import "../../util/i18n.dart";
-import "../../widgets/buttons/pill_buttons.dart";
 import "../../widgets/feedback/dialog.dart";
 import "help_problem.dart";
 
@@ -119,19 +118,11 @@ Future<void> _openMail(BuildContext context, String mail) async {
     await browserOf(context).openExternally(mail);
   } catch (_) {
     if (!context.mounted) return;
-    await showDialog<void>(
-      context: context,
-      builder: (context) => YiviDialog(
-        title: context.tr("help.mail_error_title"),
-        message: context.tr("help.mail_error"),
-        actions: [
-          PrimaryPillButton(
-            label: context.tr("help.mail_error_button"),
-            size: PillSize.regular,
-            onPressed: () => Navigator.pop(context),
-          ),
-        ],
-      ),
+    await showNoticeDialog(
+      context,
+      titleKey: "help.mail_error_title",
+      messageKey: "help.mail_error",
+      buttonKey: "help.mail_error_button",
     );
   }
 }

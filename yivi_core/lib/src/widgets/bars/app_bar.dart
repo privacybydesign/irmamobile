@@ -98,6 +98,23 @@ class YiviAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// and the side of the screen: clear of an iPhone's rounded corner.
   static const double cornerInset = 24;
 
+  /// The room around the buttons in the toolbar: [sideInset] in from the
+  /// safe area at the sides, [buttonTop] above and 4 below; with the
+  /// actions in the [corner] (landscape) [cornerInset] at the top and the
+  /// right, and none below.
+  static EdgeInsets toolbarPadding(
+    BuildContext context, {
+    bool corner = false,
+  }) {
+    final padding = MediaQuery.paddingOf(context);
+    return EdgeInsets.fromLTRB(
+      sideInset + padding.left,
+      corner ? cornerInset : buttonTop,
+      corner ? cornerInset : sideInset + padding.right,
+      corner ? 0 : 4,
+    );
+  }
+
   final String? titleTranslationKey;
   final String? titleString;
   final Widget? title;
@@ -234,12 +251,7 @@ class YiviAppBar extends StatelessWidget implements PreferredSizeWidget {
     final toolbar = SizedBox(
       height: toolbarHeight,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          sideInset + padding.left,
-          corner ? cornerInset : buttonTop,
-          corner ? cornerInset : sideInset + padding.right,
-          corner ? 0 : 4,
-        ),
+        padding: toolbarPadding(context, corner: corner),
         child: Stack(
           alignment: Alignment.center,
           clipBehavior: Clip.none,

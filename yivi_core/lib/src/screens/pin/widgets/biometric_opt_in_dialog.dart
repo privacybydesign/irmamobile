@@ -37,7 +37,7 @@ class _BiometricOptInDialogState extends ConsumerState<_BiometricOptInDialog> {
     await ref
         .read(biometricServiceProvider)
         .confirmAndEnable(
-          localizedReason: context.tr("pin.biometric_confirm_reason"),
+          localizedReason: context.tr(BiometricService.confirmReasonKey),
         );
     // Success or failure, the question is answered for now: close. On failure
     // `dismissed` stays unset, so the prompt can re-appear at the next lock.

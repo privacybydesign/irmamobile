@@ -37,6 +37,41 @@ bool? headerUnderBar(
   return bottom < MediaQuery.paddingOf(context).top + _barButtonsBottom;
 }
 
+/// A page whose header ([headerKey]) goes under the top bar as it scrolls,
+/// and whose bar then takes over its title ([headerUnder]).
+/// [watchHeader] checks on each scroll of its child; [checkHeader] checks
+/// now.
+mixin HeaderUnderBarState<T extends StatefulWidget> on State<T> {
+  /// On the header; its bottom is what goes under the bar.
+  GlobalKey get headerKey;
+
+  /// Whether the header has scrolled under the bar ([headerUnderBar]).
+  final headerUnder = ValueNotifier(false);
+
+  void checkHeader() {
+    if (!mounted) return;
+    headerUnder.value = headerUnderBar(context, headerKey) ?? false;
+  }
+
+  /// [child], checking the header at each scroll in it; with
+  /// [ownScrollOnly] only at those of its own scroll view, not of one
+  /// nested in it.
+  Widget watchHeader({required Widget child, bool ownScrollOnly = false}) =>
+      NotificationListener<ScrollNotification>(
+        onNotification: (n) {
+          if (!ownScrollOnly || n.depth == 0) checkHeader();
+          return false;
+        },
+        child: child,
+      );
+
+  @override
+  void dispose() {
+    headerUnder.dispose();
+    super.dispose();
+  }
+}
+
 /// The compact bar of a detail page while [shown] (the header has scrolled
 /// under the top bar): it drops in from just above and fades in. [bar] gets
 /// how far it is in, from 0 to 1, for its opacity.

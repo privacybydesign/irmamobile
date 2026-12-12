@@ -10,7 +10,6 @@ import "../../../util/pushed_routes.dart";
 import "../../../widgets/bars/action_bar.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/bars/compact_bar.dart";
-import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/credential_card/card_art/card_art_support.dart";
 import "../../../widgets/layout/centred_max_width.dart";
 import "../../add_data/add_data_details_content.dart";
@@ -65,10 +64,12 @@ class IssuancePermission extends StatefulWidget {
   State<IssuancePermission> createState() => _IssuancePermissionState();
 }
 
-class _IssuancePermissionState extends State<IssuancePermission> {
-  /// The title has scrolled under the bar: the bar then shows its title.
-  final _barTitleVisible = ValueNotifier(false);
-  final _titleKey = GlobalKey(debugLabel: "issuance_title");
+class _IssuancePermissionState extends State<IssuancePermission>
+    with HeaderUnderBarState {
+  /// The title; once it has scrolled under the bar ([headerUnder]), the
+  /// bar shows its title.
+  @override
+  final headerKey = GlobalKey(debugLabel: "issuance_title");
 
   /// The values' scroll: the pill says how many are still below.
   final _scroll = ScrollController();
@@ -88,7 +89,6 @@ class _IssuancePermissionState extends State<IssuancePermission> {
 
   @override
   void dispose() {
-    _barTitleVisible.dispose();
     _scroll.dispose();
     _routes.dispose();
     super.dispose();
@@ -116,7 +116,7 @@ class _IssuancePermissionState extends State<IssuancePermission> {
     Widget part(AddDataDetailsPart part) => IssuanceOfferContent(
       offer: offer,
       part: part,
-      titleKey: _titleKey,
+      titleKey: headerKey,
       onIssuer: issuer == null ? null : () => _openIssuer(issuer),
       note: _IssuanceMismatchNote.maybe(offer),
       // The cards fan out as the page comes in.
@@ -167,18 +167,12 @@ class _IssuancePermissionState extends State<IssuancePermission> {
       appBarTitle: "issuance.title",
       scrollsUnderBars: true,
       // Once the title goes under the bar, the bar's title.
-      barTitleVisibility: _barTitleVisible,
-      edgeShown: _barTitleVisible,
+      barTitleVisibility: headerUnder,
+      edgeShown: headerUnder,
       bottomNavigationBar: bar,
       onDismiss: widget.onDismiss,
-      body: NotificationListener<ScrollNotification>(
-        onNotification: (n) {
-          if (n.depth == 0) {
-            _barTitleVisible.value =
-                headerUnderBar(context, _titleKey) ?? false;
-          }
-          return false;
-        },
+      body: watchHeader(
+        ownScrollOnly: true,
         child: BarInsetsBuilder(
           builder: (context, insets) => MoreCue(
             controller: _scroll,
@@ -208,23 +202,11 @@ class _IssuancePermissionState extends State<IssuancePermission> {
 
   /// The way on: add, neutral when Yivi does not know the issuer. No
   /// Cancel: the close button at the top declines.
-  Widget _button({required bool risky}) {
-    final label = issuanceAddLabel(context, _cards.length);
-    if (risky) {
-      return PillButton(
-        key: const Key("bottom_bar_primary"),
-        label: label,
-        style: PillStyle.neutral,
-        size: PillSize.large,
-        onPressed: widget.onGivePermission,
-      );
-    }
-    return PrimaryPillButton(
-      key: const Key("bottom_bar_primary"),
-      label: label,
-      onPressed: widget.onGivePermission,
-    );
-  }
+  Widget _button({required bool risky}) => ActionBar.primary(
+    label: issuanceAddLabel(context, _cards.length),
+    onTap: widget.onGivePermission,
+    neutral: risky,
+  );
 }
 
 /// "This card doesn't count for {requestor}": inside a request, when an
@@ -349,15 +331,9 @@ class IssuanceUnknownIssuer extends StatelessWidget {
   const IssuanceUnknownIssuer({super.key, this.textAlign = TextAlign.center});
 
   @override
-  Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
-    return Text(
-      context.tr("issuance.unknown_issuer"),
-      key: const Key("issuance_unknown_issuer"),
-      textAlign: textAlign,
-      style: palette
-          .body(15, weight: FontWeight.w600)
-          .copyWith(color: palette.errorText, height: 20 / 15),
-    );
-  }
+  Widget build(BuildContext context) => ButtonReason(
+    context.tr("issuance.unknown_issuer"),
+    textKey: const Key("issuance_unknown_issuer"),
+    textAlign: textAlign,
+  );
 }

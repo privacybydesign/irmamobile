@@ -10,8 +10,6 @@ import "../../../theme/yivi_space.dart";
 import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/bars/action_bar.dart";
-import "../../../widgets/buttons/pill_buttons.dart";
-import "../../../widgets/feedback/spinner.dart";
 import "../../../widgets/input/pill_text_field.dart";
 import "../../../widgets/sheet/sheet.dart";
 import "../../../widgets/sheet/sheet_actions.dart";
@@ -103,21 +101,24 @@ class _OpenID4VCIPreAuthTxCodeScreenState
   List<TextInputFormatter> get _inputFormatters =>
       _isNumeric ? [FilteringTextInputFormatter.digitsOnly] : const [];
 
-  String _getTextReplacements(String template, BuildContext context) {
-    final issuer = widget.issuedCredentials.first.issuer.name;
+  /// What the texts fill in: the issuer, and the card or how many.
+  Map<String, String> get _params {
+    final cards = widget.issuedCredentials;
+    return {
+      "issuer": cards.first.issuer.name,
+      if (cards.length > 1)
+        "count": cards.length.toString()
+      else
+        "credential": cards.first.name,
+    };
+  }
 
-    final replacements = <String, String>{"{issuer}": issuer};
-    if (widget.issuedCredentials.length > 1) {
-      replacements["{count}"] = widget.issuedCredentials.length.toString();
-    } else {
-      replacements["{credential}"] = widget.issuedCredentials.first.name;
+  /// The issuer's own [description], with [_params] filled in.
+  String _fill(String description) {
+    for (final MapEntry(:key, :value) in _params.entries) {
+      description = description.replaceAll("{$key}", value);
     }
-
-    for (final entry in replacements.entries) {
-      template = template.replaceAll(entry.key, entry.value);
-    }
-
-    return template;
+    return description;
   }
 
   @override
@@ -137,16 +138,19 @@ class _OpenID4VCIPreAuthTxCodeScreenState
       }
     });
 
-    final headerTemplate = context.tr(
+    final header = context.tr(
       "issuance.pre-authorized_code.tx_code_screen.header",
+      _params,
     );
-    final bodyTemplate =
-        widget.transactionCodeParameters.description ??
-        context.tr(
-          widget.issuedCredentials.length > 1
-              ? "issuance.pre-authorized_code.tx_code_screen.body_multiple"
-              : "issuance.pre-authorized_code.tx_code_screen.body",
-        );
+    final description = widget.transactionCodeParameters.description;
+    final body = description != null
+        ? _fill(description)
+        : context.tr(
+            widget.issuedCredentials.length > 1
+                ? "issuance.pre-authorized_code.tx_code_screen.body_multiple"
+                : "issuance.pre-authorized_code.tx_code_screen.body",
+            _params,
+          );
 
     final palette = YiviPalette.of(context);
     final length = widget.transactionCodeParameters.length;
@@ -172,10 +176,7 @@ class _OpenID4VCIPreAuthTxCodeScreenState
           padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x4),
           child: Semantics(
             header: true,
-            child: Text(
-              _getTextReplacements(headerTemplate, context),
-              style: palette.titleCompact,
-            ),
+            child: Text(header, style: palette.titleCompact),
           ),
         ),
         Padding(
@@ -185,10 +186,7 @@ class _OpenID4VCIPreAuthTxCodeScreenState
             YiviSpace.x4,
             0,
           ),
-          child: Text(
-            _getTextReplacements(bodyTemplate, context),
-            style: palette.lead,
-          ),
+          child: Text(body, style: palette.lead),
         ),
         // The room a label above the field had: the heading says what goes
         // in it, as on the e-mail code step.
@@ -234,11 +232,11 @@ class _OpenID4VCIPreAuthTxCodeScreenState
       onDismiss: widget.onDismiss,
       bottomNavigationBar: ActionBar(
         actions: [
-          PrimaryPillButton(
+          ActionBar.primary(
             key: const Key("openid4vci_tx_code_continue"),
             label: continueLabel,
-            onPressed: onContinue,
-            leading: _checking ? const Spinner.onButton() : null,
+            onTap: onContinue,
+            busy: _checking,
           ),
         ],
       ),
@@ -293,7 +291,6 @@ class _OpenID4VCIPreAuthTxCodeScreenState
         key: const Key("openid4vci_tx_code_input_field"),
         focusNode: _focusNode,
         autocorrect: false,
-        autofocus: true,
         keyboardType: _keyboardType,
         inputFormatters: _inputFormatters,
         cursorColor: palette.link,

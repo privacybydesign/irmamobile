@@ -63,13 +63,15 @@ class EnrollmentActionsScope extends InheritedWidget {
 /// A page's buttons where it draws them itself, or their room where the
 /// layer over the pages draws them.
 class EnrollmentStepButtons extends StatelessWidget {
-  final EnrollmentStepActions actions;
+  /// Null: no buttons yet, only their room.
+  final EnrollmentStepActions? actions;
 
   const EnrollmentStepButtons({super.key, required this.actions});
 
   @override
   Widget build(BuildContext context) {
-    if (EnrollmentActionsScope.layeredOf(context)) {
+    final actions = this.actions;
+    if (actions == null || EnrollmentActionsScope.layeredOf(context)) {
       return const SizedBox(height: PillSize.regularHeight);
     }
     final size = isTabletWindow(context) ? PillSize.large : PillSize.regular;

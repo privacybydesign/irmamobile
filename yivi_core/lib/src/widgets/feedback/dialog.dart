@@ -203,52 +203,88 @@ class YiviDialog extends StatelessWidget {
   }
 }
 
-/// Asks a yes/no question in a [YiviDialog]: the [titleKey] and the
-/// [messageKey] (translation keys, with [messageParams]), the confirm button
-/// (red when confirming deletes or resets something, [destructive]) above a
-/// cancel text button. True when confirmed.
+/// Asks a yes/no question in a [YiviDialog]: the [titleKey] (with
+/// [titleParams]) and the [messageKey] (with [messageParams]), translation
+/// keys, or a [message] already in words; the confirm button (red when
+/// confirming deletes or resets something, [destructive]) above a cancel
+/// text button. True when confirmed. The keys are for tests.
 Future<bool> showConfirmDialog(
   BuildContext context, {
   required String titleKey,
-  required String messageKey,
+  Map<String, String>? titleParams,
+  String? messageKey,
   Map<String, String>? messageParams,
+  String? message,
   String confirmKey = "ui.confirm",
   String cancelKey = "ui.cancel",
   bool destructive = false,
   Widget? icon,
-}) async =>
-    await showDialog<bool>(
-      context: context,
-      builder: (context) {
-        void close(bool confirmed) => Navigator.of(context).pop(confirmed);
-        return YiviDialog(
-          icon: icon,
-          title: context.tr(titleKey),
-          message: context.tr(messageKey, messageParams),
-          actions: [
-            if (destructive)
+  Key cardKey = const Key("dialog"),
+  Key confirmButtonKey = const Key("dialog_confirm_button"),
+  Key cancelButtonKey = const Key("dialog_cancel_button"),
+}) async {
+  assert((messageKey == null) != (message == null), "a message or its key");
+  return await showDialog<bool>(
+        context: context,
+        builder: (context) {
+          void close(bool confirmed) => Navigator.of(context).pop(confirmed);
+          return YiviDialog(
+            cardKey: cardKey,
+            icon: icon,
+            title: context.tr(titleKey, titleParams),
+            message: message ?? context.tr(messageKey!, messageParams),
+            actions: [
+              if (destructive)
+                PillButton(
+                  key: confirmButtonKey,
+                  label: context.tr(confirmKey),
+                  onPressed: () => close(true),
+                  style: PillStyle.dangerFilled,
+                )
+              else
+                PrimaryPillButton(
+                  key: confirmButtonKey,
+                  label: context.tr(confirmKey),
+                  onPressed: () => close(true),
+                  size: PillSize.regular,
+                ),
               PillButton(
-                key: const Key("dialog_confirm_button"),
-                label: context.tr(confirmKey),
-                onPressed: () => close(true),
-                style: PillStyle.dangerFilled,
-              )
-            else
-              PrimaryPillButton(
-                key: const Key("dialog_confirm_button"),
-                label: context.tr(confirmKey),
-                onPressed: () => close(true),
+                key: cancelButtonKey,
+                label: context.tr(cancelKey),
+                onPressed: () => close(false),
+                style: PillStyle.text,
                 size: PillSize.regular,
               ),
-            PillButton(
-              key: const Key("dialog_cancel_button"),
-              label: context.tr(cancelKey),
-              onPressed: () => close(false),
-              style: PillStyle.text,
-              size: PillSize.regular,
-            ),
-          ],
-        );
-      },
-    ) ??
-    false;
+            ],
+          );
+        },
+      ) ??
+      false;
+}
+
+/// Tells something in a [YiviDialog] with one button that closes it: the
+/// [titleKey] and the [messageKey] (translation keys), [icon] above them,
+/// the button saying [buttonKey] ("OK"). [dialogKey] is for tests.
+Future<void> showNoticeDialog(
+  BuildContext context, {
+  required String titleKey,
+  required String messageKey,
+  String buttonKey = "error.button_ok",
+  Widget? icon,
+  Key? dialogKey,
+}) => showDialog<void>(
+  context: context,
+  builder: (context) => YiviDialog(
+    key: dialogKey,
+    icon: icon,
+    title: context.tr(titleKey),
+    message: context.tr(messageKey),
+    actions: [
+      PrimaryPillButton(
+        label: context.tr(buttonKey),
+        size: PillSize.regular,
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+    ],
+  ),
+);

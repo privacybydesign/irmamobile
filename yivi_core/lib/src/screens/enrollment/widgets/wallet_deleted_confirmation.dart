@@ -2,8 +2,6 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../providers/irma_repository_provider.dart";
 import "../../../util/after_frame.dart";
-import "../../../util/i18n.dart";
-import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/feedback/dialog.dart";
 
 /// Confirms a wipe with a dialog when it is first built, if the wallet was
@@ -28,20 +26,11 @@ class _WalletDeletedConfirmationState extends State<WalletDeletedConfirmation> {
     afterFrame(() {
       if (!repositoryOf(context).consumeWalletDeleted()) return;
 
-      showDialog<void>(
-        context: context,
-        builder: (context) => YiviDialog(
-          key: const Key("wallet_deleted_dialog"),
-          title: context.tr("enrollment.wallet_deleted.title"),
-          message: context.tr("enrollment.wallet_deleted.body"),
-          actions: [
-            PrimaryPillButton(
-              label: context.tr("error.button_ok"),
-              size: PillSize.regular,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ],
-        ),
+      showNoticeDialog(
+        context,
+        dialogKey: const Key("wallet_deleted_dialog"),
+        titleKey: "enrollment.wallet_deleted.title",
+        messageKey: "enrollment.wallet_deleted.body",
       );
     });
   }
