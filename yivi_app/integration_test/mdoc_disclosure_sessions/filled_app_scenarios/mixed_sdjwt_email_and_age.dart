@@ -105,10 +105,10 @@ Future<void> mixedSdJwtEmailAndAgeTest(
     find.byType(ActivityCard, skipOffstage: false).first,
   );
   expect(find.byType(ActivityDetailsScreen), findsOneWidget);
-  expect(
-    find.byType(ActivityCredentialTile, skipOffstage: false),
-    findsNWidgets(2),
-  );
   expect(find.text(email, skipOffstage: false), findsOneWidget);
   expect(find.text(avLabel(18), skipOffstage: false), findsOneWidget);
+  // The values are listed flat; the cards they came from are on their own
+  // page.
+  await openActivityCards(tester);
+  expect(find.byType(ActivityCredentialTile), findsNWidgets(2));
 }

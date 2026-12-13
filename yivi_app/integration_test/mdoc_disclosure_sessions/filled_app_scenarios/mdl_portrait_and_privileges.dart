@@ -64,11 +64,11 @@ Future<void> mdlPortraitAndPrivilegesTest(
     attributes: rows,
   );
 
-  // The privileges: a fold "Driving Privileges" with one item, named by its
-  // category code.
+  // The privileges: a fold "Driving Privileges (1)" with one item, named by
+  // its category code.
   final list = find.byType(CardAttributeList);
   expect(
-    find.descendant(of: list, matching: find.text("Driving Privileges")),
+    find.descendant(of: list, matching: find.text("Driving Privileges (1)")),
     findsOneWidget,
   );
   expect(

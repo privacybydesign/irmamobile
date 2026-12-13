@@ -290,7 +290,10 @@ Future<void> issueMdoc(
     await enterTxCode(tester, offer);
   }
   await tester.pumpUntilFound(find.byType(IssuancePermission));
-  await tester.tapAndSettle(find.byKey(const Key("bottom_bar_primary")));
+  // The permission page slides in: its button is off to the side at first.
+  final accept = find.byKey(const Key("bottom_bar_primary"));
+  await tester.pumpUntilFound(accept.hitTestable());
+  await tester.tapAndSettle(accept);
 
   await tester.waitFor(find.byType(IssuanceSuccessScreen));
   await tester.tapAndSettle(find.text("OK"));

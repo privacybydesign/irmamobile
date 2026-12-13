@@ -727,8 +727,8 @@ Future<void> testRemoveDedupedAndUniqueCredentials(
     find.byType(ActivityCard, skipOffstage: false).at(0),
   );
   expect(find.byType(ActivityDetailsScreen), findsOneWidget);
-  // One section: the header says it ("Data deleted from"), no label.
-  expect(find.text("Data deleted from"), findsOneWidget);
+  // One section: the hero says it ("You deleted"), no label.
+  expect(find.text("You deleted"), findsOneWidget);
   expect(find.byType(ActivityCredentialTile), findsOneWidget);
   await evaluateCredentialCard(
     tester,
@@ -745,8 +745,8 @@ Future<void> testRemoveDedupedAndUniqueCredentials(
     find.byType(ActivityCard, skipOffstage: false).at(1),
   );
   expect(find.byType(ActivityDetailsScreen), findsOneWidget);
-  // One section: the header says it ("Data deleted from"), no label.
-  expect(find.text("Data deleted from"), findsOneWidget);
+  // One section: the hero says it ("You deleted"), no label.
+  expect(find.text("You deleted"), findsOneWidget);
   expect(find.byType(ActivityCredentialTile), findsOneWidget);
   await evaluateCredentialCard(
     tester,
@@ -790,20 +790,19 @@ Future<void> testIssueNonExpiringCredentialShowsUnlimitedValidity(
     isExpiringSoon: false,
   );
 
-  // The validity chip says "Valid indefinitely", not a date.
+  // The validity says "No end date", not a date.
   expect(
     find.descendant(
       of: findCredentialDetail(),
-      matching: find.textContaining("Valid indefinitely"),
+      matching: find.byKey(const Key("credential_detail_validity_value")),
     ),
     findsOneWidget,
   );
   expect(
-    find.descendant(
-      of: findCredentialDetail(),
-      matching: find.textContaining("Valid until"),
-    ),
-    findsNothing,
+    tester
+        .widget<Text>(find.byKey(const Key("credential_detail_validity_value")))
+        .data,
+    "No end date",
   );
 }
 

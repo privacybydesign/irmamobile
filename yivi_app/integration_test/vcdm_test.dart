@@ -84,10 +84,10 @@ const _badgeCredentialId =
 const _achievementName = "Schildertechnieken";
 
 /// Four different PNGs staging already serves, one per place a badge can be
-/// pictured, so the test can tell which one each card shows. The test-issuer's
-/// metadata logo (passport) pictures the issuer in the activity list; the
-/// badge's own image pictures the credential; the badge's issuer image (whoever
-/// awarded it) shows on neither; the achievement image is a field.
+/// pictured, so the test can tell which one each card shows. The badge's
+/// issuer image (whoever awarded it) pictures the issuer in the activity list;
+/// the badge's own image pictures the credential; the test-issuer's metadata
+/// logo (passport) shows on neither; the achievement image is a field.
 const _logoBase = "https://schemes.yivi.app/pbdf/pbdf/Issues";
 const _badgeImageUrl = "$_logoBase/idcard/logo.png";
 const _badgeIssuerImageUrl = "$_logoBase/email/logo.png";
@@ -195,6 +195,8 @@ Future<void> testDismissVcdmIssuance(
   await tester.waitFor(find.byType(IssuancePermission));
   // No Cancel: the close button declines.
   await tester.tap(find.byType(YiviCloseButton));
+  await tester.pumpAndSettle();
+  await confirmStopAddingIfAsked(tester);
   await tester.pumpUntilGone(find.byType(IssuancePermission));
   await tester.pumpAndSettle();
 
@@ -381,10 +383,9 @@ Future<void> testIssueAndDiscloseOpenBadge(
     ),
   );
 
-  // The issuance in the activity list is pictured by the party the data came
-  // from: the credential issuer, with the logo from its metadata. The badge's
-  // own issuer image names whoever awarded the badge, which can be another
-  // organisation, so it does not go next to the issuer's name.
+  // The issuance in the activity list is pictured by the card's issuer, as
+  // the offer names it: for a badge, whoever awarded it, with the badge's
+  // issuer image; not the logo of the server that ran the session.
   await tester.tap(
     find.byKey(const Key("nav_button_activity"), skipOffstage: false),
   );
@@ -392,9 +393,9 @@ Future<void> testIssueAndDiscloseOpenBadge(
   _expectPictured(
     find.byType(ActivityCard, skipOffstage: false).first,
     images,
-    "issuer metadata logo",
-    reason: "the issuance's activity card shows the issuer's own logo",
-    notOneOf: ["badge's issuer image"],
+    "badge's issuer image",
+    reason: "the issuance's activity card shows the card's issuer",
+    notOneOf: ["issuer metadata logo"],
   );
 
   await tester.tapAndSettle(find.byKey(const Key("nav_button_data")));
@@ -428,6 +429,7 @@ Future<void> testIssueAndDiscloseOpenBadge(
   expect(achievement["image"], {"id": _achievementImageUrl, "type": "Image"});
 
   await verifyMostRecentActivityLog(tester, expectedCredentials: []);
+  await openActivityCards(tester);
   await _evaluateBadgeCard(
     tester,
     card: findCredentialCards(skipOffstage: false).first,

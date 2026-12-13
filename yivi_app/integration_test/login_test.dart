@@ -80,11 +80,13 @@ void main() {
 
       // Logout
       await tester.scrollUntilVisible(logoutButtonFinder, 100);
-      await tester.tapAndSettle(logoutButtonFinder);
+      await tester.tap(logoutButtonFinder);
 
-      // Expect to land on the PIN screen with the logout confirmation snackbar.
+      // Expect to land on the PIN screen with the logout confirmation toast.
+      // Frame by frame: the toast shows for 2.6 s, so waiting for the PIN
+      // screen to settle first can outlast it.
+      await tester.pumpUntilFound(find.text("You have been logged out"));
       await tester.waitFor(pinScreenFinder);
-      expect(find.text("You have been logged out"), findsOneWidget);
     });
 
     testWidgets("blocked-pin", (tester) async {

@@ -169,7 +169,13 @@ void main() {
       await tester.waitFor(
         find.text("Could not read ID-card. Please try again."),
       );
-      await tester.waitFor(find.text("Timeout while waiting for ID-card tag"));
+      // A timeout waiting for the chip asks to hold the ID-card again.
+      await tester.waitFor(
+        find.text(
+          "Take your ID-card away for a moment, then hold it against the back "
+          "again and keep it still.",
+        ),
+      );
 
       expect(fakeReader.readCallCount, 1);
 

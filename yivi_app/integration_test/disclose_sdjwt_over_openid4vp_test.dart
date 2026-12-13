@@ -320,7 +320,9 @@ Future<void> testEmptySdJwtStillShowsInOptions(
 
   // check a correct activity is showing up for the openid4vp session
   await navigateToLatestActivity(tester);
+  await evaluateRequestor(tester, find.byType(ActivityHeroHeader), "Yivi B.V.");
 
+  await openActivityCards(tester);
   await evaluateCredentialCard(
     tester,
     find.byType(ActivityCredentialTile),
@@ -328,7 +330,6 @@ Future<void> testEmptySdJwtStillShowsInOptions(
     credentialName: "Demo Email address",
     attributes: [("Email address", "one@example.com")],
   );
-  await evaluateRequestor(tester, find.byType(ActivityHeroHeader), "Yivi B.V.");
 }
 
 Future<void> testClaimSetsPickFirstSatisfyingOption(
@@ -947,11 +948,11 @@ Future<void> testTwoCredentialsTwoChoicesEach(
   await shareAndFinishEudiDisclosure(tester);
 
   await navigateToLatestActivity(tester);
+  await evaluateRequestor(tester, find.byType(ActivityHeroHeader), "Yivi B.V.");
 
-  final cardsFinder = find.byType(ActivityCredentialTile, skipOffstage: false);
+  await openActivityCards(tester);
+  final cardsFinder = find.byType(ActivityCredentialTile);
   const expectedNumCards = 2;
-
-  await openChangePage(tester);
 
   expect(cardsFinder, findsExactly(expectedNumCards));
 
@@ -992,8 +993,6 @@ Future<void> testTwoCredentialsTwoChoicesEach(
   }
 
   expect(emailFound && mobilenumberFound, isTrue);
-
-  await evaluateRequestor(tester, find.byType(ActivityHeroHeader), "Yivi B.V.");
 }
 
 /// Issue two email addresses and allow the user to pick between them

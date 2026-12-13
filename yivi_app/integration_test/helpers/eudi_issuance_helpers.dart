@@ -353,7 +353,8 @@ Future<void> verifyMostRecentActivityLog(
     return;
   }
 
-  final cardsFinder = find.byType(ActivityCredentialTile, skipOffstage: false);
+  await openActivityCards(tester);
+  final cardsFinder = find.byType(ActivityCredentialTile);
   expect(cardsFinder, findsNWidgets(expectedCredentials.length));
 
   for (var i = 0; i < expectedCredentials.length; i++) {

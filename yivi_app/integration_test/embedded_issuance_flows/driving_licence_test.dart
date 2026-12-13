@@ -161,8 +161,12 @@ void main() {
       await tester.waitFor(
         find.text("Could not read driving licence. Please try again."),
       );
+      // A timeout waiting for the chip asks to hold the driving licence again.
       await tester.waitFor(
-        find.text("Timeout while waiting for driving licence tag"),
+        find.text(
+          "Take your driving licence away for a moment, then hold it against the back "
+          "again and keep it still.",
+        ),
       );
 
       expect(fakeReader.readCallCount, 1);

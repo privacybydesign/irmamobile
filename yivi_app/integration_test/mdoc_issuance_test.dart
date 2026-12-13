@@ -324,8 +324,8 @@ Future<void> testDeleteAvMdoc(
     find.byType(ActivityCard, skipOffstage: false).at(0),
   );
   expect(find.byType(ActivityDetailsScreen), findsOneWidget);
-  // One section: the header says it ("Data deleted from"), no label.
-  expect(find.text("Data deleted from"), findsOneWidget);
+  // One section: the hero says it ("You deleted"), no label.
+  expect(find.text("You deleted"), findsOneWidget);
   await evaluateCredentialCard(
     tester,
     find.byType(ActivityCredentialTile).first,
@@ -589,6 +589,15 @@ String _wrongCodeFor(EudiIssuerOffer offer) {
 /// with many rows (13 age thresholds) pushes it below the fold.
 Future<void> _scrollToAndTapPrimaryButton(WidgetTester tester) async {
   final button = find.byKey(const Key("bottom_bar_primary"));
+  // The permission page slides in: its button is off to the side at first.
+  try {
+    await tester.pumpUntilFound(
+      button.hitTestable(),
+      timeout: const Duration(seconds: 3),
+    );
+  } on TestFailure {
+    // Still not there: below the fold.
+  }
   if (!tester.any(button.hitTestable())) {
     await tester.scrollUntilVisible(
       button,
@@ -660,9 +669,14 @@ void _expectLabelIgnoringCase(WidgetTester tester, Finder card, String label) {
     of: card,
     matching: find.byType(CardAttributeList),
   );
-  final matches = tester
-      .getAllText(attributeList)
-      .where((t) => t.toLowerCase() == label.toLowerCase());
+  // A group's name is a rich text, with its count after it: "Name (2)".
+  final names = tester
+      .widgetList<Text>(
+        find.descendant(of: attributeList, matching: find.byType(Text)),
+      )
+      .map((t) => t.data ?? t.textSpan?.toPlainText() ?? "")
+      .map((t) => t.replaceFirst(RegExp(r" \(\d+\)$"), ""));
+  final matches = names.where((t) => t.toLowerCase() == label.toLowerCase());
   expect(matches, isNotEmpty, reason: "no header '$label' rendered");
 }
 

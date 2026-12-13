@@ -137,8 +137,9 @@ Future<void> _testRevocationSurfacesOnCardAndNotification(
   await tester.tapAndSettle(notificationCardsFinder.first);
   expect(findCredentialDetail(), findsOneWidget);
   // Pins the starting state, so the wait for the label to go away below cannot
-  // pass on a card that never had it.
-  expect(_revokedChip, findsOneWidget);
+  // pass on a card that never had it. Shown twice: in the banner and as the
+  // validity.
+  expect(_revokedChip, findsWidgets);
 
   await setStatusListRevocation(marker, revoke: false);
   _refreshStatuses(irmaBinding);

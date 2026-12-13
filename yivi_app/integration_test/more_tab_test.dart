@@ -140,13 +140,14 @@ void main() {
       expect(find.text("What are you running into?"), findsOneWidget);
 
       // An app problem: first the answer, then Yivi support.
-      final pinProblem = find.text("Forgot my PIN or the app is blocked");
-      await tester.scrollUntilVisible(pinProblem, 50);
+      final pinProblem = find.byKey(const Key("need_help_problem_pin"));
+      await tester.ensureVisible(pinProblem);
       await tester.tapAndSettle(pinProblem);
-      expect(find.text("Did this solve your problem?"), findsOneWidget);
+      expect(find.byKey(const Key("need_help_answer")), findsOneWidget);
+      expect(find.text("Solved?"), findsOneWidget);
 
       final notSolved = find.byKey(const Key("need_help_not_solved_button"));
-      await tester.scrollUntilVisible(notSolved, 50);
+      await tester.ensureVisible(notSolved);
       await tester.tapAndSettle(notSolved);
       expect(find.text("Yivi support can help you further"), findsOneWidget);
     });

@@ -95,10 +95,10 @@ Future<void> pidAndMdlTwoDoctypesTest(
     find.byType(ActivityCard, skipOffstage: false).first,
   );
   expect(find.byType(ActivityDetailsScreen), findsOneWidget);
-  expect(
-    find.byType(ActivityCredentialTile, skipOffstage: false),
-    findsNWidgets(2),
-  );
   expect(find.text(presetFamilyName, skipOffstage: false), findsOneWidget);
   expect(find.text(mdlLicenceNumber, skipOffstage: false), findsOneWidget);
+  // The values are listed flat; the cards they came from are on their own
+  // page.
+  await openActivityCards(tester);
+  expect(find.byType(ActivityCredentialTile), findsNWidgets(2));
 }

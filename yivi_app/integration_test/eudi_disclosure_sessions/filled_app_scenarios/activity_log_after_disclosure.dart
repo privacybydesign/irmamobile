@@ -93,14 +93,13 @@ Future<void> activityLogAfterDisclosureTest(
   );
   expect(find.byType(ActivityDetailsScreen), findsOneWidget);
 
-  final activityCardsFinder = find.byType(
-    ActivityCredentialTile,
-    skipOffstage: false,
-  );
-
   // Email and phone should both appear; order is not guaranteed.
   expect(find.text("test@example.com"), findsOneWidget);
   expect(find.text("example.com"), findsOneWidget);
   expect(find.text("0612345678"), findsOneWidget);
-  expect(activityCardsFinder, findsAtLeast(2));
+
+  // The values are listed flat; the cards they came from are on their own
+  // page.
+  await openActivityCards(tester);
+  expect(find.byType(ActivityCredentialTile), findsAtLeast(2));
 }

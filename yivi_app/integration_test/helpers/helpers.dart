@@ -9,7 +9,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_riverpod/misc.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:local_auth/local_auth.dart";
-import "package:material_ui/material_ui.dart" show Icons;
+import "package:material_ui/material_ui.dart" show Icons, InkWell;
 import "package:yivi/ocr_processor.dart";
 import "package:yivi_core/app.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
@@ -537,6 +537,19 @@ Finder findCredentialCards({bool skipOffstage = true}) =>
       (w) => w is SharedCardBlock || w is ActivityCredentialTile,
       skipOffstage: skipOffstage,
     );
+
+/// On the details of a shared or signed activity, which lists the values
+/// flat: opens the page with the cards they came from, one
+/// [ActivityCredentialTile] each. Does nothing on other activities, which show
+/// their cards in place.
+Future<void> openActivityCards(WidgetTester tester) async {
+  final view = find.byKey(const Key("activity_view_cards"));
+  if (view.evaluate().isEmpty) return;
+  await tester.ensureVisible(view);
+  await tester.pumpAndSettle();
+  await tester.tapAndSettle(view);
+  await tester.waitFor(find.byKey(const Key("activity_cards_page")));
+}
 
 /// The issuance permission: the full-screen one, or its content in the
 /// Change sheet.
@@ -1332,10 +1345,11 @@ Finder credentialDetailScrollable() => find
 Finder findWalletCards(String credId, {bool skipOffstage = true}) =>
     find.byKey(Key("${credId}_tile"), skipOffstage: skipOffstage);
 
-/// All tappable cards on the data tab, in screen order.
+/// All tappable cards on the data tab, in screen order: a GestureDetector in
+/// the stack and grid, an InkWell in the list.
 Finder findAllWalletCards({bool skipOffstage = true}) => find.byWidgetPredicate(
   (w) =>
-      w is GestureDetector &&
+      (w is GestureDetector || w is InkWell) &&
       w.key is ValueKey<String> &&
       (w.key as ValueKey<String>).value.endsWith("_tile"),
   skipOffstage: skipOffstage,

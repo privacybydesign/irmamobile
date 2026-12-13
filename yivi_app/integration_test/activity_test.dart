@@ -81,9 +81,13 @@ void main() {
           ("Family name", "Bruijn"),
           ("Gender", "V"),
           ("Date of birth", "10-04-1965"),
-          // The overNN attributes are one age row, with its toggle.
-          ("Age", "Older than 21, not older than 65"),
-          ("Show all ages", <String>[]),
+          // A card lists every overNN attribute as a row of its own; only a
+          // disclosure and a document issuance fold them into one age row.
+          ("Over 12", "Yes"),
+          ("Over 16", "Yes"),
+          ("Over 18", "Yes"),
+          ("Over 21", "Yes"),
+          ("Over 65", "No"),
           ("Dutch nationality", "Yes"),
           ("City of birth", "Arnhem"),
           ("Country of birth", "Arnhem"),

@@ -69,7 +69,7 @@ void main() {
       // The signing screen rendered (i.e. did not freeze).
       await tester.waitFor(find.byType(DisclosureFlow, skipOffstage: false));
       expect(find.byType(DisclosureFlow, skipOffstage: false), findsOneWidget);
-      expect(find.text("THE MESSAGE"), findsOneWidget);
+      expect(find.text("The message"), findsOneWidget);
 
       // The message is cut after a few lines with a fade, and "Read the whole
       // message" under it opens it in a sheet of its own.

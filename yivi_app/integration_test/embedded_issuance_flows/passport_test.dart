@@ -169,7 +169,13 @@ void main() {
       await tester.waitFor(
         find.text("Could not read passport. Please try again."),
       );
-      await tester.waitFor(find.text("Timeout while waiting for passport tag"));
+      // A timeout waiting for the chip asks to hold the passport again.
+      await tester.waitFor(
+        find.text(
+          "Take your passport away for a moment, then hold it against the back "
+          "again and keep it still.",
+        ),
+      );
 
       expect(fakeReader.readCallCount, 1);
 

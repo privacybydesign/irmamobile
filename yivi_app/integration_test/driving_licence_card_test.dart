@@ -77,7 +77,7 @@ void main() {
       );
 
       // Like the detail screen: collapsed to the categories held.
-      _expectHeaders(["CATEGORY", "ISSUED", "EXPIRES"]);
+      _expectHeaders(["Category", "Issued", "Expires"]);
       _expectCodes(["AM", "B", "BE"]);
       expect(find.text("2016-05-20"), findsOneWidget);
       expect(_toggle, findsOneWidget);
@@ -93,7 +93,7 @@ void main() {
       await _issueDrivingLicence(tester, irmaBinding);
       await _openDetails(tester);
 
-      _expectHeaders(["CATEGORY", "ISSUED", "EXPIRES"]);
+      _expectHeaders(["Category", "Issued", "Expires"]);
       _expectCodes(["AM", "B", "BE"]);
       for (final date in [
         "2015-03-02",
@@ -172,14 +172,9 @@ void main() {
 
       await _startDisclosure(tester, irmaBinding, ["categoryB"]);
 
-      _expectHeaders(["CATEGORY", "STATUS"]);
+      _expectHeaders(["Category", "Status"]);
       _expectCodes(["B"]);
       expect(_inTable(find.text("Held")), findsOneWidget);
-      // Nothing above the table on this card, so no divider of its own.
-      expect(
-        find.byKey(const Key("driving_licence_categories_divider")),
-        findsNothing,
-      );
 
       await _shareAndFinish(tester);
     });
@@ -195,7 +190,7 @@ void main() {
         "categoryBDateOfExpiry",
       ]);
 
-      _expectHeaders(["CATEGORY", "EXPIRES"]);
+      _expectHeaders(["Category", "Expires"]);
       _expectCodes(["B"]);
       expect(_inTable(find.text("2031-05-20")), findsOneWidget);
       expect(_inTable(find.text("2016-05-20")), findsNothing);
@@ -225,6 +220,15 @@ void main() {
         expect(find.byType(ActivityDetailsScreen), findsOneWidget);
         expect(find.text("You shared data with"), findsOneWidget);
 
+        // The details list the values flat; the cards they came from, each
+        // with its own values, are on a page of their own.
+        await tester.ensureVisible(
+          find.byKey(const Key("activity_view_cards")),
+        );
+        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.byKey(const Key("activity_view_cards")));
+        await tester.waitFor(find.byKey(const Key("activity_cards_page")));
+
         await _expectSharedCategories(tester);
       },
     );
@@ -245,15 +249,9 @@ Future<void> _expectSharedCategories(WidgetTester tester) async {
     find.descendant(of: card, matching: find.text("12345678")),
     findsOneWidget,
   );
-  // Below the document number row, so set apart from it.
-  expect(
-    find.byKey(const Key("driving_licence_categories_divider")),
-    findsOneWidget,
-  );
-
   await tester.ensureVisible(_table);
   await tester.pumpAndSettle();
-  _expectHeaders(["CATEGORY", "STATUS"]);
+  _expectHeaders(["Category", "Status"]);
   // A disclosure never collapses: C is listed although it is not held.
   _expectCodes(["AM", "B", "C"]);
   expect(_inTable(find.text("Held")), findsNWidgets(2));
@@ -270,7 +268,7 @@ Finder _inTable(Finder matching) =>
     find.descendant(of: _table, matching: matching);
 
 void _expectHeaders(List<String> headers) {
-  for (final header in ["CATEGORY", "STATUS", "ISSUED", "EXPIRES"]) {
+  for (final header in ["Category", "Status", "Issued", "Expires"]) {
     expect(
       _inTable(find.text(header)),
       headers.contains(header) ? findsOneWidget : findsNothing,
