@@ -14,6 +14,7 @@ import "../models/disclosure_plan_view.dart";
 import "card_spots.dart";
 import "choice_page.dart";
 import "disclosure_change_page.dart" show CardHead, ChangeLinkRow;
+import "disclosure_keys.dart";
 import "disclosure_value_list.dart";
 import "disclosure_words.dart";
 
@@ -309,7 +310,7 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
       // nothing to pick.
       button: !sheet.radios
           ? ChoiceButton(
-              key: const Key("choice_done"),
+              key: DisclosureKeys.choiceDone,
               label: t("share.change.done"),
               onTap: widget.onDone,
             )

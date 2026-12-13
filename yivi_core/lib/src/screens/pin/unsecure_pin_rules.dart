@@ -6,8 +6,8 @@ part of "yivi_pin_screen.dart";
 void _showSecurePinRules(BuildContext context, EnterPinState state) {
   // OrientationBuilder builds a widget tree that can depend on the parent
   // widget's orientation (distinct from the device orientation). In this
-  // case, OrientationBuilder gives false results. Hence MediaQuery.
-  if (MediaQuery.orientationOf(context) == Orientation.landscape) {
+  // case, OrientationBuilder gives false results. Hence the window.
+  if (isWiderThanHigh(context)) {
     Navigator.of(context).push(
       PageRouteBuilder(
         opaque: false,

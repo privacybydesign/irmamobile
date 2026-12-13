@@ -57,8 +57,8 @@ class _DrivingLicenceMrzManualEntryScreenState
     return ManualEntryScaffold(
       formKey: _manualEntryFormKey,
       onChanged: _recomputeCanContinue,
-      titleKey: "driving_licence.manual.title",
-      explanationKey: "driving_licence.manual.explanation",
+      titleKey: DocumentType.drivingLicence.manualKey("title"),
+      explanationKey: DocumentType.drivingLicence.manualKey("explanation"),
       tipKey: DocumentType.drivingLicence.manualTipKey,
       onContinue: _canContinue ? _onContinuePressed : null,
       fields: [DrivingLicenceMrzInputField(controller: _documentNrCtrl)],

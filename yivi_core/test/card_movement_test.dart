@@ -2,7 +2,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:yivi_core/src/providers/app_effects.dart";
 import "package:yivi_core/src/providers/preferences_provider.dart";
-import "package:yivi_core/src/widgets/flight/card_movement.dart";
+import "package:yivi_core/src/util/card_movement.dart";
 
 import "support/onboarding_v2_harness.dart";
 

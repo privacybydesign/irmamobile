@@ -1,6 +1,6 @@
 import "package:flutter/services.dart";
 import "package:flutter_test/flutter_test.dart";
-import "package:yivi_core/src/screens/rooted_warning/rooted_device_detector.dart";
+import "package:yivi_core/src/platform/rooted_device_detector.dart";
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

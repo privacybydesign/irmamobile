@@ -13,7 +13,7 @@ import "../../../widgets/bars/compact_bar.dart";
 import "../../../widgets/credential_card/card_art/card_art_support.dart";
 import "../../../widgets/layout/centred_max_width.dart";
 import "../../add_data/add_data_details_content.dart";
-import "../disclosure/more_cue.dart";
+import "../layout/more_cue.dart";
 import "../layout/session_layout.dart";
 import "../layout/session_scaffold.dart";
 import "../models/issuance_view_model.dart";

@@ -15,6 +15,7 @@ import "../models/disclosure_plan_view.dart";
 import "card_spots.dart";
 import "choice_page.dart";
 import "disclosure_change_page.dart" show CardHead, ChangeLinkRow;
+import "disclosure_keys.dart";
 import "disclosure_value_list.dart";
 import "which_card_page.dart" show NotSharingLabel, PickRow;
 
@@ -151,7 +152,7 @@ class _WhichCombinationPageState extends ConsumerState<WhichCombinationPage> {
               onTap: apply,
             )
           : ChoiceButton(
-              key: const Key("choice_done"),
+              key: DisclosureKeys.choiceDone,
               label: t("share.change.done"),
               onTap: widget.onDone,
             ),

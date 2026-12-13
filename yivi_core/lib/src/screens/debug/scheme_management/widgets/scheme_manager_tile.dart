@@ -1,6 +1,6 @@
 import "package:material_ui/material_ui.dart";
 
-import "../../debug_schemes.dart";
+import "../../../../models/debug_schemes.dart";
 import "../../widgets/active_indicator.dart";
 
 class SchemeManagerTile extends StatelessWidget {

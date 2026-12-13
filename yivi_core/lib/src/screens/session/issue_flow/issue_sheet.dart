@@ -1,10 +1,10 @@
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
-import "../../../data/issuance_launcher.dart";
 import "../../../models/credential.dart";
 import "../../../models/credential_store.dart";
 import "../../../models/session_state.dart";
+import "../../../providers/issuance_launcher.dart";
 import "../../../routing/navigation.dart";
 import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";

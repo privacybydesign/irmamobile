@@ -1,6 +1,5 @@
 import "package:material_ui/material_ui.dart";
 
-import "../../../theme/theme.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../widgets/feedback/spinner.dart";
@@ -13,10 +12,9 @@ class LoadingMoreIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = YiviTheme.of(context);
-
+    final palette = YiviPalette.of(context);
     final expandedDividerWidget = Expanded(
-      child: Container(height: 1, color: YiviPalette.of(context).outline),
+      child: Container(height: 1, color: palette.outline),
     );
 
     return Column(
@@ -37,9 +35,8 @@ class LoadingMoreIndicator extends StatelessWidget {
           child: TranslatedText(
             "ui.loading",
             textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium!.copyWith(
-              color: YiviPalette.of(context).heading,
-              fontSize: 12,
+            style: palette.caption.copyWith(
+              color: palette.heading,
               height: 18 / 12,
             ),
           ),

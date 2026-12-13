@@ -1,6 +1,6 @@
 import "dart:math";
 
-import "debug_schemes.dart";
+import "../../models/debug_schemes.dart";
 import "session/portrait_photo_mock.dart";
 
 class DebugHelper {

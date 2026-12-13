@@ -60,7 +60,7 @@ class StatusBody extends StatelessWidget {
         final sideways =
             hasDisc &&
             constraints.maxWidth > constraints.maxHeight &&
-            constraints.maxWidth >= 560;
+            constraints.maxWidth >= readableColumnWidth;
         final insets =
             const EdgeInsets.fromLTRB(
               YiviSpace.x32,

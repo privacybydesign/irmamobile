@@ -1,5 +1,6 @@
 import "package:material_ui/material_ui.dart";
 
+import "../../../models/debug_schemes.dart";
 import "../../../models/scheme_events.dart";
 import "../../../providers/irma_repository_provider.dart";
 import "../../../theme/yivi_palette.dart";
@@ -9,7 +10,6 @@ import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/feedback/app_toast.dart";
 import "../../../widgets/surfaces/inset_group.dart";
-import "../debug_schemes.dart";
 
 class RequestorSchemeDetailScreen extends StatelessWidget {
   final DebugRequestorScheme requestorScheme;

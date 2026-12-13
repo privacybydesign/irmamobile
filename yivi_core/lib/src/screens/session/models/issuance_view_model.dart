@@ -2,11 +2,12 @@ import "package:collection/collection.dart";
 import "package:flutter/foundation.dart";
 import "package:vcmrtd/vcmrtd.dart" show DocumentType;
 
-import "../../../data/issuance_launcher.dart" show EmbeddedFlow, documentTypeOf;
 import "../../../models/credential.dart";
 import "../../../models/credential_store.dart";
 import "../../../models/requestor_trust.dart";
 import "../../../models/session_state.dart";
+import "../../../providers/issuance_launcher.dart"
+    show EmbeddedFlow, documentTypeOf;
 import "../../../widgets/credential_card/attribute_groups/attribute_group.dart"
     show claimPathKey;
 import "disclosure_plan_view.dart"

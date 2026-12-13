@@ -10,7 +10,6 @@ import "package:material_ui/material_ui.dart";
 
 import "../../data/pref.dart";
 import "../../providers/preferences_provider.dart";
-import "../../theme/theme.dart";
 import "../../theme/yivi_edges.dart";
 import "../../theme/yivi_motion.dart";
 import "../../theme/yivi_palette.dart";
@@ -589,7 +588,7 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
     final headerApart =
         header != null &&
         !widget.centreUpper &&
-        MediaQuery.sizeOf(context).height >= 700;
+        MediaQuery.sizeOf(context).height >= tallWindowHeight;
     final column = SizedBox(
       width: _columnWidth,
       child: Column(

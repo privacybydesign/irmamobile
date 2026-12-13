@@ -32,13 +32,14 @@ import "../../add_data/details_info.dart";
 import "../../add_data/secure_app.dart";
 import "../../embedded_issuance_flows/documents/document_sheet_step.dart";
 import "../../embedded_issuance_flows/widgets/contact_sheet_step.dart";
+import "../disclosure/disclosure_keys.dart";
 import "../disclosure/disclosure_words.dart";
-import "../disclosure/more_cue.dart";
 import "../issuance/issuance_offer_content.dart";
 import "../issuance/issuance_permission.dart";
 import "../issuance/issue_website_step.dart";
 import "../issuance/openid4vci_preauth_txcode_screen.dart";
 import "../issuance/sheet_card_title.dart";
+import "../layout/more_cue.dart";
 import "../models/disclosure_plan_view.dart";
 import "../models/issuance_view_model.dart";
 import "../models/session_view.dart";
@@ -694,7 +695,7 @@ class _IssueOfferPage extends StatelessWidget {
     final dontAdd = switch (offerState.link) {
       IssuanceLink.dontAdd => Center(
         child: TextLink(
-          key: const Key("add_offer_dont_add"),
+          key: DisclosureKeys.offerDontAdd,
           label: context.tr("share.offer.dont_add"),
           onPressed: busy ? null : flow.close,
         ),
@@ -714,7 +715,7 @@ class _IssueOfferPage extends StatelessWidget {
                   : "share.offer.other_value",
               {"requestor": requestor},
             ),
-            textKey: const Key("add_offer_warning"),
+            textKey: DisclosureKeys.offerWarning,
             textAlign: align,
             size: 14,
           )

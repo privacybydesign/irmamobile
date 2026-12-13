@@ -1,8 +1,8 @@
 import "package:flutter_i18n/flutter_i18n_delegate.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
+import "package:yivi_core/src/platform/device_security.dart";
 import "package:yivi_core/src/screens/device_lock/device_lock_required_screen.dart";
-import "package:yivi_core/src/screens/device_lock/device_security.dart";
 import "package:yivi_core/src/theme/theme.dart";
 
 import "helpers/test_translation_loader.dart";

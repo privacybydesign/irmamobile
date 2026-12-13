@@ -1,4 +1,4 @@
-import "package:yivi_core/src/screens/rooted_warning/rooted_device_detector.dart";
+import "package:yivi_core/src/platform/rooted_device_detector.dart";
 
 class FakeRootedDeviceDetector implements RootedDeviceDetector {
   final bool rooted;

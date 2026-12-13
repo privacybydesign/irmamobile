@@ -1,5 +1,7 @@
 import "package:material_ui/material_ui.dart";
 
+import "../../util/adaptive_layout.dart";
+
 /// Where the floating bars sit: the search field at the top of a tab,
 /// the tab bar at the bottom, and the buttons of a screen's bottom bar.
 ///
@@ -9,8 +11,7 @@ import "package:material_ui/material_ui.dart";
 /// indicator's inset. Other platforms keep a margin clear of the system bars,
 /// a wider one above Android's back, home and recents buttons.
 abstract final class FloatingBarPlacement {
-  static bool _ios(BuildContext context) =>
-      Theme.of(context).platform == TargetPlatform.iOS;
+  static bool _ios(BuildContext context) => isIOSTheme(context);
 
   /// Whether Android shows its back, home and recents buttons at the bottom
   /// of the screen (2- or 3-button navigation), not the gesture handle.

@@ -2,6 +2,7 @@ import "package:collection/collection.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../models/credential.dart";
+import "../../../models/nfc_credentials.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/date_formatter.dart";
@@ -14,9 +15,8 @@ import "../../../widgets/credential_card/received_check.dart";
 import "../../../widgets/surfaces/surface_card.dart";
 import "../../../widgets/text/section_header.dart";
 import "../../add_data/add_data_details_content.dart";
-import "../../embedded_issuance_flows/documents/nfc_credentials.dart";
 import "../disclosure/disclosure_words.dart";
-import "../disclosure/more_cue.dart";
+import "../layout/more_cue.dart";
 import "../models/issuance_view_model.dart";
 import "../requestor/party_hero.dart";
 import "../requestor/requestor_card.dart";

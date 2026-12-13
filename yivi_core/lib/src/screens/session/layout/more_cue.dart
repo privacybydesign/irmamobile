@@ -11,7 +11,7 @@ import "../../../util/i18n.dart";
 import "../../../util/scroll_to.dart";
 import "../../../widgets/buttons/press_scale.dart";
 import "../../../widgets/credential_card/card_attribute_list.dart";
-import "disclosure_keys.dart";
+import "../disclosure/disclosure_keys.dart";
 
 /// The rows counted by a [MoreCue] above it: the shared values. Rows
 /// elsewhere on the page (a card you receive) are not counted.

@@ -3,11 +3,11 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:vcmrtd/vcmrtd.dart" show DocumentType;
 
 import "../models/credential_types.dart";
+import "../models/nfc_credentials.dart";
 import "../models/session_state.dart";
-import "../providers/contact_issuer_api_provider.dart";
-import "../providers/irma_repository_provider.dart";
-import "../providers/passport_issuer_provider.dart";
-import "../screens/embedded_issuance_flows/documents/nfc_credentials.dart";
+import "contact_issuer_api_provider.dart";
+import "irma_repository_provider.dart";
+import "passport_issuer_provider.dart";
 
 /// Sends the user to get a card: Yivi's own flow (e-mail, phone, document)
 /// or the issuer's website, remembering in-app launches for the finish.

@@ -1,5 +1,4 @@
 import "dart:async";
-import "dart:io";
 
 import "package:flutter_i18n/flutter_i18n.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
@@ -14,6 +13,7 @@ import "../../providers/preferences_provider.dart";
 import "../../routing/navigation.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_tone.dart";
+import "../../util/adaptive_layout.dart";
 import "../../util/i18n.dart";
 import "../../util/language.dart";
 import "../../widgets/feedback/dialog.dart";
@@ -64,6 +64,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final repo = ref.read(irmaRepositoryProvider);
+    final prefs = ref.read(preferencesProvider);
     final language = FlutterI18n.currentLocale(context)?.languageName() ?? "";
 
     return MoreSubpage(
@@ -100,7 +101,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     // no auth.
                     onChanged: (value) async {
                       if (!value) {
-                        await repo.preferences.biometricEnabled.set(false);
+                        await prefs.biometricEnabled.set(false);
                         return;
                       }
                       final ok = await ref
@@ -111,7 +112,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             ),
                           );
                       if (ok) {
-                        await repo.preferences.biometricEnabled.set(true);
+                        await prefs.biometricEnabled.set(true);
                       }
                     },
                     value: biometricEnabled,
@@ -128,7 +129,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         "settings.biometric_immediate_explanation",
                     indent: 16,
                     enabled: biometricEnabled,
-                    onChanged: repo.preferences.biometricImmediate.set,
+                    onChanged: prefs.biometricImmediate.set,
                     value: ref.watch(biometricImmediateProvider),
                   ),
                 ],
@@ -138,7 +139,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   iconFill: palette.squareAmber,
                   labelTranslationKey: "settings.report_errors",
                   subtitleTranslationKey: "settings.report_errors_explanation",
-                  onChanged: repo.preferences.reportErrors.set,
+                  onChanged: prefs.reportErrors.set,
                   value: ref.watch(reportErrorsProvider),
                 ),
                 // Android keeps the app out of screenshots and recordings; iOS
@@ -149,13 +150,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   key: const Key("screenshot_toggle"),
                   iconData: Icons.screenshot_outlined,
                   iconFill: palette.squareBlue,
-                  labelTranslationKey: Platform.isIOS
+                  labelTranslationKey: isIOSTheme(context)
                       ? "settings.enable_screen_recording"
                       : "settings.enable_screenshots",
-                  subtitleTranslationKey: Platform.isIOS
+                  subtitleTranslationKey: isIOSTheme(context)
                       ? "settings.enable_screen_recording_explanation"
                       : "settings.enable_screenshots_explanation",
-                  onChanged: repo.preferences.screenshotsEnabled.set,
+                  onChanged: prefs.screenshotsEnabled.set,
                   value: ref.watch(screenshotsEnabledProvider),
                 ),
                 // Off: cards stay where they are instead of moving from one
@@ -166,7 +167,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   iconFill: palette.squarePurple,
                   labelTranslationKey: "settings.card_movement",
                   subtitleTranslationKey: "settings.card_movement_explanation",
-                  onChanged: repo.preferences.cardMovement.set,
+                  onChanged: prefs.cardMovement.set,
                   value: ref.watch(cardMovementProvider),
                 ),
                 if (showDeveloperModeToggle)
@@ -195,8 +196,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   context.tr("settings.appearance_${a.name}"),
               ],
               defaultSelectedIndex: appearance.index,
-              onChanged: (i) =>
-                  repo.preferences.appearance.set(Appearance.values[i]),
+              onChanged: (i) => prefs.appearance.set(Appearance.values[i]),
             );
           },
         ),

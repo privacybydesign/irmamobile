@@ -3,9 +3,9 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../models/credential.dart";
 import "../../../models/session_state.dart";
+import "../../../util/card_movement.dart";
 import "../../../util/laid_out_box.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
-import "../../../widgets/flight/card_movement.dart";
 import "../../../widgets/flight/flight.dart";
 
 /// The places of the disclosure screens where a card's picture is drawn,

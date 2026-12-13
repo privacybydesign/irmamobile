@@ -2,6 +2,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../data/irma_repository.dart";
+import "../../providers/debug_schemes_provider.dart";
 import "../../providers/irma_repository_provider.dart";
 import "../../providers/wallet_cards_provider.dart";
 import "../../theme/yivi_palette.dart";
@@ -15,7 +16,6 @@ import "../../widgets/surfaces/list_row.dart";
 import "../more/widgets/tiles.dart";
 import "cert_management/cert_management_screen.dart";
 import "debug_helper.dart";
-import "debug_schemes.dart";
 import "scheme_management/scheme_management_screen.dart";
 import "session/session_helper_screen.dart";
 import "widgets/local_backends_tile.dart";

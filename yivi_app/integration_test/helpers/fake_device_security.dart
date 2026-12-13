@@ -1,4 +1,4 @@
-import "package:yivi_core/src/screens/device_lock/device_security.dart";
+import "package:yivi_core/src/platform/device_security.dart";
 
 /// Test devices and emulators often have no screen lock, so the integration
 /// tests fake one unless a test asks for a device without it.

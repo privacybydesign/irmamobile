@@ -5,7 +5,6 @@ import "package:material_ui/material_ui.dart";
 
 import "../../data/browser.dart";
 import "../../data/irma_repository.dart";
-import "../../data/issuance_launcher.dart";
 import "../../data/session_repository.dart";
 import "../../models/credential.dart";
 import "../../models/native_events.dart";
@@ -15,6 +14,7 @@ import "../../models/session_state.dart";
 import "../../models/session_user_interaction.dart";
 import "../../providers/email_linking_provider.dart";
 import "../../providers/irma_repository_provider.dart";
+import "../../providers/issuance_launcher.dart";
 import "../../providers/session_flow_provider.dart";
 import "../../providers/session_state_provider.dart";
 import "../../providers/session_user_choices_provider.dart";

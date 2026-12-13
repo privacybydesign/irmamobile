@@ -7,11 +7,11 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
-import "package:yivi_core/src/data/issuance_launcher.dart";
 import "package:yivi_core/src/models/event.dart";
 import "package:yivi_core/src/models/scheme_rules.dart";
 import "package:yivi_core/src/providers/contact_issuer_api_provider.dart";
 import "package:yivi_core/src/providers/irma_repository_provider.dart";
+import "package:yivi_core/src/providers/issuance_launcher.dart";
 import "package:yivi_core/src/providers/preferences_provider.dart";
 
 import "support/onboarding_v2_harness.dart";

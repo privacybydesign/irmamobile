@@ -1,9 +1,10 @@
 import "package:flutter_test/flutter_test.dart";
-import "package:yivi_core/src/data/issuance_launcher.dart" show EmbeddedFlow;
 import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/credential_store.dart";
 import "package:yivi_core/src/models/log_entry.dart";
 import "package:yivi_core/src/models/session_state.dart";
+import "package:yivi_core/src/providers/issuance_launcher.dart"
+    show EmbeddedFlow;
 import "package:yivi_core/src/screens/session/models/issuance_view_model.dart";
 
 TrustedParty _party(String name, {bool verified = true}) => TrustedParty(

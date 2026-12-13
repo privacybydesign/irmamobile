@@ -4,9 +4,10 @@ import "package:material_ui/material_ui.dart";
 import "package:mrz_parser/mrz_parser.dart";
 
 import "../../../../providers/ocr_processor_provider.dart";
+import "../../../../util/adaptive_layout.dart";
 import "../../../../util/after_frame.dart";
+import "../../../../util/mrz_glare.dart";
 import "../../../../util/test_detection.dart";
-import "../mrz/mrz_glare.dart";
 import "../mrz/mrz_reading.dart";
 import "mrz_camera_feed.dart";
 
@@ -146,7 +147,7 @@ class MrzScannerState extends ConsumerState<MrzScanner>
     final preview = _feed.preview();
     if (preview == null) return const SizedBox.expand();
     // The preview reports its size sideways; upright it is the other way.
-    final upright = MediaQuery.orientationOf(context) == .portrait;
+    final upright = !isWiderThanHigh(context);
     final ratio = upright ? 1 / _feed.aspectRatio : _feed.aspectRatio;
     return ClipRect(
       child: FittedBox(

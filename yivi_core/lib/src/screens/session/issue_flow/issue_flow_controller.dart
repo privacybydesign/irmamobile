@@ -4,12 +4,12 @@ import "package:flutter_riverpod/misc.dart" show ProviderOrFamily;
 import "package:vcmrtd/vcmrtd.dart" show DocumentType;
 
 import "../../../data/irma_repository.dart";
-import "../../../data/issuance_launcher.dart";
 import "../../../models/credential.dart";
 import "../../../models/credential_store.dart";
 import "../../../models/session_state.dart";
 import "../../../providers/contact_issuance_provider.dart";
 import "../../../providers/irma_repository_provider.dart";
+import "../../../providers/issuance_launcher.dart";
 import "../../../providers/nested_issuance_host_provider.dart";
 import "../../../providers/session_flow_provider.dart";
 import "../../add_data/details_info.dart";

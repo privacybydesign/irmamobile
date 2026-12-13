@@ -1,5 +1,3 @@
-import "dart:io";
-
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:local_auth/local_auth.dart";
 import "package:material_ui/material_ui.dart";
@@ -17,11 +15,13 @@ import "../widgets/enrollment_tile_page.dart";
 /// What the device calls its biometric, for the strings
 /// `enrollment.biometric.*_<kind>`: Face ID or Touch ID on iOS, face unlock
 /// or fingerprint on Android.
-String biometricKindOf(BiometricType? type) => switch (type) {
-  BiometricType.face => Platform.isIOS ? "face_id" : "face",
-  BiometricType.fingerprint => Platform.isIOS ? "touch_id" : "fingerprint",
-  _ => "fingerprint",
-};
+String biometricKindOf(BuildContext context, BiometricType? type) =>
+    switch (type) {
+      BiometricType.face => isIOSTheme(context) ? "face_id" : "face",
+      BiometricType.fingerprint =>
+        isIOSTheme(context) ? "touch_id" : "fingerprint",
+      _ => "fingerprint",
+    };
 
 /// The enrollment step that offers Face ID, Touch ID or the fingerprint to
 /// open the app. Sharing data still asks for the PIN.
@@ -40,7 +40,7 @@ class EnrollmentBiometricScreen extends ConsumerWidget {
     final tablet = isTabletWindow(context);
     final sideways = enrollmentSideways(context);
     final type = ref.watch(biometricTypeProvider).value;
-    final kind = biometricKindOf(type);
+    final kind = biometricKindOf(context, type);
     final align = sideways ? TextAlign.start : TextAlign.center;
 
     final glyph = tablet ? 92.0 : 72.0;

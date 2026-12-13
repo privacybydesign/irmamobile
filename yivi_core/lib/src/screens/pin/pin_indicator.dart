@@ -114,7 +114,6 @@ class _PinIndicator extends StatelessWidget {
   }
 
   Widget _togglePinIndicators(BuildContext context, bool isPinVisible) {
-    final theme = YiviTheme.of(context);
     // Black (white in dark mode), like the keypad's digits.
     final palette = YiviPalette.of(context);
 
@@ -132,10 +131,9 @@ class _PinIndicator extends StatelessWidget {
     final fontSize = isMaxPin5
         ? (small ? 16.0 : 24.0)
         : 20 - (pinSize - 1).clamp(0, longPinSize - 1) / (longPinSize - 1) * 8;
-    final style = theme.textTheme.displayMedium?.copyWith(
-      color: textColor,
-      fontSize: fontSize,
-    );
+    final style = palette
+        .body(fontSize, weight: FontWeight.w700)
+        .copyWith(height: 30 / 24, color: textColor);
     // Each digit's box tracks the glyph size so the row fits without clipping.
     final boxWidth = isMaxPin5 ? (small ? 10.0 : 14.0) : fontSize * 0.8;
 
@@ -189,7 +187,7 @@ class _PinIndicator extends StatelessWidget {
               child: Text(
                 '${i < pinSize ? pinState.pin.elementAt(i) : ''}',
                 style: i >= pinSize
-                    ? style?.copyWith(color: Colors.transparent)
+                    ? style.copyWith(color: Colors.transparent)
                     : style,
               ),
             ),

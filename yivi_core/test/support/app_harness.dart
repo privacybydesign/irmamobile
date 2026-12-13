@@ -8,11 +8,11 @@ import "package:yivi_core/routing.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/models/enrollment_events.dart";
 import "package:yivi_core/src/models/scheme_rules.dart";
+import "package:yivi_core/src/platform/rooted_device_detector.dart";
 import "package:yivi_core/src/providers/app_effects.dart";
 import "package:yivi_core/src/providers/irma_repository_provider.dart";
 import "package:yivi_core/src/providers/preferences_provider.dart";
 import "package:yivi_core/src/providers/rooted_device_detector_provider.dart";
-import "package:yivi_core/src/screens/rooted_warning/rooted_device_detector.dart";
 import "package:yivi_core/yivi_core.dart" show YiviApp;
 
 import "onboarding_v2_harness.dart";

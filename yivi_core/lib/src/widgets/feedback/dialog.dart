@@ -1,5 +1,3 @@
-import "dart:io";
-
 import "package:material_ui/material_ui.dart";
 
 import "../../theme/yivi_corners.dart";
@@ -109,7 +107,7 @@ class YiviDialog extends StatelessWidget {
           ),
         Semantics(
           // iOS reads the route name and the title twice; name it elsewhere.
-          namesRoute: !Platform.isIOS,
+          namesRoute: !isIOSTheme(context),
           label: context.tr("accessibility.alert"),
           child: Text(
             title,

@@ -1,6 +1,6 @@
 import "package:flutter/widgets.dart";
 import "package:flutter_test/flutter_test.dart";
-import "package:yivi_core/src/providers/idle_lock.dart";
+import "package:yivi_core/src/data/idle_lock.dart";
 
 /// Coming back from the background: the lock is decided at once, on the first
 /// step back, and the platform's cover is let go once the app has drawn itself

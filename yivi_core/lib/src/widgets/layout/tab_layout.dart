@@ -11,7 +11,7 @@ import "../bars/title_scroll_edge.dart";
 double bottomBarSpace(BuildContext context) {
   if (useHomePanes(context)) return 24;
   // Docked: the bar's 66 above the inset, and 12 to spare.
-  return Theme.of(context).platform == TargetPlatform.iOS ? 112 : 78;
+  return isIOSTheme(context) ? 112 : 78;
 }
 
 /// Where the large title of a home tab (Data, Notifications, More) starts,

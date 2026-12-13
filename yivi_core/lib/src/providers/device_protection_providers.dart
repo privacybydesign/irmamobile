@@ -1,8 +1,8 @@
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
-import "../screens/app_integrity/app_integrity.dart";
-import "../screens/device_lock/device_security.dart";
-import "../screens/rooted_warning/repository.dart";
+import "../data/device_risk.dart";
+import "../platform/app_integrity.dart";
+import "../platform/device_security.dart";
 import "app_integrity_provider.dart";
 import "device_security_provider.dart";
 import "preferences_provider.dart";
@@ -17,9 +17,7 @@ final appIntegrityGuardProvider = Provider<AppIntegrityGuard>((ref) {
 
 /// Requires a screen lock on the device (see [DeviceLockRequirement]).
 final deviceLockRequirementProvider = Provider<DeviceLockRequirement>((ref) {
-  final requirement = DeviceLockRequirement(
-    ref.watch(deviceSecurityProvider),
-  );
+  final requirement = DeviceLockRequirement(ref.watch(deviceSecurityProvider));
   ref.onDispose(requirement.dispose);
   return requirement;
 });

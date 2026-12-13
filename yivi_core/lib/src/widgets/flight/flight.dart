@@ -3,8 +3,8 @@ import "package:flutter/scheduler.dart";
 import "package:flutter/widgets.dart";
 
 import "../../theme/yivi_motion.dart";
+import "../../util/card_movement.dart";
 import "../../util/laid_out_box.dart";
-import "card_movement.dart";
 
 /// Where a flying copy is at one moment: a box worked out from where it
 /// started ([from]) and where it lands ([to]), lifted or not, turned, faded.

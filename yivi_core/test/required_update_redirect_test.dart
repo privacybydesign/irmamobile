@@ -16,13 +16,13 @@ import "package:yivi_core/src/models/error_event.dart";
 import "package:yivi_core/src/models/event.dart";
 import "package:yivi_core/src/models/scheme_rules.dart";
 import "package:yivi_core/src/models/version_information.dart";
+import "package:yivi_core/src/platform/device_security.dart";
+import "package:yivi_core/src/platform/rooted_device_detector.dart";
 import "package:yivi_core/src/providers/device_security_provider.dart";
 import "package:yivi_core/src/providers/irma_repository_provider.dart";
 import "package:yivi_core/src/providers/preferences_provider.dart";
 import "package:yivi_core/src/providers/redirect_state_provider.dart";
 import "package:yivi_core/src/providers/rooted_device_detector_provider.dart";
-import "package:yivi_core/src/screens/device_lock/device_security.dart";
-import "package:yivi_core/src/screens/rooted_warning/rooted_device_detector.dart";
 
 import "support/onboarding_v2_harness.dart";
 

@@ -22,7 +22,7 @@ import "../../../widgets/credential_card/card_pile_row.dart";
 import "../../../widgets/feedback/dialog.dart";
 import "../../../widgets/flight/flight.dart";
 import "../../../widgets/text/section_header.dart";
-import "../issuance/received_card_tile.dart";
+import "../layout/more_cue.dart";
 import "../layout/session_layout.dart";
 import "../models/disclosure_plan_view.dart";
 import "../requestor/party_hero.dart";
@@ -32,8 +32,8 @@ import "disclosure_keys.dart";
 import "disclosure_value_list.dart";
 import "disclosure_words.dart";
 import "flow_bar.dart";
-import "more_cue.dart";
 import "party_page_frame.dart";
+import "received_card_tile.dart";
 import "signed_message.dart";
 
 /// "Het overzicht" (2.2): who asks at the top ([PartyHero]: the logo, the

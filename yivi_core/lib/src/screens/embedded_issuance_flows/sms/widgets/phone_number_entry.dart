@@ -1,5 +1,4 @@
 import "package:flutter/services.dart";
-import "package:flutter_i18n/flutter_i18n.dart";
 import "package:intl_phone_number_input/intl_phone_number_input.dart";
 // The package's field opens its own bottom sheet for the country, which
 // cannot be changed; its data, validation and formatting are used here
@@ -226,7 +225,7 @@ class PhoneNumberEntryState extends State<PhoneNumberEntry> {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final language = FlutterI18n.currentLocale(context)?.languageCode;
+    final language = context.lang;
     return TextField(
       key: const Key("phone_number_input_field"),
       controller: _controller,

@@ -1,7 +1,6 @@
 import "dart:async";
 
 import "package:flutter/foundation.dart";
-import "package:flutter_i18n/flutter_i18n.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_svg/svg.dart";
 import "package:material_ui/material_ui.dart";
@@ -244,7 +243,7 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
         .read(_issuance.notifier)
         .start(
           messages: _createStageNfcMessageMapper(),
-          language: FlutterI18n.currentLocale(context)?.languageCode,
+          language: context.lang,
           // The liveness screen can tear this page down; the root outlives it.
           root: Navigator.of(context, rootNavigator: true).context,
         );

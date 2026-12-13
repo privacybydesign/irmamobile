@@ -1,7 +1,9 @@
 import "package:flutter/widgets.dart";
 
-/// The keys of the disclosure screens, in one place: the integration tests
-/// find the screens by them.
+/// The keys of the disclosure overview, the add step, the add picker and the
+/// bottom bar, and the one key the choice pages share; the integration tests
+/// find the screens by them. The other keys of the choice and change pages
+/// are written where they are used.
 abstract final class DisclosureKeys {
   // The overview.
   static const overview = Key("share_overview");
@@ -38,6 +40,9 @@ abstract final class DisclosureKeys {
   static Key addPickerRow(int option) => Key("add_picker_row_$option");
   static const offerWarning = Key("add_offer_warning");
   static const offerDontAdd = Key("add_offer_dont_add");
+
+  // The choice pages: the button that confirms the choice.
+  static const choiceDone = Key("choice_done");
 
   // The bottom bar.
   static const button = Key("share_button");

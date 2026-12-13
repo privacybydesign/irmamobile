@@ -2,6 +2,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
+import "../../util/adaptive_layout.dart";
 import "../buttons/pill_buttons.dart";
 import "../feedback/spinner.dart";
 import "bottom_bar_base.dart";
@@ -68,12 +69,9 @@ class ActionBar extends StatelessWidget {
     size: PillSize.large,
   );
 
-  /// Lower than this, the buttons go in a row.
-  static const double _rowBelow = 450;
-
   @override
   Widget build(BuildContext context) {
-    final upright = MediaQuery.sizeOf(context).height > _rowBelow;
+    final upright = MediaQuery.sizeOf(context).height > actionsInRowBelowHeight;
     final last = actions.lastOrNull;
     final endsWithText =
         upright &&

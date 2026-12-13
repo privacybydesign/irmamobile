@@ -1,11 +1,11 @@
 import "package:material_ui/material_ui.dart";
 
+import "../../data/device_risk.dart";
 import "../../theme/yivi_tone.dart";
 import "../../util/i18n.dart";
 import "../../widgets/bars/action_bar.dart";
 import "../../widgets/feedback/status_body.dart";
 import "../../widgets/feedback/status_screen.dart";
-import "repository.dart";
 
 class RootedWarningScreen extends StatelessWidget {
   /// What the risk is: a rooted device, or an untrusted environment. The

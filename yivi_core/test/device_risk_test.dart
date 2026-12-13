@@ -1,7 +1,7 @@
 import "package:flutter_test/flutter_test.dart";
 import "package:shared_preferences/shared_preferences.dart";
+import "package:yivi_core/src/data/device_risk.dart";
 import "package:yivi_core/src/data/irma_preferences.dart";
-import "package:yivi_core/src/screens/rooted_warning/repository.dart";
 
 /// A rooted device and an untrusted environment (a hooking framework, an
 /// emulator, a cloned app) are warned about and accepted separately.

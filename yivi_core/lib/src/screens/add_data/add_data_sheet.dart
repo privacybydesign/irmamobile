@@ -3,6 +3,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../models/credential.dart";
 import "../../models/credential_store.dart";
+import "../../models/nfc_credentials.dart";
 import "../../providers/credential_store_provider.dart";
 import "../../providers/credentials_provider.dart";
 import "../../providers/email_linking_provider.dart";
@@ -24,7 +25,6 @@ import "../../widgets/input/search_input.dart";
 import "../../widgets/sheet/sheet.dart";
 import "../../widgets/surfaces/inset_group.dart";
 import "../data/wallet/issuance_flight.dart";
-import "../embedded_issuance_flows/documents/nfc_credentials.dart";
 import "../home/widgets/home_tab_top.dart";
 import "../session/issue_flow/issue_flow_controller.dart";
 import "../session/issue_flow/issue_sheet.dart";

@@ -1,6 +1,6 @@
 import "package:rxdart/rxdart.dart";
 
-import "../../data/irma_preferences.dart";
+import "irma_preferences.dart";
 
 /// A reason the app's protections cannot be relied on where it runs. The user
 /// is warned about each one in its own words and accepts each one separately:

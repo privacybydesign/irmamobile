@@ -1,4 +1,3 @@
-import "package:flutter_i18n/flutter_i18n.dart";
 // ignore: implementation_imports
 import "package:intl_phone_number_input/src/models/country_model.dart";
 import "package:material_ui/material_ui.dart";
@@ -118,7 +117,7 @@ class _CountryPickerState extends State<_CountryPicker> {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final language = FlutterI18n.currentLocale(context)?.languageCode;
+    final language = context.lang;
     String name(Country c) => countryName(c, language);
 
     final sorted = _sortedFor(language);

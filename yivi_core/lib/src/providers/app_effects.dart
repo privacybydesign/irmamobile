@@ -3,11 +3,11 @@ import "dart:async";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../data/idle_lock.dart";
 import "../models/enrollment_status.dart";
 import "../models/update_schemes_event.dart";
 import "../platform/privacy_screen.dart";
-import "../widgets/flight/card_movement.dart";
-import "idle_lock.dart";
+import "../util/card_movement.dart";
 import "irma_repository_provider.dart";
 import "preferences_provider.dart";
 

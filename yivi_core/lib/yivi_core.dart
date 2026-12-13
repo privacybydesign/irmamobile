@@ -31,8 +31,6 @@ export "src/providers/qr_scanner_factory_provider.dart"
 export "src/providers/regula_face_service_provider.dart"
     show RegulaFaceService, RegulaLivenessResult;
 export "src/providers/store_review_provider.dart" show StoreReviewService;
-export "src/screens/embedded_issuance_flows/documents/mrz/mrz_glare.dart"
-    show Reflection, glareTileShare, mrzHasGlare;
 export "src/screens/embedded_issuance_flows/documents/mrz/mrz_reading.dart"
     show fixMrzLineLength, fixMrzLineLengths, minMrzLineLength, mrzLineCount;
 export "src/screens/embedded_issuance_flows/documents/widgets/hold_upright_overlay.dart"
@@ -40,6 +38,7 @@ export "src/screens/embedded_issuance_flows/documents/widgets/hold_upright_overl
 export "src/theme/theme.dart" show YiviTheme;
 export "src/theme/yivi_palette.dart" show YiviPalette;
 export "src/theme/yivi_space.dart" show YiviSpace;
+export "src/util/mrz_glare.dart" show Reflection, glareTileShare, mrzHasGlare;
 export "src/widgets/bars/app_bar.dart" show YiviAppBar, YiviBackButton;
 export "src/widgets/feedback/spinner.dart" show Spinner;
 export "src/widgets/text/translated_text.dart" show TranslatedText;

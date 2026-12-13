@@ -1,4 +1,4 @@
-import "package:yivi_core/src/screens/app_integrity/app_integrity.dart";
+import "package:yivi_core/src/platform/app_integrity.dart";
 
 /// The integration tests run on emulators and under test tooling, and the iOS
 /// ones as a release build, so they never look at the real environment.

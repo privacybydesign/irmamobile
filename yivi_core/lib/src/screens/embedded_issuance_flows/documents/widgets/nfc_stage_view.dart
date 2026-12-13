@@ -49,7 +49,7 @@ class NfcStageScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    final isLandscape = MediaQuery.orientationOf(context) == .landscape;
+    final isLandscape = isWiderThanHigh(context);
 
     final pictureArea = Center(
       key: const Key("nfc_stage_picture"),

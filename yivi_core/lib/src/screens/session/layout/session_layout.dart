@@ -182,6 +182,5 @@ class SessionPanelContent extends StatelessWidget {
 /// sideways instead ([useSheetColumns]): who asks and the button in a panel
 /// at the left, what is shared scrolling at the right.
 bool _useSessionColumns(BuildContext context) {
-  final size = MediaQuery.sizeOf(context);
-  return isExpandedLayout(context) && size.width <= size.height;
+  return isExpandedLayout(context) && !isWiderThanHigh(context);
 }

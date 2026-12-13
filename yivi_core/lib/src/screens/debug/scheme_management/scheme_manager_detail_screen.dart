@@ -5,6 +5,7 @@ import "package:rxdart/rxdart.dart";
 import "../../../models/authentication_events.dart";
 import "../../../models/enrollment_events.dart";
 import "../../../models/scheme_events.dart";
+import "../../../providers/debug_schemes_provider.dart";
 import "../../../providers/irma_repository_provider.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
@@ -17,7 +18,6 @@ import "../../../widgets/feedback/spinner.dart";
 import "../../../widgets/surfaces/inset_group.dart";
 import "../../error/error_screen.dart";
 import "../../pin/yivi_pin_screen.dart";
-import "../debug_schemes.dart";
 import "../widgets/active_indicator.dart";
 
 class SchemeManagerDetailScreen extends ConsumerWidget {

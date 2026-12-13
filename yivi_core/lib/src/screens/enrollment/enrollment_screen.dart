@@ -138,7 +138,10 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
           onSecondary: () => enrollment.errorReportsChosen(share: false),
         );
       case _Step.biometric:
-        final kind = biometricKindOf(ref.watch(biometricTypeProvider).value);
+        final kind = biometricKindOf(
+          context,
+          ref.watch(biometricTypeProvider).value,
+        );
         return EnrollmentStepActions(
           primary: context.tr("enrollment.biometric.use_$kind"),
           primaryKey: const Key("biometric_enable"),

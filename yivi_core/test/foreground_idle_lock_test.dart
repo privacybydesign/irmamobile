@@ -12,8 +12,8 @@ import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/models/enrollment_events.dart";
 import "package:yivi_core/src/models/event.dart";
 import "package:yivi_core/src/providers/app_effects.dart";
-import "package:yivi_core/src/providers/idle_lock.dart";
 import "package:yivi_core/src/providers/irma_repository_provider.dart";
+import "package:yivi_core/src/widgets/input/idle_use_listener.dart";
 
 class _FakeBridge extends IrmaBridge {
   @override

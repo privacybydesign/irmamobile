@@ -3,6 +3,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:go_router/go_router.dart";
 import "package:material_ui/material_ui.dart";
 
+import "src/data/device_risk.dart";
 import "src/providers/device_protection_providers.dart";
 import "src/providers/pane_selection_provider.dart";
 import "src/providers/preferences_provider.dart";
@@ -26,7 +27,6 @@ import "src/screens/need_help/help_problem.dart";
 import "src/screens/need_help/need_help_screen.dart";
 import "src/screens/required_update/required_update_screen.dart";
 import "src/screens/reset_pin/reset_pin_screen.dart";
-import "src/screens/rooted_warning/repository.dart";
 import "src/screens/rooted_warning/rooted_warning_screen.dart";
 import "src/screens/session/session_screen.dart";
 import "src/screens/settings/settings_screen.dart";

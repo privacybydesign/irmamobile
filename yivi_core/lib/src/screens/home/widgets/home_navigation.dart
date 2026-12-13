@@ -14,6 +14,7 @@ import "../../../theme/yivi_edges.dart";
 import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
+import "../../../util/adaptive_layout.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/buttons/press_scale.dart";
@@ -35,8 +36,7 @@ part "home_tab_bar.dart";
 abstract final class HomeNavigation {
   /// Docked to the screen's edge (Android, with buttons and with gestures)
   /// rather than floating over the content (iOS).
-  static bool docked(BuildContext context) =>
-      Theme.of(context).platform != TargetPlatform.iOS;
+  static bool docked(BuildContext context) => !isIOSTheme(context);
 
   /// Whether a docked bar is on screen, at the bottom, with nothing over it:
   /// it is under Android's navigation buttons then, and the solid band

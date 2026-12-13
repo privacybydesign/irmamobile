@@ -14,6 +14,7 @@ import "package:yivi_core/src/models/change_pin_events.dart";
 import "package:yivi_core/src/models/clear_all_data_event.dart";
 import "package:yivi_core/src/models/client_preferences.dart";
 import "package:yivi_core/src/models/credential_events.dart";
+import "package:yivi_core/src/models/debug_schemes.dart";
 import "package:yivi_core/src/models/delete_keyshare_tokens_event.dart";
 import "package:yivi_core/src/models/enrollment_events.dart";
 import "package:yivi_core/src/models/error_event.dart";
@@ -29,7 +30,6 @@ import "package:yivi_core/src/models/session_preview.dart";
 import "package:yivi_core/src/models/session_user_interaction.dart";
 import "package:yivi_core/src/models/support_directory.dart";
 import "package:yivi_core/src/models/update_schemes_event.dart";
-import "package:yivi_core/src/screens/debug/debug_schemes.dart";
 
 const _channel = MethodChannel("irma.app/irma_mobile_bridge");
 

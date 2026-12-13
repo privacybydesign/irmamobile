@@ -46,6 +46,20 @@ const double sidebarBreakpoint = 1300;
 bool useSidebar(BuildContext context) =>
     MediaQuery.sizeOf(context).width >= sidebarBreakpoint;
 
+/// Window height from which the PIN screen puts its header (the request
+/// waiting behind the lock) apart, above the block with the keypad: below
+/// it the room left over is too small, and the header joins the block.
+const double tallWindowHeight = 700;
+
+/// Window height below which an action bar puts its buttons in a row.
+const double actionsInRowBelowHeight = 450;
+
+/// Whether what the user sees follows iOS: the theme's platform, so a test
+/// or the inspector can switch it. Platform APIs keep asking `dart:io` or
+/// [defaultTargetPlatform].
+bool isIOSTheme(BuildContext context) =>
+    Theme.of(context).platform == TargetPlatform.iOS;
+
 /// Whether the window is wider than it is high (held sideways).
 bool isWiderThanHigh(BuildContext context) {
   final size = MediaQuery.sizeOf(context);

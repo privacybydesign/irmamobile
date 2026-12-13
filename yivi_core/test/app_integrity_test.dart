@@ -2,9 +2,9 @@ import "package:flutter/services.dart";
 import "package:flutter_i18n/flutter_i18n_delegate.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
-import "package:yivi_core/src/screens/app_integrity/app_integrity.dart";
+import "package:yivi_core/src/data/device_risk.dart";
+import "package:yivi_core/src/platform/app_integrity.dart";
 import "package:yivi_core/src/screens/app_integrity/app_integrity_blocked_screen.dart";
-import "package:yivi_core/src/screens/rooted_warning/repository.dart";
 import "package:yivi_core/src/screens/rooted_warning/rooted_warning_screen.dart";
 import "package:yivi_core/src/theme/theme.dart";
 

@@ -1,7 +1,6 @@
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../data/browser.dart";
-import "../data/issuance_launcher.dart";
 import "../data/session_repository.dart";
 import "../models/session.dart";
 import "../models/session_state.dart";
@@ -9,6 +8,7 @@ import "../models/session_user_interaction.dart";
 import "../screens/session/models/session_view.dart";
 import "../sentry/sentry.dart";
 import "irma_repository_provider.dart";
+import "issuance_launcher.dart";
 import "session_state_provider.dart";
 
 /// What session [sessionId] shows now, and what the user can do with it.

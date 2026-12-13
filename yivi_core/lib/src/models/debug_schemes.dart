@@ -1,10 +1,6 @@
-import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:json_annotation/json_annotation.dart";
-import "package:rxdart/rxdart.dart";
 
-import "../../models/event.dart";
-import "../../models/scheme_rules.dart";
-import "../../providers/irma_repository_provider.dart";
+import "event.dart";
 
 part "debug_schemes.g.dart";
 
@@ -126,21 +122,3 @@ class DebugAttributeType {
   factory DebugAttributeType.fromJson(Map<String, dynamic> json) =>
       _$DebugAttributeTypeFromJson(json);
 }
-
-/// Asks the bridge for the schemes, and again after every [SchemeRulesEvent]
-/// (Go sends one after each scheme change).
-final debugSchemesProvider = StreamProvider.autoDispose<DebugSchemes>((ref) {
-  final repo = ref.watch(irmaRepositoryProvider);
-  void ask() => repo.bridgedDispatch(RequestDebugSchemesEvent());
-
-  final asks = repo.getEvents().whereType<SchemeRulesEvent>().listen(
-    (_) => ask(),
-  );
-  ref.onDispose(asks.cancel);
-  // Asked once listened to, so the answer cannot come before the listener.
-  return repo
-      .getEvents()
-      .whereType<DebugSchemesEvent>()
-      .map((event) => event.schemes)
-      .doOnListen(ask);
-});

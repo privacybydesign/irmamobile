@@ -8,6 +8,7 @@ import "../models/change_pin_events.dart";
 import "../models/client_preferences.dart";
 import "../models/credential.dart";
 import "../models/credential_store.dart";
+import "../models/debug_schemes.dart";
 import "../models/enrollment_events.dart";
 import "../models/error_event.dart";
 import "../models/eudi_configuration.dart";
@@ -19,7 +20,6 @@ import "../models/scheme_rules.dart";
 import "../models/session_preview.dart";
 import "../models/session_state.dart";
 import "../models/support_directory.dart";
-import "../screens/debug/debug_schemes.dart";
 import "../sentry/sentry.dart";
 import "irma_bridge.dart";
 
