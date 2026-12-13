@@ -11,8 +11,8 @@ import "package:yivi_core/src/screens/session/issuance/issuance_permission.dart"
 import "package:yivi_core/src/screens/session/issuance/openid4vci_preauth_txcode_screen.dart";
 import "package:yivi_core/src/screens/session/result/issuance_success_screen.dart";
 
+import "helpers/eudi_issuance_helpers.dart";
 import "helpers/helpers.dart";
-import "helpers/openid4vci_helpers.dart";
 import "irma_binding.dart";
 import "util.dart";
 
@@ -845,20 +845,4 @@ int _walletCardIndexWithEmail(WidgetTester tester, String email) {
   );
   expect(index, isNot(-1), reason: "No email card with $email");
   return index;
-}
-
-/// Navigates to the Activity tab and opens the most recent activity entry.
-Future<void> navigateToLatestActivity(WidgetTester tester) async {
-  expect(find.byKey(const Key("nav_button_activity")), findsOneWidget);
-
-  await tester.tap(
-    find.byKey(const Key("nav_button_activity"), skipOffstage: false),
-  );
-  await tester.pump(const Duration(seconds: 1));
-
-  // Tap the top activity card
-  await tester.tapAndSettle(
-    find.byType(ActivityCard, skipOffstage: false).at(0),
-  );
-  expect(find.byType(ActivityDetailsScreen), findsOneWidget);
 }

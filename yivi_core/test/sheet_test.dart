@@ -6,6 +6,7 @@ import "package:yivi_core/src/widgets/buttons/close_button.dart";
 import "package:yivi_core/src/widgets/sheet/sheet.dart";
 import "package:yivi_core/src/widgets/sheet/sheet_actions.dart";
 
+import "support/devices.dart";
 import "support/test_app.dart";
 
 late BuildContext _page;
@@ -94,7 +95,7 @@ void main() {
     testWidgets("a phone held upright: at the bottom, with back and close", (
       tester,
     ) async {
-      await open(tester, const Size(390, 844));
+      await open(tester, iphone14);
       final next = tester.getRect(find.byKey(const Key("next")));
       expect(next.top, greaterThan(700));
       expect(next.width, greaterThan(300));
@@ -106,7 +107,7 @@ void main() {
     testWidgets("a phone held sideways: in the bar, before the close button", (
       tester,
     ) async {
-      await open(tester, const Size(874, 402));
+      await open(tester, iphone16ProSideways);
       final next = tester.getRect(find.byKey(const Key("next")));
       final close = tester.getRect(find.byType(YiviCloseButton));
       expect(next.center.dy, closeTo(title(tester).center.dy, 2));
@@ -121,7 +122,7 @@ void main() {
 
     testWidgets("a tablet: Back as text at the left, the way on at the "
         "right, no close button", (tester) async {
-      await open(tester, const Size(820, 1180));
+      await open(tester, ipadAir);
       expect(find.byType(YiviCloseButton), findsNothing);
       expect(find.text("Previous"), findsOneWidget);
       final next = tester.getRect(find.byKey(const Key("next")));
@@ -133,7 +134,7 @@ void main() {
     testWidgets("a tablet: a drag down on the form sheet closes it", (
       tester,
     ) async {
-      await open(tester, const Size(820, 1180));
+      await open(tester, ipadAir);
       final g = await tester.startGesture(
         tester.getCenter(find.byKey(const Key("glass_sheet_title"))),
       );
@@ -147,13 +148,13 @@ void main() {
     });
 
     testWidgets("greyed out: a tap does nothing", (tester) async {
-      await open(tester, const Size(874, 402), enabled: false);
+      await open(tester, iphone16ProSideways, enabled: false);
       await tester.tap(find.byKey(const Key("next")));
       expect(tapped, 0);
     });
 
     testWidgets("done (not closable): no close button", (tester) async {
-      await open(tester, const Size(390, 844), closable: false);
+      await open(tester, iphone14, closable: false);
       expect(find.byType(YiviCloseButton), findsNothing);
     });
 
@@ -162,7 +163,7 @@ void main() {
     ) async {
       tester.view
         ..devicePixelRatio = 1
-        ..physicalSize = const Size(874, 402);
+        ..physicalSize = iphone16ProSideways;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(_app());
       await tester.pumpAndSettle();
@@ -421,7 +422,7 @@ void main() {
     ) async {
       final view =
           TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
-      view.physicalSize = const Size(1180, 820);
+      view.physicalSize = ipadAirSideways;
       addTearDown(() => view.physicalSize = const Size(400, 800));
       await open(tester, answer: false);
       // A form sheet has "Cancel" at the left of its bar, no close button.

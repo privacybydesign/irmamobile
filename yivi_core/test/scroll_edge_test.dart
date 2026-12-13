@@ -34,6 +34,7 @@ void main() {
         TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
     view.physicalSize = const Size(400, 800);
     view.devicePixelRatio = 1;
+    addTearDown(view.reset);
   });
 
   group("ScrollEdgeNotifier", () {

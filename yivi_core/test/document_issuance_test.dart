@@ -12,6 +12,7 @@ import "package:yivi_core/src/screens/embedded_issuance_flows/documents/nfc_read
 
 import "support/document_fakes.dart";
 import "support/document_sheet_harness.dart";
+import "support/waits.dart";
 
 /// An issuer that counts its calls and keeps what it was asked to issue.
 class _RecordingIssuer extends AnnouncingPassportIssuer {

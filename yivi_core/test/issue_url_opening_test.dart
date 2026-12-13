@@ -14,6 +14,7 @@ import "package:yivi_core/src/providers/irma_repository_provider.dart";
 import "package:yivi_core/src/providers/issuance_launcher.dart";
 import "package:yivi_core/src/providers/preferences_provider.dart";
 
+import "support/ids.dart";
 import "support/onboarding_v2_harness.dart";
 
 const _ulType = "irma-demo.digidproef.personalData";
@@ -159,10 +160,7 @@ void main() {
       (tester) async {
         final app = await setUpApp(tester);
         const url = "https://gemeente.example.com/issue";
-        for (final type in [
-          "pbdf.gemeente.address",
-          "pbdf.gemeente.personalData",
-        ]) {
+        for (final type in ["pbdf.gemeente.address", pbdfPersonalData]) {
           await tester.runAsync(
             () => app.ref.read(issuanceLauncherProvider).open(type, url),
           );
@@ -217,10 +215,7 @@ void main() {
       await expectLater(
         () => app.ref
             .read(issuanceLauncherProvider)
-            .open(
-              "pbdf.sidn-pbdf.email",
-              "https://email.example.com/start/path",
-            ),
+            .open(pbdfEmail, "https://email.example.com/start/path"),
         throwsA(isA<AssertionError>()),
       );
       expect(launches, isEmpty);

@@ -10,9 +10,6 @@ import "support/test_app.dart";
 const _png =
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC";
 
-Widget _wrap(Widget child) =>
-    testApp(Scaffold(body: SingleChildScrollView(child: child)));
-
 Attribute _attr(String id) => Attribute(
   claimPath: [id],
   displayName: "label-$id",
@@ -76,7 +73,7 @@ Future<void> _pump(
 }
 
 Future<void> _pumpWithTranslations(WidgetTester tester, Widget child) async {
-  await tester.pumpWidget(_wrap(child));
+  await tester.pumpWidget(scrollingTestApp(child));
   await tester.pumpAndSettle();
 }
 

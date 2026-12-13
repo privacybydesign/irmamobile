@@ -2,26 +2,18 @@ import "package:flutter_i18n/flutter_i18n_delegate.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
-import "package:shared_preferences/shared_preferences.dart";
-import "package:yivi_core/src/data/irma_bridge.dart";
-import "package:yivi_core/src/data/irma_preferences.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/models/clear_all_data_event.dart";
-import "package:yivi_core/src/models/event.dart";
 import "package:yivi_core/src/providers/irma_repository_provider.dart";
 import "package:yivi_core/src/screens/enrollment/widgets/wallet_deleted_confirmation.dart";
 import "package:yivi_core/src/theme/theme.dart";
 import "package:yivi_core/src/widgets/feedback/dialog.dart";
 
 import "helpers/test_translation_loader.dart";
+import "support/onboarding_v2_harness.dart";
 
 // UNINST-11.5-01: once the wallet is wiped, the enrollment screen it lands on
 // confirms that the wallet and its data are gone.
-
-class _RecordingBridge extends IrmaBridge {
-  @override
-  void dispatch(Event event) {}
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -33,12 +25,8 @@ void main() {
   const dutchBody = "Je wallet en al je gegevens zijn verwijderd";
 
   Future<IrmaRepository> repository() async {
-    SharedPreferences.setMockInitialValues({});
-    final preferences = await IrmaPreferences.fromInstance(
-      mostRecentTermsUrlNl: "",
-      mostRecentTermsUrlEn: "",
-    );
-    return IrmaRepository(client: _RecordingBridge(), preferences: preferences);
+    final preferences = await freshPreferences();
+    return IrmaRepository(client: RecordingBridge(), preferences: preferences);
   }
 
   Future<void> pumpConfirmation(

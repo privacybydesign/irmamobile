@@ -13,6 +13,7 @@ import "package:yivi_core/src/screens/pin/pin_screen.dart";
 import "package:yivi_core/src/screens/pin/providers/biometric_provider.dart";
 import "package:yivi_core/src/widgets/buttons/close_button.dart";
 
+import "support/devices.dart";
 import "support/onboarding_v2_harness.dart";
 
 class _FakeLocalAuth implements LocalAuthentication {
@@ -93,7 +94,7 @@ void main() {
   Future<void> pump(WidgetTester tester, {bool resolved = true}) async {
     tester.view
       ..devicePixelRatio = 1
-      ..physicalSize = const Size(390, 844);
+      ..physicalSize = iphone14;
     addTearDown(tester.view.reset);
     if (resolved) bridge.deliver(AppReadyAckEvent());
     await pumpHome(

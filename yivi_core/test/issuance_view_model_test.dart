@@ -7,13 +7,8 @@ import "package:yivi_core/src/providers/issuance_launcher.dart"
     show EmbeddedFlow;
 import "package:yivi_core/src/screens/session/models/issuance_view_model.dart";
 
-TrustedParty _party(String name, {bool verified = true}) => TrustedParty(
-  id: name,
-  name: name,
-  url: null,
-  parent: null,
-  verified: verified,
-);
+import "helpers/credential_factory.dart";
+import "support/ids.dart";
 
 CredentialDescriptor _descriptor(
   String id, {
@@ -21,7 +16,7 @@ CredentialDescriptor _descriptor(
 }) => CredentialDescriptor(
   credentialId: id,
   name: id,
-  issuer: _party("Issuer"),
+  issuer: testParty("Issuer"),
   category: null,
   attributes: attributes,
   issueURL: "https://www.issuer.example/get",
@@ -36,7 +31,7 @@ Credential _offered(
   credentialId: id,
   hash: "offered-$id",
   name: id,
-  issuer: _party("Issuer", verified: verified),
+  issuer: testParty("Issuer", verified: verified),
   credentialInstanceIds: {CredentialFormat.idemix: "offered-$id"},
   batchInstanceCountsRemaining: const {},
   attributes: attributes,
@@ -65,7 +60,7 @@ SessionState _request() => SessionState(
   protocol: "irma",
   type: SessionType.disclosure,
   status: SessionStatus.requestPermission,
-  requestor: _party("Webshop"),
+  requestor: testParty("Webshop"),
   disclosurePlan: DisclosurePlan(
     choices: [
       _missing(_descriptor("idin")),
@@ -202,15 +197,9 @@ void main() {
 
   group("the plan of adding a card", () {
     test("the intro per flow", () {
-      final email = issuePlanOf(
-        _descriptor("pbdf.sidn-pbdf.email"),
-        EmbeddedFlow.email,
-      );
+      final email = issuePlanOf(_descriptor(pbdfEmail), EmbeddedFlow.email);
       expect(email.howIntroKey, "data.add.details.how_email");
-      final phone = issuePlanOf(
-        _descriptor("pbdf.sidn-pbdf.mobilenumber"),
-        EmbeddedFlow.phone,
-      );
+      final phone = issuePlanOf(_descriptor(pbdfMobile), EmbeddedFlow.phone);
       expect(phone.howIntroKey, "data.add.details.how_phone");
       final website = issuePlanOf(_descriptor("pbdf.gemeente.address"), null);
       expect(website.howIntroKey, isNull);
@@ -267,7 +256,7 @@ void main() {
       final anyOf = CredentialDescriptor(
         credentialId: "ideal",
         name: "iDEAL",
-        issuer: _party("Issuer"),
+        issuer: testParty("Issuer"),
         category: null,
         attributes: [
           Attribute(

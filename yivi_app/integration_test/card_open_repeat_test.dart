@@ -3,8 +3,8 @@ import "package:integration_test/integration_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 
-import "data_search_test.dart" show pumpFilledAppOnDataPage;
 import "helpers/helpers.dart";
+import "helpers/issuance_helpers.dart";
 import "irma_binding.dart";
 import "util.dart";
 

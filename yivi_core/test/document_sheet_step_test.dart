@@ -14,9 +14,11 @@ import "package:yivi_core/src/screens/embedded_issuance_flows/documents/nfc_read
 import "package:yivi_core/src/util/test_detection.dart";
 import "package:yivi_core/src/widgets/sheet/sheet.dart";
 
+import "support/devices.dart";
 import "support/document_fakes.dart";
 import "support/pump_translated.dart";
 import "support/test_app.dart";
+import "support/waits.dart";
 
 /// Adding a passport in a sheet as it works today: which screen is on top,
 /// the step and the total in the progress, the bar's title, back, the face
@@ -46,7 +48,7 @@ void main() {
     WidgetTester tester, {
     PassportIssuer? issuer,
     RegulaFaceService? face,
-    Size size = const Size(390, 844),
+    Size size = iphone14,
   }) async {
     backs = faceChecks = 0;
     tester.view
@@ -266,7 +268,7 @@ void main() {
 
   testWidgets("held sideways: the words in the start column, left-aligned; "
       "the picture's place is the end column", (tester) async {
-    await pump(tester, size: const Size(874, 402));
+    await pump(tester, size: iphone16ProSideways);
     final title = tester.getRect(find.text("Scan your passport"));
     final picture = tester.getRect(
       find.bySemanticsLabel(RegExp("^Animation: a closed passport")),
@@ -274,12 +276,4 @@ void main() {
     expect(title.left, lessThan(80));
     expect(picture.left, greaterThan(title.right));
   });
-}
-
-/// A fixed number of frames: the pictures animate on, so pumpAndSettle
-/// would not end.
-Future<void> frames(WidgetTester tester) async {
-  for (var i = 0; i < 30; i++) {
-    await tester.pump(const Duration(milliseconds: 50));
-  }
 }

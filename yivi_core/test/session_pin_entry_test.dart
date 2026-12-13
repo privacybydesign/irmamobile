@@ -7,7 +7,8 @@ import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
 import "package:yivi_core/src/screens/session/result/done_flight.dart";
 import "package:yivi_core/src/screens/session/session_pin_entry_screen.dart";
 
-import "missing_data_fixtures.dart";
+import "helpers/credential_factory.dart";
+import "support/devices.dart";
 import "support/onboarding_v2_harness.dart";
 
 /// A session's PIN page as the session screen drives it today: the tries
@@ -37,7 +38,7 @@ void main() {
     submitted.clear();
     tester.view
       ..devicePixelRatio = 1
-      ..physicalSize = const Size(390, 844);
+      ..physicalSize = iphone14;
     addTearDown(tester.view.reset);
     final args = ValueNotifier<_Args>(start);
     await pumpHome(
@@ -158,7 +159,7 @@ void main() {
       "instead of the lock, and back", (tester) async {
     tester.view
       ..devicePixelRatio = 1
-      ..physicalSize = const Size(390, 844);
+      ..physicalSize = iphone14;
     addTearDown(tester.view.reset);
     var back = 0;
     await pumpHome(
@@ -188,7 +189,7 @@ void main() {
       "no title", (tester) async {
     tester.view
       ..devicePixelRatio = 1
-      ..physicalSize = const Size(390, 844);
+      ..physicalSize = iphone14;
     addTearDown(tester.view.reset);
     addTearDown(DoneFlight.reset);
     final shareLogo = GlobalKey();

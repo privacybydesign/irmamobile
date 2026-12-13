@@ -23,32 +23,10 @@ import "package:yivi_core/src/widgets/credential_card/attribute_photo.dart";
 import "package:yivi_core/src/widgets/credential_card/card_attribute_list.dart";
 
 import "disclosure_fixtures.dart";
+import "support/devices.dart";
 import "support/test_app.dart";
 
 const _id = 3;
-
-SessionState _session(
-  DisclosurePlan plan, {
-  SessionType type = SessionType.disclosure,
-  bool verified = true,
-  String? message,
-  List<Credential>? offered,
-}) => SessionState(
-  id: _id,
-  protocol: "irma",
-  type: type,
-  status: SessionStatus.requestPermission,
-  requestor: TrustedParty(
-    id: "Webshop",
-    name: "Webshop",
-    url: null,
-    parent: null,
-    verified: verified,
-  ),
-  disclosurePlan: plan,
-  messageToSign: message,
-  offeredCredentials: offered,
-);
 
 class _Spy {
   final shares =
@@ -61,7 +39,7 @@ Future<_Spy> _pump(
   WidgetTester tester,
   SessionState state, {
   DisclosureSelection? selection,
-  Size size = const Size(390, 844),
+  Size size = iphone14,
   bool inFlow = false,
   bool reduceMotion = false,
   bool changeable = true,
@@ -174,7 +152,7 @@ void _expectHero(WidgetTester tester, String sentence, String name) {
 
 void main() {
   testWidgets("one list of names and values, no card names", (tester) async {
-    await _pump(tester, _session(drie()));
+    await _pump(tester, disclosureSession(drie(), id: _id));
 
     _expectHero(tester, "Gegevens delen met", "Webshop");
     // "Dit deel je" above what is shared.
@@ -188,19 +166,19 @@ void main() {
   });
 
   testWidgets("the pile opens the change page", (tester) async {
-    final spy = await _pump(tester, _session(drie()));
+    final spy = await _pump(tester, disclosureSession(drie(), id: _id));
     await tester.tap(find.byKey(DisclosureKeys.pile));
     expect(spy.changes, [null]);
   });
 
   testWidgets("nothing to change: Bekijk", (tester) async {
-    await _pump(tester, _session(ontvangen()));
+    await _pump(tester, disclosureSession(ontvangen(), id: _id));
     expect(find.text("Uit 1 kaartje in je app"), findsOneWidget);
     expect(find.text("Bekijk"), findsOneWidget);
   });
 
   testWidgets("a multiple slot is a block per card", (tester) async {
-    await _pump(tester, _session(meerdere()));
+    await _pump(tester, disclosureSession(meerdere(), id: _id));
     expect(find.text("HBO Verpleegkunde"), findsOneWidget);
     expect(find.text("Master Zorgmanagement"), findsOneWidget);
     expect(find.text("MBO Verzorgende IG"), findsOneWidget);
@@ -208,13 +186,13 @@ void main() {
   });
 
   testWidgets("one query in two sets: its values once", (tester) async {
-    await _pump(tester, _session(tweesets()));
+    await _pump(tester, disclosureSession(tweesets(), id: _id));
     expect(find.text("sanne@example.nl"), findsOneWidget);
     expect(find.text("Uit twee kaartjes in je app"), findsOneWidget);
   });
 
   testWidgets("a card without values: one row", (tester) async {
-    await _pump(tester, _session(alleenkaartje()));
+    await _pump(tester, disclosureSession(alleenkaartje(), id: _id));
     expect(_inValues("Studiegegevens"), findsOneWidget);
     expect(find.text("Alleen dat je dit kaartje hebt"), findsOneWidget);
   });
@@ -223,7 +201,7 @@ void main() {
     testWidgets("not shared: the hint, which opens the change page", (
       tester,
     ) async {
-      final spy = await _pump(tester, _session(hotel()));
+      final spy = await _pump(tester, disclosureSession(hotel(), id: _id));
       expect(find.text("06 12345678"), findsNothing);
       expect(
         find.text("Je kunt nog één ding delen als je wil"),
@@ -235,7 +213,11 @@ void main() {
 
     testWidgets("nothing to change (back from the PIN): no hint, and the "
         "pile without Wijzig", (tester) async {
-      await _pump(tester, _session(hotel()), changeable: false);
+      await _pump(
+        tester,
+        disclosureSession(hotel(), id: _id),
+        changeable: false,
+      );
       expect(find.byKey(DisclosureKeys.optionalHint), findsNothing);
       expect(find.byKey(DisclosureKeys.pile), findsOneWidget);
       expect(find.byKey(DisclosureKeys.change), findsNothing);
@@ -246,7 +228,7 @@ void main() {
     ) async {
       await _pump(
         tester,
-        _session(rijbewijs()),
+        disclosureSession(rijbewijs(), id: _id),
         selection: const DisclosureSelection(optionalOn: {1}),
       );
       expect(find.byKey(DisclosureKeys.optionalCard(1)), findsOneWidget);
@@ -262,7 +244,7 @@ void main() {
     });
 
     testWidgets("two not shared: nog twee dingen", (tester) async {
-      await _pump(tester, _session(nietsnodig()));
+      await _pump(tester, disclosureSession(nietsnodig(), id: _id));
       expect(
         find.text("Je kunt nog twee dingen delen als je wil"),
         findsOneWidget,
@@ -273,7 +255,7 @@ void main() {
   group("nothing required", () {
     testWidgets("the heading, 'Niets is verplicht.' as the header's sentence, "
         "no list, no pile", (tester) async {
-      final spy = await _pump(tester, _session(nietsnodig()));
+      final spy = await _pump(tester, disclosureSession(nietsnodig(), id: _id));
       _expectHero(tester, "Gegevens delen met", "Webshop");
       expect(
         find.descendant(
@@ -293,7 +275,7 @@ void main() {
     testWidgets("once something is chosen: Delen", (tester) async {
       await _pump(
         tester,
-        _session(nietsnodig()),
+        disclosureSession(nietsnodig(), id: _id),
         selection: const DisclosureSelection(optionalOn: {0}),
       );
       expect(find.text("sanne@example.nl"), findsOneWidget);
@@ -303,7 +285,7 @@ void main() {
   });
 
   testWidgets("Delen sends the answer and the cards", (tester) async {
-    final spy = await _pump(tester, _session(eenvoudig()));
+    final spy = await _pump(tester, disclosureSession(eenvoudig(), id: _id));
     await tester.tap(find.text("Deel"));
     final (choices, cards) = spy.shares.single;
     expect(
@@ -316,7 +298,12 @@ void main() {
   testWidgets("signing: the message and Ondertekenen", (tester) async {
     await _pump(
       tester,
-      _session(eenvoudig(), type: SessionType.signature, message: "Akkoord"),
+      disclosureSession(
+        eenvoudig(),
+        type: SessionType.signature,
+        message: "Akkoord",
+        id: _id,
+      ),
     );
     _expectHero(tester, "Ondertekenen voor", "Webshop");
     expect(find.text("Het bericht"), findsOneWidget);
@@ -327,11 +314,12 @@ void main() {
   testWidgets("share and receive", (tester) async {
     await _pump(
       tester,
-      _session(
+      disclosureSession(
         ontvangen(),
         offered: [
           walletCard(study, [("Opleiding", "Bachelor")]),
         ],
+        id: _id,
       ),
     );
     await tester.scrollUntilVisible(
@@ -345,7 +333,7 @@ void main() {
 
   group("kept values", () {
     testWidgets("a marker on each, and the card naming them", (tester) async {
-      await _pump(tester, _session(bewaren()));
+      await _pump(tester, disclosureSession(bewaren(), id: _id));
       expect(find.byKey(const Key("value_kept")), findsNWidgets(2));
       expect(find.byKey(DisclosureKeys.keepCard), findsOneWidget);
       expect(find.text("Webshop bewaart"), findsOneWidget);
@@ -355,7 +343,7 @@ void main() {
     testWidgets("optional values only while shared", (tester) async {
       await _pump(
         tester,
-        _session(bewaren()),
+        disclosureSession(bewaren(), id: _id),
         selection: const DisclosureSelection(optionalOn: {1}),
       );
       expect(
@@ -365,7 +353,7 @@ void main() {
     });
 
     testWidgets("none kept: no card", (tester) async {
-      await _pump(tester, _session(eenvoudig()));
+      await _pump(tester, disclosureSession(eenvoudig(), id: _id));
       expect(find.byKey(DisclosureKeys.keepCard), findsNothing);
     });
   });
@@ -376,7 +364,7 @@ void main() {
     testWidgets("the header's line opens it as a page; back returns", (
       tester,
     ) async {
-      await _pump(tester, _session(drie()));
+      await _pump(tester, disclosureSession(drie(), id: _id));
       await tester.tap(find.byKey(DisclosureKeys.partyLine));
       await tester.pumpAndSettle();
       expect(page, findsOneWidget);
@@ -396,16 +384,18 @@ void main() {
       await pumpTestApp(
         tester,
         DisclosureOverviewPage(
-          session: _session(eenvoudig(), verified: false),
+          session: disclosureSession(eenvoudig(), verified: false, id: _id),
           onDismiss: () {},
           onClose: () => closed++,
           onShare: (_, _) {},
         ),
-        size: const Size(390, 844),
+        size: iphone14,
         locale: const Locale("nl", "NL"),
         overrides: [
           sessionStateProvider(_id).overrideWith(
-            (ref) => Stream.value(_session(eenvoudig(), verified: false)),
+            (ref) => Stream.value(
+              disclosureSession(eenvoudig(), verified: false, id: _id),
+            ),
           ),
           walletCardsProvider.overrideWithValue(const []),
           sharesOfProvider(_id).overrideWith(
@@ -438,18 +428,24 @@ void main() {
     }
 
     for (final (name, state) in [
-      ("sharing", _session(drie())),
+      ("sharing", disclosureSession(drie(), id: _id)),
       (
         "signing",
-        _session(eenvoudig(), type: SessionType.signature, message: "Akkoord"),
+        disclosureSession(
+          eenvoudig(),
+          type: SessionType.signature,
+          message: "Akkoord",
+          id: _id,
+        ),
       ),
       (
         "sharing and receiving",
-        _session(
+        disclosureSession(
           ontvangen(),
           offered: [
             walletCard(study, [("Opleiding", "Bachelor")]),
           ],
+          id: _id,
         ),
       ),
     ]) {
@@ -484,7 +480,11 @@ void main() {
 
     testWidgets("comes as the party's name goes under the bar, while the "
         "line under it is still in sight", (tester) async {
-      await _pump(tester, _session(drie()), size: const Size(390, 440));
+      await _pump(
+        tester,
+        disclosureSession(drie(), id: _id),
+        size: const Size(390, 440),
+      );
       // Where the bar's buttons end (no status bar here).
       const under = 16 + 44;
       bool shown() =>
@@ -522,7 +522,7 @@ void main() {
       testWidgets("under the name, small: '$trust'", (tester) async {
         await _pump(
           tester,
-          _session(drie(), verified: verified),
+          disclosureSession(drie(), verified: verified, id: _id),
           size: const Size(390, 440),
         );
         await scroll(tester);
@@ -546,7 +546,10 @@ void main() {
     testWidgets("a long name ends in '…' on one line", (tester) async {
       await _pump(
         tester,
-        _named(_session(lang()), "Stichting Centraal Informatie Systeem"),
+        _named(
+          disclosureSession(lang(), id: _id),
+          "Stichting Centraal Informatie Systeem",
+        ),
         size: const Size(390, 560),
       );
       await scroll(tester);
@@ -562,7 +565,11 @@ void main() {
     });
 
     testWidgets("held sideways: no bar title", (tester) async {
-      await _pump(tester, _session(drie()), size: const Size(844, 390));
+      await _pump(
+        tester,
+        disclosureSession(drie(), id: _id),
+        size: iphone14Sideways,
+      );
       expect(find.byKey(const Key("irma_app_bar_title")), findsNothing);
       expect(find.byType(PartyBarTitle), findsNothing);
     });
@@ -572,7 +579,7 @@ void main() {
     testWidgets("at the top: logo, the sentence, the name, the line; no tile", (
       tester,
     ) async {
-      await _pump(tester, _session(drie()));
+      await _pump(tester, disclosureSession(drie(), id: _id));
       final header = find.byType(PartyHero);
       expect(header, findsOneWidget);
       expect(find.byType(RequestorCard), findsNothing);
@@ -623,11 +630,12 @@ void main() {
     ) async {
       await _pump(
         tester,
-        _session(
+        disclosureSession(
           ontvangen(),
           offered: [
             walletCard(study, [("Opleiding", "Bachelor")]),
           ],
+          id: _id,
         ),
       );
       _expectHero(tester, "Gegevens delen met", "Webshop");
@@ -635,7 +643,10 @@ void main() {
 
     testWidgets("unknown: the line says so in red, with a cross on its "
         "shield; the logo keeps the arrow", (tester) async {
-      await _pump(tester, _session(eenvoudig(), verified: false));
+      await _pump(
+        tester,
+        disclosureSession(eenvoudig(), verified: false, id: _id),
+      );
       final line = find.descendant(
         of: find.byKey(DisclosureKeys.partyLine),
         matching: find.textContaining("Niet bekend bij Yivi"),
@@ -663,7 +674,10 @@ void main() {
 
     testWidgets("a long name: the heading wraps, never cut", (tester) async {
       const name = "Stichting Centraal Informatie Systeem";
-      await _pump(tester, _named(_session(eenvoudig()), name));
+      await _pump(
+        tester,
+        _named(disclosureSession(eenvoudig(), id: _id), name),
+      );
       final title = tester.widget<Text>(find.byKey(DisclosureKeys.title));
       expect(title.data, name);
       expect(title.maxLines, isNull);
@@ -673,7 +687,7 @@ void main() {
     });
 
     testWidgets("16 under the close button's row", (tester) async {
-      await _pump(tester, _session(drie()), inFlow: true);
+      await _pump(tester, disclosureSession(drie(), id: _id), inFlow: true);
       final close = tester.getRect(find.byKey(const Key("session_close")));
       final logo = tester.getRect(
         find.descendant(
@@ -685,7 +699,11 @@ void main() {
     });
 
     testWidgets("held sideways: the header in the panel", (tester) async {
-      await _pump(tester, _session(drie()), size: const Size(844, 390));
+      await _pump(
+        tester,
+        disclosureSession(drie(), id: _id),
+        size: iphone14Sideways,
+      );
       final panel = find.byKey(DisclosureKeys.panel);
       expect(
         find.descendant(of: panel, matching: find.byType(PartyHero)),
@@ -715,7 +733,10 @@ void main() {
       // row does not fit this size, before and after this change).
       await _pump(
         tester,
-        _named(_session(nietsnodig()), "Stichting Centraal Informatie Systeem"),
+        _named(
+          disclosureSession(nietsnodig(), id: _id),
+          "Stichting Centraal Informatie Systeem",
+        ),
         inFlow: true,
       );
       expect(tester.takeException(), isNull);
@@ -732,7 +753,7 @@ void main() {
     ) async {
       tester.platformDispatcher.textScaleFactorTestValue = 3.1;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await _pump(tester, _session(drie()), inFlow: true);
+      await _pump(tester, disclosureSession(drie(), id: _id), inFlow: true);
       expect(tester.takeException(), isNull);
       final words = tester.getRect(find.text("Uit twee kaartjes in je app"));
       final change = tester.getRect(find.byKey(DisclosureKeys.change));
@@ -745,7 +766,11 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 3.1;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       const name = "Stichting Centraal Informatie Systeem";
-      await _pump(tester, _named(_session(eenvoudig()), name), inFlow: true);
+      await _pump(
+        tester,
+        _named(disclosureSession(eenvoudig(), id: _id), name),
+        inFlow: true,
+      );
       expect(tester.takeException(), isNull);
       final heading = tester.widget<Text>(find.byKey(DisclosureKeys.title));
       final scaler = heading.textScaler!;
@@ -792,14 +817,23 @@ void main() {
     }
 
     testWidgets("everything fits: no pill", (tester) async {
-      await _pump(tester, _session(eenvoudig()), inFlow: true);
+      await _pump(
+        tester,
+        disclosureSession(eenvoudig(), id: _id),
+        inFlow: true,
+      );
       expect(find.byKey(DisclosureKeys.more), findsNothing);
     });
 
     testWidgets("at the top: how many values start below; nothing fades", (
       tester,
     ) async {
-      await _pump(tester, _session(_long()), size: low, inFlow: true);
+      await _pump(
+        tester,
+        disclosureSession(_long(), id: _id),
+        size: low,
+        inFlow: true,
+      );
       expect(below(tester), greaterThan(0));
       expect(pill(tester), "Nog ${below(tester)} gegevens");
       // 12 above the bar's band, clear of the button.
@@ -828,7 +862,12 @@ void main() {
     ) async {
       tester.platformDispatcher.textScaleFactorTestValue = 3.1;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await _pump(tester, _session(_long()), size: low, inFlow: true);
+      await _pump(
+        tester,
+        disclosureSession(_long(), id: _id),
+        size: low,
+        inFlow: true,
+      );
       expect(tester.takeException(), isNull);
       final more = find.byKey(DisclosureKeys.more);
       expect(more, findsOneWidget);
@@ -845,7 +884,12 @@ void main() {
     testWidgets("a tap scrolls a screen on, less 320; the count follows", (
       tester,
     ) async {
-      await _pump(tester, _session(_long()), size: low, inFlow: true);
+      await _pump(
+        tester,
+        disclosureSession(_long(), id: _id),
+        size: low,
+        inFlow: true,
+      );
       final p = _position(tester);
       await tester.tap(find.byKey(DisclosureKeys.more));
       await tester.pumpAndSettle();
@@ -858,7 +902,7 @@ void main() {
     testWidgets("with less motion it jumps", (tester) async {
       await _pump(
         tester,
-        _session(_long()),
+        disclosureSession(_long(), id: _id),
         size: low,
         inFlow: true,
         reduceMotion: true,
@@ -881,7 +925,7 @@ void main() {
     ) async {
       final spy = await _pump(
         tester,
-        _session(_long()),
+        disclosureSession(_long(), id: _id),
         size: low,
         inFlow: true,
       );
@@ -896,7 +940,12 @@ void main() {
     });
 
     testWidgets("one value left: 'Nog 1 gegeven'", (tester) async {
-      await _pump(tester, _session(_long()), size: low, inFlow: true);
+      await _pump(
+        tester,
+        disclosureSession(_long(), id: _id),
+        size: low,
+        inFlow: true,
+      );
       final p = _position(tester);
       // Down until one row is left below.
       for (var y = 0.0; y < p.maxScrollExtent; y += 4) {
@@ -911,7 +960,12 @@ void main() {
     testWidgets("the screen reader: a button 'Nog … gegevens, scrol verder', "
         "not announced", (tester) async {
       final semantics = tester.ensureSemantics();
-      await _pump(tester, _session(_long()), size: low, inFlow: true);
+      await _pump(
+        tester,
+        disclosureSession(_long(), id: _id),
+        size: low,
+        inFlow: true,
+      );
       expect(
         tester.getSemantics(find.byKey(DisclosureKeys.more)),
         isSemantics(
@@ -926,8 +980,8 @@ void main() {
     testWidgets("held sideways: in the content column", (tester) async {
       await _pump(
         tester,
-        _session(_long()),
-        size: const Size(844, 390),
+        disclosureSession(_long(), id: _id),
+        size: iphone14Sideways,
         inFlow: true,
       );
       final more = find.byKey(DisclosureKeys.more);
@@ -944,14 +998,20 @@ void main() {
 
   group("an unknown requestor", () {
     testWidgets("sharing nothing: no warning", (tester) async {
-      await _pump(tester, _session(nietsnodig(), verified: false));
+      await _pump(
+        tester,
+        disclosureSession(nietsnodig(), verified: false, id: _id),
+      );
       expect(find.byKey(DisclosureKeys.trustWash), findsOneWidget);
       expect(find.byKey(DisclosureKeys.reason), findsNothing);
       expect(find.text("Deel niets"), findsOneWidget);
     });
 
     testWidgets("the reason, Toch delen, and the dialog first", (tester) async {
-      final spy = await _pump(tester, _session(eenvoudig(), verified: false));
+      final spy = await _pump(
+        tester,
+        disclosureSession(eenvoudig(), verified: false, id: _id),
+      );
       expect(find.byKey(DisclosureKeys.trustWash), findsOneWidget);
       expect(find.text("Deel alleen als je Webshop vertrouwt"), findsOneWidget);
       await tester.tap(find.text("Deel toch"));
@@ -975,7 +1035,7 @@ void main() {
 
   group("the value list", () {
     testWidgets("nested values fold on the overview", (tester) async {
-      await _pump(tester, _session(genest()));
+      await _pump(tester, disclosureSession(genest(), id: _id));
       expect(find.text("Lindelaan 12"), findsOneWidget);
       await tester.tap(find.text("Adres"));
       await tester.pumpAndSettle();
@@ -984,7 +1044,7 @@ void main() {
     });
 
     testWidgets("a list of two items: their places", (tester) async {
-      await _pump(tester, _session(diepgenest()));
+      await _pump(tester, disclosureSession(diepgenest(), id: _id));
       // Two distinct cards of one slot: the first is shared; its one
       // faculty has no header.
       expect(find.text("1 van 1"), findsNothing);
@@ -996,7 +1056,7 @@ void main() {
           "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC";
       await _pump(
         tester,
-        _session(
+        disclosureSession(
           plan([
             one(
               slot(passport, [
@@ -1018,6 +1078,7 @@ void main() {
               ]),
             ),
           ]),
+          id: _id,
         ),
       );
       expect(find.text("Pasfoto"), findsOneWidget);
@@ -1027,7 +1088,7 @@ void main() {
     testWidgets("driving licence categories: the table", (tester) async {
       await _pump(
         tester,
-        _session(
+        disclosureSession(
           plan([
             one(
               slot(driving, [
@@ -1050,6 +1111,7 @@ void main() {
               ]),
             ),
           ]),
+          id: _id,
         ),
       );
       expect(find.text("B"), findsOneWidget);

@@ -9,15 +9,12 @@ import "package:flutter_riverpod/misc.dart" show Override;
 import "package:flutter_test/flutter_test.dart";
 import "package:go_router/go_router.dart";
 import "package:material_ui/material_ui.dart";
-import "package:shared_preferences/shared_preferences.dart";
 import "package:yivi_core/routing.dart";
-import "package:yivi_core/src/data/irma_bridge.dart";
 import "package:yivi_core/src/data/irma_preferences.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/data/keyshare_email_link_api.dart";
 import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/credential_store.dart";
-import "package:yivi_core/src/models/event.dart";
 import "package:yivi_core/src/models/log_entry.dart" show CredentialFormat;
 import "package:yivi_core/src/models/handle_url_event.dart";
 import "package:yivi_core/src/models/protocol.dart";
@@ -40,10 +37,8 @@ import "package:yivi_core/src/screens/session/session_screen.dart";
 import "package:yivi_core/src/theme/theme.dart";
 import "package:yivi_core/src/widgets/layout/legacy_material_bridge.dart";
 
-class _SilentBridge extends IrmaBridge {
-  @override
-  void dispatch(Event event) {}
-}
+import "support/ids.dart";
+import "support/onboarding_v2_harness.dart";
 
 class _FakeEmailIssuerApi implements ContactIssuerApi {
   final sent = <String>[];
@@ -92,7 +87,7 @@ class _FakeKeyshareLinkApi implements KeyshareEmailLinkApi {
 const _issuanceSessionId = 100;
 
 final _requestor = TrustedParty(
-  id: "pbdf.sidn-pbdf.email",
+  id: pbdfEmail,
   name: "Yivi",
   url: null,
   parent: null,
@@ -133,8 +128,6 @@ void main() {
   late ProviderContainer container;
   late GoRouter router;
 
-  setUpAll(() => SharedPreferences.setMockInitialValues({}));
-
   setUp(() async {
     // The repository closes the in-app browser when a link opens the app.
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -143,12 +136,8 @@ void main() {
           (call) async => null,
         );
 
-    prefs = await IrmaPreferences.fromInstance(
-      mostRecentTermsUrlNl: "",
-      mostRecentTermsUrlEn: "",
-    );
-    await prefs.clearAll();
-    repo = IrmaRepository(client: _SilentBridge(), preferences: prefs);
+    prefs = await freshPreferences();
+    repo = IrmaRepository(client: RecordingBridge(), preferences: prefs);
     issuerApi = _FakeEmailIssuerApi();
     linkApi = _FakeKeyshareLinkApi();
     linkingOffered = false;
@@ -248,7 +237,7 @@ void main() {
         credentials: [
           CredentialStoreItem(
             credential: CredentialDescriptor(
-              credentialId: "pbdf.sidn-pbdf.email",
+              credentialId: pbdfEmail,
               name: "Email address",
               issuer: _requestor,
               category: null,
@@ -681,7 +670,7 @@ void main() {
 
   group("secure your app", () {
     Credential emailCard(String hash, String address) => Credential(
-      credentialId: "pbdf.sidn-pbdf.email",
+      credentialId: pbdfEmail,
       hash: hash,
       name: "Email address",
       issuer: _requestor,
@@ -814,7 +803,7 @@ void main() {
               onPressed: () => showAddDataSheet(
                 context,
                 addNew: CredentialDescriptor(
-                  credentialId: "pbdf.sidn-pbdf.email",
+                  credentialId: pbdfEmail,
                   name: "Email address",
                   issuer: _requestor,
                   category: null,
@@ -870,7 +859,7 @@ void main() {
     test("the chosen card is picked on the share screen", () async {
       SelectableCredentialInstance instance(String hash) =>
           SelectableCredentialInstance(
-            credentialId: "pbdf.sidn-pbdf.email",
+            credentialId: pbdfEmail,
             hash: hash,
             name: "Email address",
             issuer: _requestor,

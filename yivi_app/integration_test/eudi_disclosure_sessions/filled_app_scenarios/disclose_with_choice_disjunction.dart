@@ -79,14 +79,14 @@ Future<void> discloseWithChoiceDisjunctionTest(
     attributes: [("Email", "test@example.com")],
   );
 
-  await tapChangeChoicesButton(tester);
+  await changeChoice(tester, 0);
 
   // 2 owned options; nothing to add for OID4VCI (the irmago backend leaves
   // `obtainable_options == null` for cred types without an IssueURL). Two
   // types: each row is the card with its values.
   expectOnlyOwnedInSheet(2);
-  final emailRow = sheetOwnedRowsWith("test@example.com");
-  final phoneRow = sheetOwnedRowsWith("0612345678");
+  final emailRow = findSheetOwnedRowShowing("test@example.com");
+  final phoneRow = findSheetOwnedRowShowing("0612345678");
   expect(emailRow, findsOneWidget);
   expect(phoneRow, findsOneWidget);
   expect(

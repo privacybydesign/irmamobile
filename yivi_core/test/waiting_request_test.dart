@@ -2,7 +2,6 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
-import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/event.dart";
 import "package:yivi_core/src/models/protocol.dart";
 import "package:yivi_core/src/models/session.dart";
@@ -11,6 +10,8 @@ import "package:yivi_core/src/providers/waiting_request_provider.dart";
 import "package:yivi_core/src/screens/pin/widgets/waiting_request_announcement.dart";
 import "package:yivi_core/src/screens/pin/yivi_pin_screen.dart";
 
+import "helpers/credential_factory.dart";
+import "support/devices.dart";
 import "support/onboarding_v2_harness.dart";
 
 SessionPointer _pointer(String irmaqr, {Protocol protocol = Protocol.irma}) =>
@@ -19,14 +20,6 @@ SessionPointer _pointer(String irmaqr, {Protocol protocol = Protocol.irma}) =>
       irmaqr: irmaqr,
       protocol: protocol,
     );
-
-TrustedParty _party(String name, {required bool verified}) => TrustedParty(
-  id: name,
-  name: name,
-  url: null,
-  parent: null,
-  verified: verified,
-);
 
 /// The announcement and the key of the line under it, for what waits.
 class _Waiting extends ConsumerWidget {
@@ -94,7 +87,7 @@ void main() {
         kind: SessionPreviewKind.issuance,
         knowledge: SessionPreviewKnowledge.registered,
         host: "shop.example.com",
-        requestor: _party("Webshop Noord", verified: true),
+        requestor: testParty("Webshop Noord", verified: true),
       ),
     );
     await pump(tester, _pointer("issuing"));
@@ -119,7 +112,7 @@ void main() {
         kind: SessionPreviewKind.disclosure,
         knowledge: SessionPreviewKnowledge.unregistered,
         host: "shop.example.com",
-        requestor: _party("shop.example.com", verified: false),
+        requestor: testParty("shop.example.com", verified: false),
       ),
     );
     await pump(tester, _pointer("disclosing"));
@@ -195,7 +188,7 @@ void main() {
             preview: SessionPreview(
               kind: SessionPreviewKind.disclosure,
               knowledge: SessionPreviewKnowledge.registered,
-              requestor: _party("Webshop Noord", verified: true),
+              requestor: testParty("Webshop Noord", verified: true),
             ),
           );
           return Column(
@@ -219,7 +212,7 @@ void main() {
       preview: SessionPreview(
         kind: SessionPreviewKind.disclosure,
         knowledge: SessionPreviewKnowledge.registered,
-        requestor: _party("Webshop Noord", verified: true),
+        requestor: testParty("Webshop Noord", verified: true),
       ),
     );
 
@@ -258,7 +251,7 @@ void main() {
     testWidgets("upright: two lines, the block 48 or more above the keypad", (
       tester,
     ) async {
-      await pin(tester, const Size(390, 844));
+      await pin(tester, iphone14);
       // Only the sentence and the line between the avatar and the dots.
       expect(find.byKey(const Key("pin_screen_detail")), findsNothing);
       expect(line(tester).top, greaterThan(sentenceRect(tester).bottom));
@@ -282,7 +275,7 @@ void main() {
     });
 
     testWidgets("sideways: a centred column in the left half", (tester) async {
-      await pin(tester, const Size(874, 402));
+      await pin(tester, iphone16ProSideways);
       final sentence = sentenceRect(tester);
       final half = 874 / 2;
       expect(sentence.center.dx, closeTo(half / 2, 24));

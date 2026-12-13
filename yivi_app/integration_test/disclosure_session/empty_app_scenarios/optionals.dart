@@ -2,6 +2,7 @@ import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../helpers/helpers.dart";
+import "../../helpers/ids.dart";
 import "../../helpers/issuance_helpers.dart";
 import "../../irma_binding.dart";
 import "../../util.dart";
@@ -55,7 +56,7 @@ Future<void> optionalsTest(
 
   // Add the e-mail address as optional data.
   await addOptional(tester, 1);
-  await startAdding(tester, "irma-demo.sidn-pbdf.email");
+  await startAdding(tester, demoEmail);
   await issueEmailAddress(tester, irmaBinding);
 
   // Back from adding it, it is shared, with a link to change it.
@@ -71,7 +72,7 @@ Future<void> optionalsTest(
   // This time add the mobile number: the row opens the sheet, with the
   // e-mail address in the app now and a mobile number to add.
   await openOptionalSheet(tester, 1);
-  await startAdding(tester, "irma-demo.sidn-pbdf.mobilenumber");
+  await startAdding(tester, demoMobile);
   await issueMobileNumber(tester, irmaBinding);
 
   // The optional card is the phone number now.

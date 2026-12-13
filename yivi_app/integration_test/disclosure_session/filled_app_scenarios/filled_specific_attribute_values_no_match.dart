@@ -32,7 +32,7 @@ Future<void> filledSpecificAttributeValuesNoMatchTest(
   await waitForRequest(tester);
   // The e-mail address in the app doesn't count: it shows in place, with
   // what they ask beside its domain.
-  expect(findNotCounted(0), findsOneWidget);
+  expect(findEmptySpot(0), findsOneWidget);
   expectShareWaitsFor(tester, "Demo Email address");
 
   // The issuer adds an e-mail address with the wrong domain.
@@ -44,10 +44,10 @@ Future<void> filledSpecificAttributeValuesNoMatchTest(
   // Still a card with another value than asked, now the one just added:
   // the row stays to do, saying what is in the app.
   await tester.pumpAndSettle();
-  expect(findNotCounted(0), findsOneWidget);
+  expect(findEmptySpot(0), findsOneWidget);
   expect(
     find.descendant(
-      of: findNotCounted(0),
+      of: findEmptySpot(0),
       matching: find.textContaining("In your app:"),
     ),
     findsOneWidget,
@@ -59,7 +59,7 @@ Future<void> filledSpecificAttributeValuesNoMatchTest(
     "irma-demo.sidn-pbdf.email.domain": "sidn.nl",
   });
   await expectAddedInPlace(tester, 0);
-  expect(findNotCounted(0), findsNothing);
+  expect(findEmptySpot(0), findsNothing);
   await toOverview(tester);
   expect(find.byType(PartyHero), findsOneWidget);
 

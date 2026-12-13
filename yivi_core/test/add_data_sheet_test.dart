@@ -2,15 +2,12 @@ import "dart:async";
 
 import "package:flutter/cupertino.dart" show CupertinoIcons;
 import "package:flutter/services.dart" show LogicalKeyboardKey;
-import "package:flutter_i18n/flutter_i18n_delegate.dart";
-import "package:flutter_i18n/loaders/file_translation_loader.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_riverpod/misc.dart" show Override;
 import "package:flutter_test/flutter_test.dart";
 import "package:go_router/go_router.dart";
 import "package:material_ui/material_ui.dart";
 import "package:vcmrtd/vcmrtd.dart" show DocumentType;
-import "package:yivi_core/routing.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/credential_store.dart";
@@ -23,7 +20,6 @@ import "package:yivi_core/src/providers/contact_issuer_api_provider.dart";
 import "package:yivi_core/src/providers/credential_store_provider.dart";
 import "package:yivi_core/src/providers/email_linking_provider.dart";
 import "package:yivi_core/src/providers/irma_repository_provider.dart";
-import "package:yivi_core/src/providers/preferences_provider.dart";
 import "package:yivi_core/src/providers/nested_issuance_host_provider.dart";
 import "package:yivi_core/src/providers/nfc_availability_provider.dart";
 import "package:yivi_core/src/providers/pane_selection_provider.dart";
@@ -41,7 +37,6 @@ import "package:yivi_core/src/screens/session/issuance/document_issuance_data.da
 import "package:yivi_core/src/screens/session/issue_flow/issue_sheet.dart";
 import "package:yivi_core/src/screens/session/result/card_pile.dart";
 import "package:yivi_core/src/screens/session/result/issued_flight.dart";
-import "package:yivi_core/src/theme/theme.dart";
 import "package:yivi_core/src/widgets/buttons/close_button.dart";
 import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
@@ -57,12 +52,11 @@ import "package:yivi_core/src/widgets/sheet/sheet_layout.dart";
 import "package:yivi_core/src/widgets/surfaces/party_avatar.dart";
 
 import "helpers/credential_factory.dart";
+import "support/devices.dart";
+import "support/ids.dart";
 import "support/onboarding_v2_harness.dart";
-import "support/pump_translated.dart";
 import "support/session_harness.dart";
-
-TrustedParty _party(String name) =>
-    TrustedParty(id: name, name: name, url: null, parent: null, verified: true);
+import "support/wallet.dart";
 
 CredentialStoreItem _item(
   String credentialId,
@@ -73,7 +67,7 @@ CredentialStoreItem _item(
   credential: CredentialDescriptor(
     credentialId: credentialId,
     name: name,
-    issuer: _party(issuer),
+    issuer: testParty(issuer),
     category: "Personal",
     attributes: const [],
     issueURL: issueURL,
@@ -87,7 +81,7 @@ CredentialStoreItem _item(
 );
 
 final _personal = _item(
-  "pbdf.gemeente.personalData",
+  pbdfPersonalData,
   "Personal data",
   issueURL: "https://mijn.overheid.example/issue",
   issuer: "Your Municipality",
@@ -105,7 +99,7 @@ final _store = [
         issueURL: "https://passport-issuer.example/issue",
       ),
       _item(
-        "pbdf.sidn-pbdf.email",
+        pbdfEmail,
         "Email",
         issueURL: "https://email-issuer.example/issue",
         issuer: "Yivi",
@@ -114,14 +108,6 @@ final _store = [
     ],
   ),
 ];
-
-class _Wallet extends CredentialOrderController {
-  final List<Credential> cards;
-  _Wallet(this.cards);
-
-  @override
-  Future<List<Credential>> build() async => cards;
-}
 
 class _Calls {
   final obtained = <String>[];
@@ -145,7 +131,7 @@ Future<_Calls> _pump(
   Map<int, Stream<SessionState>> nested = const {},
   List<Override> overrides = const [],
   bool settle = true,
-  Size size = const Size(390, 844),
+  Size size = iphone14,
   bool open = true,
 }) async {
   tester.view
@@ -212,52 +198,33 @@ Future<_Calls> _pump(
       ),
     ],
   );
-  await pumpTranslated(
+  await pumpRoutes(
     tester,
-    ProviderScope(
-      overrides: [
-        groupedCredentialStoreProvider.overrideWith(
-          (ref) => Stream.value(store ?? _store),
-        ),
-        nfcAvailableProvider.overrideWith(
-          (ref) => nfcAvailable == null
-              // Never completes: the check stays loading.
-              ? Completer<bool>().future
-              : Future.value(nfcAvailable),
-        ),
-        credentialOrderControllerProvider.overrideWith(() => _Wallet(wallet)),
-        irmaRepositoryProvider.overrideWithValue(repo),
-        preferencesProvider.overrideWithValue(repo.preferences),
-        browserProvider.overrideWithValue(calls.browser),
-        routerProvider.overrideWithValue(router),
-        for (final MapEntry(key: id, value: states) in nested.entries)
-          sessionStateProvider(id).overrideWith((ref) => states),
-        ...overrides,
-        // Where "Add" sends the user, recorded instead of opened.
-        issuerOpenerProvider.overrideWithValue(
-          (d) async => calls.obtained.add(d.credentialId),
-        ),
-      ],
-      child: YiviTheme(
-        builder: (_) => MaterialApp.router(
-          routerConfig: router,
-          // As the app: a tap outside a text field puts the keyboard away.
-          builder: (context, child) => UnfocusOnTapOutside(
-            child: LegacyMaterialBridge(
-              child: child ?? const SizedBox.shrink(),
-            ),
-          ),
-          localizationsDelegates: [
-            FlutterI18nDelegate(
-              translationLoader: FileTranslationLoader(
-                basePath: "assets/locales",
-                forcedLocale: const Locale("en", "US"),
-              ),
-            ),
-            ...GlobalMaterialLocalizations.delegates,
-          ],
-        ),
+    repo: repo,
+    router: router,
+    overrides: [
+      groupedCredentialStoreProvider.overrideWith(
+        (ref) => Stream.value(store ?? _store),
       ),
+      nfcAvailableProvider.overrideWith(
+        (ref) => nfcAvailable == null
+            // Never completes: the check stays loading.
+            ? Completer<bool>().future
+            : Future.value(nfcAvailable),
+      ),
+      credentialOrderControllerProvider.overrideWith(() => FixedOrder(wallet)),
+      browserProvider.overrideWithValue(calls.browser),
+      for (final MapEntry(key: id, value: states) in nested.entries)
+        sessionStateProvider(id).overrideWith((ref) => states),
+      ...overrides,
+      // Where "Add" sends the user, recorded instead of opened.
+      issuerOpenerProvider.overrideWithValue(
+        (d) async => calls.obtained.add(d.credentialId),
+      ),
+    ],
+    // As the app: a tap outside a text field puts the keyboard away.
+    appBuilder: (context, child) => UnfocusOnTapOutside(
+      child: LegacyMaterialBridge(child: child ?? const SizedBox.shrink()),
     ),
   );
   await tester.pumpAndSettle();
@@ -318,7 +285,7 @@ void main() {
         findsOneWidget,
       );
       expect(_row("pbdf.pbdf.passport"), findsOneWidget);
-      expect(_row("pbdf.sidn-pbdf.email"), findsOneWidget);
+      expect(_row(pbdfEmail), findsOneWidget);
     });
 
     testWidgets("the search: in the bar to type in, the list filtered", (
@@ -335,7 +302,7 @@ void main() {
       await tester.enterText(field, "pass");
       await tester.pumpAndSettle();
       expect(_row("pbdf.pbdf.passport"), findsOneWidget);
-      expect(_row("pbdf.sidn-pbdf.email"), findsNothing);
+      expect(_row(pbdfEmail), findsNothing);
 
       await tester.enterText(field, "nothing like it");
       await tester.pumpAndSettle();
@@ -421,7 +388,7 @@ void main() {
                 credential: CredentialDescriptor(
                   credentialId: "irma-demo.x.logo",
                   name: "With a logo",
-                  issuer: _party("Issuer"),
+                  issuer: testParty("Issuer"),
                   category: "Personal",
                   image: LogoImage(base64: png, mimeType: "image/png"),
                   attributes: const [],
@@ -446,13 +413,7 @@ void main() {
     testWidgets("a type already in the app says so", (tester) async {
       await _pump(
         tester,
-        wallet: [
-          testCredential(
-            type: "pbdf.sidn-pbdf.email",
-            hash: "mine",
-            name: "Email",
-          ),
-        ],
+        wallet: [testCredential(type: pbdfEmail, hash: "mine", name: "Email")],
       );
       // A check on the card, and said to screen readers.
       expect(
@@ -464,7 +425,7 @@ void main() {
         findsNothing,
       );
       expect(
-        tester.getSemantics(_row("pbdf.sidn-pbdf.email")).label,
+        tester.getSemantics(_row(pbdfEmail)).label,
         contains("In your app"),
       );
     });
@@ -529,10 +490,7 @@ void main() {
         tester.getSemantics(_row("pbdf.pbdf.passport")).label,
         contains(_nfcHint),
       );
-      expect(
-        tester.widget<AddDataRow>(_row("pbdf.sidn-pbdf.email")).nfcBlocked,
-        isFalse,
-      );
+      expect(tester.widget<AddDataRow>(_row(pbdfEmail)).nfcBlocked, isFalse);
 
       // A tap explains instead of opening the details.
       await tester.tap(find.byKey(const Key("pbdf.pbdf.passport_tile")));
@@ -554,7 +512,7 @@ void main() {
 
   group("adding in the sheet", () {
     final personalCard = testCredential(
-      type: "pbdf.gemeente.personalData",
+      type: pbdfPersonalData,
       hash: "issued-personal",
       name: "Personal data",
       issuerName: "Your Municipality",
@@ -564,7 +522,7 @@ void main() {
       protocol: "irma",
       type: SessionType.issuance,
       status: status,
-      requestor: _party("Your Municipality"),
+      requestor: testParty("Your Municipality"),
       offeredCredentials: [personalCard],
     );
 
@@ -640,7 +598,7 @@ void main() {
     Future<(_Calls, StreamController<SessionState>)> openWebsite(
       WidgetTester tester, {
       List<Credential> wallet = const [],
-      Size size = const Size(390, 844),
+      Size size = iphone14,
     }) async {
       final nested = StreamController<SessionState>();
       addTearDown(() => unawaited(nested.close()));
@@ -680,7 +638,7 @@ void main() {
     Future<(_Calls, StreamController<SessionState>)> toSuccess(
       WidgetTester tester, {
       List<Credential> wallet = const [],
-      Size size = const Size(390, 844),
+      Size size = iphone14,
     }) async {
       final (calls, nested) = await openWebsite(
         tester,
@@ -698,10 +656,10 @@ void main() {
     }
 
     for (final (name, size, inBar) in [
-      ("upright", const Size(390, 844), false),
+      ("upright", iphone14, false),
       // Sideways the way on is in the bar, as on a tablet.
-      ("sideways", const Size(874, 402), true),
-      ("on a tablet", const Size(820, 1180), true),
+      ("sideways", iphone16ProSideways, true),
+      ("on a tablet", ipadAir, true),
     ]) {
       testWidgets("$name: Add first shows where adding goes, step 2; its way "
           "on opens the website", (tester) async {
@@ -733,7 +691,7 @@ void main() {
         }
         await tester.tap(find.byKey(const Key("sheet_open_website")));
         await tester.pumpAndSettle();
-        expect(calls.obtained, ["pbdf.gemeente.personalData"]);
+        expect(calls.obtained, [pbdfPersonalData]);
         // Back without the card: not done on the website yet, and on there.
         expect(find.text("Not done on the website yet?"), findsOneWidget);
         expect(find.text("Continue on the website"), findsOneWidget);
@@ -954,7 +912,7 @@ void main() {
           protocol: "irma",
           type: SessionType.issuance,
           status: SessionStatus.requestPermission,
-          requestor: _party("Your Municipality"),
+          requestor: testParty("Your Municipality"),
           offeredCredentials: cards,
         ),
       );
@@ -967,7 +925,7 @@ void main() {
     ) async {
       await toOffer(tester, [
         testCredential(
-          type: "pbdf.gemeente.personalData",
+          type: pbdfPersonalData,
           hash: "issued-personal",
           name: "Personal data",
           issuerName: "Your Municipality",
@@ -1034,7 +992,7 @@ void main() {
     testWidgets("an issuer Yivi does not know: the text above "
         "the button, and a neutral Add", (tester) async {
       final card = testCredential(
-        type: "pbdf.gemeente.personalData",
+        type: pbdfPersonalData,
         hash: "issued-personal",
         name: "Personal data",
       );
@@ -1073,7 +1031,7 @@ void main() {
     ) async {
       await toOffer(tester, [
         testCredential(
-          type: "pbdf.gemeente.personalData",
+          type: pbdfPersonalData,
           hash: "issued-personal",
           name: "Personal data",
           attributes: [stringAttr("Name", "Anna")],
@@ -1128,7 +1086,7 @@ void main() {
     testWidgets("a short offer: no pill", (tester) async {
       await toOffer(tester, [
         testCredential(
-          type: "pbdf.gemeente.personalData",
+          type: pbdfPersonalData,
           hash: "issued-personal",
           name: "Personal data",
           attributes: [stringAttr("Name", "Anna")],
@@ -1142,7 +1100,7 @@ void main() {
       await toOffer(tester, [
         for (var n = 0; n < 5; n++)
           testCredential(
-            type: "pbdf.gemeente.personalData",
+            type: pbdfPersonalData,
             hash: "issued-$n",
             name: "Card $n",
             attributes: [
@@ -1217,7 +1175,7 @@ void main() {
       final cards = [
         for (final n in ["a", "b", "c"])
           testCredential(
-            type: "pbdf.gemeente.personalData",
+            type: pbdfPersonalData,
             hash: "issued-$n",
             name: "Card $n",
           ),
@@ -1229,7 +1187,7 @@ void main() {
         protocol: "irma",
         type: SessionType.issuance,
         status: status,
-        requestor: _party("Your Municipality"),
+        requestor: testParty("Your Municipality"),
         offeredCredentials: cards,
       );
       nested.add(state(SessionStatus.requestPermission));
@@ -1313,7 +1271,7 @@ void main() {
       tester,
     ) async {
       final (calls, nested) = await openWebsite(tester);
-      expect(calls.obtained, ["pbdf.gemeente.personalData"]);
+      expect(calls.obtained, [pbdfPersonalData]);
       expect(find.byKey(const Key("sheet_website_heading")), findsOneWidget);
       // No request waits under Add data: no note that it waits.
       expect(find.byKey(const Key("sheet_opened_note")), findsNothing);
@@ -1382,11 +1340,7 @@ void main() {
     testWidgets("tablet: Done opens the new card in the detail pane", (
       tester,
     ) async {
-      await toSuccess(
-        tester,
-        wallet: [personalCard],
-        size: const Size(1180, 820),
-      );
+      await toSuccess(tester, wallet: [personalCard], size: ipadAirSideways);
       await tester.tap(find.byKey(const Key("sheet_done")));
       await tester.pumpAndSettle();
       expect(_sheet, findsNothing);
@@ -1531,10 +1485,10 @@ void main() {
             protocol: "irma",
             type: SessionType.issuance,
             status: SessionStatus.requestPermission,
-            requestor: _party("Your Municipality"),
+            requestor: testParty("Your Municipality"),
             offeredCredentials: [
               testCredential(
-                type: "pbdf.gemeente.personalData",
+                type: pbdfPersonalData,
                 hash: "issued-personal",
                 name: "Personal data",
                 issuerName: "Your Municipality",
@@ -1581,7 +1535,7 @@ void main() {
         protocol: "openid4vci",
         type: SessionType.issuance,
         status: status,
-        requestor: _party("Your Municipality"),
+        requestor: testParty("Your Municipality"),
         offeredCredentialTypes: [_personal.credential],
         transactionCodeParameters: txCode,
         remainingTxCodeAttempts: attempts,
@@ -1739,7 +1693,7 @@ void main() {
         // Being checked: the page stays, Continue turning.
         expect(codePage, findsOneWidget);
         final offered = testCredential(
-          type: "pbdf.gemeente.personalData",
+          type: pbdfPersonalData,
           hash: "offered-personal",
           name: "Personal data",
           issuerName: "Your Municipality",
@@ -1750,7 +1704,7 @@ void main() {
             protocol: "openid4vci",
             type: SessionType.issuance,
             status: SessionStatus.requestPermission,
-            requestor: _party("Your Municipality"),
+            requestor: testParty("Your Municipality"),
             offeredCredentials: [offered],
           ),
         );
@@ -1874,7 +1828,7 @@ void main() {
     });
 
     group("sideways", () {
-      const side = Size(874, 402);
+      const side = iphone16ProSideways;
 
       testWidgets("details: Add in the bar; the card and the title at the "
           "left, what you get and the issuer at the right", (tester) async {
@@ -2030,7 +1984,7 @@ void main() {
           category: "Personal",
           items: [
             _item(
-              "pbdf.sidn-pbdf.mobilenumber",
+              pbdfMobile,
               "Mobile number",
               issueURL: "https://sms-issuer.example/issue",
               issuer: "Yivi",
@@ -2095,7 +2049,7 @@ void main() {
                   category: "Personal",
                   items: [
                     _item(
-                      "pbdf.sidn-pbdf.mobilenumber",
+                      pbdfMobile,
                       "Mobile number",
                       issueURL: "https://sms-issuer.example/issue",
                       issuer: "Yivi",
@@ -2286,13 +2240,13 @@ void main() {
   }
 
   group("sideways", () {
-    const side = Size(874, 402);
+    const side = iphone16ProSideways;
 
     testWidgets("the list: two cards side by side", (tester) async {
       await _pump(tester, size: side);
       expect(find.byType(SearchInput), findsNothing);
       final passport = tester.getRect(_row("pbdf.pbdf.passport"));
-      final email = tester.getRect(_row("pbdf.sidn-pbdf.email"));
+      final email = tester.getRect(_row(pbdfEmail));
       expect(email.top, passport.top);
       expect(email.left, greaterThan(passport.right));
       expect(find.text("Adding data"), findsOneWidget);

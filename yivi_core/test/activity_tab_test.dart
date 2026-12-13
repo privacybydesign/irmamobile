@@ -19,16 +19,15 @@ import "package:yivi_core/src/widgets/bars/scroll_edge.dart";
 import "package:yivi_core/src/widgets/input/search_input.dart";
 
 import "helpers/credential_factory.dart";
+import "support/devices.dart";
 import "support/onboarding_v2_harness.dart";
-
-TrustedParty _party(String name) =>
-    TrustedParty(id: name, name: name, url: null, parent: null, verified: true);
+import "support/waits.dart";
 
 LogCredential _credential(String name) => LogCredential(
   credentialId: "pbdf.sidn-pbdf.$name",
   formats: const [CredentialFormat.idemix],
   name: name,
-  issuer: _party("Yivi"),
+  issuer: testParty("Yivi"),
   attributes: [stringAttr(name, "$name value")],
   revoked: false,
   revocationSupported: false,
@@ -48,7 +47,7 @@ List<LogInfo> _log(int count) {
         disclosureLog: DisclosureLog(
           protocol: Protocol.irma,
           credentials: [_credential(i.isEven ? "email" : "age")],
-          verifier: _party("Shop $i"),
+          verifier: testParty("Shop $i"),
         ),
         signedMessageLog: null,
         removalLog: null,
@@ -62,7 +61,7 @@ List<LogInfo> _log(int count) {
       signedMessageLog: SignedMessageLog(
         protocol: Protocol.irma,
         credentials: [_credential("personal")],
-        verifier: _party("Gemeente"),
+        verifier: testParty("Gemeente"),
         message: "I agree",
       ),
       removalLog: null,
@@ -161,7 +160,7 @@ void main() {
     List<Credential> cards = const [],
   }) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = iphone14;
     addTearDown(tester.view.reset);
     await pumpHome(
       tester,
@@ -456,7 +455,7 @@ void main() {
       byType: const {},
     );
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = iphone14;
     addTearDown(tester.view.reset);
     await pumpHome(
       tester,
@@ -780,7 +779,7 @@ void main() {
     expect(queries().map((q) => q.cursor), contains("20"));
   });
 
-  group("search ends and comes back (phase 13 pins)", () {
+  group("search ends and comes back", () {
     bool searching() => find.byType(SearchInput).evaluate().isNotEmpty;
 
     testWidgets("after Enter, the field's clear button with no tags ends "
@@ -981,7 +980,7 @@ void main() {
     testWidgets("a row opened while searching puts the keyboard away; back, "
         "it stays down", (tester) async {
       tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(390, 844);
+      tester.view.physicalSize = iphone14;
       addTearDown(tester.view.reset);
       await pumpRoutes(
         tester,
@@ -1034,7 +1033,7 @@ void main() {
       "field row floats over the list, the tags and suggestions under it",
       (tester) async {
         tester.view.devicePixelRatio = 1;
-        tester.view.physicalSize = const Size(874, 402);
+        tester.view.physicalSize = iphone16ProSideways;
         tester.view.padding = const FakeViewPadding(left: 62, right: 62);
         addTearDown(tester.view.reset);
         await pumpHome(tester, repo: repo, home: ActivityTab());
@@ -1219,7 +1218,7 @@ void main() {
       }
 
       tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(390, 844);
+      tester.view.physicalSize = iphone14;
       addTearDown(tester.view.reset);
       await openWith(const ActivityQuery(text: "zzz nothing"));
       await expectDisabled();
@@ -1245,7 +1244,7 @@ void main() {
         disclosureLog: DisclosureLog(
           protocol: Protocol.irma,
           credentials: [_credential("email")],
-          verifier: _party("Shop $id"),
+          verifier: testParty("Shop $id"),
         ),
         signedMessageLog: null,
         removalLog: null,
@@ -1274,9 +1273,5 @@ void main() {
 /// built on the real clock (the locale files load there), so its timers and
 /// streams run there too; the loading indicator keeps animating, so
 /// pumpAndSettle would not end.
-Future<void> _settle(WidgetTester tester, {int rounds = 8}) async {
-  for (var i = 0; i < rounds; i++) {
-    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-    await tester.pump(const Duration(milliseconds: 50));
-  }
-}
+Future<void> _settle(WidgetTester tester, {int rounds = 8}) =>
+    pumpRealAsync(tester, rounds: rounds);

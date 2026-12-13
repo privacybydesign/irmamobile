@@ -77,25 +77,3 @@ bool isSheetRowSelected(WidgetTester tester, Finder row) =>
         .properties
         .selected ==
     true;
-
-/// The index of the one optional item on the share screen that is not
-/// shared yet (its "Add" row, `share_add_optional_<i>`). Requested items are
-/// numbered in the order irmago sends them, which a DCQL query does not fix.
-int optionalItemIndex(WidgetTester tester) {
-  // On the change page optional data that is not shared has its link.
-  final prefix = onChangePage()
-      ? "change_optional_link_"
-      : "share_add_optional_";
-  final keys = find
-      .byWidgetPredicate(
-        (w) =>
-            w.key is ValueKey<String> &&
-            (w.key! as ValueKey<String>).value.startsWith(prefix),
-        skipOffstage: false,
-      )
-      .evaluate()
-      .map((e) => (e.widget.key! as ValueKey<String>).value)
-      .toList();
-  expect(keys, hasLength(1), reason: "one optional item to add");
-  return int.parse(keys.single.substring(prefix.length));
-}

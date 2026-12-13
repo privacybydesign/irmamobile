@@ -12,6 +12,7 @@ import "package:yivi_core/src/widgets/feedback/status_body.dart";
 import "package:yivi_core/src/widgets/feedback/status_screen.dart";
 
 import "helpers/test_translation_loader.dart";
+import "support/devices.dart";
 import "support/pump_translated.dart";
 
 /// The app around [home], in [mode], with a navigator for pushing pages.
@@ -119,9 +120,9 @@ void main() {
 
   group("StatusBody", () {
     for (final (name, size, sideways) in [
-      ("upright", const Size(390, 844), false),
-      ("phone sideways", const Size(844, 390), true),
-      ("unfolded phone sideways", const Size(951, 669), true),
+      ("upright", iphone14, false),
+      ("phone sideways", iphone14Sideways, true),
+      ("unfolded phone sideways", unfoldedSideways, true),
     ]) {
       testWidgets("$name: the disc ${sideways ? "beside" : "above"} the "
           "title", (tester) async {
@@ -153,7 +154,7 @@ void main() {
 
   group("YiviAppBar", () {
     Future<Rect> closeIn(WidgetTester tester, FakeViewPadding padding) async {
-      _setWindow(tester, const Size(951, 669));
+      _setWindow(tester, unfoldedSideways);
       tester.view.padding = padding;
       await pumpTranslated(
         tester,
@@ -174,19 +175,13 @@ void main() {
     testWidgets("a corner close button stays clear of a side panel", (
       tester,
     ) async {
-      final close = await closeIn(
-        tester,
-        const FakeViewPadding(right: 84, bottom: 34),
-      );
+      final close = await closeIn(tester, unfoldedSidewaysInsets);
       expect(close.right, 951 - 84 - 16);
     });
 
     testWidgets("a corner close button uses the corner beside the Dynamic "
         "Island", (tester) async {
-      final close = await closeIn(
-        tester,
-        const FakeViewPadding(left: 62, right: 62, bottom: 21),
-      );
+      final close = await closeIn(tester, iphoneSidewaysInsets);
       // Clear of the screen's rounded corner.
       expect(close.right, 951 - 24);
       expect(close.top, 24);
@@ -221,7 +216,7 @@ void main() {
     }
 
     testWidgets("is a form sheet over the app on a tablet", (tester) async {
-      _setWindow(tester, const Size(1180, 820));
+      _setWindow(tester, ipadAirSideways);
       final navigator = await pumpHome(tester);
 
       push(navigator, "settings");
@@ -239,8 +234,8 @@ void main() {
       tester,
     ) async {
       // An unfolded phone held sideways: a panel down the right side.
-      _setWindow(tester, const Size(951, 669));
-      tester.view.padding = const FakeViewPadding(right: 84, bottom: 34);
+      _setWindow(tester, unfoldedSideways);
+      tester.view.padding = unfoldedSidewaysInsets;
       final navigator = await pumpHome(tester);
 
       push(navigator, "settings");
@@ -253,8 +248,8 @@ void main() {
 
     testWidgets("gives a full-screen state the whole window on an unfolded "
         "phone held sideways", (tester) async {
-      _setWindow(tester, const Size(951, 669));
-      tester.view.padding = const FakeViewPadding(right: 84, bottom: 34);
+      _setWindow(tester, unfoldedSideways);
+      tester.view.padding = unfoldedSidewaysInsets;
       final navigator = await pumpHome(tester);
 
       push(navigator, "pin", mode: PresentationMode.full);
@@ -264,7 +259,7 @@ void main() {
     });
 
     testWidgets("a sheet from a sheet uses the same frame", (tester) async {
-      _setWindow(tester, const Size(1180, 820));
+      _setWindow(tester, ipadAirSideways);
       final navigator = await pumpHome(tester);
 
       push(navigator, "settings");
@@ -281,19 +276,19 @@ void main() {
     });
 
     testWidgets("fills the window on a phone", (tester) async {
-      _setWindow(tester, const Size(390, 844));
+      _setWindow(tester, iphone14);
       final navigator = await pumpHome(tester);
 
       push(navigator, "settings");
       await tester.pumpAndSettle();
 
-      expect(tester.getSize(find.byType(Scaffold).last), const Size(390, 844));
+      expect(tester.getSize(find.byType(Scaffold).last), iphone14);
     });
 
     testWidgets("is a centred column for full-screen states on an upright "
         "tablet", (tester) async {
       // A 13" iPad held upright: from 900 wide.
-      _setWindow(tester, const Size(1032, 1376));
+      _setWindow(tester, ipadPro13);
       final navigator = await pumpHome(tester);
 
       push(navigator, "pin", mode: PresentationMode.full);
@@ -305,7 +300,7 @@ void main() {
 
     testWidgets("gives full-screen states the whole window when wider than "
         "high, to lay out sideways", (tester) async {
-      _setWindow(tester, const Size(1180, 820));
+      _setWindow(tester, ipadAirSideways);
       final navigator = await pumpHome(tester);
 
       push(navigator, "pin", mode: PresentationMode.full);

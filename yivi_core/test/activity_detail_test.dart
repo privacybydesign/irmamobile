@@ -18,21 +18,12 @@ import "package:yivi_core/src/widgets/surfaces/corner_badge.dart";
 import "helpers/credential_factory.dart";
 import "support/onboarding_v2_harness.dart";
 
-TrustedParty _party(String name, {bool verified = true, String? url}) =>
-    TrustedParty(
-      id: name,
-      name: name,
-      url: url,
-      parent: null,
-      verified: verified,
-    );
-
 LogCredential _credential(String name, List<Attribute> attributes) =>
     LogCredential(
       credentialId: "pbdf.sidn-pbdf.$name",
       formats: const [CredentialFormat.idemix],
       name: name,
-      issuer: _party("Yivi"),
+      issuer: testParty("Yivi"),
       attributes: attributes,
       revoked: false,
       revocationSupported: false,
@@ -55,7 +46,7 @@ LogInfo _log(
           stringAttr("email", "s.devries@werk.example"),
         ]),
       ];
-  final party = _party(verifier, verified: verified, url: url);
+  final party = testParty(verifier, verified: verified, url: url);
   return LogInfo(
     type: type,
     time: time ?? DateTime.utc(2026, 10, 11, 14, 32),
@@ -70,7 +61,7 @@ LogInfo _log(
                     ]),
                   ]
                 : const [],
-            issuer: _party("Yivi", url: url),
+            issuer: testParty("Yivi", url: url),
           )
         : null,
     disclosureLog: type == LogType.disclosure

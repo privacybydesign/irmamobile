@@ -1,12 +1,8 @@
 import "package:flutter_test/flutter_test.dart";
-import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/widgets/credential_card/card_attribute_list.dart";
 
 import "support/test_app.dart";
-
-Widget _wrap(Widget child) =>
-    testApp(Scaffold(body: SingleChildScrollView(child: child)));
 
 /// A section header: an object or array with a display name.
 Attribute _header(List<dynamic> path, String name) =>
@@ -68,7 +64,9 @@ const _allCourses = [
 void main() {
   group("a credential's own values", () {
     testWidgets("everything starts open: one card per item", (tester) async {
-      await tester.pumpWidget(_wrap(CardAttributeList(_university())));
+      await tester.pumpWidget(
+        scrollingTestApp(CardAttributeList(_university())),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text("Faculties (2)"), findsOneWidget);
@@ -82,7 +80,9 @@ void main() {
     });
 
     testWidgets("the list folds to its item names", (tester) async {
-      await tester.pumpWidget(_wrap(CardAttributeList(_university())));
+      await tester.pumpWidget(
+        scrollingTestApp(CardAttributeList(_university())),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.text("Faculties (2)"));
@@ -96,7 +96,9 @@ void main() {
     });
 
     testWidgets("an item folds on its own at its place", (tester) async {
-      await tester.pumpWidget(_wrap(CardAttributeList(_university())));
+      await tester.pumpWidget(
+        scrollingTestApp(CardAttributeList(_university())),
+      );
       await tester.pumpAndSettle();
 
       await tester.ensureVisible(find.text("2 of 2").first);
@@ -111,7 +113,9 @@ void main() {
     testWidgets("an item box inside an open box folds at its header", (
       tester,
     ) async {
-      await tester.pumpWidget(_wrap(CardAttributeList(_university())));
+      await tester.pumpWidget(
+        scrollingTestApp(CardAttributeList(_university())),
+      );
       await tester.pumpAndSettle();
 
       // Faculty of Arts has two departments: "1 of 2" and "2 of 2" again.
@@ -127,7 +131,9 @@ void main() {
     testWidgets("no value is a title: every value is a labelled row", (
       tester,
     ) async {
-      await tester.pumpWidget(_wrap(CardAttributeList(_university())));
+      await tester.pumpWidget(
+        scrollingTestApp(CardAttributeList(_university())),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text("Faculty"), findsNWidgets(2));
@@ -136,7 +142,7 @@ void main() {
 
     testWidgets("a top-level object is one card", (tester) async {
       await tester.pumpWidget(
-        _wrap(
+        scrollingTestApp(
           CardAttributeList([
             _header(["address"], "Address"),
             _value(["address", "city"], "City", "Nijmegen"),
@@ -156,7 +162,7 @@ void main() {
   group("a disclosure", () {
     testWidgets("nothing folds", (tester) async {
       await tester.pumpWidget(
-        _wrap(CardAttributeList(_university(), disclosure: true)),
+        scrollingTestApp(CardAttributeList(_university(), disclosure: true)),
       );
       await tester.pumpAndSettle();
 
@@ -168,7 +174,7 @@ void main() {
 
     testWidgets("folds when asked to", (tester) async {
       await tester.pumpWidget(
-        _wrap(
+        scrollingTestApp(
           CardAttributeList(_university(), disclosure: true, foldable: true),
         ),
       );
@@ -183,7 +189,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        _wrap(
+        scrollingTestApp(
           CardAttributeList([
             _header(["faculties"], "Faculties"),
             _header(["faculties", 1, "departments"], "Departments"),

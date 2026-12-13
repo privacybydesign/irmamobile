@@ -16,6 +16,7 @@ import "package:yivi_core/src/screens/session/issue_flow/issue_flow_controller.d
 import "package:yivi_core/src/screens/session/models/session_view.dart";
 
 import "helpers/credential_factory.dart";
+import "support/ids.dart";
 import "support/onboarding_v2_harness.dart";
 
 /// Counts the launch records cleared.
@@ -59,32 +60,26 @@ class _Host implements IssueFlowHost {
   void handOver(int sessionId) => handedOver.add(sessionId);
 }
 
-TrustedParty _party(String name) =>
-    TrustedParty(id: name, name: name, url: null, parent: null, verified: true);
-
 CredentialDescriptor _type(String credentialId, {String? issueURL}) =>
     CredentialDescriptor(
       credentialId: credentialId,
       name: credentialId.split(".").last,
-      issuer: _party("Issuer"),
+      issuer: testParty("Issuer"),
       category: "Personal",
       attributes: const [],
       issueURL: issueURL ?? "https://issuer.example/issue",
     );
 
 /// A card from a website, Yivi's own e-mail address, a document.
-final _website = _type("pbdf.gemeente.personalData");
-final _email = _type(
-  "pbdf.sidn-pbdf.email",
-  issueURL: "https://email-issuer.example/issue",
-);
+final _website = _type(pbdfPersonalData);
+final _email = _type(pbdfEmail, issueURL: "https://email-issuer.example/issue");
 final _passport = _type(
   "pbdf.pbdf.passport",
   issueURL: "https://passport-issuer.example/issue",
 );
 
 final _card = testCredential(
-  type: "pbdf.gemeente.personalData",
+  type: pbdfPersonalData,
   hash: "issued",
   name: "Personal data",
 );
@@ -94,7 +89,7 @@ SessionState _issuance(int id, SessionStatus status) => SessionState(
   protocol: "irma",
   type: SessionType.issuance,
   status: status,
-  requestor: _party("Issuer"),
+  requestor: testParty("Issuer"),
   offeredCredentials: [_card],
 );
 
@@ -411,7 +406,7 @@ void main() {
           protocol: "irma",
           type: SessionType.issuance,
           status: SessionStatus.error,
-          requestor: _party("Issuer"),
+          requestor: testParty("Issuer"),
           error: SessionError(errorType: "transport", info: "x"),
         ),
       );
@@ -431,7 +426,7 @@ void main() {
           protocol: "irma",
           type: SessionType.disclosure,
           status: SessionStatus.showPairingCode,
-          requestor: _party("Shop"),
+          requestor: testParty("Shop"),
           pairingCode: "1234",
         ),
       );

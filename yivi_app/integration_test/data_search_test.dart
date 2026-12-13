@@ -110,26 +110,3 @@ Future<void> pressFirstCredentialCard(WidgetTester tester) async {
 /// The number of cards the data tab shows.
 int countCredentialCards(WidgetTester tester) =>
     walletCardCredentialIds(tester).length;
-
-Future<void> pumpFilledAppOnDataPage(
-  WidgetTester tester,
-  IntegrationTestIrmaBinding irmaBinding,
-) async {
-  await pumpAndUnlockApp(
-    tester,
-    irmaBinding.repository,
-    defaultLanguage: Locale("en"),
-  );
-  await fillApp(tester, irmaBinding);
-  await tester.tapAndSettle(find.byKey(const Key("ok_button")));
-  await tester.tapAndSettle(find.byKey(const Key("nav_button_data")));
-}
-
-Future<void> fillApp(
-  WidgetTester tester,
-  IntegrationTestIrmaBinding irmaBinding,
-) async {
-  await issueIrmaTubeMember(tester, irmaBinding);
-  await issueDemoCredentials(tester, irmaBinding);
-  await issueDemoIvidoLogin(tester, irmaBinding);
-}

@@ -8,19 +8,15 @@ import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 import "package:yivi_core/src/screens/data/credential_detail/credential_detail_screen.dart";
 
 import "helpers/credential_factory.dart";
+import "support/ids.dart";
 import "support/onboarding_v2_harness.dart";
+import "support/waits.dart";
+import "support/wallet.dart";
 
 // A credential type the scheme no longer issues (irmago marks it
 // `deprecated` and sends no issue URL): its card can still be shared, but
 // not got again. The card's details say so when the user would want a new
 // one, instead of offering to get it again.
-
-class _FixedOrder extends CredentialOrderController {
-  _FixedOrder(this.items);
-  final List<Credential> items;
-  @override
-  Future<List<Credential>> build() async => items;
-}
 
 const _noLongerIssued =
     "This data is no longer issued, so you cannot renew it. Go to Add data "
@@ -50,7 +46,7 @@ void main() {
       repo: repo,
       overrides: <Override>[
         credentialOrderControllerProvider.overrideWith(
-          () => _FixedOrder([card]),
+          () => FixedOrder([card]),
         ),
       ],
       home: CredentialDetailPane(
@@ -59,10 +55,7 @@ void main() {
         onDeleted: () {},
       ),
     );
-    for (var i = 0; i < 6; i++) {
-      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-      await tester.pump(const Duration(milliseconds: 50));
-    }
+    await pumpRealAsync(tester, rounds: 6);
   }
 
   testWidgets("an expired card that is no longer issued says why it "
@@ -102,7 +95,7 @@ void main() {
     await pump(
       tester,
       testCredential(
-        type: "pbdf.sidn-pbdf.email",
+        type: pbdfEmail,
         hash: "email",
         expiryDate: _inDays(-3),
         issueUrl: "https://example.com/issue",

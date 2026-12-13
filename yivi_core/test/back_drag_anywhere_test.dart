@@ -11,6 +11,8 @@ import "package:yivi_core/src/routing/adaptive_page.dart";
 import "package:yivi_core/src/theme/back_swipe_transitions.dart";
 import "package:yivi_core/src/theme/page_transitions.dart";
 
+import "support/devices.dart";
+
 /// The navigator of the test that runs; a new one per test.
 late GlobalKey<NavigatorState> _navigator;
 
@@ -217,7 +219,7 @@ void main() {
   testWidgets("a step stacked in a sheet on a tablet is taken back from "
       "anywhere in the sheet", (tester) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(1180, 820);
+    tester.view.physicalSize = ipadAirSideways;
     addTearDown(tester.view.reset);
     Page<void> sheet(GoRouterState state, String text) => AdaptivePage<void>(
       key: state.pageKey,

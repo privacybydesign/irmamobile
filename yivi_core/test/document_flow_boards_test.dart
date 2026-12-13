@@ -16,6 +16,7 @@ import "package:yivi_core/src/screens/session/issuance/issuance_permission.dart"
 import "package:yivi_core/src/util/test_detection.dart";
 import "package:yivi_core/src/widgets/feedback/done_check.dart";
 
+import "support/devices.dart";
 import "support/document_screen_host.dart";
 import "support/pump_translated.dart";
 import "support/test_app.dart";
@@ -26,7 +27,6 @@ enum _Ticker { stopped, running }
 /// What an age attribute says about the holder.
 enum _Over { yes, no }
 
-const _phone = Size(390, 844);
 const _dutch = Locale("nl", "NL");
 
 Future<void> _pump(
@@ -38,7 +38,7 @@ Future<void> _pump(
   // The document screens as the sheet shows them; the looping pictures
   // (motion tests) on their own.
   tester.view
-    ..physicalSize = _phone
+    ..physicalSize = iphone14
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
@@ -292,7 +292,7 @@ void main() {
       // The round glass close button of the redesign.
       final close = tester.getRect(find.bySemanticsLabel("Sluit"));
       expect(close.size, const Size(44, 44));
-      expect(close.right, _phone.width - 16);
+      expect(close.right, iphone14.width - 16);
     });
   });
 }

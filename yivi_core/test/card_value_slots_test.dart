@@ -7,6 +7,7 @@ import "package:yivi_core/src/widgets/credential_card/card_art/card_art_support.
 import "package:yivi_core/src/widgets/credential_card/credential_type_thumbnail.dart";
 
 import "helpers/credential_factory.dart";
+import "support/ids.dart";
 
 // The card of a type the user is about to add shows each value as an empty
 // slot with a dashed edge, worked out from the template alone.
@@ -111,7 +112,7 @@ void main() {
     tester,
   ) async {
     final type = CredentialDescriptor(
-      credentialId: "pbdf.gemeente.personalData",
+      credentialId: pbdfPersonalData,
       name: "Persoonsgegevens",
       issuer: TrustedParty(
         id: "gemeente",

@@ -4,6 +4,7 @@ import "package:yivi_core/src/screens/session/requestor/party_hero.dart";
 import "package:yivi_core/src/widgets/credential_card/models/credential_card_status.dart";
 
 import "../../helpers/helpers.dart";
+import "../../helpers/ids.dart";
 import "../../helpers/issuance_helpers.dart";
 import "../../irma_binding.dart";
 import "../disclosure_helpers.dart";
@@ -84,7 +85,7 @@ Future<void> filledNoChoiceMultipleCredsTest(
     tester,
     owned: ["test@example.com"],
     selected: "test@example.com",
-    addable: ["irma-demo.sidn-pbdf.email"],
+    addable: [demoEmail],
   );
 
   // Close it without changing anything.

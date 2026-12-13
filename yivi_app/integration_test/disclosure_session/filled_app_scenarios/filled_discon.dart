@@ -4,6 +4,7 @@ import "package:yivi_core/src/screens/session/requestor/party_hero.dart";
 import "package:yivi_core/src/widgets/credential_card/models/credential_card_status.dart";
 
 import "../../helpers/helpers.dart";
+import "../../helpers/ids.dart";
 import "../../helpers/issuance_helpers.dart";
 import "../../irma_binding.dart";
 import "../disclosure_helpers.dart";
@@ -99,7 +100,7 @@ Future<void> filledDisconTest(
     tester,
     owned: ["test@example.com"],
     selected: "test@example.com",
-    addable: [_email],
+    addable: [demoEmail],
   );
 
   // Leave the choices as they are.
@@ -133,4 +134,3 @@ Future<void> filledDisconTest(
 }
 
 const _idin = "irma-demo.idin.idin";
-const _email = "irma-demo.sidn-pbdf.email";

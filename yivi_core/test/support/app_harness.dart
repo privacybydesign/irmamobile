@@ -15,6 +15,7 @@ import "package:yivi_core/src/providers/preferences_provider.dart";
 import "package:yivi_core/src/providers/rooted_device_detector_provider.dart";
 import "package:yivi_core/yivi_core.dart" show YiviApp;
 
+import "devices.dart";
 import "onboarding_v2_harness.dart";
 import "pump_translated.dart";
 
@@ -79,7 +80,7 @@ class AppHarness {
   }) async {
     tester.view
       ..devicePixelRatio = 1
-      ..physicalSize = const Size(390, 844);
+      ..physicalSize = iphone14;
     addTearDown(tester.view.reset);
     await pumpTranslated(
       tester,

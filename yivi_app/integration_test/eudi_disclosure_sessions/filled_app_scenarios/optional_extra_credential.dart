@@ -101,8 +101,8 @@ Future<void> optionalExtraCredentialTest(
 
   // Two owned email cards; nothing to add for OID4VCI.
   expectOnlyOwnedInSheet(2);
-  expect(sheetOwnedRowsWith("one@example.com"), findsOneWidget);
-  expect(sheetOwnedRowsWith("two@example.com"), findsOneWidget);
+  expect(findSheetOwnedRowShowing("one@example.com"), findsOneWidget);
+  expect(findSheetOwnedRowShowing("two@example.com"), findsOneWidget);
 
   // A tap selects the first, "Choose" shares it.
   await pickOwned(tester, "one@example.com");

@@ -120,14 +120,14 @@ void main() {
       tester,
     ) async {
       await _goToEnterPhoneScreen(tester, irmaBinding);
-      await _stop(tester);
+      await stopAddingInSheet(tester);
     });
 
     testWidgets("closing while entering the code asks, then closes", (
       tester,
     ) async {
       await _goToVerifyCodeScreen(tester, irmaBinding);
-      await _stop(tester);
+      await stopAddingInSheet(tester);
     });
 
     testWidgets("invalid code, can try again", (tester) async {
@@ -186,16 +186,6 @@ Future<void> _enterPhone(
   // The field has focus from the start (the keyboard is up), so the page
   // never settles: pump a while for the button to follow.
   await _pumpFor(tester);
-}
-
-/// Closing the sheet on the step (a drag down on its header: the step has no
-/// close button) asks "Stop adding …?"; stopping closes it.
-Future<void> _stop(WidgetTester tester) async {
-  await dragSheetHeaderDown(tester);
-  // The field keeps its blinking cursor under the question: no settling.
-  await tester.pumpUntilFound(find.byKey(const Key("sheet_stop_confirm")));
-  await tester.tap(find.byKey(const Key("sheet_stop_confirm")));
-  await tester.waitUntilDisappeared(_sheet);
 }
 
 Future<void> _goToEnterPhoneScreen(

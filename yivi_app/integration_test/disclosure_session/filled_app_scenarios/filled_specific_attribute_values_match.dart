@@ -37,10 +37,10 @@ Future<void> filledSpecificAttributeValuesMatchTest(
   expect(findEmptySpot(0), findsNothing);
   // The e-mail address in the app has another domain: its row says what is
   // in the app and what is asked.
-  expect(findNotCounted(1), findsOneWidget);
+  expect(findEmptySpot(1), findsOneWidget);
   expect(
     find.descendant(
-      of: findNotCounted(1),
+      of: findEmptySpot(1),
       matching: find.textContaining("In your app:"),
     ),
     findsOneWidget,
@@ -55,10 +55,10 @@ Future<void> filledSpecificAttributeValuesMatchTest(
 
   // Still a card with another value: the row stays to do.
   await tester.pumpAndSettle();
-  expect(findNotCounted(1), findsOneWidget);
+  expect(findEmptySpot(1), findsOneWidget);
   expect(
     find.descendant(
-      of: findNotCounted(1),
+      of: findEmptySpot(1),
       matching: find.textContaining("In your app:"),
     ),
     findsOneWidget,
@@ -70,7 +70,7 @@ Future<void> filledSpecificAttributeValuesMatchTest(
     "irma-demo.sidn-pbdf.email.domain": "test.com",
   });
   await expectAddedInPlace(tester, 1);
-  expect(findNotCounted(1), findsNothing);
+  expect(findEmptySpot(1), findsNothing);
   await toOverview(tester);
   expect(find.byType(PartyHero), findsOneWidget);
 

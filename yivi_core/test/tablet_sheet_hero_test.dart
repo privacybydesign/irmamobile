@@ -2,13 +2,14 @@ import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/widgets/sheet/sheet.dart";
 
+import "support/devices.dart";
 import "support/pump_translated.dart";
 import "support/test_app.dart";
 
 void main() {
   for (final (name, size) in [
-    ("phone", const Size(390, 844)),
-    ("tablet", const Size(1180, 820)),
+    ("phone", iphone14),
+    ("tablet", ipadAirSideways),
   ]) {
     testWidgets("$name: a hero flies into the sheet", (tester) async {
       tester.view.devicePixelRatio = 1;

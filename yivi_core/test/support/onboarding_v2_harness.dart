@@ -19,6 +19,7 @@ import "package:yivi_core/src/theme/theme.dart";
 
 import "pump_translated.dart";
 import "test_app.dart";
+import "waits.dart";
 
 /// A bridge that records what the app sends and lets a test answer it.
 class RecordingBridge extends IrmaBridge {
@@ -52,10 +53,8 @@ Future<IrmaPreferences> freshPreferences() async {
 
 /// Lets writes to the preference store finish; they run on the real event loop
 /// rather than the test's fake clock.
-Future<void> settle(WidgetTester tester) async {
-  await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-  await tester.pump(const Duration(milliseconds: 100));
-}
+Future<void> settle(WidgetTester tester) =>
+    pumpRealAsync(tester, rounds: 1, step: const Duration(milliseconds: 100));
 
 Widget _app({
   required IrmaRepository repo,
@@ -101,17 +100,20 @@ Future<void> pumpHome(
 );
 
 /// Pumps [routes] and returns the router, so a test can read the location.
+/// A test that builds its own [router] passes that instead.
 Future<GoRouter> pumpRoutes(
   WidgetTester tester, {
   required IrmaRepository repo,
-  required List<RouteBase> routes,
-  required String initialLocation,
+  List<RouteBase> routes = const [],
+  String? initialLocation,
+  GoRouter? router,
   List<Override> overrides = const [],
   List<NavigatorObserver> observers = const [],
   Locale locale = const Locale("en", "US"),
   TransitionBuilder? appBuilder,
 }) async {
-  final router = GoRouter(
+  assert((router == null) != routes.isEmpty, "routes or a router, not both");
+  router ??= GoRouter(
     initialLocation: initialLocation,
     routes: routes,
     observers: observers,

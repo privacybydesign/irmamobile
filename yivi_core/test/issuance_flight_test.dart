@@ -13,21 +13,14 @@ import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_a
 import "package:yivi_core/src/widgets/flight/flight.dart";
 
 import "helpers/credential_factory.dart";
+import "support/ids.dart";
 import "support/onboarding_v2_harness.dart";
+import "support/wallet.dart";
 
-class _FixedOrder extends CredentialOrderController {
-  _FixedOrder(this.items);
-
-  final List<Credential> items;
-
-  @override
-  Future<List<Credential>> build() async => items;
-}
-
-final _received = testCredential(type: "pbdf.sidn-pbdf.email", hash: "new");
+final _received = testCredential(type: pbdfEmail, hash: "new");
 final _older = [
-  testCredential(type: "pbdf.gemeente.personalData", hash: "old1"),
-  testCredential(type: "pbdf.sidn-pbdf.mobilenumber", hash: "old2"),
+  testCredential(type: pbdfPersonalData, hash: "old1"),
+  testCredential(type: pbdfMobile, hash: "old2"),
 ];
 
 void main() {
@@ -66,7 +59,7 @@ void main() {
           (ref) => Stream.value((credentials: wallet, problematic: [])),
         ),
         credentialOrderControllerProvider.overrideWith(
-          () => _FixedOrder(wallet),
+          () => FixedOrder(wallet),
         ),
       ],
       home: Builder(
@@ -293,7 +286,7 @@ void main() {
       repo: repo,
       overrides: [
         credentialOrderControllerProvider.overrideWith(
-          () => _FixedOrder(const []),
+          () => FixedOrder(const []),
         ),
       ],
       home: IssuanceSuccessScreen(

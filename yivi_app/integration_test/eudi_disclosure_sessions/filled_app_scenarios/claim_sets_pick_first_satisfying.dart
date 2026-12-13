@@ -81,7 +81,7 @@ Future<void> claimSetsPickFirstSatisfyingTest(
   await openChangePage(tester);
   expect(findCredentialCards(skipOffstage: false), findsOneWidget);
 
-  await tapChangeChoicesButton(tester);
+  await changeChoice(tester, 0);
 
   // Two owned (matching emails), in irmago's order (newest first), and
   // nothing to add.

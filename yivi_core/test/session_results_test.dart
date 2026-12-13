@@ -1,12 +1,8 @@
 import "package:flutter_riverpod/misc.dart" show Override;
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
-import "package:shared_preferences/shared_preferences.dart";
-import "package:yivi_core/src/data/irma_bridge.dart";
-import "package:yivi_core/src/data/irma_preferences.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/models/credential.dart";
-import "package:yivi_core/src/models/event.dart";
 import "package:yivi_core/src/models/log_entry.dart";
 import "package:yivi_core/src/models/return_url.dart";
 import "package:yivi_core/src/models/session_state.dart";
@@ -26,17 +22,16 @@ import "package:yivi_core/src/screens/session/result/issuance_success_screen.dar
 import "package:yivi_core/src/screens/session/session_screen.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
 
+import "helpers/credential_factory.dart";
 import "missing_data_fixtures.dart";
+import "support/devices.dart";
+import "support/onboarding_v2_harness.dart";
 import "support/pump_translated.dart";
 import "support/test_app.dart";
+import "support/wallet.dart";
 
 // The screens at the end of a session: cards added (also inside a
 // request), shared, the call screen and the pairing code.
-
-class _SilentBridge extends IrmaBridge {
-  @override
-  void dispatch(Event event) {}
-}
 
 /// The big cards of the done screen's pile (the small ones are 58 wide).
 final _bigCards = find.byWidgetPredicate(
@@ -51,22 +46,13 @@ Finder _smallCards() => find.descendant(
 
 /// The repository and preferences a whole [SessionScreen] needs.
 Future<List<Override>> _app() async {
-  SharedPreferences.setMockInitialValues({});
-  final prefs = await IrmaPreferences.fromInstance(
-    mostRecentTermsUrlNl: "",
-    mostRecentTermsUrlEn: "",
-  );
-  final repo = IrmaRepository(client: _SilentBridge(), preferences: prefs);
+  final prefs = await freshPreferences();
+  final repo = IrmaRepository(client: RecordingBridge(), preferences: prefs);
   addTearDown(repo.close);
   return [
     preferencesProvider.overrideWithValue(prefs),
     irmaRepositoryProvider.overrideWithValue(repo),
   ];
-}
-
-class _EmptyWallet extends CredentialOrderController {
-  @override
-  Future<List<Credential>> build() async => const [];
 }
 
 Attribute _value(String path, String name, String value) => Attribute(
@@ -103,7 +89,7 @@ Future<void> _pump(
     testApp(
       home,
       overrides: [
-        credentialOrderControllerProvider.overrideWith(_EmptyWallet.new),
+        credentialOrderControllerProvider.overrideWith(FixedOrder.new),
         ...overrides,
       ],
     ),
@@ -121,7 +107,7 @@ void main() {
       await _pump(
         tester,
         IssuanceSuccessScreen(
-          credentials: [testCredential("email")],
+          credentials: [missingDataCredential("email")],
           onDismiss: () {},
         ),
       );
@@ -136,7 +122,7 @@ void main() {
       await _pump(
         tester,
         IssuanceSuccessScreen(
-          credentials: [testCredential("a"), testCredential("b")],
+          credentials: [missingDataCredential("a"), missingDataCredential("b")],
           onDismiss: () {},
         ),
       );
@@ -157,7 +143,9 @@ void main() {
           tester,
           IssuanceSuccessScreen(
             key: ValueKey(n),
-            credentials: [for (var i = 0; i < n; i++) testCredential("c$i")],
+            credentials: [
+              for (var i = 0; i < n; i++) missingDataCredential("c$i"),
+            ],
             onDismiss: () {},
           ),
         );
@@ -186,13 +174,13 @@ void main() {
       // An iPhone Duo unfolded, held sideways: the control bar at the right.
       tester.view
         ..devicePixelRatio = 1
-        ..physicalSize = const Size(951, 669)
-        ..padding = const FakeViewPadding(right: 84, bottom: 34);
+        ..physicalSize = unfoldedSideways
+        ..padding = unfoldedSidewaysInsets;
       addTearDown(tester.view.reset);
       await _pump(
         tester,
         IssuanceSuccessScreen(
-          credentials: [testCredential("a"), testCredential("b")],
+          credentials: [missingDataCredential("a"), missingDataCredential("b")],
           onDismiss: () {},
         ),
       );
@@ -218,7 +206,7 @@ void main() {
       await _pump(
         tester,
         IssuanceSuccessScreen(
-          credentials: [testCredential("email")],
+          credentials: [missingDataCredential("email")],
           backTo: "Webshop",
           onDismiss: () => dismissed++,
         ),
@@ -251,7 +239,7 @@ void main() {
                 type: SessionType.issuance,
                 status: SessionStatus.success,
                 requestor: testParty("Issuer"),
-                offeredCredentials: [testCredential("email")],
+                offeredCredentials: [missingDataCredential("email")],
               ),
             ),
           ),
@@ -334,7 +322,7 @@ void main() {
       await pump(
         tester,
         shared: [email],
-        received: [testCredential("diploma")],
+        received: [missingDataCredential("diploma")],
       );
       expect(
         find.textContaining(

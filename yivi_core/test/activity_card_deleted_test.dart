@@ -1,7 +1,6 @@
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
-import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/log_entry.dart";
 import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 import "package:yivi_core/src/screens/activity/widgets/activity_card.dart";
@@ -12,14 +11,11 @@ import "package:yivi_core/src/widgets/surfaces/party_avatar.dart";
 import "helpers/credential_factory.dart";
 import "support/onboarding_v2_harness.dart";
 
-TrustedParty _party(String name) =>
-    TrustedParty(id: name, name: name, url: null, parent: null, verified: true);
-
 LogCredential _credential(String name) => LogCredential(
   credentialId: "pbdf.sidn-pbdf.$name",
   formats: const [CredentialFormat.idemix],
   name: name,
-  issuer: _party("Issuer"),
+  issuer: testParty("Issuer"),
   attributes: [stringAttr(name, "$name value")],
   revoked: false,
   revocationSupported: false,

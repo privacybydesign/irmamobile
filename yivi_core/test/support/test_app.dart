@@ -42,6 +42,13 @@ Widget testApp(
   ),
 );
 
+/// [testApp] around [child] on a page.
+Widget scaffoldTestApp(Widget child) => testApp(Scaffold(body: child));
+
+/// [testApp] around [child] on a page that scrolls.
+Widget scrollingTestApp(Widget child) =>
+    testApp(Scaffold(body: SingleChildScrollView(child: child)));
+
 /// Sets the test view to [size] at pixel ratio 1, resets it after the test,
 /// and pumps [testApp] until the locale files have loaded.
 Future<void> pumpTestApp(

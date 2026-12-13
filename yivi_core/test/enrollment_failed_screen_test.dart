@@ -4,6 +4,7 @@ import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/models/session.dart";
 import "package:yivi_core/src/screens/enrollment/enrollment_failed_screen.dart";
 
+import "support/devices.dart";
 import "support/onboarding_v2_harness.dart";
 
 void main() {
@@ -19,7 +20,7 @@ void main() {
 
   Future<void> pumpFailed(WidgetTester tester, SessionError error) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = iphone14;
     addTearDown(tester.view.reset);
     await pumpHome(
       tester,

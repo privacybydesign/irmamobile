@@ -1,23 +1,20 @@
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
-import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/credential_store.dart";
 import "package:yivi_core/src/screens/add_data/add_data_details_content.dart";
 import "package:yivi_core/src/screens/add_data/details_info.dart";
 import "package:yivi_core/src/widgets/credential_card/credential_type_thumbnail.dart";
 
 import "helpers/credential_factory.dart";
+import "support/ids.dart";
 import "support/pump_translated.dart";
 import "support/test_app.dart";
-
-TrustedParty _party(String name) =>
-    TrustedParty(id: name, name: name, url: null, parent: null, verified: true);
 
 CredentialDescriptor _type(String id, String name, List<String> attributes) =>
     CredentialDescriptor(
       credentialId: id,
       name: name,
-      issuer: _party("Yivi"),
+      issuer: testParty("Yivi"),
       category: "Personal",
       attributes: [for (final a in attributes) stringAttr(a, null)],
       issueURL: null,
@@ -73,7 +70,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  final email = _type("pbdf.sidn-pbdf.email", "Email address", [
+  final email = _type(pbdfEmail, "Email address", [
     "Email address",
     "Email domain name",
   ]);
@@ -183,7 +180,7 @@ void main() {
   ) async {
     await pump(
       tester,
-      _type("pbdf.sidn-pbdf.email", "Email address", const []),
+      _type(pbdfEmail, "Email address", const []),
       faq: _emailFaq,
     );
     final block = find.byKey(const Key("add_data_you_get"));

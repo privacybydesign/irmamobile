@@ -5,22 +5,13 @@ import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
-import "package:shared_preferences/shared_preferences.dart";
-import "package:yivi_core/src/data/irma_bridge.dart";
-import "package:yivi_core/src/data/irma_preferences.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/models/enrollment_events.dart";
-import "package:yivi_core/src/models/event.dart";
 import "package:yivi_core/src/providers/app_effects.dart";
 import "package:yivi_core/src/providers/irma_repository_provider.dart";
 import "package:yivi_core/src/widgets/input/idle_use_listener.dart";
 
-class _FakeBridge extends IrmaBridge {
-  @override
-  void dispatch(Event event) {}
-
-  void receive(Event event) => addEvent(event);
-}
+import "support/onboarding_v2_harness.dart";
 
 /// A phone put down unlocked with Yivi open must not stay open for as long as
 /// the screen stays on.
@@ -37,16 +28,12 @@ void main() {
     bool enrolled = true,
     Widget child = const SizedBox.expand(),
   }) async {
-    final bridge = _FakeBridge();
-    SharedPreferences.setMockInitialValues({});
+    final bridge = RecordingBridge();
     final repo = IrmaRepository(
       client: bridge,
-      preferences: await IrmaPreferences.fromInstance(
-        mostRecentTermsUrlNl: "",
-        mostRecentTermsUrlEn: "",
-      ),
+      preferences: await freshPreferences(),
     );
-    bridge.receive(
+    bridge.deliver(
       EnrollmentStatusEvent(
         enrolledSchemeManagerIds: enrolled ? ["pbdf"] : [],
         unenrolledSchemeManagerIds: enrolled ? [] : ["pbdf"],

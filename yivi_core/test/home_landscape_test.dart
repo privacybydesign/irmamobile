@@ -23,7 +23,10 @@ import "package:yivi_core/src/widgets/credential_card/card_attribute_list.dart";
 import "package:yivi_core/src/widgets/input/search_input.dart";
 
 import "helpers/credential_factory.dart";
+import "support/devices.dart";
+import "support/ids.dart";
 import "support/onboarding_v2_harness.dart";
+import "support/platform.dart";
 
 class _Bridge extends RecordingBridge {
   void send(Event event) => addEvent(event);
@@ -45,31 +48,12 @@ class _FixedOrder extends CredentialOrderController {
 }
 
 final _wallet = [
-  testCredential(type: "pbdf.gemeente.personalData", hash: "personal"),
+  testCredential(type: pbdfPersonalData, hash: "personal"),
   testCredential(type: "pbdf.gemeente.address", hash: "address"),
-  testCredential(type: "pbdf.sidn-pbdf.email", hash: "email"),
+  testCredential(type: pbdfEmail, hash: "email"),
 ];
 
 // An iPhone 17 Pro on its side and upright, and an iPad.
-const _side = Size(874, 402);
-const _sideInsets = FakeViewPadding(left: 62, right: 62, bottom: 21);
-const _upright = Size(390, 844);
-const _uprightInsets = FakeViewPadding(top: 62, bottom: 34);
-const _tablet = Size(1180, 820);
-
-/// An iPhone or iPad: the floating rail and sidebar.
-void iosTest(String description, WidgetTesterCallback body) => testWidgets(
-  description,
-  body,
-  variant: TargetPlatformVariant.only(TargetPlatform.iOS),
-);
-
-/// Android: the docked rail and sidebar.
-void androidTest(String description, WidgetTesterCallback body) => testWidgets(
-  description,
-  body,
-  variant: TargetPlatformVariant.only(TargetPlatform.android),
-);
 
 void main() {
   late IrmaRepository repo;
@@ -107,8 +91,8 @@ void main() {
   /// routing.dart.
   Future<GoRouter> pump(
     WidgetTester tester, {
-    Size view = _side,
-    FakeViewPadding insets = _sideInsets,
+    Size view = iphone16ProSideways,
+    FakeViewPadding insets = iphoneSidewaysInsets,
   }) async {
     size(tester, view, insets);
     addTearDown(tester.view.reset);
@@ -222,13 +206,13 @@ void main() {
     iosTest("upright on iOS: the bar floats, with Scan beside it", (
       tester,
     ) async {
-      await pump(tester, view: _upright, insets: _uprightInsets);
+      await pump(tester, view: iphone14, insets: iphoneUprightInsets);
       final bar = tester.getRect(find.byType(HomeTabBar));
       final capsule = tester.getRect(find.byKey(const Key("nav_tab_capsule")));
       final scan = tester.getRect(find.byKey(const Key("nav_button_scanner")));
       expect(bar.left, 21);
-      expect(bar.right, _upright.width - 21);
-      expect(bar.bottom, _upright.height - 21);
+      expect(bar.right, iphone14.width - 21);
+      expect(bar.bottom, iphone14.height - 21);
       expect(bar.height, HomeTabBar.floatingHeight);
       expect(HomeTabBar.floatingHeight, 62);
       // The capsule holds the tabs; Scan on its own at the right, 10 away.
@@ -246,12 +230,12 @@ void main() {
 
     androidTest("upright on Android: the bar docked under the buttons, the "
         "line under the tab picked", (tester) async {
-      await pump(tester, view: _upright, insets: _uprightInsets);
+      await pump(tester, view: iphone14, insets: iphoneUprightInsets);
       final bar = tester.getRect(find.byType(HomeTabBar));
       expect(bar.left, 0);
-      expect(bar.right, _upright.width);
-      expect(bar.bottom, _upright.height);
-      expect(bar.height, HomeTabBar.dockedHeight + _uprightInsets.bottom);
+      expect(bar.right, iphone14.width);
+      expect(bar.bottom, iphone14.height);
+      expect(bar.height, HomeTabBar.dockedHeight + iphoneUprightInsets.bottom);
       // The frosted band behind the system's buttons stays away.
       expect(HomeNavigation.bottomBarShown.value, isTrue);
 
@@ -281,7 +265,7 @@ void main() {
 
     iosTest("upright: the tab bar stays the same bar to and from Data, so "
         "its platter slides there", (tester) async {
-      await pump(tester, view: _upright, insets: _uprightInsets);
+      await pump(tester, view: iphone14, insets: iphoneUprightInsets);
       final bar = tester.state(find.byType(HomeTabBar));
       final platter = find.byKey(const Key("nav_tab_platter"));
       double icon(String tab) => tester
@@ -314,7 +298,7 @@ void main() {
 
     iosTest("upright: sliding a finger along the tabs picks the one it lets "
         "go on, without haptics, also from above the bar", (tester) async {
-      await pump(tester, view: _upright, insets: _uprightInsets);
+      await pump(tester, view: iphone14, insets: iphoneUprightInsets);
       final ticks = <MethodCall>[];
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         SystemChannels.platform,
@@ -355,7 +339,7 @@ void main() {
 
     iosTest("upright on iOS: every tab but Activity has a filled icon, the "
         "open one only its colour", (tester) async {
-      await pump(tester, view: _upright, insets: _uprightInsets);
+      await pump(tester, view: iphone14, insets: iphoneUprightInsets);
       Finder glyph(String tab, Type type) => find.descendant(
         of: find.byKey(Key("nav_button_$tab")),
         matching: find.byType(type),
@@ -377,7 +361,7 @@ void main() {
 
     iosTest("upright on iOS: the platter is under the open tab, clear of "
         "the other labels", (tester) async {
-      await pump(tester, view: _upright, insets: _uprightInsets);
+      await pump(tester, view: iphone14, insets: iphoneUprightInsets);
       final platter = find.byKey(const Key("nav_tab_platter"));
       Rect part(String tab, Type type) => tester.getRect(
         find.descendant(
@@ -414,7 +398,7 @@ void main() {
 
     iosTest("upright on iOS: the drop shows while a finger is down and is "
         "gone once it settled", (tester) async {
-      await pump(tester, view: _upright, insets: _uprightInsets);
+      await pump(tester, view: iphone14, insets: iphoneUprightInsets);
       final glass = find.descendant(
         of: find.byType(HomeTabBar),
         matching: find.byType(BackdropFilter),
@@ -449,7 +433,7 @@ void main() {
 
     iosTest("upright on iOS: a finger past More stretches the drop, never "
         "the bar", (tester) async {
-      await pump(tester, view: _upright, insets: _uprightInsets);
+      await pump(tester, view: iphone14, insets: iphoneUprightInsets);
       final capsule = find.byKey(const Key("nav_tab_capsule"));
       final rest = tester.getRect(capsule);
       Offset at(String tab) =>
@@ -479,7 +463,7 @@ void main() {
 
     iosTest("upright on iOS: a tab tapped far away: the drop glides there "
         "still swollen and shrinks back once it has arrived", (tester) async {
-      await pump(tester, view: _upright, insets: _uprightInsets);
+      await pump(tester, view: iphone14, insets: iphoneUprightInsets);
       final platter = find.byKey(const Key("nav_tab_platter"));
       double flat() => tester
           .widget<Opacity>(
@@ -511,7 +495,7 @@ void main() {
         "held, the lens goes to its tab, picked only as it lets go", (
       tester,
     ) async {
-      await pump(tester, view: _upright, insets: _uprightInsets);
+      await pump(tester, view: iphone14, insets: iphoneUprightInsets);
       final platter = find.byKey(const Key("nav_tab_platter"));
       double flat() => tester
           .widget<Opacity>(
@@ -550,7 +534,7 @@ void main() {
 
     iosTest("upright on iOS: landing, the lens squishes from its back and "
         "settles into the platter", (tester) async {
-      await pump(tester, view: _upright, insets: _uprightInsets);
+      await pump(tester, view: iphone14, insets: iphoneUprightInsets);
       final platter = find.byKey(const Key("nav_tab_platter"));
       double icon(String tab) => tester
           .getCenter(
@@ -587,7 +571,7 @@ void main() {
     iosTest("upright on iOS: Scan stays tappable beside the bar", (
       tester,
     ) async {
-      await pump(tester, view: _upright, insets: _uprightInsets);
+      await pump(tester, view: iphone14, insets: iphoneUprightInsets);
       final scan = find.byKey(const Key("nav_button_scanner"));
       final hit = tester.hitTestOnBinding(tester.getCenter(scan));
       final button = tester.renderObject(scan);
@@ -601,7 +585,7 @@ void main() {
       addTearDown(
         tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
       );
-      await pump(tester, view: _upright, insets: _uprightInsets);
+      await pump(tester, view: iphone14, insets: iphoneUprightInsets);
       final platter = find.byKey(const Key("nav_tab_platter"));
       double icon(String tab) => tester
           .getCenter(
@@ -642,7 +626,7 @@ void main() {
     });
 
     iosTest("upright: the tab bar, no rail", (tester) async {
-      await pump(tester, view: _upright, insets: _uprightInsets);
+      await pump(tester, view: iphone14, insets: iphoneUprightInsets);
       expect(find.byType(HomeTabBar), findsOneWidget);
       expect(find.byType(HomeRail), findsNothing);
     });
@@ -772,8 +756,8 @@ void main() {
       // An iPhone Duo unfolded, held sideways: the control bar at the right.
       await pump(
         tester,
-        view: const Size(951, 669),
-        insets: const FakeViewPadding(right: 84, bottom: 34),
+        view: unfoldedSideways,
+        insets: unfoldedSidewaysInsets,
       );
       final art = find.descendant(
         of: find.byKey(const Key("credential_detail_pane_personal")),
@@ -868,7 +852,7 @@ void main() {
     iosTest("on a tablet the open card slides out of the stack too", (
       tester,
     ) async {
-      await pump(tester, view: _tablet, insets: FakeViewPadding.zero);
+      await pump(tester, view: ipadAirSideways, insets: FakeViewPadding.zero);
       // By the centre: the open card also tilts a little.
       double left(String hash) => tester.getCenter(tile(hash)).dx;
       expect(left("personal") - left("address"), closeTo(16, 0.5));
@@ -877,7 +861,7 @@ void main() {
     iosTest("a tablet under 1300 has the rail, the details the room", (
       tester,
     ) async {
-      await pump(tester, view: _tablet, insets: FakeViewPadding.zero);
+      await pump(tester, view: ipadAirSideways, insets: FakeViewPadding.zero);
       expect(find.byType(HomeRail), findsOneWidget);
       expect(find.byType(HomeSidebar), findsNothing);
       final pane = tester.getRect(
@@ -905,14 +889,14 @@ void main() {
       (tester) async {
         final router = await pump(
           tester,
-          view: _upright,
-          insets: _uprightInsets,
+          view: iphone14,
+          insets: iphoneUprightInsets,
         );
         await tapCard(tester, "address");
         expect(location(router), "/home");
         expect(find.byType(CredentialDetailScreen), findsOneWidget);
 
-        size(tester, _side, _sideInsets);
+        size(tester, iphone16ProSideways, iphoneSidewaysInsets);
         await tester.pump();
         await tester.pump();
         await tester.pumpAndSettle();
@@ -931,7 +915,7 @@ void main() {
         );
 
         // Upright again: the list, not the card open again.
-        size(tester, _upright, _uprightInsets);
+        size(tester, iphone14, iphoneUprightInsets);
         await tester.pump();
         await tester.pump();
         await tester.pumpAndSettle();
@@ -946,7 +930,7 @@ void main() {
       await tapCard(tester, "email");
       expect(container(tester).read(selectedCardProvider), "email");
 
-      size(tester, _upright, _uprightInsets);
+      size(tester, iphone14, iphoneUprightInsets);
       await tester.pump();
       await tester.pump();
       await tester.pumpAndSettle();
@@ -957,12 +941,16 @@ void main() {
     iosTest("Instellingen open upright moves into the More pane", (
       tester,
     ) async {
-      final router = await pump(tester, view: _upright, insets: _uprightInsets);
+      final router = await pump(
+        tester,
+        view: iphone14,
+        insets: iphoneUprightInsets,
+      );
       router.go("/home/settings");
       await tester.pumpAndSettle();
       expect(find.byType(SettingsScreen), findsOneWidget);
 
-      size(tester, _side, _sideInsets);
+      size(tester, iphone16ProSideways, iphoneSidewaysInsets);
       await tester.pump();
       await tester.pump();
       await tester.pumpAndSettle();

@@ -15,11 +15,14 @@ import "package:yivi_core/src/screens/notifications/widgets/notification_card.da
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
 
 import "helpers/credential_factory.dart";
+import "support/devices.dart";
+import "support/ids.dart";
 import "support/onboarding_v2_harness.dart";
+import "support/platform.dart";
 
 /// A card that expires in three days: "expiring soon", drawn as it is.
 Credential _expiringSoon() => testCredential(
-  type: "pbdf.sidn-pbdf.email",
+  type: pbdfEmail,
   hash: "soon",
   name: "Email address",
   expiryDate:
@@ -33,15 +36,6 @@ Credential _expired() => testCredential(
   hash: "gone",
   name: "Address",
   expiryDate: DateTime(2020).millisecondsSinceEpoch ~/ 1000,
-);
-
-const _upright = Size(390, 844);
-const _uprightInsets = FakeViewPadding(top: 62, bottom: 34);
-
-void iosTest(String description, WidgetTesterCallback body) => testWidgets(
-  description,
-  body,
-  variant: TargetPlatformVariant.only(TargetPlatform.iOS),
 );
 
 void main() {
@@ -70,9 +64,9 @@ void main() {
   Future<void> pump(WidgetTester tester) async {
     tester.view
       ..devicePixelRatio = 1
-      ..physicalSize = _upright
-      ..padding = _uprightInsets
-      ..viewPadding = _uprightInsets;
+      ..physicalSize = iphone14
+      ..padding = iphoneUprightInsets
+      ..viewPadding = iphoneUprightInsets;
     addTearDown(tester.view.reset);
     bridge.deliver(
       CredentialsEvent(credentials: [_expiringSoon(), _expired()]),

@@ -17,8 +17,6 @@ import "support/test_app.dart";
 const _png =
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC";
 
-Widget _wrap(Widget child) => testApp(Scaffold(body: child));
-
 Attribute _photo(String base64Image, {String? mimeType}) => Attribute(
   claimPath: ["photo"],
   displayName: "Pasfoto",
@@ -38,7 +36,10 @@ void main() {
     testWidgets("renders nothing for an image attribute holding $name", (
       tester,
     ) async {
-      await pumpTranslated(tester, _wrap(CardAttributeList([_photo(value)])));
+      await pumpTranslated(
+        tester,
+        scaffoldTestApp(CardAttributeList([_photo(value)])),
+      );
 
       expect(tester.takeException(), isNull);
       expect(find.byType(Image), findsNothing);
@@ -51,7 +52,7 @@ void main() {
   ) async {
     await pumpTranslated(
       tester,
-      _wrap(
+      scaffoldTestApp(
         CardAttributeList([
           _photo(base64Encode(utf8.encode("definitely not a PNG"))),
         ]),
@@ -66,7 +67,10 @@ void main() {
   });
 
   testWidgets("still renders a valid image", (tester) async {
-    await pumpTranslated(tester, _wrap(CardAttributeList([_photo(_png)])));
+    await pumpTranslated(
+      tester,
+      scaffoldTestApp(CardAttributeList([_photo(_png)])),
+    );
 
     expect(tester.takeException(), isNull);
     expect(find.byType(Image), findsOneWidget);
@@ -79,7 +83,7 @@ void main() {
         '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="red"/></svg>';
     await pumpTranslated(
       tester,
-      _wrap(
+      scaffoldTestApp(
         CardAttributeList([
           _photo(base64Encode(utf8.encode(svg)), mimeType: "image/svg+xml"),
         ]),
@@ -96,7 +100,7 @@ void main() {
   ) async {
     await pumpTranslated(
       tester,
-      _wrap(CardAttributeList([_photo(_png, mimeType: "image/png")])),
+      scaffoldTestApp(CardAttributeList([_photo(_png, mimeType: "image/png")])),
     );
 
     expect(find.byType(Image), findsOneWidget);

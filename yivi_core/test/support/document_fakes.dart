@@ -63,20 +63,6 @@ class AnnouncingPassportIssuer implements PassportIssuer {
       throw UnimplementedError();
 }
 
-/// Announcing issuer whose issuance call fails with [message], so the flow
-/// reaches the issuance error screen with face verification active.
-class FailingIssuanceIssuer extends AnnouncingPassportIssuer {
-  FailingIssuanceIssuer(this.message);
-
-  final String message;
-
-  @override
-  Future<IrmaSessionPointer> startIrmaIssuanceSession(
-    RawDocumentData documentDataResult,
-    DocumentType docType,
-  ) async => throw Exception(message);
-}
-
 /// An issuer that is still being contacted: the loader stays up.
 class WaitingIssuanceIssuer extends AnnouncingPassportIssuer {
   @override
@@ -146,16 +132,6 @@ abstract class TestPassportReader extends DocumentReader<PassportData> {
 
   @override
   void reset() {}
-}
-
-/// Reader that never produces a document, so the flow fails at the issuer
-/// before the chip is read.
-class PendingPassportReader extends TestPassportReader {
-  @override
-  Future<(PassportData, RawDocumentData)?> readDocument({
-    required IosNfcMessageMapper iosNfcMessages,
-    NonceAndSessionId? activeAuthenticationParams,
-  }) async => null;
 }
 
 /// Reader that completes the readout, so the flow continues into the intro

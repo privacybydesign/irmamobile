@@ -26,6 +26,8 @@ import "package:yivi_core/src/providers/ocr_processor_provider.dart";
 import "package:yivi_core/src/providers/preferences_provider.dart";
 import "package:yivi_core/src/providers/rooted_device_detector_provider.dart";
 import "package:yivi_core/src/providers/wallet_cards_provider.dart";
+import "package:yivi_core/src/screens/activity/activity_detail_screen.dart";
+import "package:yivi_core/src/screens/activity/widgets/activity_card.dart";
 import "package:yivi_core/src/screens/activity/widgets/activity_detail_parts.dart";
 import "package:yivi_core/src/screens/add_data/add_data_details_content.dart";
 import "package:yivi_core/src/screens/data/credential_detail/credential_detail_screen.dart";
@@ -1530,3 +1532,29 @@ Finder findActivityOfKind(String kind) => find.byWidgetPredicate(
       w.data == null &&
       (w.textSpan?.toPlainText() ?? "").startsWith(kind),
 );
+
+/// Navigates to the Activity tab and opens the most recent activity entry.
+Future<void> navigateToLatestActivity(WidgetTester tester) async {
+  expect(find.byKey(const Key("nav_button_activity")), findsOneWidget);
+
+  await tester.tap(
+    find.byKey(const Key("nav_button_activity"), skipOffstage: false),
+  );
+  await tester.pump(const Duration(seconds: 1));
+
+  // Tap the top activity card
+  await tester.tapAndSettle(
+    find.byType(ActivityCard, skipOffstage: false).at(0),
+  );
+  expect(find.byType(ActivityDetailsScreen), findsOneWidget);
+}
+
+/// Closing the add-data sheet on a step (a drag down on its header: the step
+/// has no close button) asks "Stop adding …?"; stopping closes it.
+Future<void> stopAddingInSheet(WidgetTester tester) async {
+  await dragSheetHeaderDown(tester);
+  // The field keeps its blinking cursor under the question: no settling.
+  await tester.pumpUntilFound(find.byKey(const Key("sheet_stop_confirm")));
+  await tester.tap(find.byKey(const Key("sheet_stop_confirm")));
+  await tester.waitUntilDisappeared(find.byKey(const Key("add_data_sheet")));
+}

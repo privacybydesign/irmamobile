@@ -7,6 +7,7 @@ import "package:yivi_core/src/screens/session/result/issuance_success_screen.dar
 import "package:yivi_core/src/widgets/credential_card/card_attribute_list.dart";
 
 import "helpers/helpers.dart";
+import "helpers/ids.dart";
 import "helpers/issuance_helpers.dart";
 import "irma_binding.dart";
 import "util.dart";
@@ -53,14 +54,8 @@ void main() {
       await tester.tapAndSettle(find.byKey(const Key("nav_button_data")));
 
       // Expect one card for the credential and open its detail view
-      expect(
-        findWalletCards("irma-demo.gemeente.personalData"),
-        findsOneWidget,
-      );
-      await navigateToCredentialDetailsPage(
-        tester,
-        "irma-demo.gemeente.personalData",
-      );
+      expect(findWalletCards(demoPersonalData), findsOneWidget);
+      await navigateToCredentialDetailsPage(tester, demoPersonalData);
 
       // Expect the card's details
       expect(
@@ -118,9 +113,8 @@ void main() {
       await tester.tapAndSettle(find.byKey(const Key("nav_button_data")));
 
       // Expect one email card, and open it.
-      const emailCredId = "irma-demo.sidn-pbdf.email";
-      expect(findWalletCards(emailCredId), findsOneWidget);
-      await navigateToCredentialDetailsPage(tester, emailCredId);
+      expect(findWalletCards(demoEmail), findsOneWidget);
+      await navigateToCredentialDetailsPage(tester, demoEmail);
 
       // Expect the card to have the correct content
       Future<void> evaluateIssuedEmailAddressCard() => evaluateCredentialCard(
@@ -145,12 +139,12 @@ void main() {
         await closeCredentialDetail(tester);
       }
       await tester.tapAndSettle(find.byKey(const Key("nav_button_data")));
-      expect(findWalletCards(emailCredId), findsOneWidget);
+      expect(findWalletCards(demoEmail), findsOneWidget);
       expect(
-        walletCardCredentialIds(tester).where((id) => id == emailCredId),
+        walletCardCredentialIds(tester).where((id) => id == demoEmail),
         hasLength(1),
       );
-      await navigateToCredentialDetailsPage(tester, emailCredId);
+      await navigateToCredentialDetailsPage(tester, demoEmail);
 
       // Expect the card to have the correct content again
       await evaluateIssuedEmailAddressCard();
@@ -168,9 +162,8 @@ void main() {
       await tester.tapAndSettle(find.byKey(const Key("nav_button_data")));
 
       // Open the email card.
-      const emailCredId = "irma-demo.sidn-pbdf.email";
-      final emailTileFinder = findWalletCards(emailCredId);
-      await navigateToCredentialDetailsPage(tester, emailCredId);
+      final emailTileFinder = findWalletCards(demoEmail);
+      await navigateToCredentialDetailsPage(tester, demoEmail);
 
       // Press Delete in the detail view and confirm the dialog.
       await deleteCredentialFromDetail(tester);

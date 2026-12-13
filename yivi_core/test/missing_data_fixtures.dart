@@ -1,32 +1,11 @@
-import "package:flutter_i18n/flutter_i18n_delegate.dart";
-import "package:flutter_i18n/loaders/file_translation_loader.dart";
-import "package:flutter_riverpod/flutter_riverpod.dart";
-import "package:flutter_riverpod/misc.dart" show Override;
-import "package:flutter_test/flutter_test.dart";
-import "package:go_router/go_router.dart";
-import "package:material_ui/material_ui.dart";
-import "package:shared_preferences/shared_preferences.dart";
-import "package:yivi_core/src/data/irma_bridge.dart";
-import "package:yivi_core/src/data/irma_preferences.dart";
-import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/credential_store.dart";
-import "package:yivi_core/src/models/event.dart";
 import "package:yivi_core/src/models/log_entry.dart";
 import "package:yivi_core/src/models/session_state.dart";
-import "package:yivi_core/src/providers/irma_repository_provider.dart";
-import "package:yivi_core/src/providers/preferences_provider.dart";
-import "package:yivi_core/src/theme/theme.dart";
+
+import "helpers/credential_factory.dart";
 
 const testSessionId = 1;
-
-TrustedParty testParty(String name, {bool verified = true}) => TrustedParty(
-  id: name,
-  name: name,
-  url: null,
-  parent: null,
-  verified: verified,
-);
 
 CredentialDescriptor testDescriptor(
   String id, {
@@ -73,7 +52,7 @@ SelectableCredentialInstance _instance(String id) =>
       usable: true,
     );
 
-Credential testCredential(String id) => Credential(
+Credential missingDataCredential(String id) => Credential(
   credentialId: id,
   hash: "hash-$id",
   name: "Cred $id",
@@ -132,81 +111,3 @@ SessionState testSession({
     wrongCredentialIssued: wrongCredential,
   ),
 );
-
-class _TestBridge extends IrmaBridge {
-  @override
-  void dispatch(Event event) {}
-
-  void emit(Event event) => addEvent(event);
-}
-
-/// A Dutch app around a router, with a repository whose sessions the test
-/// controls through [emit].
-class MissingDataHarness {
-  final _TestBridge _bridge;
-  final ProviderContainer container;
-
-  MissingDataHarness._(this._bridge, this.container);
-
-  static Future<MissingDataHarness> pump(
-    WidgetTester tester,
-    GoRouter router, {
-    List<Override> overrides = const [],
-  }) async {
-    final bridge = _TestBridge();
-
-    late final IrmaPreferences prefs;
-    await tester.runAsync(() async {
-      SharedPreferences.setMockInitialValues({});
-      prefs = await IrmaPreferences.fromInstance(
-        mostRecentTermsUrlNl: "",
-        mostRecentTermsUrlEn: "",
-      );
-      await prefs.clearAll();
-    });
-
-    final repo = IrmaRepository(client: bridge, preferences: prefs);
-    addTearDown(repo.close);
-
-    final container = ProviderContainer(
-      overrides: [
-        preferencesProvider.overrideWithValue(prefs),
-        irmaRepositoryProvider.overrideWithValue(repo),
-        ...overrides,
-      ],
-    );
-    addTearDown(container.dispose);
-
-    await tester.runAsync(() async {
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: YiviTheme(
-            builder: (_) => MaterialApp.router(
-              routerConfig: router,
-              localizationsDelegates: [
-                FlutterI18nDelegate(
-                  translationLoader: FileTranslationLoader(
-                    basePath: "assets/locales",
-                    forcedLocale: const Locale("nl"),
-                  ),
-                ),
-                ...GlobalMaterialLocalizations.delegates,
-              ],
-            ),
-          ),
-        ),
-      );
-      await Future<void>.delayed(const Duration(milliseconds: 500));
-    });
-    await tester.pump();
-
-    return MissingDataHarness._(bridge, container);
-  }
-
-  Future<void> emit(WidgetTester tester, SessionState session) async {
-    _bridge.emit(SessionStateEvent(sessionState: session));
-    await tester.pump();
-    await tester.pump();
-  }
-}

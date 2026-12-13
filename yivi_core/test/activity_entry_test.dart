@@ -1,26 +1,16 @@
 import "package:flutter_test/flutter_test.dart";
-import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/log_entry.dart";
 import "package:yivi_core/src/models/protocol.dart";
 import "package:yivi_core/src/screens/activity/activity_entry.dart";
 
 import "helpers/credential_factory.dart";
 
-TrustedParty _party(String name, {bool verified = true, String? url}) =>
-    TrustedParty(
-      id: name,
-      name: name,
-      url: url,
-      parent: null,
-      verified: verified,
-    );
-
 LogCredential _credential(String name, {String issuer = "Yivi"}) =>
     LogCredential(
       credentialId: "pbdf.sidn-pbdf.$name",
       formats: const [CredentialFormat.idemix],
       name: name,
-      issuer: _party(issuer),
+      issuer: testParty(issuer),
       attributes: [stringAttr(name, "value")],
       revoked: false,
       revocationSupported: false,
@@ -51,7 +41,7 @@ void main() {
         disclosure: DisclosureLog(
           protocol: Protocol.irma,
           credentials: [_credential("email"), _credential("age")],
-          verifier: _party(
+          verifier: testParty(
             "Webshop Noord",
             url: "https://www.webshopnoord.nl/login",
           ),
@@ -75,7 +65,7 @@ void main() {
           protocol: Protocol.irma,
           credentials: [_credential("student")],
           disclosedCredentials: [_credential("personal")],
-          issuer: _party("Universiteit Lagewaard"),
+          issuer: testParty("Universiteit Lagewaard"),
         ),
       ),
     );
@@ -91,7 +81,7 @@ void main() {
   test("an issuance names who gave the cards (the first card's issuer), as "
       "the offer did, not the party that ran the session", () {
     final card = _credential("email", issuer: "Privacy by Design");
-    for (final session in [_party("issuer.example"), null]) {
+    for (final session in [testParty("issuer.example"), null]) {
       final entry = ActivityEntry.fromLog(
         _log(
           LogType.issuance,
@@ -117,7 +107,7 @@ void main() {
         signature: SignedMessageLog(
           protocol: Protocol.irma,
           credentials: [_credential("personal")],
-          verifier: _party("Gemeente"),
+          verifier: testParty("Gemeente"),
           message: "I agree",
         ),
       ),
@@ -150,7 +140,7 @@ void main() {
         disclosure: DisclosureLog(
           protocol: Protocol.irma,
           credentials: const [],
-          verifier: _party("Webshop Noord"),
+          verifier: testParty("Webshop Noord"),
         ),
       ),
     );

@@ -39,8 +39,9 @@ const veramoStatusListCredentialVct =
 class OpenID4VCIOfferResponse {
   final String uri;
   final String id;
+  final String? txCode;
 
-  OpenID4VCIOfferResponse({required this.uri, required this.id});
+  OpenID4VCIOfferResponse({required this.uri, required this.id, this.txCode});
 }
 
 /// Issues a single OID4VCI credential via the pre-authorized code flow with
@@ -167,20 +168,34 @@ const Map<String, dynamic> _defaultOrganizationData = {
 /// [presetCredential] is a whole vc+sd-jwt credential body (`@context`,
 /// `credentialSubject`, images, ...) that our Veramo fork issues as given,
 /// for credentials such as an Open Badge that [credentialData] can't express.
+///
+/// With [txCodeInputMode] the offer asks for a transaction code
+/// ([txCodeLength] long). [ttlSeconds] sets the credential's `exp` claim; a
+/// negative value gives a credential that has expired at issuance (the Veramo
+/// agent computes `exp = now + ttl`).
 Future<OpenID4VCIOfferResponse> startOpenID4VCISession({
   required String credentialConfigId,
   required Map<String, dynamic> credentialData,
   Map<String, dynamic>? presetCredential,
   String issuerBaseUrl = veramoIssuerBaseUrl,
+  String? txCodeInputMode,
+  int? txCodeLength,
+  int? ttlSeconds = 31536000,
 }) async {
+  // The _ttl field is consumed by the Veramo agent and not included in the
+  // credential.
   final dataWithTtl = Map<String, dynamic>.from(credentialData);
-  dataWithTtl["_ttl"] = "31536000";
+  if (ttlSeconds != null) {
+    dataWithTtl["_ttl"] = ttlSeconds.toString();
+  }
 
   final body = {
     "credentials": [credentialConfigId],
     "grants": {
       "urn:ietf:params:oauth:grant-type:pre-authorized_code": {
         "pre-authorized_code": "generate",
+        if (txCodeInputMode != null)
+          "tx_code": {"input_mode": txCodeInputMode, "length": ?txCodeLength},
       },
     },
     "credentialDataSupplierInput": dataWithTtl,
@@ -198,6 +213,7 @@ Future<OpenID4VCIOfferResponse> startOpenID4VCISession({
   return OpenID4VCIOfferResponse(
     uri: responseObject["uri"] as String,
     id: responseObject["id"] as String,
+    txCode: responseObject["txCode"] as String?,
   );
 }
 

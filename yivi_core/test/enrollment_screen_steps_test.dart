@@ -18,7 +18,9 @@ import "package:yivi_core/src/screens/pin/providers/biometric_provider.dart";
 import "package:yivi_core/src/widgets/sheet/sheet.dart";
 import "package:yivi_core/src/widgets/surfaces/icon_square.dart";
 
+import "support/devices.dart";
 import "support/onboarding_v2_harness.dart";
+import "support/waits.dart";
 
 /// The steps as pages: pushed over each other under one bar that stays,
 /// with back (the bar's button, or the system's) popping a step.
@@ -39,16 +41,15 @@ void main() {
   });
   tearDown(() => repo.close());
 
-  Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 10; i++) {
-      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-  }
+  Future<void> settle(WidgetTester tester) => pumpRealAsync(
+    tester,
+    rounds: 10,
+    step: const Duration(milliseconds: 100),
+  );
 
   Future<void> pumpEnrollment(WidgetTester tester) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = iphone14;
     addTearDown(tester.view.reset);
     await pumpRoutes(
       tester,
@@ -290,7 +291,7 @@ void main() {
   testWidgets("the PIN goes into the lock: setting up, then done, and "
       "Continue goes into the app", (tester) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = iphone14;
     addTearDown(tester.view.reset);
     final router = await pumpRoutes(
       tester,
@@ -346,7 +347,7 @@ void main() {
   testWidgets("after Face ID the step's tile turns into the lock of the done "
       "page, and Continue comes with You're all set", (tester) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = iphone14;
     addTearDown(tester.view.reset);
     await pumpRoutes(
       tester,

@@ -62,12 +62,12 @@ Future<void> oneCredentialTwoChoicesTest(
     attributes: [("Email", "two@template.com")],
   );
 
-  await tapChangeChoicesButton(tester);
+  await changeChoice(tester, 0);
 
   // Two owned, told apart by their value; nothing to add for OID4VCI.
   expectOnlyOwnedInSheet(2);
-  expect(sheetOwnedRowsWith("one@example.com"), findsOneWidget);
-  expect(sheetOwnedRowsWith("two@template.com"), findsOneWidget);
+  expect(findSheetOwnedRowShowing("one@example.com"), findsOneWidget);
+  expect(findSheetOwnedRowShowing("two@template.com"), findsOneWidget);
 
   // Pick the other owned cred: "Choose" applies it.
   await pickOwned(tester, "one@example.com");

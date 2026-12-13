@@ -15,6 +15,7 @@ import "package:yivi_core/src/theme/yivi_palette.dart";
 import "package:yivi_core/src/widgets/surfaces/corner_badge.dart";
 import "package:yivi_core/src/widgets/surfaces/party_avatar.dart";
 
+import "support/devices.dart";
 import "support/pump_translated.dart";
 import "support/test_app.dart";
 
@@ -248,7 +249,7 @@ void main() {
       await pumpTestApp(
         tester,
         _Host(party: _party(level: "high")),
-        size: const Size(844, 390),
+        size: iphone14Sideways,
       );
       await tester.pumpAndSettle();
       await tester.tap(tile);

@@ -13,27 +13,10 @@ import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
 import "package:yivi_core/src/widgets/credential_card/attribute_photo.dart";
 
 import "disclosure_fixtures.dart";
+import "support/devices.dart";
 import "support/test_app.dart";
 
 const _id = 8;
-
-SessionState _session(
-  DisclosurePlan plan, {
-  SessionType type = SessionType.disclosure,
-}) => SessionState(
-  id: _id,
-  protocol: "irma",
-  type: type,
-  status: SessionStatus.requestPermission,
-  requestor: TrustedParty(
-    id: "Webshop",
-    name: "Webshop",
-    url: null,
-    parent: null,
-    verified: true,
-  ),
-  disclosurePlan: plan,
-);
 
 /// The flow of [state] in Dutch, opened on "Kies wat je deelt" through
 /// [via] (the pile, or the hint).
@@ -41,7 +24,7 @@ Future<void> _pump(
   WidgetTester tester,
   SessionState state, {
   Key via = DisclosureKeys.pile,
-  Size size = const Size(390, 844),
+  Size size = iphone14,
 }) async {
   await pumpTestApp(
     tester,
@@ -82,7 +65,7 @@ void main() {
   testWidgets("its title, lead and a card per choice with its head", (
     tester,
   ) async {
-    await _pump(tester, _session(drie()));
+    await _pump(tester, disclosureSession(drie(), id: _id));
     expect(_page, findsOneWidget);
     expect(find.text("Kies wat je deelt"), findsWidgets);
     expect(find.text("Uit deze kaartjes komen je gegevens."), findsOneWidget);
@@ -95,13 +78,13 @@ void main() {
   });
 
   testWidgets("the links of small choices", (tester) async {
-    await _pump(tester, _session(drie()));
+    await _pump(tester, disclosureSession(drie(), id: _id));
     expect(_text(tester, "change_pick_0"), "Kies ander kaartje");
     expect(_text(tester, "change_pick_1"), "Kies ander e-mailadres");
   });
 
   testWidgets("de/het: Andere toetsinschrijving", (tester) async {
-    await _pump(tester, _session(toets()));
+    await _pump(tester, disclosureSession(toets(), id: _id));
     expect(
       _text(tester, "change_pick_slot_0_exam"),
       "Kies andere toetsinschrijving",
@@ -111,26 +94,26 @@ void main() {
   });
 
   testWidgets("a slot of several cards: Kies welke je deelt", (tester) async {
-    await _pump(tester, _session(meerdere()));
+    await _pump(tester, disclosureSession(meerdere(), id: _id));
     expect(_text(tester, "change_pick_0"), "Kies welke je deelt");
   });
 
   testWidgets("a big choice of several options: another combination", (
     tester,
   ) async {
-    await _pump(tester, _session(opties()));
+    await _pump(tester, disclosureSession(opties(), id: _id));
     expect(_text(tester, "change_combination_0"), "Kies andere combinatie");
     expect(find.byKey(const Key("change_slot_0_passport")), findsOneWidget);
     expect(find.byKey(const Key("change_slot_0_adr")), findsOneWidget);
   });
 
   testWidgets("one card nothing can replace: no link", (tester) async {
-    await _pump(tester, _session(ontvangen()));
+    await _pump(tester, disclosureSession(ontvangen(), id: _id));
     expect(_link("change_pick_0"), findsNothing);
   });
 
   testWidgets("a card without values", (tester) async {
-    await _pump(tester, _session(alleenkaartje()));
+    await _pump(tester, disclosureSession(alleenkaartje(), id: _id));
     expect(
       find.descendant(
         of: _page,
@@ -144,7 +127,7 @@ void main() {
     testWidgets("Ook delen shares it at once; Niet delen stops it", (
       tester,
     ) async {
-      await _pump(tester, _session(rijbewijs()));
+      await _pump(tester, disclosureSession(rijbewijs(), id: _id));
       expect(find.text("Optioneel"), findsOneWidget);
       expect(_text(tester, "change_optional_link_1"), "Deel ook");
       await tester.tap(_link("change_optional_link_1"));
@@ -160,7 +143,7 @@ void main() {
     testWidgets("not in the app: add it", (tester) async {
       await _pump(
         tester,
-        _session(nietsnodig()),
+        disclosureSession(nietsnodig(), id: _id),
         via: DisclosureKeys.optionalHint,
       );
       expect(
@@ -171,7 +154,7 @@ void main() {
     });
 
     testWidgets("several combinations", (tester) async {
-      await _pump(tester, _session(stressopt()));
+      await _pump(tester, disclosureSession(stressopt(), id: _id));
       expect(find.text("Twee mogelijkheden"), findsOneWidget);
       expect(_text(tester, "change_optional_link_1"), "Kies een combinatie");
     });
@@ -180,7 +163,7 @@ void main() {
   testWidgets("the card flies from the pile to its head, and back", (
     tester,
   ) async {
-    final state = _session(eenvoudig());
+    final state = disclosureSession(eenvoudig(), id: _id);
     await pumpTestApp(
       tester,
       DisclosureFlow(
@@ -189,7 +172,7 @@ void main() {
         onClose: () {},
         onShare: (_, _) {},
       ),
-      size: const Size(390, 844),
+      size: iphone14,
       locale: const Locale("nl", "NL"),
       overrides: [
         sessionStateProvider(_id).overrideWith((ref) => Stream.value(state)),
@@ -218,7 +201,7 @@ void main() {
   testWidgets("a page of its own: a swipe anywhere takes it back", (
     tester,
   ) async {
-    final state = _session(eenvoudig());
+    final state = disclosureSession(eenvoudig(), id: _id);
     await pumpTestApp(
       tester,
       DisclosureFlow(
@@ -227,7 +210,7 @@ void main() {
         onClose: () {},
         onShare: (_, _) {},
       ),
-      size: const Size(390, 844),
+      size: iphone14,
       locale: const Locale("nl", "NL"),
       overrides: [
         sessionStateProvider(_id).overrideWith((ref) => Stream.value(state)),
@@ -260,7 +243,7 @@ void main() {
 
   testWidgets("the button stays where it is while the page slides in and "
       "out; the bar changes in one cut, no fade", (tester) async {
-    final state = _session(drie());
+    final state = disclosureSession(drie(), id: _id);
     await pumpTestApp(
       tester,
       DisclosureFlow(
@@ -269,7 +252,7 @@ void main() {
         onClose: () {},
         onShare: (_, _) {},
       ),
-      size: const Size(390, 844),
+      size: iphone14,
       locale: const Locale("nl", "NL"),
       overrides: [
         sessionStateProvider(_id).overrideWith((ref) => Stream.value(state)),
@@ -340,7 +323,7 @@ void main() {
   ) async {
     const png =
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC";
-    final state = _session(
+    final state = disclosureSession(
       plan([
         one(
           slot(passport, [
@@ -362,6 +345,7 @@ void main() {
           ]),
         ),
       ]),
+      id: _id,
     );
     await pumpTestApp(
       tester,
@@ -371,7 +355,7 @@ void main() {
         onClose: () {},
         onShare: (_, _) {},
       ),
-      size: const Size(390, 844),
+      size: iphone14,
       locale: const Locale("nl", "NL"),
       overrides: [
         sessionStateProvider(_id).overrideWith((ref) => Stream.value(state)),
@@ -393,7 +377,7 @@ void main() {
   });
 
   testWidgets("Klaar returns to the overview", (tester) async {
-    await _pump(tester, _session(drie()));
+    await _pump(tester, disclosureSession(drie(), id: _id));
     await tester.tap(find.byKey(const Key("change_done")));
     await tester.pumpAndSettle();
     expect(_page, findsNothing);
@@ -401,7 +385,7 @@ void main() {
   });
 
   testWidgets("back returns to the overview", (tester) async {
-    await _pump(tester, _session(drie()));
+    await _pump(tester, disclosureSession(drie(), id: _id));
     await tester.tap(find.byKey(const Key("change_back")));
     await tester.pumpAndSettle();
     expect(_page, findsNothing);
@@ -409,7 +393,10 @@ void main() {
   });
 
   testWidgets("signing", (tester) async {
-    await _pump(tester, _session(drie(), type: SessionType.signature));
+    await _pump(
+      tester,
+      disclosureSession(drie(), type: SessionType.signature, id: _id),
+    );
     expect(find.text("Kies waarmee je ondertekent"), findsWidgets);
     expect(
       find.text("Met deze kaartjes onderteken je het bericht."),
@@ -418,13 +405,13 @@ void main() {
   });
 
   for (final (name, size) in [
-    ("held sideways", const Size(874, 402)),
-    ("on a tablet", const Size(1024, 1366)),
+    ("held sideways", iphone16ProSideways),
+    ("on a tablet", ipadPro12),
   ]) {
     testWidgets("$name: the title and Klaar in the panel, the cards beside", (
       tester,
     ) async {
-      await _pump(tester, _session(drie()), size: size);
+      await _pump(tester, disclosureSession(drie(), id: _id), size: size);
       final panel = find.byKey(DisclosureKeys.panel);
       expect(panel, findsOneWidget);
       // At the bottom of the panel, where its button is: the flow's bar,

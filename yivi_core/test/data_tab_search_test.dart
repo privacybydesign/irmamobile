@@ -16,16 +16,9 @@ import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_a
 
 import "helpers/credential_factory.dart";
 import "support/card_details_host.dart";
+import "support/devices.dart";
 import "support/onboarding_v2_harness.dart";
-
-class _FixedOrder extends CredentialOrderController {
-  _FixedOrder(this.items);
-
-  final List<Credential> items;
-
-  @override
-  Future<List<Credential>> build() async => items;
-}
+import "support/wallet.dart";
 
 final _address = testCredential(
   type: "type.address",
@@ -95,7 +88,7 @@ void main() {
             (ref) => Stream.value((credentials: _wallet, problematic: [])),
           ),
           credentialOrderControllerProvider.overrideWith(
-            () => _FixedOrder(_wallet),
+            () => FixedOrder(_wallet),
           ),
         ],
         home: DataTab(),
@@ -294,7 +287,7 @@ void main() {
             (ref) => Stream.value((credentials: _wallet, problematic: [])),
           ),
           credentialOrderControllerProvider.overrideWith(
-            () => _FixedOrder(_wallet),
+            () => FixedOrder(_wallet),
           ),
         ],
         routes: [
@@ -368,7 +361,7 @@ void main() {
             (ref) => Stream.value((credentials: _wallet, problematic: [])),
           ),
           credentialOrderControllerProvider.overrideWith(
-            () => _FixedOrder(_wallet),
+            () => FixedOrder(_wallet),
           ),
         ],
         routes: [
@@ -431,7 +424,7 @@ void main() {
             (ref) => Stream.value((credentials: _wallet, problematic: [])),
           ),
           credentialOrderControllerProvider.overrideWith(
-            () => _FixedOrder(_wallet),
+            () => FixedOrder(_wallet),
           ),
         ],
         home: ValueListenableBuilder(
@@ -613,14 +606,14 @@ void main() {
 
     Future<void> open(WidgetTester tester, {String? found}) async {
       tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(390, 844);
+      tester.view.physicalSize = iphone14;
       addTearDown(tester.view.reset);
       await pumpHome(
         tester,
         repo: repo,
         overrides: <Override>[
           credentialOrderControllerProvider.overrideWith(
-            () => _FixedOrder([long]),
+            () => FixedOrder([long]),
           ),
         ],
         home: host.build(),
@@ -645,14 +638,14 @@ void main() {
     testWidgets("it scrolls to the found field once the card is open, "
         "under the details' bar", (tester) async {
       tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(390, 844);
+      tester.view.physicalSize = iphone14;
       addTearDown(tester.view.reset);
       await pumpHome(
         tester,
         repo: repo,
         overrides: <Override>[
           credentialOrderControllerProvider.overrideWith(
-            () => _FixedOrder([long]),
+            () => FixedOrder([long]),
           ),
         ],
         home: host.build(),
@@ -688,11 +681,4 @@ void main() {
       expect(tester.getRect(find.text("v17")).top, greaterThan(844));
     });
   });
-}
-
-/// Picks [view] in the data tab's view menu.
-Future<void> pickView(WidgetTester tester, String view) async {
-  await tester.tap(find.byKey(const Key("wallet_arrange")));
-  await tester.pumpAndSettle();
-  await tester.tap(find.byKey(Key("wallet_view_$view")));
 }

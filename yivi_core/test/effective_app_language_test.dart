@@ -1,20 +1,12 @@
 import "dart:ui";
 
 import "package:flutter_test/flutter_test.dart";
-import "package:shared_preferences/shared_preferences.dart";
-import "package:yivi_core/src/data/irma_bridge.dart";
 import "package:yivi_core/src/data/irma_preferences.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
-import "package:yivi_core/src/models/event.dart";
 import "package:yivi_core/src/models/native_events.dart";
 import "package:yivi_core/src/util/language.dart";
 
-class _RecordingBridge extends IrmaBridge {
-  final dispatched = <Event>[];
-
-  @override
-  void dispatch(Event event) => dispatched.add(event);
-}
+import "support/onboarding_v2_harness.dart";
 
 void main() {
   group("effectiveAppLanguage", () {
@@ -44,13 +36,9 @@ void main() {
 
     late IrmaRepository repo;
 
-    Future<(IrmaPreferences, _RecordingBridge)> setup() async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await IrmaPreferences.fromInstance(
-        mostRecentTermsUrlNl: "",
-        mostRecentTermsUrlEn: "",
-      );
-      final bridge = _RecordingBridge();
+    Future<(IrmaPreferences, RecordingBridge)> setup() async {
+      final prefs = await freshPreferences();
+      final bridge = RecordingBridge();
       repo = IrmaRepository(client: bridge, preferences: prefs);
       addTearDown(repo.close);
       // Let the initial (skipped) effective-language emission flush before the

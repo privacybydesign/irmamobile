@@ -6,6 +6,7 @@ import "package:yivi_core/src/screens/pin/yivi_pin_screen.dart";
 import "package:yivi_core/src/screens/reset_pin/reset_pin_screen.dart";
 import "package:yivi_core/src/theme/yivi_palette.dart";
 
+import "support/devices.dart";
 import "support/pump_translated.dart";
 import "support/test_app.dart";
 
@@ -15,7 +16,7 @@ Widget _app(Widget home, {ThemeMode mode = ThemeMode.light}) => testApp(
   overrides: [pinVisiblePrefProvider.overrideWithValue(Pref.memory(false))],
 );
 
-void _phone(WidgetTester tester, [Size size = const Size(390, 844)]) {
+void _phone(WidgetTester tester, [Size size = iphone14]) {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
@@ -136,7 +137,7 @@ void main() {
       final uprightWidth = key(5).width;
 
       // An iPhone 17 held sideways.
-      _phone(tester, const Size(874, 402));
+      _phone(tester, iphone16ProSideways);
       tester.view.padding = const FakeViewPadding(
         left: 62,
         right: 62,
@@ -165,7 +166,7 @@ void main() {
       expect(key(3).right, lessThanOrEqualTo(874 - 62));
     });
 
-    for (final size in const [Size(320, 568), Size(844, 390)]) {
+    for (final size in const [Size(320, 568), iphone14Sideways]) {
       testWidgets("fits $size in dark mode", (tester) async {
         _phone(tester, size);
         await pumpTranslated(tester, _app(choose(), mode: ThemeMode.dark));
@@ -218,12 +219,12 @@ void main() {
 
   group("nothing moves when a line shows under the title", () {
     for (final (name, size, centre) in const [
-      ("upright", Size(390, 844), false),
+      ("upright", iphone14, false),
       ("upright, small", Size(375, 667), false),
       ("upright, 16e", Size(390, 750), false),
       ("upright, centred (a sheet)", Size(390, 782), true),
-      ("held sideways", Size(874, 402), false),
-      ("on a tablet", Size(1024, 1366), false),
+      ("held sideways", iphone16ProSideways, false),
+      ("on a tablet", ipadPro12, false),
     ]) {
       testWidgets(name, (tester) async {
         _phone(tester, size);

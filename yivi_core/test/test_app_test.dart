@@ -4,6 +4,7 @@ import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/theme/theme.dart";
 
+import "support/devices.dart";
 import "support/test_app.dart";
 
 final _word = Provider<String>((ref) => "real");
@@ -80,11 +81,11 @@ void main() {
     testWidgets("sets the view at pixel ratio 1", (tester) async {
       before = tester.view.physicalSize;
       ratioBefore = tester.view.devicePixelRatio;
-      await pumpTestApp(tester, const SizedBox(), size: const Size(874, 402));
-      expect(tester.view.physicalSize, const Size(874, 402));
+      await pumpTestApp(tester, const SizedBox(), size: iphone16ProSideways);
+      expect(tester.view.physicalSize, iphone16ProSideways);
       expect(tester.view.devicePixelRatio, 1);
       final context = tester.element(find.byType(SizedBox).last);
-      expect(MediaQuery.sizeOf(context), const Size(874, 402));
+      expect(MediaQuery.sizeOf(context), iphone16ProSideways);
     });
 
     testWidgets("is reset after the test", (tester) async {

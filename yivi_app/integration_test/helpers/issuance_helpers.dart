@@ -1,9 +1,10 @@
-import "dart:ui";
-
 import "package:flutter_test/flutter_test.dart";
+import "package:material_ui/material_ui.dart";
 
 import "../irma_binding.dart";
+import "../util.dart";
 import "helpers.dart";
+import "ids.dart";
 
 Future<void> issueIrmaTubeMember(
   WidgetTester tester,
@@ -83,7 +84,7 @@ Future<void> issueDemoIvidoLogin(
 }, continueOnSecondDevice: continueOnSecondDevice);
 
 Map<String, String> createMunicipalityPersonalDataAttributes(Locale locale) {
-  const credentialId = "irma-demo.gemeente.personalData";
+  const credentialId = demoPersonalData;
 
   if (locale.languageCode == "nl") {
     return {
@@ -185,3 +186,26 @@ Future<void> issueMijnOverheidFullName(
   "irma-demo.MijnOverheid.fullName.familyname": familyname,
   "irma-demo.MijnOverheid.fullName.prefix": prefix,
 });
+
+Future<void> pumpFilledAppOnDataPage(
+  WidgetTester tester,
+  IntegrationTestIrmaBinding irmaBinding,
+) async {
+  await pumpAndUnlockApp(
+    tester,
+    irmaBinding.repository,
+    defaultLanguage: Locale("en"),
+  );
+  await fillApp(tester, irmaBinding);
+  await tester.tapAndSettle(find.byKey(const Key("ok_button")));
+  await tester.tapAndSettle(find.byKey(const Key("nav_button_data")));
+}
+
+Future<void> fillApp(
+  WidgetTester tester,
+  IntegrationTestIrmaBinding irmaBinding,
+) async {
+  await issueIrmaTubeMember(tester, irmaBinding);
+  await issueDemoCredentials(tester, irmaBinding);
+  await issueDemoIvidoLogin(tester, irmaBinding);
+}

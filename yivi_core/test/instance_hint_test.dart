@@ -3,6 +3,7 @@ import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/widgets/credential_card/instance_hint.dart";
 
 import "helpers/credential_factory.dart";
+import "support/ids.dart";
 
 String? hintOf(Credential c, List<Credential> all) =>
     switch (instanceHintFor(c, all)) {
@@ -14,7 +15,7 @@ String? hintOf(Credential c, List<Credential> all) =>
 void main() {
   test("one email address shows the address", () {
     final email = testCredential(
-      type: "pbdf.sidn-pbdf.email",
+      type: pbdfEmail,
       hash: "a",
       attributes: [
         stringAttr("email", "sanne@example.org"),

@@ -7,8 +7,8 @@ import "package:yivi_core/src/models/event.dart";
 import "package:yivi_core/src/models/native_events.dart";
 import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 
-import "data_search_test.dart" show pumpFilledAppOnDataPage;
 import "helpers/helpers.dart";
+import "helpers/issuance_helpers.dart";
 import "irma_binding.dart";
 import "util.dart";
 

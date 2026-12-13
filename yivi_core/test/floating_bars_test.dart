@@ -1,7 +1,6 @@
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
-import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/log_entry.dart";
 import "package:yivi_core/src/models/protocol.dart";
 import "package:yivi_core/src/screens/activity/activity_detail_screen.dart";
@@ -14,10 +13,9 @@ import "package:yivi_core/src/widgets/bars/app_bar.dart";
 import "package:yivi_core/src/widgets/layout/legacy_material_bridge.dart";
 
 import "helpers/credential_factory.dart";
+import "support/devices.dart";
+import "support/ids.dart";
 import "support/onboarding_v2_harness.dart";
-
-TrustedParty _party(String name) =>
-    TrustedParty(id: name, name: name, url: null, parent: null, verified: true);
 
 final _log = LogInfo(
   type: LogType.disclosure,
@@ -29,16 +27,16 @@ final _log = LogInfo(
     protocol: Protocol.irma,
     credentials: [
       LogCredential(
-        credentialId: "pbdf.sidn-pbdf.email",
+        credentialId: pbdfEmail,
         formats: const [CredentialFormat.idemix],
         name: "Email address",
-        issuer: _party("Yivi"),
+        issuer: testParty("Yivi"),
         attributes: [stringAttr("email", "s.devries@werk.example")],
         revoked: false,
         revocationSupported: false,
       ),
     ],
-    verifier: _party("Webshop Noord"),
+    verifier: testParty("Webshop Noord"),
   ),
 );
 
@@ -58,7 +56,7 @@ void main() {
   /// below the bars even though it can scroll underneath them.
   Future<void> expectClearOfBars(WidgetTester tester, Widget screen) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = iphone14;
     tester.view.padding = const FakeViewPadding(top: 47, bottom: 34);
     addTearDown(tester.view.reset);
     await pumpHome(
@@ -145,7 +143,7 @@ void main() {
     "add data permission": () => IssuancePermission(
       issuedCredentials: [
         testCredential(
-          type: "pbdf.sidn-pbdf.email",
+          type: pbdfEmail,
           hash: "email",
           name: "Email address",
           attributes: [stringAttr("email", "s.devries@werk.example")],
@@ -165,7 +163,7 @@ void main() {
   testWidgets("the app bar insets its buttons 16 from the side, 4 from "
       "the top (as the home tabs), and does not clip", (tester) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = iphone14;
     addTearDown(tester.view.reset);
     await pumpHome(
       tester,
@@ -194,7 +192,7 @@ void main() {
   testWidgets("a pushed page's bar stays where it is: its back button "
       "does not slide with the page", (tester) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = iphone14;
     addTearDown(tester.view.reset);
     await pumpHome(
       tester,

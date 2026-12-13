@@ -9,6 +9,7 @@ import "package:yivi_core/src/screens/activity/activity_entry.dart";
 import "package:yivi_core/src/screens/activity/activity_options.dart";
 
 import "helpers/credential_factory.dart";
+import "support/ids.dart";
 import "support/onboarding_v2_harness.dart";
 
 Attribute _leaf(List<dynamic> path, String name) => Attribute(
@@ -19,7 +20,7 @@ Attribute _leaf(List<dynamic> path, String name) => Attribute(
 
 final _email = ActivityCardRef.of(
   testCredential(
-    type: "pbdf.sidn-pbdf.email",
+    type: pbdfEmail,
     hash: "email",
     name: "Email",
     attributes: [

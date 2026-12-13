@@ -80,7 +80,7 @@ Future<void> selectOneOfTwoEmailsAndTwoPhonesTest(
 
   expect(find.byType(DisclosureFlow, skipOffstage: false), findsOneWidget);
 
-  await tapChangeChoicesButton(tester);
+  await changeChoice(tester, 0);
 
   // 4 owned options; nothing to add for OID4VCI. With two types in one
   // sheet, each row is the card with its values.
@@ -91,7 +91,7 @@ Future<void> selectOneOfTwoEmailsAndTwoPhonesTest(
     "0612345678",
     "0687654321",
   ]) {
-    expect(sheetOwnedRowsWith(value), findsOneWidget);
+    expect(findSheetOwnedRowShowing(value), findsOneWidget);
   }
 
   // One tap picks the last phone and closes the sheet.

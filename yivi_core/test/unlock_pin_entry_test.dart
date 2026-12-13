@@ -6,6 +6,7 @@ import "package:yivi_core/src/models/authentication_events.dart";
 import "package:yivi_core/src/screens/pin/pin_screen.dart";
 import "package:yivi_core/src/screens/pin/providers/biometric_provider.dart";
 
+import "support/devices.dart";
 import "support/onboarding_v2_harness.dart";
 
 /// The lock screen's PIN with the real unlock notifier over a fake bridge,
@@ -29,7 +30,7 @@ void main() {
   Future<void> pump(WidgetTester tester) async {
     tester.view
       ..devicePixelRatio = 1
-      ..physicalSize = const Size(390, 844);
+      ..physicalSize = iphone14;
     addTearDown(tester.view.reset);
     await pumpHome(
       tester,

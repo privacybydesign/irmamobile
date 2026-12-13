@@ -23,6 +23,7 @@ import "package:yivi_core/src/screens/session/result/issuance_success_screen.dar
 import "package:yivi_core/src/screens/session/session_pin_entry_screen.dart";
 import "package:yivi_core/src/widgets/feedback/spinner.dart";
 
+import "helpers/credential_factory.dart";
 import "missing_data_fixtures.dart";
 import "support/session_harness.dart";
 
@@ -74,7 +75,7 @@ SessionState _issuance(
 }) => _state(
   status,
   type: SessionType.issuance,
-  offered: [testCredential("email")],
+  offered: [missingDataCredential("email")],
   returnUrl: returnUrl,
   secondDevice: secondDevice,
   error: error,
@@ -328,7 +329,7 @@ void main() {
         _state(
           SessionStatus.requestPermission,
           type: SessionType.issuance,
-          offered: [testCredential("email")],
+          offered: [missingDataCredential("email")],
           plan: testSession(
             missing: [
               testMissing([

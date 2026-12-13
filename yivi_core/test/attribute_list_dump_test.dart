@@ -93,7 +93,7 @@ void main() {
   for (final MapEntry(key: name, value: list) in cases.entries) {
     testWidgets("the $name list shows what it always did", (tester) async {
       final handle = tester.ensureSemantics();
-      await tester.pumpWidget(_wrap(list));
+      await tester.pumpWidget(scrollingTestApp(list));
       await tester.pumpAndSettle();
       final dump = _dump(tester);
       handle.dispose();
@@ -124,9 +124,6 @@ class _NameRenderer implements AttributeGroupRenderer {
     );
   }
 }
-
-Widget _wrap(Widget child) =>
-    testApp(Scaffold(body: SingleChildScrollView(child: child)));
 
 String _dump(WidgetTester tester) {
   final root = find.byType(CardAttributeList);

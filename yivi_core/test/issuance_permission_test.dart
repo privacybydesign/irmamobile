@@ -4,9 +4,6 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_riverpod/misc.dart" show Override;
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
-import "package:shared_preferences/shared_preferences.dart";
-import "package:yivi_core/src/data/irma_bridge.dart";
-import "package:yivi_core/src/data/irma_preferences.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/data/session_repository.dart";
 import "package:yivi_core/src/models/credential.dart";
@@ -28,17 +25,15 @@ import "package:yivi_core/src/widgets/credential_card/card_fan.dart";
 import "package:yivi_core/src/widgets/surfaces/party_avatar.dart";
 import "package:yivi_core/src/widgets/surfaces/status_chip.dart";
 
+import "helpers/credential_factory.dart";
 import "missing_data_fixtures.dart";
+import "support/devices.dart";
+import "support/onboarding_v2_harness.dart";
 import "support/pump_translated.dart";
 import "support/test_app.dart";
 
 // The issuance permission: one card or a pile of several, and what it says
 // when the issuance runs inside a request.
-
-class _SilentBridge extends IrmaBridge {
-  @override
-  void dispatch(Event event) {}
-}
 
 Attribute _value(String path, String name, String value) => Attribute(
   claimPath: [path],
@@ -85,12 +80,8 @@ SessionState _issuance(int id, List<Credential> cards) => SessionState(
 );
 
 Future<List<Override>> _env() async {
-  SharedPreferences.setMockInitialValues({});
-  final prefs = await IrmaPreferences.fromInstance(
-    mostRecentTermsUrlNl: "",
-    mostRecentTermsUrlEn: "",
-  );
-  final repo = IrmaRepository(client: _SilentBridge(), preferences: prefs);
+  final prefs = await freshPreferences();
+  final repo = IrmaRepository(client: RecordingBridge(), preferences: prefs);
   addTearDown(repo.close);
   return [
     preferencesProvider.overrideWithValue(prefs),
@@ -289,7 +280,7 @@ void main() {
   testWidgets("the band and the bar's title come once the title has "
       "scrolled away", (tester) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = iphone14;
     addTearDown(tester.view.reset);
     await _pump(
       tester,

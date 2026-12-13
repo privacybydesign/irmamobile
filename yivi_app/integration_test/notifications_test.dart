@@ -13,8 +13,8 @@ import "package:yivi_core/src/screens/session/result/issuance_success_screen.dar
 import "package:yivi_core/src/widgets/bars/title_scroll_edge.dart";
 import "package:yivi_core/src/widgets/buttons/close_button.dart";
 
+import "helpers/eudi_issuance_helpers.dart";
 import "helpers/helpers.dart";
-import "helpers/openid4vci_helpers.dart";
 import "irma_binding.dart";
 import "util.dart";
 

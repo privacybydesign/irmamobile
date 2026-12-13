@@ -326,10 +326,6 @@ void expectShareWaitsFor(WidgetTester tester, String name) {
   );
 }
 
-/// The add-step row of requested item [i] whose card in the app has
-/// another value than is asked ("In your app: …" with "Asked: …").
-Finder findNotCounted(int i) => findEmptySpot(i);
-
 /// What the add step says of a card Yivi cannot add: "Can't be added in
 /// Yivi. …" when it is the only one (or its issuer is not known), "Get it
 /// from {issuer} first." on its row among several.
@@ -434,10 +430,6 @@ Future<void> changeChoice(WidgetTester tester, int i) async {
   await tester.tapAndSettle(link);
   expect(findChoiceSheet(), findsWidgets);
 }
-
-/// Kept for scenarios that unfolded "Add another card" in the old sheet:
-/// the new sheets show their add link at once.
-Future<void> openMoreInSheet(WidgetTester tester) async {}
 
 /// Shares optional item [i] from the change page: "Share this too" at once,
 /// or in its sheet the first card and "Choose". Without a card in the app
@@ -725,4 +717,26 @@ Future<String> shownOf(WidgetTester tester, List<String> values) async {
   ];
   expect(shown, hasLength(1), reason: "one of $values on the change page");
   return shown.single;
+}
+
+/// The index of the one optional item on the share screen that is not
+/// shared yet (its "Add" row, `share_add_optional_<i>`). Requested items are
+/// numbered in the order irmago sends them, which a DCQL query does not fix.
+int optionalItemIndex() {
+  // On the change page optional data that is not shared has its link.
+  final prefix = onChangePage()
+      ? "change_optional_link_"
+      : "share_add_optional_";
+  final keys = find
+      .byWidgetPredicate(
+        (w) =>
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.startsWith(prefix),
+        skipOffstage: false,
+      )
+      .evaluate()
+      .map((e) => (e.widget.key! as ValueKey<String>).value)
+      .toList();
+  expect(keys, hasLength(1), reason: "one optional item to add");
+  return int.parse(keys.single.substring(prefix.length));
 }

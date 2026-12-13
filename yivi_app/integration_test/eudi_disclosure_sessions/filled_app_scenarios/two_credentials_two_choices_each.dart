@@ -78,17 +78,17 @@ Future<void> twoCredentialsTwoChoicesEachTest(
   expect(findShareSlot(1), findsOneWidget);
 
   // Email sheet: two owned options only. Close it without changing.
-  await tapChangeChoicesButton(tester, 0);
+  await changeChoice(tester, 0);
   expectOnlyOwnedInSheet(2);
-  expect(sheetOwnedRowsWith("one@example.com"), findsOneWidget);
-  expect(sheetOwnedRowsWith("two@template.com"), findsOneWidget);
+  expect(findSheetOwnedRowShowing("one@example.com"), findsOneWidget);
+  expect(findSheetOwnedRowShowing("two@template.com"), findsOneWidget);
   await closeChoiceSheet(tester);
 
   // Phone sheet: two owned options only. Close it without changing.
-  await tapChangeChoicesButton(tester, 1);
+  await changeChoice(tester, 1);
   expectOnlyOwnedInSheet(2);
-  expect(sheetOwnedRowsWith("0612345678"), findsOneWidget);
-  expect(sheetOwnedRowsWith("0687654321"), findsOneWidget);
+  expect(findSheetOwnedRowShowing("0612345678"), findsOneWidget);
+  expect(findSheetOwnedRowShowing("0687654321"), findsOneWidget);
   await closeChoiceSheet(tester);
 
   await shareAndFinishEudiDisclosure(tester);

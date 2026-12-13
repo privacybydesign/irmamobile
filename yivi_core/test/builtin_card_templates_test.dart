@@ -8,13 +8,12 @@ import "package:yivi_core/src/widgets/credential_card/card_art/builtin_card_temp
 import "package:yivi_core/src/widgets/credential_card/card_art/card_art_support.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
 
+import "helpers/credential_factory.dart";
+import "support/ids.dart";
 import "support/pump_translated.dart";
 import "support/test_app.dart";
 
 // The card templates Yivi ships for its own (PbDF) credentials.
-
-TrustedParty _party(String name) =>
-    TrustedParty(id: name, name: name, url: null, parent: null, verified: true);
 
 Attribute _text(String id, String name, String value) => Attribute(
   claimPath: [id],
@@ -26,7 +25,7 @@ Credential _credential(String id, List<Attribute> attributes) => Credential(
   credentialId: id,
   hash: id,
   name: "Card $id",
-  issuer: _party("Issuer"),
+  issuer: testParty("Issuer"),
   credentialInstanceIds: const {},
   batchInstanceCountsRemaining: const {},
   attributes: attributes,
@@ -63,7 +62,7 @@ void main() {
     test("demo copies share the PbDF design", () {
       expect(
         builtinCardTemplate("irma-demo.sidn-pbdf.email")!.svg,
-        builtinCardTemplate("pbdf.sidn-pbdf.email")!.svg,
+        builtinCardTemplate(pbdfEmail)!.svg,
       );
       expect(
         builtinCardTemplate("irma-demo.IRMATube.member")!.svg,
@@ -76,13 +75,13 @@ void main() {
       for (final path in ["", "/test-issuer", "/authcode-issuer"]) {
         expect(
           builtinCardTemplate("$host$path/vct/email")!.svg,
-          builtinCardTemplate("pbdf.sidn-pbdf.email")!.svg,
+          builtinCardTemplate(pbdfEmail)!.svg,
           reason: path,
         );
       }
       expect(
         builtinCardTemplate("$host/vct/phone")!.svg,
-        builtinCardTemplate("pbdf.sidn-pbdf.mobilenumber")!.svg,
+        builtinCardTemplate(pbdfMobile)!.svg,
       );
       expect(builtinCardTemplate("$host/vct/organization"), isNotNull);
       expect(builtinCardTemplate("$host/vct/statuslist"), isNotNull);
@@ -116,7 +115,7 @@ void main() {
   });
 
   group("filling a template", () {
-    final email = _credential("pbdf.sidn-pbdf.email", [
+    final email = _credential(pbdfEmail, [
       _text("email", "Email address", "sanne@devries.example"),
       _text("domain", "Email domain", "devries.example"),
     ]);

@@ -3,6 +3,7 @@ import "package:yivi_core/src/screens/session/disclosure/disclosure_flow.dart";
 import "package:yivi_core/src/widgets/credential_card/models/credential_card_status.dart";
 
 import "../../helpers/helpers.dart";
+import "../../helpers/ids.dart";
 import "../../helpers/issuance_helpers.dart";
 import "../../irma_binding.dart";
 import "../disclosure_helpers.dart";
@@ -59,13 +60,13 @@ Future<void> filledChoiceTest(
     tester,
     owned: ["Demo Email address"],
     selected: "Demo Email address",
-    addable: [_email, _mobile],
+    addable: [demoEmail, demoMobile],
   );
 
   // Add a mobile number: its details, then (as the issuer would) issue it.
   // Something unrelated is issued first; it shows in the sheet too and
   // changes nothing on the share screen.
-  await startAdding(tester, _mobile);
+  await startAdding(tester, demoMobile);
   await issueMunicipalityPersonalData(tester, irmaBinding);
   await issueMobileNumber(tester, irmaBinding);
 
@@ -89,7 +90,7 @@ Future<void> filledChoiceTest(
     tester,
     owned: ["Demo Email address", "Demo Mobile phone number"],
     selected: "Demo Mobile phone number",
-    addable: [_email, _mobile],
+    addable: [demoEmail, demoMobile],
   );
 
   // Keep it as it is.
@@ -118,6 +119,3 @@ Future<void> filledChoiceTest(
   await tapShare(tester);
   await evaluateFeedback(tester);
 }
-
-const _email = "irma-demo.sidn-pbdf.email";
-const _mobile = "irma-demo.sidn-pbdf.mobilenumber";

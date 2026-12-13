@@ -15,6 +15,7 @@ import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/
 
 import "support/document_fakes.dart";
 import "support/document_sheet_harness.dart";
+import "support/waits.dart";
 
 final _mrz = ScannedPassportMrz(
   documentNumber: "AB1234567",

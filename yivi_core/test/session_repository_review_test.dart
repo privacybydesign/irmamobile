@@ -1,19 +1,13 @@
 import "dart:async";
 
 import "package:flutter_test/flutter_test.dart";
-import "package:shared_preferences/shared_preferences.dart";
-import "package:yivi_core/src/data/irma_bridge.dart";
-import "package:yivi_core/src/data/irma_preferences.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/data/session_repository.dart";
 import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/event.dart";
 import "package:yivi_core/src/models/session_state.dart";
 
-class _RecordingBridge extends IrmaBridge {
-  @override
-  void dispatch(Event event) {}
-}
+import "support/onboarding_v2_harness.dart";
 
 SessionStateEvent _event(int id, SessionStatus status) => SessionStateEvent(
   sessionState: SessionState(
@@ -35,13 +29,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   Future<IrmaRepository> repository() async {
-    SharedPreferences.setMockInitialValues({});
     final repo = IrmaRepository(
-      client: _RecordingBridge(),
-      preferences: await IrmaPreferences.fromInstance(
-        mostRecentTermsUrlNl: "",
-        mostRecentTermsUrlEn: "",
-      ),
+      client: RecordingBridge(),
+      preferences: await freshPreferences(),
     );
     addTearDown(repo.close);
     return repo;

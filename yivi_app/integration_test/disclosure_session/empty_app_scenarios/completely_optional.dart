@@ -6,6 +6,7 @@ import "package:yivi_core/src/screens/home/home_screen.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_flow.dart";
 
 import "../../helpers/helpers.dart";
+import "../../helpers/ids.dart";
 import "../../helpers/issuance_helpers.dart";
 import "../../irma_binding.dart";
 import "../../util.dart";
@@ -50,7 +51,7 @@ Future<void> completelyOptionalTest(
     ),
     findsWidgets,
   );
-  await startAdding(tester, "irma-demo.sidn-pbdf.email");
+  await startAdding(tester, demoEmail);
 
   // The "Go to" button opens the issuer's website; the test issues the card
   // the way that website would. Back from it, the new card is included.

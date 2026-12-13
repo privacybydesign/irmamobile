@@ -4,6 +4,7 @@ import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/screens/data/empty_data_start.dart";
 
+import "support/devices.dart";
 import "support/onboarding_v2_harness.dart";
 
 void main() {
@@ -19,7 +20,7 @@ void main() {
 
   Future<void> pump(WidgetTester tester) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = iphone14;
     addTearDown(tester.view.reset);
     // The pictures loop; standing still, the screen settles.
     tester.platformDispatcher.accessibilityFeaturesTestValue =

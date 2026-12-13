@@ -10,19 +10,15 @@ import "package:yivi_core/src/widgets/credential_card/attribute_groups/attribute
 import "package:yivi_core/src/widgets/surfaces/card_notice.dart";
 
 import "helpers/credential_factory.dart";
+import "support/ids.dart";
 import "support/onboarding_v2_harness.dart";
+import "support/waits.dart";
+import "support/wallet.dart";
 
 // A card's details say what is wrong with it in one notice under its name:
 // expiring, expired, used up or revoked. The notice offers to get the card
 // again when that can be done in Yivi, and otherwise sends the user back to
 // the issuer. A card that is fine has no notice.
-
-class _FixedOrder extends CredentialOrderController {
-  _FixedOrder(this.items);
-  final List<Credential> items;
-  @override
-  Future<List<Credential>> build() async => items;
-}
 
 /// Seconds since the epoch, [days] from now.
 int _inDays(int days) =>
@@ -73,7 +69,7 @@ void main() {
       repo: repo,
       overrides: <Override>[
         credentialOrderControllerProvider.overrideWith(
-          () => _FixedOrder([card]),
+          () => FixedOrder([card]),
         ),
       ],
       home: CredentialDetailPane(
@@ -82,10 +78,7 @@ void main() {
         onDeleted: () {},
       ),
     );
-    for (var i = 0; i < 6; i++) {
-      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-      await tester.pump(const Duration(milliseconds: 50));
-    }
+    await pumpRealAsync(tester, rounds: 6);
   }
 
   Credential card({
@@ -95,7 +88,7 @@ void main() {
     bool deprecated = false,
     int? left,
   }) => testCredential(
-    type: "pbdf.sidn-pbdf.email",
+    type: pbdfEmail,
     hash: "email",
     issuerName: "Demo Municipality",
     expiryDate: expiryDate,

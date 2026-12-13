@@ -5,6 +5,7 @@ import "package:yivi_core/src/screens/session/issuance/issuance_permission.dart"
 import "package:yivi_core/src/screens/session/result/issuance_success_screen.dart";
 
 import "helpers/helpers.dart";
+import "helpers/ids.dart";
 import "helpers/issuance_helpers.dart";
 import "irma_binding.dart";
 import "util.dart";
@@ -116,12 +117,12 @@ Future<void> testIssuanceLowInstanceCountNoReobtainButtonDuringIssuance(
   // Go to data tab
   await tester.tapAndSettle(find.byKey(const Key("nav_button_data")));
 
-  await navigateToCredentialDetailsPage(tester, "irma-demo.sidn-pbdf.email");
+  await navigateToCredentialDetailsPage(tester, demoEmail);
 
   // Expect one card of this type, carrying the batch as remaining instances
   final credentialCards = walletCards(
     tester,
-  ).where((c) => c.credentialId == "irma-demo.sidn-pbdf.email").toList();
+  ).where((c) => c.credentialId == demoEmail).toList();
   expect(credentialCards.length, equals(1));
   expect(
     credentialCards[0].batchInstanceCountsRemaining.values.nonNulls.first,
@@ -173,12 +174,12 @@ Future<void> testIssueEmailWithSdJwt(
   // Go to data tab
   await tester.tapAndSettle(find.byKey(const Key("nav_button_data")));
 
-  await navigateToCredentialDetailsPage(tester, "irma-demo.sidn-pbdf.email");
+  await navigateToCredentialDetailsPage(tester, demoEmail);
 
   // Expect one card of this type, carrying the batch as remaining instances
   final credentialCards = walletCards(
     tester,
-  ).where((c) => c.credentialId == "irma-demo.sidn-pbdf.email").toList();
+  ).where((c) => c.credentialId == demoEmail).toList();
   expect(credentialCards.length, equals(1));
   expect(
     credentialCards[0].batchInstanceCountsRemaining.values.nonNulls.first,

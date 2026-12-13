@@ -12,12 +12,9 @@ import "support/test_app.dart";
 // Lists show as their name with a count; an item is on its own piece of
 // rail, headed by its place.
 
-Widget _wrap(Widget child) =>
-    testApp(Scaffold(body: SingleChildScrollView(child: child)));
-
 /// Pumps [list] and lets the translations load.
 Future<void> _pump(WidgetTester tester, Widget list) async {
-  await tester.pumpWidget(_wrap(list));
+  await tester.pumpWidget(scrollingTestApp(list));
   await tester.pumpAndSettle();
 }
 

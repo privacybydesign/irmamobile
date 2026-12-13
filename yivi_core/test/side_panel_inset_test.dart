@@ -2,6 +2,7 @@ import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/widgets/layout/side_panel_inset.dart";
 
+import "support/devices.dart";
 import "support/pump_translated.dart";
 import "support/test_app.dart";
 
@@ -41,7 +42,7 @@ void main() {
     final (rect, padding) = await pump(
       tester,
       const Size(466, 678),
-      const FakeViewPadding(right: 84, bottom: 34),
+      unfoldedSidewaysInsets,
     );
     expect(rect, const Rect.fromLTWH(0, 0, 382, 678));
     expect(padding.right, 0);
@@ -49,11 +50,7 @@ void main() {
   });
 
   testWidgets("upright without a side inset: nothing changes", (tester) async {
-    final (rect, _) = await pump(
-      tester,
-      const Size(402, 874),
-      const FakeViewPadding(top: 62, bottom: 34),
-    );
+    final (rect, _) = await pump(tester, iphone16Pro, iphoneUprightInsets);
     expect(rect, const Rect.fromLTWH(0, 0, 402, 874));
   });
 
@@ -62,8 +59,8 @@ void main() {
   ) async {
     final (rect, padding) = await pump(
       tester,
-      const Size(874, 402),
-      const FakeViewPadding(left: 62, right: 62, bottom: 21),
+      iphone16ProSideways,
+      iphoneSidewaysInsets,
     );
     expect(rect, const Rect.fromLTWH(0, 0, 874, 402));
     expect(padding.left, 62);

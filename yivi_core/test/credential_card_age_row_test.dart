@@ -33,9 +33,6 @@ Attribute _age(int age, _Answer answer) => Attribute(
   value: AttributeValue(type: AttributeType.string, string: answer.name),
 );
 
-Widget _app(Widget child) =>
-    testApp(Scaffold(body: SingleChildScrollView(child: child)));
-
 Future<void> _pumpList(
   WidgetTester tester,
   List<Attribute> attributes, {
@@ -44,7 +41,7 @@ Future<void> _pumpList(
 }) async {
   await pumpTranslated(
     tester,
-    _app(
+    scrollingTestApp(
       CardAttributeList(
         attributes,
         ageDisplay: ageDisplay,
@@ -237,7 +234,7 @@ void main() {
     Future<void> pumpCard(WidgetTester tester) async {
       await pumpTranslated(
         tester,
-        _app(
+        scrollingTestApp(
           CardTile(
             art: const SizedBox(width: CardTile.miniWidth),
             title: "Personal data",

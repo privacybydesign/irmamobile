@@ -17,7 +17,10 @@ import "package:yivi_core/src/screens/home/widgets/home_tab.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
 
 import "helpers/credential_factory.dart";
+import "support/devices.dart";
+import "support/ids.dart";
 import "support/onboarding_v2_harness.dart";
+import "support/platform.dart";
 
 class _FixedOrder extends CredentialOrderController {
   _FixedOrder(this.items);
@@ -39,13 +42,13 @@ class _FixedOrder extends CredentialOrderController {
 
 // Five cards; the first and the fourth are of one type (siblings).
 final _email = testCredential(
-  type: "pbdf.sidn-pbdf.email",
+  type: pbdfEmail,
   hash: "email-work",
   name: "Email address",
   attributes: [stringAttr("Label", "Work")],
 );
 final _personal = testCredential(
-  type: "pbdf.gemeente.personalData",
+  type: pbdfPersonalData,
   hash: "personal",
   name: "Personal data",
   attributes: [stringAttr("Label", "Mine")],
@@ -57,7 +60,7 @@ final _address = testCredential(
   attributes: [stringAttr("Label", "Home"), stringAttr("Street", "Oudegracht")],
 );
 final _email2 = testCredential(
-  type: "pbdf.sidn-pbdf.email",
+  type: pbdfEmail,
   hash: "email-home",
   name: "Email address",
   attributes: [stringAttr("Label", "Private")],
@@ -72,17 +75,6 @@ final _wallet = [_email, _personal, _address, _email2, _student];
 
 /// Where a card opens from.
 enum _Origin { stack, list, grid, search }
-
-const _upright = Size(390, 844);
-const _uprightInsets = FakeViewPadding(top: 62, bottom: 34);
-
-void iosTest(String description, WidgetTesterCallback body, {bool? skip}) =>
-    testWidgets(
-      description,
-      body,
-      skip: skip,
-      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
-    );
 
 void main() {
   late IrmaRepository repo;
@@ -108,9 +100,9 @@ void main() {
   Future<GoRouter> pump(WidgetTester tester, _Origin origin) async {
     tester.view
       ..devicePixelRatio = 1
-      ..physicalSize = _upright
-      ..padding = _uprightInsets
-      ..viewPadding = _uprightInsets;
+      ..physicalSize = iphone14
+      ..padding = iphoneUprightInsets
+      ..viewPadding = iphoneUprightInsets;
     addTearDown(tester.view.reset);
     final router = await pumpRoutes(
       tester,

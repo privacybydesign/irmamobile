@@ -15,13 +15,11 @@ import "package:yivi_core/src/widgets/feedback/dialog.dart";
 import "package:yivi_core/src/widgets/layout/legacy_material_bridge.dart";
 
 import "helpers/credential_factory.dart";
-import "missing_data_fixtures.dart" show testParty;
+import "support/devices.dart";
 import "support/onboarding_v2_harness.dart";
 
 // An iPhone 17 Pro on its side: the notch side's safe area left and right,
 // the home indicator below.
-const _phone = Size(874, 402);
-const _insets = FakeViewPadding(left: 62, right: 62, bottom: 21);
 
 void main() {
   late IrmaRepository repo;
@@ -43,8 +41,8 @@ void main() {
   Future<void> pump(WidgetTester tester, Widget home) async {
     tester.view
       ..devicePixelRatio = 1
-      ..physicalSize = _phone
-      ..padding = _insets;
+      ..physicalSize = iphone16ProSideways
+      ..padding = iphoneSidewaysInsets;
     addTearDown(tester.view.reset);
     await pumpHome(
       tester,

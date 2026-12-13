@@ -1,6 +1,7 @@
 import "package:flutter_test/flutter_test.dart";
 
 import "../../helpers/helpers.dart";
+import "../../helpers/ids.dart";
 import "../../helpers/issuance_helpers.dart";
 import "../../irma_binding.dart";
 import "../disclosure_helpers.dart";
@@ -42,9 +43,9 @@ Future<void> choiceTest(
   // there: its details, then "Add" opens the issuer's website while the
   // sheet waits.
   await tapSpot(tester, 0);
-  expect(findSheetAddRow("irma-demo.sidn-pbdf.email"), findsOneWidget);
-  expect(findSheetAddRow("irma-demo.sidn-pbdf.mobilenumber"), findsOneWidget);
-  await startAdding(tester, "irma-demo.sidn-pbdf.email");
+  expect(findSheetAddRow(demoEmail), findsOneWidget);
+  expect(findSheetAddRow(demoMobile), findsOneWidget);
+  await startAdding(tester, demoEmail);
 
   // The test issues the card the way that website would. The issuance shows
   // in the sheet; "Continue sharing" closes it and the card is in its place.

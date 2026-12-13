@@ -3,6 +3,7 @@ import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/widgets/buttons/close_button.dart";
 import "package:yivi_core/src/widgets/sheet/sheet.dart";
 
+import "support/devices.dart";
 import "support/test_app.dart";
 
 /// What the sheet around a page tells and does for it (closing, a delayed
@@ -55,8 +56,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  const phone = Size(390, 844);
-  const tablet = Size(1180, 820);
+  const phone = iphone14;
+  const tablet = ipadAirSideways;
 
   testWidgets("closing: a scope that holds the sheet hears true from the "
       "close button, false from the system back", (tester) async {
@@ -121,7 +122,7 @@ void main() {
     await open(tester, phone);
     expect(Sheet.actionInBar(_inSheet), isFalse);
     expect(Sheet.actionInBar(_home), isFalse);
-    await open(tester, const Size(844, 390));
+    await open(tester, iphone14Sideways);
     expect(Sheet.actionInBar(_home), isTrue);
   });
 }

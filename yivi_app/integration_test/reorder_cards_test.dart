@@ -4,6 +4,7 @@ import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 
 import "helpers/helpers.dart";
+import "helpers/ids.dart";
 import "helpers/issuance_helpers.dart";
 import "irma_binding.dart";
 import "util.dart";
@@ -37,8 +38,8 @@ void main() {
         equals([
           "irma-demo.ivido.login",
           "irma-demo.gemeente.address",
-          "irma-demo.gemeente.personalData",
-          "irma-demo.sidn-pbdf.email",
+          demoPersonalData,
+          demoEmail,
           "irma-demo.IRMATube.member",
         ]),
       );
@@ -81,8 +82,8 @@ void main() {
         equals([
           "irma-demo.gemeente.address",
           "irma-demo.ivido.login",
-          "irma-demo.gemeente.personalData",
-          "irma-demo.sidn-pbdf.email",
+          demoPersonalData,
+          demoEmail,
           "irma-demo.IRMATube.member",
         ]),
       );
@@ -102,7 +103,7 @@ void main() {
         equals([
           "irma-demo.gemeente.address",
           "irma-demo.ivido.login",
-          "irma-demo.sidn-pbdf.email",
+          demoEmail,
           "irma-demo.IRMATube.member",
         ]),
       );
@@ -122,10 +123,10 @@ void main() {
       expect(
         finalOrderOnDisk,
         equals([
-          "irma-demo.gemeente.personalData",
+          demoPersonalData,
           "irma-demo.gemeente.address",
           "irma-demo.ivido.login",
-          "irma-demo.sidn-pbdf.email",
+          demoEmail,
           "irma-demo.IRMATube.member",
         ]),
       );
@@ -134,10 +135,7 @@ void main() {
 }
 
 Future<void> deletePersonalDataCard(WidgetTester tester) async {
-  await navigateToCredentialDetailsPage(
-    tester,
-    "irma-demo.gemeente.personalData",
-  );
+  await navigateToCredentialDetailsPage(tester, demoPersonalData);
   await deleteCredentialFromDetail(tester);
 
   // wait for snackbar to disappear, and for the debounced order save
@@ -158,27 +156,4 @@ Future<List<String>> getCardOrderOnDisk(
     expect(idByHash, contains(hash), reason: "stored hash not in wallet");
   }
   return hashes.map((h) => idByHash[h]!).toList();
-}
-
-Future<void> pumpFilledAppOnDataPage(
-  WidgetTester tester,
-  IntegrationTestIrmaBinding irmaBinding,
-) async {
-  await pumpAndUnlockApp(
-    tester,
-    irmaBinding.repository,
-    defaultLanguage: Locale("en"),
-  );
-  await fillApp(tester, irmaBinding);
-  await tester.tapAndSettle(find.byKey(const Key("ok_button")));
-  await tester.tapAndSettle(find.byKey(const Key("nav_button_data")));
-}
-
-Future<void> fillApp(
-  WidgetTester tester,
-  IntegrationTestIrmaBinding irmaBinding,
-) async {
-  await issueIrmaTubeMember(tester, irmaBinding);
-  await issueDemoCredentials(tester, irmaBinding);
-  await issueDemoIvidoLogin(tester, irmaBinding);
 }

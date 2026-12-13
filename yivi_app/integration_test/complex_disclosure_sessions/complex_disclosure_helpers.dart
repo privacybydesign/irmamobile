@@ -1,9 +1,10 @@
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 
-import "../disclose_sdjwt_over_openid4vp_test.dart"
-    show navigateToLatestActivity, startOpenID4VPSession;
+import "../disclose_sdjwt_over_openid4vp_test.dart" show startOpenID4VPSession;
 import "../disclosure_session/disclosure_helpers.dart";
+import "../helpers/helpers.dart";
+import "../helpers/ids.dart";
 import "../helpers/issuance_helpers.dart";
 import "../irma_binding.dart";
 import "../util.dart";
@@ -13,10 +14,10 @@ import "../util.dart";
 // SD-JWT (so several of a kind can be in the app, and they can be added from
 // a request).
 
-const emailVct = "irma-demo.sidn-pbdf.email";
-const mobileVct = "irma-demo.sidn-pbdf.mobilenumber";
-const emailId = "irma-demo.sidn-pbdf.email";
-const mobileId = "irma-demo.sidn-pbdf.mobilenumber";
+const emailVct = demoEmail;
+const mobileVct = demoMobile;
+const emailId = demoEmail;
+const mobileId = demoMobile;
 
 /// A DCQL query [id] for a card of [vct] asking [paths]; [values] limits
 /// the first path to those values.
@@ -134,7 +135,7 @@ Future<void> expectInLatestActivity(
   List<String> values, {
   List<String> notShared = const [],
 }) async {
-  await navigateToLatestActivity(tester, irmaBinding);
+  await navigateToLatestActivity(tester);
   for (final v in values) {
     expect(find.textContaining(v), findsWidgets, reason: "'$v' in activity");
   }

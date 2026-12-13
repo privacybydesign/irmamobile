@@ -63,7 +63,7 @@ Future<void> valueOptionsTwoMatchTest(
     attributes: [("Email", "three@example.com"), ("Domain", "example.com")],
   );
 
-  await tapChangeChoicesButton(tester);
+  await changeChoice(tester, 0);
 
   // Two matching owned creds, in irmago's order (newest first); nothing to add for OID4VCI
   // (backend leaves `obtainable_options == null` because the cred type has
@@ -78,7 +78,7 @@ Future<void> valueOptionsTwoMatchTest(
     find.descendant(of: rows.at(1), matching: find.text("one@example.com")),
     findsOneWidget,
   );
-  expect(sheetOwnedRowsWith("two@example.com"), findsNothing);
+  expect(findSheetOwnedRowShowing("two@example.com"), findsNothing);
 
   // Keep the default (the first): close the sheet and share.
   await closeChoiceSheet(tester);

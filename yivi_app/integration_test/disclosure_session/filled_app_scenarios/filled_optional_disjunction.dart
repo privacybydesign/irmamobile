@@ -3,6 +3,7 @@ import "package:yivi_core/src/screens/session/requestor/party_hero.dart";
 import "package:yivi_core/src/widgets/credential_card/models/credential_card_status.dart";
 
 import "../../helpers/helpers.dart";
+import "../../helpers/ids.dart";
 import "../../helpers/issuance_helpers.dart";
 import "../../irma_binding.dart";
 import "../disclosure_helpers.dart";
@@ -73,10 +74,7 @@ Future<void> filledOptionalDisjunctionTest(
     owned: ["0612345678"],
     // Not shared yet: no card in the app is the chosen one.
     selected: "",
-    addable: [
-      "irma-demo.pbdf.mobilenumber",
-      "irma-demo.sidn-pbdf.mobilenumber",
-    ],
+    addable: ["irma-demo.pbdf.mobilenumber", demoMobile],
   );
 
   // Keep the mobile number in the app: the sheet closes and it is shared.

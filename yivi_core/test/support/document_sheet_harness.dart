@@ -19,8 +19,10 @@ import "package:yivi_core/src/util/test_detection.dart";
 import "package:yivi_core/src/widgets/sheet/sheet.dart";
 
 import "../helpers/test_translation_loader.dart";
+import "devices.dart";
 import "document_fakes.dart";
 import "pump_translated.dart";
+import "waits.dart";
 
 /// A passport for [DocumentSheetHarness.toChipDirect].
 final testPassportMrz = ScannedPassportMrz(
@@ -74,7 +76,7 @@ class DocumentSheetHarness {
     PassportIssuer? issuer,
     RegulaFaceService? face,
     DocumentReader<PassportData> Function()? reader,
-    Size size = const Size(390, 844),
+    Size size = iphone14,
     List<Override> overrides = const [],
     bool moving = false,
   }) async {
@@ -209,13 +211,5 @@ class DocumentSheetHarness {
       await tester.runAsync(() => Future<void>.delayed(Duration.zero));
       await frames(tester);
     }
-  }
-}
-
-/// A fixed number of frames: the pictures animate on, so pumpAndSettle
-/// would not end.
-Future<void> frames(WidgetTester tester) async {
-  for (var i = 0; i < 30; i++) {
-    await tester.pump(const Duration(milliseconds: 50));
   }
 }

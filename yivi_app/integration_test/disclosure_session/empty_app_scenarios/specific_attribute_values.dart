@@ -56,7 +56,7 @@ Future<void> specificAttributeValuesTest(
   // The card is in the app with another BIC than asked: the row says what
   // is in the app and what is asked, with the help text under the list, and
   // no dialog. Share keeps waiting.
-  final notCounted = findNotCounted(1);
+  final notCounted = findEmptySpot(1);
   await tester.waitFor(
     find.descendant(
       of: notCounted,
@@ -84,7 +84,7 @@ Future<void> specificAttributeValuesTest(
 
   // The right card is in its place, without the note.
   await expectAddedInPlace(tester, 1);
-  expect(findNotCounted(1), findsNothing);
+  expect(findEmptySpot(1), findsNothing);
   await tapShare(tester);
   await evaluateFeedback(tester);
 }

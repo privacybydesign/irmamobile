@@ -3,6 +3,7 @@ import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/screens/session/result/arrow_back_screen.dart";
 
+import "support/devices.dart";
 import "support/test_app.dart";
 
 // Regression test for #638: on iOS this screen hands the user back to the
@@ -111,9 +112,9 @@ void main() {
 
   testWidgets("a close button in the top right corner", (tester) async {
     tester.view
-      ..physicalSize = const Size(402, 874)
+      ..physicalSize = iphone16Pro
       ..devicePixelRatio = 1
-      ..padding = const FakeViewPadding(top: 62, bottom: 34);
+      ..padding = iphoneUprightInsets;
     addTearDown(tester.view.reset);
     await pumpArrowBack(tester, ArrowBackType.issuance);
 

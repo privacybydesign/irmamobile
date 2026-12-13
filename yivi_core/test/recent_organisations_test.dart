@@ -1,9 +1,6 @@
 import "dart:async";
 
 import "package:flutter_test/flutter_test.dart";
-import "package:shared_preferences/shared_preferences.dart";
-import "package:yivi_core/src/data/irma_bridge.dart";
-import "package:yivi_core/src/data/irma_preferences.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/data/recent_session_parties.dart";
 import "package:yivi_core/src/data/session_repository.dart";
@@ -15,6 +12,8 @@ import "package:yivi_core/src/models/session.dart";
 import "package:yivi_core/src/models/session_events.dart";
 import "package:yivi_core/src/models/session_state.dart";
 import "package:yivi_core/src/screens/need_help/recent_organisations.dart";
+
+import "support/onboarding_v2_harness.dart";
 
 TrustedParty _party(String id, [String? name]) => TrustedParty(
   id: id,
@@ -36,11 +35,6 @@ LogInfo _disclosure(TrustedParty verifier, DateTime time) => LogInfo(
   signedMessageLog: null,
   removalLog: null,
 );
-
-class _SilentBridge extends IrmaBridge {
-  @override
-  void dispatch(Event event) {}
-}
 
 SessionStateEvent _state(int id, SessionStatus status, TrustedParty party) =>
     SessionStateEvent(
@@ -162,13 +156,9 @@ void main() {
     test(
       "the session repository records every session, finished or not",
       () async {
-        SharedPreferences.setMockInitialValues({});
         final repo = IrmaRepository(
-          client: _SilentBridge(),
-          preferences: await IrmaPreferences.fromInstance(
-            mostRecentTermsUrlNl: "",
-            mostRecentTermsUrlEn: "",
-          ),
+          client: RecordingBridge(),
+          preferences: await freshPreferences(),
         );
         addTearDown(repo.close);
         final events = StreamController<Event>();
@@ -198,13 +188,9 @@ void main() {
 
     test("the session repository remembers the server of a session the user "
         "left at the pairing code", () async {
-      SharedPreferences.setMockInitialValues({});
       final repo = IrmaRepository(
-        client: _SilentBridge(),
-        preferences: await IrmaPreferences.fromInstance(
-          mostRecentTermsUrlNl: "",
-          mostRecentTermsUrlEn: "",
-        ),
+        client: RecordingBridge(),
+        preferences: await freshPreferences(),
       );
       addTearDown(repo.close);
       final events = StreamController<Event>();

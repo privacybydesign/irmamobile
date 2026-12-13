@@ -14,8 +14,6 @@ import "package:url_launcher_platform_interface/link.dart";
 import "package:url_launcher_platform_interface/url_launcher_platform_interface.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/models/handle_url_event.dart";
-import "package:yivi_core/src/screens/activity/activity_detail_screen.dart";
-import "package:yivi_core/src/screens/activity/widgets/activity_card.dart";
 import "package:yivi_core/src/screens/data/data_tab.dart";
 import "package:yivi_core/src/screens/session/issuance/issuance_permission.dart";
 import "package:yivi_core/src/screens/session/issuance/issue_website_step.dart";
@@ -380,21 +378,6 @@ Future<void> testDismissOnIssuancePermissionScreen(
 // =============================================================================
 // Helper functions
 // =============================================================================
-
-/// Navigates to the Activity tab and opens the most recent activity entry.
-Future<void> navigateToLatestActivity(WidgetTester tester) async {
-  expect(find.byKey(const Key("nav_button_activity")), findsOneWidget);
-
-  await tester.tap(
-    find.byKey(const Key("nav_button_activity"), skipOffstage: false),
-  );
-  await tester.pump(const Duration(seconds: 1));
-
-  await tester.tapAndSettle(
-    find.byType(ActivityCard, skipOffstage: false).at(0),
-  );
-  expect(find.byType(ActivityDetailsScreen), findsOneWidget);
-}
 
 /// Response from creating an authorization-code OpenID4VCI offer.
 class OpenID4VCIAuthCodeOfferResponse {

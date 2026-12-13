@@ -5,6 +5,8 @@ import "package:yivi_core/src/models/session_state.dart";
 import "package:yivi_core/src/models/session_user_interaction.dart";
 import "package:yivi_core/src/screens/session/models/disclosure_plan_view.dart";
 
+import "support/ids.dart";
+
 /// A plan as irmago sends it: a required choice with one slot of two cards
 /// (one expired), and an optional choice that can be skipped.
 const _planJson = """
@@ -75,7 +77,7 @@ void main() {
               "slot_id": "email",
               "credentials": [
                 {
-                  "credential_id": "pbdf.sidn-pbdf.email",
+                  "credential_id": pbdfEmail,
                   "credential_hash": "e-1",
                   "attribute_paths": [
                     ["email"],

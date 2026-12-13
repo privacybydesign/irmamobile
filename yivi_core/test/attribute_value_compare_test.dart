@@ -12,8 +12,6 @@ import "support/test_app.dart";
 // Booleans and integers keep their data outside `string`, so comparing only
 // strings made every pair of them match: a differing value was drawn green.
 
-Widget _wrap(Widget child) => testApp(Scaffold(body: child));
-
 AttributeValue _bool(bool v) => AttributeValue(type: .boolean, boolValue: v);
 
 AttributeValue _int(int v) => AttributeValue(type: .integer, intValue: v);
@@ -50,7 +48,7 @@ void main() {
     ) async {
       await pumpTranslated(
         tester,
-        _wrap(CardAttributeList([_age(3)], compareTo: compareTo)),
+        scaffoldTestApp(CardAttributeList([_age(3)], compareTo: compareTo)),
       );
       return tester.widget<Text>(find.text("3")).style?.color;
     }

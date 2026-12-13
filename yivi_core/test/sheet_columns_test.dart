@@ -3,6 +3,7 @@ import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/util/adaptive_layout.dart";
 import "package:yivi_core/src/widgets/sheet/sheet.dart";
 
+import "support/devices.dart";
 import "support/pump_translated.dart";
 import "support/test_app.dart";
 
@@ -44,7 +45,7 @@ void main() {
   }
 
   testWidgets("a phone held upright: one column", (tester) async {
-    expect((await open(tester, const Size(402, 874))).$2, isFalse);
+    expect((await open(tester, iphone16Pro)).$2, isFalse);
   });
 
   testWidgets("an unfolded phone held upright: a 540 form sheet, one column", (
@@ -62,13 +63,13 @@ void main() {
   testWidgets("an 11-inch iPad held upright: a 540 form sheet, one column", (
     tester,
   ) async {
-    final (width, columns) = await open(tester, const Size(820, 1180));
+    final (width, columns) = await open(tester, ipadAir);
     expect(width, 540);
     expect(columns, isFalse);
   });
 
   testWidgets("a 13-inch iPad held upright: 540, one column", (tester) async {
-    final (width, columns) = await open(tester, const Size(1024, 1366));
+    final (width, columns) = await open(tester, ipadPro12);
     expect(width, 540);
     expect(columns, isFalse);
   });

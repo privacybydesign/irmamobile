@@ -3,7 +3,6 @@ import "package:flutter_riverpod/misc.dart" show Override;
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
-import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/log_entry.dart";
 import "package:yivi_core/src/models/protocol.dart";
 import "package:yivi_core/src/providers/activity_providers.dart";
@@ -15,30 +14,24 @@ import "package:yivi_core/src/screens/home/widgets/home_tab.dart";
 import "package:yivi_core/src/screens/session/issuance/issuer_source_line.dart";
 
 import "helpers/credential_factory.dart";
+import "support/devices.dart";
+import "support/ids.dart";
 import "support/onboarding_v2_harness.dart";
-
-class _FixedOrder extends CredentialOrderController {
-  _FixedOrder(this.items);
-  final List<Credential> items;
-  @override
-  Future<List<Credential>> build() async => items;
-}
+import "support/waits.dart";
+import "support/wallet.dart";
 
 final _card = testCredential(
-  type: "pbdf.sidn-pbdf.email",
+  type: pbdfEmail,
   hash: "email-card",
   name: "Email address",
   attributes: [stringAttr("email", "s.devries@werk.example")],
 );
 
-TrustedParty _party(String name) =>
-    TrustedParty(id: name, name: name, url: null, parent: null, verified: true);
-
 LogCredential _logged() => LogCredential(
-  credentialId: "pbdf.sidn-pbdf.email",
+  credentialId: pbdfEmail,
   formats: const [CredentialFormat.idemix],
   name: "Email address",
-  issuer: _party("Yivi"),
+  issuer: testParty("Yivi"),
   attributes: [stringAttr("email", "s.devries@werk.example")],
   revoked: false,
   revocationSupported: false,
@@ -53,7 +46,7 @@ LogInfo _shared(String id, String who, DateTime time) => LogInfo(
   disclosureLog: DisclosureLog(
     protocol: Protocol.irma,
     credentials: [_logged()],
-    verifier: _party(who),
+    verifier: testParty(who),
   ),
   signedMessageLog: null,
   removalLog: null,
@@ -101,12 +94,7 @@ void main() {
     await repo.close();
   });
 
-  Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 6; i++) {
-      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-  }
+  Future<void> settle(WidgetTester tester) => pumpRealAsync(tester, rounds: 6);
 
   Future<void> pump(WidgetTester tester) async {
     tester.view.devicePixelRatio = 1;
@@ -117,7 +105,7 @@ void main() {
       repo: repo,
       overrides: <Override>[
         credentialOrderControllerProvider.overrideWith(
-          () => _FixedOrder([_card]),
+          () => FixedOrder([_card]),
         ),
       ],
       home: SingleChildScrollView(
@@ -139,7 +127,7 @@ void main() {
       repo: repo,
       overrides: <Override>[
         credentialOrderControllerProvider.overrideWith(
-          () => _FixedOrder([_card]),
+          () => FixedOrder([_card]),
         ),
       ],
       home: CredentialDetailPane(
@@ -271,7 +259,7 @@ void main() {
       repo: repo,
       overrides: <Override>[
         credentialOrderControllerProvider.overrideWith(
-          () => _FixedOrder([_card]),
+          () => FixedOrder([_card]),
         ),
       ],
       home: ActivityCard(logEntry: log.first, onTap: () {}),
@@ -307,14 +295,14 @@ void main() {
     // send the app to the background.
     var homePops = 0;
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(844, 390);
+    tester.view.physicalSize = iphone14Sideways;
     addTearDown(tester.view.reset);
     await pumpHome(
       tester,
       repo: repo,
       overrides: <Override>[
         credentialOrderControllerProvider.overrideWith(
-          () => _FixedOrder([_card]),
+          () => FixedOrder([_card]),
         ),
       ],
       home: PopScope(

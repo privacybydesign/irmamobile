@@ -16,6 +16,16 @@ Attribute boolAttr(String id, bool value) => Attribute(
   value: AttributeValue(type: AttributeType.boolean, boolValue: value),
 );
 
+/// A party for tests, named [name] and with [name] as its id.
+TrustedParty testParty(String name, {bool verified = true, String? url}) =>
+    TrustedParty(
+      id: name,
+      name: name,
+      url: url,
+      parent: null,
+      verified: verified,
+    );
+
 /// A credential for tests; only [type], [hash] and [attributes] usually matter.
 Credential testCredential({
   required String type,

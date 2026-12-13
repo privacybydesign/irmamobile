@@ -12,8 +12,6 @@ import "support/test_app.dart";
 // hints, and a scheme may use codes or amounts this app can't format; in all
 // those cases the raw string must still be shown.
 
-Widget _wrap(Widget child) => testApp(Scaffold(body: child));
-
 Attribute _amount(String value, {String? hint}) => Attribute(
   claimPath: ["balance"],
   displayName: "Saldo",
@@ -82,7 +80,9 @@ void main() {
     ) async {
       await pumpTranslated(
         tester,
-        _wrap(CardAttributeList([_amount("12.50", hint: "currency:EUR")])),
+        scaffoldTestApp(
+          CardAttributeList([_amount("12.50", hint: "currency:EUR")]),
+        ),
       );
       expect(find.text("€12.50"), findsOneWidget);
     });
@@ -90,7 +90,7 @@ void main() {
     testWidgets("shows the raw string without a currency hint", (tester) async {
       await pumpTranslated(
         tester,
-        _wrap(CardAttributeList([_amount("12.50")])),
+        scaffoldTestApp(CardAttributeList([_amount("12.50")])),
       );
       expect(find.text("12.50"), findsOneWidget);
     });
@@ -98,7 +98,7 @@ void main() {
     testWidgets("shows the raw string for other display hints", (tester) async {
       await pumpTranslated(
         tester,
-        _wrap(CardAttributeList([_amount("12.50", hint: "unit:kg")])),
+        scaffoldTestApp(CardAttributeList([_amount("12.50", hint: "unit:kg")])),
       );
       expect(find.text("12.50"), findsOneWidget);
     });
@@ -108,7 +108,9 @@ void main() {
     ) async {
       await pumpTranslated(
         tester,
-        _wrap(CardAttributeList([_amount("€ 12,50", hint: "currency:EUR")])),
+        scaffoldTestApp(
+          CardAttributeList([_amount("€ 12,50", hint: "currency:EUR")]),
+        ),
       );
       expect(find.text("€ 12,50"), findsOneWidget);
     });
@@ -116,7 +118,7 @@ void main() {
     testWidgets("formats amounts in a list of values", (tester) async {
       await pumpTranslated(
         tester,
-        _wrap(
+        scaffoldTestApp(
           CardAttributeList([
             Attribute(claimPath: ["balances"], displayName: "Saldi"),
             for (final (i, amount) in ["12.50", "3"].indexed)

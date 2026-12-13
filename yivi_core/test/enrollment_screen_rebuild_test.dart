@@ -7,7 +7,9 @@ import "package:yivi_core/src/providers/email_linking_provider.dart";
 import "package:yivi_core/src/screens/enrollment/enrollment_screen.dart";
 import "package:yivi_core/src/screens/pin/providers/biometric_provider.dart";
 
+import "support/devices.dart";
 import "support/onboarding_v2_harness.dart";
+import "support/waits.dart";
 
 void main() {
   WidgetController.hitTestWarningShouldBeFatal = true;
@@ -27,12 +29,11 @@ void main() {
   });
   tearDown(() => repo.close());
 
-  Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 10; i++) {
-      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-  }
+  Future<void> settle(WidgetTester tester) => pumpRealAsync(
+    tester,
+    rounds: 10,
+    step: const Duration(milliseconds: 100),
+  );
 
   Future<void> typePin(WidgetTester tester, String pin) async {
     for (final digit in pin.split("")) {
@@ -46,7 +47,7 @@ void main() {
     tester,
   ) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = iphone14;
     addTearDown(tester.view.reset);
 
     var dark = false;

@@ -4,6 +4,8 @@ import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/credential_store.dart";
 import "package:yivi_core/src/providers/credential_store_provider.dart";
 
+import "support/ids.dart";
+
 CredentialStoreItem _item(String id, String name, String? category) =>
     CredentialStoreItem(
       credential: CredentialDescriptor(
@@ -55,9 +57,9 @@ Future<List<List<Object>>> _sections(List<CredentialStoreItem> store) async {
 final _store = [
   _item("pbdf.gemeente.address", "Address", "Personal"),
   _item("pbdf.shop.loyalty", "Loyalty card", null),
-  _item("pbdf.sidn-pbdf.mobilenumber", "Mobile number", "Contact"),
+  _item(pbdfMobile, "Mobile number", "Contact"),
   _item("pbdf.pbdf.passport", "Passport", "Personal"),
-  _item("pbdf.sidn-pbdf.email", "e-mail", "Contact"),
+  _item(pbdfEmail, "e-mail", "Contact"),
   _item("pbdf.pbdf.idcard", "ID card", "Personal"),
   _item("pbdf.edu.diploma", "Diploma", "Education"),
   _item("pbdf.pbdf.drivinglicence", "Driving licence", "Personal"),
@@ -75,7 +77,7 @@ const _expected = [
   ],
   [
     "Contact",
-    ["pbdf.sidn-pbdf.email", "pbdf.sidn-pbdf.mobilenumber"],
+    [pbdfEmail, pbdfMobile],
   ],
   [
     "Education",

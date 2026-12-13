@@ -2,7 +2,6 @@ import "dart:async";
 
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
-import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/session_state.dart";
 import "package:yivi_core/src/providers/last_shared_provider.dart";
 import "package:yivi_core/src/providers/session_state_provider.dart";
@@ -18,24 +17,10 @@ import "package:yivi_core/src/widgets/credential_card/card_tile.dart";
 import "package:yivi_core/src/widgets/flight/flight.dart";
 
 import "disclosure_fixtures.dart";
+import "support/devices.dart";
 import "support/test_app.dart";
 
 const _id = 9;
-
-SessionState _session(DisclosurePlan plan) => SessionState(
-  id: _id,
-  protocol: "irma",
-  type: SessionType.disclosure,
-  status: SessionStatus.requestPermission,
-  requestor: TrustedParty(
-    id: "Webshop",
-    name: "Webshop",
-    url: null,
-    parent: null,
-    verified: true,
-  ),
-  disclosurePlan: plan,
-);
 
 /// The change page of [plan], and the choice page behind [link] opened.
 /// Returns where the request's later states go (a card added).
@@ -43,10 +28,10 @@ Future<StreamController<SessionState>> _open(
   WidgetTester tester,
   DisclosurePlan plan,
   String link, {
-  Size size = const Size(390, 844),
+  Size size = iphone14,
   bool settle = true,
 }) async {
-  final state = _session(plan);
+  final state = disclosureSession(plan, id: _id);
   final states = StreamController<SessionState>.broadcast();
   addTearDown(states.close);
   await pumpTestApp(
@@ -296,7 +281,7 @@ void main() {
       await _tap(tester, find.byKey(const Key("which_card_add")));
       // The request now holds the new card.
       states.add(
-        _session(
+        disclosureSession(
           plan([
             one(
               slot(email, [
@@ -305,6 +290,7 @@ void main() {
               ]),
             ),
           ]),
+          id: _id,
         ),
       );
       await tester.pumpAndSettle();
@@ -509,8 +495,8 @@ void main() {
   });
 
   for (final (name, size) in [
-    ("held sideways", const Size(874, 402)),
-    ("on a tablet", const Size(1024, 1366)),
+    ("held sideways", iphone16ProSideways),
+    ("on a tablet", ipadPro12),
   ]) {
     testWidgets("$name: the title and the button in the panel, the rows "
         "beside", (tester) async {
@@ -548,7 +534,7 @@ void main() {
         .isNotEmpty;
 
     Future<void> pumpAddStep(WidgetTester tester, DisclosurePlan plan) async {
-      final state = _session(plan);
+      final state = disclosureSession(plan, id: _id);
       await pumpTestApp(
         tester,
         DisclosureFlow(
@@ -557,7 +543,7 @@ void main() {
           onClose: () {},
           onShare: (_, _) {},
         ),
-        size: const Size(390, 844),
+        size: iphone14,
         locale: const Locale("nl", "NL"),
         overrides: [
           sessionStateProvider(_id).overrideWith((ref) => Stream.value(state)),
@@ -642,7 +628,7 @@ void main() {
 
   group("the add sheet's frame", () {
     Future<void> pumpAddStep(WidgetTester tester, DisclosurePlan plan) async {
-      final state = _session(plan);
+      final state = disclosureSession(plan, id: _id);
       await pumpTestApp(
         tester,
         DisclosureFlow(
@@ -651,7 +637,7 @@ void main() {
           onClose: () {},
           onShare: (_, _) {},
         ),
-        size: const Size(390, 844),
+        size: iphone14,
         locale: const Locale("nl", "NL"),
         overrides: [
           sessionStateProvider(_id).overrideWith((ref) => Stream.value(state)),

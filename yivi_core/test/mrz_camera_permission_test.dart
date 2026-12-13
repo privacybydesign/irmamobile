@@ -10,8 +10,10 @@ import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/
 import "package:yivi_core/src/screens/scanner/util/camera_access.dart";
 import "package:yivi_core/src/widgets/sheet/sheet.dart";
 
+import "support/devices.dart";
 import "support/pump_translated.dart";
 import "support/test_app.dart";
+import "support/waits.dart";
 
 class _FakePermission implements CameraPermission {
   CameraAccess access;
@@ -66,7 +68,7 @@ void main() {
   Future<void> pump(WidgetTester tester, _FakePermission permission) async {
     tester.view
       ..devicePixelRatio = 1
-      ..physicalSize = const Size(390, 844);
+      ..physicalSize = iphone14;
     addTearDown(tester.view.reset);
     await pumpTranslated(
       tester,
@@ -162,11 +164,4 @@ void main() {
     expect(find.byType(MrzScanner), findsOneWidget);
     expect(fallback, findsNothing);
   });
-}
-
-/// The document pictures loop: fixed frames instead of settling.
-Future<void> frames(WidgetTester tester) async {
-  for (var i = 0; i < 30; i++) {
-    await tester.pump(const Duration(milliseconds: 50));
-  }
 }

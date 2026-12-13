@@ -2,40 +2,26 @@ import "package:flutter/semantics.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:package_info_plus/package_info_plus.dart";
-import "package:shared_preferences/shared_preferences.dart";
-import "package:yivi_core/src/data/irma_bridge.dart";
-import "package:yivi_core/src/data/irma_preferences.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/models/client_preferences.dart";
-import "package:yivi_core/src/models/event.dart";
 import "package:yivi_core/src/providers/irma_repository_provider.dart";
 import "package:yivi_core/src/providers/preferences_provider.dart";
 import "package:yivi_core/src/screens/more/widgets/version_button.dart";
 
+import "support/onboarding_v2_harness.dart";
 import "support/test_app.dart";
 
 // Regression test for #727: the version button excluded its subtree from
 // semantics, so a screen reader could neither read the app ID and version
 // aloud nor reach the tap target that enables developer mode.
 
-class _RecordingBridge extends IrmaBridge {
-  final dispatched = <Event>[];
-
-  @override
-  void dispatch(Event event) => dispatched.add(event);
-}
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   const developerModeTaps = 7;
 
-  Future<IrmaRepository> repository(_RecordingBridge bridge) async {
-    SharedPreferences.setMockInitialValues({});
-    final preferences = await IrmaPreferences.fromInstance(
-      mostRecentTermsUrlNl: "",
-      mostRecentTermsUrlEn: "",
-    );
+  Future<IrmaRepository> repository(RecordingBridge bridge) async {
+    final preferences = await freshPreferences();
     final repo = IrmaRepository(client: bridge, preferences: preferences);
 
     // The app starts with the preference the Go side reports; the version
@@ -83,7 +69,7 @@ void main() {
 
   testWidgets("announces the version as one tappable node", (tester) async {
     final handle = tester.ensureSemantics();
-    final repo = await repository(_RecordingBridge());
+    final repo = await repository(RecordingBridge());
     addTearDown(repo.close);
     await pumpVersionButton(tester, repo: repo);
 
@@ -105,7 +91,7 @@ void main() {
     tester,
   ) async {
     final handle = tester.ensureSemantics();
-    final bridge = _RecordingBridge();
+    final bridge = RecordingBridge();
     final repo = await repository(bridge);
     addTearDown(repo.close);
     await pumpVersionButton(tester, repo: repo);

@@ -66,7 +66,7 @@ Future<void> optionalExtraPidTest(
 
   // The optional PID is a row that opens its sheet; picking the PID there
   // shares it. Once shared, "Change choice" opens the sheet again.
-  final optional = optionalItemIndex(tester);
+  final optional = optionalItemIndex();
   await addOptional(tester, optional);
   await expectCanChange(tester, optional, true);
   await openChangePage(tester);

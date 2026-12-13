@@ -12,15 +12,16 @@ import "package:yivi_core/src/screens/pin/providers/biometric_provider.dart";
 import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
 
+import "support/devices.dart";
 import "support/onboarding_v2_harness.dart";
 
 /// The four sizes of the design, with the safe areas of an iPhone 17 Pro and
 /// an 11" iPad.
 const _sizes = {
-  "phone upright": (Size(390, 844), EdgeInsets.fromLTRB(0, 62, 0, 34)),
-  "phone sideways": (Size(844, 390), EdgeInsets.fromLTRB(62, 0, 62, 21)),
-  "tablet upright": (Size(820, 1180), EdgeInsets.fromLTRB(0, 24, 0, 20)),
-  "tablet sideways": (Size(1180, 820), EdgeInsets.fromLTRB(0, 24, 0, 20)),
+  "phone upright": (iphone14, EdgeInsets.fromLTRB(0, 62, 0, 34)),
+  "phone sideways": (iphone14Sideways, EdgeInsets.fromLTRB(62, 0, 62, 21)),
+  "tablet upright": (ipadAir, EdgeInsets.fromLTRB(0, 24, 0, 20)),
+  "tablet sideways": (ipadAirSideways, EdgeInsets.fromLTRB(0, 24, 0, 20)),
 };
 
 void _device(WidgetTester tester, Size size, EdgeInsets padding) {

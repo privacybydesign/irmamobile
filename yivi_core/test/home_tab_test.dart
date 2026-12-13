@@ -15,18 +15,12 @@ import "package:yivi_core/src/screens/home/home_screen.dart";
 import "package:yivi_core/src/screens/notifications/notifications_tab.dart";
 
 import "helpers/credential_factory.dart";
+import "support/devices.dart";
+import "support/ids.dart";
 import "support/onboarding_v2_harness.dart";
+import "support/wallet.dart";
 
-class _FixedOrder extends CredentialOrderController {
-  _FixedOrder(this.items);
-
-  final List<Credential> items;
-
-  @override
-  Future<List<Credential>> build() async => items;
-}
-
-final _wallet = [testCredential(type: "pbdf.sidn-pbdf.email", hash: "email")];
+final _wallet = [testCredential(type: pbdfEmail, hash: "email")];
 
 Credential _revoked(String hash) {
   final c = testCredential(type: "irma-demo.test.card", hash: hash);
@@ -72,9 +66,9 @@ void main() {
   Future<GoRouter> pump(WidgetTester tester) async {
     tester.view
       ..devicePixelRatio = 1
-      ..physicalSize = const Size(390, 844)
-      ..padding = const FakeViewPadding(top: 62, bottom: 34)
-      ..viewPadding = const FakeViewPadding(top: 62, bottom: 34);
+      ..physicalSize = iphone14
+      ..padding = iphoneUprightInsets
+      ..viewPadding = iphoneUprightInsets;
     addTearDown(tester.view.reset);
     final router = await pumpRoutes(
       tester,
@@ -85,7 +79,7 @@ void main() {
           (ref) => Stream.value((credentials: _wallet, problematic: [])),
         ),
         credentialOrderControllerProvider.overrideWith(
-          () => _FixedOrder(_wallet),
+          () => FixedOrder(_wallet),
         ),
       ],
       routes: [

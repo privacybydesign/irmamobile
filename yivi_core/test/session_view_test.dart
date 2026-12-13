@@ -4,6 +4,7 @@ import "package:yivi_core/src/models/session.dart";
 import "package:yivi_core/src/models/session_state.dart";
 import "package:yivi_core/src/screens/session/models/session_view.dart";
 
+import "helpers/credential_factory.dart";
 import "missing_data_fixtures.dart";
 
 // What a session shows for each state: the rules the session screen
@@ -91,7 +92,7 @@ void main() {
           _state(
             SessionStatus.requestPermission,
             type: SessionType.issuance,
-            offered: [testCredential("email")],
+            offered: [missingDataCredential("email")],
           ),
         ),
         isA<SessionOffer>(),
@@ -101,7 +102,7 @@ void main() {
           _state(
             SessionStatus.requestPermission,
             type: SessionType.issuance,
-            offered: [testCredential("email")],
+            offered: [missingDataCredential("email")],
             plan: DisclosurePlan(choices: const []),
           ),
         ),
@@ -115,7 +116,7 @@ void main() {
           _state(
             SessionStatus.requestPermission,
             type: SessionType.issuance,
-            offered: [testCredential("email")],
+            offered: [missingDataCredential("email")],
             plan: _choices(),
           ),
         ),

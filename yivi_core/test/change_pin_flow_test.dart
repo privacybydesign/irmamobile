@@ -12,7 +12,9 @@ import "package:yivi_core/src/models/session.dart";
 import "package:yivi_core/src/screens/change_pin/change_pin_screen.dart";
 import "package:yivi_core/src/screens/pin/pin_entry.dart";
 
+import "support/devices.dart";
 import "support/onboarding_v2_harness.dart";
+import "support/waits.dart";
 
 /// Change PIN, step by step.
 void main() {
@@ -49,7 +51,7 @@ void main() {
   Future<GoRouter> pump(WidgetTester tester, {bool pushed = false}) async {
     tester.view
       ..devicePixelRatio = 1
-      ..physicalSize = const Size(390, 844);
+      ..physicalSize = iphone14;
     addTearDown(tester.view.reset);
     final router = await pumpRoutes(
       tester,
@@ -82,10 +84,11 @@ void main() {
   }
 
   Future<void> idle(WidgetTester tester) async {
-    for (var i = 0; i < 6; i++) {
-      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-      await tester.pump(const Duration(milliseconds: 100));
-    }
+    await pumpRealAsync(
+      tester,
+      rounds: 6,
+      step: const Duration(milliseconds: 100),
+    );
     await tester.pump(const Duration(milliseconds: 600));
   }
 

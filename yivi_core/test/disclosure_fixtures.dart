@@ -690,10 +690,6 @@ DisclosurePlan bewaren() => plan([
   ),
 ]);
 
-DisclosurePlan keten() => plan([
-  one(slot(personal, [card(personal, id3, hash: "pg-1")])),
-]);
-
 DisclosurePlan waarden() => plan([
   one(
     slot(
@@ -727,44 +723,6 @@ DisclosurePlan waardenveel() => plan([
         ],
       },
     ),
-  ),
-]);
-
-DisclosurePlan waardentelt() => plan([
-  one(
-    slot(
-      address,
-      [],
-      asks: [("Woonplaats", "")],
-      asked: {
-        "Woonplaats": ["Rijnstad", "Havenstad", "Dijkdorp"],
-      },
-    ),
-  ),
-]);
-
-/// Three EU identities in the app (NL, BE, FR); only NL and BE are allowed, so
-/// irmago sends two candidates.
-DisclosurePlan waardenkeuze() => plan([
-  one(
-    slot(pid, [
-      card(
-        pid,
-        [("Land", "NL")],
-        asked: {
-          "Land": ["NL", "BE", "LU"],
-        },
-        hash: "p-nl",
-      ),
-      card(
-        pid,
-        [("Land", "BE")],
-        asked: {
-          "Land": ["NL", "BE", "LU"],
-        },
-        hash: "p-be",
-      ),
-    ]),
   ),
 ]);
 
@@ -828,25 +786,38 @@ DisclosurePlan rijbewijs() => plan([
   one(slot(phone, [card(phone, tel, hash: "t-1")]), opt: true),
 ]);
 
-DisclosurePlan fotokeuze() => plan([
-  choice([
-    option([
-      slot(passport, [
-        card(passport, [("Pasfoto", "p1")], hash: "pp-1"),
-        card(passport, [("Pasfoto", "p2")], hash: "pp-2"),
-      ]),
-    ]),
-    option([
-      slot(driving, [
-        card(driving, [("Pasfoto", "p1")], hash: "dr-1"),
-      ]),
-    ]),
-    option([
-      slot(idcard, [], asks: [("Pasfoto", "")]),
-    ]),
-  ]),
-  one(slot(email, [card(email, mail1, hash: "e-1")])),
-]);
+/// A disclosure request [id] by a party called "Webshop", asking [plan] and
+/// waiting for permission.
+SessionState disclosureSession(
+  DisclosurePlan plan, {
+  required int id,
+  SessionType type = SessionType.disclosure,
+  bool verified = true,
+  Credential? wrong,
+  String? message,
+  List<Credential>? offered,
+}) => SessionState(
+  id: id,
+  protocol: "irma",
+  type: type,
+  status: SessionStatus.requestPermission,
+  requestor: TrustedParty(
+    id: "Webshop",
+    name: "Webshop",
+    url: null,
+    parent: null,
+    verified: verified,
+  ),
+  disclosurePlan: wrong == null
+      ? plan
+      : DisclosurePlan(
+          choices: plan.choices,
+          issuedCredentialIds: plan.issuedCredentialIds,
+          wrongCredentialIssued: wrong,
+        ),
+  messageToSign: message,
+  offeredCredentials: offered,
+);
 
 /// A log entry of a share with [requestor] at [at].
 LogInfo share(String requestor, DateTime at) => LogInfo(

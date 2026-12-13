@@ -1,21 +1,14 @@
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
-import "package:shared_preferences/shared_preferences.dart";
-import "package:yivi_core/src/data/irma_bridge.dart";
 import "package:yivi_core/src/data/irma_preferences.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
-import "package:yivi_core/src/models/event.dart";
 import "package:yivi_core/src/providers/email_linking_provider.dart";
 import "package:yivi_core/src/providers/irma_repository_provider.dart";
 import "package:yivi_core/src/providers/preferences_provider.dart";
 import "package:yivi_core/src/screens/settings/settings_screen.dart";
 
+import "support/onboarding_v2_harness.dart";
 import "support/test_app.dart";
-
-class _SilentBridge extends IrmaBridge {
-  @override
-  void dispatch(Event event) {}
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -25,14 +18,8 @@ void main() {
   /// Whether the keyshare server's link endpoint is known.
   var linkingOffered = false;
 
-  setUpAll(() => SharedPreferences.setMockInitialValues({}));
-
   setUp(() async {
-    prefs = await IrmaPreferences.fromInstance(
-      mostRecentTermsUrlNl: "",
-      mostRecentTermsUrlEn: "",
-    );
-    await prefs.clearAll();
+    prefs = await freshPreferences();
     linkingOffered = false;
   });
 
@@ -42,7 +29,7 @@ void main() {
       overrides: [
         preferencesProvider.overrideWithValue(prefs),
         irmaRepositoryProvider.overrideWithValue(
-          IrmaRepository(client: _SilentBridge(), preferences: prefs),
+          IrmaRepository(client: RecordingBridge(), preferences: prefs),
         ),
         emailLinkingOfferedProvider.overrideWithValue(linkingOffered),
       ],

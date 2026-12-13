@@ -8,8 +8,6 @@ import "package:mrz_parser/mrz_parser.dart";
 import "package:vcmrtd/vcmrtd.dart";
 import "package:yivi_core/src/providers/document_reader_providers.dart";
 import "package:yivi_core/src/providers/passport_issuer_provider.dart";
-import "package:yivi_core/src/screens/activity/activity_detail_screen.dart";
-import "package:yivi_core/src/screens/activity/widgets/activity_card.dart";
 import "package:yivi_core/src/screens/activity/widgets/activity_detail_parts.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document_scan_host.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_flow.dart";
@@ -18,7 +16,10 @@ import "package:yivi_core/src/widgets/credential_card/models/credential_card_sta
 
 import "disclosure_session/disclosure_helpers.dart";
 import "helpers/document_reading_helpers.dart";
+import "helpers/eudi_issuance_helpers.dart";
+import "helpers/eudi_stack_helpers.dart";
 import "helpers/helpers.dart";
+import "helpers/ids.dart";
 import "helpers/issuance_helpers.dart";
 import "irma_binding.dart";
 import "util.dart";
@@ -236,25 +237,6 @@ Future<void> testDisclosePassportOpensPassportScanner(
   expect(findEmptySpot(0), findsOneWidget);
 }
 
-Future<void> navigateToLatestActivity(
-  WidgetTester tester,
-  IntegrationTestIrmaBinding irmaBinding,
-) async {
-  expect(find.byKey(const Key("nav_button_activity")), findsOneWidget);
-
-  await tester.tap(
-    find.byKey(const Key("nav_button_activity"), skipOffstage: false),
-  );
-  // for some reason pump and settle fails here in landscape mode, so we'll just do this instead...
-  await tester.pump(const Duration(seconds: 1));
-
-  // pick top card
-  await tester.tapAndSettle(
-    find.byType(ActivityCard, skipOffstage: false).at(0),
-  );
-  expect(find.byType(ActivityDetailsScreen), findsOneWidget);
-}
-
 Future<void> testEmptySdJwtStillShowsInOptions(
   WidgetTester tester,
   IntegrationTestIrmaBinding irmaBinding,
@@ -278,7 +260,7 @@ Future<void> testEmptySdJwtStillShowsInOptions(
         "id": "mail",
         "format": "dc+sd-jwt",
         "meta": {
-          "vct_values": ["irma-demo.sidn-pbdf.email"],
+          "vct_values": [demoEmail],
         },
         "claims": [
           {
@@ -303,7 +285,7 @@ Future<void> testEmptySdJwtStillShowsInOptions(
   expect(cardsFinder, findsOneWidget);
   await evaluateCredentialCard(tester, cardsFinder);
 
-  await shareAndFinishDisclosureSession(tester);
+  await shareAndFinishEudiDisclosure(tester);
 
   // second session to make sure it still shows up in the list of options
   final session2Url = await startOpenID4VPSession(dcql);
@@ -334,10 +316,10 @@ Future<void> testEmptySdJwtStillShowsInOptions(
   );
 
   // make sure the session can now be finished
-  await shareAndFinishDisclosureSession(tester);
+  await shareAndFinishEudiDisclosure(tester);
 
   // check a correct activity is showing up for the openid4vp session
-  await navigateToLatestActivity(tester, irmaBinding);
+  await navigateToLatestActivity(tester);
 
   await evaluateCredentialCard(
     tester,
@@ -386,7 +368,7 @@ Future<void> testClaimSetsPickFirstSatisfyingOption(
         "id": "mail",
         "format": "dc+sd-jwt",
         "meta": {
-          "vct_values": ["irma-demo.sidn-pbdf.email"],
+          "vct_values": [demoEmail],
         },
         "claims": [
           {
@@ -422,7 +404,7 @@ Future<void> testClaimSetsPickFirstSatisfyingOption(
   await openChangePage(tester);
   expect(cardsFinder, findsOneWidget);
 
-  await tapChangeChoicesButton(tester);
+  await changeChoice(tester, 0);
 
   // Two cards in the app satisfy one of the claim sets, oldest first; a
   // card of one type is told apart by its first value. Under "Not in your
@@ -432,11 +414,11 @@ Future<void> testClaimSetsPickFirstSatisfyingOption(
     anyOf(contains("two@template.com"), contains("template.com")),
   ]);
   expect(find.text("thee@not.com"), findsNothing);
-  expect(findSheetAddRow(_emailId), findsOneWidget);
+  expect(findSheetAddRow(demoEmail), findsOneWidget);
 
   // Leave the choice as it is.
   await closeChoiceSheet(tester);
-  await shareAndFinishDisclosureSession(tester);
+  await shareAndFinishEudiDisclosure(tester);
 
   // Drain any pending focus/animation work before teardown, otherwise a stray
   // FocusManager.notifyListeners can fire after the binding is disposed.
@@ -476,7 +458,7 @@ Future<void> testClaimWithMultipleValueOptionsTwoMatch(
         "id": "mail",
         "format": "dc+sd-jwt",
         "meta": {
-          "vct_values": ["irma-demo.sidn-pbdf.email"],
+          "vct_values": [demoEmail],
         },
         "claims": [
           {
@@ -515,16 +497,16 @@ Future<void> testClaimWithMultipleValueOptionsTwoMatch(
     ],
   );
 
-  await tapChangeChoicesButton(tester);
+  await changeChoice(tester, 0);
 
   // The two cards with one of the requested values, and another e-mail
   // address to add.
   _expectOwnedRows(tester, ["one@example.com", "three@example.com"]);
-  expect(findSheetAddRow(_emailId), findsOneWidget);
+  expect(findSheetAddRow(demoEmail), findsOneWidget);
 
   // Leave the choice as it is.
   await closeChoiceSheet(tester);
-  await shareAndFinishDisclosureSession(tester);
+  await shareAndFinishEudiDisclosure(tester);
 }
 
 Future<void> testClaimValueOnePresentOneNot(
@@ -554,7 +536,7 @@ Future<void> testClaimValueOnePresentOneNot(
         "id": "mail",
         "format": "dc+sd-jwt",
         "meta": {
-          "vct_values": ["irma-demo.sidn-pbdf.email"],
+          "vct_values": [demoEmail],
         },
         "claims": [
           {
@@ -593,18 +575,18 @@ Future<void> testClaimValueOnePresentOneNot(
     ],
   );
 
-  await tapChangeChoicesButton(tester);
+  await changeChoice(tester, 0);
 
   // Only the card with the requested value is offered, and another one to
   // add.
   _expectOwnedRows(tester, ["two@example.com"]);
   expect(find.text("one@example.com"), findsNothing);
-  expect(findSheetAddRow(_emailId), findsOneWidget);
+  expect(findSheetAddRow(demoEmail), findsOneWidget);
 
   // Leave the choice as it is.
   await closeChoiceSheet(tester);
 
-  await shareAndFinishDisclosureSession(tester);
+  await shareAndFinishEudiDisclosure(tester);
 }
 
 Future<void> testOptionallyDiscloseExtraCredential(
@@ -640,7 +622,7 @@ Future<void> testOptionallyDiscloseExtraCredential(
         "id": "phone",
         "format": "dc+sd-jwt",
         "meta": {
-          "vct_values": ["irma-demo.sidn-pbdf.mobilenumber"],
+          "vct_values": [demoMobile],
         },
         "claims": [
           {
@@ -653,7 +635,7 @@ Future<void> testOptionallyDiscloseExtraCredential(
         "id": "mail",
         "format": "dc+sd-jwt",
         "meta": {
-          "vct_values": ["irma-demo.sidn-pbdf.email"],
+          "vct_values": [demoEmail],
         },
         "claims": [
           {
@@ -704,7 +686,7 @@ Future<void> testOptionallyDiscloseExtraCredential(
 
   // The optional e-mail address is a row that opens its sheet, with "Share
   // nothing", both e-mail addresses in the app and another one to add.
-  final optional = _optionalItemIndex();
+  final optional = optionalItemIndex();
   await openOptionalSheet(tester, optional);
   // Said in the sheet's heading and again in its bar once that scrolls.
   expect(
@@ -715,7 +697,7 @@ Future<void> testOptionallyDiscloseExtraCredential(
     findsWidgets,
   );
   _expectOwnedRows(tester, ["one@example.com", "two@example.com"]);
-  expect(findSheetAddRow(_emailId), findsOneWidget);
+  expect(findSheetAddRow(demoEmail), findsOneWidget);
 
   // Picking one includes it and closes the sheet.
   await pickOwned(tester, "one@example.com");
@@ -743,7 +725,7 @@ Future<void> testOptionallyDiscloseExtraCredential(
   await openChangePage(tester);
   expect(cardsFinder, findsOneWidget);
 
-  await shareAndFinishDisclosureSession(tester);
+  await shareAndFinishEudiDisclosure(tester);
 }
 
 Future<void> testSelectOneOfTwoPossibleEmailsAndTwoPossiblePhones(
@@ -787,7 +769,7 @@ Future<void> testSelectOneOfTwoPossibleEmailsAndTwoPossiblePhones(
         "id": "mail",
         "format": "dc+sd-jwt",
         "meta": {
-          "vct_values": ["irma-demo.sidn-pbdf.email"],
+          "vct_values": [demoEmail],
         },
         "claims": [
           {
@@ -804,7 +786,7 @@ Future<void> testSelectOneOfTwoPossibleEmailsAndTwoPossiblePhones(
         "id": "phone",
         "format": "dc+sd-jwt",
         "meta": {
-          "vct_values": ["irma-demo.sidn-pbdf.mobilenumber"],
+          "vct_values": [demoMobile],
         },
         "claims": [
           {
@@ -832,7 +814,7 @@ Future<void> testSelectOneOfTwoPossibleEmailsAndTwoPossiblePhones(
 
   expect(find.byType(DisclosureFlow, skipOffstage: false), findsOneWidget);
 
-  await tapChangeChoicesButton(tester);
+  await changeChoice(tester, 0);
 
   // Four cards in the app (two e-mail addresses, two phone numbers), each
   // row with its name and value, and both types to add.
@@ -852,8 +834,8 @@ Future<void> testSelectOneOfTwoPossibleEmailsAndTwoPossiblePhones(
       reason: value,
     );
   }
-  expect(findSheetAddRow(_emailId), findsOneWidget);
-  expect(findSheetAddRow(_phoneId), findsOneWidget);
+  expect(findSheetAddRow(demoEmail), findsOneWidget);
+  expect(findSheetAddRow(demoMobile), findsOneWidget);
 
   // Pick the last phone number: the sheet closes and it is shared.
   await _pickOwnedContaining(tester, "0687654321");
@@ -864,7 +846,7 @@ Future<void> testSelectOneOfTwoPossibleEmailsAndTwoPossiblePhones(
     attributes: [("Mobile phone number", "0687654321")],
   );
 
-  await shareAndFinishDisclosureSession(tester);
+  await shareAndFinishEudiDisclosure(tester);
 }
 
 /// Issues phone and email both twice, then asks for one of each, should present two choice buttons
@@ -909,7 +891,7 @@ Future<void> testTwoCredentialsTwoChoicesEach(
         "id": "mail",
         "format": "dc+sd-jwt",
         "meta": {
-          "vct_values": ["irma-demo.sidn-pbdf.email"],
+          "vct_values": [demoEmail],
         },
         "claims": [
           {
@@ -926,7 +908,7 @@ Future<void> testTwoCredentialsTwoChoicesEach(
         "id": "phone",
         "format": "dc+sd-jwt",
         "meta": {
-          "vct_values": ["irma-demo.sidn-pbdf.mobilenumber"],
+          "vct_values": [demoMobile],
         },
         "claims": [
           {
@@ -951,20 +933,20 @@ Future<void> testTwoCredentialsTwoChoicesEach(
   }
 
   // The e-mail address: both in the app, and another to add.
-  await tapChangeChoicesButton(tester, 0);
+  await changeChoice(tester, 0);
   _expectOwnedRows(tester, ["one@example.com", "two@template.com"]);
-  expect(findSheetAddRow(_emailId), findsOneWidget);
+  expect(findSheetAddRow(demoEmail), findsOneWidget);
   await closeChoiceSheet(tester);
 
   // The phone number: likewise.
-  await tapChangeChoicesButton(tester, 1);
+  await changeChoice(tester, 1);
   _expectOwnedRows(tester, ["0612345678", "0687654321"]);
-  expect(findSheetAddRow(_phoneId), findsOneWidget);
+  expect(findSheetAddRow(demoMobile), findsOneWidget);
   await closeChoiceSheet(tester);
 
-  await shareAndFinishDisclosureSession(tester);
+  await shareAndFinishEudiDisclosure(tester);
 
-  await navigateToLatestActivity(tester, irmaBinding);
+  await navigateToLatestActivity(tester);
 
   final cardsFinder = find.byType(ActivityCredentialTile, skipOffstage: false);
   const expectedNumCards = 2;
@@ -1044,7 +1026,7 @@ Future<void> testOneCredentialTwoChoices(
         "id": "mail",
         "format": "dc+sd-jwt",
         "meta": {
-          "vct_values": ["irma-demo.sidn-pbdf.email"],
+          "vct_values": [demoEmail],
         },
         "claims": [
           {
@@ -1063,17 +1045,17 @@ Future<void> testOneCredentialTwoChoices(
 
   expect(find.byType(DisclosureFlow, skipOffstage: false), findsOneWidget);
 
-  await tapChangeChoicesButton(tester);
+  await changeChoice(tester, 0);
 
   // Both e-mail addresses in the app, and another one to add.
   _expectOwnedRows(tester, ["one@example.com", "two@template.com"]);
-  expect(findSheetAddRow(_emailId), findsOneWidget);
+  expect(findSheetAddRow(demoEmail), findsOneWidget);
 
   // Add a new one: its details in the sheet, then "Add" opens the issuer's
   // website, so the test issues the card the way that website would. The
   // issuance shows in the sheet; "Go back to …" closes it with the new card
   // selected.
-  await startAdding(tester, _emailId);
+  await startAdding(tester, demoEmail);
   await issueEmailAddress(tester, irmaBinding, sdJwtBatchSize: 10);
   await tester.waitUntilDisappeared(findChoiceSheet());
 
@@ -1090,7 +1072,7 @@ Future<void> testOneCredentialTwoChoices(
   );
 
   // The sheet now has three cards in the app; pick the second.
-  await tapChangeChoicesButton(tester);
+  await changeChoice(tester, 0);
   _expectOwnedRows(tester, [
     "one@example.com",
     "two@template.com",
@@ -1102,7 +1084,7 @@ Future<void> testOneCredentialTwoChoices(
     findShareSlot(0),
     attributes: [("Email address", "two@template.com")],
   );
-  await shareAndFinishDisclosureSession(tester);
+  await shareAndFinishEudiDisclosure(tester);
 }
 
 /// Disclose email and phone, but only email is already present -> should start issuance session for phone
@@ -1122,7 +1104,7 @@ Future<void> testOneMissingOnePresent(
         "id": "mail",
         "format": "dc+sd-jwt",
         "meta": {
-          "vct_values": ["irma-demo.sidn-pbdf.email"],
+          "vct_values": [demoEmail],
         },
         "claims": [
           {
@@ -1134,7 +1116,7 @@ Future<void> testOneMissingOnePresent(
         "id": "phone",
         "format": "dc+sd-jwt",
         "meta": {
-          "vct_values": ["irma-demo.sidn-pbdf.mobilenumber"],
+          "vct_values": [demoMobile],
         },
         "claims": [
           {
@@ -1175,7 +1157,7 @@ Future<void> testOneMissingOnePresent(
     attributes: [("Mobile phone number", "0612345678")],
   );
 
-  await shareAndFinishDisclosureSession(tester);
+  await shareAndFinishEudiDisclosure(tester);
 }
 
 /// Starts the issuance flow during disclosure
@@ -1190,7 +1172,7 @@ Future<void> testDiscloseSdJwtThatsNotThere(
         "id": "32f54163-7166-48f1-93d8-ff217bdb0653",
         "format": "dc+sd-jwt",
         "meta": {
-          "vct_values": ["irma-demo.sidn-pbdf.email"],
+          "vct_values": [demoEmail],
         },
         "claims": [
           {
@@ -1216,7 +1198,7 @@ Future<void> testDiscloseSdJwtThatsNotThere(
   await tapAddOnDetails(tester);
   await issueEmailAddress(tester, irmaBinding, sdJwtBatchSize: 10);
   await expectAddedInPlace(tester, 0);
-  await shareAndFinishDisclosureSession(tester);
+  await shareAndFinishEudiDisclosure(tester);
 }
 
 Future<void> testZeroInstanceCountShowsReobtainButton(
@@ -1238,7 +1220,7 @@ Future<void> testZeroInstanceCountShowsReobtainButton(
         "id": "32f54163-7166-48f1-93d8-ff217bdb0653",
         "format": "dc+sd-jwt",
         "meta": {
-          "vct_values": ["irma-demo.sidn-pbdf.email"],
+          "vct_values": [demoEmail],
         },
         "claims": [
           {
@@ -1253,9 +1235,9 @@ Future<void> testZeroInstanceCountShowsReobtainButton(
   irmaBinding.repository.startTestSessionFromUrl(sessionUrl);
   await waitForRequest(tester);
 
-  await shareAndFinishDisclosureSession(tester);
+  await shareAndFinishEudiDisclosure(tester);
 
-  await navigateToCredentialDetailsPage(tester, "irma-demo.sidn-pbdf.email");
+  await navigateToCredentialDetailsPage(tester, demoEmail);
   await evaluateCredentialCard(
     tester,
     findCredentialDetail(),
@@ -1292,7 +1274,7 @@ Future<void> testLowCredentialInstanceCountShowsReobtainButton(
         "id": "32f54163-7166-48f1-93d8-ff217bdb0653",
         "format": "dc+sd-jwt",
         "meta": {
-          "vct_values": ["irma-demo.sidn-pbdf.email"],
+          "vct_values": [demoEmail],
         },
         "claims": [
           {
@@ -1315,10 +1297,10 @@ Future<void> testLowCredentialInstanceCountShowsReobtainButton(
     attributes: [("Email address", "test@example.com")],
   );
 
-  await shareAndFinishDisclosureSession(tester);
+  await shareAndFinishEudiDisclosure(tester);
 
   // evaluate email is about to expire
-  await navigateToCredentialDetailsPage(tester, "irma-demo.sidn-pbdf.email");
+  await navigateToCredentialDetailsPage(tester, demoEmail);
   await evaluateCredentialCard(
     tester,
     findCredentialDetail(),
@@ -1354,7 +1336,7 @@ Future<void> testDiscloseSdJwtOverOpenID4VP(
         "id": "32f54163-7166-48f1-93d8-ff217bdb0653",
         "format": "dc+sd-jwt",
         "meta": {
-          "vct_values": ["irma-demo.sidn-pbdf.email"],
+          "vct_values": [demoEmail],
         },
         "claims": [
           {
@@ -1371,7 +1353,7 @@ Future<void> testDiscloseSdJwtOverOpenID4VP(
         "id": "32f54163-7166-48f1-93d8-ff217bdb0654",
         "format": "dc+sd-jwt",
         "meta": {
-          "vct_values": ["irma-demo.sidn-pbdf.mobilenumber"],
+          "vct_values": [demoMobile],
         },
         "claims": [
           {
@@ -1405,10 +1387,10 @@ Future<void> testDiscloseSdJwtOverOpenID4VP(
     attributes: [("Mobile phone number", "0612345678")],
   );
 
-  await shareAndFinishDisclosureSession(tester);
+  await shareAndFinishEudiDisclosure(tester);
 
   // evaluate phone and email instance counts have both decreased
-  await navigateToCredentialDetailsPage(tester, "irma-demo.sidn-pbdf.email");
+  await navigateToCredentialDetailsPage(tester, demoEmail);
   await evaluateCredentialCard(
     tester,
     findCredentialDetail(),
@@ -1422,10 +1404,7 @@ Future<void> testDiscloseSdJwtOverOpenID4VP(
   );
 
   await closeCredentialDetail(tester);
-  await navigateToCredentialDetailsPage(
-    tester,
-    "irma-demo.sidn-pbdf.mobilenumber",
-  );
+  await navigateToCredentialDetailsPage(tester, demoMobile);
   await evaluateCredentialCard(
     tester,
     findCredentialDetail(),
@@ -1457,7 +1436,7 @@ Future<void> testDiscloseSdJwtWithChoices(
         "id": "email-query",
         "format": "dc+sd-jwt",
         "meta": {
-          "vct_values": ["irma-demo.sidn-pbdf.email"],
+          "vct_values": [demoEmail],
         },
         "claims": [
           {
@@ -1469,7 +1448,7 @@ Future<void> testDiscloseSdJwtWithChoices(
         "id": "phone-query",
         "format": "dc+sd-jwt",
         "meta": {
-          "vct_values": ["irma-demo.sidn-pbdf.mobilenumber"],
+          "vct_values": [demoMobile],
         },
         "claims": [
           {
@@ -1506,7 +1485,7 @@ Future<void> testDiscloseSdJwtWithChoices(
     attributes: [("Email address", "test@example.com")],
   );
 
-  await tapChangeChoicesButton(tester);
+  await changeChoice(tester, 0);
 
   // Both cards in the app (different types: name, then value), and both
   // types to add.
@@ -1514,8 +1493,8 @@ Future<void> testDiscloseSdJwtWithChoices(
     allOf(contains("Demo Email address"), contains("test@example.com")),
     allOf(contains("Demo Mobile phone number"), contains("0612345678")),
   ]);
-  expect(findSheetAddRow(_emailId), findsOneWidget);
-  expect(findSheetAddRow(_phoneId), findsOneWidget);
+  expect(findSheetAddRow(demoEmail), findsOneWidget);
+  expect(findSheetAddRow(demoMobile), findsOneWidget);
 
   // Pick the phone: the sheet closes and the phone is shared.
   await _pickOwnedContaining(tester, "0612345678");
@@ -1526,10 +1505,10 @@ Future<void> testDiscloseSdJwtWithChoices(
     credentialName: "Demo Mobile phone number",
     attributes: [("Mobile phone number", "0612345678")],
   );
-  await shareAndFinishDisclosureSession(tester);
+  await shareAndFinishEudiDisclosure(tester);
 
   // evaluate phone cred count has decreased and email not
-  await navigateToCredentialDetailsPage(tester, "irma-demo.sidn-pbdf.email");
+  await navigateToCredentialDetailsPage(tester, demoEmail);
   await evaluateCredentialCard(
     tester,
     findCredentialDetail(),
@@ -1543,10 +1522,7 @@ Future<void> testDiscloseSdJwtWithChoices(
   );
 
   await closeCredentialDetail(tester);
-  await navigateToCredentialDetailsPage(
-    tester,
-    "irma-demo.sidn-pbdf.mobilenumber",
-  );
+  await navigateToCredentialDetailsPage(tester, demoMobile);
   await evaluateCredentialCard(
     tester,
     findCredentialDetail(),
@@ -1556,13 +1532,6 @@ Future<void> testDiscloseSdJwtWithChoices(
     instancesRemaining: credentialCount - 1,
   );
 }
-
-// The intended use the EUDI verifier image configures out of the box. From v0.11.0
-// the verifier refuses a transaction that names neither an intended use nor a
-// registration certificate. It does not check the query against the one it resolves,
-// only forwards it to the wallet as verifier_info, so this works for the credential
-// types disclosed below even though the shipped certificate declares PID claims.
-const eudiVerifierIntendedUseId = "1";
 
 // Every credential type disclosed here must also be listed in the verifier's
 // VERIFIER_ATTESTATIONCLASSIFICATIONS (verifier_attestation_vcts in
@@ -1607,36 +1576,6 @@ Future<String> startOpenID4VPSession(Map<String, dynamic> dcqlQuery) async {
   return sessionUrl.toString();
 }
 
-const yiviStagingAttestationProvidersCA = """
------BEGIN CERTIFICATE-----
-MIICbTCCAhSgAwIBAgIUX8STjkv3TRF5UBstXlp4ILHy2h0wCgYIKoZIzj0EAwQw
-RjELMAkGA1UEBhMCTkwxDTALBgNVBAoMBFlpdmkxKDAmBgNVBAMMH1lpdmkgU3Rh
-Z2luZyBSZXF1ZXN0b3JzIFJvb3QgQ0EwHhcNMjUwODEyMTUwODA1WhcNNDAwODA4
-MTUwODA0WjBMMQswCQYDVQQGEwJOTDENMAsGA1UECgwEWWl2aTEuMCwGA1UEAwwl
-WWl2aSBTdGFnaW5nIEF0dGVzdGF0aW9uIFByb3ZpZGVycyBDQTBZMBMGByqGSM49
-AgEGCCqGSM49AwEHA0IABMDTwj6APykJnBdr0sCO8LpkULpbXFOBWV47hKKsJHsa
-CVMarjLCYU3CV57UdklHSlMrtm7vfoDpYn4BvUv00UqjgdkwgdYwEgYDVR0TAQH/
-BAgwBgEB/wIBADAfBgNVHSMEGDAWgBRjtHvVs5rhDnC0L2AUi+7ncyXe1jBwBgNV
-HR8EaTBnMGWgY6Bhhl9odHRwczovL2NhLnN0YWdpbmcueWl2aS5hcHAvZWpiY2Ev
-cHVibGljd2ViL2NybHMvc2VhcmNoLmNnaT9pSGFzaD1rRkNPdDhOTGhKOGcwV3FN
-QW5sJTJCdm9OMlJ1WTAdBgNVHQ4EFgQUEjcBLRMmQGBJO0h04IL5Jwha1rEwDgYD
-VR0PAQH/BAQDAgGGMAoGCCqGSM49BAMEA0cAMEQCIDEaWIs4uSm8KVQe+fy0EndE
-Taj1ayt6dUgKQY/xZBO3AiAPYGwRlZMzbeCTFQ2ORLJiSowRtXzbmXpNDSyvtn7e
-Dw==
------END CERTIFICATE-----
-""";
-
-Future<void> shareAndFinishDisclosureSession(WidgetTester tester) async {
-  await tapShare(tester);
-  await evaluateFeedback(tester);
-}
-
-/// Opens the Change sheet of requested item [item] on the share screen.
-Future<void> tapChangeChoicesButton(WidgetTester tester, [int item = 0]) =>
-    changeChoice(tester, item);
-
-const _emailId = "irma-demo.sidn-pbdf.email";
-const _phoneId = "irma-demo.sidn-pbdf.mobilenumber";
 const _sidn = "Demo Privacy by Design Foundation via SIDN";
 
 /// All text of [row] in the open Change sheet, as one line.
@@ -1677,24 +1616,4 @@ Future<void> _pickOwnedContaining(WidgetTester tester, String text) async {
   );
   await tester.tapAndSettle(row);
   await chooseInSheet(tester);
-}
-
-/// The index of the one optional item on the share screen that is not
-/// shared yet (its "Add" row, `share_add_optional_<i>`).
-int _optionalItemIndex() {
-  final prefix = onChangePage()
-      ? "change_optional_link_"
-      : "share_add_optional_";
-  final keys = find
-      .byWidgetPredicate(
-        (w) =>
-            w.key is ValueKey<String> &&
-            (w.key! as ValueKey<String>).value.startsWith(prefix),
-        skipOffstage: false,
-      )
-      .evaluate()
-      .map((e) => (e.widget.key! as ValueKey<String>).value)
-      .toList();
-  expect(keys, hasLength(1), reason: "one optional item to add");
-  return int.parse(keys.single.substring(prefix.length));
 }

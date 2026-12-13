@@ -2,7 +2,6 @@ import "package:flutter_riverpod/misc.dart" show Override;
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
-import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 import "package:yivi_core/src/screens/data/card_transition/card_transition.dart";
 import "package:yivi_core/src/screens/data/credential_detail/credential_detail_screen.dart";
@@ -10,17 +9,13 @@ import "package:yivi_core/src/widgets/sheet/pull_to_dismiss_physics.dart";
 
 import "helpers/credential_factory.dart";
 import "support/card_details_host.dart";
+import "support/devices.dart";
+import "support/ids.dart";
 import "support/onboarding_v2_harness.dart";
-
-class _FixedOrder extends CredentialOrderController {
-  _FixedOrder(this.items);
-  final List<Credential> items;
-  @override
-  Future<List<Credential>> build() async => items;
-}
+import "support/wallet.dart";
 
 final _card = testCredential(
-  type: "pbdf.sidn-pbdf.email",
+  type: pbdfEmail,
   hash: "email",
   name: "Email address",
   // Enough to scroll.
@@ -51,14 +46,14 @@ void main() {
 
   Future<void> openDetail(WidgetTester tester) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = iphone14;
     addTearDown(tester.view.reset);
     await pumpHome(
       tester,
       repo: repo,
       overrides: <Override>[
         credentialOrderControllerProvider.overrideWith(
-          () => _FixedOrder([_card]),
+          () => FixedOrder([_card]),
         ),
       ],
       home: host.build(),

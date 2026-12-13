@@ -11,12 +11,11 @@ import "package:yivi_core/src/widgets/sheet/form_sheet_frame.dart";
 import "package:yivi_core/src/widgets/sheet/sheet.dart";
 
 import "helpers/credential_factory.dart";
+import "support/devices.dart";
 import "support/onboarding_v2_harness.dart";
 
 // A 13" iPad held upright: the tablet columns. Held sideways a tablet uses
 // the layout of a phone held sideways.
-const _tablet = Size(1032, 1376);
-const _phone = Size(390, 844);
 
 void main() {
   late IrmaRepository repo;
@@ -64,7 +63,7 @@ void main() {
 
     testWidgets("tablet: the card, the title and the button left, the "
         "values right", (tester) async {
-      await pump(tester, _tablet, screen());
+      await pump(tester, ipadPro13, screen());
 
       expect(find.byType(SidewaysLayout), findsOneWidget);
       final question = tester.getRect(find.byKey(const Key("issuance_title")));
@@ -83,7 +82,7 @@ void main() {
     testWidgets("phone: one column, the button in the bottom bar", (
       tester,
     ) async {
-      await pump(tester, _phone, screen());
+      await pump(tester, iphone14, screen());
 
       expect(find.byType(SidewaysLayout), findsNothing);
       final question = tester.getRect(find.byKey(const Key("issuance_title")));
@@ -106,21 +105,21 @@ void main() {
   ]) {
     testWidgets("$name, tablet: the picture and the button at the left, "
         "the words at the right", (tester) async {
-      await pump(tester, _tablet, screen);
+      await pump(tester, ipadPro13, screen);
 
       expect(find.byType(SidewaysLayout), findsOneWidget);
       final panel = tester.getRect(find.byKey(const Key("result_panel")));
       final rect = tester.getRect(button);
       expect(panel.contains(rect.center), isTrue);
       expect(rect.width, lessThan(400));
-      expect(rect.bottom, greaterThan(_tablet.height - 120));
+      expect(rect.bottom, greaterThan(ipadPro13.height - 120));
     });
   }
 
   testWidgets("a Yivi sheet is a centred dialog on tablet", (tester) async {
     await pump(
       tester,
-      _tablet,
+      ipadPro13,
       Builder(
         builder: (context) => Scaffold(
           body: Center(
@@ -142,9 +141,9 @@ void main() {
     expect(find.byType(BottomSheet), findsNothing);
     final options = tester.getRect(find.text("options"));
     // A form sheet of 540, as on an iPad.
-    final width = FormSheetFrame.width(_tablet.width);
+    final width = FormSheetFrame.width(ipadPro13.width);
     expect(width, 540);
-    expect(options.left, greaterThan((_tablet.width - width) / 2 - 1));
-    expect(options.right, lessThan((_tablet.width + width) / 2 + 1));
+    expect(options.left, greaterThan((ipadPro13.width - width) / 2 - 1));
+    expect(options.right, lessThan((ipadPro13.width + width) / 2 + 1));
   });
 }

@@ -3,6 +3,7 @@ import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
 import "package:yivi_core/src/widgets/sheet/sheet_actions.dart";
 
+import "support/devices.dart";
 import "support/pump_translated.dart";
 import "support/test_app.dart";
 
@@ -20,7 +21,7 @@ void main() {
       final view =
           TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
       view
-        ..physicalSize = const Size(390, 844)
+        ..physicalSize = iphone14
         ..devicePixelRatio = 1;
     });
     tearDown(

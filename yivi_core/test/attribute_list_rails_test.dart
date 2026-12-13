@@ -67,9 +67,6 @@ List<Attribute> _flat(int n) => [
   for (var i = 0; i < n; i++) _value(["v$i"], "Label $i", "Value $i"),
 ];
 
-Widget _wrap(Widget child) =>
-    testApp(Scaffold(body: SingleChildScrollView(child: child)));
-
 double _left(WidgetTester tester, String text) =>
     tester.getTopLeft(find.text(text)).dx;
 
@@ -84,7 +81,7 @@ List<Rect> _rails(WidgetTester tester) => [
 void main() {
   group("a value", () {
     testWidgets("no lines between values", (tester) async {
-      await tester.pumpWidget(_wrap(CardAttributeList(_flat(4))));
+      await tester.pumpWidget(scrollingTestApp(CardAttributeList(_flat(4))));
       await tester.pumpAndSettle();
 
       expect(
@@ -106,7 +103,7 @@ void main() {
 
     testWidgets("pills have a tint fill and no outline", (tester) async {
       await tester.pumpWidget(
-        _wrap(
+        scrollingTestApp(
           CardAttributeList([
             for (final (i, v) in ["NL", "BE"].indexed)
               Attribute(
@@ -141,7 +138,7 @@ void main() {
 
   group("something inside something", () {
     testWidgets("indented 14 per level, on a rail", (tester) async {
-      await tester.pumpWidget(_wrap(CardAttributeList(_deep())));
+      await tester.pumpWidget(scrollingTestApp(CardAttributeList(_deep())));
       await tester.pumpAndSettle();
 
       final top = _left(tester, "Institution");
@@ -163,7 +160,7 @@ void main() {
 
     testWidgets("each item has its own piece of rail, starting with its "
         "place; broken between items", (tester) async {
-      await tester.pumpWidget(_wrap(CardAttributeList(_deep())));
+      await tester.pumpWidget(scrollingTestApp(CardAttributeList(_deep())));
       await tester.pumpAndSettle();
 
       final top = _left(tester, "Institution");
@@ -185,7 +182,7 @@ void main() {
     testWidgets("an object's rail starts right under its name and ends with "
         "its last value", (tester) async {
       await tester.pumpWidget(
-        _wrap(
+        scrollingTestApp(
           CardAttributeList([
             _header(["address"], "Address"),
             _value(["address", "city"], "City", "Nijmegen"),
@@ -230,7 +227,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        _wrap(
+        scrollingTestApp(
           Directionality(
             textDirection: TextDirection.rtl,
             child: CardAttributeList([
@@ -250,7 +247,7 @@ void main() {
     testWidgets("folded, a name is over one line of what it holds", (
       tester,
     ) async {
-      await tester.pumpWidget(_wrap(CardAttributeList(_deep())));
+      await tester.pumpWidget(scrollingTestApp(CardAttributeList(_deep())));
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.expand_more_rounded), findsWidgets);
@@ -264,7 +261,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        _wrap(CardAttributeList(_deep(), disclosure: true)),
+        scrollingTestApp(CardAttributeList(_deep(), disclosure: true)),
       );
       await tester.pumpAndSettle();
 

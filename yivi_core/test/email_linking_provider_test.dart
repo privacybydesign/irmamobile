@@ -5,7 +5,6 @@ import "package:flutter_riverpod/misc.dart" show Override, ProviderListenable;
 import "package:flutter_test/flutter_test.dart";
 import "package:http/http.dart" as http;
 import "package:http/testing.dart";
-import "package:shared_preferences/shared_preferences.dart";
 import "package:yivi_core/src/data/irma_preferences.dart";
 import "package:yivi_core/src/data/keyshare_email_link_api.dart";
 import "package:yivi_core/src/models/credential.dart";
@@ -15,6 +14,9 @@ import "package:yivi_core/src/providers/credentials_provider.dart";
 import "package:yivi_core/src/providers/email_linking_provider.dart";
 import "package:yivi_core/src/providers/preferences_provider.dart";
 import "package:yivi_core/src/screens/add_data/secure_app.dart";
+
+import "support/ids.dart";
+import "support/onboarding_v2_harness.dart";
 
 class _FakeLinkApi implements KeyshareEmailLinkApi {
   int calls = 0;
@@ -38,14 +40,8 @@ void main() {
   /// Whether the keyshare server's link endpoint is known.
   var linkingOffered = false;
 
-  setUpAll(() => SharedPreferences.setMockInitialValues({}));
-
   setUp(() async {
-    prefs = await IrmaPreferences.fromInstance(
-      mostRecentTermsUrlNl: "",
-      mostRecentTermsUrlEn: "",
-    );
-    await prefs.clearAll();
+    prefs = await freshPreferences();
     linkingOffered = false;
   });
 
@@ -230,7 +226,7 @@ void main() {
       issueUrl: null,
     );
     final address = card("pbdf.gemeente.address");
-    final email = card("pbdf.sidn-pbdf.email");
+    final email = card(pbdfEmail);
 
     SecureOfferKind? offer(
       List<Credential> cards, {

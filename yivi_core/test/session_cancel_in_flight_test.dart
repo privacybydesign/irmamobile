@@ -1,29 +1,13 @@
 import "package:flutter_test/flutter_test.dart";
-import "package:shared_preferences/shared_preferences.dart";
-import "package:yivi_core/src/data/irma_bridge.dart";
-import "package:yivi_core/src/data/irma_preferences.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
-import "package:yivi_core/src/models/event.dart";
 import "package:yivi_core/src/models/session.dart";
 import "package:yivi_core/src/models/session_events.dart";
 import "package:yivi_core/src/models/session_user_interaction.dart";
 
-class _RecordingBridge extends IrmaBridge {
-  final dispatched = <Event>[];
+import "support/onboarding_v2_harness.dart";
 
-  @override
-  void dispatch(Event event) => dispatched.add(event);
-}
-
-Future<IrmaRepository> _repo(_RecordingBridge bridge) async {
-  SharedPreferences.setMockInitialValues({});
-  return IrmaRepository(
-    client: bridge,
-    preferences: await IrmaPreferences.fromInstance(
-      mostRecentTermsUrlNl: "",
-      mostRecentTermsUrlEn: "",
-    ),
-  );
+Future<IrmaRepository> _repo(RecordingBridge bridge) async {
+  return IrmaRepository(client: bridge, preferences: await freshPreferences());
 }
 
 void main() {
@@ -36,7 +20,7 @@ void main() {
   // must still cancel it.
   test("dismissAllInFlightSessions cancels a session that has not reached "
       "requestPermission", () async {
-    final bridge = _RecordingBridge();
+    final bridge = RecordingBridge();
     final repo = await _repo(bridge);
     addTearDown(repo.close);
 

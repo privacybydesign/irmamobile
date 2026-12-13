@@ -6,6 +6,7 @@ import "package:yivi_core/src/theme/theme.dart";
 import "package:yivi_core/src/widgets/sheet/sheet.dart";
 
 import "helpers/test_translation_loader.dart";
+import "support/devices.dart";
 
 late BuildContext _page;
 
@@ -75,7 +76,7 @@ void main() {
   // sheet in the middle).
   for (final (device, size) in [
     ("phone", const Size(400, 800)),
-    ("tablet", const Size(1024, 1366)),
+    ("tablet", ipadPro12),
   ]) {
     group(device, () {
       Future<void> open(WidgetTester tester) async {

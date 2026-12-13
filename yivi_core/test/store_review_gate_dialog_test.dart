@@ -1,11 +1,11 @@
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
-import "package:shared_preferences/shared_preferences.dart";
 import "package:yivi_core/src/data/irma_preferences.dart";
 import "package:yivi_core/src/providers/preferences_provider.dart";
 import "package:yivi_core/src/providers/store_review_provider.dart";
 import "package:yivi_core/src/screens/review/store_review_gate_dialog.dart";
 
+import "support/onboarding_v2_harness.dart";
 import "support/pump_translated.dart";
 import "support/test_app.dart";
 
@@ -21,16 +21,6 @@ class _FakeStoreReviewService implements StoreReviewService {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-
-  Future<IrmaPreferences> freshPrefs() async {
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await IrmaPreferences.fromInstance(
-      mostRecentTermsUrlNl: "",
-      mostRecentTermsUrlEn: "",
-    );
-    await prefs.clearAll();
-    return prefs;
-  }
 
   Widget host(IrmaPreferences prefs, StoreReviewService service) {
     return testApp(
@@ -55,7 +45,7 @@ void main() {
   testWidgets("positive answer requests a review and is terminal", (
     tester,
   ) async {
-    final prefs = await freshPrefs();
+    final prefs = await freshPreferences();
     final service = _FakeStoreReviewService();
 
     await pumpTranslated(tester, host(prefs, service));
@@ -76,7 +66,7 @@ void main() {
   testWidgets("negative answer opens the feedback box and is terminal", (
     tester,
   ) async {
-    final prefs = await freshPrefs();
+    final prefs = await freshPreferences();
     final service = _FakeStoreReviewService();
 
     await pumpTranslated(tester, host(prefs, service));

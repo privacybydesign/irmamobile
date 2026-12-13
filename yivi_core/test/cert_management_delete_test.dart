@@ -1,8 +1,5 @@
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
-import "package:shared_preferences/shared_preferences.dart";
-import "package:yivi_core/src/data/irma_bridge.dart";
-import "package:yivi_core/src/data/irma_preferences.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/models/certificate_events.dart";
 import "package:yivi_core/src/models/eudi_configuration.dart";
@@ -11,6 +8,7 @@ import "package:yivi_core/src/providers/irma_repository_provider.dart";
 import "package:yivi_core/src/providers/preferences_provider.dart";
 import "package:yivi_core/src/screens/debug/cert_management/cert_management_screen.dart";
 
+import "support/onboarding_v2_harness.dart";
 import "support/test_app.dart";
 
 // Regression test for #700: the debug certificate management screen could
@@ -18,26 +16,11 @@ import "support/test_app.dart";
 // (the top-level cert of each installed chain) must show a delete button that
 // dispatches a RemoveCertificateEvent with the certificate's thumbprint.
 
-class _RecordingBridge extends IrmaBridge {
-  final dispatched = <Event>[];
-
-  @override
-  void dispatch(Event event) {
-    dispatched.add(event);
-  }
-
-  void emit(Event event) => addEvent(event);
-}
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  Future<IrmaRepository> repository(_RecordingBridge bridge) async {
-    SharedPreferences.setMockInitialValues({});
-    final preferences = await IrmaPreferences.fromInstance(
-      mostRecentTermsUrlNl: "",
-      mostRecentTermsUrlEn: "",
-    );
+  Future<IrmaRepository> repository(RecordingBridge bridge) async {
+    final preferences = await freshPreferences();
     return IrmaRepository(client: bridge, preferences: preferences);
   }
 
@@ -67,11 +50,11 @@ void main() {
   // is not enough.
   Future<void> emitAndPump(
     WidgetTester tester,
-    _RecordingBridge bridge,
+    RecordingBridge bridge,
     Event event,
   ) async {
     await tester.runAsync(() async {
-      bridge.emit(event);
+      bridge.deliver(event);
       await Future<void>.delayed(Duration.zero);
     });
     await tester.pump();
@@ -80,7 +63,7 @@ void main() {
   testWidgets("delete button dispatches RemoveCertificateEvent", (
     tester,
   ) async {
-    final bridge = _RecordingBridge();
+    final bridge = RecordingBridge();
     final repo = await repository(bridge);
     addTearDown(repo.close);
 
@@ -129,7 +112,7 @@ void main() {
   });
 
   testWidgets("verifier delete button sends the verifier type", (tester) async {
-    final bridge = _RecordingBridge();
+    final bridge = RecordingBridge();
     final repo = await repository(bridge);
     addTearDown(repo.close);
 

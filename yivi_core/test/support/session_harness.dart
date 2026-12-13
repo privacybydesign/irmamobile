@@ -1,21 +1,16 @@
-import "package:flutter_i18n/flutter_i18n_delegate.dart";
-import "package:flutter_i18n/loaders/file_translation_loader.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_riverpod/misc.dart" show Override;
 import "package:flutter_test/flutter_test.dart";
 import "package:go_router/go_router.dart";
 import "package:material_ui/material_ui.dart";
-import "package:yivi_core/routing.dart";
 import "package:yivi_core/src/data/browser.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
-import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/event.dart";
 import "package:yivi_core/src/models/session_state.dart";
 import "package:yivi_core/src/models/session_user_interaction.dart";
 import "package:yivi_core/src/providers/credential_store_provider.dart";
 import "package:yivi_core/src/providers/irma_repository_provider.dart";
 import "package:yivi_core/src/providers/issuance_launcher.dart";
-import "package:yivi_core/src/providers/preferences_provider.dart";
 import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 import "package:yivi_core/src/routing/navigation.dart";
 import "package:yivi_core/src/screens/session/result/done_flight.dart";
@@ -24,8 +19,10 @@ import "package:yivi_core/src/theme/theme.dart";
 import "package:yivi_core/src/widgets/flight/flight.dart";
 import "package:yivi_core/src/widgets/layout/legacy_material_bridge.dart";
 
+import "devices.dart";
 import "onboarding_v2_harness.dart";
-import "pump_translated.dart";
+import "waits.dart";
+import "wallet.dart";
 
 /// A browser whose ways out of the app are recorded instead of taken:
 /// opening a URL and the OpenID4VCI browser login.
@@ -91,11 +88,6 @@ class StackObserver extends NavigatorObserver {
   }
 }
 
-class _NoWallet extends CredentialOrderController {
-  @override
-  Future<List<Credential>> build() async => const [];
-}
-
 /// A [SessionScreen] in a small app, with Go played by the test.
 class SessionHarness {
   SessionHarness._(
@@ -154,7 +146,7 @@ Future<SessionHarness> pumpSessionScreen(
   required int sessionId,
   int? underlyingId,
   List<Override> overrides = const [],
-  Size size = const Size(390, 844),
+  Size size = iphone14,
 }) async {
   tester.view
     ..physicalSize = size
@@ -198,37 +190,20 @@ Future<SessionHarness> pumpSessionScreen(
   addTearDown(router.dispose);
   browser.location = () =>
       router.routerDelegate.currentConfiguration.last.matchedLocation;
-  await pumpTranslated(
+  await pumpRoutes(
     tester,
-    ProviderScope(
-      overrides: [
-        irmaRepositoryProvider.overrideWithValue(repo),
-        preferencesProvider.overrideWithValue(repo.preferences),
-        browserProvider.overrideWithValue(browser),
-        routerProvider.overrideWithValue(router),
-        credentialOrderControllerProvider.overrideWith(_NoWallet.new),
-        groupedCredentialStoreProvider.overrideWith(
-          (ref) => Stream.value(const []),
-        ),
-        ...overrides,
-      ],
-      child: YiviTheme(
-        builder: (_) => MaterialApp.router(
-          routerConfig: router,
-          builder: (context, child) =>
-              LegacyMaterialBridge(child: child ?? const SizedBox.shrink()),
-          localizationsDelegates: [
-            FlutterI18nDelegate(
-              translationLoader: FileTranslationLoader(
-                basePath: "assets/locales",
-                forcedLocale: const Locale("en", "US"),
-              ),
-            ),
-            ...GlobalMaterialLocalizations.delegates,
-          ],
-        ),
+    repo: repo,
+    router: router,
+    overrides: [
+      browserProvider.overrideWithValue(browser),
+      credentialOrderControllerProvider.overrideWith(FixedOrder.new),
+      groupedCredentialStoreProvider.overrideWith(
+        (ref) => Stream.value(const []),
       ),
-    ),
+      ...overrides,
+    ],
+    appBuilder: (context, child) =>
+        LegacyMaterialBridge(child: child ?? const SizedBox.shrink()),
   );
   await tester.pumpAndSettle();
   if (underlyingId != null) {
@@ -265,13 +240,11 @@ void unawaitedPush(GoRouter router, String location) {
 Future<void> pumpFrames(
   WidgetTester tester, [
   Duration duration = const Duration(seconds: 1),
-]) async {
-  for (
-    var t = Duration.zero;
-    t < duration;
-    t += const Duration(milliseconds: 50)
-  ) {
-    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-    await tester.pump(const Duration(milliseconds: 50));
-  }
+]) {
+  const step = Duration(milliseconds: 50);
+  return pumpRealAsync(
+    tester,
+    rounds: (duration.inMicroseconds / step.inMicroseconds).ceil(),
+    step: step,
+  );
 }
