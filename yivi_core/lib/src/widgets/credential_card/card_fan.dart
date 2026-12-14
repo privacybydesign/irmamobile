@@ -68,7 +68,8 @@ class CardFan extends StatefulWidget {
   /// it is turned, in radians.
   static ({Offset offset, double turn}) placementOf(int i, int n) {
     const deg = math.pi / 180;
-    if (n <= 1) return (offset: const Offset(8, 4), turn: -2 * deg);
+    // One card stands upright.
+    if (n <= 1) return (offset: const Offset(8, 4), turn: 0);
     if (n == 2) {
       return i == 0
           ? (offset: const Offset(4, 2), turn: -5 * deg)
