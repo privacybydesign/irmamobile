@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- Proof of age in the list of data to add, next to the passport. It asks whether to read a passport or an ID card, then reads that document the usual way with the face check, and gets an age verification credential (an mdoc) from the EU issuer through the passport issuer's age verification endpoint, with the one-time code passed on without asking the user. The credential holds only `age_over_NN` statements, not the date of birth. It needs vcmrtd with `startAgeVerification`, pinned to its master commit until a release includes it
+
 ### Fixed
 - The camera reads the MRZ of a passport that has no personal number in it, such as a Dutch passport issued since August 2021. Both lines of such a passport hold a run of 15 or more `<`. ML Kit broke each line off in that run and returned the end of the line, with its check digit, as a separate piece of text, so the app found no MRZ and the scan never finished unless the passport was held very close. The app now puts the pieces of a line back together by their place in the frame: the MRZ is printed in a fixed pitch, so the width of what was skipped tells how many `<` it held. No letter or digit is added or changed, and the check digits still decide whether the lines are accepted.
 

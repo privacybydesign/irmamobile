@@ -409,6 +409,20 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
     bool faceVerification = false,
   }) async {
     try {
+      if (ref.read(ageVerificationFlowProvider)) {
+        final offer = await passportIssuer.startAgeVerification(result);
+        if (!navContext.mounted) {
+          return;
+        }
+        await handlePointer(
+          navContext,
+          Pointer.fromString(offer.openIdCredentialOfferUri),
+          pushReplacement: pushReplacement,
+          transactionCode: offer.txCode,
+        );
+        return;
+      }
+
       // start the issuance session at the irma server
       final sessionPtr = await passportIssuer.startIrmaIssuanceSession(
         result,

@@ -165,6 +165,9 @@
         "disclosure_info_markdown": "**Remarque :** vous récupérerez toutes les données disponibles, mais vous ne partagerez que les données nécessaires à la demande.",
         "obtain": "Ajouter {credential} à mon appli Yivi"
       },
+      "proof_of_age": {
+        "choose_document": "Quel document veux-tu utiliser ?"
+      },
       "nfc_unsupported": {
         "title": "NFC non pris en charge",
         "body": "Cet appareil ne prend pas en charge le NFC et ne peut donc pas charger cette attestation. Le NFC est nécessaire pour lire votre document.",
