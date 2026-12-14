@@ -13,6 +13,19 @@ one check to require on `master`.
 
 Third-party actions are pinned to a commit SHA; Dependabot keeps them current.
 
+### Caches
+`setup-build-environment` restores what the jobs would otherwise download on every run, because the servers behind it
+(Maven Central, the Go checksum database) refuse or drop requests now and then:
+
+- the Android SDK, Flutter and the Go tools, keyed on `ci_scripts/`;
+- the Go modules, with the answers of the checksum database, keyed on `yivi_core/go.sum`. Jobs that run `bind_go.sh`
+  pass `go-cache: bridge`, because only they look up every module in the checksum database;
+- Gradle and the Android dependencies, for jobs that pass a `gradle-cache`, keyed on the Gradle files and
+  `pubspec.lock`. There is one cache per set of dependencies: `apk`, `appbundle` and `unit-test`.
+
+A pull request can read the caches of `master`, but not the other way round. GitHub removes the caches that were not used
+for the longest time once the repository is over its limit (10 GB by default).
+
 The Firebase Test Lab integration tests are switched off. Set the repository variable `RUN_FIREBASE_INTEGRATION_TESTS`
 to `true` to run them again.
 
