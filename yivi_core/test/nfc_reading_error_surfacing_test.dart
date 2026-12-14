@@ -43,6 +43,13 @@ class _GatedPassportIssuer implements PassportIssuer {
   @override
   Future<VerificationResponse> verifyDrivingLicence(RawDocumentData data) =>
       throw UnimplementedError();
+
+  @override
+  Future<AgeVerificationOffer> startAgeVerification(
+    RawDocumentData documentDataResult,
+  ) {
+    throw UnimplementedError();
+  }
 }
 
 /// Passport issuer that announces face verification, so the flow reaches the
@@ -73,6 +80,13 @@ class _AnnouncingPassportIssuer implements PassportIssuer {
   @override
   Future<VerificationResponse> verifyDrivingLicence(RawDocumentData data) =>
       throw UnimplementedError();
+
+  @override
+  Future<AgeVerificationOffer> startAgeVerification(
+    RawDocumentData documentDataResult,
+  ) {
+    throw UnimplementedError();
+  }
 }
 
 /// Announcing issuer whose issuance call fails with [message], so the flow

@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- Proof of age in the list of data to add, next to the passport. It asks whether to read a passport or an ID card, then reads that document the usual way with the face check, and gets an age verification credential (an mdoc) from the EU issuer through the passport issuer's age verification endpoint, with the one-time code passed on without asking the user. The credential holds only `age_over_NN` statements, not the date of birth. It needs vcmrtd with `startAgeVerification`, pinned to its master commit until a release includes it
 ### Internal
 - Two more causes of failing CI runs are gone. The SBOM job of the delivery workflow uses the Gradle cache of the app builds, where it still downloaded everything from Maven Central. Updating the schemes before a build no longer fails when a scheme changes while CI checks it out
 

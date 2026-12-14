@@ -39,11 +39,14 @@ import "../providers/email_issuance_provider.dart";
 import "../providers/ocr_processor_provider.dart";
 import "../providers/passport_issuer_provider.dart";
 import "../providers/sms_issuance_provider.dart";
+import "../screens/add_data/widgets/proof_of_age_document_sheet.dart";
 import "../sentry/sentry.dart";
 import "../util/navigation.dart";
+import "../widgets/yivi_bottom_sheet.dart";
 import "app_language.dart";
 import "irma_bridge.dart";
 import "irma_preferences.dart";
+import "proof_of_age.dart";
 import "recent_session_parties.dart";
 import "session_repository.dart";
 
@@ -219,7 +222,9 @@ class IrmaRepository {
         problematic: event.problematic,
       ));
     } else if (event is SchemalessCredentialStoreEvent) {
-      _credentialStoreSubject.add(event.credentials);
+      _credentialStoreSubject.add(
+        withProofOfAge(event.credentials, _appLanguage.current),
+      );
     } else if (event is AuthenticationEvent) {
       _authenticationEventSubject.add(event);
       if (event is AuthenticationSuccessEvent) {
@@ -602,6 +607,16 @@ class IrmaRepository {
   /// emitted the first session state.
   int allocateSessionId() => ++_nextSessionId;
 
+  // One-time codes the app already knows for an OpenID4VCI session, so the
+  // session screen grants with them instead of asking the user.
+  final Map<int, String> _knownTransactionCodes = {};
+
+  void setKnownTransactionCode(int sessionId, String code) =>
+      _knownTransactionCodes[sessionId] = code;
+
+  String? takeKnownTransactionCode(int sessionId) =>
+      _knownTransactionCodes.remove(sessionId);
+
   bool hasActiveSessions({int? excludeSessionId}) {
     return _sessionRepository.hasActiveSessions(
       excludeSessionId: excludeSessionId,
@@ -960,8 +975,31 @@ class IrmaRepository {
       "pbdf-staging.sidn-pbdf.mobilenumber": _startMobileNumberIssuance,
       "pbdf-staging.sidn-pbdf.email": _startEmailIssuance,
     };
+    if (isProofOfAge(credentialId)) {
+      return showYiviBottomSheet(
+        context: context,
+        titleKey: "data.add.proof_of_age.choose_document",
+        child: ProofOfAgeDocumentSheet(
+          documents: proofOfAgeDocuments(
+            _credentialStoreSubject.valueOrNull ?? [],
+            credentialId,
+          ),
+          onChosen: (document) {
+            Navigator.of(context).pop();
+            ref.read(ageVerificationFlowProvider.notifier).set(true);
+            embeddedFlows[document.credentialId]!(
+              context,
+              document.issueURL ?? "",
+              ref,
+            );
+          },
+        ),
+      );
+    }
+
     final flow = embeddedFlows[credentialId];
     if (flow != null) {
+      ref.read(ageVerificationFlowProvider.notifier).set(false);
       return flow(context, url, ref);
     }
 

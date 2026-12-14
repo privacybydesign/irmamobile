@@ -7,6 +7,12 @@ final passportIssuerUrlProvider = NotifierProvider(
   () => helpers.ValueNotifier("https://passport-issuer.staging.yivi.app"),
 );
 
+/// Whether the current document scan is for proof of age instead of the
+/// document's own credential; set where a document flow starts.
+final ageVerificationFlowProvider = NotifierProvider(
+  () => helpers.ValueNotifier(false),
+);
+
 /// Hosts the passport issuer is allowed to hand the app an `irma_server_url`
 /// for.
 ///
@@ -97,6 +103,13 @@ class ErrorThrowingPassportIssuer implements PassportIssuer {
   @override
   Future<VerificationResponse> verifyDrivingLicence(
     RawDocumentData drivingLicenceDataResult,
+  ) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<AgeVerificationOffer> startAgeVerification(
+    RawDocumentData documentDataResult,
   ) {
     throw UnimplementedError();
   }
