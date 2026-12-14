@@ -21,10 +21,12 @@ Third-party actions are pinned to a commit SHA; Dependabot keeps them current.
 - the Go modules, with the answers of the checksum database, keyed on `yivi_core/go.sum`. Jobs that run `bind_go.sh`
   pass `go-cache: bridge`, because only they look up every module in the checksum database;
 - Gradle and the Android dependencies, for jobs that pass a `gradle-cache`, keyed on the Gradle files and
-  `pubspec.lock`. There is one cache per set of dependencies: `apk`, `appbundle` and `unit-test`.
+  `pubspec.lock`. The app builds share the cache `app`; the JVM tests have their own, `unit-test`. Only runs on
+  `master` save these two.
 
-A pull request can read the caches of `master`, but not the other way round. GitHub removes the caches that were not used
-for the longest time once the repository is over its limit (10 GB by default).
+A pull request can read the caches of `master`, but not the other way round. The repository has room for 10 GB, and the
+caches of `master` take up about 8 GB. Once it is over the limit, GitHub removes the caches that were not used for the
+longest time.
 
 The Firebase Test Lab integration tests are switched off. Set the repository variable `RUN_FIREBASE_INTEGRATION_TESTS`
 to `true` to run them again.

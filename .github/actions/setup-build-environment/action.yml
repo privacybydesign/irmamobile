@@ -112,9 +112,23 @@ runs:
     # Without this cache every Android job downloads Gradle and all dependencies again, and
     # Maven Central regularly refuses that with a 429. The Flutter version and the plugins
     # (pubspec.lock) bring Gradle dependencies of their own.
+    # Only runs on master save it. It is large, and a copy for every pull request would push
+    # the other caches out of the storage limit of the repository. A pull request that changes
+    # dependencies starts from the cache of master and downloads what is new.
     - name: Check Gradle cache
-      if: inputs.gradle-cache != ''
+      if: inputs.gradle-cache != '' && github.ref == 'refs/heads/master'
       uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      env:
+        SEGMENT_DOWNLOAD_TIMEOUT_MINS: "5"
+      with:
+        path: |
+          ~/.gradle/caches/modules-2
+          ~/.gradle/wrapper
+        key: gradle-${{ runner.os }}-${{ inputs.gradle-cache }}-${{ hashFiles('yivi_*/android/**/*.gradle', 'yivi_*/android/**/gradle-wrapper.properties', 'yivi_*/pubspec.lock', 'ci_scripts/install_flutter.sh') }}
+        restore-keys: gradle-${{ runner.os }}-${{ inputs.gradle-cache }}-
+    - name: Restore Gradle cache
+      if: inputs.gradle-cache != '' && github.ref != 'refs/heads/master'
+      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
       env:
         SEGMENT_DOWNLOAD_TIMEOUT_MINS: "5"
       with:
