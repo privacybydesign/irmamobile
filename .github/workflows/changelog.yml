@@ -1,4 +1,5 @@
 # Ensures every PR either updates CHANGELOG.md or carries the `skip-changelog` label.
+# Pull requests of Dependabot are skipped.
 name: Changelog
 
 on:
@@ -15,7 +16,8 @@ concurrency:
 jobs:
   changelog:
     runs-on: ubuntu-latest
-    if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-changelog') }}
+    # Dependabot cannot write an entry.
+    if: ${{ github.event.pull_request.user.login != 'dependabot[bot]' && !contains(github.event.pull_request.labels.*.name, 'skip-changelog') }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
