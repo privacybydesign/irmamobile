@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Fixed
+- On some Android phones the QR scanner showed "Scanning is not supported on this device. No cameras available." instead of the camera. The app asked for a lens with a standard focal length, which is only needed on iOS, and since 8.3.0 the scanner no longer falls back to the default camera when a phone does not report such a lens. On Android the app now always uses the default back camera. When the camera cannot be started for another reason, the scanner says so in the user's language
 
 ## [8.6.0] - 2026-12-03
 ### Changed

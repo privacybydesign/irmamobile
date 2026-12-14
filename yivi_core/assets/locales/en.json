@@ -830,6 +830,10 @@
       "message": "This is not a Yivi QR code",
       "semantic": "Sorry! This is not a Yivi QR code."
     },
+    "camera_error": {
+      "title": "The camera does not start",
+      "message": "Close other apps that use the camera and open the scanner again. Still not working? Go to “Need help?” on the More tab."
+    },
     "permission_dialog": {
       "title": "Turn camera on",
       "content": "Give Yivi permission to use your camera. Go to settings to give permission.",
