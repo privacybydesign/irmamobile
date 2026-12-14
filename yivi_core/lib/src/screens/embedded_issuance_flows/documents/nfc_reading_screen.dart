@@ -295,6 +295,7 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
     var livenessStarted = false;
     try {
       final passportIssuer = ref.read(passportIssuerProvider);
+      final ageVerification = ref.read(ageVerificationFlowProvider);
 
       final startValidation = await passportIssuer
           .startSessionAtPassportIssuer();
@@ -379,6 +380,7 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
           passportIssuer,
           // ignore: use_build_context_synchronously
           navContext,
+          ageVerification: ageVerification,
           pushReplacement: faceVerification,
           faceVerification: faceVerification,
         );
@@ -405,11 +407,12 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
     RawDocumentData result,
     PassportIssuer passportIssuer,
     BuildContext navContext, {
+    required bool ageVerification,
     bool pushReplacement = false,
     bool faceVerification = false,
   }) async {
     try {
-      if (ref.read(ageVerificationFlowProvider)) {
+      if (ageVerification) {
         final offer = await passportIssuer.startAgeVerification(result);
         if (!navContext.mounted) {
           return;
