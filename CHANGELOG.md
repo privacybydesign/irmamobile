@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Internal
+- The status checks of Dependabot's pull requests build the iOS app without signing it. Dependabot's runs do not get the Actions secrets, and its own copy of the Apple development secrets dates from July 2023, so the iOS build of every Dependabot pull request failed. The `APPLE_DEVELOPMENT_*` secrets are no longer needed in the Dependabot context
 
 ## [8.6.0] - 2026-12-03
 ### Changed
