@@ -5,16 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [8.6.0] - 2026-12-14
 ### Changed
 - Upgrade irmago to v1.7.2. A credential signed with an issuer key that a scheme update gave the expiry date -1 is treated as revoked and no longer used in sessions, and the app reads its credentials again after every IRMA scheme update. gabi moves along with it and rejects malformed zero-knowledge proofs ([GHSA-9j2f-qcm7-fw2g](https://github.com/privacybydesign/gabi/security/advisories/GHSA-9j2f-qcm7-fw2g))
-
-### Internal
-- CI depends less on servers that refuse or drop a download. Gradle and the Android dependencies are cached, where every job downloaded them again and Maven Central answered with a 429. The cache of the Go modules works again: it looked for `go.sum` in the wrong directory. Building the Go bridge and installing SQLCipher are tried again after a network error, and only the jobs that need SQLCipher install it. The Android SDK components that Gradle installed during every build are part of the cached SDK. One failed Android build no longer cancels the others, and pull requests of Dependabot skip the changelog check
-- The status checks of Dependabot's pull requests build the iOS app without signing it. Dependabot's runs do not get the Actions secrets, and its own copy of the Apple development secrets dates from July 2023, so the iOS build of every Dependabot pull request failed. The `APPLE_DEVELOPMENT_*` secrets are no longer needed in the Dependabot context
-- A newly published Go vulnerability no longer fails the checks of pull requests that do not change Go code. It is a warning there, and still fails the runs on `master`, including the weekly one
-
-## [8.6.0] - 2026-12-03
-### Changed
 - A new flow for adding a passport, ID card, residence permit or driving licence ([#748](https://github.com/privacybydesign/irmamobile/issues/748)). Tapping the document in the list of data to add opens the camera straight away, without the page about the data first, or manual entry in a build without text recognition. The frame on the camera shows where the document and its lines go, Back and Cancel on the camera return to the list, and reobtaining a document also goes straight to the camera. Reading the chip keeps one layout from start to end: put the phone on the document, a ring with the progress while it is read, and a check when it is done, without texts that change while reading. On Android the reading starts as soon as the screen opens; on iOS one tap on Start opens Apple's NFC sheet, which shows the same text and the progress. With NFC turned off, also when it is switched off during the read, Android offers to open the NFC settings and carries on once NFC is on. The face check intro shows a still picture and one button, and the screen that adds the document shows only the document's card
 - Age attributes (`over12`, `over18` and so on) are one row on a credential card, such as "Age: Older than 21, not older than 65". "Show all ages" shows a pill for every age. A card that compares the data with what an organisation asks for keeps a row per age
 - The Dutch texts of the document screens say "je" instead of "u", and the NFC screen titles all start with "Lees", such as "Lees identiteitskaart"
@@ -33,6 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Internal
 - A build stops with an explanation when the scheme submodules in `irma_configuration/` are not checked out, as after `git clone` without `--recursive` or `git worktree add`. Such an app built fine but could not start ("expected default keyshare scheme pbdf could not be found in configuration"). `pod install` runs the new `check_irma_configuration.sh`, and the Android build checks the same in Gradle when it merges the assets, along with the link of the schemes into the assets. `bind_go.sh` only warns, because the Go bridge builds without the schemes (CI does so), and the JVM unit tests do not need them either. `just get` checks the submodules out
+- CI depends less on servers that refuse or drop a download. Gradle and the Android dependencies are cached, where every job downloaded them again and Maven Central answered with a 429. The cache of the Go modules works again: it looked for `go.sum` in the wrong directory. Building the Go bridge and installing SQLCipher are tried again after a network error, and only the jobs that need SQLCipher install it. The Android SDK components that Gradle installed during every build are part of the cached SDK. One failed Android build no longer cancels the others, and pull requests of Dependabot skip the changelog check
+- The status checks of Dependabot's pull requests build the iOS app without signing it. Dependabot's runs do not get the Actions secrets, and its own copy of the Apple development secrets dates from July 2023, so the iOS build of every Dependabot pull request failed. The `APPLE_DEVELOPMENT_*` secrets are no longer needed in the Dependabot context
+- A newly published Go vulnerability no longer fails the checks of pull requests that do not change Go code. It is a warning there, and still fails the runs on `master`, including the weekly one
 
 ## [8.5.1] - 2026-11-30
 ### Changed
