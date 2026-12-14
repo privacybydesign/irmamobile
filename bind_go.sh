@@ -169,7 +169,7 @@ download_prebuilt() {
 
   mkdir -p "${PREBUILT_DIR}"
   echo "==> Downloading prebuilt SQLCipher ${SQLCIPHER_VERSION} for ${platform}..."
-  curl -fSL -o "$tmpfile" "$url"
+  curl -fSL --retry 5 -o "$tmpfile" "$url"
 
   verify_sha256 "$tmpfile" "$expected_sha256"
 

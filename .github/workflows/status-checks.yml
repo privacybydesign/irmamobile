@@ -72,6 +72,8 @@ jobs:
         run: ./ci_scripts/check_security_config.sh
       - name: Setup build environment
         uses: ./.github/actions/setup-build-environment
+        with:
+          sqlcipher: "true" # for go vet
       - run: bundle exec fastlane lint
 
   unit-test:
@@ -87,6 +89,9 @@ jobs:
           persist-credentials: false
       - name: Setup build environment
         uses: ./.github/actions/setup-build-environment
+        with:
+          go-cache: bridge
+          gradle-cache: unit-test
       - run: bundle exec fastlane unit_test
 
   build-irmagobridge-ios:
@@ -105,6 +110,8 @@ jobs:
           submodules: true
       - name: Setup build environment
         uses: ./.github/actions/setup-build-environment
+        with:
+          go-cache: bridge
       - run: bundle exec fastlane ios_build_irmagobridge
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -124,6 +131,8 @@ jobs:
           persist-credentials: false
       - name: Setup build environment
         uses: ./.github/actions/setup-build-environment
+        with:
+          go-cache: bridge
       - run: bundle exec fastlane android_build_irmagobridge
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -153,6 +162,8 @@ jobs:
           df -h /
       - name: Setup build environment
         uses: ./.github/actions/setup-build-environment
+        with:
+          gradle-cache: app
       - name: Download irmagobridge artifact
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
@@ -236,6 +247,9 @@ jobs:
     permissions:
       contents: read
     strategy:
+      # One build that fails on a download must not cancel the others: re-running the
+      # failed jobs would then build all of them again.
+      fail-fast: false
       matrix:
         flavor: [alpha, beta]
         type: [apk, appbundle]
@@ -256,6 +270,8 @@ jobs:
           df -h /
       - name: Setup build environment
         uses: ./.github/actions/setup-build-environment
+        with:
+          gradle-cache: app
       - name: Download irmagobridge artifact
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
@@ -489,7 +505,7 @@ jobs:
       # irmago links SQLCipher through cgo, so the Go build that CodeQL traces needs
       # the library, which autobuild would not install.
       go-build-command: |
-        sudo apt-get update && sudo apt-get install -y libsqlcipher-dev
+        ./ci_scripts/install_sqlcipher.sh
         cd yivi_core && go build ./...
 
   dependency-review:

@@ -129,6 +129,8 @@ jobs:
       - name: Setup build environment (Flutter, Go+gomobile, Ruby, sqlcipher, Xcode, Pods)
         if: steps.tests.outputs.count != '0'
         uses: ./.github/actions/setup-build-environment
+        with:
+          go-cache: bridge
 
       - name: Build the Go bridge (Irmagobridge.xcframework)
         if: steps.tests.outputs.count != '0'
