@@ -44,6 +44,10 @@ class YiviPalette {
   /// Headings and neutral icons.
   final Color heading;
 
+  /// The ink of secondary buttons (outlined, text, neutral) and content
+  /// icon buttons: a dark grey in light mode, softer than [heading]'s black.
+  final Color buttonInk;
+
   /// Labels and secondary text.
   final Color secondaryText;
 
@@ -152,6 +156,7 @@ class YiviPalette {
     required this.raisedTint,
     required this.text,
     required this.heading,
+    required this.buttonInk,
     required this.secondaryText,
     required this.faint,
     required this.divider,
@@ -199,6 +204,7 @@ class YiviPalette {
     raisedTint: Color(0xFFEAF3F9),
     text: Color(0xFF000000),
     heading: Color(0xFF000000),
+    buttonInk: Color(0xFF484747),
     // #757375 (neutralDark) is 4.18:1 on the background; this passes AA.
     secondaryText: Color(0xFF6B696B),
     faint: Color(0xFF9F9A9A),
@@ -250,6 +256,7 @@ class YiviPalette {
     raisedTint: Color(0xFF3A3A3C),
     text: Color(0xFFF2F2F4),
     heading: Color(0xFFF2F2F4),
+    buttonInk: Color(0xFFF2F2F4),
     secondaryText: Color(0xFFA3A0A2),
     faint: Color(0xFF6F6C6E),
     divider: Color(0xFF38383A),
@@ -322,6 +329,7 @@ class YiviPalette {
     raisedTint: raisedTint ?? this.raisedTint,
     text: text,
     heading: heading,
+    buttonInk: buttonInk,
     secondaryText: secondaryText,
     faint: faint,
     divider: divider,

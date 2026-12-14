@@ -702,13 +702,7 @@
     "title_add_many": "{count} Karten hinzufügen",
     "source": {
       "issued_by": "Ausgestellt von",
-      "issued_semantics": "Ausgestellt von {issuer}, {status}. Mehr über diese Partei",
-      "chip": {
-        "passport": "Aus dem Chip deines Reisepasses gelesen",
-        "idcard": "Aus dem Chip deines Personalausweises gelesen",
-        "drivinglicence": "Aus dem Chip deines Führerscheins gelesen",
-        "residencepermit": "Aus dem Chip deines Aufenthaltstitels gelesen"
-      }
+      "issued_semantics": "Ausgestellt von {issuer}, {status}. Mehr über diese Partei"
     },
     "unknown_issuer": "Aussteller Yivi nicht bekannt",
     "hero": {

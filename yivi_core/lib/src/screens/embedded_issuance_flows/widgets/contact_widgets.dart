@@ -1,3 +1,4 @@
+import "package:flutter/gestures.dart" show kTouchSlop;
 import "package:flutter/services.dart";
 import "package:material_ui/material_ui.dart";
 import "package:pinput/pinput.dart";
@@ -6,6 +7,7 @@ import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../theme/yivi_tone.dart";
 import "../../../util/adaptive_layout.dart";
+import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/input/pill_text_field.dart";
@@ -129,39 +131,42 @@ class ContactCodeField extends StatelessWidget {
               canRequestFocus: false,
               skipTraversal: true,
               onKeyEvent: (_, event) => _onKey(event),
-              child: Pinput(
-                key: fieldKey,
-                controller: controller,
+              child: _PasteOnTap(
                 focusNode: focusNode,
-                smsRetriever: smsRetriever,
-                keyboardType: keyboardType,
-                inputFormatters: inputFormatters ?? const [],
-                textCapitalization: .characters,
-                autofocus: true,
-                length: length,
-                mainAxisAlignment: spread || start ? .start : .center,
-                separatorBuilder: (_) => SizedBox(width: gap),
-                defaultPinTheme: box(
-                  invalid ? palette.danger : palette.outline,
-                  width,
+                child: Pinput(
+                  key: fieldKey,
+                  controller: controller,
+                  focusNode: focusNode,
+                  smsRetriever: smsRetriever,
+                  keyboardType: keyboardType,
+                  inputFormatters: inputFormatters ?? const [],
+                  textCapitalization: .characters,
+                  autofocus: true,
+                  length: length,
+                  mainAxisAlignment: spread || start ? .start : .center,
+                  separatorBuilder: (_) => SizedBox(width: gap),
+                  defaultPinTheme: box(
+                    invalid ? palette.danger : palette.outline,
+                    width,
+                  ),
+                  focusedPinTheme: box(
+                    invalid ? palette.danger : palette.link,
+                    width,
+                  ),
+                  errorPinTheme: box(palette.danger, width),
+                  forceErrorState: invalid,
+                  cursor: Container(width: 2, height: 26, color: palette.link),
+                  onChanged: onChanged,
+                  onCompleted: onCompleted,
+                  onSubmitted: onSubmitted,
+                  // A digit shows the moment it is typed, as in the system's
+                  // code fields: no growing in, no fading outline.
+                  pinAnimationType: .none,
+                  animationDuration: Duration.zero,
+                  // The keyboard already gives feedback on every key; Pinput's
+                  // own on top of it made each digit buzz twice.
+                  hapticFeedbackType: .disabled,
                 ),
-                focusedPinTheme: box(
-                  invalid ? palette.danger : palette.link,
-                  width,
-                ),
-                errorPinTheme: box(palette.danger, width),
-                forceErrorState: invalid,
-                cursor: Container(width: 2, height: 26, color: palette.link),
-                onChanged: onChanged,
-                onCompleted: onCompleted,
-                onSubmitted: onSubmitted,
-                // A digit shows the moment it is typed, as in the system's
-                // code fields: no growing in, no fading outline.
-                pinAnimationType: .none,
-                animationDuration: Duration.zero,
-                // The keyboard already gives feedback on every key; Pinput's
-                // own on top of it made each digit buzz twice.
-                hapticFeedbackType: .disabled,
               ),
             );
           },
@@ -169,6 +174,84 @@ class ContactCodeField extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A tap on boxes that already have the focus brings up the text menu
+/// (Paste), as a tap on a focused text field does on iOS; on its own the
+/// boxes' field offered it only after a long press.
+class _PasteOnTap extends StatefulWidget {
+  final FocusNode focusNode;
+  final Widget child;
+
+  const _PasteOnTap({required this.focusNode, required this.child});
+
+  @override
+  State<_PasteOnTap> createState() => _PasteOnTapState();
+}
+
+class _PasteOnTapState extends State<_PasteOnTap> {
+  /// At the touch: whether the boxes had the focus and the menu was off.
+  bool _offerMenu = false;
+
+  /// The menu this showed is (probably) up: the next tap takes it away, as
+  /// the field does, rather than bringing it straight back.
+  bool _shown = false;
+  Offset? _down;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.focusNode.addListener(_onFocus);
+  }
+
+  @override
+  void dispose() {
+    widget.focusNode.removeListener(_onFocus);
+    super.dispose();
+  }
+
+  void _onFocus() => _shown = false;
+
+  EditableTextState? _editable() {
+    EditableTextState? found;
+    void visit(Element element) {
+      if (found != null) return;
+      if (element is StatefulElement && element.state is EditableTextState) {
+        found = element.state as EditableTextState;
+        return;
+      }
+      element.visitChildElements(visit);
+    }
+
+    context.visitChildElements(visit);
+    return found;
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    behavior: HitTestBehavior.translucent,
+    onPointerDown: (event) {
+      _down = event.position;
+      _offerMenu = widget.focusNode.hasFocus && !_shown;
+      _shown = false;
+    },
+    onPointerUp: (event) {
+      final down = _down;
+      _down = null;
+      // A tap, not a drag or a long press (that has a menu of its own).
+      if (!_offerMenu ||
+          down == null ||
+          (event.position - down).distance > kTouchSlop) {
+        return;
+      }
+      // After the field has handled the tap (it hides the menu on one).
+      afterFrame(() {
+        if (!mounted || !widget.focusNode.hasFocus) return;
+        _shown = _editable()?.showToolbar() ?? false;
+      });
+    },
+    child: widget.child,
+  );
 }
 
 extension on ContactCodeField {

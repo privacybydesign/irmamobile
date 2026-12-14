@@ -767,13 +767,21 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
       percent = clamp01(math.min(2 * rd - 1, 1 - ok * 2));
       waves = clamp01(1 - 2 * math.max(rd, ok));
     }
+    // Off the drawn screen as far as that faces the viewer: seen from the
+    // side (Start pressed while the loop looks at the device edge-on) the
+    // ring does not come out of the edge, but grows in at its place.
+    final from = _move?.kind == _MoveKind.ringOut ? _facing(p) : 1.0;
+    final startMiddle = Offset.lerp(
+      rest.middle,
+      c.middle / k - const Offset(0, _overTop),
+      from,
+    )!;
+    final startDiameter =
+        rest.diameter * 0.86 + (d0 - rest.diameter * 0.86) * from;
     return StageRing(
-      middle: Offset.lerp(
-        c.middle / k - const Offset(0, _overTop),
-        rest.middle,
-        rk,
-      )!,
-      diameter: d0 * math.pow(rest.diameter / d0, rk),
+      middle: Offset.lerp(startMiddle, rest.middle, rk)!,
+      diameter: startDiameter * math.pow(rest.diameter / startDiameter, rk),
+      opacity: 1 - (1 - from) * (1 - clamp01(rk / 0.6)),
       stroke: mx(3.5, 2.5),
       fontSize: mx(11, 8.4),
       progress: clamp01(p[Pose.p]),
@@ -782,6 +790,11 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
       percent: percent,
     );
   }
+
+  /// How much the drawn screen at [p] faces the viewer: 1 straight on, 0
+  /// from 60° to the side and beyond.
+  static double _facing(StagePose p) =>
+      clamp01((math.cos(p[Pose.yaw] * math.pi / 180) - 0.5) / 0.35);
 
   /// How far the camera's picture is from the drawn screen (0) to its
   /// panel (1); -1 when it is not out.

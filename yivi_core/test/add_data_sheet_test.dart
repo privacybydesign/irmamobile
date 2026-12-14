@@ -33,7 +33,6 @@ import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document
 import "package:yivi_core/src/screens/error/session_error_screen.dart";
 import "package:yivi_core/src/screens/error/tx_code_lockout_screen.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
-import "package:yivi_core/src/screens/session/issuance/document_issuance_data.dart";
 import "package:yivi_core/src/screens/session/issue_flow/issue_sheet.dart";
 import "package:yivi_core/src/screens/session/result/card_pile.dart";
 import "package:yivi_core/src/screens/session/result/issued_flight.dart";
@@ -1136,8 +1135,8 @@ void main() {
       expect(more, findsNothing);
     });
 
-    testWidgets("a document read from its chip: the check on the card, the "
-        "chip line instead of the issuer", (tester) async {
+    testWidgets("a document read from its chip: asked about as any other "
+        "card", (tester) async {
       await toOffer(tester, [
         testCredential(
           type: "pbdf.pbdf.passport",
@@ -1147,15 +1146,13 @@ void main() {
           expiryDate: DateTime(2031, 8, 2).millisecondsSinceEpoch ~/ 1000,
         ),
       ]);
-      expect(find.byKey(const Key("issuance_read_check")), findsOneWidget);
+      expect(find.byKey(const Key("issuance_read_check")), findsNothing);
       expect(
         find.textContaining("Read from your passport's chip"),
-        findsOneWidget,
+        findsNothing,
       );
-      expect(find.textContaining("From"), findsNothing);
-      expect(find.byType(DocumentIssuanceData), findsOneWidget);
-      // The document's cells, not a Valid until row.
-      expect(find.byKey(const Key("issuance_valid_until")), findsNothing);
+      expect(find.byKey(const Key("issuance_valid_until")), findsOneWidget);
+      expect(find.text("SPECI2021"), findsOneWidget);
     });
 
     testWidgets("Success says so in the bar", (tester) async {

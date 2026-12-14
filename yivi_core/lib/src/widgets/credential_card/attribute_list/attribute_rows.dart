@@ -447,10 +447,12 @@ class _PrimArrayContent extends StatelessWidget {
             children: [
               for (final v in node.values)
                 Container(
+                  // 30 high: a 20 pt line and 5 above and below it, so the
+                  // text sits in the middle.
                   constraints: const BoxConstraints(minHeight: 30),
                   padding: const EdgeInsets.symmetric(
                     horizontal: YiviSpace.x12,
-                    vertical: YiviSpace.x4,
+                    vertical: 5,
                   ),
                   decoration: ShapeDecoration(
                     color: palette.tint,
@@ -462,7 +464,11 @@ class _PrimArrayContent extends StatelessWidget {
                     key: const Key("attribute_array_value"),
                     style: palette
                         .body(14, weight: FontWeight.w600)
-                        .copyWith(color: palette.text),
+                        .copyWith(
+                          color: palette.text,
+                          height: 20 / 14,
+                          leadingDistribution: TextLeadingDistribution.even,
+                        ),
                   ),
                 ),
             ],

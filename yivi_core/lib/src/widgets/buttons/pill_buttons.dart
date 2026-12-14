@@ -358,13 +358,13 @@ class PillButton extends StatelessWidget {
       ),
       PillStyle.outlined => (
         palette.surface,
-        palette.heading,
-        BorderSide(color: palette.heading, width: 1.5),
+        palette.buttonInk,
+        BorderSide(color: palette.buttonInk, width: 1.5),
       ),
-      PillStyle.text => (Colors.transparent, palette.heading, BorderSide.none),
+      PillStyle.text => (Colors.transparent, palette.buttonInk, BorderSide.none),
       // The light theme's colours in dark mode too.
       PillStyle.neutral => (
-        YiviPalette.light.heading,
+        YiviPalette.light.buttonInk,
         YiviPalette.light.surface,
         BorderSide.none,
       ),
@@ -664,7 +664,7 @@ class YiviIconButton extends StatelessWidget {
       ),
       IconButtonLook.content => (
         Colors.transparent,
-        iconColor ?? (danger ? palette.danger : palette.heading),
+        iconColor ?? (danger ? palette.danger : palette.buttonInk),
         BorderSide.none,
       ),
     };

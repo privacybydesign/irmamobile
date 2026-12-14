@@ -1743,6 +1743,7 @@ class StageRing {
     required this.done,
     required this.waves,
     required this.percent,
+    this.opacity = 1,
   });
 
   final Offset middle;
@@ -1758,6 +1759,9 @@ class StageRing {
   final double done;
   final double waves;
   final double percent;
+
+  /// The whole ring: less than 1 while it fades in at its place.
+  final double opacity;
 }
 
 /// Paints the [StageRing] [ring] gives, if any.
@@ -1770,8 +1774,14 @@ class StageRingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final r = ring();
-    if (r == null) return;
+    if (r == null || r.opacity <= 0) return;
     canvas.save();
+    if (r.opacity < 1) {
+      canvas.saveLayer(
+        null,
+        Paint()..color = Color.fromRGBO(0, 0, 0, clamp01(r.opacity)),
+      );
+    }
     canvas.translate(
       r.middle.dx - r.diameter / 2,
       r.middle.dy - r.diameter / 2,
@@ -1807,6 +1817,7 @@ class StageRingPainter extends CustomPainter {
         painter.dispose();
       },
     );
+    if (r.opacity < 1) canvas.restore();
     canvas.restore();
   }
 

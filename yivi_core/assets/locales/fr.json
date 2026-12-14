@@ -702,13 +702,7 @@
     "title_add_many": "Ajouter {count} cartes",
     "source": {
       "issued_by": "Émise par",
-      "issued_semantics": "Émise par {issuer}, {status}. En savoir plus sur cette partie",
-      "chip": {
-        "passport": "Lu sur la puce de votre passeport",
-        "idcard": "Lu sur la puce de votre carte d'identité",
-        "drivinglicence": "Lu sur la puce de votre permis de conduire",
-        "residencepermit": "Lu sur la puce de votre titre de séjour"
-      }
+      "issued_semantics": "Émise par {issuer}, {status}. En savoir plus sur cette partie"
     },
     "unknown_issuer": "Émetteur inconnu de Yivi",
     "hero": {

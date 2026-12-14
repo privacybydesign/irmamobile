@@ -702,13 +702,7 @@
     "title_add_many": "Add {count} cards",
     "source": {
       "issued_by": "Issued by",
-      "issued_semantics": "Issued by {issuer}, {status}. More about this party",
-      "chip": {
-        "passport": "Read from your passport's chip",
-        "idcard": "Read from your ID card's chip",
-        "drivinglicence": "Read from your driving licence's chip",
-        "residencepermit": "Read from your residence permit's chip"
-      }
+      "issued_semantics": "Issued by {issuer}, {status}. More about this party"
     },
     "unknown_issuer": "Issuer not known to Yivi",
     "hero": {

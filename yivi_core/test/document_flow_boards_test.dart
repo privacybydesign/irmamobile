@@ -11,7 +11,6 @@ import "package:yivi_core/src/models/log_entry.dart" show CredentialFormat;
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/document_flow_footer.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/nfc_stage_pictures.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/nfc_stage_view.dart";
-import "package:yivi_core/src/screens/session/issuance/document_issuance_data.dart";
 import "package:yivi_core/src/screens/session/issuance/issuance_permission.dart";
 import "package:yivi_core/src/util/test_detection.dart";
 import "package:yivi_core/src/widgets/feedback/done_check.dart";
@@ -57,9 +56,6 @@ Future<void> _pump(
 
 Finder _primary() => find.byKey(const Key("bottom_bar_primary"));
 Finder _secondary() => find.byKey(const Key("bottom_bar_secondary"));
-
-TextStyle _styleOf(WidgetTester tester, String text) =>
-    tester.widget<Text>(find.text(text)).style!;
 
 void main() {
   group("G9 · NFC off", () {
@@ -198,84 +194,19 @@ void main() {
       locale: _dutch,
     );
 
-    testWidgets("a document: the question page, its data as on the board", (
-      tester,
-    ) async {
+    testWidgets("a document: asked about as any other card", (tester) async {
       await pumpPermission(tester);
 
-      expect(find.byType(DocumentIssuanceData), findsOneWidget);
-      // Read from the chip: no issuer, the chip line and the check instead.
-      expect(
-        find.textContaining("Gelezen uit de chip van je paspoort"),
-        findsOneWidget,
-      );
-      expect(find.byKey(const Key("issuance_read_check")), findsOneWidget);
-      expect(find.textContaining("Van"), findsNothing);
-    });
-
-    testWidgets("a credential that is no document: its values", (tester) async {
-      await pumpPermission(tester, id: "pbdf.pbdf.email");
+      // Who gives it, as for any card: no chip line, no check on the card.
       expect(find.byKey(const Key("issuance_source")), findsOneWidget);
       expect(find.text("Kaartje toevoegen van"), findsOneWidget);
       expect(find.byKey(const Key("issuance_read_check")), findsNothing);
-      expect(find.byType(DocumentIssuanceData), findsNothing);
-    });
+      expect(find.textContaining("Gelezen uit de chip"), findsNothing);
 
-    testWidgets("who gives it, the rows and the validity", (tester) async {
-      await pumpPermission(tester);
-
-      // "Paspoort toevoegen" as the page heading, the data under it.
-      final heading = _styleOf(tester, "Paspoort toevoegen");
-      expect(heading.fontSize, 24);
-      expect(heading.fontWeight, FontWeight.w700);
-      expect(
-        tester.getRect(find.byType(DocumentIssuanceData)).top,
-        greaterThan(
-          tester.getRect(find.byKey(const Key("issuance_source"))).bottom,
-        ),
-      );
-
-      final value = _styleOf(tester, "SPECI2021");
-      expect(value.fontSize, 16);
-      expect(value.fontWeight, FontWeight.w700);
-
-      // A row: the label and the value; no line between the rows.
-      final first = tester.getTopLeft(find.text("Documentnummer")).dy;
-      final second = tester.getTopLeft(find.text("Voornaam")).dy;
-      expect(second - first, 60);
-
-      expect(find.text("Geldig tot"), findsOneWidget);
-      expect(find.text("2 augustus 2031"), findsOneWidget);
-      expect(find.text("Deelbaar"), findsOneWidget);
-      expect(_styleOf(tester, "2 augustus 2031").fontWeight, FontWeight.w700);
-    });
-
-    testWidgets("the age row: summary, label, chips and a toggle", (
-      tester,
-    ) async {
-      await pumpPermission(tester);
-
-      expect(find.text("Ouder dan 21, niet ouder dan 65"), findsOneWidget);
-      await tester.ensureVisible(find.text("Toon alle leeftijden"));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text("Toon alle leeftijden"));
-      await tester.pumpAndSettle();
-
-      expect(find.text("Ouder dan"), findsOneWidget);
-      expect(find.text("✓ 12"), findsOneWidget);
-      expect(find.text("– 65"), findsOneWidget);
-      final chip = tester.getRect(
-        find
-            .ancestor(of: find.text("✓ 12"), matching: find.byType(Container))
-            .first,
-      );
-      expect(chip.height, 30);
-      expect(
-        tester.getRect(find.text("✓ 21")).left -
-            tester.getRect(find.text("✓ 12")).right,
-        greaterThan(0),
-      );
-      expect(find.text("Verberg leeftijden"), findsOneWidget);
+      // Its block: the card's head with how long it is valid, its values.
+      expect(find.byKey(const Key("issuance_valid_until")), findsOneWidget);
+      expect(find.text("Documentnummer"), findsOneWidget);
+      expect(find.text("SPECI2021"), findsOneWidget);
     });
 
     testWidgets("one button; the close button declines", (tester) async {

@@ -1,4 +1,3 @@
-import "dart:math" as math;
 import "dart:ui" as ui;
 
 import "package:flutter_riverpod/flutter_riverpod.dart";
@@ -196,12 +195,20 @@ class StagePanelPainter extends CustomPainter {
         box,
         Paint()..color = Color.fromRGBO(22, 27, 34, 0.94 * cover),
       );
-      paintCheckBadge(
+      // As the drawn screen it lands on shows it: the green marks and the
+      // small check at the same scale, so nothing changes as it lands.
+      paintCornerMarks(
         canvas,
-        math.min(box.width * 0.22, 76) / 2,
-        cover,
-        shadow: false,
+        p.marks,
+        DocumentColors.scanGreen.withValues(alpha: cover),
+        arm: 11 * p.scale,
+        width: p.markWidth,
+        radius: p.markRadius,
       );
+      canvas.save();
+      canvas.scale(p.scale);
+      paintCheckBadge(canvas, 13, cover);
+      canvas.restore();
     }
   }
 

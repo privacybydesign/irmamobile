@@ -12,15 +12,8 @@ import "../requestor/requestor_card.dart";
 /// on one line when that fits, else "Issued by" small and grey above the
 /// name. The line is one button that opens the issuer's page ([onTap]); at
 /// large text the name wraps, the chevron staying on its last line.
-///
-/// For a document read from its chip, in an offer, there is no issuer: a
-/// chip icon and "Gelezen uit de chip van je {document}" instead, not a
-/// button.
 class IssuerSourceLine extends StatelessWidget {
-  final TrustedParty? issuer;
-
-  /// The credential type of the document read from its chip.
-  final String? documentCredentialId;
+  final TrustedParty issuer;
 
   /// Opens the issuer's page; the line is not a button when null.
   final VoidCallback? onTap;
@@ -31,59 +24,13 @@ class IssuerSourceLine extends StatelessWidget {
   /// The line for cards from [issuer].
   const IssuerSourceLine.issuer({
     super.key,
-    required TrustedParty this.issuer,
+    required this.issuer,
     this.onTap,
     this.centred = true,
-  }) : documentCredentialId = null;
-
-  /// The line for a document read from its chip ([documentCredentialId]).
-  const IssuerSourceLine.document({
-    super.key,
-    required String this.documentCredentialId,
-  }) : issuer = null,
-       onTap = null,
-       centred = true;
+  });
 
   @override
-  Widget build(BuildContext context) {
-    final issuer = this.issuer;
-    return issuer == null ? _document(context) : _issuer(context, issuer);
-  }
-
-  Widget _document(BuildContext context) {
-    final palette = YiviPalette.of(context);
-    final kind = documentCredentialId!.split(".").last;
-    return ConstrainedBox(
-      key: const Key("issuance_source"),
-      constraints: const BoxConstraints(minHeight: 32),
-      child: Center(
-        child: Text.rich(
-          TextSpan(
-            children: [
-              WidgetSpan(
-                alignment: PlaceholderAlignment.middle,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 6),
-                  child: ExcludeSemantics(
-                    child: Icon(
-                      Icons.memory_rounded,
-                      size: 16,
-                      color: palette.successInk,
-                    ),
-                  ),
-                ),
-              ),
-              TextSpan(text: context.tr("issuance.source.chip.$kind")),
-            ],
-          ),
-          textAlign: TextAlign.center,
-          style: palette
-              .body(15, weight: FontWeight.w600)
-              .copyWith(height: 20 / 15, color: palette.text),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => _issuer(context, issuer);
 
   static const _fromKey = "issuance.source.issued_by";
 

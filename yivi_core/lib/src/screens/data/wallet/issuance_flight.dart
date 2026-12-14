@@ -124,6 +124,9 @@ class IssuanceFlight {
       // The shadow rounded as the card, at every size on the way: a square
       // one showed round the corners as it landed.
       shadowRadius: (size) => CredentialCardArt.radiusFor(size.width),
+      // Gone from "Success" as it is picked up: the page (or sheet) goes
+      // down without it, as the cards that fly along.
+      hide: [source],
       copyKey: const Key("issuance_flight_card"),
       copy: (context, frame) =>
           CredentialCardArt(credential: card, width: frame.size.width),
