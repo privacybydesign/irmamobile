@@ -36,7 +36,8 @@ to `true` to run them again.
 Below a list of the secrets that are needed. The secrets should be uploaded as repository secret to both the
 [Actions context](https://github.com/privacybydesign/irmamobile/settings/secrets/actions)
 and the [Dependabot context](https://github.com/privacybydesign/irmamobile/settings/secrets/dependabot).
-This means you need to upload every secret twice.
+This means you need to upload every secret twice, except the three `APPLE_DEVELOPMENT_*` secrets: those only go in the
+Actions context, because the runs of Dependabot build the iOS app without signing it.
 
 - `ANDROID_DEVELOPMENT_SIGNING_KEYSTORE`: Base64 encoded Android keystore for development purposes (dummy key), check the [Fastlane docs](../../fastlane/README.md#android-signingupload-keys) for generating instructions.
 - `ANDROID_DEVELOPMENT_SIGNING_KEYSTORE_PASSWORD`: password of the Android keystore (see above).

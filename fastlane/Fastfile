@@ -251,6 +251,20 @@ lane :ios_build_app do |options|
     version: commit[:commit_hash]
   )
 
+  # codesign:false builds and archives the app without signing it, so no certificate is
+  # needed. That gives no IPA. Status checks does this for Dependabot, whose runs do not
+  # get the Apple certificate.
+  if options[:codesign].to_s == "false"
+    Dir.chdir("../yivi_app") do
+      sh(
+        "flutter", "build", "ipa", "--release", "--no-codesign",
+        # See android_build_app.
+        "--obfuscate", "--split-debug-info=#{DART_SYMBOLS_DIR}"
+      )
+    end
+    next
+  end
+
   set_provisioning_profile(
     provisioning_profile_path: options[:provisioning_profile_path],
     certificate_path: options[:certificate_path],
