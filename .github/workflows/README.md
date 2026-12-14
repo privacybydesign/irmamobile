@@ -11,6 +11,9 @@ Go checks for the Go bridge in `yivi_core` (gofmt, go fix, go mod tidy, govulnch
 and workflow lint (actionlint and zizmor over everything in `.github`). The final job, `Status checks passed`, is the
 one check to require on `master`.
 
+A vulnerability that govulncheck finds only fails a pull request that changes Go code; on other pull requests it is a
+warning. Runs on `master`, including the weekly one, always fail on it.
+
 Third-party actions are pinned to a commit SHA; Dependabot keeps them current.
 
 ### Caches

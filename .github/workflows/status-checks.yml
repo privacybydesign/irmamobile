@@ -34,6 +34,9 @@ jobs:
       working-directory: yivi_core
       golangci-lint-version: v2.15.0 # the default v2.12.2 cannot read Go >= 1.27.2
       lint: false
+      # A newly published vulnerability must not hold up a change that has nothing to do
+      # with it. Pushes to master and the weekly run still fail on it.
+      govulncheck-only-fail-on-go-changes: true
       apt-packages: libsqlcipher-dev # irmago links SQLCipher through cgo
 
   # We make sure that lint succeeds before we start any other job to
