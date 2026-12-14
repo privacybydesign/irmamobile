@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 ### Internal
 - CI depends less on servers that refuse or drop a download. Gradle and the Android dependencies are cached, where every job downloaded them again and Maven Central answered with a 429. The cache of the Go modules works again: it looked for `go.sum` in the wrong directory. Building the Go bridge and installing SQLCipher are tried again after a network error, and only the jobs that need SQLCipher install it. The Android SDK components that Gradle installed during every build are part of the cached SDK. One failed Android build no longer cancels the others, and pull requests of Dependabot skip the changelog check
+- The status checks of Dependabot's pull requests build the iOS app without signing it. Dependabot's runs do not get the Actions secrets, and its own copy of the Apple development secrets dates from July 2023, so the iOS build of every Dependabot pull request failed. The `APPLE_DEVELOPMENT_*` secrets are no longer needed in the Dependabot context
 - A newly published Go vulnerability no longer fails the checks of pull requests that do not change Go code. It is a warning there, and still fails the runs on `master`, including the weekly one
 
 ## [8.6.0] - 2026-12-03
