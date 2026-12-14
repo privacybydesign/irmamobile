@@ -55,4 +55,10 @@ flutter config --no-analytics
 # `flutter doctor -v` is purely diagnostic and on macOS spends ~2 minutes
 # enumerating every installed iOS Simulator runtime (the "Connected device"
 # check). Build failures already surface tool problems loudly enough; skip it.
-flutter precache
+# Only the platform this runner builds for: the result is cached, and the artifacts of
+# the other platforms would take up space that the other caches need.
+if [[ "$OSTYPE" == "darwin"* ]]; then
+  flutter precache --ios
+else
+  flutter precache --android
+fi
