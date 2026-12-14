@@ -24,9 +24,10 @@ Third-party actions are pinned to a commit SHA; Dependabot keeps them current.
   `pubspec.lock`. The app builds share the cache `app`; the JVM tests have their own, `unit-test`. Only runs on
   `master` save these two.
 
-A pull request can read the caches of `master`, but not the other way round. The repository has room for 10 GB, and the
-caches of `master` take up about 8 GB. Once it is over the limit, GitHub removes the caches that were not used for the
-longest time.
+A pull request can read the caches of `master`, but not the other way round. The caches of `master` take up about 8 GB.
+The limit of the repository is raised from 10 to 20 GB (Settings > Actions > General), because the caches of a few pull
+requests that change `ci_scripts/` or the Go modules come on top of that. Once it is over the limit, GitHub removes the
+caches that were not used for the longest time.
 
 The Firebase Test Lab integration tests are switched off. Set the repository variable `RUN_FIREBASE_INTEGRATION_TESTS`
 to `true` to run them again.
