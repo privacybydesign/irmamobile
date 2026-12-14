@@ -86,10 +86,7 @@ void main() {
         store,
         "pbdf-staging.av.proofofage",
       ).map((d) => d.credentialId),
-      [
-        "pbdf-staging.pbdf.passport",
-        "pbdf-staging.pbdf.idcard",
-      ],
+      ["pbdf-staging.pbdf.passport", "pbdf-staging.pbdf.idcard"],
     );
   });
 }
