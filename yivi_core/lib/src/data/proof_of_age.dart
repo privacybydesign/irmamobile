@@ -1,5 +1,8 @@
+import "dart:convert";
+
 import "../models/schemaless/credential_store.dart";
 import "../models/schemaless/schemaless_events.dart";
+import "proof_of_age_icon.dart";
 
 // Proof of age is an age verification mdoc from the EU issuer, not an IRMA
 // credential, so no scheme lists it: the app adds it to the credential store
@@ -28,6 +31,19 @@ List<CredentialDescriptor> proofOfAgeDocuments(
   ];
 }
 
+final _icon = LogoImage(
+  base64: base64Encode(utf8.encode(proofOfAgeIconSvg)),
+  mimeType: "image/svg+xml",
+);
+
+// The wallet lists an mdoc under its doctype.
+const _ageVerificationDocType = "eu.europa.ec.av.1";
+
+/// The proof of age icon for an issued age verification mdoc, whatever image
+/// its issuer sent; [image] for any other credential.
+LogoImage? proofOfAgeImage(String credentialId, LogoImage? image) =>
+    credentialId == _ageVerificationDocType ? _icon : image;
+
 List<CredentialStoreItem> withProofOfAge(
   List<CredentialStoreItem> items,
   String language,
@@ -44,7 +60,7 @@ List<CredentialStoreItem> withProofOfAge(
             name: dutch ? "Leeftijdsbewijs" : "Proof of age",
             issuer: item.credential.issuer,
             category: item.credential.category,
-            image: item.credential.image,
+            image: _icon,
             issueURL: item.credential.issueURL,
             attributes: [
               Attribute(
