@@ -2,6 +2,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:go_router/go_router.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../data/proof_of_age.dart";
 import "../../models/credential_events.dart";
 import "../../models/schemaless/schemaless_events.dart" as schemaless;
 import "../../providers/irma_repository_provider.dart";
@@ -43,6 +44,9 @@ class _CredentialsDetailsScreenState
   IrmaAppBar _buildAppBar(schemaless.Credential? credential) {
     final theme = IrmaTheme.of(context);
     final name = credential?.name ?? "";
+    final image = credential == null
+        ? null
+        : proofOfAgeImage(credential.credentialId, credential.image);
 
     // Drive the title's opacity directly from the scroll controller via
     // AnimatedBuilder, so updates stay scoped to the AppBar title and the
@@ -57,15 +61,10 @@ class _CredentialsDetailsScreenState
           Transform.translate(
             offset: Offset(0, 4),
             child: IrmaAvatar(
-              logoImage: credential.image != null
-                  ? Base64Image(
-                      base64: credential.image!.base64,
-                      mimeType: credential.image!.mimeType,
-                    )
+              logoImage: image != null
+                  ? Base64Image(base64: image.base64, mimeType: image.mimeType)
                   : null,
-              initials: credential.image == null && name.isNotEmpty
-                  ? name[0]
-                  : null,
+              initials: image == null && name.isNotEmpty ? name[0] : null,
               size: 20,
             ),
           ),

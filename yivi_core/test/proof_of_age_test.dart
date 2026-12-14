@@ -1,3 +1,5 @@
+import "dart:convert";
+
 import "package:flutter_test/flutter_test.dart";
 import "package:yivi_core/src/data/proof_of_age.dart";
 import "package:yivi_core/src/models/schemaless/credential_store.dart";
@@ -55,6 +57,33 @@ void main() {
       "age_over_18",
     ]);
   });
+
+  test("shows its own icon, not the passport's", () {
+    final items = withProofOfAge([_item("pbdf.pbdf.passport")], "en");
+    final image = items.last.credential.image!;
+    expect(image.mimeType, "image/svg+xml");
+    expect(utf8.decode(base64Decode(image.base64)), startsWith("<svg"));
+  });
+
+  test(
+    "gives the issued age verification mdoc the icon, whatever it came with",
+    () {
+      final issuerLogo = LogoImage(base64: "abc", mimeType: "image/png");
+      expect(
+        proofOfAgeImage("eu.europa.ec.av.1", issuerLogo)!.mimeType,
+        "image/svg+xml",
+      );
+      expect(
+        proofOfAgeImage("eu.europa.ec.av.1", null)!.mimeType,
+        "image/svg+xml",
+      );
+      expect(
+        proofOfAgeImage("pbdf.pbdf.passport", issuerLogo),
+        same(issuerLogo),
+      );
+      expect(proofOfAgeImage("pbdf.pbdf.passport", null), isNull);
+    },
+  );
 
   test("names it in the app language", () {
     final items = withProofOfAge([_item("pbdf.pbdf.passport")], "nl");
