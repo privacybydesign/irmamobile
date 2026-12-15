@@ -1,23 +1,36 @@
 # GitHub Actions workflows
 
+The jobs of these workflows are in
+[privacybydesign/github-workflows](https://github.com/privacybydesign/github-workflows), in the `irmamobile-*`
+workflows and in `changelog.yml`. **To change a pipeline, change it there**: a release of that repository moves the tag
+`v1`, which these workflows follow, so it needs no change here. What stays here is the triggers, the secrets, the
+`Status checks passed` gate, and what has to change together with the app:
+
+| What | Where |
+|---|---|
+| Flutter, the Android SDK, gomobile, SQLCipher | `ci_scripts/` |
+| Go | `yivi_core/go.mod` |
+| Fastlane and CocoaPods | `Gemfile` |
+| The runner image and Xcode | the inputs `macos-runner` and `xcode-version` in `status-checks.yml`, `delivery.yml` and `ios-record-changed-tests.yml` |
+
+To try a change of the shared workflows first, replace `@v1` by the commit of your branch there and open a draft pull
+request.
+
 The build workflows use our Fastlane scripts. More details about the functioning of the Fastlane
 scripts can be found in the [README](../../fastlane/README.md).
 
 ## Status checks
 This workflow checks whether a change passes all our quality gates. It runs on pull requests, the merge queue, pushes
-to `master`, every Monday and on demand. Next to our own Flutter/Fastlane jobs (lint, unit tests, app builds) it
-calls the shared workflows from [privacybydesign/github-workflows](https://github.com/privacybydesign/github-workflows):
-Go checks for the Go bridge in `yivi_core` (gofmt, go fix, go mod tidy, govulncheck, a race build), dependency review
-and workflow lint (actionlint and zizmor over everything in `.github`). The final job, `Status checks passed`, is the
-one check to require on `master`.
+to `master`, every Monday and on demand. Next to the Flutter/Fastlane jobs (lint, unit tests, app builds) it runs Go
+checks for the Go bridge in `yivi_core` (gofmt, go fix, go mod tidy, govulncheck, a race build), CodeQL, dependency
+review and workflow lint (actionlint and zizmor over everything in `.github`). The final job, `Status checks passed`, is
+the one check to require on `master`.
 
 A vulnerability that govulncheck finds only fails a pull request that changes Go code; on other pull requests it is a
 warning. Runs on `master`, including the weekly one, always fail on it.
 
-Third-party actions are pinned to a commit SHA; Dependabot keeps them current.
-
 ### Caches
-`setup-build-environment` restores what the jobs would otherwise download on every run, because the servers behind it
+The action `irmamobile-setup` restores what the jobs would otherwise download on every run, because the servers behind it
 (Maven Central, the Go checksum database) refuse or drop requests now and then:
 
 - the Android SDK, Flutter and the Go tools, keyed on `ci_scripts/`;
@@ -63,6 +76,7 @@ is made using the upload key that is registered with Google.
 
 ### Secrets
 Below a list of the secrets that are needed. The secrets should be uploaded as [environment secrets](https://github.com/privacybydesign/irmamobile/settings/environments).
+A new secret also has to be passed by name in `delivery.yml`; otherwise it is empty in the shared workflow, without an error.
 
 Secrets for the `android-alpha` (Android master builds) and `android-beta` (Android production builds) environments:
 
