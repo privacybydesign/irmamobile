@@ -1,6 +1,7 @@
 import "dart:convert";
 
 import "package:flutter/services.dart";
+import "package:http/http.dart" as http;
 
 import "../../package_name.dart";
 
@@ -49,15 +50,51 @@ const _ageVerificationDocType = "eu.europa.ec.av.1";
 LogoImage? proofOfAgeImage(String credentialId, LogoImage? image) =>
     credentialId == _ageVerificationDocType ? _icon ?? image : image;
 
+String? passportIssuerBase(String? issueURL) {
+  final uri = Uri.tryParse(issueURL ?? "");
+  if (uri == null || !uri.hasAuthority) return null;
+  return Uri(
+    scheme: uri.scheme,
+    host: uri.host,
+    port: uri.hasPort ? uri.port : null,
+  ).toString();
+}
+
+Set<String> passportIssuers(List<CredentialStoreItem> items) => {
+  for (final item in items)
+    if (item.credential.credentialId.endsWith(_passportSuffix))
+      ?passportIssuerBase(item.credential.issueURL),
+};
+
+// null: the passport issuer could not tell, so the remembered answer stays.
+Future<bool?> fetchAgeVerificationOn(http.Client client, String base) async {
+  try {
+    final response = await client
+        .get(Uri.parse("$base/api/age-verification-config"))
+        .timeout(const Duration(seconds: 10));
+    return switch (response.statusCode) {
+      200 => true,
+      404 => false,
+      _ => null,
+    };
+  } catch (_) {
+    return null;
+  }
+}
+
 List<CredentialStoreItem> withProofOfAge(
   List<CredentialStoreItem> items,
-  String language,
-) {
+  String language, {
+  required Set<String> ageVerificationOn,
+}) {
   final dutch = language == "nl";
   return [
     for (final item in items) ...[
       item,
-      if (item.credential.credentialId.endsWith(_passportSuffix))
+      if (item.credential.credentialId.endsWith(_passportSuffix) &&
+          ageVerificationOn.contains(
+            passportIssuerBase(item.credential.issueURL),
+          ))
         CredentialStoreItem(
           credential: CredentialDescriptor(
             credentialId:
