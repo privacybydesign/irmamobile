@@ -979,6 +979,7 @@ class IrmaRepository {
       return showYiviBottomSheet(
         context: context,
         titleKey: "data.add.proof_of_age.choose_document",
+        centerTitle: true,
         child: ProofOfAgeDocumentSheet(
           documents: proofOfAgeDocuments(
             _credentialStoreSubject.valueOrNull ?? [],
