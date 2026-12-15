@@ -78,7 +78,7 @@ void main() {
     await _pumpList(tester, _mixedAges);
 
     expect(find.text("Age"), findsOneWidget);
-    expect(find.text("Older than 21, not older than 65"), findsOneWidget);
+    expect(find.text("21 or older, not older than 65"), findsOneWidget);
     // The 18 attribute is part of the row, not a row of its own.
     expect(find.text("Over 18"), findsNothing);
     expect(find.text("Show all ages"), findsOneWidget);
@@ -88,7 +88,7 @@ void main() {
     tester,
   ) async {
     await _pumpList(tester, [_age(12, .yes), _age(18, .yes)]);
-    expect(find.text("Older than 18"), findsOneWidget);
+    expect(find.text("18 or older"), findsOneWidget);
 
     await _pumpList(tester, [_age(18, .no), _age(21, .no)]);
     expect(find.text("Not older than 18"), findsOneWidget);
@@ -107,7 +107,7 @@ void main() {
 
     await _pumpList(tester, [boolAge(18, .yes), boolAge(21, .no)]);
 
-    expect(find.text("Older than 18, not older than 21"), findsOneWidget);
+    expect(find.text("18 or older, not older than 21"), findsOneWidget);
   });
 
   testWidgets("Show all ages adds one chip per age under the summary, in "
@@ -121,8 +121,8 @@ void main() {
       expect(find.text(label), findsOneWidget);
     }
     // The summary stays, and a label says what the chips are about.
-    expect(find.text("Older than 21, not older than 65"), findsOneWidget);
-    expect(find.text("Older than"), findsOneWidget);
+    expect(find.text("21 or older, not older than 65"), findsOneWidget);
+    expect(find.text("At least"), findsOneWidget);
     expect(
       tester.getTopLeft(find.text("✓ 12")).dx,
       lessThan(tester.getTopLeft(find.text("✓ 16")).dx),
@@ -131,7 +131,7 @@ void main() {
     await tester.tap(find.text("Hide ages"));
     await tester.pumpAndSettle();
     expect(find.text("✓ 12"), findsNothing);
-    expect(find.text("Older than 21, not older than 65"), findsOneWidget);
+    expect(find.text("21 or older, not older than 65"), findsOneWidget);
   });
 
   testWidgets("a chip says in words whether the holder is over that age", (
@@ -141,8 +141,8 @@ void main() {
     await tester.tap(find.text("Show all ages"));
     await tester.pumpAndSettle();
 
-    expect(find.bySemanticsLabel("Older than 21: yes"), findsOneWidget);
-    expect(find.bySemanticsLabel("Older than 65: no"), findsOneWidget);
+    expect(find.bySemanticsLabel("21 or older: yes"), findsOneWidget);
+    expect(find.bySemanticsLabel("65 or older: no"), findsOneWidget);
   });
 
   testWidgets("chip text is legible on the chip surface", (tester) async {
@@ -202,7 +202,7 @@ void main() {
   testWidgets("a single age has nothing to expand into", (tester) async {
     await _pumpList(tester, [_age(18, .yes)]);
 
-    expect(find.text("Older than 18"), findsOneWidget);
+    expect(find.text("18 or older"), findsOneWidget);
     expect(find.text("Show all ages"), findsNothing);
   });
 
@@ -221,7 +221,7 @@ void main() {
     final city = tester.getTopLeft(find.text("City")).dy;
     expect(name, lessThan(age));
     expect(age, lessThan(city));
-    expect(find.text("Older than 18, not older than 21"), findsOneWidget);
+    expect(find.text("18 or older, not older than 21"), findsOneWidget);
   });
 
   testWidgets("per attribute is the default: one row per age", (tester) async {
@@ -257,7 +257,7 @@ void main() {
       ),
     );
 
-    expect(find.text("Older than 21, not older than 65"), findsOneWidget);
+    expect(find.text("21 or older, not older than 65"), findsOneWidget);
     expect(find.text("Over 18"), findsNothing);
   });
 
@@ -283,7 +283,7 @@ void main() {
       nested(["age_equal_or_over", "over65"], "Over 65", "no"),
     ]);
 
-    expect(find.text("Older than 18, not older than 65"), findsOneWidget);
+    expect(find.text("18 or older, not older than 65"), findsOneWidget);
     expect(find.text("Over 18"), findsNothing);
   });
 
@@ -307,7 +307,7 @@ void main() {
       ]);
 
       expect(find.text("Age"), findsOneWidget);
-      expect(find.text("Older than 21"), findsOneWidget);
+      expect(find.text("21 or older"), findsOneWidget);
       expect(
         find.textContaining("not older", findRichText: true),
         findsNothing,
@@ -318,7 +318,7 @@ void main() {
 
     testWidgets("IRMA ages keep their own row", (tester) async {
       await _pumpList(tester, _mixedAges);
-      expect(find.text("Older than 21, not older than 65"), findsOneWidget);
+      expect(find.text("21 or older, not older than 65"), findsOneWidget);
     });
   });
 }
