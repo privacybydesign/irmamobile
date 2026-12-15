@@ -1,5 +1,6 @@
 import "dart:async";
 
+import "package:flutter/foundation.dart";
 import "package:flutter/widgets.dart";
 import "package:mobile_scanner/mobile_scanner.dart";
 import "package:yivi_core/yivi_core.dart";
@@ -29,14 +30,7 @@ class _ScannerState extends State<_Scanner> {
   // Owned here, so the torch can be switched and the camera is released
   // with the scanner (MobileScanner stops a controller it is given, but
   // leaves disposing it to its owner).
-  final _controller = MobileScannerController(
-    formats: const [BarcodeFormat.qrCode],
-    // Pin to the standard 1x back camera. The default (CameraLensType.any)
-    // lets iOS pick the virtual builtInTripleCamera, whose default zoom
-    // maps to the ultra-wide (0.5x) constituent lens. Note the naming trap:
-    // `normal` is the wide-angle 1x lens; `wide` is the ultra-wide one.
-    lensType: CameraLensType.normal,
-  );
+  final _controller = qrScannerController();
 
   @override
   void initState() {
@@ -69,6 +63,32 @@ class _ScannerState extends State<_Scanner> {
         final raw = capture.barcodes.firstOrNull?.rawValue;
         if (raw != null) widget.onCodeFound(raw);
       },
+      errorBuilder: (_, error) => qrCameraError(error),
     );
   }
 }
+
+/// The scanner's camera: QR codes only, from the back camera.
+@visibleForTesting
+MobileScannerController qrScannerController() => MobileScannerController(
+  formats: const [BarcodeFormat.qrCode],
+  // On iOS, pin to the standard 1x back camera. CameraLensType.any lets
+  // iOS pick the virtual builtInTripleCamera, whose default zoom maps to
+  // the ultra-wide (0.5x) constituent lens. Note the naming trap:
+  // `normal` is the wide-angle 1x lens; `wide` is the ultra-wide one.
+  //
+  // On Android `any` is the default back camera, which is the 1x one. Do
+  // not pin it there: `normal` only accepts a camera that reports a
+  // 20-35mm equivalent focal length, and since mobile_scanner 7.4.0 a
+  // phone without one gets "No cameras available" instead of a fallback.
+  lensType: defaultTargetPlatform == .iOS
+      ? CameraLensType.normal
+      : CameraLensType.any,
+);
+
+/// Our own message when the camera cannot be started, with the cause as
+/// mobile_scanner reports it.
+@visibleForTesting
+QrCameraError qrCameraError(MobileScannerException error) => QrCameraError(
+  details: [error.errorCode.name, ?error.errorDetails?.message].join(": "),
+);

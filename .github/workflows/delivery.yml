@@ -13,14 +13,19 @@ concurrency: ${{ github.ref }}
 
 jobs:
   build-irmagobridge-ios:
-    runs-on: macos-15 # MacOS version is pinned, because it determines which XCode version is used.
+    runs-on: xcode-27 # The runner image is pinned, because it determines which Xcode versions are available.
     steps:
       - name: Check out repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+          # On a Pods cache miss, setup-build-environment runs pod install,
+          # which stops when the schemes are not checked out.
+          submodules: true
       - name: Setup build environment
         uses: ./.github/actions/setup-build-environment
+        with:
+          go-cache: bridge
       - run: bundle exec fastlane ios_build_irmagobridge
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -35,6 +40,8 @@ jobs:
           persist-credentials: false
       - name: Setup build environment
         uses: ./.github/actions/setup-build-environment
+        with:
+          go-cache: bridge
       - run: bundle exec fastlane android_build_irmagobridge
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -72,7 +79,7 @@ jobs:
           path: ./build/sbom/yivi-app.cdx.json
   build-app-ios-alpha:
     # Ad Hoc builds do not require unique build numbers, so we can build this on every push.
-    runs-on: macos-15 # MacOS version is pinned, because it determines which XCode version is used.
+    runs-on: xcode-27 # The runner image is pinned, because it determines which Xcode versions are available.
     needs: build-irmagobridge-ios
     environment: ad-hoc-alpha
     steps:
@@ -132,6 +139,9 @@ jobs:
     # beta flavor Android app. This is needed, because the irma-frontend-packages use the app identifier of the
     # beta flavor Android app in the intent:// links.
     strategy:
+      # One build that fails on a download must not cancel the others: re-running the
+      # failed jobs would then build all of them again.
+      fail-fast: false
       matrix:
         flavor: [alpha, beta]
         type: [apk, appbundle]
@@ -152,6 +162,8 @@ jobs:
           df -h /
       - name: Setup build environment
         uses: ./.github/actions/setup-build-environment
+        with:
+          gradle-cache: app
       - name: Download irmagobridge artifact
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
@@ -250,7 +262,7 @@ jobs:
         shell: bash
         continue-on-error: true
   build-app-ios-beta:
-    runs-on: macos-15 # MacOS version is pinned, because it determines which XCode version is used.
+    runs-on: xcode-27 # The runner image is pinned, because it determines which Xcode versions are available.
     needs: version-check
     if: needs.version-check.outputs.version-changed == 'true'
     environment: app-store-beta
@@ -326,6 +338,8 @@ jobs:
           df -h /
       - name: Setup build environment
         uses: ./.github/actions/setup-build-environment
+        with:
+          gradle-cache: app
       - name: Download irmagobridge artifact
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:

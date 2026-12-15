@@ -34,6 +34,9 @@ jobs:
       working-directory: yivi_core
       golangci-lint-version: v2.15.0 # the default v2.12.2 cannot read Go >= 1.27.2
       lint: false
+      # A newly published vulnerability must not hold up a change that has nothing to do
+      # with it. Pushes to master and the weekly run still fail on it.
+      govulncheck-only-fail-on-go-changes: true
       apt-packages: libsqlcipher-dev # irmago links SQLCipher through cgo
 
   # We make sure that lint succeeds before we start any other job to
@@ -69,6 +72,8 @@ jobs:
         run: ./ci_scripts/check_security_config.sh
       - name: Setup build environment
         uses: ./.github/actions/setup-build-environment
+        with:
+          sqlcipher: "true" # for go vet
       - run: bundle exec fastlane lint
 
   unit-test:
@@ -84,10 +89,13 @@ jobs:
           persist-credentials: false
       - name: Setup build environment
         uses: ./.github/actions/setup-build-environment
+        with:
+          go-cache: bridge
+          gradle-cache: unit-test
       - run: bundle exec fastlane unit_test
 
   build-irmagobridge-ios:
-    runs-on: macos-15 # MacOS version is pinned, because it determines which XCode version is used.
+    runs-on: xcode-27 # The runner image is pinned, because it determines which Xcode versions are available.
     needs: lint
     timeout-minutes: 45
     permissions:
@@ -97,8 +105,13 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+          # On a Pods cache miss, setup-build-environment runs pod install,
+          # which stops when the schemes are not checked out.
+          submodules: true
       - name: Setup build environment
         uses: ./.github/actions/setup-build-environment
+        with:
+          go-cache: bridge
       - run: bundle exec fastlane ios_build_irmagobridge
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -118,6 +131,8 @@ jobs:
           persist-credentials: false
       - name: Setup build environment
         uses: ./.github/actions/setup-build-environment
+        with:
+          go-cache: bridge
       - run: bundle exec fastlane android_build_irmagobridge
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -125,7 +140,7 @@ jobs:
           path: yivi_core/android/irmagobridge/irmagobridge.aar
 
   build-app-ios-alpha:
-    runs-on: macos-15 # MacOS version is pinned, because it determines which XCode version is used.
+    runs-on: xcode-27 # The runner image is pinned, because it determines which Xcode versions are available.
     needs: build-irmagobridge-ios
     # Signs with the development certificate. Pull requests from forks don't get the
     # secrets, so the job is skipped there instead of failing the gate.
@@ -133,6 +148,10 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
+    env:
+      # The runs of Dependabot get the Dependabot secrets instead of these, so they build
+      # without signing. What matters for a dependency update is that the app still builds.
+      CODESIGN: ${{ github.actor != 'dependabot[bot]' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -147,6 +166,7 @@ jobs:
           name: irmagobridge-ios
           path: yivi_core/ios/Irmagobridge.xcframework/
       - name: Decode binary environment secrets
+        if: env.CODESIGN == 'true'
         env:
           APPLE_DEVELOPMENT_CERTIFICATE: ${{ secrets.APPLE_DEVELOPMENT_CERTIFICATE }}
           APPLE_DEVELOPMENT_PROVISIONING_PROFILE: ${{ secrets.APPLE_DEVELOPMENT_PROVISIONING_PROFILE }}
@@ -155,6 +175,7 @@ jobs:
           echo "$APPLE_DEVELOPMENT_CERTIFICATE" | base64 --decode > ./fastlane/profiles/ios_development.p12
           echo "$APPLE_DEVELOPMENT_PROVISIONING_PROFILE" | base64 --decode > ./fastlane/profiles/development.mobileprovision
       - name: Build
+        if: env.CODESIGN == 'true'
         env:
           CERTIFICATE_PASSWORD: ${{ secrets.APPLE_DEVELOPMENT_CERTIFICATE_PASSWORD }}
         run: >
@@ -164,7 +185,11 @@ jobs:
           certificate_password:"$CERTIFICATE_PASSWORD"
           provisioning_profile_path:profiles/development.mobileprovision
           code_signing_identity:"iPhone Developer"
+      - name: Build without signing
+        if: env.CODESIGN != 'true'
+        run: bundle exec fastlane ios_build_app flavor:alpha codesign:false
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: env.CODESIGN == 'true'
         with:
           name: app-alpha-ios
           path: ./fastlane/build/*.ipa
@@ -193,6 +218,9 @@ jobs:
     permissions:
       contents: read
     strategy:
+      # One build that fails on a download must not cancel the others: re-running the
+      # failed jobs would then build all of them again.
+      fail-fast: false
       matrix:
         flavor: [alpha, beta]
         type: [apk, appbundle]
@@ -213,6 +241,8 @@ jobs:
           df -h /
       - name: Setup build environment
         uses: ./.github/actions/setup-build-environment
+        with:
+          gradle-cache: app
       - name: Download irmagobridge artifact
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
@@ -250,7 +280,7 @@ jobs:
   # RUN_FIREBASE_INTEGRATION_TESTS to "true" to run them again.
   build-integration-test-ios:
     if: vars.RUN_FIREBASE_INTEGRATION_TESTS == 'true'
-    runs-on: macos-15 # MacOS version is pinned, because it determines which XCode version is used.
+    runs-on: xcode-27 # The runner image is pinned, because it determines which Xcode versions are available.
     needs: build-irmagobridge-ios
     timeout-minutes: 90
     permissions:
@@ -446,7 +476,7 @@ jobs:
       # irmago links SQLCipher through cgo, so the Go build that CodeQL traces needs
       # the library, which autobuild would not install.
       go-build-command: |
-        sudo apt-get update && sudo apt-get install -y libsqlcipher-dev
+        ./ci_scripts/install_sqlcipher.sh
         cd yivi_core && go build ./...
 
   dependency-review:

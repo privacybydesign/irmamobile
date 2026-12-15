@@ -829,6 +829,10 @@
       "message": "Ceci n'est pas un code QR Yivi",
       "semantic": "Désolé ! Ceci n'est pas un code QR Yivi."
     },
+    "camera_error": {
+      "title": "L'appareil photo ne démarre pas",
+      "message": "Fermez les autres applis qui utilisent l'appareil photo et rouvrez le scanner. Cela ne fonctionne toujours pas ? Allez dans « Besoin d'aide ? » sous l'onglet Plus."
+    },
     "torch": "Lampe torche",
     "no_camera": {
       "title": "Pas d'accès à votre appareil photo",

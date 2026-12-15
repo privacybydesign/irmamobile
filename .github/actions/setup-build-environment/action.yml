@@ -1,5 +1,23 @@
 name: Setup build environment
 description: This action installs all build tools needed for irmamobile and caches the result to speed up future runs.
+inputs:
+  go-cache:
+    description: >-
+      Which cache of Go modules to use. Jobs that run bind_go.sh pass "bridge": gomobile resolves all modules
+      without our go.sum, so it looks each of them up in the checksum database. Only the cache of such a job
+      holds those lookups.
+    default: base
+  gradle-cache:
+    description: >-
+      Which cache of Gradle and the Android dependencies to use. Jobs that resolve other dependencies need
+      another name, because the first job that finishes fills the cache. Leave empty when the job does not run
+      Gradle.
+    default: ""
+  sqlcipher:
+    description: >-
+      Set to "true" to install SQLCipher on Linux. Only needed when the job builds or vets the Go bridge for the
+      runner itself, not for Android.
+    default: "false"
 runs:
   using: composite
   steps:
@@ -12,8 +30,21 @@ runs:
       with:
         # Keep this in step with the go directive in yivi_core/go.mod. If it lags behind,
         # every job downloads a second toolchain on top of this one through GOTOOLCHAIN.
-        go-version: "1.27.4"
-        cache: true
+        go-version: "1.27.5"
+        # We cache the modules ourselves, see below.
+        cache: false
+    # Only the downloads: Go unpacks them without using the network. The downloads include
+    # the answers of the checksum database (cache/download/sumdb).
+    - name: Check Go modules cache
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      env:
+        SEGMENT_DOWNLOAD_TIMEOUT_MINS: "1"
+      with:
+        path: |
+          ~/go/pkg/mod/cache/download
+          ~/go/pkg/sumdb
+        key: go-modules-${{ runner.os }}-${{ inputs.go-cache }}-${{ hashFiles('yivi_core/go.sum') }}
+        restore-keys: go-modules-${{ runner.os }}-${{ inputs.go-cache }}-
     - uses: ruby/setup-ruby@7f797815d8adceb1c412e7abefdd1ab4abc47a5f # v1.335.0
       id: setup-ruby
       with:
@@ -68,16 +99,44 @@ runs:
       shell: bash
     - name: Use correct Xcode version
       if: runner.os == 'macOS'
-      run: sudo xcode-select --switch /Applications/Xcode_26.1.app
+      run: sudo xcode-select --switch /Applications/Xcode_27.1.app
       shell: bash
     - name: Install sqlcipher (macOS)
       if: runner.os == 'macOS'
       run: brew install sqlcipher
       shell: bash
     - name: Install sqlcipher (Linux)
-      if: runner.os == 'Linux'
-      run: sudo apt-get update && sudo apt-get install -y libsqlcipher-dev
+      if: runner.os == 'Linux' && inputs.sqlcipher == 'true'
+      run: ./ci_scripts/install_sqlcipher.sh
       shell: bash
+    # Without this cache every Android job downloads Gradle and all dependencies again, and
+    # Maven Central regularly refuses that with a 429. The Flutter version and the plugins
+    # (pubspec.lock) bring Gradle dependencies of their own.
+    # Only runs on master save it. It is large, and a copy for every pull request would push
+    # the other caches out of the storage limit of the repository. A pull request that changes
+    # dependencies starts from the cache of master and downloads what is new.
+    - name: Check Gradle cache
+      if: inputs.gradle-cache != '' && github.ref == 'refs/heads/master'
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      env:
+        SEGMENT_DOWNLOAD_TIMEOUT_MINS: "5"
+      with:
+        path: |
+          ~/.gradle/caches/modules-2
+          ~/.gradle/wrapper
+        key: gradle-${{ runner.os }}-${{ inputs.gradle-cache }}-${{ hashFiles('yivi_*/android/**/*.gradle', 'yivi_*/android/**/gradle-wrapper.properties', 'yivi_*/pubspec.lock', 'ci_scripts/install_flutter.sh') }}
+        restore-keys: gradle-${{ runner.os }}-${{ inputs.gradle-cache }}-
+    - name: Restore Gradle cache
+      if: inputs.gradle-cache != '' && github.ref != 'refs/heads/master'
+      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      env:
+        SEGMENT_DOWNLOAD_TIMEOUT_MINS: "5"
+      with:
+        path: |
+          ~/.gradle/caches/modules-2
+          ~/.gradle/wrapper
+        key: gradle-${{ runner.os }}-${{ inputs.gradle-cache }}-${{ hashFiles('yivi_*/android/**/*.gradle', 'yivi_*/android/**/gradle-wrapper.properties', 'yivi_*/pubspec.lock', 'ci_scripts/install_flutter.sh') }}
+        restore-keys: gradle-${{ runner.os }}-${{ inputs.gradle-cache }}-
     - name: Check Cocoapods cache
       id: cocoapods-cache
       if: runner.os == 'macOS'

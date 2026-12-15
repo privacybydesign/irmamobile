@@ -11,7 +11,26 @@ Go checks for the Go bridge in `yivi_core` (gofmt, go fix, go mod tidy, govulnch
 and workflow lint (actionlint and zizmor over everything in `.github`). The final job, `Status checks passed`, is the
 one check to require on `master`.
 
+A vulnerability that govulncheck finds only fails a pull request that changes Go code; on other pull requests it is a
+warning. Runs on `master`, including the weekly one, always fail on it.
+
 Third-party actions are pinned to a commit SHA; Dependabot keeps them current.
+
+### Caches
+`setup-build-environment` restores what the jobs would otherwise download on every run, because the servers behind it
+(Maven Central, the Go checksum database) refuse or drop requests now and then:
+
+- the Android SDK, Flutter and the Go tools, keyed on `ci_scripts/`;
+- the Go modules, with the answers of the checksum database, keyed on `yivi_core/go.sum`. Jobs that run `bind_go.sh`
+  pass `go-cache: bridge`, because only they look up every module in the checksum database;
+- Gradle and the Android dependencies, for jobs that pass a `gradle-cache`, keyed on the Gradle files and
+  `pubspec.lock`. The app builds share the cache `app`; the JVM tests have their own, `unit-test`. Only runs on
+  `master` save these two.
+
+A pull request can read the caches of `master`, but not the other way round. The caches of `master` take up about 8 GB.
+The limit of the repository is raised from 10 to 20 GB (Settings > Actions > General), because the caches of a few pull
+requests that change `ci_scripts/` or the Go modules come on top of that. Once it is over the limit, GitHub removes the
+caches that were not used for the longest time.
 
 The Firebase Test Lab integration tests are switched off. Set the repository variable `RUN_FIREBASE_INTEGRATION_TESTS`
 to `true` to run them again.
@@ -20,7 +39,8 @@ to `true` to run them again.
 Below a list of the secrets that are needed. The secrets should be uploaded as repository secret to both the
 [Actions context](https://github.com/privacybydesign/irmamobile/settings/secrets/actions)
 and the [Dependabot context](https://github.com/privacybydesign/irmamobile/settings/secrets/dependabot).
-This means you need to upload every secret twice.
+This means you need to upload every secret twice, except the three `APPLE_DEVELOPMENT_*` secrets: those only go in the
+Actions context, because the runs of Dependabot build the iOS app without signing it.
 
 - `ANDROID_DEVELOPMENT_SIGNING_KEYSTORE`: Base64 encoded Android keystore for development purposes (dummy key), check the [Fastlane docs](../../fastlane/README.md#android-signingupload-keys) for generating instructions.
 - `ANDROID_DEVELOPMENT_SIGNING_KEYSTORE_PASSWORD`: password of the Android keystore (see above).

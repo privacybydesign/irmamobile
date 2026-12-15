@@ -11,6 +11,8 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 ///     caller (yivi_core's ScannerScreen) gates this.
 ///   - The widget MUST restrict detection to QR codes only — no other
 ///     barcode formats are valid IRMA pointers.
+///   - A backend that reports that the camera cannot be started SHOULD show
+///     QrCameraError instead of its own untranslated message.
 ///   - Each call to [build] returns a fresh widget; controllers/streams
 ///     are owned by that widget.
 ///   - The widget connects [torch] to its camera ([ScannerTorch.connect])

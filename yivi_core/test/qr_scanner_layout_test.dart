@@ -5,6 +5,7 @@ import "package:yivi_core/src/models/session.dart";
 import "package:yivi_core/src/providers/qr_scanner_factory_provider.dart";
 import "package:yivi_core/src/screens/scanner/scanner_screen.dart";
 import "package:yivi_core/src/screens/scanner/util/camera_access.dart";
+import "package:yivi_core/src/screens/scanner/widgets/qr_camera_error.dart";
 import "package:yivi_core/src/screens/scanner/widgets/qr_scanner.dart";
 import "package:yivi_core/src/widgets/buttons/close_button.dart";
 import "package:yivi_core/src/widgets/layout/legacy_material_bridge.dart";
@@ -18,6 +19,9 @@ class _FakeCamera implements QrScannerFactory {
   ScannerTorch? torch;
   int toggles = 0;
 
+  /// The camera does not start: the backend shows our message instead.
+  bool fails = false;
+
   @override
   Widget build({
     required void Function(String code) onCodeFound,
@@ -29,6 +33,9 @@ class _FakeCamera implements QrScannerFactory {
       toggles++;
       torch.report(available: true, on: !torch.on);
     });
+    if (fails) {
+      return const QrCameraError(details: "unsupported: No cameras available.");
+    }
     return const ColoredBox(key: Key("camera"), color: Color(0xFF2B2F34));
   }
 }
@@ -94,6 +101,7 @@ void main() {
       Size size = const Size(390, 782),
       required _FakePermission permission,
       void Function(Pointer)? onScanned,
+      Locale locale = const Locale("en", "US"),
     }) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = size;
@@ -106,10 +114,30 @@ void main() {
           cameraPermissionProvider.overrideWithValue(permission),
         ],
         home: LegacyMaterialBridge(child: ScannerScreen(onScanned: onScanned)),
+        locale: locale,
       );
       await settle(tester);
       await tester.pump(const Duration(milliseconds: 100));
     }
+
+    testWidgets("a camera that does not start says so in the user's "
+        "language, in the window", (tester) async {
+      camera.fails = true;
+      await pump(
+        tester,
+        permission: _FakePermission(CameraAccess.granted),
+        locale: const Locale("nl", "NL"),
+      );
+      final error = tester.getRect(find.byType(QrCameraError));
+      final window = QRScannerState.windowFor(error.size).shift(error.topLeft);
+      final title = tester.getRect(find.text("De camera start niet"));
+      final message = tester.getRect(find.textContaining("Sluit andere apps"));
+      // What support needs from a screenshot.
+      expect(find.text("unsupported: No cameras available."), findsOneWidget);
+      expect(window.contains(title.topLeft), isTrue);
+      expect(message.left, greaterThanOrEqualTo(window.left));
+      expect(message.right, lessThanOrEqualTo(window.right));
+    });
 
     testWidgets("upright: the bar on top, the instruction in a pill under "
         "the window, the torch in the middle under the camera", (tester) async {

@@ -829,6 +829,10 @@
       "message": "Dit is geen Yivi QR-code",
       "semantic": "Sorry! Dit is geen Yivi QR-code."
     },
+    "camera_error": {
+      "title": "De camera start niet",
+      "message": "Sluit andere apps die de camera gebruiken en open de scanner opnieuw. Werkt het nog steeds niet? Ga naar ‘Hulp nodig?’ op het tabblad Meer."
+    },
     "torch": "Zaklamp",
     "no_camera": {
       "title": "Geen toegang tot je camera",
