@@ -5,10 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
-### Internal
-- Upgrade to Xcode 27.1 on CI, on the `xcode-27` runner image (macOS 27), so the iOS app is built with the iOS 27 SDK. App Review reported the iOS 26.1 SDK of 8.6.0 as outdated
 
-## [8.6.0] - 2026-12-14
+## [8.6.0] - 2026-12-15
 ### Changed
 - Upgrade irmago to v1.7.2. A credential signed with an issuer key that a scheme update gave the expiry date -1 is treated as revoked and no longer used in sessions, and the app reads its credentials again after every IRMA scheme update. gabi moves along with it and rejects malformed zero-knowledge proofs ([GHSA-9j2f-qcm7-fw2g](https://github.com/privacybydesign/gabi/security/advisories/GHSA-9j2f-qcm7-fw2g))
 - A new flow for adding a passport, ID card, residence permit or driving licence ([#748](https://github.com/privacybydesign/irmamobile/issues/748)). Tapping the document in the list of data to add opens the camera straight away, without the page about the data first, or manual entry in a build without text recognition. The frame on the camera shows where the document and its lines go, Back and Cancel on the camera return to the list, and reobtaining a document also goes straight to the camera. Reading the chip keeps one layout from start to end: put the phone on the document, a ring with the progress while it is read, and a check when it is done, without texts that change while reading. On Android the reading starts as soon as the screen opens; on iOS one tap on Start opens Apple's NFC sheet, which shows the same text and the progress. With NFC turned off, also when it is switched off during the read, Android offers to open the NFC settings and carries on once NFC is on. The face check intro shows a still picture and one button, and the screen that adds the document shows only the document's card
@@ -32,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI depends less on servers that refuse or drop a download. Gradle and the Android dependencies are cached, where every job downloaded them again and Maven Central answered with a 429. The cache of the Go modules works again: it looked for `go.sum` in the wrong directory. Building the Go bridge and installing SQLCipher are tried again after a network error, and only the jobs that need SQLCipher install it. The Android SDK components that Gradle installed during every build are part of the cached SDK. One failed Android build no longer cancels the others, and pull requests of Dependabot skip the changelog check
 - The status checks of Dependabot's pull requests build the iOS app without signing it. Dependabot's runs do not get the Actions secrets, and its own copy of the Apple development secrets dates from July 2023, so the iOS build of every Dependabot pull request failed. The `APPLE_DEVELOPMENT_*` secrets are no longer needed in the Dependabot context
 - A newly published Go vulnerability no longer fails the checks of pull requests that do not change Go code. It is a warning there, and still fails the runs on `master`, including the weekly one
+- Upgrade to Xcode 27.1 on CI, on the `xcode-27` runner image (macOS 27), so the iOS app is built with the iOS 27 SDK. App Review reported the iOS 26.1 SDK of 8.6.0 as outdated
 
 ## [8.5.1] - 2026-11-30
 ### Changed
