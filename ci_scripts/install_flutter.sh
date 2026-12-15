@@ -29,7 +29,7 @@ if ! [ -x "$(command -v "flutter")" ]; then
     tar xf flutter.tar.xz
   elif [[ "$OSTYPE" == "darwin"* ]]; then
     # Flutter ships macOS as two archives, x64 and arm64. Only arm64 is pinned
-    # here: the workflows run on macos-15, which is Apple Silicon, and taking the
+    # here: the workflows run on xcode-27, which is Apple Silicon, and taking the
     # x64 archive would put the whole Dart and Flutter toolchain under Rosetta.
     # `uname -m` reports x86_64 from a shell that is itself under Rosetta, so ask
     # sysctl about the hardware as well; Flutter's own

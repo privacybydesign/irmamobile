@@ -1,0 +1,7 @@
+# actionlint only knows the runner labels of its own release. The xcode-27 image of
+# GitHub (macOS 27 with Xcode 27) is newer than the pinned actionlint, so it is listed
+# here, where actionlint keeps the labels it should accept on top of its own. Remove
+# this once the shared workflow-lint moves to an actionlint that knows the label.
+self-hosted-runner:
+  labels:
+    - xcode-27

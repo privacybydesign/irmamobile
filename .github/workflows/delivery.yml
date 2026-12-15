@@ -13,7 +13,7 @@ concurrency: ${{ github.ref }}
 
 jobs:
   build-irmagobridge-ios:
-    runs-on: macos-15 # MacOS version is pinned, because it determines which XCode version is used.
+    runs-on: xcode-27 # The runner image is pinned, because it determines which Xcode versions are available.
     steps:
       - name: Check out repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -79,7 +79,7 @@ jobs:
           path: ./build/sbom/yivi-app.cdx.json
   build-app-ios-alpha:
     # Ad Hoc builds do not require unique build numbers, so we can build this on every push.
-    runs-on: macos-15 # MacOS version is pinned, because it determines which XCode version is used.
+    runs-on: xcode-27 # The runner image is pinned, because it determines which Xcode versions are available.
     needs: build-irmagobridge-ios
     environment: ad-hoc-alpha
     steps:
@@ -262,7 +262,7 @@ jobs:
         shell: bash
         continue-on-error: true
   build-app-ios-beta:
-    runs-on: macos-15 # MacOS version is pinned, because it determines which XCode version is used.
+    runs-on: xcode-27 # The runner image is pinned, because it determines which Xcode versions are available.
     needs: version-check
     if: needs.version-check.outputs.version-changed == 'true'
     environment: app-store-beta
