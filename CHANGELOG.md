@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 ### Internal
 - Upgrade to Xcode 27.1 on CI, on the `xcode-27` runner image (macOS 27), so the iOS app is built with the iOS 27 SDK. App Review reported the iOS 26.1 SDK of 8.6.0 as outdated
+- Two more causes of failing CI runs are gone. The SBOM job of the delivery workflow uses the Gradle cache of the app builds, where it still downloaded everything from Maven Central. Updating the schemes before a build no longer fails when a scheme changes while CI checks it out
 
 ## [8.6.0] - 2026-12-14
 ### Changed

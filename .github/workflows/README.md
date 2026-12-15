@@ -25,7 +25,8 @@ Third-party actions are pinned to a commit SHA; Dependabot keeps them current.
   pass `go-cache: bridge`, because only they look up every module in the checksum database;
 - Gradle and the Android dependencies, for jobs that pass a `gradle-cache`, keyed on the Gradle files and
   `pubspec.lock`. The app builds share the cache `app`; the JVM tests have their own, `unit-test`. Only runs on
-  `master` save these two.
+  `master` save these two. The SBOM job of Delivery reads `app` but does not save it (`gradle-cache-save: "false"`),
+  because it needs only part of it.
 
 A pull request can read the caches of `master`, but not the other way round. The caches of `master` take up about 8 GB.
 The limit of the repository is raised from 10 to 20 GB (Settings > Actions > General), because the caches of a few pull

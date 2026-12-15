@@ -13,6 +13,11 @@ inputs:
       another name, because the first job that finishes fills the cache. Leave empty when the job does not run
       Gradle.
     default: ""
+  gradle-cache-save:
+    description: >-
+      Set to "false" in a job that only needs part of a Gradle cache. It then restores the cache but never saves
+      it, so it cannot fill the cache with that part before the job that needs all of it is done.
+    default: "true"
   sqlcipher:
     description: >-
       Set to "true" to install SQLCipher on Linux. Only needed when the job builds or vets the Go bridge for the
@@ -116,7 +121,7 @@ runs:
     # the other caches out of the storage limit of the repository. A pull request that changes
     # dependencies starts from the cache of master and downloads what is new.
     - name: Check Gradle cache
-      if: inputs.gradle-cache != '' && github.ref == 'refs/heads/master'
+      if: inputs.gradle-cache != '' && inputs.gradle-cache-save == 'true' && github.ref == 'refs/heads/master'
       uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
       env:
         SEGMENT_DOWNLOAD_TIMEOUT_MINS: "5"
@@ -127,7 +132,7 @@ runs:
         key: gradle-${{ runner.os }}-${{ inputs.gradle-cache }}-${{ hashFiles('yivi_*/android/**/*.gradle', 'yivi_*/android/**/gradle-wrapper.properties', 'yivi_*/pubspec.lock', 'ci_scripts/install_flutter.sh') }}
         restore-keys: gradle-${{ runner.os }}-${{ inputs.gradle-cache }}-
     - name: Restore Gradle cache
-      if: inputs.gradle-cache != '' && github.ref != 'refs/heads/master'
+      if: inputs.gradle-cache != '' && (inputs.gradle-cache-save != 'true' || github.ref != 'refs/heads/master')
       uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
       env:
         SEGMENT_DOWNLOAD_TIMEOUT_MINS: "5"
