@@ -1048,7 +1048,9 @@
         "aim": "Richt op je {document}",
         "lines": "Houd de regels onderaan binnen het kader.",
         "steady": "Houd stil",
-        "read": "Gelukt"
+        "read": "Gelukt",
+        "aim_back": "Richt op de achterkant",
+        "lines_back": "Houd de drie regels onderaan de achterkant binnen het kader."
       },
       "chip": {
         "passport": {

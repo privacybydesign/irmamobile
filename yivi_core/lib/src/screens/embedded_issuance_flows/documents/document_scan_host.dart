@@ -1028,6 +1028,62 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     ),
   );
 
+  /// The camera's title and line while it [look]s.
+  (String, String) _cameraWords(MrzLook look) {
+    const k = "document_flow.stage.camera";
+    // The code of a card is on its back: the words keep saying so,
+    // as people hold up the front.
+    final back =
+        widget.type == DocumentType.identityCard ||
+        widget.type == DocumentType.residencePermit;
+    final lines = context.tr(back ? "$k.lines_back" : "$k.lines");
+    final aim = back
+        ? context.tr("$k.aim_back")
+        : context.tr("$k.aim", {"document": _name});
+    return switch (look) {
+      MrzLook.steady => (context.tr("$k.steady"), lines),
+      MrzLook.glare => (aim, context.tr("mrz_scanner.glare_hint")),
+      _ => (aim, lines),
+    };
+  }
+
+  /// The camera's panel goes under the tallest of its words in a page
+  /// [width] wide: at least a title of one line and a line of two.
+  double _panelTop(double width, TextScaler text, YiviPalette palette) {
+    final key = (width, text, palette, Localizations.localeOf(context));
+    final kept = _panelTopFor;
+    if (kept != null && kept.$1 == key) return kept.$2;
+    final top = _measurePanelTop(width, text, palette);
+    _panelTopFor = (key, top);
+    return top;
+  }
+
+  (Object, double)? _panelTopFor;
+
+  double _measurePanelTop(double width, TextScaler text, YiviPalette palette) {
+    double tall(String words, TextStyle style, double inset) => (TextPainter(
+      text: TextSpan(
+        text: words,
+        style: DefaultTextStyle.of(context).style.merge(style),
+      ),
+      textAlign: TextAlign.center,
+      textDirection: Directionality.of(context),
+      textScaler: text,
+    )..layout(maxWidth: math.max(0, width - inset))).height;
+    var top = _Words.heightOf(text, titleLines: 1);
+    for (final look in MrzLook.values) {
+      final (title, body) = _cameraWords(look);
+      top = math.max(
+        top,
+        _Words.titleTop +
+            tall(title, palette.titleStep.copyWith(color: palette.text), 52) +
+            _Words.gap +
+            tall(body, palette.lead, 60),
+      );
+    }
+    return top + 16;
+  }
+
   /// The title and the line under it, in step with the picture.
   (String, String) _wordsFor(StageScene scene) {
     final to = _move?.to ?? page;
@@ -1041,16 +1097,10 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
           context.tr("$k.intro.$_doc.body"),
         );
       case StagePage.camera:
-        final lines = context.tr("$k.camera.lines");
         if (_readAt >= 0 && _move == null) {
           return (context.tr("$k.camera.read"), "");
         }
-        final aim = context.tr("$k.camera.aim", {"document": name});
-        return switch (_look) {
-          MrzLook.steady => (context.tr("$k.camera.steady"), lines),
-          MrzLook.glare => (aim, context.tr("mrz_scanner.glare_hint")),
-          _ => (aim, lines),
-        };
+        return _cameraWords(_look);
       case StagePage.chipIntro:
         final t = scene.chip;
         final ms = _move != null || _still ? 0.0 : _tp % t.loop;
@@ -1419,8 +1469,6 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     final text = MediaQuery.textScalerOf(context);
     // Room for a title and a line of two lines each.
     final reserve = _Words.heightOf(text, titleLines: 2) + YiviSpace.x8;
-    // The camera's panel under a title and a line of two lines.
-    final panelTop = _Words.heightOf(text, titleLines: 1) + 16;
     final buttons = _buttons();
 
     return LayoutBuilder(
@@ -1430,7 +1478,10 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
         if (!_split) _endColumn = null;
         _wordsRoom = math.max(reserve, _wordsHeight);
         final scene = _sceneFor(size, _wordsRoom);
-        _panelRest = _panelFor(size, panelTop);
+        _panelRest = _panelFor(
+          size,
+          _split ? 0 : _panelTop(size.width, text, palette),
+        );
         _showStage();
         final words = _words = _wordsFor(scene);
         SchedulerBinding.instance.addPostFrameCallback((_) {

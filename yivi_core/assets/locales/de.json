@@ -1048,7 +1048,9 @@
         "aim": "Richten Sie die Kamera auf Ihren {document}",
         "lines": "Halten Sie die Zeilen unten im Rahmen.",
         "steady": "Ruhig halten",
-        "read": "Erkannt"
+        "read": "Erkannt",
+        "aim_back": "Auf die Rückseite richten",
+        "lines_back": "Halten Sie die drei Zeilen unten auf der Rückseite im Rahmen."
       },
       "chip": {
         "passport": {

@@ -1048,7 +1048,9 @@
         "aim": "Visez votre {document}",
         "lines": "Gardez les lignes du bas dans le cadre.",
         "steady": "Ne bougez pas",
-        "read": "C'est bon"
+        "read": "C'est bon",
+        "aim_back": "Visez le verso",
+        "lines_back": "Gardez les trois lignes au bas du verso dans le cadre."
       },
       "chip": {
         "passport": {

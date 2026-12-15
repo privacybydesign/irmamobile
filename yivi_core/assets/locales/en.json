@@ -1048,7 +1048,9 @@
         "aim": "Aim at your {document}",
         "lines": "Hold the lines at the bottom inside the frame.",
         "steady": "Hold steady",
-        "read": "Got it"
+        "read": "Got it",
+        "aim_back": "Aim at the back",
+        "lines_back": "Hold the three lines at the bottom of the back inside the frame."
       },
       "chip": {
         "passport": {
