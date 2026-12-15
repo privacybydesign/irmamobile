@@ -1,16 +1,13 @@
 // Layout checks against the "Final (A1-K5)" design boards of the document flow
-// (G1 to G9). Each test names the board it follows.
+// (G2 to G9). Each test names the board it follows.
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:mrz_parser/mrz_parser.dart";
-import "package:vcmrtd/vcmrtd.dart";
 import "package:yivi_core/src/models/log_entry.dart" show CredentialFormat;
 import "package:yivi_core/src/models/schemaless/schemaless_events.dart"
     as schemaless;
-import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document_instruction_screen.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/face_verification_intro_screen.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/mrz_reader_screen.dart";
-import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/document_instruction_animation.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/face_frame_illustration.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/nfc_stage_pictures.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/nfc_stage_view.dart";
@@ -57,99 +54,6 @@ void _expectFooterButton(WidgetTester tester, Finder button, {double? top}) {
 }
 
 void main() {
-  group("G1 · how to hold the passport", () {
-    Future<void> pumpScreen(WidgetTester tester) => _pump(
-      tester,
-      DocumentInstructionScreen(
-        documentType: DocumentType.passport,
-        onStart: () {},
-        onCancel: () {},
-      ),
-      locale: _dutch,
-    );
-
-    testWidgets("the picture is 320 by 256, the title 24 below it", (
-      tester,
-    ) async {
-      await pumpScreen(tester);
-
-      final picture = tester.getRect(find.byType(DocumentInstructionAnimation));
-      expect(picture.size, const Size(320, 256));
-      expect(picture.top, 56 + 24);
-      expect(
-        tester
-            .getTopLeft(
-              find.text("Open je paspoort op de pagina met je pasfoto"),
-            )
-            .dy,
-        picture.bottom + 24,
-      );
-    });
-
-    testWidgets("Dutch copy, heading 18 bold, the tip 14 in grey", (
-      tester,
-    ) async {
-      await pumpScreen(tester);
-
-      expect(find.text("Paspoort scannen"), findsOneWidget);
-      expect(
-        find.text(
-          "Houd je paspoort voor de camera en zorg dat de hele pagina goed "
-          "zichtbaar is. Druk daarna op Start om te beginnen.",
-        ),
-        findsOneWidget,
-      );
-      final heading = _styleOf(
-        tester,
-        "Open je paspoort op de pagina met je pasfoto",
-      );
-      expect(heading.fontSize, 18);
-      expect(heading.fontWeight, FontWeight.w700);
-      expect(heading.height, 26 / 18);
-
-      final tip = _styleOf(
-        tester,
-        "Leg het paspoort niet direct onder een lamp, dan geeft het minder "
-        "reflectie.",
-      );
-      expect(tip.fontSize, 14);
-      expect(tip.color, _textColor);
-    });
-
-    testWidgets("the picture has a text for screen readers, the bar has no "
-        "line", (tester) async {
-      await pumpScreen(tester);
-
-      expect(
-        find.bySemanticsLabel(
-          "Een open paspoort op de pagina met de pasfoto. De twee regels "
-          "onderaan zijn gemarkeerd.",
-        ),
-        findsOneWidget,
-      );
-      expect(tester.widget<AppBar>(find.byType(AppBar)).shape, isNull);
-    });
-
-    testWidgets("Start and Annuleer are 48 high, with a shadow above", (
-      tester,
-    ) async {
-      await pumpScreen(tester);
-
-      expect(find.text("Start"), findsOneWidget);
-      expect(find.text("Annuleer"), findsOneWidget);
-      _expectFooterButton(
-        tester,
-        _primary(),
-        top: _phone.height - 32 - 48 - 8 - 48,
-      );
-      expect(tester.getRect(_secondary()).bottom, _phone.height - 32);
-      expect(
-        tester.getRect(_secondary()).top - tester.getRect(_primary()).bottom,
-        8,
-      );
-    });
-  });
-
   group("G2 · camera", () {
     Future<void> pumpScreen(WidgetTester tester) => _pump(
       tester,

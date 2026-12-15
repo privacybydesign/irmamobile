@@ -175,12 +175,6 @@ extension RoutingHelpers on BuildContext {
     pushReplacement(uri.toString());
   }
 
-  /// Opens the screen that shows how to hold the document, before the camera.
-  void pushDocumentInstructionScreen(DocumentType documentType) {
-    final uri = Uri(path: "/mrz/instructions/${documentType.name}");
-    push(uri.toString());
-  }
-
   /// Opens the MRZ camera, or manual entry when the build has no
   /// [ocrProcessor].
   void pushDocumentCapture(

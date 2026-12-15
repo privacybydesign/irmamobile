@@ -6,7 +6,6 @@ import "package:go_router/go_router.dart";
 import "package:material_ui/material_ui.dart";
 import "package:mrz_parser/mrz_parser.dart";
 import "package:rxdart/rxdart.dart";
-import "package:vcmrtd/vcmrtd.dart" show DocumentType;
 
 import "src/data/irma_repository.dart";
 import "src/models/enrollment_status.dart";
@@ -17,7 +16,6 @@ import "src/models/version_information.dart";
 import "src/providers/app_integrity_provider.dart";
 import "src/providers/device_security_provider.dart";
 import "src/providers/irma_repository_provider.dart";
-import "src/providers/ocr_processor_provider.dart";
 import "src/providers/rooted_device_detector_provider.dart";
 import "src/screens/activity/activity_detail_screen.dart";
 import "src/screens/add_data/schemaless_add_data_details_screen.dart";
@@ -30,7 +28,6 @@ import "src/screens/data/schemaless_credentials_details_screen.dart";
 import "src/screens/debug/debug_screen.dart";
 import "src/screens/device_lock/device_lock_required_screen.dart";
 import "src/screens/device_lock/device_security.dart";
-import "src/screens/embedded_issuance_flows/documents/document_instruction_screen.dart";
 import "src/screens/embedded_issuance_flows/documents/driving_licence_mrz_manual_entry_screen.dart";
 import "src/screens/embedded_issuance_flows/documents/mrz_reader_screen.dart";
 import "src/screens/embedded_issuance_flows/documents/nfc_reading_screen.dart";
@@ -315,22 +312,6 @@ GoRouter createRouter(BuildContext buildContext, WidgetRef ref) {
         path: "/mrz",
         builder: (context, state) => Container(),
         routes: [
-          GoRoute(
-            path: "/instructions/:type",
-            builder: (context, state) {
-              final documentType = DocumentType.values.byName(
-                state.pathParameters["type"]!,
-              );
-              return DocumentInstructionScreen(
-                documentType: documentType,
-                onCancel: context.pop,
-                onStart: () => context.pushDocumentCapture(
-                  documentType,
-                  ocrProcessor: ref.read(ocrProcessorProvider),
-                ),
-              );
-            },
-          ),
           GoRoute(
             path: "/manual_entry",
             builder: (context, state) => Container(),

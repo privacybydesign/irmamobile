@@ -5,11 +5,12 @@ import "package:cupertino_ui/cupertino_ui.dart";
 import "package:flutter/foundation.dart" show defaultTargetPlatform;
 import "package:flutter_riverpod/misc.dart";
 import "package:flutter_test/flutter_test.dart";
+import "package:mrz_parser/mrz_parser.dart";
 import "package:vcmrtd/extensions.dart";
 import "package:vcmrtd/vcmrtd.dart";
 import "package:yivi_core/src/providers/document_reader_providers.dart";
 import "package:yivi_core/src/providers/passport_issuer_provider.dart";
-import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document_instruction_screen.dart";
+import "package:yivi_core/src/screens/embedded_issuance_flows/documents/mrz_reader_screen.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/nfc_reading_screen.dart";
 import "package:yivi_core/src/screens/home/home_screen.dart";
 import "package:yivi_core/src/util/navigation.dart";
@@ -155,9 +156,9 @@ Future<void> startNfcReading(WidgetTester tester, {bool settle = true}) async {
   }
 }
 
-/// Taps the document in the add-data list, which goes straight to the screen
-/// that shows how to hold it.
-Future<void> openDocumentInstructionScreen(
+/// Taps the document in the add-data list, which opens the MRZ camera for
+/// [Parser]'s document straight away.
+Future<void> openDocumentMrzReaderScreen<Parser extends MrzParser>(
   WidgetTester tester,
   IntegrationTestIrmaBinding binding, {
   required String fullCredentialId,
@@ -180,15 +181,15 @@ Future<void> openDocumentInstructionScreen(
   );
   await tester.tapAndSettle(addCredentialTile);
 
-  await tester.waitFor(find.byType(DocumentInstructionScreen));
+  await tester.waitFor(find.byType(MrzReaderScreen<Parser>));
 }
 
-Future<void> openDrivingLicenceInstructionScreen(
+Future<void> openDrivingLicenceMrzReaderScreen(
   WidgetTester tester,
   IntegrationTestIrmaBinding binding, {
   List<Override> overrides = const [],
 }) async {
-  await openDocumentInstructionScreen(
+  await openDocumentMrzReaderScreen<DrivingLicenceMrzParser>(
     tester,
     binding,
     fullCredentialId: "pbdf-staging.pbdf.drivinglicence",
@@ -196,12 +197,12 @@ Future<void> openDrivingLicenceInstructionScreen(
   );
 }
 
-Future<void> openIdCardInstructionScreen(
+Future<void> openIdCardMrzReaderScreen(
   WidgetTester tester,
   IntegrationTestIrmaBinding binding, {
   List<Override> overrides = const [],
 }) async {
-  await openDocumentInstructionScreen(
+  await openDocumentMrzReaderScreen<IdCardMrzParser>(
     tester,
     binding,
     fullCredentialId: "pbdf-staging.pbdf.idcard",
@@ -209,12 +210,12 @@ Future<void> openIdCardInstructionScreen(
   );
 }
 
-Future<void> openPassportInstructionScreen(
+Future<void> openPassportMrzReaderScreen(
   WidgetTester tester,
   IntegrationTestIrmaBinding binding, {
   List<Override> overrides = const [],
 }) async {
-  await openDocumentInstructionScreen(
+  await openDocumentMrzReaderScreen<PassportMrzParser>(
     tester,
     binding,
     fullCredentialId: "pbdf-staging.pbdf.passport",
