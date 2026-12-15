@@ -37,7 +37,7 @@ List<CredentialDescriptor> proofOfAgeDocuments(
 LogoImage? _icon;
 
 Future<void> loadProofOfAgeIcon(AssetBundle bundle) async {
-  final svg = await bundle.loadString(yiviAsset("ui/proof_of_age.svg"));
+  final svg = await bundle.loadString(yiviAsset("ui/age.svg"));
   _icon = LogoImage(
     base64: base64Encode(utf8.encode(svg)),
     mimeType: "image/svg+xml",
