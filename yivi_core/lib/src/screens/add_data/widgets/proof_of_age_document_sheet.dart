@@ -20,13 +20,20 @@ class ProofOfAgeDocumentSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = IrmaTheme.of(context);
-    return Column(
-      mainAxisSize: .min,
-      children: [
-        for (final document in documents)
-          Padding(
-            padding: EdgeInsets.only(bottom: theme.smallSpacing),
-            child: SchemalessYiviCredentialTypeCard(
+    // The sheet adds no padding of its own; laid out like the add data list.
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        theme.defaultSpacing,
+        0,
+        theme.defaultSpacing,
+        theme.defaultSpacing,
+      ),
+      child: Column(
+        mainAxisSize: .min,
+        spacing: theme.smallSpacing,
+        children: [
+          for (final document in documents)
+            SchemalessYiviCredentialTypeCard(
               credentialImageBase64: document.image != null
                   ? Base64Image(
                       base64: document.image!.base64,
@@ -39,8 +46,8 @@ class ProofOfAgeDocumentSheet extends StatelessWidget {
               trailingIcon: Icons.chevron_right,
               onTap: () => onChosen(document),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }

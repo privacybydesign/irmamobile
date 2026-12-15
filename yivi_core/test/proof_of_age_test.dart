@@ -1,9 +1,12 @@
 import "dart:convert";
 
+import "package:flutter/services.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:yivi_core/src/data/proof_of_age.dart";
+import "package:yivi_core/src/models/protocol.dart";
 import "package:yivi_core/src/models/schemaless/credential_store.dart";
 import "package:yivi_core/src/models/schemaless/schemaless_events.dart";
+import "package:yivi_core/src/models/session.dart";
 import "package:yivi_core/src/util/nfc_credentials.dart";
 
 final _issuer = TrustedParty(
@@ -28,6 +31,11 @@ CredentialStoreItem _item(String credentialId, {String? issueURL}) =>
     );
 
 void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await loadProofOfAgeIcon(rootBundle);
+  });
+
   test("adds proof of age right after each passport, with its issuer", () {
     final items = withProofOfAge([
       _item("pbdf.pbdf.email"),
@@ -84,6 +92,18 @@ void main() {
       expect(proofOfAgeImage("pbdf.pbdf.passport", null), isNull);
     },
   );
+
+  test("opens the offer as a session the app started itself", () {
+    const offer =
+        'openid-credential-offer://?credential_offer={"credential_issuer":"https://issuer.example","credential_configuration_ids":["eu.europa.ec.eudi.age_verification_mdoc"]}';
+    final pointer = proofOfAgeSessionPointer(offer) as SessionPointer;
+    expect(pointer.protocol, Protocol.openid4vci);
+    expect(
+      pointer.continueOnSecondDevice,
+      isTrue,
+      reason: "like the passport session, so it ends on the success screen",
+    );
+  });
 
   test("names it in the app language", () {
     final items = withProofOfAge([_item("pbdf.pbdf.passport")], "nl");

@@ -11,6 +11,7 @@ import "package:vcmrtd/vcmrtd.dart";
 import "../../../../package_name.dart";
 import "../../../../routing.dart";
 import "../../../../yivi_core.dart";
+import "../../../data/proof_of_age.dart";
 import "../../../models/session.dart";
 import "../../../providers/document_reader_providers.dart";
 import "../../../providers/nfc_availability_provider.dart";
@@ -419,7 +420,7 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
         }
         await handlePointer(
           navContext,
-          Pointer.fromString(offer.openIdCredentialOfferUri),
+          proofOfAgeSessionPointer(offer.openIdCredentialOfferUri),
           pushReplacement: pushReplacement,
           transactionCode: offer.txCode,
         );

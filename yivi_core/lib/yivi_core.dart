@@ -8,6 +8,7 @@ import "package:pinput/pinput.dart";
 
 import "app.dart";
 import "src/data/irma_preferences.dart";
+import "src/data/proof_of_age.dart";
 import "src/providers/irma_repository_provider.dart";
 import "src/providers/ocr_processor_provider.dart";
 import "src/providers/passport_issuer_provider.dart";
@@ -94,6 +95,7 @@ Future<void> runYiviApp({
 
       await initSentry(preferences: preferences);
       SecurityContextBinding.ensureInitialized();
+      await loadProofOfAgeIcon(rootBundle);
 
       const passportIssuanceError = String.fromEnvironment(
         "YIVI_ERROR_ON_PASSPORT_ISSUANCE",

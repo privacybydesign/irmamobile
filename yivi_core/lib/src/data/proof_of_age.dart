@@ -1,8 +1,12 @@
 import "dart:convert";
 
+import "package:flutter/services.dart";
+
+import "../../package_name.dart";
+
 import "../models/schemaless/credential_store.dart";
 import "../models/schemaless/schemaless_events.dart";
-import "proof_of_age_icon.dart";
+import "../models/session.dart";
 
 // Proof of age is an age verification mdoc from the EU issuer, not an IRMA
 // credential, so no scheme lists it: the app adds it to the credential store
@@ -31,10 +35,19 @@ List<CredentialDescriptor> proofOfAgeDocuments(
   ];
 }
 
-final _icon = LogoImage(
-  base64: base64Encode(utf8.encode(proofOfAgeIconSvg)),
-  mimeType: "image/svg+xml",
-);
+// shortcut: assets/ui/proof_of_age.svg is the birthdate glyph from the icon
+// font, standing in until proof of age has a designed image.
+LogoImage? _icon;
+
+/// Loads proof of age's icon from the app's assets. Call it once before the
+/// credential store is shown; until then proof of age has no icon of its own.
+Future<void> loadProofOfAgeIcon(AssetBundle bundle) async {
+  final svg = await bundle.loadString(yiviAsset("ui/proof_of_age.svg"));
+  _icon = LogoImage(
+    base64: base64Encode(utf8.encode(svg)),
+    mimeType: "image/svg+xml",
+  );
+}
 
 // The wallet lists an mdoc under its doctype.
 const _ageVerificationDocType = "eu.europa.ec.av.1";
@@ -42,7 +55,7 @@ const _ageVerificationDocType = "eu.europa.ec.av.1";
 /// The proof of age icon for an issued age verification mdoc, whatever image
 /// its issuer sent; [image] for any other credential.
 LogoImage? proofOfAgeImage(String credentialId, LogoImage? image) =>
-    credentialId == _ageVerificationDocType ? _icon : image;
+    credentialId == _ageVerificationDocType ? _icon ?? image : image;
 
 List<CredentialStoreItem> withProofOfAge(
   List<CredentialStoreItem> items,
@@ -74,4 +87,15 @@ List<CredentialStoreItem> withProofOfAge(
         ),
     ],
   ];
+}
+
+/// The session for a proof of age offer. The app starts it itself, like the
+/// passport session, so it ends on the app's own success screen instead of
+/// handing the user back to a calling app.
+Pointer proofOfAgeSessionPointer(String offerUri) {
+  final pointer = Pointer.fromString(offerUri);
+  if (pointer is SessionPointer) {
+    pointer.continueOnSecondDevice = true;
+  }
+  return pointer;
 }
