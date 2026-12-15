@@ -361,23 +361,15 @@ private_lane :archive_dart_symbols do |options|
 end
 
 private_lane :update_schemes do
-  Dir.chdir("../irma_configuration/pbdf") do
-    sh("git", "checkout", "master")
-    sh("git", "pull", "-f")
+  ["pbdf", "pbdf-requestors", "irma-demo", "irma-demo-requestors"].each do |scheme|
+    Dir.chdir("../irma_configuration/#{scheme}") do
+      # Not `git pull`: CI has shallow clones. When a scheme changes while CI checks it out,
+      # the local master and origin/master have no common history and the pull fails.
+      sh("git", "fetch", "origin", "master")
+      sh("git", "checkout", "--detach", "FETCH_HEAD")
+    end
   end
-  Dir.chdir("../irma_configuration/pbdf-requestors") do
-    sh("git", "checkout", "master")
-    sh("git", "pull", "-f")
-  end
-  Dir.chdir("../irma_configuration/irma-demo") do
-    sh("git", "checkout", "master")
-    sh("git", "pull", "-f")
-    sh("rm", "-f", "sk.pem")
-  end
-  Dir.chdir("../irma_configuration/irma-demo-requestors") do
-    sh("git", "checkout", "master")
-    sh("git", "pull", "-f")
-  end
+  sh("rm", "-f", "../irma_configuration/irma-demo/sk.pem")
 end
 
 private_lane :write_sentrydata do |options|

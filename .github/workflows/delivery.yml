@@ -58,6 +58,10 @@ jobs:
           persist-credentials: false
       - name: Setup build environment
         uses: ./.github/actions/setup-build-environment
+        with:
+          gradle-cache: app
+          # This job is done before the app builds and does not download everything they need.
+          gradle-cache-save: "false"
       # The licence lookups go over the network. Both bundle jobs need this one,
       # so a lookup that fails once is tried again before it stops a delivery.
       - name: Generate CycloneDX SBOM
