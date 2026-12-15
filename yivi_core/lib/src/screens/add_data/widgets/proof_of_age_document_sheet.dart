@@ -5,8 +5,6 @@ import "../../../theme/theme.dart";
 import "../../../widgets/base64_image.dart";
 import "../../../widgets/credential_card/schemaless_yivi_credential_type_card.dart";
 
-/// The identity documents proof of age can be read from, as they appear in the
-/// credential store.
 class ProofOfAgeDocumentSheet extends StatelessWidget {
   final List<CredentialDescriptor> documents;
   final void Function(CredentialDescriptor document) onChosen;

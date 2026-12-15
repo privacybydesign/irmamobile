@@ -286,4 +286,39 @@ void main() {
     expect(find.text("Older than 18, not older than 65"), findsOneWidget);
     expect(find.text("Over 18"), findsNothing);
   });
+
+  group("proof of age (age_over_NN)", () {
+    schemaless.Attribute ageOver(int age, bool over) => schemaless.Attribute(
+      claimPath: ["eu.europa.ec.av.1", "age_over_$age"],
+      displayName: "Age over $age",
+      value: schemaless.AttributeValue(
+        type: schemaless.AttributeType.boolean,
+        boolValue: over,
+      ),
+    );
+
+    testWidgets("shows only the highest age reached", (tester) async {
+      await _pumpList(tester, [
+        ageOver(13, true),
+        ageOver(18, true),
+        ageOver(21, true),
+        ageOver(65, false),
+        ageOver(67, false),
+      ]);
+
+      expect(find.text("Age"), findsOneWidget);
+      expect(find.text("Older than 21"), findsOneWidget);
+      expect(
+        find.textContaining("not older", findRichText: true),
+        findsNothing,
+      );
+      expect(find.text("Show all ages"), findsNothing);
+      expect(find.text("Age over 18"), findsNothing);
+    });
+
+    testWidgets("IRMA ages keep their own row", (tester) async {
+      await _pumpList(tester, _mixedAges);
+      expect(find.text("Older than 21, not older than 65"), findsOneWidget);
+    });
+  });
 }
