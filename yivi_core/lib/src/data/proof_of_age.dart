@@ -21,8 +21,6 @@ bool isProofOfAge(String credentialId) =>
 // passports and ID cards.
 const _documentKinds = ["passport", "idcard"];
 
-/// The documents in [store] that the proof of age [proofOfAgeId] can be read
-/// from, in its own environment.
 List<CredentialDescriptor> proofOfAgeDocuments(
   List<CredentialStoreItem> store,
   String proofOfAgeId,
@@ -35,12 +33,8 @@ List<CredentialDescriptor> proofOfAgeDocuments(
   ];
 }
 
-// shortcut: assets/ui/proof_of_age.svg is the birthdate glyph from the icon
-// font, standing in until proof of age has a designed image.
 LogoImage? _icon;
 
-/// Loads proof of age's icon from the app's assets. Call it once before the
-/// credential store is shown; until then proof of age has no icon of its own.
 Future<void> loadProofOfAgeIcon(AssetBundle bundle) async {
   final svg = await bundle.loadString(yiviAsset("ui/proof_of_age.svg"));
   _icon = LogoImage(
@@ -52,8 +46,6 @@ Future<void> loadProofOfAgeIcon(AssetBundle bundle) async {
 // The wallet lists an mdoc under its doctype.
 const _ageVerificationDocType = "eu.europa.ec.av.1";
 
-/// The proof of age icon for an issued age verification mdoc, whatever image
-/// its issuer sent; [image] for any other credential.
 LogoImage? proofOfAgeImage(String credentialId, LogoImage? image) =>
     credentialId == _ageVerificationDocType ? _icon ?? image : image;
 
@@ -89,9 +81,7 @@ List<CredentialStoreItem> withProofOfAge(
   ];
 }
 
-/// The session for a proof of age offer. The app starts it itself, like the
-/// passport session, so it ends on the app's own success screen instead of
-/// handing the user back to a calling app.
+// Started in the app like the passport session: ends on the success screen.
 Pointer proofOfAgeSessionPointer(String offerUri) {
   final pointer = Pointer.fromString(offerUri);
   if (pointer is SessionPointer) {
