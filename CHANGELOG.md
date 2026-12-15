@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Proof of age in the list of data to add, next to the passport. It asks whether to read a passport or an ID card, then reads that document the usual way with the face check, and gets an age verification credential (an mdoc) from the EU issuer through the passport issuer's age verification endpoint, with the one-time code passed on without asking the user. The credential holds only `age_over_NN` statements, not the date of birth. It needs vcmrtd with `startAgeVerification`, pinned to its master commit until a release includes it
 ### Internal
+- The jobs of the CI and delivery pipelines moved to the shared repository [github-workflows](https://github.com/privacybydesign/github-workflows), so a pipeline is changed in one place for every repository. The secrets, the environments and the versions of Flutter, Go and Xcode stay in this repository. The actions move to their current major versions with it; the old ones still targeted Node.js 20, which GitHub no longer supports
 - Two more causes of failing CI runs are gone. The SBOM job of the delivery workflow uses the Gradle cache of the app builds, where it still downloaded everything from Maven Central. Updating the schemes before a build no longer fails when a scheme changes while CI checks it out
 
 ## [8.6.0] - 2026-12-15
