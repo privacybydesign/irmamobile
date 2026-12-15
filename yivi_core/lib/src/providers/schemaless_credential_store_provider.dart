@@ -4,18 +4,19 @@ import "../models/schemaless/credential_store.dart";
 
 import "irma_repository_provider.dart";
 
-final credentialStoreProvider = StreamProvider<List<CredentialStoreItem>>((
-  ref,
-) async* {
-  final repo = ref.watch(irmaRepositoryProvider);
+final credentialStoreProvider =
+    StreamProvider.autoDispose<List<CredentialStoreItem>>((ref) async* {
+      final repo = ref.watch(irmaRepositoryProvider);
+      // Each time the list of data to add opens.
+      repo.refreshAgeVerificationAvailability();
 
-  // Credentials that require onboard NFC issuance (passport, ID card, driving
-  // licence) stay in the store on devices without NFC hardware (e.g. iPads).
-  // The add-data screen greys them out and explains, on tap, that the device
-  // cannot load them without NFC — see `SchemalessAddDataScreen` and
-  // `nfcAvailableProvider`.
-  yield* repo.getCredentialStoreItems();
-});
+      // Credentials that require onboard NFC issuance (passport, ID card, driving
+      // licence) stay in the store on devices without NFC hardware (e.g. iPads).
+      // The add-data screen greys them out and explains, on tap, that the device
+      // cannot load them without NFC — see `SchemalessAddDataScreen` and
+      // `nfcAvailableProvider`.
+      yield* repo.getCredentialStoreItems();
+    });
 
 /// Which environment a credential comes from, as the attribute index divides
 /// them (portal.yivi.app/attribute-index): production `pbdf`, staging
@@ -49,7 +50,7 @@ class CredentialStoreCategory {
 const _personalCategoryNames = {"Personal", "Persoonlijk", "Persönlich"};
 
 final groupedCredentialStoreProvider =
-    StreamProvider<List<CredentialStoreCategory>>((ref) async* {
+    StreamProvider.autoDispose<List<CredentialStoreCategory>>((ref) async* {
       final all = await ref.watch(credentialStoreProvider.future);
 
       final categorized = <String, List<CredentialStoreItem>>{};

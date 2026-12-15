@@ -6,6 +6,7 @@ import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_web_auth_2/flutter_web_auth_2.dart";
+import "package:http/http.dart" as http;
 import "package:material_ui/material_ui.dart";
 import "package:package_info_plus/package_info_plus.dart";
 import "package:rxdart/rxdart.dart";
@@ -125,6 +126,10 @@ class IrmaRepository {
   final _schemalessCredentialsSubject =
       BehaviorSubject<schemaless.SchemalessCredentials>();
   final _credentialStoreSubject = BehaviorSubject<List<CredentialStoreItem>>();
+  List<CredentialStoreItem> _credentialStore = [];
+  late final Set<String> _ageVerificationOn = preferences
+      .getAgeVerificationOn()
+      .toSet();
 
   final _enrollmentStatusEventSubject =
       BehaviorSubject<EnrollmentStatusEvent>();
@@ -222,9 +227,8 @@ class IrmaRepository {
         problematic: event.problematic,
       ));
     } else if (event is SchemalessCredentialStoreEvent) {
-      _credentialStoreSubject.add(
-        withProofOfAge(event.credentials, _appLanguage.current),
-      );
+      _credentialStore = event.credentials;
+      _emitCredentialStore();
     } else if (event is AuthenticationEvent) {
       _authenticationEventSubject.add(event);
       if (event is AuthenticationSuccessEvent) {
@@ -606,6 +610,30 @@ class IrmaRepository {
   /// allocation so [SessionScreen] can be pushed synchronously, before Go has
   /// emitted the first session state.
   int allocateSessionId() => ++_nextSessionId;
+
+  void _emitCredentialStore() => _credentialStoreSubject.add(
+    withProofOfAge(
+      _credentialStore,
+      _appLanguage.current,
+      ageVerificationOn: _ageVerificationOn,
+    ),
+  );
+
+  Future<void> refreshAgeVerificationAvailability() async {
+    if (_credentialStore.isEmpty) return;
+    final client = http.Client();
+    try {
+      for (final issuer in passportIssuers(_credentialStore)) {
+        final on = await fetchAgeVerificationOn(client, issuer);
+        if (on == true) _ageVerificationOn.add(issuer);
+        if (on == false) _ageVerificationOn.remove(issuer);
+      }
+    } finally {
+      client.close();
+    }
+    await preferences.setAgeVerificationOn(_ageVerificationOn.toList());
+    _emitCredentialStore();
+  }
 
   // One-time codes the app already knows for an OpenID4VCI session, so the
   // session screen grants with them instead of asking the user.
