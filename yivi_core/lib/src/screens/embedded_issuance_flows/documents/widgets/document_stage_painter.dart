@@ -130,6 +130,7 @@ class StageLook {
     required this.sheetTitle,
     required this.sheetCancel,
     this.coverWord = "",
+    this.spinner = const Color(0xFF2E6BB0),
   });
 
   factory StageLook.of(
@@ -146,9 +147,13 @@ class StageLook {
     sheetTitle: sheetTitle,
     sheetCancel: sheetCancel,
     coverWord: coverWord,
+    spinner: palette.link,
   );
 
   final bool dark;
+
+  /// The arc that turns round the ring while the read waits for NFC.
+  final Color spinner;
 
   /// The font of the words on the drawn device, and of its Start label.
   final TextStyle font;
@@ -184,7 +189,8 @@ class StageLook {
       other.startLabel == startLabel &&
       other.sheetTitle == sheetTitle &&
       other.sheetCancel == sheetCancel &&
-      other.coverWord == coverWord;
+      other.coverWord == coverWord &&
+      other.spinner == spinner;
 
   @override
   int get hashCode => Object.hash(
@@ -195,6 +201,7 @@ class StageLook {
     sheetTitle,
     sheetCancel,
     coverWord,
+    spinner,
   );
 }
 
@@ -1609,6 +1616,9 @@ final Path _waves = Path()
     radius: const Radius.circular(11.6),
   );
 
+/// The share of the ring the spinner's arc covers.
+const _spinnerArc = 0.22;
+
 /// The check in the ring, on the ring's 46 grid.
 final Path _ringTick = Path()
   ..moveTo(15.5, 23.6)
@@ -1618,7 +1628,8 @@ final Path _ringTick = Path()
 /// The app's progress ring on its 46 grid, from its top left: the track,
 /// the green arc at [progress], the waves (opacity [waves]), the percentage
 /// ([write], opacity [percent]) and the check ([done]). [stroke] is the
-/// width of the track and the arc.
+/// width of the track and the arc. With [spin] the green arc gives way to a
+/// short [spinner] arc at [turn] (0–1 of a full turn): waiting for NFC.
 void _paintProgressRing(
   Canvas canvas, {
   required double progress,
@@ -1629,6 +1640,9 @@ void _paintProgressRing(
   required Color ink,
   required void Function(String text, double opacity) write,
   double stroke = 3.5,
+  double spin = 0,
+  double turn = 0,
+  Color spinner = const Color(0x00000000),
 }) {
   const middle = Offset(23, 23);
   final paint = Paint()
@@ -1642,13 +1656,23 @@ void _paintProgressRing(
       ..strokeWidth = stroke
       ..color = track,
   );
-  if (progress > 0.004) {
+  final arc = 1 - clamp01(spin);
+  if (progress > 0.004 && arc > 0) {
     canvas.drawArc(
       Rect.fromCircle(center: middle, radius: 19),
       -math.pi / 2,
       2 * math.pi * progress,
       false,
-      paint..color = YiviPalette.successMark,
+      paint..color = YiviPalette.successMark.withValues(alpha: arc),
+    );
+  }
+  if (spin > 0) {
+    canvas.drawArc(
+      Rect.fromCircle(center: middle, radius: 19),
+      -math.pi / 2 + 2 * math.pi * turn,
+      2 * math.pi * _spinnerArc,
+      false,
+      paint..color = spinner.withValues(alpha: clamp01(spin)),
     );
   }
   if (waves > 0) {
@@ -1744,6 +1768,8 @@ class StageRing {
     required this.waves,
     required this.percent,
     this.opacity = 1,
+    this.spin = 0,
+    this.turn = 0,
   });
 
   final Offset middle;
@@ -1762,6 +1788,11 @@ class StageRing {
 
   /// The whole ring: less than 1 while it fades in at its place.
   final double opacity;
+
+  /// As [_paintProgressRing]: the spinner instead of the green arc (1)
+  /// while the read waits for NFC, and where it is.
+  final double spin;
+  final double turn;
 }
 
 /// Paints the [StageRing] [ring] gives, if any.
@@ -1796,6 +1827,9 @@ class StageRingPainter extends CustomPainter {
       track: look.track,
       ink: look.ink,
       stroke: r.stroke,
+      spin: r.spin,
+      turn: r.turn,
+      spinner: look.spinner,
       write: (text, opacity) {
         final painter = TextPainter(
           text: TextSpan(

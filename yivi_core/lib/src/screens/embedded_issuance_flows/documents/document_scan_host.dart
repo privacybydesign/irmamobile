@@ -117,6 +117,12 @@ abstract final class _ScanTimes {
 
   /// The words changing: the old ones out, then the new ones in.
   static const words = Duration(milliseconds: 460);
+
+  /// One turn of the spinner round the ring while the read waits for NFC.
+  static const spinnerTurn = Duration(milliseconds: 1400);
+
+  /// The ring moving down under the words, or back up.
+  static const ringLow = Duration(milliseconds: 460);
 }
 
 class _Move {
@@ -204,6 +210,22 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
   );
 
   bool _still = false;
+
+  /// How far the ring on an iPhone is down under the words (1), from its
+  /// place above the system's sheet (0): see [_ringLowered].
+  late final AnimationController _ringLow = AnimationController(
+    vsync: this,
+    duration: _ScanTimes.ringLow,
+  )..addListener(() => _frame.value++);
+
+  /// The spinner's turn while the read waits for NFC: once round in 1.4 s.
+  late final AnimationController _spin = AnimationController(
+    vsync: this,
+    duration: _ScanTimes.spinnerTurn,
+  )..addListener(() => _frame.value++);
+
+  /// The words' room at the top of the page, as the last layout had it.
+  double _wordsRoom = 0;
 
   StageScene? _scene;
   _PanelRest? _panelRest;
@@ -301,6 +323,8 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     _ticker.dispose();
     _fade.dispose();
     _shown.dispose();
+    _ringLow.dispose();
+    _spin.dispose();
     _frame.dispose();
     super.dispose();
   }
@@ -706,14 +730,74 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
           ].reduce(math.min),
         )
       // On an iPhone large and high: right under the words, above the
-      // system's sheet.
+      // system's sheet; with the sheet gone and a title and a line over
+      // it, down under those.
       : _start == ChipStart.onTap
-      ? (middle: Offset(size.width / 2, 204), diameter: 256)
+      ? _iPhoneRing(size)
       : (
           middle: Offset(size.width / 2, math.min(336, size.height * 0.56)),
           diameter: 240,
         );
   Size _size = Size.zero;
+
+  /// The ring on an iPhone: its place above the system's sheet, moved down
+  /// under the words as far as [_ringLow] is.
+  ({Offset middle, double diameter}) _iPhoneRing(Size size) {
+    const diameter = 256.0;
+    const high = 204.0;
+    final low = math.max(
+      high,
+      math.min(
+        _wordsRoom + YiviSpace.x16 + diameter / 2,
+        size.height - YiviSpace.x16 - diameter / 2,
+      ),
+    );
+    final t = Curves.easeInOut.transform(_ringLow.value);
+    return (
+      middle: Offset(size.width / 2, high + (low - high) * t),
+      diameter: diameter,
+    );
+  }
+
+  /// On an iPhone the system's sheet is gone while the read is interrupted
+  /// and a title and a line ask to read on, or to wait: the ring goes down
+  /// under them.
+  bool get _ringLowered =>
+      _start == ChipStart.onTap &&
+      (_chip == NfcChipState.sessionEnded ||
+          _chip == NfcChipState.waitingForNfc);
+
+  void _moveRing() {
+    // The ring reads the read's state as it paints: paint it again when that
+    // changes, also when nothing moves.
+    if (_chip != _ringChip) {
+      _ringChip = _chip;
+      _frame.value++;
+    }
+    // Waiting for NFC: the spinner turns round the ring (it stands still
+    // with reduced motion).
+    if (_chip == NfcChipState.waitingForNfc) {
+      if (!_still && !_spin.isAnimating) _spin.repeat();
+      if (_still) _spin.stop();
+    } else if (_spin.isAnimating || _spin.value != 0) {
+      _spin
+        ..stop()
+        ..value = 0;
+    }
+    final to = _ringLowered ? 1.0 : 0.0;
+    if (_ringLow.value == to || _ringLow.isAnimating && _ringLowTo == to) {
+      return;
+    }
+    _ringLowTo = to;
+    if (_still) {
+      _ringLow.value = to;
+    } else {
+      _ringLow.animateTo(to);
+    }
+  }
+
+  double? _ringLowTo;
+  NfcChipState? _ringChip;
 
   /// Where the sheet has two columns ([useSheetColumns]): the words and the
   /// button in the start column, the picture's views fitted to the end
@@ -788,6 +872,8 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
       done: ok,
       waves: waves,
       percent: percent,
+      spin: _chip == NfcChipState.waitingForNfc ? 1 : 0,
+      turn: _spin.value,
     );
   }
 
@@ -1156,8 +1242,8 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
           onPressed: idle(_startFace),
         ),
       ],
-      // iOS ended the session: a new one carries on with the read; Cancel
-      // stops it (back to the chip introduction, as the sheet's own cancel).
+      // iOS ended the session: a new one carries on with the read. Only
+      // that: the bar's close still stops the whole flow.
       StagePage.reading when _chip == NfcChipState.sessionEnded => [
         DocumentFlowButton(
           key: DocumentFlowButton.primaryKey,
@@ -1168,7 +1254,6 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
                 .resumeAfterSessionEnded();
           }),
         ),
-        cancel,
       ],
       StagePage.reading when _chip == NfcChipState.waitingForNfc => [cancel],
       _ => [],
@@ -1279,6 +1364,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
       _chipKeys.clear();
     }
     _watchStall();
+    _moveRing();
     var to = _pageOf(flow, _chip);
     // The system's sheet cancelled: the chip introduction again, its loop
     // running.
@@ -1342,7 +1428,8 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
         final size = constraints.biggest;
         _split = useSheetColumns(context);
         if (!_split) _endColumn = null;
-        final scene = _sceneFor(size, math.max(reserve, _wordsHeight));
+        _wordsRoom = math.max(reserve, _wordsHeight);
+        final scene = _sceneFor(size, _wordsRoom);
         _panelRest = _panelFor(size, panelTop);
         _showStage();
         final words = _words = _wordsFor(scene);
@@ -1403,12 +1490,19 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
                     ),
                   ),
                 // While it reads, a faint light gathers round the ring; the
-                // sheet keeps its own colour.
-                Positioned.fromRect(
-                  rect: Rect.fromCircle(
-                    center: ringRest.middle,
-                    radius: ringRest.diameter * 0.8,
-                  ),
+                // sheet keeps its own colour. It goes where the ring goes.
+                AnimatedBuilder(
+                  animation: _ringLow,
+                  builder: (context, glow) {
+                    final ring = _ringRest(size);
+                    return Positioned.fromRect(
+                      rect: Rect.fromCircle(
+                        center: ring.middle,
+                        radius: ring.diameter * 0.8,
+                      ),
+                      child: glow!,
+                    );
+                  },
                   child: IgnorePointer(
                     child: AnimatedOpacity(
                       opacity: page == StagePage.reading && _reads ? 1 : 0,
@@ -1475,8 +1569,18 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
                   StageRingPainter(_ring, look: look, repaint: _frame),
                 ),
                 if (page == StagePage.reading && _reads && _move == null)
-                  Positioned.fromRect(
-                    rect: ringBox,
+                  AnimatedBuilder(
+                    animation: _ringLow,
+                    builder: (context, ring) {
+                      final rest = _ringRest(size);
+                      return Positioned.fromRect(
+                        rect: Rect.fromCircle(
+                          center: rest.middle,
+                          radius: rest.diameter / 2,
+                        ),
+                        child: ring!,
+                      );
+                    },
                     child: Semantics(
                       label: context.tr(widget.type.readingLabelKey),
                       value: "${(_progress * 100).round().clamp(0, 100)}%",

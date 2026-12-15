@@ -494,7 +494,8 @@ void main() {
         find.bySemanticsLabel("Reading passport"),
       );
       expect(ring.value, _percent(reading));
-      expect(find.text("Cancel"), findsOneWidget);
+      // Only reading on: the bar's close still stops the flow.
+      expect(find.text("Cancel"), findsNothing);
 
       await tester.tap(find.text("Continue reading"));
       await tester.pumpAndSettle();
