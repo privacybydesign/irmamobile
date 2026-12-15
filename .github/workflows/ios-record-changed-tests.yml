@@ -60,12 +60,12 @@ concurrency:
 
 jobs:
   record:
-    runs-on: macos-15 # Pinned: determines the Xcode version (set to 26.1 by setup action).
+    runs-on: xcode-27 # Pinned: determines the Xcode versions available (set to 27.1 by setup action).
     timeout-minutes: 90
     env:
       # Preferred simulator; we fall back to any available iPhone if absent,
       # since the simulator catalog depends on the pinned Xcode version.
-      SIM_NAME: iPhone 16 Pro
+      SIM_NAME: iPhone 18 Pro
       APP_DIR: yivi_app
       # Resolve the target PR/base for both triggers: workflow_dispatch provides
       # inputs.*, while pull_request provides github.event.pull_request.*.

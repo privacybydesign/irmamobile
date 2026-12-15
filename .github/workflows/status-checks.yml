@@ -95,7 +95,7 @@ jobs:
       - run: bundle exec fastlane unit_test
 
   build-irmagobridge-ios:
-    runs-on: macos-15 # MacOS version is pinned, because it determines which XCode version is used.
+    runs-on: xcode-27 # The runner image is pinned, because it determines which Xcode versions are available.
     needs: lint
     timeout-minutes: 45
     permissions:
@@ -179,7 +179,7 @@ jobs:
           path: ./build/app/outputs/apk/alpha/release/*.apk
 
   build-app-ios-alpha:
-    runs-on: macos-15 # MacOS version is pinned, because it determines which XCode version is used.
+    runs-on: xcode-27 # The runner image is pinned, because it determines which Xcode versions are available.
     needs: build-irmagobridge-ios
     # Signs with the development certificate. Pull requests from forks don't get the
     # secrets, so the job is skipped there instead of failing the gate.
@@ -319,7 +319,7 @@ jobs:
   # RUN_FIREBASE_INTEGRATION_TESTS to "true" to run them again.
   build-integration-test-ios:
     if: vars.RUN_FIREBASE_INTEGRATION_TESTS == 'true'
-    runs-on: macos-15 # MacOS version is pinned, because it determines which XCode version is used.
+    runs-on: xcode-27 # The runner image is pinned, because it determines which Xcode versions are available.
     needs: build-irmagobridge-ios
     timeout-minutes: 90
     permissions:
