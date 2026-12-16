@@ -3,8 +3,10 @@
 # Security updates are not delayed.
 version: 2
 updates:
-  - package-ecosystem: github-actions # also bumps the shared workflows
-    directories: ["/", "/.github/actions/setup-build-environment"]
+  # The actions that the pipelines use are in privacybydesign/github-workflows, which has its
+  # own Dependabot. Here this only reports a new major version of the shared workflows.
+  - package-ecosystem: github-actions
+    directory: /
     schedule: { interval: weekly, day: monday }
     groups:
       actions: { patterns: ["*"] }

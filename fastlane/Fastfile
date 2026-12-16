@@ -1,6 +1,26 @@
 # Where `flutter build --split-debug-info` writes the Dart symbols, relative to yivi_app.
 DART_SYMBOLS_DIR = "build/dart-symbols"
 
+# What Go and curl print when a server drops the connection or cannot answer for a moment.
+NETWORK_ERROR = /stream error|INTERNAL_ERROR|i\/o timeout|TLS handshake timeout|connection re(set|fused)|unexpected EOF|no such host|temporary failure in name resolution|: (429|50[0234])\b|curl: \(\d+\)/i
+
+# Builds the Go bridge. gomobile looks up every module in the checksum database, which drops
+# some of those requests now and then. Go keeps the answers it did get, so a new attempt
+# only has to do the rest. Any other error fails right away.
+def bind_go(platform, attempts: 3)
+  (1..attempts).each do |attempt|
+    output = nil
+    Dir.chdir("..") do
+      sh("./bind_go.sh", platform, error_callback: ->(result) { output = result })
+    end
+    return if output.nil?
+
+    UI.user_error!("bind_go.sh #{platform} failed") if attempt == attempts || !output.match?(NETWORK_ERROR)
+    UI.important("bind_go.sh #{platform} failed on a network error (attempt #{attempt} of #{attempts}), trying again")
+    sleep(attempt * 20)
+  end
+end
+
 before_all do
   skip_docs()
   # Ensure that build and profiles directories are present in fastlane directory.
@@ -92,9 +112,7 @@ lane :android_build do |options|
 end
 
 lane :android_build_irmagobridge do
-  Dir.chdir("..") do
-    sh("./bind_go.sh", "android")
-  end
+  bind_go("android")
 end
 
 lane :android_build_apk do |options|
@@ -190,9 +208,7 @@ lane :ios_build do |options|
 end
 
 lane :ios_build_irmagobridge do
-  Dir.chdir("..") do
-    sh("./bind_go.sh", "ios")
-  end
+  bind_go("ios")
 end
 
 lane :ios_build_app do |options|
@@ -234,6 +250,20 @@ lane :ios_build_app do |options|
     dsn: options[:sentry_dsn],
     version: commit[:commit_hash]
   )
+
+  # codesign:false builds and archives the app without signing it, so no certificate is
+  # needed. That gives no IPA. Status checks does this for Dependabot, whose runs do not
+  # get the Apple certificate.
+  if options[:codesign].to_s == "false"
+    Dir.chdir("../yivi_app") do
+      sh(
+        "flutter", "build", "ipa", "--release", "--no-codesign",
+        # See android_build_app.
+        "--obfuscate", "--split-debug-info=#{DART_SYMBOLS_DIR}"
+      )
+    end
+    next
+  end
 
   set_provisioning_profile(
     provisioning_profile_path: options[:provisioning_profile_path],
@@ -398,7 +428,7 @@ end
 # A stack trace of that build only shows addresses; `flutter symbolize -i <trace>
 # -d <symbols file>` turns it back into function names, and needs the symbols of
 # exactly that build. They are not part of the app and must not be published with it.
-# The delivery workflow also uploads them to Sentry (.github/actions/upload-dart-symbols),
+# The delivery workflow also uploads them to Sentry (actions/upload-dart-symbols in privacybydesign/github-workflows),
 # which then does this for the crash reports it receives.
 private_lane :archive_dart_symbols do |options|
   Dir.chdir("../yivi_app/#{DART_SYMBOLS_DIR}") do
@@ -407,23 +437,15 @@ private_lane :archive_dart_symbols do |options|
 end
 
 private_lane :update_schemes do
-  Dir.chdir("../irma_configuration/pbdf") do
-    sh("git", "checkout", "master")
-    sh("git", "pull", "-f")
+  ["pbdf", "pbdf-requestors", "irma-demo", "irma-demo-requestors"].each do |scheme|
+    Dir.chdir("../irma_configuration/#{scheme}") do
+      # Not `git pull`: CI has shallow clones. When a scheme changes while CI checks it out,
+      # the local master and origin/master have no common history and the pull fails.
+      sh("git", "fetch", "origin", "master")
+      sh("git", "checkout", "--detach", "FETCH_HEAD")
+    end
   end
-  Dir.chdir("../irma_configuration/pbdf-requestors") do
-    sh("git", "checkout", "master")
-    sh("git", "pull", "-f")
-  end
-  Dir.chdir("../irma_configuration/irma-demo") do
-    sh("git", "checkout", "master")
-    sh("git", "pull", "-f")
-    sh("rm", "-f", "sk.pem")
-  end
-  Dir.chdir("../irma_configuration/irma-demo-requestors") do
-    sh("git", "checkout", "master")
-    sh("git", "pull", "-f")
-  end
+  sh("rm", "-f", "../irma_configuration/irma-demo/sk.pem")
 end
 
 private_lane :write_sentrydata do |options|

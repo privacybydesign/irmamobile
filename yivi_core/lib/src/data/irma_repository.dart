@@ -797,11 +797,10 @@ class IrmaRepository {
       // Set the url to use for the issuance session to the issuer url in the scheme
       ref.read(passportIssuerUrlProvider.notifier).set(baseUri.toString());
 
-      if (ref.read(ocrProcessorProvider) != null) {
-        context.pushPassportMrzReaderScreen();
-      } else {
-        context.pushPassportManualEntryScreen();
-      }
+      context.pushDocumentCapture(
+        .passport,
+        ocrProcessor: ref.read(ocrProcessorProvider),
+      );
     }
   }
 
@@ -818,11 +817,10 @@ class IrmaRepository {
       // Set the url to use for the issuance session to the issuer url in the scheme
       ref.read(passportIssuerUrlProvider.notifier).set(baseUri.toString());
 
-      if (ref.read(ocrProcessorProvider) != null) {
-        context.pushIdCardMrzReaderScreen();
-      } else {
-        context.pushIdCardManualEntryScreen();
-      }
+      context.pushDocumentCapture(
+        .identityCard,
+        ocrProcessor: ref.read(ocrProcessorProvider),
+      );
     }
   }
 
@@ -843,11 +841,10 @@ class IrmaRepository {
       // Set the url to use for the issuance session to the issuer url in the scheme
       ref.read(passportIssuerUrlProvider.notifier).set(baseUri.toString());
 
-      if (ref.read(ocrProcessorProvider) != null) {
-        context.pushResidencePermitMrzReaderScreen();
-      } else {
-        context.pushResidencePermitManualEntryScreen();
-      }
+      context.pushDocumentCapture(
+        .residencePermit,
+        ocrProcessor: ref.read(ocrProcessorProvider),
+      );
     }
   }
 
@@ -868,11 +865,10 @@ class IrmaRepository {
       // Set the url to use for the issuance session to the issuer url in the scheme
       ref.read(passportIssuerUrlProvider.notifier).set(baseUri.toString());
 
-      if (ref.read(ocrProcessorProvider) != null) {
-        context.pushDrivingLicenceMrzReaderScreen();
-      } else {
-        context.pushDrivingLicenceManualEntryScreen();
-      }
+      context.pushDocumentCapture(
+        .drivingLicence,
+        ocrProcessor: ref.read(ocrProcessorProvider),
+      );
     }
   }
 
