@@ -1378,11 +1378,6 @@
       "with_parties-2": "avec {count} parties",
       "about": "À propos de cette carte",
       "no_end_date": "Pas de date de fin",
-      "expired_on": "Expirée le {date}",
-      "added_on": "Ajoutée le {date}",
-      "shares_left-0": "Plus aucun partage",
-      "shares_left-1": "Encore 1 partage",
-      "shares_left-2": "Encore {count} partages",
       "share_info": "Explication du partage par copies",
       "technical_details": "Détails techniques",
       "share_sheet": {
@@ -1393,6 +1388,33 @@
         "point_2_text": "Aucune copie n'est identique à une autre. Les boutiques et les sites web ne peuvent donc pas suivre ensemble où vous avez utilisé cette carte.",
         "point_3_title": "Épuisées ? Obtenez à nouveau la carte",
         "point_3_text": "Quand vos copies sont épuisées, vous obtenez à nouveau la carte auprès de {issuer} et pouvez partager de nouveau."
+      },
+      "tech": {
+        "section_card": "Carte",
+        "type": "Type de carte",
+        "issuer_id": "Identifiant de l'émetteur",
+        "singleton": "Une seule par appli",
+        "section_validity": "Validité",
+        "issued": "Délivrée le",
+        "expires": "Valable jusqu'au",
+        "revocable": "Peut être révoquée",
+        "revoked": "Révoquée",
+        "reobtainable": "Peut être obtenue à nouveau dans Yivi",
+        "section_storage": "Stockage",
+        "copies": "Copies restantes",
+        "fields": "Nombre de données",
+        "yes": "Oui",
+        "no": "Non"
+      },
+      "rows": {
+        "valid_until": "Valable jusqu'au",
+        "expired_on": "Expirée le",
+        "validity": "Validité",
+        "added_on": "Ajoutée le",
+        "to_share": "Partageable",
+        "left-0": "Plus du tout",
+        "left-1": "Encore 1 fois",
+        "left-2": "Encore {count} fois"
       }
     },
     "title": "Vos données",

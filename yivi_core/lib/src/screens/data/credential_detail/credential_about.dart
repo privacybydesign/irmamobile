@@ -1,5 +1,6 @@
 import "dart:math" as math;
 
+import "package:intl/intl.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../models/credential.dart";
@@ -19,6 +20,7 @@ import "../../../widgets/surfaces/inset_group.dart";
 import "../../../widgets/surfaces/list_row.dart";
 import "../../../widgets/surfaces/point_row.dart";
 import "../../../widgets/surfaces/surface_card.dart";
+import "../../../widgets/text/section_header.dart";
 
 /// About this card, as one card on its details: until when it is valid and
 /// since when you have it, how many times it can still be shared (with a
@@ -41,120 +43,163 @@ class CredentialAboutCard extends StatelessWidget {
     required this.sharesLeft,
   });
 
-  String _validity(BuildContext context) {
-    final lang = context.lang;
+  /// The validity as a label and its value: until when, since when it has
+  /// expired, or that it was revoked.
+  (String, String) _validity(BuildContext context) {
+    String tr(String key) => context.tr("wallet.detail.rows.$key");
     final expiry = status.expiryDate?.dateTime;
-    if (status.revoked) return context.tr("credential.revoked");
-    if (expiry == null) return context.tr("wallet.detail.no_end_date");
-    final date = {"date": printableDate(expiry, lang)};
-    return status.timeExpireState == ExpireState.expired
-        ? context.tr("wallet.detail.expired_on", date)
-        : context.tr("wallet.detail.valid_until", date);
+    if (status.revoked) {
+      return (tr("validity"), context.tr("credential.revoked"));
+    }
+    if (expiry == null) {
+      return (tr("valid_until"), context.tr("wallet.detail.no_end_date"));
+    }
+    return (
+      tr(
+        status.timeExpireState == ExpireState.expired
+            ? "expired_on"
+            : "valid_until",
+      ),
+      _shortDate(context, expiry),
+    );
   }
+
+  static String _shortDate(BuildContext context, DateTime date) =>
+      DateFormat.yMMMd(context.lang).format(date);
 
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     final issued = credential.issuedAt;
     final shares = sharesLeft;
-    final headline = palette.display(17).copyWith(color: palette.text);
-    final line = Divider(
-      height: 1,
-      thickness: 1,
-      indent: YiviSpace.x16,
-      color: palette.divider,
-    );
+    final (validityLabel, validity) = _validity(context);
+    final rows = <Widget>[
+      _AboutRow(
+        key: const Key("credential_detail_validity"),
+        valueKey: const Key("credential_detail_validity_value"),
+        label: validityLabel,
+        value: validity,
+      ),
+      if (issued != null)
+        _AboutRow(
+          key: const Key("credential_detail_added"),
+          label: context.tr("wallet.detail.rows.added_on"),
+          value: _shortDate(context, issued),
+        ),
+      if (shares != null)
+        _AboutRow(
+          valueKey: const Key("credential_detail_shares"),
+          label: context.tr("wallet.detail.rows.to_share"),
+          value: context.plural("wallet.detail.rows.left", shares),
+          trailing: IconButton(
+            key: const Key("credential_detail_share_info"),
+            tooltip: context.tr("wallet.detail.share_info"),
+            constraints: const BoxConstraints.tightFor(
+              width: YiviSpace.minTap,
+              height: YiviSpace.minTap,
+            ),
+            icon: Icon(
+              Icons.info_outline_rounded,
+              size: 22,
+              color: palette.link,
+            ),
+            onPressed: () => _showShareSheet(context, credential),
+          ),
+        ),
+      ListRow(
+        key: const Key("credential_detail_technical"),
+        dense: true,
+        title: context.tr("wallet.detail.technical_details"),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => _TechnicalDetailsPage(credential: credential),
+          ),
+        ),
+      ),
+    ];
     return SurfaceCard(
       clipBehavior: Clip.antiAlias,
       padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            key: const Key("credential_detail_validity"),
-            padding: const EdgeInsets.fromLTRB(
-              YiviSpace.x16,
-              YiviSpace.x16,
-              YiviSpace.x16,
-              14,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: YiviSpace.x4,
-              children: [
-                Text(
-                  _validity(context),
-                  key: const Key("credential_detail_validity_value"),
-                  style: headline,
-                ),
-                if (issued != null)
-                  Text(
-                    context.tr("wallet.detail.added_on", {
-                      "date": printableDate(issued, context.lang),
-                    }),
-                    key: const Key("credential_detail_added"),
-                    style: palette.paragraphSmall.copyWith(
-                      height: 20 / 14,
-                      color: palette.secondaryText,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          if (shares != null) ...[
-            line,
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 52),
-              child: Padding(
-                padding: const EdgeInsetsDirectional.only(
-                  start: YiviSpace.x16,
-                  end: YiviSpace.x4,
-                ),
-                child: Row(
-                  spacing: YiviSpace.x8,
-                  children: [
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: YiviSpace.x8,
-                        ),
-                        child: Text(
-                          context.plural("wallet.detail.shares_left", shares),
-                          key: const Key("credential_detail_shares"),
-                          style: headline,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      key: const Key("credential_detail_share_info"),
-                      tooltip: context.tr("wallet.detail.share_info"),
-                      constraints: const BoxConstraints.tightFor(
-                        width: YiviSpace.minTap,
-                        height: YiviSpace.minTap,
-                      ),
-                      icon: Icon(
-                        Icons.info_outline_rounded,
-                        size: 22,
-                        color: palette.link,
-                      ),
-                      onPressed: () => _showShareSheet(context, credential),
-                    ),
-                  ],
-                ),
+          for (final (i, row) in rows.indexed) ...[
+            if (i > 0)
+              Divider(
+                height: 1,
+                thickness: 1,
+                indent: YiviSpace.x16,
+                color: palette.divider,
               ),
-            ),
+            row,
           ],
-          line,
-          ListRow(
-            key: const Key("credential_detail_technical"),
-            title: context.tr("wallet.detail.technical_details"),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => _TechnicalDetailsPage(credential: credential),
+        ],
+      ),
+    );
+  }
+}
+
+/// A fact about the card as a row, like a row of Settings: what it is at
+/// the start, its value in grey at the end, and at times a button after it.
+class _AboutRow extends StatelessWidget {
+  final String label;
+  final String value;
+  final Key? valueKey;
+  final Widget? trailing;
+
+  const _AboutRow({
+    super.key,
+    required this.label,
+    required this.value,
+    this.valueKey,
+    this.trailing,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YiviPalette.of(context);
+    final style = palette.rowTitle;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: ListRow.heightDense),
+      child: Padding(
+        padding: EdgeInsetsDirectional.only(
+          start: YiviSpace.x16,
+          end: trailing == null ? YiviSpace.x16 : YiviSpace.x4,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: MergeSemantics(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: YiviSpace.x12),
+                  // Each may take half the row, and wraps when it is
+                  // longer (large text).
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    spacing: YiviSpace.x12,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          label,
+                          style: style.copyWith(color: palette.text),
+                        ),
+                      ),
+                      Flexible(
+                        child: Text(
+                          value,
+                          key: valueKey,
+                          textAlign: TextAlign.end,
+                          style: style.copyWith(color: palette.secondaryText),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
-          ),
-        ],
+            ?trailing,
+          ],
+        ),
       ),
     );
   }
@@ -268,8 +313,9 @@ class _Copies extends StatelessWidget {
   );
 }
 
-/// The card's technical details, pushed over its details: the formats it is
-/// kept in and where its design comes from.
+/// The card's technical details, pushed over its details: what the card is
+/// to the system (its type, its issuer's identifier, where its design comes
+/// from), its exact validity, and the formats it is kept in.
 class _TechnicalDetailsPage extends StatelessWidget {
   final Credential credential;
 
@@ -278,6 +324,79 @@ class _TechnicalDetailsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
+    final lang = context.lang;
+    String tr(String key) => context.tr("wallet.detail.tech.$key");
+    String yesNo(bool value) => tr(value ? "yes" : "no");
+    // The day as everywhere else, and the time with it.
+    String moment(int seconds) {
+      final at = DateTime.fromMillisecondsSinceEpoch(seconds * 1000);
+      return "${printableDate(at, lang)}, ${DateFormat.Hm(lang).format(at)}";
+    }
+
+    final issued = credential.issuedAt;
+    final expiry = credential.expiryDate;
+    final copies = _copiesLabel(context, credential);
+    final groups = <(String, List<Widget>)>[
+      (
+        tr("section_card"),
+        [
+          _Fact(
+            key: const Key("credential_detail_type"),
+            label: tr("type"),
+            value: credential.credentialId,
+          ),
+          if (credential.issuer.id.isNotEmpty)
+            _Fact(label: tr("issuer_id"), value: credential.issuer.id),
+          _Fact(
+            label: context.tr("wallet.detail.card_design"),
+            value: _sourceLabel(context, credential),
+          ),
+          _Fact(label: tr("singleton"), value: yesNo(credential.isSingleton)),
+        ],
+      ),
+      (
+        tr("section_validity"),
+        [
+          if (issued != null)
+            _Fact(label: tr("issued"), value: printableDate(issued, lang)),
+          _Fact(
+            label: tr("expires"),
+            value: expiry == null
+                ? context.tr("wallet.detail.no_end_date")
+                : moment(expiry),
+          ),
+          _Fact(
+            label: tr("revocable"),
+            value: yesNo(credential.revocationSupported),
+          ),
+          if (credential.revoked)
+            _Fact(label: tr("revoked"), value: yesNo(true)),
+          _Fact(
+            label: tr("reobtainable"),
+            value: yesNo((credential.issueUrl ?? "").isNotEmpty),
+          ),
+        ],
+      ),
+      (
+        tr("section_storage"),
+        [
+          _Fact(
+            key: const Key("credential_detail_format"),
+            valueKey: const Key("credential_detail_format_value"),
+            label: context.tr("wallet.detail.format"),
+            value: _formatLabel(credential),
+          ),
+          if (copies != null)
+            _Fact(
+              key: const Key("credential_detail_copies"),
+              label: tr("copies"),
+              value: copies,
+            ),
+          _Fact(label: tr("fields"), value: "${credential.attributes.length}"),
+        ],
+      ),
+    ];
+
     return Scaffold(
       key: const Key("credential_technical_details_page"),
       extendBodyBehindAppBar: true,
@@ -290,31 +409,43 @@ class _TechnicalDetailsPage extends StatelessWidget {
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
             YiviSpace.x16,
-            YiviSpace.x8,
+            0,
             YiviSpace.x16,
             YiviSpace.x48,
           ),
           child: SafeArea(
             child: CentredMaxWidth(
               maxWidth: detailsColumnWidth,
-              child: SurfaceCard(
-                padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _Fact(
-                      key: const Key("credential_detail_format"),
-                      valueKey: const Key("credential_detail_format_value"),
-                      label: context.tr("wallet.detail.format"),
-                      value: _formatLabel(credential),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, (title, facts)) in groups.indexed) ...[
+                    SectionHeader(
+                      title,
+                      top: i == 0 ? YiviSpace.x8 : YiviSpace.x32,
+                      below: 6,
                     ),
-                    Divider(height: 1, thickness: 1, color: palette.divider),
-                    _Fact(
-                      label: context.tr("wallet.detail.card_design"),
-                      value: _sourceLabel(context, credential),
+                    SurfaceCard(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: YiviSpace.x16,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final (j, fact) in facts.indexed) ...[
+                            if (j > 0)
+                              Divider(
+                                height: 1,
+                                thickness: 1,
+                                color: palette.divider,
+                              ),
+                            fact,
+                          ],
+                        ],
+                      ),
                     ),
                   ],
-                ),
+                ],
               ),
             ),
           ),
@@ -368,11 +499,27 @@ class _Fact extends StatelessWidget {
 String _formatLabel(Credential c) {
   final formats = c.credentialInstanceIds.keys.toSet();
   return [
-    if (formats.contains(CredentialFormat.idemix)) "Yivi (idemix)",
-    if (formats.contains(CredentialFormat.sdjwtvc)) "SD-JWT VC",
-    if (formats.contains(CredentialFormat.sdjwtVcdm)) "SD-JWT VCDM",
-    if (formats.contains(CredentialFormat.msoMdoc)) "mdoc",
+    for (final MapEntry(key: format, value: name) in _formatNames.entries)
+      if (formats.contains(format)) name,
   ].join(", ");
+}
+
+const _formatNames = {
+  CredentialFormat.idemix: "Yivi (idemix)",
+  CredentialFormat.sdjwtvc: "SD-JWT VC",
+  CredentialFormat.sdjwtVcdm: "SD-JWT VCDM",
+  CredentialFormat.msoMdoc: "mdoc",
+};
+
+/// How many copies are left in each format that counts them ("SD-JWT VC: 6"),
+/// or null when none does.
+String? _copiesLabel(BuildContext context, Credential c) {
+  final counted = [
+    for (final MapEntry(key: format, value: left)
+        in c.batchInstanceCountsRemaining.entries)
+      if (left != null) "${_formatNames[format]}: $left",
+  ];
+  return counted.isEmpty ? null : counted.join("\n");
 }
 
 String _sourceLabel(BuildContext context, Credential c) {

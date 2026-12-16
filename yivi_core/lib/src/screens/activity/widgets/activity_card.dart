@@ -66,11 +66,12 @@ class ActivityCard extends ConsumerWidget {
   static const double logoSize = 44;
 
   /// The cards at the start of the row, and the logo on their corner.
-  static const double pileCardWidth = 48;
-  static const double pileLogoSize = 30;
+  static const double pileCardWidth = 44;
+  static const double pileLogoSize = 26;
 
-  /// How far the logo sticks out of the pile's box.
-  static const Offset _logoOut = Offset(8, 7);
+  /// How far the logo sticks out of the pile's box: it lies on the corner
+  /// of one card in the middle, and of a full fan.
+  static const Offset _logoOut = Offset(4, 6);
 
   static const double minHeight = 72;
 
@@ -339,7 +340,7 @@ class _PileLead extends StatelessWidget {
                           icon: kind.icon,
                           fill: kind.badge,
                           size: logo,
-                          iconSize: 16,
+                          iconSize: 14,
                           ring: palette.surface,
                           ringWidth: 2,
                         )

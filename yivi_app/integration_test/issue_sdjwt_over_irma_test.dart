@@ -132,7 +132,7 @@ Future<void> testIssuanceLowInstanceCountNoReobtainButtonDuringIssuance(
   expect(
     find.descendant(
       of: findCredentialDetail(),
-      matching: find.text("$credentialCount shares left"),
+      matching: find.text("$credentialCount more times"),
     ),
     findsOneWidget,
   );
@@ -198,7 +198,7 @@ Future<void> testIssueEmailWithSdJwt(
     expect(
       find.descendant(
         of: findCredentialDetail(),
-        matching: find.text("$credentialCount shares left"),
+        matching: find.text("$credentialCount more times"),
       ),
       findsOneWidget,
     );

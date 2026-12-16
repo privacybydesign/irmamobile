@@ -1378,11 +1378,6 @@
       "with_parties-2": "met {count} partijen",
       "about": "Over dit kaartje",
       "no_end_date": "Geen einddatum",
-      "expired_on": "Verlopen op {date}",
-      "added_on": "Toegevoegd op {date}",
-      "shares_left-0": "Niet meer te delen",
-      "shares_left-1": "Nog 1 keer te delen",
-      "shares_left-2": "Nog {count} keer te delen",
       "share_info": "Uitleg over delen met kopieën",
       "technical_details": "Technische details",
       "share_sheet": {
@@ -1393,6 +1388,33 @@
         "point_2_text": "Geen twee kopieën zijn hetzelfde. Winkels en websites kunnen daardoor niet samen bijhouden waar je dit kaartje hebt gebruikt.",
         "point_3_title": "Op? Haal het kaartje opnieuw op",
         "point_3_text": "Zijn je kopieën op, dan haal je het kaartje opnieuw op bij {issuer} en kun je weer delen."
+      },
+      "tech": {
+        "section_card": "Kaartje",
+        "type": "Soort kaartje",
+        "issuer_id": "Kenmerk van de uitgever",
+        "singleton": "Eén per app",
+        "section_validity": "Geldigheid",
+        "issued": "Uitgegeven op",
+        "expires": "Geldig tot",
+        "revocable": "Kan worden ingetrokken",
+        "revoked": "Ingetrokken",
+        "reobtainable": "Opnieuw op te halen in Yivi",
+        "section_storage": "Opslag",
+        "copies": "Kopieën over",
+        "fields": "Aantal gegevens",
+        "yes": "Ja",
+        "no": "Nee"
+      },
+      "rows": {
+        "valid_until": "Geldig tot",
+        "expired_on": "Verlopen op",
+        "validity": "Geldigheid",
+        "added_on": "Toegevoegd op",
+        "to_share": "Te delen",
+        "left-0": "Niet meer",
+        "left-1": "Nog 1 keer",
+        "left-2": "Nog {count} keer"
       }
     },
     "title": "Je gegevens",

@@ -840,8 +840,8 @@ Future<void> evaluateCredentialCard(
             of: rootFinder,
             matching: find.text(
               instancesRemaining == 1
-                  ? "1 share left"
-                  : "$instancesRemaining shares left",
+                  ? "Once more"
+                  : "$instancesRemaining more times",
             ),
           ),
           findsOneWidget,

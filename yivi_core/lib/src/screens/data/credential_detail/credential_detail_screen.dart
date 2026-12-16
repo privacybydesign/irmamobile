@@ -565,8 +565,8 @@ class _Details extends ConsumerWidget {
           sharesLeft: sharable,
         ),
         const SizedBox(height: YiviSpace.x24),
-        // A card with a notice gets it again from the notice.
-        if (canReobtain && !credential.deprecated && notice == null)
+        // Always here, the same for a card with a notice.
+        if (canReobtain && !credential.deprecated)
           PillButton(
             key: const Key("credential_detail_reobtain"),
             style: PillStyle.neutral,
@@ -594,8 +594,8 @@ class _Details extends ConsumerWidget {
 
   /// The notice under the card's name when something is wrong with it, or
   /// null. Revoked, then expired, then used up, then expiring, then few
-  /// shares left. It offers to get the card again when Yivi can; else it
-  /// sends the user back to the issuer, or says the type is no longer issued.
+  /// shares left. A card Yivi cannot get again sends the user back to the
+  /// issuer, or says the type is no longer issued.
   Widget? _notice(
     BuildContext context,
     CredentialCardStatus status,
@@ -652,6 +652,7 @@ class _Details extends ConsumerWidget {
     };
     if (title.isEmpty) return null;
 
+    // A card Yivi can get again has the button at the end of the details.
     final reobtain = status.showReobtain;
     final issuer = {"issuer": credential.issuer.name};
     return CardNotice(
@@ -669,10 +670,6 @@ class _Details extends ConsumerWidget {
       messageKey: status.deprecated
           ? const Key("credential_detail_deprecated")
           : null,
-      actionLabel: reobtain ? context.tr("credential.options.reobtain") : null,
-      actionIcon: Icons.refresh_rounded,
-      actionKey: const Key("credential_detail_reobtain"),
-      onAction: () => obtainAgain(context, card: credential),
     );
   }
 

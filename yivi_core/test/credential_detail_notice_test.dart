@@ -165,10 +165,18 @@ void main() {
         final n = notice(tester);
         expect(n.tone, tone);
         expect(n.title, startsWith(title));
-        // It can be got again: the pill in the notice, no message, and no
-        // second Reobtain at the bottom.
-        expect(inNotice(find.byKey(_reobtain)), findsOneWidget);
+        // It can be got again: no message, and Reobtain where it always
+        // is, at the end of the details, not in the notice.
+        expect(inNotice(find.byKey(_reobtain)), findsNothing);
         expect(find.byKey(_reobtain), findsOneWidget);
+        expect(
+          tester.getTopLeft(find.byKey(_reobtain)).dy,
+          greaterThan(
+            tester
+                .getBottomLeft(find.byKey(const Key("credential_detail_about")))
+                .dy,
+          ),
+        );
         expect(n.message, isNull);
       });
     }
@@ -222,24 +230,10 @@ void main() {
     });
   });
 
-  testWidgets("with large text the pill goes under the text, and nothing "
-      "overflows", (tester) async {
+  testWidgets("with large text nothing overflows", (tester) async {
     await pump(tester, card(expiryDate: _inDays(5)), textScale: 2);
     expect(tester.takeException(), isNull);
-    final title = tester.getRect(inNotice(find.textContaining("Expires")));
-    final pill = tester.getRect(find.byKey(_reobtain));
-    expect(pill.top, greaterThanOrEqualTo(title.bottom));
-    expect(pill.left, moreOrLessEquals(title.left, epsilon: 1));
-  });
-
-  testWidgets("when it fits, the pill sits beside the title", (tester) async {
-    // Wide, and a short title: the test font draws every letter as a full
-    // square, and the details are at most 460 wide.
-    await pump(tester, card(expiryDate: _endOfToday()), width: 700);
-    final title = tester.getRect(inNotice(find.textContaining("Expires")));
-    final pill = tester.getRect(find.byKey(_reobtain));
-    expect(pill.left, greaterThan(title.left + 200));
-    expect(pill.center.dy, moreOrLessEquals(title.center.dy, epsilon: 2));
+    expect(inNotice(find.textContaining("Expires")), findsOneWidget);
   });
 
   testWidgets("no chips under the title any more", (tester) async {
@@ -253,7 +247,7 @@ void main() {
     await pump(tester, card(expiryDate: _inDays(300), left: 6));
     final about = find.byKey(const Key("credential_detail_about"));
     expect(
-      find.descendant(of: about, matching: find.text("6 shares left")),
+      find.descendant(of: about, matching: find.text("6 more times")),
       findsOneWidget,
     );
     expect(find.text("Sharable"), findsNothing);
@@ -278,30 +272,38 @@ void main() {
     );
   });
 
-  group("the validity heads About this card, never tinted", () {
-    for (final (name, make, says) in <(String, Credential Function(), String)>[
-      ("fine", () => card(expiryDate: _inDays(300)), "Valid until "),
-      ("expiring", () => card(expiryDate: _inDays(5)), "Valid until "),
-      ("expired", () => card(expiryDate: _inDays(-3)), "Expired on "),
-      (
-        "revoked",
-        () => card(expiryDate: _inDays(300), revoked: true),
-        "Revoked",
-      ),
-      ("no end date", () => card(), "No end date"),
-    ]) {
+  group("the validity heads About this card as a row: what it is, and its "
+      "value in grey", () {
+    for (final (name, make, label, says)
+        in <(String, Credential Function(), String, String?)>[
+          ("fine", () => card(expiryDate: _inDays(300)), "Valid until", null),
+          ("expiring", () => card(expiryDate: _inDays(5)), "Valid until", null),
+          ("expired", () => card(expiryDate: _inDays(-3)), "Expired on", null),
+          (
+            "revoked",
+            () => card(expiryDate: _inDays(300), revoked: true),
+            "Validity",
+            "Revoked",
+          ),
+          ("no end date", () => card(), "Valid until", "No end date"),
+        ]) {
       testWidgets(name, (tester) async {
         await pump(tester, make());
+        final row = find.byKey(const Key("credential_detail_validity"));
+        expect(
+          find.descendant(of: row, matching: find.text(label)),
+          findsOneWidget,
+        );
         final value = tester.widget<Text>(
           find.byKey(const Key("credential_detail_validity_value")),
         );
-        expect(value.data, startsWith(says));
+        if (says != null) expect(value.data, says);
         // No "x days left" in it.
         expect(value.data, isNot(contains("days")));
-        final context = tester.element(
-          find.byKey(const Key("credential_detail_validity")),
-        );
-        expect(value.style?.color, YiviPalette.of(context).text);
+        final palette = YiviPalette.of(tester.element(row));
+        expect(value.style?.color, palette.secondaryText);
+        expect(value.style?.fontSize, 16);
+        expect(value.style?.fontWeight, FontWeight.w400);
       });
     }
   });
@@ -324,6 +326,18 @@ void main() {
       findsOneWidget,
     );
     expect(find.text("Yivi card"), findsOneWidget);
+    // What the card is to the system, its validity and how it is kept.
+    for (final label in [
+      "Card type",
+      "One per app",
+      "Valid until",
+      "Can be revoked",
+      "Can be reobtained in Yivi",
+      "Format",
+      "Number of fields",
+    ]) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
     await tester.tap(find.byKey(const Key("irma_app_bar_leading")).last);
     await tester.pumpAndSettle();
     expect(

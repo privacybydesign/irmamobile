@@ -1378,11 +1378,6 @@
       "with_parties-2": "with {count} parties",
       "about": "About this card",
       "no_end_date": "No end date",
-      "expired_on": "Expired on {date}",
-      "added_on": "Added on {date}",
-      "shares_left-0": "No shares left",
-      "shares_left-1": "1 share left",
-      "shares_left-2": "{count} shares left",
       "share_info": "About sharing with copies",
       "technical_details": "Technical details",
       "share_sheet": {
@@ -1393,6 +1388,33 @@
         "point_2_text": "No two copies are the same. Shops and websites cannot work together to keep track of where you used this card.",
         "point_3_title": "Run out? Get the card again",
         "point_3_text": "When your copies run out, you get the card again from {issuer} and can share once more."
+      },
+      "tech": {
+        "section_card": "Card",
+        "type": "Card type",
+        "issuer_id": "Issuer identifier",
+        "singleton": "One per app",
+        "section_validity": "Validity",
+        "issued": "Issued on",
+        "expires": "Valid until",
+        "revocable": "Can be revoked",
+        "revoked": "Revoked",
+        "reobtainable": "Can be reobtained in Yivi",
+        "section_storage": "Storage",
+        "copies": "Copies left",
+        "fields": "Number of fields",
+        "yes": "Yes",
+        "no": "No"
+      },
+      "rows": {
+        "valid_until": "Valid until",
+        "expired_on": "Expired on",
+        "validity": "Validity",
+        "added_on": "Added on",
+        "to_share": "Can be shared",
+        "left-0": "No more",
+        "left-1": "Once more",
+        "left-2": "{count} more times"
       }
     },
     "title": "Your data",
