@@ -73,12 +73,23 @@ Future<bool?> fetchAgeVerificationOn(http.Client client, String base) async {
         .get(Uri.parse("$base/api/age-verification-config"))
         .timeout(const Duration(seconds: 10));
     return switch (response.statusCode) {
-      200 => true,
+      200 => _enabledIn(response.body),
       404 => false,
       _ => null,
     };
   } catch (_) {
     return null;
+  }
+}
+
+// Only {"enabled": true} counts as on: a passport issuer without the route
+// answers unknown paths with its web page, also with 200.
+bool _enabledIn(String body) {
+  try {
+    final answer = jsonDecode(body);
+    return answer is Map && answer["enabled"] == true;
+  } on FormatException {
+    return false;
   }
 }
 
