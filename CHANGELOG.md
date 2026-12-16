@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Internal
 - The jobs of the CI and delivery pipelines moved to the shared repository [github-workflows](https://github.com/privacybydesign/github-workflows), so a pipeline is changed in one place for every repository. The secrets, the environments and the versions of Flutter, Go and Xcode stay in this repository. The actions move to their current major versions with it; the old ones still targeted Node.js 20, which GitHub no longer supports
 - Two more causes of failing CI runs are gone. The SBOM job of the delivery workflow uses the Gradle cache of the app builds, where it still downloaded everything from Maven Central. Updating the schemes before a build no longer fails when a scheme changes while CI checks it out
+- Release builds are uploaded to TestFlight (internal testers) and to the internal track of Google Play by the delivery workflow, when a merge to `master` raises the build number. Moving a build further stays a manual step in App Store Connect and the Play Console. The new "Distribution dry run" workflow, started by hand, has both stores validate a release build without uploading it
+- The release builds of the delivery workflow only start when the build number in `pubspec.yaml` goes up, no longer on any change to the version line: the stores refuse a build number they have already seen
 
 ## [8.6.0] - 2026-12-15
 ### Changed

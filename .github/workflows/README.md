@@ -11,7 +11,7 @@ workflows and in `changelog.yml`. **To change a pipeline, change it there**: a r
 | Flutter, the Android SDK, gomobile, SQLCipher | `ci_scripts/` |
 | Go | `yivi_core/go.mod` |
 | Fastlane and CocoaPods | `Gemfile` |
-| The runner image and Xcode | the inputs `macos-runner` and `xcode-version` in `status-checks.yml`, `delivery.yml` and `ios-record-changed-tests.yml` |
+| The runner image and Xcode | the inputs `macos-runner` and `xcode-version` in `status-checks.yml`, `delivery.yml`, `dry-run-distribution.yml` and `ios-record-changed-tests.yml` |
 
 To try a change of the shared workflows first, replace `@v1` by the commit of your branch there and open a draft pull
 request.
@@ -68,20 +68,48 @@ Actions context, because the runs of Dependabot build the iOS app without signin
 This workflow generates distribution app builds. It generates iOS builds (IPA) and Android builds (APK and App Bundle).
 
 For iOS, an ad-hoc build is made on every merge to `master` using the alpha app ID, and an app-store build is made on every
-version change in `pubspec.yaml` using the production app ID.
+build number increase in `pubspec.yaml` using the production app ID.
 
 For Android, an APK and App Bundle are made on every merge to `master` for both the `alpha` and the `beta` flavor, being signed
-with a alpha app signing key (different to production). On every version change in `pubspec.yaml` an App Bundle
+with a alpha app signing key (different to production). On every build number increase in `pubspec.yaml` an App Bundle
 is made using the upload key that is registered with Google.
+
+The production builds only run when the build number (the `+N` in `yivi_app/pubspec.yaml`) goes up, because the stores
+refuse a build number they have already seen. Changing only the semver does not start them.
+
+Only one run of this workflow waits at a time. When two merges follow a release while an older run is still busy, GitHub
+cancels the run of the release. Re-run it from the Actions tab: it still sees that the build number went up.
+
+### Store upload
+The production builds are uploaded to the stores automatically, after they are kept as artifacts of the run (so a
+refused upload still leaves a build to download):
+
+- **iOS → TestFlight**, for internal testers only. Giving the build to external testers or sending it to App Store review
+  stays a manual step in App Store Connect.
+- **Android → the internal track of Google Play.** Promoting it to closed/open testing or production stays a manual step
+  in the Play Console. The store listing is never touched.
+
+While the store credentials below are not set, the upload is skipped with a warning and the builds are only kept as
+artifacts.
+
+### Distribution dry run
+The `Distribution dry run` workflow (`dry-run-distribution.yml`) is started by hand from the Actions tab, on `master`,
+for both platforms or one. It makes the production builds and has them validated by App Store Connect (`verify_only`) and
+Google Play (`validate_only`), without uploading anything. Both stores refuse a build number they have already seen, also
+when they only validate, so the run raises the patch version and the build number for itself. Run it before a release, or
+after changing certificates, provisioning profiles or store credentials.
 
 ### Secrets
 Below a list of the secrets that are needed. The secrets should be uploaded as [environment secrets](https://github.com/privacybydesign/irmamobile/settings/environments).
-A new secret also has to be passed by name in `delivery.yml`; otherwise it is empty in the shared workflow, without an error.
+A new secret also has to be passed by name in `delivery.yml`, and in `dry-run-distribution.yml` when that needs it; otherwise it is empty in the shared workflow, without an error.
 
 Secrets for the `android-alpha` (Android master builds) and `android-beta` (Android production builds) environments:
 
 - `ANDROID_SIGNING_KEYSTORE`: Base64 encoded Android signing/upload keystore, check the [Fastlane docs](../../fastlane/README.md#android-signingupload-keys) for generating instructions. For the `android-alpha` environment it concerns a signing keystore and for the `android-beta` environment an upload keystore.
 - `ANDROID_SIGNING_KEYSTORE_PASSWORD`: password of the Android keystore (see above).
+- `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` (only `android-beta`): Base64 encoded JSON key of a Google Cloud service account
+that is invited in the Play Console with permission to release `org.irmacard.cardemu` to testing tracks. Used to upload to
+the internal track. A new permission can take a while before it works.
 - `SENTRY_DSN`: Sentry DSN for error reporting.
 - `SENTRY_AUTH_TOKEN`: Sentry auth token that may upload debug files. Used to upload the Dart symbols of the obfuscated build, so the Dart frames of its crash reports are readable in Sentry. Needs the variables `SENTRY_ORG` and `SENTRY_PROJECT` (the slugs of the Sentry organisation and project), and `SENTRY_URL` when Sentry is not at sentry.io. They can be set once as repository variables. As long as the token or one of the two slugs is missing, the upload is skipped with a warning and the symbols are only kept as a build artifact.
 
@@ -90,6 +118,11 @@ Secrets for the `ad-hoc-alpha` (iOS master/alpha builds) and the `app-store-beta
 - `APPLE_DISTRIBUTION_CERTIFICATE`: Base64 encoded PKCS12 certificate of the Apple distribution certificate, check the [Fastlane docs](../../fastlane/README.md#generating-new-certificates) for generating instructions. In both the `ad-hoc-alpha` and `app-store-beta` environment the same distribution certificate
 should be uploaded, because there only is one. This certificate expires every year.
 - `APPLE_DISTRIBUTION_CERTIFICATE_PASSWORD`: password of the Apple development certificate (see above).
+- `APP_STORE_CONNECT_KEY` (only `app-store-beta`): Base64 encoded `.p8` file of an App Store Connect API key with the
+'App Manager' role (App Store Connect → Users and Access → Integrations → Team Keys). Used to upload to TestFlight. A key
+is used instead of an Apple ID, so CI needs no 2FA session.
+- `APP_STORE_CONNECT_KEY_ID` (only `app-store-beta`): the key ID of that API key.
+- `APP_STORE_CONNECT_ISSUER_ID` (only `app-store-beta`): the issuer ID shown above the list of team keys.
 - `APPLE_PROVISIONING_PROFILE`: Base64 encoded Apple provisioning profile that is linked to the distribution certificate (see above). In the `ad-hoc-alpha` environment the `GitHub Actions ad hoc alpha` ad-hoc provisioning profile should be uploaded (linked to `foundation.privacybydesign.irmamob.alpha`) and in the `app-store-beta` environment the `GitHub Actions app store beta` app store provisioning profile should be uploaded (linked to `foundation.privacybydesign.irmamob`). These should be renewed when the distribution certificate is being renewed.
 - `SENTRY_DSN`: Sentry DSN for error reporting.
 - `SENTRY_AUTH_TOKEN`: Sentry auth token that may upload debug files. Used to upload the Dart symbols of the obfuscated build, so the Dart frames of its crash reports are readable in Sentry. Needs the variables `SENTRY_ORG` and `SENTRY_PROJECT` (the slugs of the Sentry organisation and project), and `SENTRY_URL` when Sentry is not at sentry.io. They can be set once as repository variables. As long as the token or one of the two slugs is missing, the upload is skipped with a warning and the symbols are only kept as a build artifact.
