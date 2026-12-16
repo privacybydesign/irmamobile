@@ -12,6 +12,7 @@ import "package:yivi_core/src/screens/data/credential_detail/card_activity_secti
 import "package:yivi_core/src/screens/data/credential_detail/credential_detail_screen.dart";
 import "package:yivi_core/src/screens/home/widgets/home_tab.dart";
 import "package:yivi_core/src/screens/session/issuance/issuer_source_line.dart";
+import "package:yivi_core/src/widgets/credential_card/card_pile.dart";
 
 import "helpers/credential_factory.dart";
 import "support/devices.dart";
@@ -242,7 +243,7 @@ void main() {
       "Activity tab shows both, without one", (tester) async {
     await pump(tester);
     expect(find.byType(ActivityCard), findsWidgets);
-    expect(find.byType(ActivityCardThumbs), findsNothing);
+    expect(find.byType(CardPile), findsNothing);
     expect(find.text("Shared", findRichText: true), findsNWidgets(5));
     expect(find.textContaining(" · ", findRichText: true), findsNothing);
     // Among rows that only show something, the chevron says these open.
@@ -265,7 +266,7 @@ void main() {
       home: ActivityCard(logEntry: log.first, onTap: () {}),
     );
     await settle(tester);
-    expect(find.byType(ActivityCardThumbs), findsOneWidget);
+    expect(find.byKey(const Key("activity_row_cards")), findsOneWidget);
     expect(
       find.textContaining("Shared · ", findRichText: true),
       findsOneWidget,

@@ -3,8 +3,7 @@ import "package:material_ui/material_ui.dart";
 import "../../models/credential.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
-import "../flight/flight.dart";
-import "card_art/credential_card_art.dart";
+import "card_pile.dart";
 
 /// "Uit 2 kaartjes in je app · Wijzig ›": the cards some values come from,
 /// fanned, a line saying so, and one blue action ([action], [onTap]). On the
@@ -34,18 +33,9 @@ class CardPileRow extends StatelessWidget {
     this.actionKey,
   });
 
-  /// Where each of up to four cards lies: offset and turn (degrees).
-  static const _fan = [
-    (Offset(-7, 1), -9.0),
-    (Offset(-1, 0), -2.0),
-    (Offset(5, 1), 5.0),
-    (Offset(10, 2), 11.0),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final shown = cards.take(4).toList();
     final keyOf = this.keyOf;
     final words = Text(
       text,
@@ -92,29 +82,7 @@ class CardPileRow extends StatelessWidget {
             child: Row(
               spacing: YiviSpace.x12,
               children: [
-                SizedBox(
-                  width: 60,
-                  height: 38,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    // The first card on top, as in the done screen's
-                    // stack the cards fly into: none changes places.
-                    children: [
-                      for (final (i, card) in shown.indexed.toList().reversed)
-                        Positioned(
-                          left: 8 + _fan[i].$1.dx,
-                          top: 6 + _fan[i].$1.dy,
-                          child: Transform.rotate(
-                            angle: _fan[i].$2 * 3.14159265 / 180,
-                            child: FlightSpot.maybe(
-                              keyOf?.call(card.hash),
-                              CredentialCardArt(credential: card, width: 40),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
+                CardPile(cards: cards, keyOf: keyOf),
                 if (stacked)
                   Expanded(
                     child: Column(

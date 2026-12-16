@@ -6,6 +6,7 @@ import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 import "package:yivi_core/src/screens/activity/widgets/activity_card.dart";
 import "package:yivi_core/src/screens/activity/widgets/activity_detail_parts.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
+import "package:yivi_core/src/widgets/credential_card/card_pile.dart";
 import "package:yivi_core/src/widgets/surfaces/party_avatar.dart";
 
 import "helpers/credential_factory.dart";
@@ -65,8 +66,8 @@ void main() {
     expect(find.byType(PartyAvatar), findsNothing);
     expect(find.text("email"), findsOneWidget);
     expect(find.text("Issuer"), findsNothing);
-    // The cards are at the start only: no second row of them.
-    expect(find.byType(ActivityCardThumbs), findsNothing);
+    // The cards are at the start only.
+    expect(find.byType(CardPile), findsOneWidget);
   });
 
   testWidgets("two deleted cards: both at the start, both named", (

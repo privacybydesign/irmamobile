@@ -12,17 +12,17 @@ import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/adaptive_layout.dart";
 import "../../../util/i18n.dart";
-import "../../../widgets/credential_card/card_art/credential_card_art.dart";
+import "../../../widgets/credential_card/card_pile.dart";
 import "../../../widgets/surfaces/corner_badge.dart";
 import "../../../widgets/surfaces/row_highlight.dart";
 import "../activity_entry.dart";
 import "activity_detail_parts.dart";
 
-/// One log entry as a row of the Activity tab: the other party's logo with
-/// a badge for what happened (the row's one colour), the party and when,
-/// what happened and to which cards, and the cards' pictures under that.
-/// Rows sit edge to edge on a white band, a divider between them; pressed,
-/// a row turns grey.
+/// One log entry as a row of the Activity tab: the entry's cards as a small
+/// pile with the other party's logo on its corner, the party and when, and
+/// one line with what happened (a small badge, the row's one colour) and to
+/// which cards. Every row is as high as the next. Rows sit edge to edge on
+/// a white band, a divider between them; pressed, a row turns grey.
 class ActivityCard extends ConsumerWidget {
   final LogInfo logEntry;
 
@@ -61,11 +61,27 @@ class ActivityCard extends ConsumerWidget {
     required this.onTap,
   });
 
-  /// The other party's logo at the start of the row.
+  /// The other party's logo at the start of a card's own row ([onCard]),
+  /// and of a row without cards.
   static const double logoSize = 44;
 
-  /// Where the divider starts: under the text, past the logo.
-  static const double dividerIndent = 16 + logoSize + 12;
+  /// The cards at the start of the row, and the logo on their corner.
+  static const double pileCardWidth = 48;
+  static const double pileLogoSize = 30;
+
+  /// How far the logo sticks out of the pile's box.
+  static const Offset _logoOut = Offset(8, 7);
+
+  static const double minHeight = 72;
+
+  /// How wide the row's start is: the pile with the logo's overhang, or on
+  /// a card's own row the logo.
+  static double leadWidth({required bool onCard}) =>
+      onCard ? logoSize : CardPile.sizeFor(pileCardWidth).width + _logoOut.dx;
+
+  /// Where the divider starts: under the text.
+  static double dividerIndent({required bool onCard}) =>
+      YiviSpace.x16 + leadWidth(onCard: onCard) + YiviSpace.x12;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -118,7 +134,10 @@ class ActivityCard extends ConsumerWidget {
           onHighlightChanged: RowHighlight.of(context),
           child: Stack(
             children: [
-              Padding(
+              Container(
+                // As high as the next row; higher only with large text.
+                constraints: BoxConstraints(minHeight: onCard ? 0 : minHeight),
+                alignment: AlignmentDirectional.centerStart,
                 padding: EdgeInsetsDirectional.fromSTEB(
                   YiviSpace.x16,
                   YiviSpace.x12,
@@ -126,42 +145,16 @@ class ActivityCard extends ConsumerWidget {
                   YiviSpace.x12,
                 ),
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: YiviSpace.x12,
                   children: [
                     ExcludeSemantics(
-                      child: SizedBox.square(
-                        dimension: logoSize,
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            // Deleted: no party was involved, so the
-                            // cards themselves stand where its logo would.
-                            if (deleted)
-                              _DeletedCards(entry: entry)
-                            else
-                              ActivityPartyLogo(
-                                party: entry.party,
-                                size: logoSize,
-                              ),
-                            PositionedDirectional(
-                              end: -3,
-                              bottom: -3,
-                              child: CornerBadge(
-                                icon: kind.icon,
-                                fill: kind.badge,
-                                size: 20,
-                                iconSize: 12,
-                                ring: palette.surface,
-                                ringWidth: 2,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                      child: onCard
+                          ? _LogoLead(entry: entry)
+                          : _PileLead(entry: entry),
                     ),
                     Expanded(
                       child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         spacing: YiviSpace.x2,
                         children: [
@@ -188,29 +181,33 @@ class ActivityCard extends ConsumerWidget {
                               ),
                             ],
                           ),
-                          Text.rich(
-                            TextSpan(
-                              children: [
-                                TextSpan(
-                                  // In the line's grey: the badge alone says
-                                  // it in colour.
-                                  text: context.tr(kind.labelKey),
+                          Row(
+                            spacing: 6,
+                            children: [
+                              // On the Activity tab the logo has the
+                              // corner, so what happened is said here, in
+                              // its colour.
+                              if (!onCard)
+                                CornerBadge(
+                                  icon: kind.icon,
+                                  fill: kind.badge,
+                                  size: 16,
+                                  iconSize: 10,
                                 ),
-                                if (!onCard && !deleted && cardsText.isNotEmpty)
-                                  TextSpan(text: " · $cardsText"),
-                              ],
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: palette.paragraphSmall.copyWith(
-                              color: palette.heading,
-                            ),
+                              Flexible(
+                                child: Text(
+                                  !onCard && !deleted && cardsText.isNotEmpty
+                                      ? "${context.tr(kind.labelKey)} · $cardsText"
+                                      : context.tr(kind.labelKey),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: palette.paragraphSmall.copyWith(
+                                    color: palette.heading,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                          if (!onCard && !deleted && entry.cards.isNotEmpty)
-                            Padding(
-                              padding: const EdgeInsets.only(top: YiviSpace.x4),
-                              child: ActivityCardThumbs(entry: entry),
-                            ),
                         ],
                       ),
                     ),
@@ -235,7 +232,7 @@ class ActivityCard extends ConsumerWidget {
                 ),
               if (divider)
                 PositionedDirectional(
-                  start: dividerIndent,
+                  start: dividerIndent(onCard: onCard),
                   end: 0,
                   bottom: 0,
                   child: RowLine.below(
@@ -250,43 +247,33 @@ class ActivityCard extends ConsumerWidget {
   }
 }
 
-/// The deleted cards at the start of their row, in grey: the first one, and
-/// with more than one, the next peeking out behind it.
-class _DeletedCards extends StatelessWidget {
+/// The start of a row on a card's own details: the other party's logo with
+/// what happened on its corner.
+class _LogoLead extends StatelessWidget {
   final ActivityEntry entry;
 
-  const _DeletedCards({required this.entry});
+  const _LogoLead({required this.entry});
 
   @override
   Widget build(BuildContext context) {
-    final cards = entry.cards;
-    const size = ActivityCard.logoSize;
-    final many = cards.length > 1;
-    final width = many ? size - 5 : size;
+    final palette = YiviPalette.of(context);
+    final kind = entry.kind;
     return SizedBox.square(
-      key: const Key("activity_row_deleted_cards"),
-      dimension: size,
+      dimension: ActivityCard.logoSize,
       child: Stack(
-        alignment: Alignment.center,
+        clipBehavior: Clip.none,
         children: [
-          if (many)
-            Align(
-              alignment: const Alignment(1, -0.35),
-              child: Opacity(
-                opacity: 0.6,
-                child: CredentialCardArt(
-                  credential: cards[1].art,
-                  width: width,
-                  greyedOut: true,
-                ),
-              ),
-            ),
-          Align(
-            alignment: many ? const Alignment(-1, 0.35) : Alignment.center,
-            child: CredentialCardArt(
-              credential: cards.first.art,
-              width: width,
-              greyedOut: true,
+          ActivityPartyLogo(party: entry.party, size: ActivityCard.logoSize),
+          PositionedDirectional(
+            end: -3,
+            bottom: -3,
+            child: CornerBadge(
+              icon: kind.icon,
+              fill: kind.badge,
+              size: 20,
+              iconSize: 12,
+              ring: palette.surface,
+              ringWidth: 2,
             ),
           ),
         ],
@@ -295,46 +282,75 @@ class _DeletedCards extends StatelessWidget {
   }
 }
 
-/// The pictures of an entry's cards in a row, a little apart; past four,
-/// a "+n".
-class ActivityCardThumbs extends StatelessWidget {
+/// The start of a row on the Activity tab: the entry's cards as a pile with
+/// the other party's logo on its corner. Deleted cards are grey and have
+/// the bin there (no party was involved); an entry without cards is the
+/// logo alone.
+class _PileLead extends StatelessWidget {
   final ActivityEntry entry;
 
-  const ActivityCardThumbs({super.key, required this.entry});
-
-  static const double cardWidth = 34;
-  static const double _gap = 4;
-  static const int _max = 4;
+  const _PileLead({required this.entry});
 
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
+    final kind = entry.kind;
     final cards = entry.cards;
-    final shown = cards.take(_max).toList();
-    // Side by side, a little apart: each card reads on its own.
-    return ExcludeSemantics(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: _gap,
-        children: [
-          for (final card in shown)
-            CredentialCardArt(
-              credential: card.art,
-              width: cardWidth,
-              greyedOut: card.deleted,
-            ),
-          if (cards.length > _max)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: YiviSpace.x2),
-              child: Text(
-                "+${cards.length - _max}",
-                style: palette
-                    .body(12, weight: FontWeight.w600)
-                    .copyWith(color: palette.secondaryText),
+    final deleted = kind == ActivityKind.deleted;
+    final pile = CardPile.sizeFor(ActivityCard.pileCardWidth);
+    const out = ActivityCard._logoOut;
+    const logo = ActivityCard.pileLogoSize;
+    return SizedBox(
+      width: ActivityCard.leadWidth(onCard: false),
+      height: pile.height,
+      child: cards.isEmpty
+          ? Center(
+              child: OverflowBox(
+                maxHeight: ActivityCard.logoSize,
+                maxWidth: ActivityCard.logoSize,
+                child: ActivityPartyLogo(
+                  party: entry.party,
+                  size: ActivityCard.logoSize,
+                ),
               ),
+            )
+          : Stack(
+              clipBehavior: Clip.none,
+              children: [
+                PositionedDirectional(
+                  start: 0,
+                  top: 0,
+                  child: CardPile(
+                    key: Key(
+                      deleted
+                          ? "activity_row_deleted_cards"
+                          : "activity_row_cards",
+                    ),
+                    cards: [for (final c in cards) c.art],
+                    cardWidth: ActivityCard.pileCardWidth,
+                    greyedOut: deleted,
+                  ),
+                ),
+                PositionedDirectional(
+                  end: 0,
+                  bottom: -out.dy,
+                  child: deleted
+                      ? CornerBadge(
+                          icon: kind.icon,
+                          fill: kind.badge,
+                          size: logo,
+                          iconSize: 16,
+                          ring: palette.surface,
+                          ringWidth: 2,
+                        )
+                      : ActivityPartyLogo(
+                          party: entry.party,
+                          size: logo,
+                          ring: palette.surface,
+                        ),
+                ),
+              ],
             ),
-        ],
-      ),
     );
   }
 }
