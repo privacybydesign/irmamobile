@@ -20,6 +20,7 @@ import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../../util/after_frame.dart";
 import "../../util/i18n.dart";
+import "../../widgets/bars/compact_bar.dart";
 import "../../widgets/buttons/pill_buttons.dart";
 import "../../widgets/input/search_input.dart";
 import "../../widgets/surfaces/icon_square.dart";
@@ -244,8 +245,12 @@ class NeedHelpAnswerScreen extends StatelessWidget {
     final tone = problem.tone.fill(palette);
     String tr(String key) => _tr(context, key, org: step.organisation);
 
+    // On the title, which the bar takes over once it has scrolled under.
+    final titleKey = GlobalObjectKey(problem);
     return _NeedHelpPage(
       key: const Key("need_help_answer"),
+      ownTitle: tr(problem.titleKey),
+      ownTitleKey: titleKey,
       children: [
         // The problem's square, its title and the answer in a line, in line
         // with the page's other titles.
@@ -265,7 +270,11 @@ class NeedHelpAnswerScreen extends StatelessWidget {
               const SizedBox(height: 14),
               Semantics(
                 header: true,
-                child: Text(tr(problem.titleKey), style: palette.titleStep),
+                child: Text(
+                  tr(problem.titleKey),
+                  key: titleKey,
+                  style: palette.titleStep,
+                ),
               ),
               if (problem.hasLead)
                 Padding(
@@ -807,9 +816,14 @@ class _ContactYivi extends StatelessWidget {
 
 /// A step of the flow: "Hulp nodig?" in the bar, the step's question or
 /// title on the page, then its parts 24 apart.
-class _NeedHelpPage extends StatelessWidget {
+class _NeedHelpPage extends StatefulWidget {
   final bool embedded;
   final String? title;
+
+  /// For a page that draws its own title among [children]: that title, for
+  /// the bar, and the key on it.
+  final String? ownTitle;
+  final GlobalKey? ownTitleKey;
 
   final List<Widget> children;
 
@@ -817,35 +831,63 @@ class _NeedHelpPage extends StatelessWidget {
     super.key,
     this.embedded = false,
     this.title,
+    this.ownTitle,
+    this.ownTitleKey,
     required this.children,
   });
 
   @override
+  State<_NeedHelpPage> createState() => _NeedHelpPageState();
+}
+
+class _NeedHelpPageState extends State<_NeedHelpPage> with HeaderUnderBarState {
+  final _titleKey = GlobalKey(debugLabel: "need_help_title");
+
+  /// The page's title: once it has scrolled under the bar, the bar shows
+  /// it, so the page keeps saying what it is about.
+  @override
+  GlobalKey get headerKey => widget.ownTitleKey ?? _titleKey;
+
+  @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    return MoreSubpage(
-      embedded: embedded,
-      titleKey: "need_help.bar_title",
-      // Each step has its own title on the page.
-      barTitle: false,
-      top: 8,
-      children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: YiviSpace.x24,
-          children: [
-            if (title case final title?)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x4),
-                child: Semantics(
-                  header: true,
-                  child: Text(title, style: palette.titleStep),
+    // The title can move (rotation, text size): check after this layout.
+    afterFrame(checkHeader);
+    return watchHeader(
+      child: MoreSubpage(
+        embedded: widget.embedded,
+        titleKey: "need_help.bar_title",
+        // Each step has its own title on the page.
+        barTitle: false,
+        barTitleText: widget.title ?? widget.ownTitle,
+        barTitleShown: headerUnder,
+        // Also a short page moves under the finger, as every page.
+        physics: const AlwaysScrollableScrollPhysics(),
+        // The whole page scrolls, not only the part with content.
+        fillHeight: true,
+        top: 8,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: YiviSpace.x24,
+            children: [
+              if (widget.title case final title?)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x4),
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      key: _titleKey,
+                      style: palette.titleStep,
+                    ),
+                  ),
                 ),
-              ),
-            ...children,
-          ],
-        ),
-      ],
+              ...widget.children,
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

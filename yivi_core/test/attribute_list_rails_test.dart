@@ -344,9 +344,10 @@ void main() {
         find.descendant(of: strip, matching: find.text("Result")),
       );
       expect(last.style?.fontWeight, FontWeight.w600);
-      // 8 under the bar, inside the white card, 36 high.
+      // Against the bar, no room between them; inside the white card, 36
+      // high.
       final rect = tester.getRect(strip);
-      expect(rect.top, bar + 8);
+      expect(rect.top, bar);
       expect(rect.height, 36);
       expect(
         rect.width,

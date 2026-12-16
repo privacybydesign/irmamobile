@@ -188,6 +188,14 @@ class IssueSheetKeys {
           GlobalKey(debugLabel: "sheet_fan_${sessionId}_$i"),
       ];
 
+  final _issuerLogos = <int, GlobalKey>{};
+
+  /// On the issuer's logo on the fan of [sessionId]'s offer: it flies from
+  /// there to the PIN that confirms adding.
+  GlobalKey offerLogo(int sessionId) => _issuerLogos[sessionId] ??= GlobalKey(
+    debugLabel: "sheet_offer_logo_$sessionId",
+  );
+
   /// Whether the offer of [sessionId] is shown for the first time: its
   /// cards fan out then, not again when its page comes back.
   bool firstFan(int sessionId) => _fanned.add(sessionId);

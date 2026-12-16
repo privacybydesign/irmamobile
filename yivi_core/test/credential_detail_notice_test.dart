@@ -166,8 +166,12 @@ void main() {
         expect(n.tone, tone);
         expect(n.title, startsWith(title));
         // It can be got again: no message, and Reobtain where it always
-        // is, at the end of the details, not in the notice.
-        expect(inNotice(find.byKey(_reobtain)), findsNothing);
+        // is, at the end of the details. A card that no longer works
+        // (revoked, expired, used up) has it in the notice too, at the top.
+        expect(
+          inNotice(find.byKey(const Key("credential_detail_notice_reobtain"))),
+          tone == CardNoticeTone.danger ? findsOneWidget : findsNothing,
+        );
         expect(find.byKey(_reobtain), findsOneWidget);
         expect(
           tester.getTopLeft(find.byKey(_reobtain)).dy,
@@ -239,7 +243,15 @@ void main() {
   testWidgets("no chips under the title any more", (tester) async {
     await pump(tester, card(expiryDate: _inDays(-3)));
     expect(find.text("Yivi card"), findsNothing);
-    expect(find.text("Expired"), findsNothing);
+    // Only as the tag on the card itself, as on the Data tab.
+    expect(find.text("Expired"), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key("card_problem_tag")),
+        matching: find.text("Expired"),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets("how often it can be shared is in About this card, with a "
@@ -255,6 +267,24 @@ void main() {
     await tester.ensureVisible(info);
     await tester.pumpAndSettle();
     expect(tester.getSize(info).shortestSide, greaterThanOrEqualTo(44));
+    // The value ends at the end of the row, in line with the others.
+    expect(
+      tester.getTopRight(find.text("6 more times")).dx,
+      moreOrLessEquals(tester.getTopRight(about).dx - 16, epsilon: 0.5),
+    );
+    expect(
+      tester
+          .getTopRight(
+            find.byKey(const Key("credential_detail_validity_value")),
+          )
+          .dx,
+      tester.getTopRight(find.text("6 more times")).dx,
+    );
+    // Before the value, not after it.
+    expect(
+      tester.getCenter(info).dx,
+      lessThan(tester.getTopLeft(find.text("6 more times")).dx),
+    );
     await tester.tap(info);
     await tester.pumpAndSettle();
     final sheet = find.byKey(const Key("credential_share_sheet"));

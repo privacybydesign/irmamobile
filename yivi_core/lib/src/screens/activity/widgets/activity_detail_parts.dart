@@ -314,7 +314,9 @@ class ActivityHeroHeader extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: CardFan.badgeBelow),
         child: CardFan(
           key: const Key("activity_hero_fan"),
-          cards: [for (final c in fanned) c.art],
+          // What was shared shows; the rest of each card is smeared.
+          cards: [for (final c in fanned) c.picture],
+          obscured: [for (final c in fanned) c.hidden],
           ring: palette.background,
           logo: flies(ActivityPartyLogo(party: party, size: CardFan.logoSize)),
         ),
@@ -541,9 +543,10 @@ class ActivityCredentialTile extends StatelessWidget {
       art: FlightSpot.maybe(
         artKey,
         CredentialCardArt(
-          credential: card.art,
+          credential: card.picture,
           width: CardTile.miniWidth,
           greyedOut: card.deleted,
+          obscured: card.hidden,
         ),
       ),
       title: credential.name,

@@ -94,6 +94,7 @@ class _StackView extends ConsumerWidget {
                     credential: c,
                     width: width,
                     hintText: hintTexts[c.hash],
+                    problem: cardProblemOf(context, c),
                   ),
                 ),
               ),
@@ -445,6 +446,14 @@ class _ListRow extends StatelessWidget {
                     ],
                   ),
                 ),
+                // A card that no longer works says so, as on its card in
+                // the stack.
+                if (cardProblemOf(context, credential) case final problem?)
+                  StatusChip(
+                    key: Key("${credential.hash}_problem"),
+                    label: problem,
+                    tone: YiviTone.danger,
+                  ),
                 Icon(
                   Icons.chevron_right,
                   color: selected ? palette.link : palette.faint,
@@ -559,6 +568,7 @@ class _GridView extends ConsumerWidget {
                         credential: c,
                         width: cardWidth,
                         hintText: hintTexts[c.hash],
+                        problem: cardProblemOf(context, c),
                       ),
                     ),
                   ),

@@ -9,6 +9,7 @@ import "../../../models/credential.dart";
 import "../../../theme/yivi_edges.dart";
 import "../../../util/i18n.dart";
 import "../../surfaces/base64_image.dart";
+import "../instance_hint.dart";
 import "builtin_card_templates.dart";
 import "card_art_support.dart";
 import "logo_pictogram.dart";
@@ -53,11 +54,16 @@ class CredentialCardArt extends StatelessWidget {
   /// over [obscured].
   final bool placeholders;
 
+  /// What is wrong with the card, in a word ("Expired", "Revoked"), as a
+  /// tag in its top right corner; see [cardProblemOf].
+  final String? problem;
+
   const CredentialCardArt({
     super.key,
     required this.credential,
     required this.width,
     this.hintText,
+    this.problem,
     this.greyedOut = false,
     this.obscured = const {},
     this.placeholders = false,
@@ -95,7 +101,19 @@ class CredentialCardArt extends StatelessWidget {
                 child: SizedBox(
                   width: designWidth,
                   height: designHeight,
-                  child: _art(context, template, builtin),
+                  child: problem == null
+                      ? _art(context, template, builtin)
+                      : Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            _art(context, template, builtin),
+                            Positioned(
+                              top: 14,
+                              right: 14,
+                              child: _ProblemTag(problem!),
+                            ),
+                          ],
+                        ),
                 ),
               ),
             ),
@@ -417,6 +435,62 @@ class _YiviCardState extends State<_YiviCard> {
       ],
     );
   }
+}
+
+/// A word about what is wrong with a card, in its top right corner (in the
+/// strip that shows in the stack): white with red text, the same on every
+/// card and in light and dark mode, like the card itself.
+class _ProblemTag extends StatelessWidget {
+  final String label;
+
+  const _ProblemTag(this.label);
+
+  @override
+  Widget build(BuildContext context) => Container(
+    key: const Key("card_problem_tag"),
+    height: 24,
+    padding: const EdgeInsets.symmetric(horizontal: 9),
+    alignment: Alignment.center,
+    decoration: const ShapeDecoration(
+      color: Colors.white,
+      shape: StadiumBorder(),
+    ),
+    child: Text(
+      label,
+      maxLines: 1,
+      style: const TextStyle(
+        fontFamily: "Open Sans",
+        fontSize: 11.5,
+        height: 1.2,
+        fontWeight: FontWeight.w700,
+        color: Color(0xFFB3261E),
+      ),
+    ),
+  );
+}
+
+/// The value a card without a design of its own shows where the page has
+/// no hint for it ([CredentialCardArt.hintText]): its main value, as for a
+/// single card of its type ([instanceHintFor]). Null when it has none.
+String? ownCardHint(Credential credential) =>
+    switch (instanceHintFor(credential, [credential])) {
+      ValueHint(:final text) => text,
+      _ => null,
+    };
+
+/// What is wrong with [credential] in one word, for the tag on its card
+/// ([CredentialCardArt.problem]): revoked, or past its end date. Null for a
+/// card that works.
+String? cardProblemOf(BuildContext context, Credential credential) {
+  if (credential.revoked) return context.tr("credential.revoked");
+  final expiry = credential.expiryDate;
+  if (expiry != null &&
+      DateTime.fromMillisecondsSinceEpoch(
+        expiry * 1000,
+      ).isBefore(DateTime.now())) {
+    return context.tr("share.problem.expired");
+  }
+  return null;
 }
 
 /// A gradient from the top of the card to its bottom.

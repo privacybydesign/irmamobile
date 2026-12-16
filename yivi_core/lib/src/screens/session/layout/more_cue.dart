@@ -29,8 +29,8 @@ class MoreCueRows extends StatelessWidget {
 /// band, a pill says how many shared values ([MoreCueRows]) still start
 /// below what is seen ("Nog 4 gegevens ↓"). The content itself is cut off
 /// straight at the band; nothing fades. A tap on the pill scrolls a screen
-/// on, less about 320 pt so the last row seen stays in sight; with less
-/// motion it jumps.
+/// on, less about 320 pt so the last row seen stays in sight, and to the
+/// end when no value would be left below; with less motion it jumps.
 ///
 /// It is not there when everything fits, nor at the end of the list, nor
 /// when no value is left below. The count changes as the list scrolls,
@@ -127,11 +127,8 @@ class _MoreCueState extends State<MoreCue> {
     final shown =
         position.maxScrollExtent > 0.5 && position.extentAfter > MoreCue._end;
     var left = 0;
-    final box = context.findRenderObject();
-    if (shown && box is RenderBox && box.hasSize) {
-      final limit =
-          box.localToGlobal(Offset(0, box.size.height - widget.bottom)).dy -
-          MoreCue._seen;
+    final limit = _limit();
+    if (shown && limit != null) {
       for (final row in _rows) {
         final r = row.renderObject;
         if (r is! RenderBox || !r.attached || !r.hasSize) continue;
@@ -146,13 +143,36 @@ class _MoreCueState extends State<MoreCue> {
     }
   }
 
+  /// Where the room above the button ends, on the screen: a row that
+  /// starts below this is not seen yet. Null before the first layout.
+  double? _limit() {
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return null;
+    return box.localToGlobal(Offset(0, box.size.height - widget.bottom)).dy -
+        MoreCue._seen;
+  }
+
   void _more() {
     final position = widget.controller.position;
     final step = math.max(
       position.viewportDimension - MoreCue._keep,
       position.viewportDimension / 2,
     );
-    final to = math.min(position.pixels + step, position.maxScrollExtent);
+    var to = math.min(position.pixels + step, position.maxScrollExtent);
+    // The last tap: once no value would start below what is seen, the pill
+    // is gone, so this one goes all the way to the end.
+    final limit = _limit();
+    if (limit != null) {
+      final by = to - position.pixels;
+      final more = _rows.any((row) {
+        final r = row.renderObject;
+        return r is RenderBox &&
+            r.attached &&
+            r.hasSize &&
+            r.localToGlobal(Offset.zero).dy - by > limit;
+      });
+      if (!more) to = position.maxScrollExtent;
+    }
     scrollToOrJump(
       context,
       position,

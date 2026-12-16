@@ -119,6 +119,13 @@ class _PrimCollector {
 
 typedef FoundField = ({String claimKey, GlobalKey? key, String query});
 
+/// Whether [key] reads as an mso_mdoc namespace: a reverse domain name with
+/// at least three parts, like `org.iso.18013.5.1` or
+/// `eu.europa.ec.eudi.pid.1`.
+bool _isNamespace(Object? key) => key is String && _namespace.hasMatch(key);
+
+final _namespace = RegExp(r"^[a-z][a-z0-9-]*(\.[A-Za-z0-9_-]+){2,}$");
+
 GroupNode _buildTree(
   List<Attribute> attrs, {
   List<Attribute>? compareTo,
@@ -180,12 +187,20 @@ GroupNode _buildTree(
   // however many the card shows, or when every attribute shares it, like a
   // VCDM credential's `credentialSubject`: that key is the credential itself
   // rather than a part of it.
+  //
+  // A card that is only offered does not say yet which format it is held
+  // in, so its namespaces are also known by their looks.
   final firstKey = attrs.firstOrNull?.claimPath.firstOrNull;
+  final values = attrs.where((a) => a.value != null);
   final skipFirstKey =
       namespaced ||
       (firstKey is String &&
           attrs.every(
             (a) => a.claimPath.length > 1 && a.claimPath[0] == firstKey,
+          )) ||
+      (values.isNotEmpty &&
+          values.every(
+            (a) => a.claimPath.length > 1 && _isNamespace(a.claimPath[0]),
           ));
 
   bool isOpen(List<dynamic> path) => stack.any((f) => listEquals(f.path, path));
@@ -241,6 +256,8 @@ GroupNode _buildTree(
     final p = e.claimPath;
 
     if (e.value == null) {
+      // The first key is no level: neither is a header for it.
+      if (skipFirstKey && p.length == 1) continue;
       // Header → opens a group at this path.
       flushAllPrims();
       popToPrefix(p);

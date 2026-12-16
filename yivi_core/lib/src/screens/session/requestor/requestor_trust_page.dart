@@ -24,7 +24,6 @@ import "../models/technical_details.dart";
 import "requestor_card.dart";
 import "technical_details_page.dart";
 
-const _portalOrganisations = "https://portal.yivi.app/organizations";
 const _portal = "https://portal.yivi.app";
 const _euTrustedList =
     "https://eidas.ec.europa.eu/efda/trust-services/browse/eidas/tls";
@@ -337,7 +336,8 @@ class _TrustSemantics extends StatelessWidget {
           ],
         );
 
-  // Who checked them, faint on the page with the website and registration.
+  // Who checked them, the website and the registration: a table, in one
+  // card with the links.
   final checkedBy = switch (trust) {
     RequestorTrust.yivi => "Yivi",
     RequestorTrust.elsewhere =>
@@ -368,16 +368,10 @@ class _TrustSemantics extends StatelessWidget {
       ),
   ];
 
-  // The links, last: where the party is listed, and the technical details.
+  // The links, under the table: what the European list is, and the
+  // technical details.
   final links = <Widget>[
-    if (trust == RequestorTrust.yivi)
-      _LinkRow(
-        key: const Key("trust_sheet_portal"),
-        title: context.tr("share.trust.sheet.do.portal"),
-        external: true,
-        onTap: () => open(_portalOrganisations),
-      )
-    else if (trust == RequestorTrust.elsewhere &&
+    if (trust == RequestorTrust.elsewhere &&
         source == ElsewhereSource.euTrustedList)
       _LinkRow(
         key: const Key("trust_sheet_eu_list"),
@@ -454,10 +448,13 @@ class _TrustSemantics extends StatelessWidget {
       SectionHeader(doLabel),
       _Group(children: [for (final d in dos) _DoRow(item: d)]),
     ],
-    if (about.isNotEmpty) ...[const SizedBox(height: YiviSpace.x24), ...about],
-    if (links.isNotEmpty) ...[
+    if (about.isNotEmpty || links.isNotEmpty) ...[
       const SizedBox(height: YiviSpace.x24),
-      _Group(indent: ListRow.side, children: links),
+      _Group(
+        key: const Key("trust_sheet_about"),
+        indent: ListRow.side,
+        children: [...about, ...links],
+      ),
     ],
   ];
   return (who, rest);
@@ -496,7 +493,7 @@ class _Group extends StatelessWidget {
   final List<Widget> children;
   final double indent;
 
-  const _Group({required this.children, this.indent = 66});
+  const _Group({super.key, required this.children, this.indent = 66});
 
   @override
   Widget build(BuildContext context) {

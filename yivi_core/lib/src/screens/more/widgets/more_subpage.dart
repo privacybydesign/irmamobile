@@ -1,3 +1,4 @@
+import "package:flutter/foundation.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../theme/yivi_palette.dart";
@@ -17,6 +18,11 @@ class MoreSubpage extends StatelessWidget {
   /// are in a title of their own.
   final bool barTitle;
 
+  /// The bar's title in place of [titleKey], shown while [barTitleShown]:
+  /// the page's own title, once that has scrolled under the bar.
+  final String? barTitleText;
+  final ValueListenable<bool>? barTitleShown;
+
   /// The room above [children] on a page of its own.
   final double top;
   final ScrollController? controller;
@@ -31,6 +37,8 @@ class MoreSubpage extends StatelessWidget {
     required this.embedded,
     required this.titleKey,
     this.barTitle = true,
+    this.barTitleText,
+    this.barTitleShown,
     required this.top,
     this.controller,
     this.physics,
@@ -65,8 +73,11 @@ class MoreSubpage extends StatelessWidget {
       extendBodyBehindAppBar: true,
       backgroundColor: YiviPalette.of(context).background,
       appBar: YiviAppBar(
-        titleTranslationKey: titleKey,
-        titleVisibility: barTitle ? null : const AlwaysStoppedAnimation(false),
+        titleTranslationKey: barTitleText == null ? titleKey : null,
+        titleString: barTitleText,
+        titleVisibility:
+            barTitleShown ??
+            (barTitle ? null : const AlwaysStoppedAnimation(false)),
       ),
       body: fillHeight
           ? SizedBox(height: double.infinity, child: scroll)

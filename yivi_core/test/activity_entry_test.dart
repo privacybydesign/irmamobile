@@ -1,4 +1,5 @@
 import "package:flutter_test/flutter_test.dart";
+import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/log_entry.dart";
 import "package:yivi_core/src/models/protocol.dart";
 import "package:yivi_core/src/screens/activity/activity_entry.dart";
@@ -55,6 +56,58 @@ void main() {
     expect(entry.sections.map((s) => s.role), [ActivityRole.shared]);
     expect(entry.cards.map((c) => c.credential.name), ["email", "age"]);
     expect(entry.cards.every((c) => c.disclosure), isTrue);
+  });
+
+  test("a shared card's picture: what went along shows, the rest of the "
+      "card is hidden; a received card hides nothing", () {
+    final inApp = testCredential(
+      type: "pbdf.sidn-pbdf.address",
+      hash: "h1",
+      attributes: [stringAttr("city", "Utrecht"), stringAttr("street", "Dam")],
+    );
+    final shared = LogCredential(
+      credentialId: "pbdf.sidn-pbdf.address",
+      formats: const [CredentialFormat.idemix],
+      name: "address",
+      issuer: testParty("Yivi"),
+      // The value as it was then.
+      attributes: [stringAttr("city", "Zwolle")],
+      revoked: false,
+      revocationSupported: false,
+    );
+    final card = ActivityEntry.fromLog(
+      _log(
+        LogType.disclosure,
+        disclosure: DisclosureLog(
+          protocol: Protocol.irma,
+          credentials: [shared],
+          verifier: testParty("Webshop Noord"),
+        ),
+      ),
+      wallet: [inApp],
+    ).cards.single;
+    expect(card.hidden, {
+      Attribute.pathKey(const ["street"]),
+    });
+    expect(card.picture.attributes.map((a) => a.value?.string), [
+      "Zwolle",
+      "Dam",
+    ]);
+
+    final received = ActivityEntry.fromLog(
+      _log(
+        LogType.issuance,
+        issuance: IssuanceLog(
+          protocol: Protocol.irma,
+          credentials: [shared],
+          disclosedCredentials: const [],
+          issuer: testParty("Yivi"),
+        ),
+      ),
+      wallet: [inApp],
+    ).cards.single;
+    expect(received.hidden, isEmpty);
+    expect(received.picture, same(received.art));
   });
 
   test("an issuance: received first, then what was shared to receive it", () {

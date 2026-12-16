@@ -99,7 +99,8 @@ void main() {
     await pumpHome(tester, repo: repo, home: const NeedHelpScreen());
     await tester.pumpAndSettle();
 
-    expect(find.text("What are you running into?"), findsOneWidget);
+    // On the page and, until it scrolls under, hidden in the bar.
+    expect(find.text("What are you running into?"), findsNWidgets(2));
     expect(find.text("With an organization"), findsOneWidget);
     expect(find.text("Your data"), findsOneWidget);
     await tester.scrollUntilVisible(

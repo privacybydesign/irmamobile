@@ -1,3 +1,4 @@
+import "package:collection/collection.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
@@ -35,8 +36,13 @@ class SessionPinEntryScreen extends ConsumerStatefulWidget {
   final ValueChanged<String> onPinEntered;
   final VoidCallback onCancel;
 
-  /// Who the request is from: their logo with its trust badge over the PIN.
+  /// Who the request is from, or who gives the cards being added: their
+  /// logo with its trust badge over the PIN.
   final TrustedParty? requestor;
+
+  /// Whether the logo flies on from here into the done screen (sharing and
+  /// signing); adding ends on the cards, without the logo.
+  final bool logoGoesOn;
 
   /// Back to what the PIN confirms (the share screen), without stopping the
   /// session; no back button when null.
@@ -57,6 +63,7 @@ class SessionPinEntryScreen extends ConsumerStatefulWidget {
     this.submitting = false,
     this.inSheet = false,
     this.requestor,
+    this.logoGoesOn = true,
     this.onBack,
   });
 
@@ -98,6 +105,8 @@ class _SessionPinEntryScreenState extends ConsumerState<SessionPinEntryScreen> {
             )) {
           Flight.show([_logoKey]);
         }
+        // Nothing lands what was noted after this page.
+        if (!widget.logoGoesOn) DoneFlight.reset();
       });
     }
   }
@@ -150,7 +159,7 @@ class _SessionPinEntryScreenState extends ConsumerState<SessionPinEntryScreen> {
       );
     }
     // Into the done screen from here, once the PIN is right.
-    DoneFlight.moveLogo(context, _logoKey);
+    if (widget.logoGoesOn) DoneFlight.moveLogo(context, _logoKey);
     widget.onPinEntered(pin);
   }
 
@@ -249,8 +258,12 @@ class SessionPinPage extends ConsumerWidget {
       submitting: view is SessionPin && view.submitting,
       onPinEntered: flow.enterPin,
       onCancel: onCancel ?? flow.dismiss,
-      // Sharing or signing: who asks, as on the share screen.
-      requestor: type == SessionType.issuance ? null : state?.requestor,
+      // Sharing or signing: who asks, as on the share screen. Adding: who
+      // gives the cards, as on the offer.
+      requestor: type == SessionType.issuance
+          ? state?.offeredCredentials?.firstOrNull?.issuer
+          : state?.requestor,
+      logoGoesOn: type != SessionType.issuance,
       onBack: onBack,
     );
   }

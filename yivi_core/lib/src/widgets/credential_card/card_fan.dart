@@ -34,6 +34,13 @@ class CardFan extends StatefulWidget {
   /// The cards in grey: they are no longer in the app.
   final bool greyedOut;
 
+  /// Each card shows its main value ([ownCardHint]): cards being added.
+  final bool values;
+
+  /// Per card of [cards], the values its picture does not show
+  /// ([CredentialCardArt.obscured]); null when every card shows all.
+  final List<Set<String>>? obscured;
+
   const CardFan({
     super.key,
     required this.cards,
@@ -42,7 +49,10 @@ class CardFan extends StatefulWidget {
     this.cardKeys,
     this.arrive = false,
     this.greyedOut = false,
-  }) : assert(cardKeys == null || cardKeys.length == cards.length);
+    this.obscured,
+    this.values = false,
+  }) : assert(cardKeys == null || cardKeys.length == cards.length),
+       assert(obscured == null || obscured.length == cards.length);
 
   static const double cardWidth = 152;
   static const double cardHeight = cardWidth / CredentialCardArt.aspectRatio;
@@ -153,7 +163,11 @@ class _CardFanState extends State<CardFan> with SingleTickerProviderStateMixin {
             CredentialCardArt(
               credential: widget.cards[n - 1 - i],
               width: CardFan.cardWidth,
+              hintText: widget.values
+                  ? ownCardHint(widget.cards[n - 1 - i])
+                  : null,
               greyedOut: widget.greyedOut,
+              obscured: widget.obscured?[n - 1 - i] ?? const {},
             ),
           ),
         ),

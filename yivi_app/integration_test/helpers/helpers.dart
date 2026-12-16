@@ -396,6 +396,11 @@ Future<void> issueCredentials(
       credTypeId,
     )?.attributes.where((attribute) => attribute.id == attrId).firstOrNull;
     final attrName = attrType == null ? null : translate(attrType.name);
+    // Folded into the one age row, with the other "over NN" values.
+    if (RegExp(r"^over\d+$").hasMatch(attrId) &&
+        !displayedAttributes.containsKey(attrName)) {
+      continue;
+    }
     if (attrName != null) {
       expectedAttributes[attrName] = entry.value;
     }
@@ -1093,6 +1098,8 @@ void _evaluateAttributes(
   }
 }
 
+const _showAllAges = {"Show all ages", "Toon alle leeftijden"};
+
 /// The texts of the attribute rows under [attributeList], leaving out those
 /// inside an attribute group (such as the driving licence categories table),
 /// which lays out its attributes in its own way.
@@ -1113,6 +1120,8 @@ List<Text> attributeRowTexts(Finder attributeList) {
       .where((e) => !inGroups.contains(e))
       .map((e) => e.widget as Text)
       .where((t) => t.data != null)
+      // The link under the one age row the "over NN" values fold into.
+      .where((t) => !_showAllAges.contains(t.data))
       .toList();
 }
 

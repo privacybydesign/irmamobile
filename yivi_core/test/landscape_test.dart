@@ -76,7 +76,11 @@ void main() {
       );
       final question = find.byKey(const Key("issuance_title"));
       expect(find.descendant(of: panel, matching: question), findsOneWidget);
-      expect(find.descendant(of: column, matching: find.text("12A")), findsOne);
+      // In the list and on the card above it.
+      expect(
+        find.descendant(of: column, matching: find.text("12A")),
+        findsNWidgets(2),
+      );
       // No bottom bar: the button is at the bottom of the panel.
       expect(find.byType(BottomBarBase), findsNothing);
       final add = find.byKey(const Key("bottom_bar_primary"));

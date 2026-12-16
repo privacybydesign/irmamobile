@@ -264,14 +264,15 @@ void main() {
       expect(find.text("Organ donor"), findsOneWidget);
     });
 
-    testWidgets("without the flag the first keys are taken for objects", (
+    testWidgets("without the flag too, when every first key is a namespace", (
       tester,
     ) async {
-      // Pins why the card has to tell the list: from the paths alone two
-      // namespaces look like two objects.
+      // A card that does not say it is an mdoc (an offer): first keys that
+      // all look like namespaces are no objects either.
       await _pump(tester, CardAttributeList(twoNamespaces));
 
-      expect(find.text("Org.iso.18013.5.1"), findsOneWidget);
+      expect(find.textContaining("Org.iso"), findsNothing);
+      expect(_left(tester, "Jansen"), equals(_left(tester, "1")));
     });
 
     testWidgets("an object inside an element still gets a level", (

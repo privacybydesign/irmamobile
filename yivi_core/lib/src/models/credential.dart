@@ -484,7 +484,8 @@ class Credential {
 
   /// Held as an mso_mdoc: its claim paths start with a namespace.
   bool get isMdoc =>
-      credentialInstanceIds.containsKey(CredentialFormat.msoMdoc);
+      credentialInstanceIds.containsKey(CredentialFormat.msoMdoc) ||
+      batchInstanceCountsRemaining.containsKey(CredentialFormat.msoMdoc);
 
   /// The same card with [attributes] instead, e.g. the values a log kept.
   Credential withAttributes(List<Attribute> attributes) => Credential(

@@ -24,8 +24,17 @@ class _FlatRow extends StatelessWidget {
     // under the label only for rows of values (an attribute group draws its
     // own layout).
     final values = node is RowNode || node is PrimArrayNode || node is AgeNode;
+    // An age row ends on its "Show all ages" link, a tap target with room
+    // of its own under its words: no more below that.
+    final endsOnLink = switch (node) {
+      AgeNode(:final ages) => ages.length > 1,
+      _ => false,
+    };
     final content = Padding(
-      padding: const EdgeInsets.symmetric(vertical: _padding),
+      padding: EdgeInsets.only(
+        top: _padding,
+        bottom: endsOnLink ? 0 : _padding,
+      ),
       child: _RowContent(
         node: node,
         ctx: ctx,

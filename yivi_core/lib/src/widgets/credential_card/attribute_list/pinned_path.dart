@@ -20,7 +20,7 @@ import "../../sheet/sheet.dart";
 // Keeping your place.
 //
 // In a long nested structure the names scroll away. Once they have, the top
-// of the white block that holds the list stays put under the page's bar: a
+// of the white block that holds the list stays put against the page's bar: a
 // strip in the block's colour and top corners that says where the row under
 // it is ("Faculteiten 1/2 › … › Vakken 1/2 › Resultaat"). Tapping it goes
 // back to the start of the structure. It leaves with the block.
@@ -46,9 +46,11 @@ class PinnedPathFrame extends StatefulWidget {
     required this.child,
   });
 
-  /// The strip's height, and its room under the bar.
+  /// The strip's height. It lies against the bar, at the top of what
+  /// scrolls: no room between them ([gap] is 0), where values would show
+  /// or a band in the page's colour would have to hide them.
   static const double height = 36;
-  static const double gap = YiviSpace.x8;
+  static const double gap = 0;
 
   /// The strip, to find it (tests).
   static const stripKey = Key("pinned_path_strip");

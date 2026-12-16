@@ -16,6 +16,7 @@ import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/credential_card/models/credential_card_status.dart";
 import "../../../widgets/layout/centred_max_width.dart";
 import "../../../widgets/sheet/sheet.dart";
+import "../../../widgets/surfaces/about_row.dart";
 import "../../../widgets/surfaces/inset_group.dart";
 import "../../../widgets/surfaces/list_row.dart";
 import "../../../widgets/surfaces/point_row.dart";
@@ -74,24 +75,24 @@ class CredentialAboutCard extends StatelessWidget {
     final shares = sharesLeft;
     final (validityLabel, validity) = _validity(context);
     final rows = <Widget>[
-      _AboutRow(
+      AboutRow(
         key: const Key("credential_detail_validity"),
         valueKey: const Key("credential_detail_validity_value"),
         label: validityLabel,
         value: validity,
       ),
       if (issued != null)
-        _AboutRow(
+        AboutRow(
           key: const Key("credential_detail_added"),
           label: context.tr("wallet.detail.rows.added_on"),
           value: _shortDate(context, issued),
         ),
       if (shares != null)
-        _AboutRow(
+        AboutRow(
           valueKey: const Key("credential_detail_shares"),
           label: context.tr("wallet.detail.rows.to_share"),
           value: context.plural("wallet.detail.rows.left", shares),
-          trailing: IconButton(
+          info: IconButton(
             key: const Key("credential_detail_share_info"),
             tooltip: context.tr("wallet.detail.share_info"),
             constraints: const BoxConstraints.tightFor(
@@ -134,72 +135,6 @@ class CredentialAboutCard extends StatelessWidget {
             row,
           ],
         ],
-      ),
-    );
-  }
-}
-
-/// A fact about the card as a row, like a row of Settings: what it is at
-/// the start, its value in grey at the end, and at times a button after it.
-class _AboutRow extends StatelessWidget {
-  final String label;
-  final String value;
-  final Key? valueKey;
-  final Widget? trailing;
-
-  const _AboutRow({
-    super.key,
-    required this.label,
-    required this.value,
-    this.valueKey,
-    this.trailing,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
-    final style = palette.rowTitle;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: ListRow.heightDense),
-      child: Padding(
-        padding: EdgeInsetsDirectional.only(
-          start: YiviSpace.x16,
-          end: trailing == null ? YiviSpace.x16 : YiviSpace.x4,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: MergeSemantics(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: YiviSpace.x12),
-                  // Each may take half the row, and wraps when it is
-                  // longer (large text).
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    spacing: YiviSpace.x12,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          label,
-                          style: style.copyWith(color: palette.text),
-                        ),
-                      ),
-                      Flexible(
-                        child: Text(
-                          value,
-                          key: valueKey,
-                          textAlign: TextAlign.end,
-                          style: style.copyWith(color: palette.secondaryText),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            ?trailing,
-          ],
-        ),
       ),
     );
   }

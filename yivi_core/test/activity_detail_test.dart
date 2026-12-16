@@ -663,12 +663,13 @@ void main() {
   });
 
   group("the party's page from the activity", () {
-    testWidgets("the request is over: no 'You still decide'; the portal "
-        "and the technical details as rows", (tester) async {
+    testWidgets("the request is over: no 'You still decide'; the facts "
+        "and the technical details in one card", (tester) async {
       await pump(tester, _log(LogType.disclosure, url: "https://shop.example"));
       await openParty(tester);
       expect(find.text("You still decide"), findsNothing);
-      expect(find.byKey(const Key("trust_sheet_portal")), findsOneWidget);
+      expect(find.byKey(const Key("trust_sheet_portal")), findsNothing);
+      expect(find.byKey(const Key("trust_sheet_about")), findsOneWidget);
       // The web address is here.
       expect(
         tester

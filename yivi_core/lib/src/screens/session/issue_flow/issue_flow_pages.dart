@@ -46,6 +46,7 @@ import "../models/session_view.dart";
 import "../models/technical_details.dart";
 import "../requestor/requestor_trust_page.dart";
 import "../requestor/technical_details_page.dart";
+import "../result/done_flight.dart";
 import "../result/issuance_success_screen.dart";
 import "../result/issued_flight.dart";
 import "../session_pin_entry_screen.dart";
@@ -659,6 +660,8 @@ class _IssueOfferPage extends StatelessWidget {
     final grant = offer == null
         ? null
         : () {
+            // The issuer's logo goes along to the PIN, if there is one.
+            DoneFlight.capture(context, logoKey: keys.offerLogo(sessionId));
             if (!sideways) IssuedFlight.capture(context, fanKeys);
             flow.controller.grant();
           };
@@ -733,6 +736,7 @@ class _IssueOfferPage extends StatelessWidget {
       onIssuer: flow.controller.openIssuer,
       after: dontAdd,
       fanKeys: fanKeys,
+      logoKey: keys.offerLogo(sessionId),
       arrive: arrive,
     );
     final loading = _loading();
@@ -1081,6 +1085,7 @@ class _SuccessOfferPage extends StatelessWidget {
                             child: CredentialCardArt(
                               credential: card,
                               width: 88,
+                              hintText: ownCardHint(card),
                             ),
                           ),
                         ),

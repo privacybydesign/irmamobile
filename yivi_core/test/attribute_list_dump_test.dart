@@ -63,7 +63,10 @@ void main() {
     "flat": CardAttributeList(flat),
     "nested": CardAttributeList(nested),
     "ages_collapsed": CardAttributeList(ages, ageDisplay: AgeDisplay.collapsed),
-    "ages_per_attribute": CardAttributeList(ages),
+    "ages_per_attribute": CardAttributeList(
+      ages,
+      ageDisplay: AgeDisplay.perAttribute,
+    ),
     "group_renderer": CardAttributeList(flat, renderers: [_NameRenderer()]),
     "mdoc_namespaced": CardAttributeList(mdoc, namespaced: true),
     "found": CardAttributeList(

@@ -144,6 +144,39 @@ class ActivityEntryCard {
 
   /// Only the shared values are in the log (a disclosure or signature).
   bool get disclosure => role != ActivityRole.received && !deleted;
+
+  /// The card as its picture shows it in the entry's details: for a
+  /// disclosure the values that went along, as the log kept them, on the
+  /// card's own design; the rest of the card is [hidden].
+  Credential get picture {
+    if (!disclosure) return art;
+    final shared = {
+      for (final a in credential.attributes) Attribute.pathKey(a.claimPath): a,
+    };
+    final own = {
+      for (final a in art.attributes) Attribute.pathKey(a.claimPath),
+    };
+    return art.withAttributes([
+      for (final a in art.attributes)
+        shared[Attribute.pathKey(a.claimPath)] ?? a,
+      for (final a in credential.attributes)
+        if (!own.contains(Attribute.pathKey(a.claimPath))) a,
+    ]);
+  }
+
+  /// The values of [picture] that were not shared ([Attribute.pathKey]s):
+  /// drawn as a smear, never read.
+  Set<String> get hidden {
+    if (!disclosure) return const {};
+    final shared = {
+      for (final a in credential.attributes) Attribute.pathKey(a.claimPath),
+    };
+    return {
+      for (final a in art.attributes)
+        if (!shared.contains(Attribute.pathKey(a.claimPath)))
+          Attribute.pathKey(a.claimPath),
+    };
+  }
 }
 
 class ActivityEntrySection {

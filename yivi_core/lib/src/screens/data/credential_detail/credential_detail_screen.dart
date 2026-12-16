@@ -178,6 +178,8 @@ class _CredentialDetailScreenState
                           credential: credential,
                           width: width,
                           hintText: hintText,
+                          // As on its card on the Data tab: what is wrong with it.
+                          problem: cardProblemOf(context, credential),
                         ),
                       ),
                     ),
@@ -265,6 +267,8 @@ class CredentialDetailPane extends ConsumerWidget {
                   credential: credential,
                   width: width,
                   hintText: hintText,
+                  // As on its card on the Data tab: what is wrong with it.
+                  problem: cardProblemOf(context, credential),
                 ),
               ),
             CentredMaxWidth(maxWidth: _maxWidth, child: details),
@@ -369,6 +373,8 @@ class _CompactHeader extends StatelessWidget {
           credential: credential,
           width: 112,
           hintText: hintText,
+          // As on its card on the Data tab: what is wrong with it.
+          problem: cardProblemOf(context, credential),
         ),
         Expanded(child: _Title(credential: credential, size: 20)),
       ],
@@ -594,8 +600,9 @@ class _Details extends ConsumerWidget {
 
   /// The notice under the card's name when something is wrong with it, or
   /// null. Revoked, then expired, then used up, then expiring, then few
-  /// shares left. A card Yivi cannot get again sends the user back to the
-  /// issuer, or says the type is no longer issued.
+  /// shares left. A revoked or expired card Yivi can get again has the button
+  /// for it; a card Yivi cannot get again sends the user back to the issuer,
+  /// or says the type is no longer issued.
   Widget? _notice(
     BuildContext context,
     CredentialCardStatus status,
@@ -652,7 +659,6 @@ class _Details extends ConsumerWidget {
     };
     if (title.isEmpty) return null;
 
-    // A card Yivi can get again has the button at the end of the details.
     final reobtain = status.showReobtain;
     final issuer = {"issuer": credential.issuer.name};
     return CardNotice(
@@ -670,6 +676,14 @@ class _Details extends ConsumerWidget {
       messageKey: status.deprecated
           ? const Key("credential_detail_deprecated")
           : null,
+      // A card that no longer works is got again right here, next to what
+      // is wrong; the button at the end of the details is there as well.
+      actionLabel: reobtain && (status.revoked || status.isExpired)
+          ? context.tr("credential.options.reobtain")
+          : null,
+      actionIcon: Icons.refresh_rounded,
+      actionKey: const Key("credential_detail_notice_reobtain"),
+      onAction: () => obtainAgain(context, card: credential),
     );
   }
 

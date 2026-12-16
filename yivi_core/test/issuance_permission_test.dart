@@ -166,7 +166,9 @@ void main() {
     expect(find.byKey(const Key("issuance_card_0")), findsOneWidget);
     expect(find.text("Add"), findsOneWidget);
     expect(find.byType(CardPile), findsNothing);
-    expect(find.text("me@example.com"), findsOneWidget);
+    // In the list, and on the card in the fan and above the list: a card
+    // without a design of its own shows its main value.
+    expect(find.text("me@example.com"), findsNWidgets(3));
     expect(find.byKey(const Key("issuance_mismatch")), findsNothing);
   });
 
@@ -220,7 +222,8 @@ void main() {
       );
       expect(picture.width, 56);
     }
-    expect(find.text("Anna"), findsOneWidget);
+    // In the list, and on the card in the fan and above the list.
+    expect(find.text("Anna"), findsNWidgets(3));
 
     await tester.ensureVisible(find.byKey(const Key("bottom_bar_primary")));
 
@@ -617,7 +620,7 @@ void main() {
     // At the head of the card's block, above its values.
     expect(
       tester.getRect(row).bottom,
-      lessThan(tester.getRect(find.text("me@example.com")).top),
+      lessThan(tester.getRect(find.text("me@example.com").last).top),
     );
     expect(
       find.descendant(

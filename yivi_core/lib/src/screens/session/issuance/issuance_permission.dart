@@ -20,6 +20,7 @@ import "../models/issuance_view_model.dart";
 import "../models/technical_details.dart";
 import "../requestor/requestor_card.dart";
 import "../requestor/requestor_trust_page.dart";
+import "../result/done_flight.dart";
 import "issuance_offer_content.dart";
 
 /// The button that adds an offer of [count] cards.
@@ -74,6 +75,9 @@ class _IssuancePermissionState extends State<IssuancePermission>
   /// The values' scroll: the pill says how many are still below.
   final _scroll = ScrollController();
 
+  /// On the issuer's logo on the cards: it flies from there to the PIN.
+  final _issuerLogoKey = GlobalKey(debugLabel: "issuance_issuer_logo");
+
   List<Credential> get _cards => widget.issuedCredentials;
 
   /// The full screen keeps "Add" for a card that does not count: it has
@@ -121,6 +125,7 @@ class _IssuancePermissionState extends State<IssuancePermission>
       note: _IssuanceMismatchNote.maybe(offer),
       // The cards fan out as the page comes in.
       arrive: true,
+      logoKey: _issuerLogoKey,
     );
     final button = _button(risky: risky);
 
@@ -204,7 +209,11 @@ class _IssuancePermissionState extends State<IssuancePermission>
   /// Cancel: the close button at the top declines.
   Widget _button({required bool risky}) => ActionBar.primary(
     label: issuanceAddLabel(context, _cards.length),
-    onTap: widget.onGivePermission,
+    onTap: () {
+      // The issuer's logo goes along to the PIN that confirms this.
+      DoneFlight.capture(context, logoKey: _issuerLogoKey);
+      widget.onGivePermission();
+    },
     neutral: risky,
   );
 }

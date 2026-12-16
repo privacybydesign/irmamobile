@@ -310,7 +310,7 @@ void main() {
         (tester.widget<Container>(facts).decoration as ShapeDecoration?)?.color;
 
     testWidgets("Yivi knows it: the name as the title, who vouches, two "
-        "facts on a white card, decide, the portal as a link", (tester) async {
+        "facts on a white card, decide, no link to the portal", (tester) async {
       await open(
         tester,
         _party(
@@ -346,22 +346,15 @@ void main() {
       expect(find.text("Registered as"), findsOneWidget);
       expect(find.text("reg.1"), findsOneWidget);
       expect(find.byKey(const Key("trust_sheet_website")), findsNothing);
-      // The link, last, with the open-in icon.
-      final portal = find.byKey(const Key("trust_sheet_portal"));
+      // In one table; no link to the list of every organisation.
       expect(
         find.descendant(
-          of: portal,
-          matching: find.text("All registered organisations"),
+          of: find.byKey(const Key("trust_sheet_about")),
+          matching: find.text("Checked by"),
         ),
         findsOneWidget,
       );
-      expect(
-        find.descendant(
-          of: portal,
-          matching: find.byIcon(Icons.open_in_new_rounded),
-        ),
-        findsOneWidget,
-      );
+      expect(find.byKey(const Key("trust_sheet_portal")), findsNothing);
       // The old verdict heading and sentence are gone.
       expect(find.text("Yivi checked who Webshop Noord is."), findsNothing);
       expect(
@@ -423,7 +416,7 @@ void main() {
       await open(tester, _party(level: "high"), past: true);
       expect(find.text("You still decide"), findsNothing);
       expect(find.text("Good to know"), findsNothing);
-      expect(find.byKey(const Key("trust_sheet_portal")), findsOneWidget);
+      expect(find.byKey(const Key("trust_sheet_portal")), findsNothing);
 
       await tester.tap(find.byKey(const Key("trust_page_back")));
       await tester.pumpAndSettle();
@@ -484,11 +477,18 @@ void main() {
         find.descendant(of: row, matching: find.byIcon(Icons.chevron_right)),
         findsOneWidget,
       );
-      // Under the portal, in the same card.
+      // Under the facts, in the same card.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key("trust_sheet_about")),
+          matching: find.byKey(const Key("trust_sheet_technical_details")),
+        ),
+        findsOneWidget,
+      );
       expect(
         tester.getTopLeft(row).dy,
         greaterThan(
-          tester.getTopLeft(find.byKey(const Key("trust_sheet_portal"))).dy,
+          tester.getTopLeft(find.byKey(const Key("trust_sheet_checked_by"))).dy,
         ),
       );
     });

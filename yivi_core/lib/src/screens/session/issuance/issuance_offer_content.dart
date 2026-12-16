@@ -57,6 +57,10 @@ class IssuanceOfferContent extends StatelessWidget {
   /// The cards fan out as the page is first shown ([CardFan.arrive]).
   final bool arrive;
 
+  /// On the issuer's logo on the fan's corner: where it flies from to the
+  /// PIN that confirms adding ([DoneFlight.capture]).
+  final GlobalKey? logoKey;
+
   const IssuanceOfferContent({
     super.key,
     required this.offer,
@@ -67,6 +71,7 @@ class IssuanceOfferContent extends StatelessWidget {
     this.after,
     this.fanKeys,
     this.arrive = false,
+    this.logoKey,
   });
 
   /// The width of a card's picture above its values.
@@ -96,10 +101,15 @@ class IssuanceOfferContent extends StatelessWidget {
       cards: cards,
       cardKeys: fanKeys,
       arrive: arrive,
+      // Cards without a design of their own show their main value.
+      values: true,
       ring: palette.background,
       logo: issuer == null
           ? null
-          : requestorAvatar(issuer, size: CardFan.logoSize),
+          : KeyedSubtree(
+              key: logoKey,
+              child: requestorAvatar(issuer, size: CardFan.logoSize),
+            ),
     );
     final hero = Padding(
       padding: const EdgeInsets.only(
@@ -262,6 +272,7 @@ class _CardHead extends StatelessWidget {
             child: CredentialCardArt(
               credential: card,
               width: IssuanceOfferContent.headPictureWidth,
+              hintText: ownCardHint(card),
             ),
           ),
           Expanded(

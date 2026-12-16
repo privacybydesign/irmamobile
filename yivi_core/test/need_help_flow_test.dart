@@ -203,7 +203,8 @@ void main() {
       ),
     );
 
-    expect(find.text(t("need_help.start.title")), findsOneWidget);
+    // On the page and, until it scrolls under, hidden in the bar.
+    expect(find.text(t("need_help.start.title")), findsNWidgets(2));
     for (final (_, problems) in HelpProblems.groups) {
       for (final problem in problems) {
         expect(find.text(t(problem.titleKey)), findsOneWidget);
@@ -286,7 +287,7 @@ void main() {
     await _tap(tester, _notSolved);
     expect(
       find.text(t("need_help.organisation.title", {"org": "Stichting CIS"})),
-      findsOneWidget,
+      findsNWidgets(2),
     );
     // Mailing the organisation comes first, its website second.
     expect(_mailOrganisation, findsOneWidget);
@@ -594,7 +595,7 @@ void main() {
     // button; the site is not shown under the name (a hostname can confuse).
     expect(
       find.text(t("need_help.organisation.title", {"org": "VGZ"})),
-      findsOneWidget,
+      findsNWidgets(2),
     );
     expect(find.text("vgz.nl"), findsNothing);
     expect(
@@ -606,7 +607,7 @@ void main() {
   testWidgets("something else: the user says what it is about", (tester) async {
     await _pump(tester, const NeedHelpScreen());
     await _tap(tester, find.text(t(HelpProblems.other.titleKey)));
-    expect(find.text(t("need_help.ask.title")), findsOneWidget);
+    expect(find.text(t("need_help.ask.title")), findsNWidgets(2));
 
     await _tap(tester, find.text(t("need_help.ask.app")));
     expect(_mailYivi, findsOneWidget);
@@ -621,7 +622,7 @@ void main() {
     expect(find.text(t(problem.leadKey)), findsOneWidget);
 
     await _tap(tester, _notSolved);
-    expect(find.text(t(problem.askKey("title"))), findsOneWidget);
+    expect(find.text(t(problem.askKey("title"))), findsNWidgets(2));
     // Data from another organisation goes to that organisation.
     expect(find.text(t(problem.askKey("organisation"))), findsOneWidget);
     expect(

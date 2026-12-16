@@ -16,6 +16,7 @@ import "../../../widgets/feedback/dialog.dart";
 import "../../../widgets/flight/flight.dart";
 import "../../data/wallet/issuance_flight.dart";
 import "card_pile.dart";
+import "done_flight.dart";
 import "issued_flight.dart";
 import "session_result.dart";
 
@@ -164,6 +165,8 @@ class _IssuanceReceivedState extends State<IssuanceReceived> {
   @override
   void initState() {
     super.initState();
+    // The issuer's logo was noted for the PIN; without one it goes nowhere.
+    DoneFlight.reset();
     if (_flown && IssuedFlight.pending) {
       // The places are hidden from the first frame; the flight shows them
       // as each card lands.
@@ -193,7 +196,11 @@ class _IssuanceReceivedState extends State<IssuanceReceived> {
           (
             key: keys[i],
             z: n - 1 - i,
-            picture: CredentialCardArt(credential: c, width: 200),
+            picture: CredentialCardArt(
+              credential: c,
+              width: 200,
+              hintText: ownCardHint(c),
+            ),
           ),
       ],
     );
@@ -320,6 +327,7 @@ class _ReceivedCard extends StatelessWidget {
                       child: CredentialCardArt(
                         credential: credential,
                         width: width,
+                        hintText: ownCardHint(credential),
                       ),
                     ),
                     Positioned(

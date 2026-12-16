@@ -99,7 +99,7 @@ class CardAttributeList extends StatelessWidget {
     this.disclosure = false,
     this.foldable,
     this.keptLabel,
-    this.ageDisplay = AgeDisplay.perAttribute,
+    this.ageDisplay = AgeDisplay.collapsed,
     this.layout = CredentialCardLayout.standard,
     this.mismatched = const {},
     this.matched = const {},
