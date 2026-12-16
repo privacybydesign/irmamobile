@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Security
+- Update four Ruby gems that Fastlane and CocoaPods use to build the app: addressable to 2.10.0, activesupport to 7.2.4, concurrent-ruby to 1.3.8 and faraday to 1.10.6. This solves 25 of the 28 open security alerts for the gems. They are only used to build the app and are not part of it
+
 ### Internal
 - The jobs of the CI and delivery pipelines moved to the shared repository [github-workflows](https://github.com/privacybydesign/github-workflows), so a pipeline is changed in one place for every repository. The secrets, the environments and the versions of Flutter, Go and Xcode stay in this repository. The actions move to their current major versions with it; the old ones still targeted Node.js 20, which GitHub no longer supports
 - Two more causes of failing CI runs are gone. The SBOM job of the delivery workflow uses the Gradle cache of the app builds, where it still downloaded everything from Maven Central. Updating the schemes before a build no longer fails when a scheme changes while CI checks it out
