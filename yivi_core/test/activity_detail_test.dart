@@ -291,8 +291,8 @@ void main() {
       );
     });
 
-    testWidgets("the party's logo, large, with what happened on its corner; "
-        "no card art in the header", (tester) async {
+    testWidgets("shared: the cards fanned out, the party's logo on their "
+        "corner", (tester) async {
       await pump(
         tester,
         _log(
@@ -303,6 +303,21 @@ void main() {
           ],
         ),
       );
+      expect(find.byKey(const Key("activity_hero_logo")), findsNothing);
+      final fan = find.byKey(const Key("activity_hero_fan"));
+      expect(
+        find.descendant(of: fan, matching: find.byType(CredentialCardArt)),
+        findsNWidgets(3),
+      );
+      expect(
+        find.descendant(of: fan, matching: find.byType(ActivityPartyLogo)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets("no cards: the party's logo, large, with what happened on "
+        "its corner", (tester) async {
+      await pump(tester, _log(LogType.disclosure, cards: []));
       final logo = find.byKey(const Key("activity_hero_logo"));
       expect(tester.getSize(logo), const Size.square(96));
       expect(
@@ -311,10 +326,6 @@ void main() {
           matching: find.byIcon(ActivityKind.shared.icon),
         ),
         findsOneWidget,
-      );
-      expect(
-        find.descendant(of: _hero, matching: find.byType(CredentialCardArt)),
-        findsNothing,
       );
     });
 
@@ -566,19 +577,13 @@ void main() {
       expect(_cardsPage, findsNothing);
     });
 
-    testWidgets("the badge is part of the logo's hero: it flies with it", (
-      tester,
-    ) async {
+    testWidgets("the logo on the fan's corner is the hero into the party's "
+        "page", (tester) async {
       await pump(tester, _log(LogType.disclosure));
-      final hero = find.descendant(
-        of: find.byKey(const Key("activity_hero_logo")),
-        matching: find.byType(Hero),
-      );
-      expect(hero, findsOneWidget);
       expect(
         find.descendant(
-          of: hero,
-          matching: find.byIcon(ActivityKind.shared.icon),
+          of: find.byKey(const Key("activity_hero_fan")),
+          matching: find.byType(Hero),
         ),
         findsOneWidget,
       );
