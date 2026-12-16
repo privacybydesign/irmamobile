@@ -1,14 +1,17 @@
 import "dart:math";
 
+import "package:flutter/foundation.dart";
+
 import "package:flutter_svg/flutter_svg.dart";
 import "package:material_ui/material_ui.dart";
 
-import "../../../../package_name.dart";
 import "../../../models/credential.dart";
 import "../../../theme/yivi_edges.dart";
+import "../../../util/i18n.dart";
 import "../../surfaces/base64_image.dart";
 import "builtin_card_templates.dart";
 import "card_art_support.dart";
+import "logo_pictogram.dart";
 
 /// The picture of a credential as a card, at any width (the height follows
 /// the ID-1 card ratio). It is decorative: screen readers get the same
@@ -19,7 +22,8 @@ import "card_art_support.dart";
 ///    claim values;
 /// 2. a template Yivi ships for its own credentials (the PbDF scheme, see
 ///    [builtinCardTemplate]), filled with the attribute values;
-/// 3. the Yivi card, in the issuer's colours (SD-JWT VC `simple` rendering);
+/// 3. the Yivi card ([_YiviCard]), in the issuer's colours (SD-JWT VC
+///    `simple` rendering);
 /// 4. the Yivi card, tinted with the colour of the logo (IRMA credentials and
 ///    anything without colours).
 class CredentialCardArt extends StatelessWidget {
@@ -214,10 +218,16 @@ class CredentialCardArt extends StatelessWidget {
 }
 
 /// The card Yivi draws for a credential without a design of its own, in
-/// the frame of the built-in cards: the issuer's logo on a white tile, the
-/// credential's name and main value next to it, on a deep gradient in the
-/// logo's hue with the Yivi facets down the right side (see [yiviCardColors]).
-class _YiviCard extends StatelessWidget {
+/// the frame of the built-in cards and in the issuer's colours (SD-JWT VC
+/// `simple` rendering: `background_color`, `text_color`, `background_image`,
+/// `logo`), or in the logo's hue when the issuer gives none:
+///
+/// - top left the logo as a one-ink pictogram in the glass tile of the
+///   built-in cards, with the credential's name and main value next to it,
+///   so the card is recognisable in the stack;
+/// - lower right the logo in full, on the stage of the phone card;
+/// - lower left who issued it.
+class _YiviCard extends StatefulWidget {
   final Credential credential;
   final String? hintText;
 
@@ -231,52 +241,106 @@ class _YiviCard extends StatelessWidget {
   });
 
   @override
+  State<_YiviCard> createState() => _YiviCardState();
+}
+
+class _YiviCardState extends State<_YiviCard> {
+  /// The credential's own logo; the issuer's only when it has none.
+  LogoImage? get _logo =>
+      widget.credential.image ?? widget.credential.issuer.image;
+
+  /// What is known about the logo; null while it is worked out, and for a
+  /// logo that cannot be read.
+  LogoPictogram? get _pictogram {
+    final logo = _logo;
+    return logo == null ? null : cachedLogoPictogram(logo.base64);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _analyse();
+  }
+
+  @override
+  void didUpdateWidget(_YiviCard old) {
+    super.didUpdateWidget(old);
+    final before = old.credential.image ?? old.credential.issuer.image;
+    if (before?.base64 != _logo?.base64) _analyse();
+  }
+
+  Future<void> _analyse() async {
+    final logo = _logo;
+    if (logo == null || cachedLogoPictogram(logo.base64) != null) return;
+    await logoPictogram(logo.base64, mimeType: logo.mimeType);
+    if (mounted && _logo?.base64 == logo.base64) setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final credential = widget.credential;
     final display = credential.display;
+    final background = parseCssColor(display?.backgroundColor);
     final colours = yiviCardColors(
       parseCssColor(display?.logoTint),
-      background: parseCssColor(display?.backgroundColor),
+      background: background,
     );
     final text = parseCssColor(display?.textColor) ?? colours.text;
     final accent = display?.textColor == null
         ? colours.accent
-        : text.withValues(alpha: 0.72);
+        : text.withValues(alpha: 0.74);
     final image = display?.backgroundImage;
-    final hint = hintText ?? "";
+    final hint = widget.hintText ?? "";
+    final issuer = credential.issuer.name;
+    final initial = (issuer.isNotEmpty ? issuer : credential.name)
+        .characters
+        .firstOrNull
+        ?.toUpperCase();
 
     TextStyle style(
       double size,
       FontWeight weight,
       Color color, {
       double spacing = 0,
+      double height = 1.2,
     }) => TextStyle(
       fontFamily: "Open Sans",
       fontSize: size,
-      height: 1.2,
+      height: height,
       fontWeight: weight,
       letterSpacing: spacing,
       color: color,
     );
-    Widget line(String value, TextStyle style) =>
-        Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
 
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (image != null)
+        CustomPaint(painter: _GradientPainter([colours.top, colours.bottom])),
+        if (image != null) ...[
           Image(
             // Decoded once, so a rebuilt card finds it in the cache.
             image: MemoryImage(decodeBase64Cached(image.base64)),
             fit: BoxFit.cover,
             gaplessPlayback: true,
             errorBuilder: (_, _, _) => const SizedBox.shrink(),
-          )
-        else
-          CustomPaint(painter: _FacetsPainter(colours)),
+          ),
+          // Keeps the text readable on any picture.
+          const CustomPaint(
+            painter: _GradientPainter(
+              [Color(0x61000000), Color(0x00000000), Color(0x6B000000)],
+              stops: [0, 0.46, 1],
+            ),
+          ),
+        ],
         Positioned(
           left: 18.5,
           top: 16.5,
-          child: _Logo(credential: credential, colour: colours.top),
+          child: _HeaderTile(
+            pictogram: _pictogram,
+            // Nothing while the logo is worked out, so no letter flashes by.
+            initial: _logo == null || _pictogram != null ? initial : null,
+            colour: text,
+          ),
         ),
         Positioned(
           left: 62,
@@ -285,11 +349,13 @@ class _YiviCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              line(
+              Text(
                 credential.name,
-                style(10.5, FontWeight.w700, accent, spacing: 0.4),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: style(10.5, FontWeight.w700, accent, spacing: 0.4),
               ),
-              if (placeholder)
+              if (widget.placeholder)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: CustomPaint(
@@ -298,11 +364,205 @@ class _YiviCard extends StatelessWidget {
                   ),
                 )
               else if (hint.isNotEmpty)
-                line(hint, style(16, FontWeight.w700, text)),
+                Text(
+                  hint,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: style(16, FontWeight.w700, text, height: 1.25),
+                ),
             ],
           ),
         ),
+        Positioned(
+          left: _stageLeft,
+          top: _stageTop,
+          child: _Stage(
+            logo: _logo,
+            pictogram: _pictogram,
+            initial: initial,
+            // On the issuer's own colour the logo stands on a tint of it;
+            // without one on white, where any logo shows.
+            tile: background == null
+                ? Colors.white
+                : text.withValues(alpha: 0.12),
+            edge: (background == null ? Colors.white : text).withValues(
+              alpha: 0.35,
+            ),
+            ink: background == null ? colours.top : text,
+          ),
+        ),
+        if (issuer.isNotEmpty)
+          Positioned(
+            left: 20,
+            bottom: 16,
+            width: _stageLeft - 20 - 15,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.tr("issuance.source.issued_by"),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: style(9.5, FontWeight.w600, accent, height: 1.37),
+                ),
+                Text(
+                  issuer,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: style(12, FontWeight.w700, text, height: 1.25),
+                ),
+              ],
+            ),
+          ),
       ],
+    );
+  }
+}
+
+/// A gradient from the top of the card to its bottom.
+class _GradientPainter extends CustomPainter {
+  const _GradientPainter(this.colours, {this.stops});
+
+  final List<Color> colours;
+  final List<double>? stops;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: colours,
+          stops: stops,
+        ).createShader(rect),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_GradientPainter old) =>
+      !listEquals(old.colours, colours) || !listEquals(old.stops, stops);
+}
+
+/// Where the stage stands and how large it is: as on the phone card.
+const _stageLeft = 211.0;
+const _stageTop = 91.0;
+const _stageSize = 106.0;
+const _stageRadius = 24.0;
+
+/// The tile in the card's header, as on the built-in cards: glass in the
+/// text colour, with the logo as a pictogram in that colour, or the issuer's
+/// initial when the pictogram would be too small to read.
+class _HeaderTile extends StatelessWidget {
+  final LogoPictogram? pictogram;
+  final String? initial;
+  final Color colour;
+
+  const _HeaderTile({
+    required this.pictogram,
+    required this.initial,
+    required this.colour,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final mask = pictogram?.mask;
+    final letter = initial;
+    return Container(
+      width: 31,
+      height: 31,
+      alignment: Alignment.center,
+      decoration: ShapeDecoration(
+        color: colour.withValues(alpha: 0.14),
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.all(Radius.circular(10)),
+          side: BorderSide(color: colour.withValues(alpha: 0.32)),
+        ),
+      ),
+      child: mask != null && !pictogram!.tooSmallToRead
+          ? RawImage(
+              image: mask,
+              width: 21,
+              height: 21,
+              fit: BoxFit.contain,
+              color: colour,
+              colorBlendMode: BlendMode.srcIn,
+              filterQuality: FilterQuality.medium,
+            )
+          : letter == null
+          ? null
+          : Text(
+              letter,
+              style: TextStyle(
+                fontFamily: "Open Sans",
+                fontWeight: FontWeight.w700,
+                fontSize: 17,
+                height: 1,
+                color: colour,
+              ),
+            ),
+    );
+  }
+}
+
+/// The issuer's logo in full on the card's stage: a logo with its own
+/// background fills the stage, a see-through one stands on [tile]. Without a
+/// logo the issuer's initial.
+class _Stage extends StatelessWidget {
+  final LogoImage? logo;
+  final LogoPictogram? pictogram;
+  final String? initial;
+  final Color tile;
+  final Color edge;
+
+  /// The colour of the initial.
+  final Color ink;
+
+  const _Stage({
+    required this.logo,
+    required this.pictogram,
+    required this.initial,
+    required this.tile,
+    required this.edge,
+    required this.ink,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final logo = this.logo;
+    final ground = pictogram?.ground;
+    const shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(_stageRadius)),
+    );
+    return Container(
+      width: _stageSize,
+      height: _stageSize,
+      clipBehavior: Clip.antiAlias,
+      alignment: Alignment.center,
+      decoration: ShapeDecoration(color: ground ?? tile, shape: shape),
+      foregroundDecoration: ShapeDecoration(
+        shape: shape.copyWith(side: BorderSide(color: edge)),
+      ),
+      padding: EdgeInsets.all(logo != null && ground != null ? 0 : 16),
+      child: logo != null
+          ? Base64Image(
+              base64: logo.base64,
+              mimeType: logo.mimeType,
+              fit: BoxFit.contain,
+              size: _stageSize,
+            )
+          : Text(
+              initial ?? "?",
+              style: TextStyle(
+                fontFamily: "Open Sans",
+                fontWeight: FontWeight.w700,
+                fontSize: 46,
+                height: 1,
+                color: ink,
+              ),
+            ),
     );
   }
 }
@@ -334,116 +594,4 @@ class _SlotPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SlotPainter old) => old.colour != colour;
-}
-
-/// The ground of the Yivi card: a vertical gradient, and the faceted shards
-/// of the Yivi buttons (`assets/ui/btn-bg.svg`) down the right side.
-class _FacetsPainter extends CustomPainter {
-  _FacetsPainter(this.colours);
-
-  final YiviCardColours colours;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [colours.top, colours.bottom],
-        ).createShader(rect),
-    );
-    // btn-bg.svg's shards (343 × 124), scaled onto the card's right side.
-    final sx = size.width / CredentialCardArt.designWidth;
-    final sy = size.height / CredentialCardArt.designHeight;
-    double x(double v) =>
-        (CredentialCardArt.designWidth - (343 - v) * 0.62) * sx;
-    double y(double v) => v * CredentialCardArt.designHeight / 124 * sy;
-    Path shard(List<(double, double)> points) =>
-        Path()..addPolygon([for (final (a, b) in points) Offset(a, b)], true);
-    final f = colours.facets;
-    final shards = [
-      (
-        shard([
-          (x(253.6), y(124)),
-          (x(240.7), y(124)),
-          (x(195), 0),
-          (x(299.3), 0),
-        ]),
-        f[0],
-      ),
-      (shard([(x(299.3), y(124)), (x(253.6), y(124)), (x(299.3), 0)]), f[1]),
-      (
-        shard([
-          (x(305.3), y(124)),
-          (x(299.3), y(124)),
-          (x(299.3), 0),
-          (size.width, 0),
-          (size.width, y(21.7)),
-        ]),
-        f[2],
-      ),
-      (
-        shard([
-          (x(305.3), y(124)),
-          (size.width, y(124)),
-          (size.width, y(21.7)),
-        ]),
-        f[1],
-      ),
-    ];
-    for (final (path, colour) in shards) {
-      canvas.drawPath(path, Paint()..color = colour);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_FacetsPainter old) => old.colours != colours;
-}
-
-/// The issuer's logo, fitted whole into a white tile; the issuer's initial
-/// when there is no logo.
-class _Logo extends StatelessWidget {
-  final Credential credential;
-
-  /// The card's colour, for the initial.
-  final Color colour;
-
-  const _Logo({required this.credential, required this.colour});
-
-  @override
-  Widget build(BuildContext context) {
-    final logo = credential.image;
-    final source = credential.issuer.name.isNotEmpty
-        ? credential.issuer.name
-        : credential.name;
-    return Container(
-      width: 31,
-      height: 31,
-      padding: const EdgeInsets.all(3),
-      alignment: Alignment.center,
-      decoration: const ShapeDecoration(
-        color: Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(10)),
-        ),
-      ),
-      child: logo != null
-          // Decoded at the size it is laid out at (the card scales down
-          // from there, so a thumbnail needs no more).
-          ? Base64Image(base64: logo.base64, mimeType: logo.mimeType, size: 25)
-          : Text(
-              source.isEmpty ? "?" : source.characters.first.toUpperCase(),
-              style: TextStyle(
-                package: packageName,
-                fontFamily: "Alexandria",
-                fontWeight: FontWeight.w800,
-                fontSize: 16,
-                color: colour,
-              ),
-            ),
-    );
-  }
 }

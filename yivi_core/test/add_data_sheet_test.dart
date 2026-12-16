@@ -406,7 +406,8 @@ void main() {
         ),
       );
       expect(image.image, isA<ResizeImage>());
-      expect((image.image as ResizeImage).width, 25);
+      // The size of the stage on the card it is drawn on.
+      expect((image.image as ResizeImage).width, 106);
     });
 
     testWidgets("a type already in the app says so", (tester) async {

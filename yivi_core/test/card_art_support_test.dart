@@ -191,7 +191,6 @@ void main() {
     expect(top.hue, closeTo(HSLColor.fromColor(tint).hue, 1));
     expect(top.lightness, closeTo(0.37, 0.01));
     expect(HSLColor.fromColor(c.bottom).lightness, closeTo(0.28, 0.01));
-    expect(c.facets, hasLength(3));
     expect(c.text, Colors.white);
     // Readable on the darkest part of the card: at least 4.5:1.
     double ratio(Color a, Color b) =>

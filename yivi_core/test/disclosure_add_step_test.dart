@@ -191,7 +191,8 @@ void main() {
       );
       expect(tester.getSize(picture).width, 190);
       expect(_inRow(1, "E-mailadres"), findsWidgets);
-      expect(_inRow(1, "Yivi"), findsOneWidget);
+      // Under the card, and on the card itself.
+      expect(_inRow(1, "Yivi"), findsNWidgets(2));
       expect(
         find.descendant(
           of: _row(1),

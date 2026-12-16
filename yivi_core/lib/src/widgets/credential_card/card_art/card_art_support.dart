@@ -97,20 +97,12 @@ Color? svgTopColour(String svg) => _topColours.putIfAbsent(svg, () {
 final _topColours = <String, Color?>{};
 
 /// The colours of the Yivi card ([yiviCardColors]): its gradient from [top]
-/// to [bottom], the [facets] down its right side, and its [text] and
-/// [accent].
-typedef YiviCardColours = ({
-  Color top,
-  Color bottom,
-  List<Color> facets,
-  Color text,
-  Color accent,
-});
+/// to [bottom], and its [text] and [accent].
+typedef YiviCardColours = ({Color top, Color bottom, Color text, Color accent});
 
 /// The colours of the Yivi card, the card a credential gets when it has no
 /// design of its own: a deep gradient in the hue of the issuer's logo (grey
-/// when the logo has none), the Yivi facets down the right side in darker
-/// shades of it, white text and a pale accent for the name, labels and
+/// when the logo has none), white text and a pale accent for the name, labels and
 /// issuer. The same in light and dark mode, like the built-in cards.
 ///
 /// [background] is the issuer's own card colour (SD-JWT VC `simple`
@@ -126,7 +118,6 @@ YiviCardColours yiviCardColors(Color? tint, {Color? background}) {
     return (
       top: background,
       bottom: darker(0.06),
-      facets: [darker(0.05), darker(0.08), darker(0.12)],
       text: text,
       accent: text.withValues(alpha: 0.72),
     );
@@ -139,11 +130,6 @@ YiviCardColours yiviCardColors(Color? tint, {Color? background}) {
   return (
     top: shade(saturation, 0.37),
     bottom: shade(saturation, 0.28),
-    facets: [
-      shade(saturation * 0.92, 0.32),
-      shade(saturation * 0.90, 0.29),
-      shade(saturation * 0.88, 0.25),
-    ],
     text: Colors.white,
     accent: shade(min(saturation, 0.5) * 0.6, 0.84),
   );
