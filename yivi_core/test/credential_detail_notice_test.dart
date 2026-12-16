@@ -6,7 +6,8 @@ import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/log_entry.dart";
 import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 import "package:yivi_core/src/screens/data/credential_detail/credential_detail_screen.dart";
-import "package:yivi_core/src/widgets/credential_card/attribute_groups/attribute_value_formatting.dart";
+import "package:yivi_core/src/theme/yivi_palette.dart";
+import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
 import "package:yivi_core/src/widgets/surfaces/card_notice.dart";
 
 import "helpers/credential_factory.dart";
@@ -243,47 +244,92 @@ void main() {
 
   testWidgets("no chips under the title any more", (tester) async {
     await pump(tester, card(expiryDate: _inDays(-3)));
-    expect(find.text("Yivi card"), findsOneWidget); // only the About row
+    expect(find.text("Yivi card"), findsNothing);
+    expect(find.text("Expired"), findsNothing);
   });
 
-  group("the validity in About this card is never tinted", () {
-    for (final (name, make, label) in <(String, Credential Function(), String)>[
-      ("fine", () => card(expiryDate: _inDays(300)), "Valid until"),
-      ("expiring", () => card(expiryDate: _inDays(5)), "Valid until"),
-      ("expired", () => card(expiryDate: _inDays(-3)), "Expired on"),
+  testWidgets("how often it can be shared is in About this card, with a "
+      "button that explains it in a sheet; no word 'verifier'", (tester) async {
+    await pump(tester, card(expiryDate: _inDays(300), left: 6));
+    final about = find.byKey(const Key("credential_detail_about"));
+    expect(
+      find.descendant(of: about, matching: find.text("6 shares left")),
+      findsOneWidget,
+    );
+    expect(find.text("Sharable"), findsNothing);
+    final info = find.byKey(const Key("credential_detail_share_info"));
+    await tester.ensureVisible(info);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(info).shortestSide, greaterThanOrEqualTo(44));
+    await tester.tap(info);
+    await tester.pumpAndSettle();
+    final sheet = find.byKey(const Key("credential_share_sheet"));
+    expect(sheet, findsOneWidget);
+    expect(
+      tester
+          .widget<Text>(find.byKey(const Key("credential_share_sheet_heading")))
+          .data,
+      "Why you can share a number of times",
+    );
+    expect(find.textContaining("erifier"), findsNothing);
+    expect(
+      find.descendant(of: sheet, matching: find.byType(CredentialCardArt)),
+      findsNWidgets(3),
+    );
+  });
+
+  group("the validity heads About this card, never tinted", () {
+    for (final (name, make, says) in <(String, Credential Function(), String)>[
+      ("fine", () => card(expiryDate: _inDays(300)), "Valid until "),
+      ("expiring", () => card(expiryDate: _inDays(5)), "Valid until "),
+      ("expired", () => card(expiryDate: _inDays(-3)), "Expired on "),
       (
         "revoked",
         () => card(expiryDate: _inDays(300), revoked: true),
-        "Status",
+        "Revoked",
       ),
-      ("no end date", () => card(), "Valid until"),
+      ("no end date", () => card(), "No end date"),
     ]) {
       testWidgets(name, (tester) async {
         await pump(tester, make());
-        final row = find.byKey(const Key("credential_detail_validity"));
-        expect(
-          find.descendant(of: row, matching: find.text(label)),
-          findsOneWidget,
-        );
         final value = tester.widget<Text>(
           find.byKey(const Key("credential_detail_validity_value")),
         );
-        final format = tester.widget<Text>(
-          find.byKey(const Key("credential_detail_format_value")),
+        expect(value.data, startsWith(says));
+        // No "x days left" in it.
+        expect(value.data, isNot(contains("days")));
+        final context = tester.element(
+          find.byKey(const Key("credential_detail_validity")),
         );
-        final context = tester.element(row);
-        // In the value colour of the details, under its label.
-        expect(value.style?.color, AttributeColors.of(context).value);
-        final valueRect = tester.getRect(
-          find.byKey(const Key("credential_detail_validity_value")),
-        );
-        final labelRect = tester.getRect(
-          find.descendant(of: row, matching: find.text(label)),
-        );
-        expect(valueRect.left, moreOrLessEquals(labelRect.left, epsilon: 0.5));
-        expect(valueRect.top, greaterThanOrEqualTo(labelRect.bottom));
-        expect(value.style?.color, format.style?.color);
+        expect(value.style?.color, YiviPalette.of(context).text);
       });
     }
+  });
+
+  testWidgets("the technical details are a page of their own: the format "
+      "and the card design; back returns to the card", (tester) async {
+    await pump(tester, card(expiryDate: _inDays(300)));
+    expect(find.byKey(const Key("credential_detail_format")), findsNothing);
+    final row = find.byKey(const Key("credential_detail_technical"));
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key("credential_technical_details_page")),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key("credential_detail_format_value")),
+      findsOneWidget,
+    );
+    expect(find.text("Yivi card"), findsOneWidget);
+    await tester.tap(find.byKey(const Key("irma_app_bar_leading")).last);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key("credential_technical_details_page")),
+      findsNothing,
+    );
+    expect(find.byKey(const Key("credential_detail_about")), findsOneWidget);
   });
 }

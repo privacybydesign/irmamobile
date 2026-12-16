@@ -190,11 +190,8 @@
   },
   "credential": {
     "no_data": "No data",
-    "valid_until": "Valid until",
     "indefinite_validity": "Indefinite",
     "date_at_time": "{date} at {time}",
-    "sharable": "Sharable",
-    "sharable_count": "{count} times left",
     "sharable_unlimited": "Unlimited",
     "options": {
       "title": "Options",
@@ -1361,10 +1358,8 @@
       "activity_empty": "No activity for this card yet",
       "siblings": "Your {count} cards of this type",
       "valid_until": "Valid until {date}",
-      "sharable_explanation": "Each share uses a fresh copy, so verifiers cannot link your shares to each other.",
       "format": "Format",
       "card_design": "Card design",
-      "added": "Added",
       "added_to_yivi": "Added to Yivi",
       "never_shared": "Never shared yet",
       "last_time": "last {when}",
@@ -1378,8 +1373,22 @@
       "with_parties-2": "with {count} parties",
       "about": "About this card",
       "no_end_date": "No end date",
-      "status": "Status",
-      "expired_on_label": "Expired on"
+      "expired_on": "Expired on {date}",
+      "added_on": "Added on {date}",
+      "shares_left-0": "No shares left",
+      "shares_left-1": "1 share left",
+      "shares_left-2": "{count} shares left",
+      "share_info": "About sharing with copies",
+      "technical_details": "Technical details",
+      "share_sheet": {
+        "title": "Why you can share a number of times",
+        "point_1_title": "A new copy every time",
+        "point_1_text": "When you share, the app hands over a copy of your card. You use that copy only once.",
+        "point_2_title": "So nobody can follow you",
+        "point_2_text": "No two copies are the same. Shops and websites cannot work together to keep track of where you used this card.",
+        "point_3_title": "Run out? Get the card again",
+        "point_3_text": "When your copies run out, you get the card again from {issuer} and can share once more."
+      }
     },
     "title": "Your data",
     "count-0": "{count} cards",

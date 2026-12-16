@@ -190,11 +190,8 @@
   },
   "credential": {
     "no_data": "Geen gegevens",
-    "valid_until": "Geldig tot",
     "indefinite_validity": "Onbepaalde tijd",
     "date_at_time": "{date} om {time}",
-    "sharable": "Deelbaar",
-    "sharable_count": "Nog {count} keer",
     "sharable_unlimited": "Onbeperkt",
     "options": {
       "title": "Opties",
@@ -1361,10 +1358,8 @@
       "activity_empty": "Nog geen activiteit voor dit kaartje",
       "siblings": "Je {count} kaartjes van dit type",
       "valid_until": "Geldig tot {date}",
-      "sharable_explanation": "Bij elke keer delen wordt een nieuwe kopie gebruikt, zodat verifiers je deelacties niet aan elkaar kunnen koppelen.",
       "format": "Formaat",
       "card_design": "Kaartontwerp",
-      "added": "Toegevoegd",
       "added_to_yivi": "Toegevoegd aan Yivi",
       "never_shared": "Nog nooit gedeeld",
       "last_time": "het laatst {when}",
@@ -1378,8 +1373,22 @@
       "with_parties-2": "met {count} partijen",
       "about": "Over dit kaartje",
       "no_end_date": "Geen einddatum",
-      "status": "Status",
-      "expired_on_label": "Verlopen op"
+      "expired_on": "Verlopen op {date}",
+      "added_on": "Toegevoegd op {date}",
+      "shares_left-0": "Niet meer te delen",
+      "shares_left-1": "Nog 1 keer te delen",
+      "shares_left-2": "Nog {count} keer te delen",
+      "share_info": "Uitleg over delen met kopieën",
+      "technical_details": "Technische details",
+      "share_sheet": {
+        "title": "Waarom je een aantal keer kunt delen",
+        "point_1_title": "Elke keer een nieuwe kopie",
+        "point_1_text": "Als je deelt, geeft de app een kopie van je kaartje af. Die kopie gebruik je maar één keer.",
+        "point_2_title": "Zo kan niemand je volgen",
+        "point_2_text": "Geen twee kopieën zijn hetzelfde. Winkels en websites kunnen daardoor niet samen bijhouden waar je dit kaartje hebt gebruikt.",
+        "point_3_title": "Op? Haal het kaartje opnieuw op",
+        "point_3_text": "Zijn je kopieën op, dan haal je het kaartje opnieuw op bij {issuer} en kun je weer delen."
+      }
     },
     "title": "Je gegevens",
     "count-0": "{count} kaartjes",

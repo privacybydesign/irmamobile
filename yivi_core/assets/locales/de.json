@@ -190,11 +190,8 @@
   },
   "credential": {
     "no_data": "Keine Daten vorhanden",
-    "valid_until": "Gültig bis",
     "indefinite_validity": "Unbestimmt",
     "date_at_time": "{date} um {time}",
-    "sharable": "Teilbar",
-    "sharable_count": "Noch {count} Mal",
     "sharable_unlimited": "Unbegrenzt",
     "options": {
       "title": "Optionen",
@@ -1361,10 +1358,8 @@
       "activity_empty": "Noch keine Aktivität für diese Karte",
       "siblings": "Deine {count} Karten dieses Typs",
       "valid_until": "Gültig bis {date}",
-      "sharable_explanation": "Bei jedem Teilen wird eine neue Kopie verwendet, damit Prüfer deine Weitergaben nicht miteinander verknüpfen können.",
       "format": "Format",
       "card_design": "Kartendesign",
-      "added": "Hinzugefügt",
       "added_to_yivi": "Zu Yivi hinzugefügt",
       "never_shared": "Noch nie geteilt",
       "last_time": "zuletzt {when}",
@@ -1378,8 +1373,22 @@
       "with_parties-2": "mit {count} Parteien",
       "about": "Über diese Karte",
       "no_end_date": "Kein Enddatum",
-      "status": "Status",
-      "expired_on_label": "Abgelaufen am"
+      "expired_on": "Abgelaufen am {date}",
+      "added_on": "Hinzugefügt am {date}",
+      "shares_left-0": "Nicht mehr teilbar",
+      "shares_left-1": "Noch 1 Mal teilbar",
+      "shares_left-2": "Noch {count} Mal teilbar",
+      "share_info": "Erklärung zum Teilen mit Kopien",
+      "technical_details": "Technische Details",
+      "share_sheet": {
+        "title": "Warum du eine bestimmte Anzahl Male teilen kannst",
+        "point_1_title": "Jedes Mal eine neue Kopie",
+        "point_1_text": "Wenn du teilst, gibt die App eine Kopie deiner Karte ab. Diese Kopie verwendest du nur ein Mal.",
+        "point_2_title": "So kann dir niemand folgen",
+        "point_2_text": "Keine zwei Kopien sind gleich. Geschäfte und Websites können deshalb nicht gemeinsam nachverfolgen, wo du diese Karte verwendet hast.",
+        "point_3_title": "Aufgebraucht? Ruf die Karte erneut ab",
+        "point_3_text": "Sind deine Kopien aufgebraucht, rufst du die Karte erneut bei {issuer} ab und kannst wieder teilen."
+      }
     },
     "title": "Deine Daten",
     "count-0": "{count} Karten",

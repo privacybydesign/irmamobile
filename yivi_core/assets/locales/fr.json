@@ -190,11 +190,8 @@
   },
   "credential": {
     "no_data": "Aucune donnée",
-    "valid_until": "Valable jusqu'au",
     "indefinite_validity": "Illimitée",
     "date_at_time": "{date} à {time}",
-    "sharable": "Partageable",
-    "sharable_count": "{count} partages restants",
     "sharable_unlimited": "Illimité",
     "options": {
       "title": "Options",
@@ -1361,10 +1358,8 @@
       "activity_empty": "Pas encore d'activité pour cette carte",
       "siblings": "Vos {count} cartes de ce type",
       "valid_until": "Valable jusqu'au {date}",
-      "sharable_explanation": "Chaque partage utilise une nouvelle copie, pour que les vérificateurs ne puissent pas relier vos partages entre eux.",
       "format": "Format",
       "card_design": "Design de la carte",
-      "added": "Ajoutée",
       "added_to_yivi": "Ajoutée à Yivi",
       "never_shared": "Jamais partagée",
       "last_time": "dernière fois {when}",
@@ -1378,8 +1373,22 @@
       "with_parties-2": "avec {count} parties",
       "about": "À propos de cette carte",
       "no_end_date": "Pas de date de fin",
-      "status": "Statut",
-      "expired_on_label": "Expirée le"
+      "expired_on": "Expirée le {date}",
+      "added_on": "Ajoutée le {date}",
+      "shares_left-0": "Plus aucun partage",
+      "shares_left-1": "Encore 1 partage",
+      "shares_left-2": "Encore {count} partages",
+      "share_info": "Explication du partage par copies",
+      "technical_details": "Détails techniques",
+      "share_sheet": {
+        "title": "Pourquoi vous pouvez partager un certain nombre de fois",
+        "point_1_title": "Une nouvelle copie à chaque fois",
+        "point_1_text": "Quand vous partagez, l'appli remet une copie de votre carte. Cette copie ne sert qu'une seule fois.",
+        "point_2_title": "Ainsi, personne ne peut vous suivre",
+        "point_2_text": "Aucune copie n'est identique à une autre. Les boutiques et les sites web ne peuvent donc pas suivre ensemble où vous avez utilisé cette carte.",
+        "point_3_title": "Épuisées ? Obtenez à nouveau la carte",
+        "point_3_text": "Quand vos copies sont épuisées, vous obtenez à nouveau la carte auprès de {issuer} et pouvez partager de nouveau."
+      }
     },
     "title": "Vos données",
     "count-0": "{count} carte",

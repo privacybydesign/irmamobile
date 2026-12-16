@@ -18,7 +18,6 @@ import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/bars/compact_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/credential_card/attribute_groups/attribute_group.dart";
-import "../../../widgets/credential_card/attribute_groups/attribute_value_formatting.dart";
 import "../../../widgets/credential_card/attribute_list/pinned_path.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/credential_card/card_attribute_list.dart";
@@ -41,6 +40,7 @@ import "../card_transition/card_transition_layer.dart";
 import "../card_transition/open_card.dart";
 import "../wallet/wallet_detail_scaffold.dart";
 import "card_activity_section.dart";
+import "credential_about.dart";
 
 /// The widest the card and its details are: any wider, on a tablet or a
 /// phone held sideways, and they would stretch. The card transition lands
@@ -411,9 +411,6 @@ class _Details extends ConsumerWidget {
       issueUrl: credential.issueUrl,
       deprecated: credential.deprecated,
     );
-    final format = _formatLabel(credential);
-    final source = _sourceLabel(context, credential);
-    final issued = credential.issuedAt;
     final canReobtain = (credential.issueUrl ?? "").isNotEmpty;
     final notice = _notice(context, status, lang);
     final canDelete = credential.credentialInstanceIds.isNotEmpty;
@@ -554,64 +551,18 @@ class _Details extends ConsumerWidget {
             ),
           ),
         ),
-        if (sharable != null) ...[
-          heading("credential.sharable"),
-          SurfaceCard(
-            clipBehavior: Clip.antiAlias,
-            padding: const EdgeInsets.all(YiviSpace.x16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: YiviSpace.x8,
-              children: [
-                Text(
-                  context.tr("credential.sharable_count", {
-                    "count": "$sharable",
-                  }),
-                  // As the values in the details above.
-                  style: attributeValueStyle(
-                    context,
-                    AttributeColors.of(context).value,
-                  ),
-                ),
-                Text(
-                  context.tr("wallet.detail.sharable_explanation"),
-                  style: palette.caption.copyWith(color: palette.secondaryText),
-                ),
-              ],
-            ),
-          ),
-        ],
         // Its summary line right under it, as a subtitle; the section
         // keeps the usual gap itself when there is none.
         heading("wallet.detail.activity", below: 2),
         CardActivitySection(credential: credential),
-        // About this card, as the details above: a label over its value in
-        // a card of its own.
+        // About this card: its validity, how often it can still be shared,
+        // and the way to the technical details, as one card.
         heading("wallet.detail.about"),
-        SurfaceCard(
+        CredentialAboutCard(
           key: const Key("credential_detail_about"),
-          padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _validityFact(context, status, lang),
-              if (issued != null)
-                _AboutFact(
-                  label: context.tr("wallet.detail.added"),
-                  value: printableDate(issued, lang),
-                ),
-              _AboutFact(
-                key: const Key("credential_detail_format"),
-                valueKey: const Key("credential_detail_format_value"),
-                label: context.tr("wallet.detail.format"),
-                value: format,
-              ),
-              _AboutFact(
-                label: context.tr("wallet.detail.card_design"),
-                value: source,
-              ),
-            ],
-          ),
+          credential: credential,
+          status: status,
+          sharesLeft: sharable,
         ),
         const SizedBox(height: YiviSpace.x24),
         // A card with a notice gets it again from the notice.
@@ -725,36 +676,6 @@ class _Details extends ConsumerWidget {
     );
   }
 
-  /// The first row of About this card: until when it is valid, since when
-  /// it is expired, or that it is revoked. Never tinted: the notice says
-  /// what is wrong.
-  Widget _validityFact(
-    BuildContext context,
-    CredentialCardStatus status,
-    String lang,
-  ) {
-    final expiry = status.expiryDate?.dateTime;
-    final (String label, String value) = status.revoked
-        ? (context.tr("wallet.detail.status"), context.tr("credential.revoked"))
-        : status.timeExpireState == ExpireState.expired && expiry != null
-        ? (
-            context.tr("wallet.detail.expired_on_label"),
-            printableDate(expiry, lang),
-          )
-        : (
-            context.tr("credential.valid_until"),
-            expiry == null
-                ? context.tr("wallet.detail.no_end_date")
-                : printableDate(expiry, lang),
-          );
-    return _AboutFact(
-      key: const Key("credential_detail_validity"),
-      valueKey: const Key("credential_detail_validity_value"),
-      label: label,
-      value: value,
-    );
-  }
-
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
     // Shown on the Data tab, once this page has closed.
     final toast = appToastFor(context, overTabBar: true);
@@ -768,67 +689,6 @@ class _Details extends ConsumerWidget {
     onDeleted();
     toast(message);
   }
-}
-
-/// A fact in About this card, as a field in the details: its label over its
-/// value, at least 44 high.
-class _AboutFact extends StatelessWidget {
-  final String label;
-  final String value;
-  final Key? valueKey;
-
-  const _AboutFact({
-    super.key,
-    required this.label,
-    required this.value,
-    this.valueKey,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: YiviSpace.minTap),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: YiviSpace.x8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          spacing: YiviSpace.x2,
-          children: [
-            Text(label, style: attributeLabelStyle(context)),
-            Text(
-              value,
-              key: valueKey,
-              style: attributeValueStyle(
-                context,
-                AttributeColors.of(context).value,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-String _formatLabel(Credential c) {
-  final formats = c.credentialInstanceIds.keys.toSet();
-  return [
-    if (formats.contains(CredentialFormat.idemix)) "Yivi (idemix)",
-    if (formats.contains(CredentialFormat.sdjwtvc)) "SD-JWT VC",
-    if (formats.contains(CredentialFormat.sdjwtVcdm)) "SD-JWT VCDM",
-    if (formats.contains(CredentialFormat.msoMdoc)) "mdoc",
-  ].join(", ");
-}
-
-String _sourceLabel(BuildContext context, Credential c) {
-  final display = c.display;
-  final key = (display?.svgTemplates.isNotEmpty ?? false)
-      ? "credential_card.source.issuer_design"
-      : (display?.backgroundColor != null || display?.backgroundImage != null)
-      ? "credential_card.source.issuer_colours"
-      : "credential_card.source.yivi";
-  return context.tr(key);
 }
 
 /// Brings the field a search found the card by into view: once its route

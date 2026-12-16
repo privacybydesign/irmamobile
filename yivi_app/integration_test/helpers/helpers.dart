@@ -834,11 +834,15 @@ Future<void> evaluateCredentialCard(
         }
       }
       if (instancesRemaining != null) {
-        // The "Sharable" section.
+        // How often it can still be shared, in About this card.
         expect(
           find.descendant(
             of: rootFinder,
-            matching: find.text("$instancesRemaining times left"),
+            matching: find.text(
+              instancesRemaining == 1
+                  ? "1 share left"
+                  : "$instancesRemaining shares left",
+            ),
           ),
           findsOneWidget,
         );
