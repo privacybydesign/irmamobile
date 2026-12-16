@@ -212,10 +212,30 @@ void main() {
       expect(seen.url.toString(), "$_production/api/age-verification-config");
     });
 
-    test("200 is on, 404 is off", () async {
-      expect(await ask((_) async => http.Response("", 200)), isTrue);
+    test("200 with enabled true is on, 404 is off", () async {
+      expect(
+        await ask((_) async => http.Response('{"enabled": true}', 200)),
+        isTrue,
+      );
       expect(await ask((_) async => http.Response("", 404)), isFalse);
     });
+
+    test(
+      "any other 200 is off, like the web page of an issuer without the route",
+      () async {
+        expect(
+          await ask(
+            (_) async => http.Response("<!doctype html><html></html>", 200),
+          ),
+          isFalse,
+        );
+        expect(await ask((_) async => http.Response("", 200)), isFalse);
+        expect(
+          await ask((_) async => http.Response('{"enabled": false}', 200)),
+          isFalse,
+        );
+      },
+    );
 
     test("anything else is unknown, so the remembered answer stays", () async {
       expect(await ask((_) async => http.Response("", 500)), isNull);
