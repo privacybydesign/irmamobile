@@ -1,3 +1,4 @@
+import "package:flutter_svg/flutter_svg.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:go_router/go_router.dart";
 import "package:local_auth/local_auth.dart";
@@ -13,6 +14,7 @@ import "package:yivi_core/src/screens/enrollment/pin/enrollment_pin_page.dart";
 import "package:yivi_core/src/screens/enrollment/terms/enrollment_terms_screen.dart";
 import "package:yivi_core/src/screens/enrollment/welcome/welcome_screen.dart";
 import "package:yivi_core/src/screens/enrollment/widgets/enrollment_actions.dart";
+import "package:yivi_core/src/screens/enrollment/widgets/enrollment_pictures.dart";
 import "package:yivi_core/src/screens/pin/pin_entry.dart";
 import "package:yivi_core/src/screens/pin/providers/biometric_provider.dart";
 import "package:yivi_core/src/widgets/sheet/sheet.dart";
@@ -272,20 +274,28 @@ void main() {
     );
   });
 
-  testWidgets("Help improve Yivi?: the icon and the text in the middle", (
-    tester,
-  ) async {
+  testWidgets("Help improve Yivi?: the text in the middle, the picture "
+      "over it", (tester) async {
     await pumpEnrollment(tester);
     await tapVisible(tester, start);
     await tapVisible(tester, accept);
     final top = tester.getRect(find.byKey(const Key("enrollment_bar"))).bottom;
     final bottom = tester.getRect(share).top;
-    final group = tester
-        .getRect(find.byIcon(Icons.bug_report_outlined))
-        .expandToInclude(
-          tester.getRect(find.text("You can change this later in Settings.")),
-        );
+    final picture = find.byKey(const Key("enrollment_error_reports_picture"));
+    // The picture's own place in the layout; it is drawn a little higher.
+    final placed = tester.getRect(picture);
+    final group = placed.expandToInclude(
+      tester.getRect(find.text("You can change this later in Settings.")),
+    );
     expect(group.center.dy, closeTo((top + bottom) / 2, 24));
+    expect(
+      tester
+          .getRect(
+            find.descendant(of: picture, matching: find.byType(SvgPicture)),
+          )
+          .top,
+      placed.top - EnrollmentPictureView.lift,
+    );
   });
 
   testWidgets("the PIN goes into the lock: setting up, then done, and "

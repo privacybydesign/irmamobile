@@ -7,12 +7,12 @@ import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/sheet/sheet.dart";
-import "../../../widgets/surfaces/icon_square.dart";
 import "../../../widgets/surfaces/inset_group.dart";
 import "../../../widgets/surfaces/list_row.dart";
 import "../../../widgets/text/section_header.dart";
 import "../widgets/enrollment_actions.dart";
 import "../widgets/enrollment_page.dart";
+import "../widgets/enrollment_pictures.dart";
 import "../widgets/enrollment_point_row.dart";
 import "../widgets/enrollment_sheet_hero.dart";
 
@@ -37,15 +37,12 @@ class EnrollmentTermsScreen extends ConsumerWidget {
           ? CrossAxisAlignment.start
           : CrossAxisAlignment.center,
       children: [
-        ExcludeSemantics(
-          child: IconSquare(
-            icon: Icons.description_outlined,
-            fill: palette.surface,
-            ink: palette.link,
-            size: 72,
-            iconSize: 38,
-            radius: 18,
-          ),
+        EnrollmentPictureView(
+          key: const Key("enrollment_terms_picture"),
+          picture: EnrollmentPicture.terms,
+          width: EnrollmentPictureView.pageWidth(context),
+          // Upright only the picture sits higher, not the text.
+          raised: !sideways,
         ),
         const SizedBox(height: YiviSpace.x16),
         EnrollmentTitle("enrollment.terms.title", textAlign: align),
@@ -201,9 +198,9 @@ class _LegalSheet extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           EnrollmentSheetHero(
-            icon: terms
-                ? Icons.description_outlined
-                : Icons.verified_user_outlined,
+            picture: terms
+                ? EnrollmentPicture.terms
+                : EnrollmentPicture.privacy,
           ),
           // Under the hero: its own room is enough.
           SectionHeader(

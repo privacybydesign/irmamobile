@@ -2,18 +2,19 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
-import "../../../util/adaptive_layout.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/surfaces/inset_group.dart";
 import "../widgets/enrollment_actions.dart";
 import "../widgets/enrollment_page.dart";
+import "../widgets/enrollment_pictures.dart";
 import "../widgets/enrollment_point_row.dart";
 import "../widgets/enrollment_tile_page.dart";
 
-/// Error reports, "Help improve Yivi?": whether the app may send error reports and
-/// now and then its status, in the layout of the Face ID step, with what is
-/// sent in short on the page itself. Don't share and Share reports are equal
-/// answers ([actions]); either can be changed later in Settings.
+/// Error reports, "Help improve Yivi?": whether the app may send error
+/// reports and now and then its status, in the layout of the Face ID step
+/// with its own picture in the tile's place, and what is sent in short on
+/// the page itself. Don't share and Share reports are equal answers
+/// ([actions]); either can be changed later in Settings.
 class EnrollmentErrorReportsScreen extends StatelessWidget {
   final EnrollmentStepActions actions;
 
@@ -40,7 +41,6 @@ class EnrollmentErrorReportsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final tablet = isTabletWindow(context);
     final sideways = enrollmentSideways(context);
     final align = sideways ? TextAlign.start : TextAlign.center;
 
@@ -70,11 +70,12 @@ class EnrollmentErrorReportsScreen extends StatelessWidget {
       ],
     );
     return EnrollmentTilePage(
-      tile: EnrollmentTilePage.square(
-        context,
-        icon: Icons.bug_report_outlined,
-        ink: palette.link,
-        iconSize: tablet ? 88 : 68,
+      tile: EnrollmentPictureView(
+        key: const Key("enrollment_error_reports_picture"),
+        picture: EnrollmentPicture.errorReports,
+        width: EnrollmentPictureView.largeWidth(context),
+        // Upright only the picture sits higher, not the text.
+        raised: !sideways,
       ),
       text: text,
       buttons: SizedBox(
