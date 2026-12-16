@@ -719,7 +719,6 @@ void main() {
         organisation: _org(),
       );
       expect(find.text(t("more_tab.need_help")), findsOneWidget);
-      expect(find.text(t("error.button_send_to_irma")), findsNothing);
       expect(
         find.text(t("error.types.unknown_body", {"org": "Stichting CIS"})),
         findsOneWidget,

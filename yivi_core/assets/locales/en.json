@@ -407,18 +407,16 @@
     }
   },
   "error": {
-    "button_send_report": "Send the technical details to Yivi",
-    "report_sent": "The technical details were sent to Yivi. Thank you!",
+    "button_send_report": "Send to Yivi",
+    "report_sent": "Sent. Thank you!",
     "title": "Sorry, something went wrong",
     "blocked_title": "App blocked",
     "button_ok": "OK",
-    "button_send_to_irma": "Send this message to Yivi",
     "button_show_error": "Show technical details",
     "button_retry": "Try again",
     "button_back": "Go back",
     "button_reset": "Start all over",
     "details_title": "Error message",
-    "report": "If this happens again, please inform the Yivi team.",
     "show_sensitive_data": "Show sensitive data",
     "types": {
       "yivi": "Something went wrong in Yivi",
@@ -437,7 +435,14 @@
     },
     "expired_title": "Session expired",
     "no_internet_title": "No internet connection",
-    "button_hide_error": "Hide technical details"
+    "ask_title": "Will you help us fix this?",
+    "ask_text": "Send the technical details of this error to Yivi. Never your data, not what you share and not with whom.",
+    "always_title": "Send automatically from now on",
+    "always_text": "Error reports, and now and then whether the app works. You can change this in Settings.",
+    "technical_details": "Technical details",
+    "copy": "Copy",
+    "copied": "Copied",
+    "button_send_to_irma": "Send this message to Yivi"
   },
   "need_help": {
     "the_organisation": "the organization",
@@ -896,7 +901,7 @@
   "settings": {
     "title": "Settings",
     "report_errors": "Error and app status reporting",
-    "report_errors_explanation": "By enabling error and app status reporting you are helping us improve the user experience.",
+    "report_errors_explanation": "This helps us improve Yivi. Yivi never gets your data, not what you share and not with whom.",
     "card_movement": "Card movement",
     "card_movement_explanation": "Cards move from one place to the next, for example when you share or add one. Off, they simply appear where they belong.",
     "enable_screenshots": "Enable screenshots",

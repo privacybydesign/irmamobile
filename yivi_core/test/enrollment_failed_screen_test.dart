@@ -60,7 +60,8 @@ void main() {
     expect(find.text("Something went wrong."), findsNothing);
 
     await tester.tap(find.byKey(const Key("error_details_toggle")));
-    await settle(tester);
+    // The details come up in a sheet.
+    await tester.pumpAndSettle();
     expect(find.text(error.toString()), findsOneWidget);
   });
 

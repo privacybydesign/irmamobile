@@ -25,6 +25,10 @@ class StatusBody extends StatelessWidget {
   /// Overrides the disc colour that [tone] picks, e.g. white behind a logo.
   final Color? discColor;
 
+  /// In the disc's place, without a disc around it: a picture that is its
+  /// own shape (an error's badge).
+  final Widget? art;
+
   /// Shown under the note, e.g. a link or a technical details block.
   final Widget? footer;
 
@@ -37,21 +41,25 @@ class StatusBody extends StatelessWidget {
     this.picture,
     this.tone = YiviTone.neutral,
     this.discColor,
+    this.art,
     this.footer,
   });
 
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final hasDisc = icon != null || picture != null;
-    final disc = hasDisc
-        ? _Disc(
-            tone: tone,
-            color: discColor,
-            child:
-                picture ?? Icon(icon, size: 64, color: palette.tone(tone).$2),
-          )
-        : null;
+    final hasDisc = icon != null || picture != null || art != null;
+    final disc =
+        art ??
+        (hasDisc
+            ? _Disc(
+                tone: tone,
+                color: discColor,
+                child:
+                    picture ??
+                    Icon(icon, size: 64, color: palette.tone(tone).$2),
+              )
+            : null);
 
     return LayoutBuilder(
       builder: (context, constraints) {

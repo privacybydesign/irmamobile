@@ -407,18 +407,16 @@
     }
   },
   "error": {
-    "button_send_report": "Stuur technische details naar Yivi",
-    "report_sent": "De technische details zijn naar Yivi gestuurd. Bedankt!",
+    "button_send_report": "Stuur naar Yivi",
+    "report_sent": "Verstuurd. Bedankt!",
     "title": "Sorry, er gaat iets fout",
     "blocked_title": "App geblokkeerd",
     "button_ok": "OK",
-    "button_send_to_irma": "Stuur deze melding naar Yivi",
     "button_show_error": "Toon technische details",
     "button_retry": "Probeer opnieuw",
     "button_back": "Ga terug",
     "button_reset": "Begin opnieuw",
     "details_title": "Foutmelding",
-    "report": "Als het fout blijft gaan, laat het dan aan ons weten.",
     "show_sensitive_data": "Toon gevoeldige data",
     "types": {
       "yivi": "Er ging iets mis in Yivi",
@@ -437,7 +435,14 @@
     },
     "expired_title": "Sessie verlopen",
     "no_internet_title": "Geen internetverbinding",
-    "button_hide_error": "Verberg technische details"
+    "ask_title": "Help je ons dit op te lossen?",
+    "ask_text": "Stuur de technische details van deze fout naar Yivi. Nooit je gegevens, niet wat je deelt en niet met wie.",
+    "always_title": "Voortaan automatisch sturen",
+    "always_text": "Foutmeldingen, en af en toe of de app werkt. Wijzigen kan in Instellingen.",
+    "technical_details": "Technische details",
+    "copy": "Kopieer",
+    "copied": "Gekopieerd",
+    "button_send_to_irma": "Stuur deze melding naar Yivi"
   },
   "need_help": {
     "the_organisation": "de organisatie",
@@ -896,7 +901,7 @@
   "settings": {
     "title": "Instellingen",
     "report_errors": "Foutmeldingen en app status delen",
-    "report_errors_explanation": "Door deze informatie te delen help je ons de gebruikservaring te verbeteren.",
+    "report_errors_explanation": "Zo kunnen we Yivi verbeteren. Yivi krijgt nooit je gegevens, niet wat je deelt en niet met wie.",
     "card_movement": "Kaartjes bewegen",
     "card_movement_explanation": "Kaartjes bewegen van de ene plek naar de andere, bijvoorbeeld als je ze deelt of toevoegt. Uit staan ze meteen op hun plek.",
     "enable_screenshots": "Screenshots toestaan",

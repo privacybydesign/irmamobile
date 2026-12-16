@@ -55,7 +55,7 @@ void main() {
       // The explanation sits in the row, under the label.
       final label = tester.getRect(find.text("Error and app status reporting"));
       final explanation = tester.getRect(
-        find.textContaining("By enabling error and app status reporting"),
+        find.textContaining("Yivi never gets your data"),
       );
       expect(explanation.top, greaterThan(label.top));
       expect(explanation.left, label.left);

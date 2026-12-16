@@ -311,11 +311,13 @@ class _RoundEdgePainter extends CustomPainter {
   bool shouldRepaint(_RoundEdgePainter old) => false;
 }
 
-enum PillStyle { outlined, text, neutral, danger, dangerFilled }
+enum PillStyle { outlined, text, tinted, neutral, danger, dangerFilled }
 
 /// Secondary pill buttons:
 /// - [PillStyle.outlined]: a secondary action on its own.
 /// - [PillStyle.text]: Cancel, back out or "not now", next to a primary.
+/// - [PillStyle.tinted]: an offer inside a card, in the link colour on its
+///   tint ("Send to Yivi" on an error).
 /// - [PillStyle.neutral]: a filled neutral action ("Log out", "Reobtain"):
 ///   dark grey with a white label, in both themes.
 /// - [PillStyle.danger]: red text that starts a destructive action.
@@ -361,7 +363,12 @@ class PillButton extends StatelessWidget {
         palette.buttonInk,
         BorderSide(color: palette.buttonInk, width: 1.5),
       ),
-      PillStyle.text => (Colors.transparent, palette.buttonInk, BorderSide.none),
+      PillStyle.text => (
+        Colors.transparent,
+        palette.buttonInk,
+        BorderSide.none,
+      ),
+      PillStyle.tinted => (palette.tint, palette.link, BorderSide.none),
       // The light theme's colours in dark mode too.
       PillStyle.neutral => (
         YiviPalette.light.buttonInk,

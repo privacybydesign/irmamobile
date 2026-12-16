@@ -1,3 +1,5 @@
+import "package:cupertino_ui/cupertino_ui.dart" show CupertinoSwitch;
+import "package:flutter/services.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:streaming_shared_preferences/streaming_shared_preferences.dart";
@@ -101,9 +103,8 @@ void main() {
       expect(stored, Appearance.dark);
     });
 
-    testWidgets("error: heading, message, note, and details in place", (
-      tester,
-    ) async {
+    testWidgets("error: the badge, heading, message, and the details in a "
+        "sheet with a button that copies them", (tester) async {
       await pump(
         tester,
         ErrorScreen(
@@ -112,15 +113,79 @@ void main() {
         ),
       );
 
+      expect(find.byKey(const Key("error_badge")), findsOneWidget);
       expect(find.text("Sorry, something went wrong"), findsOneWidget);
       expect(find.text("Something went wrong."), findsOneWidget);
-      expect(find.textContaining("inform the Yivi team"), findsOneWidget);
       expect(find.byKey(const Key("error_details")), findsNothing);
 
       await tester.tap(find.byKey(const Key("error_details_toggle")));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key("error_details")), findsOneWidget);
       expect(find.text("SessionError: transport (status 502)"), findsOneWidget);
+
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == "Clipboard.setData") {
+            copied = (call.arguments as Map)["text"] as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      expect(find.text("Copy"), findsOneWidget);
+      await tester.tap(find.byKey(const Key("error_details_copy")));
+      await tester.pumpAndSettle();
+      expect(copied, "SessionError: transport (status 502)");
+      expect(find.text("Copied"), findsOneWidget);
+    });
+
+    testWidgets("error: the ask to send the report; sent, the offer to send "
+        "automatically from now on, which is the setting", (tester) async {
+      await pump(
+        tester,
+        ErrorScreen(onTapClose: () {}, details: "SessionError: transport"),
+      );
+      expect(find.byKey(const Key("error_report_ask")), findsOneWidget);
+      expect(find.text("Will you help us fix this?"), findsOneWidget);
+      expect(find.byKey(const Key("error_report_always")), findsNothing);
+
+      await tester.tap(find.byKey(const Key("error_send_report_link")));
+      // Without a Sentry DSN, reportError hands the report to Flutter.
+      expect(tester.takeException(), "SessionError: transport");
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key("error_report_ask")), findsNothing);
+      expect(find.text("Sent. Thank you!"), findsOneWidget);
+
+      final always = find.byKey(const Key("error_report_always"));
+      expect(tester.widget<CupertinoSwitch>(always).value, isFalse);
+      await tester.tap(always);
+      final stored = await tester.runAsync(
+        () => repo.preferences.reportErrors.stream.firstWhere((on) => on),
+      );
+      expect(stored, isTrue);
+      await tester.pumpAndSettle();
+      expect(tester.widget<CupertinoSwitch>(always).value, isTrue);
+    });
+
+    testWidgets("error with automatic reports on: sending is still offered, "
+        "without the switch after", (tester) async {
+      await tester.runAsync(() => repo.preferences.reportErrors.set(true));
+      await pump(
+        tester,
+        ErrorScreen(onTapClose: () {}, details: "SessionError: transport"),
+      );
+      await tester.tap(find.byKey(const Key("error_send_report_link")));
+      expect(tester.takeException(), "SessionError: transport");
+      await tester.pumpAndSettle();
+      expect(find.text("Sent. Thank you!"), findsOneWidget);
+      expect(find.byKey(const Key("error_report_always")), findsNothing);
     });
 
     testWidgets("expired session: its own heading", (tester) async {

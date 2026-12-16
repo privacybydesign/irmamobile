@@ -407,18 +407,16 @@
     }
   },
   "error": {
-    "button_send_report": "Envoyer les détails techniques à Yivi",
-    "report_sent": "Les détails techniques ont été envoyés à Yivi. Merci !",
+    "button_send_report": "Envoyer à Yivi",
+    "report_sent": "Envoyé. Merci !",
     "title": "Désolé, une erreur s'est produite",
     "blocked_title": "Appli bloquée",
     "button_ok": "OK",
-    "button_send_to_irma": "Envoyer ce message à Yivi",
     "button_show_error": "Afficher les détails techniques",
     "button_retry": "Réessayer",
     "button_back": "Retour",
     "button_reset": "Tout recommencer",
     "details_title": "Message d'erreur",
-    "report": "Si cela se reproduit, veuillez en informer l'équipe Yivi.",
     "show_sensitive_data": "Afficher les données sensibles",
     "types": {
       "yivi": "Une erreur s'est produite dans Yivi",
@@ -437,7 +435,14 @@
     },
     "expired_title": "Session expirée",
     "no_internet_title": "Pas de connexion Internet",
-    "button_hide_error": "Masquer les détails techniques"
+    "ask_title": "Nous aidez-vous à résoudre ce problème ?",
+    "ask_text": "Envoyez les détails techniques de cette erreur à Yivi. Jamais vos données, ni ce que vous partagez, ni avec qui.",
+    "always_title": "Envoyer automatiquement désormais",
+    "always_text": "Les rapports d'erreur et, de temps en temps, si l'appli fonctionne. Modifiable dans les Paramètres.",
+    "technical_details": "Détails techniques",
+    "copy": "Copier",
+    "copied": "Copié",
+    "button_send_to_irma": "Envoyer ce message à Yivi"
   },
   "need_help": {
     "the_organisation": "l'organisation",
@@ -896,7 +901,7 @@
   "settings": {
     "title": "Paramètres",
     "report_errors": "Signalement des erreurs et de l'état de l'appli",
-    "report_errors_explanation": "En activant le signalement des erreurs et de l'état de l'appli, vous nous aidez à améliorer l'expérience utilisateur.",
+    "report_errors_explanation": "Cela nous aide à améliorer Yivi. Yivi ne reçoit jamais vos données, ni ce que vous partagez, ni avec qui.",
     "card_movement": "Mouvement des cartes",
     "card_movement_explanation": "Les cartes se déplacent d’un endroit à l’autre, par exemple quand vous les partagez ou les ajoutez. Désactivé, elles apparaissent directement à leur place.",
     "enable_screenshots": "Autoriser les captures d'écran",

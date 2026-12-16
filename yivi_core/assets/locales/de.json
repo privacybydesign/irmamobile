@@ -407,18 +407,16 @@
     }
   },
   "error": {
-    "button_send_report": "Technische Details an Yivi senden",
-    "report_sent": "Die technischen Details wurden an Yivi gesendet. Danke!",
+    "button_send_report": "An Yivi senden",
+    "report_sent": "Gesendet. Danke!",
     "title": "Entschuldigung, etwas ist schiefgelaufen",
     "blocked_title": "App gesperrt",
     "button_ok": "OK",
-    "button_send_to_irma": "Diese Nachricht an Yivi senden",
     "button_show_error": "Technische Details anzeigen",
     "button_retry": "Erneut versuchen",
     "button_back": "Zurück",
     "button_reset": "Von vorne beginnen",
     "details_title": "Fehlermeldung",
-    "report": "Wenn dies erneut passiert, informieren Sie bitte das Yivi-Team.",
     "show_sensitive_data": "Sensible Daten anzeigen",
     "types": {
       "yivi": "Etwas ist in Yivi schiefgelaufen",
@@ -437,7 +435,14 @@
     },
     "expired_title": "Sitzung abgelaufen",
     "no_internet_title": "Keine Internetverbindung",
-    "button_hide_error": "Technische Details ausblenden"
+    "ask_title": "Hilfst du uns, das zu beheben?",
+    "ask_text": "Sende die technischen Details dieses Fehlers an Yivi. Niemals deine Daten, nicht was du teilst und nicht mit wem.",
+    "always_title": "Ab jetzt automatisch senden",
+    "always_text": "Fehlermeldungen und ab und zu, ob die App funktioniert. Ändern kannst du das in den Einstellungen.",
+    "technical_details": "Technische Details",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "button_send_to_irma": "Diese Nachricht an Yivi senden"
   },
   "need_help": {
     "the_organisation": "der Organisation",
@@ -896,7 +901,7 @@
   "settings": {
     "title": "Einstellungen",
     "report_errors": "Fehler- und App-Status-Berichterstattung",
-    "report_errors_explanation": "Durch die Aktivierung der Fehler- und App-Status-Berichterstattung helfen Sie uns, die Benutzererfahrung zu verbessern.",
+    "report_errors_explanation": "So können wir Yivi verbessern. Yivi erhält niemals deine Daten, nicht was du teilst und nicht mit wem.",
     "card_movement": "Karten bewegen",
     "card_movement_explanation": "Karten bewegen sich von einem Ort zum nächsten, zum Beispiel beim Teilen oder Hinzufügen. Aus erscheinen sie direkt an ihrem Platz.",
     "enable_screenshots": "Screenshots aktivieren",
