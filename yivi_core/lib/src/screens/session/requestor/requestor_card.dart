@@ -3,12 +3,12 @@ import "package:material_ui/material_ui.dart";
 import "../../../models/credential.dart";
 import "../../../models/requestor_trust.dart";
 import "../../../theme/yivi_palette.dart";
-import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/buttons/press_scale.dart";
 import "../../../widgets/flight/flight.dart";
 import "../../../widgets/surfaces/corner_badge.dart";
 import "../../../widgets/surfaces/party_avatar.dart";
+import "../../../widgets/surfaces/party_row.dart";
 import "../../../widgets/surfaces/surface_card.dart";
 
 /// The colours and words of a [RequestorTrust] tier, in one place: the badge
@@ -254,16 +254,16 @@ Widget requestorAvatar(TrustedParty requestor, {required double size}) =>
       size: size,
     );
 
-/// Who is asking (the share screen) or who gives a card (the add-data
-/// details): the party as the subject of the page.
+/// Who gives a card (the add-data details, a card's details): the party
+/// as a card of its own.
 ///
-/// A white card with the logo (52) and its badge (a green
-/// check when Yivi knows the party, blue when someone else vouches, a red
-/// cross when nobody does), the name, one line saying who vouches in the
-/// badge's colour ("Known to Yivi", "Not known by Yivi"), and a grey
-/// chevron at the right end. The whole card is one button: it opens the
-/// party's page ([onInfo]). An unevaluated party gets no badge, no line, no
-/// chevron and no tap.
+/// A white card around a [PartyRow], the look of every row about a party:
+/// the logo (44) with its badge (a green check when Yivi knows the party,
+/// blue when someone else vouches, a red cross when nobody does), the
+/// name, one line saying who vouches in the badge's colour ("Known to
+/// Yivi", "Not known by Yivi"), and a grey chevron at the end. The whole
+/// card is one button: it opens the party's page ([onInfo]). An
+/// unevaluated party gets no badge, no line, no chevron and no tap.
 class RequestorCard extends StatelessWidget {
   final TrustedParty requestor;
 
@@ -276,9 +276,7 @@ class RequestorCard extends StatelessWidget {
   /// The logo is a hero into the party's page ([RequestorLogo.heroTag]).
   final Object? logoHeroTag;
 
-  /// The logo (52) beside the name and who vouches, with the chevron, all
-  /// aligned to the left like the title.
-  const RequestorCard.compact({
+  const RequestorCard({
     super.key,
     required this.requestor,
     this.onInfo,
@@ -291,7 +289,7 @@ class RequestorCard extends StatelessWidget {
     final style = RequestorTrustStyle.of(context, requestor);
     final label = style.label;
     final tap = style.trust == RequestorTrust.unevaluated ? null : onInfo;
-    final card = _compact(context, style, label, chevron: tap != null);
+    final card = _card(context, style, label, chevron: tap != null);
     final status = label ?? "";
     if (tap == null) {
       return Semantics(
@@ -320,82 +318,45 @@ class RequestorCard extends StatelessWidget {
     );
   }
 
-  Widget _compact(
+  Widget _card(
     BuildContext context,
     RequestorTrustStyle style,
     String? label, {
     required bool chevron,
   }) {
     final palette = YiviPalette.of(context);
-    final ink = style.labelInk(palette);
     return DecoratedBox(
       key: const Key("session_requestor_header"),
       decoration: SurfaceCard.decoration(context),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          YiviSpace.x16,
-          YiviSpace.x12,
-          chevron ? YiviSpace.x8 : YiviSpace.x12,
-          YiviSpace.x12,
+      child: PartyRow(
+        lead: RequestorLogo(
+          requestor: requestor,
+          style: style,
+          size: PartyRow.logoSize,
+          flightKey: logoKey,
+          heroTag: logoHeroTag,
         ),
-        child: Row(
-          spacing: YiviSpace.x12,
-          children: [
-            RequestorLogo(
-              requestor: requestor,
-              style: style,
-              size: 52,
-              flightKey: logoKey,
-              heroTag: logoHeroTag,
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    requestor.name,
-                    key: const Key("session_requestor_name"),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: palette
-                        .display(17, weight: FontWeight.w700)
-                        .copyWith(height: 22 / 17, color: palette.text),
-                  ),
-                  if (label != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: YiviSpace.x4),
-                      child: Text(
-                        label,
-                        key: const Key("session_requestor_trust"),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: palette
-                            .body(14, weight: FontWeight.w600)
-                            .copyWith(height: 19 / 14, color: ink),
-                      ),
-                    ),
-                ],
+        title: requestor.name,
+        titleKey: const Key("session_requestor_name"),
+        // The page is about them: the whole name.
+        titleMaxLines: 2,
+        second: label == null
+            ? null
+            : Text(
+                label,
+                key: const Key("session_requestor_trust"),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: PartyRow.secondStyle(
+                  palette,
+                  color: style.labelInk(palette),
+                ),
               ),
-            ),
-            if (chevron) const _RequestorChevron(),
-          ],
-        ),
+        chevron: chevron,
+        chevronKey: const Key("session_requestor_chevron"),
       ),
     );
   }
-}
-
-/// The grey chevron at the end of a party's card: the card opens the
-/// party's page. Grey for every party, also one nobody vouches for.
-class _RequestorChevron extends StatelessWidget {
-  const _RequestorChevron();
-
-  @override
-  Widget build(BuildContext context) => Icon(
-    Icons.chevron_right,
-    key: const Key("session_requestor_chevron"),
-    color: YiviPalette.of(context).faint,
-  );
 }
 
 /// A red wash behind the top of a page about a party nobody vouches for,

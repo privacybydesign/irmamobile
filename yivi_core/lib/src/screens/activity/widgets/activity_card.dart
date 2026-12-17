@@ -14,6 +14,7 @@ import "../../../util/adaptive_layout.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/credential_card/card_pile.dart";
 import "../../../widgets/surfaces/corner_badge.dart";
+import "../../../widgets/surfaces/party_row.dart";
 import "../../../widgets/surfaces/row_highlight.dart";
 import "../activity_entry.dart";
 import "activity_detail_parts.dart";
@@ -63,7 +64,7 @@ class ActivityCard extends ConsumerWidget {
 
   /// The other party's logo at the start of a card's own row ([onCard]),
   /// and of a row without cards.
-  static const double logoSize = 44;
+  static const double logoSize = PartyRow.logoSize;
 
   /// The cards at the start of the row, and the logo on their corner.
   static const double pileCardWidth = 44;
@@ -135,102 +136,45 @@ class ActivityCard extends ConsumerWidget {
           onHighlightChanged: RowHighlight.of(context),
           child: Stack(
             children: [
-              Container(
-                // As high as the next row; higher only with large text.
-                constraints: BoxConstraints(minHeight: onCard ? 0 : minHeight),
-                alignment: AlignmentDirectional.centerStart,
-                padding: EdgeInsetsDirectional.fromSTEB(
-                  YiviSpace.x16,
-                  YiviSpace.x12,
-                  onCard ? 40 : YiviSpace.x16,
-                  YiviSpace.x12,
+              // On a card's details, among rows that only show something,
+              // the chevron says this one opens; on the Activity tab every
+              // row does. As high as the next row there; higher only with
+              // large text.
+              PartyRow(
+                minHeight: onCard ? 0 : minHeight,
+                chevron: onCard,
+                lead: ExcludeSemantics(
+                  child: onCard
+                      ? _LogoLead(entry: entry)
+                      : _PileLead(entry: entry),
                 ),
-                child: Row(
-                  spacing: YiviSpace.x12,
+                title: deleted ? cardsText : entry.party.name,
+                time: timestamp,
+                second: Row(
+                  spacing: 6,
                   children: [
-                    ExcludeSemantics(
-                      child: onCard
-                          ? _LogoLead(entry: entry)
-                          : _PileLead(entry: entry),
-                    ),
-                    Expanded(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: YiviSpace.x2,
-                        children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.baseline,
-                            textBaseline: TextBaseline.alphabetic,
-                            spacing: YiviSpace.x8,
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  deleted ? cardsText : entry.party.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: palette
-                                      .display(16, weight: FontWeight.w500)
-                                      .copyWith(color: palette.text),
-                                ),
-                              ),
-                              Text(
-                                timestamp,
-                                style: palette.rowSubtitle.copyWith(
-                                  color: palette.secondaryText,
-                                ),
-                              ),
-                            ],
-                          ),
-                          Row(
-                            spacing: 6,
-                            children: [
-                              // On the Activity tab the logo has the
-                              // corner, so what happened is said here, in
-                              // its colour.
-                              if (!onCard)
-                                CornerBadge(
-                                  icon: kind.icon,
-                                  fill: kind.badge,
-                                  size: 16,
-                                  iconSize: 10,
-                                ),
-                              Flexible(
-                                child: Text(
-                                  !onCard && !deleted && cardsText.isNotEmpty
-                                      ? "${context.tr(kind.labelKey)} · $cardsText"
-                                      : context.tr(kind.labelKey),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: palette.paragraphSmall.copyWith(
-                                    color: palette.heading,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+                    // On the Activity tab the logo has the corner, so what
+                    // happened is said here, in its colour.
+                    if (!onCard)
+                      CornerBadge(
+                        icon: kind.icon,
+                        fill: kind.badge,
+                        size: 16,
+                        iconSize: 10,
+                      ),
+                    Flexible(
+                      child: Text(
+                        !onCard && !deleted && cardsText.isNotEmpty
+                            ? "${context.tr(kind.labelKey)} · $cardsText"
+                            : context.tr(kind.labelKey),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: PartyRow.secondStyle(palette),
                       ),
                     ),
                   ],
                 ),
               ),
-              // On a card's details, among rows that only show something,
-              // the chevron says this one opens; on the Activity tab every
-              // row does.
-              if (onCard)
-                PositionedDirectional(
-                  end: 12,
-                  top: 0,
-                  bottom: 0,
-                  child: Center(
-                    child: Icon(
-                      Icons.chevron_right_rounded,
-                      size: 22,
-                      color: palette.faint,
-                    ),
-                  ),
-                ),
               if (divider)
                 PositionedDirectional(
                   start: dividerIndent(onCard: onCard),

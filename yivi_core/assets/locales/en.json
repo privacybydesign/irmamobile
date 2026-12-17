@@ -703,8 +703,7 @@
     "cards_count": "{count} cards",
     "title_add_many": "Add {count} cards",
     "source": {
-      "issued_by": "Issued by",
-      "issued_semantics": "Issued by {issuer}, {status}. More about this party"
+      "issued_by": "Issued by"
     },
     "unknown_issuer": "Issuer not known to Yivi",
     "hero": {
@@ -1359,6 +1358,7 @@
     "detail": {
       "back_to_cards": "Go back to all cards",
       "details": "Details",
+      "issuer": "Issuer",
       "activity": "Activity",
       "activity_empty": "No activity for this card yet",
       "siblings": "Your {count} cards of this type",

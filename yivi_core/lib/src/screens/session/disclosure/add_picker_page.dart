@@ -16,7 +16,6 @@ import "../../../widgets/sheet/sheet_actions.dart";
 import "../../../widgets/sheet/sheet_heading.dart";
 import "../../../widgets/surfaces/inset_group.dart";
 import "../../../widgets/surfaces/list_row.dart";
-import "../../add_data/add_data_details_content.dart";
 import "../issue_flow/issue_flow_controller.dart";
 import "../issue_flow/issue_sheet.dart";
 import "../models/disclosure_plan_view.dart";
@@ -40,7 +39,6 @@ Future<void> showAddSheet({
   AddWay? way,
   GlobalKey? landing,
   AddedLanding? Function(Credential card)? landingOf,
-  GlobalKey? liftFrom,
   VoidCallback? onAdded,
   VoidCallback? onLanding,
 }) => showSheet<void>(
@@ -54,7 +52,6 @@ Future<void> showAddSheet({
     way: way,
     landing: landing,
     landingOf: landingOf,
-    liftFrom: liftFrom,
     onAdded: onAdded,
     onLanding: onLanding,
   ),
@@ -81,10 +78,6 @@ class AddSheet extends ConsumerStatefulWidget {
   /// See [showAddSheet].
   final VoidCallback? onLanding;
 
-  /// The picture the sheet opened from (a row of the add step): it rises
-  /// into the first page's picture.
-  final GlobalKey? liftFrom;
-
   const AddSheet({
     super.key,
     required this.sessionId,
@@ -92,7 +85,6 @@ class AddSheet extends ConsumerStatefulWidget {
     required this.ways,
     this.way,
     this.landing,
-    this.liftFrom,
     this.landingOf,
     this.onAdded,
     this.onLanding,
@@ -131,14 +123,6 @@ class _AddSheetState extends ConsumerState<AddSheet> {
     for (final s in way.todo) ?addableFor(s),
   ];
 
-  @override
-  void initState() {
-    super.initState();
-    final from = widget.liftFrom;
-    final d = _queue.firstOrNull;
-    if (from != null && d != null) _rise(from, d);
-  }
-
   /// A way picked: its first card's details slide in, as any next page;
   /// no picture flies there from the row.
   void _pick(AddWay way) {
@@ -147,40 +131,10 @@ class _AddSheetState extends ConsumerState<AddSheet> {
     _flow.open(_queue.first);
   }
 
-  /// How long the picture takes to rise into the card of the details.
-  static const _riseDuration = Duration(milliseconds: 620);
-
   /// How long the sheet stays when a card is carried out of it: about as
   /// long as the card takes to be picked up (the first fifth of
   /// [Flight.carryLong]), so it leaves the sheet before the sheet goes.
   static const _sheetStays = Duration(milliseconds: 180);
-
-  /// The picture at [from] rises into the card at the top of the details
-  /// of [d] as its page comes in (2.8).
-  void _rise(GlobalKey from, CredentialDescriptor d) {
-    final hero = _keys.heroOf(d.credentialId);
-    Flight.hide([hero]);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final flew = Flight.start(
-        context,
-        from: from,
-        to: Flight.boxOf(hero),
-        keys: FlightKey.carry(startOpacity: 0.6),
-        duration: _riseDuration,
-        lift: Flight.liftCarried,
-        shadow: Flight.shadowCarried,
-        // It lands as the card at the top of the details: the same card,
-        // with its labels and empty slots, at the width it has there.
-        radius: CredentialCardArt.radiusFor(AddDataDetailsContent.heroWidth),
-        hide: [hero],
-        copy: (context, frame) =>
-            CredentialTypeCard(descriptor: d, width: frame.size.width),
-        onLanded: () => Flight.show([hero]),
-      );
-      if (!flew) Flight.show([hero]);
-    });
-  }
 
   /// After [added], the card of the way still to add.
   CredentialDescriptor? _nextOf(List<Credential> added) {

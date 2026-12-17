@@ -31,7 +31,6 @@ import "../../../widgets/surfaces/card_notice.dart";
 import "../../../widgets/surfaces/surface_card.dart";
 import "../../../widgets/text/section_header.dart";
 import "../../add_data/add_data_sheet.dart";
-import "../../session/issuance/issuer_source_line.dart";
 import "../../session/issuance/sheet_card_title.dart";
 import "../../session/requestor/requestor_card.dart";
 import "../../session/requestor/requestor_trust_page.dart";
@@ -334,29 +333,13 @@ class _Title extends StatelessWidget {
             style: palette.display(size, weight: FontWeight.w700),
           ),
         ),
-        // Who issued it: "Issued by" and the name; a button to the issuer's
-        // page. The page's logo hero tag is this page's own: the details can
-        // be on screen twice in a route (turning to the side pane).
-        Builder(
-          builder: (context) => IssuerSourceLine.issuer(
-            key: const Key("credential_detail_issuer_line"),
-            issuer: credential.issuer,
-            centred: centred,
-            onTap: () => pushRequestorTrustPage(
-              context: context,
-              requestor: credential.issuer,
-              issuer: true,
-              logoHeroTag: (requestorLogoHeroTag(credential.issuer), context),
-            ),
-          ),
-        ),
       ],
     );
   }
 }
 
 /// The top of the detail pane on a phone held sideways: the card, 112
-/// wide, with its name and issuer beside it.
+/// wide, with its name beside it.
 class _CompactHeader extends StatelessWidget {
   final Credential credential;
   final String hintText;
@@ -556,6 +539,29 @@ class _Details extends ConsumerWidget {
               ),
             ),
           ),
+        ),
+        // Who issued it: a card that opens the issuer's page, as quiet as
+        // a row of the activity under it. The page's logo hero tag is this page's
+        // own: the details can be on screen twice in a route (turning to
+        // the side pane).
+        heading("wallet.detail.issuer"),
+        Builder(
+          builder: (context) {
+            final tag = (requestorLogoHeroTag(credential.issuer), context);
+            return KeyedSubtree(
+              key: const Key("credential_detail_issuer"),
+              child: RequestorCard(
+                requestor: credential.issuer,
+                logoHeroTag: tag,
+                onInfo: () => pushRequestorTrustPage(
+                  context: context,
+                  requestor: credential.issuer,
+                  issuer: true,
+                  logoHeroTag: tag,
+                ),
+              ),
+            );
+          },
         ),
         // Its summary line right under it, as a subtitle; the section
         // keeps the usual gap itself when there is none.

@@ -112,7 +112,7 @@ class _Host extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            RequestorCard.compact(
+            RequestorCard(
               requestor: party,
               logoHeroTag: requestorLogoHeroTag(party),
               onInfo: open,

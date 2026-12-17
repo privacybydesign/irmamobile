@@ -11,7 +11,7 @@ import "package:yivi_core/src/screens/activity/widgets/activity_card.dart";
 import "package:yivi_core/src/screens/data/credential_detail/card_activity_section.dart";
 import "package:yivi_core/src/screens/data/credential_detail/credential_detail_screen.dart";
 import "package:yivi_core/src/screens/home/widgets/home_tab.dart";
-import "package:yivi_core/src/screens/session/issuance/issuer_source_line.dart";
+import "package:yivi_core/src/widgets/credential_card/card_attribute_list.dart";
 import "package:yivi_core/src/widgets/credential_card/card_pile.dart";
 
 import "helpers/credential_factory.dart";
@@ -116,8 +116,8 @@ void main() {
     await settle(tester);
   }
 
-  testWidgets("who issued the card: under its name Issued by and the name "
-      "on one line when it fits; the issuer's page behind it", (tester) async {
+  testWidgets("who issued the card: a section of its own under the data, "
+      "the issuer's page behind it", (tester) async {
     tester.view.devicePixelRatio = 1;
     // The test font draws every letter an em wide: wide enough for
     // the line to fit.
@@ -139,81 +139,33 @@ void main() {
     );
     await settle(tester);
 
-    expect(find.byKey(const Key("credential_detail_issuer")), findsNothing);
-    final issuer = find.byKey(const Key("credential_detail_issuer_line"));
-    expect(issuer, findsOneWidget);
-    final line = tester.widget<Text>(
-      find.descendant(
-        of: issuer,
-        matching: find.byWidgetPredicate(
-          (w) => w is Text && w.textSpan != null,
-        ),
-      ),
-    );
-    final text = line.textSpan!.toPlainText();
-    expect(text, startsWith("Issued by"));
-    expect(text, contains(_card.issuer.name));
+    // No line under the name any more.
     expect(
-      find.descendant(
-        of: issuer,
-        matching: find.byKey(const Key("issuance_source_issued_label")),
-      ),
+      find.byKey(const Key("credential_detail_issuer_line")),
       findsNothing,
     );
-    // Read out as who issued it.
+    final issuer = find.byKey(const Key("credential_detail_issuer"));
+    expect(issuer, findsOneWidget);
+    expect(find.text("Issuer"), findsOneWidget);
     expect(
-      tester.getSemantics(find.byKey(const Key("issuance_source"))).label,
-      startsWith("Issued by ${_card.issuer.name}"),
+      find.descendant(of: issuer, matching: find.text(_card.issuer.name)),
+      findsOneWidget,
     );
+    // Under the data, above the activity.
+    expect(
+      tester.getTopLeft(issuer).dy,
+      greaterThan(tester.getBottomLeft(find.byType(CardAttributeList)).dy),
+    );
+    expect(
+      tester.getBottomLeft(issuer).dy,
+      lessThan(tester.getTopLeft(find.byType(CardActivitySection)).dy),
+    );
+    await tester.ensureVisible(issuer);
+    await tester.pumpAndSettle();
     await tester.tap(issuer);
     await tester.pumpAndSettle();
     // The issuer's page, pushed over the card's details.
     expect(find.byKey(const Key("requestor_trust_page")), findsOneWidget);
-  });
-
-  testWidgets("the text look too: when Issued by and the name don't fit on "
-      "one line, Issued by goes above the name", (tester) async {
-    await pumpHome(
-      tester,
-      repo: repo,
-      home: Center(
-        child: SizedBox(
-          width: 120,
-          child: IssuerSourceLine.issuer(issuer: _card.issuer, onTap: () {}),
-        ),
-      ),
-    );
-    await settle(tester);
-    final label = find.byKey(const Key("issuance_source_issued_label"));
-    expect(label, findsOneWidget);
-    final name = find.byWidgetPredicate(
-      (w) => w is RichText && w.text.toPlainText().contains("Test issuer"),
-    );
-    expect(
-      tester.getRect(label).bottom,
-      lessThanOrEqualTo(tester.getRect(name).top),
-    );
-    expect(
-      tester.widget<RichText>(name).text.toPlainText(),
-      isNot(contains("Issued by")),
-    );
-  });
-
-  testWidgets("the text look: one line of text, no logo", (tester) async {
-    await pumpHome(
-      tester,
-      repo: repo,
-      home: Center(
-        child: IssuerSourceLine.issuer(issuer: _card.issuer, onTap: () {}),
-      ),
-    );
-    await settle(tester);
-    final line = tester.widget<Text>(
-      find.byWidgetPredicate((w) => w is Text && w.textSpan != null),
-    );
-    expect(line.textSpan!.toPlainText(), startsWith("Issued by Test issuer"));
-    expect(find.byKey(const Key("issuance_source_logo")), findsNothing);
-    expect(find.byKey(const Key("issuance_source_issued_label")), findsNothing);
   });
 
   testWidgets("a card lists its newest five, with a summary", (tester) async {

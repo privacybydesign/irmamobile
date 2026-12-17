@@ -412,7 +412,6 @@ class _IssueDetailsPage extends StatelessWidget {
       credential: d,
       securesApp: mayOffer,
       faq: faq,
-      heroKey: keys.heroOf(d.credentialId),
       titleKey: keys.title("details_${d.credentialId}"),
       howIntro: howIntro,
       part: part,

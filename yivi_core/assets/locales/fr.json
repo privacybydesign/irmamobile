@@ -703,8 +703,7 @@
     "cards_count": "{count} cartes",
     "title_add_many": "Ajouter {count} cartes",
     "source": {
-      "issued_by": "Émise par",
-      "issued_semantics": "Émise par {issuer}, {status}. En savoir plus sur cette partie"
+      "issued_by": "Émise par"
     },
     "unknown_issuer": "Émetteur inconnu de Yivi",
     "hero": {
@@ -1359,6 +1358,7 @@
     "detail": {
       "back_to_cards": "Retour à toutes les cartes",
       "details": "Détails",
+      "issuer": "Émetteur",
       "activity": "Activité",
       "activity_empty": "Pas encore d'activité pour cette carte",
       "siblings": "Vos {count} cartes de ce type",

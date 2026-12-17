@@ -8,7 +8,6 @@ import "../../theme/yivi_space.dart";
 import "../../util/i18n.dart";
 import "../../widgets/credential_card/add_plus_badge.dart";
 import "../../widgets/credential_card/credential_type_thumbnail.dart";
-import "../../widgets/flight/flight.dart";
 import "../../widgets/surfaces/inset_group.dart";
 import "../../widgets/surfaces/list_row.dart";
 import "../../widgets/text/section_header.dart";
@@ -32,10 +31,6 @@ enum AddDataDetailsPart { all, start, end }
 class AddDataDetailsContent extends StatelessWidget {
   final CredentialDescriptor credential;
   final Faq? faq;
-
-  /// The card at the top: where a card lifted from the share screen lands
-  /// ([FlightSpot]).
-  final GlobalKey? heroKey;
 
   /// The title, the page's heading: the bar shows its title once this has
   /// scrolled under it.
@@ -64,7 +59,6 @@ class AddDataDetailsContent extends StatelessWidget {
     super.key,
     required this.credential,
     this.faq,
-    this.heroKey,
     this.titleKey,
     this.howIntro,
     this.part = AddDataDetailsPart.all,
@@ -95,15 +89,12 @@ class AddDataDetailsContent extends StatelessWidget {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              FlightSpot.maybe(
-                heroKey,
-                CredentialTypeCard(
-                  key: const Key("add_data_details_hero"),
-                  descriptor: credential,
-                  width: constraints.maxWidth < heroWidth
-                      ? constraints.maxWidth
-                      : heroWidth,
-                ),
+              CredentialTypeCard(
+                key: const Key("add_data_details_hero"),
+                descriptor: credential,
+                width: constraints.maxWidth < heroWidth
+                    ? constraints.maxWidth
+                    : heroWidth,
               ),
               const Positioned(
                 right: -AddPlusBadge.overhang,
@@ -154,7 +145,7 @@ class AddDataDetailsContent extends StatelessWidget {
       SectionHeader(context.tr("data.add.details.issuer")),
       KeyedSubtree(
         key: const Key("add_data_details_issuer"),
-        child: RequestorCard.compact(
+        child: RequestorCard(
           requestor: credential.issuer,
           onInfo: onIssuer,
           logoHeroTag: issuerLogoHeroTag,

@@ -359,7 +359,6 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
         final keys = [..._spots.ofCard("add", card), _landingKey(choice)];
         return (keys: keys, to: CardSpots.settledBoxOfAny(keys));
       },
-      liftFrom: way == null ? null : _landingKey(choice),
     );
   }
 
