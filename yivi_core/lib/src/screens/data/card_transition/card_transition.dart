@@ -203,14 +203,15 @@ class CardTransition extends ChangeNotifier {
     }
     _ms = (elapsed - _start!).inMicroseconds / 1000;
     if (still) return _tickStill();
-    // Done once it has come to rest, not when the spring's last tremble
-    // (too small to see) has gone: until then it would still hold the
-    // screen.
+    // Done once it has come to rest where it goes, to a part of a point:
+    // the stack (or the open details) then draws it at its place, and what
+    // was left of the way would show as a tick. The spring ends there by
+    // itself ([Choreography.spring]).
     final top = pickedRect.top;
     final resting = (top - _lastTop).abs() < 0.3;
     _lastTop = top;
     if (_ms >= choreography.settled.inMilliseconds ||
-        (_ms > _minMs && resting && _near(points: 0.5, progress: 0.004))) {
+        (_ms > _minMs && resting && _near(points: 0.1, progress: 0.0002))) {
       _ticker.stop();
       if (_phase == TransitionPhase.opening) {
         _setPhase(TransitionPhase.open);
@@ -314,12 +315,29 @@ class CardTransition extends ChangeNotifier {
   /// Where the card goes in this stretch: in the details, or its place in
   /// the stack.
   Rect get _toRect =>
-      _phase == TransitionPhase.closing ? _slot(snapshot.picked) : _detailsCard;
+      _phase == TransitionPhase.closing ? _slot(snapshot.picked) : detailsCard;
 
   double get _cardSpring => choreography.spring(_ms, velocity: _velocity);
 
-  /// Where the details draw their card now.
-  Rect get detailsCard => _detailsCard;
+  /// Where the details draw their card now. Once closed it is measured
+  /// each time: the details can still move under the card on its way back
+  /// (their list bouncing back from its top, the page springing back from
+  /// a pull), and the card is drawn from where they have it now.
+  Rect get detailsCard {
+    if (_follows) {
+      final card = cardKey.currentContext.laidOutBox;
+      if (card != null) {
+        _detailsCard = MatrixUtils.transformRect(
+          card.getTransformTo(null),
+          Offset.zero & card.size,
+        );
+      }
+    }
+    return _detailsCard;
+  }
+
+  /// Whether [detailsCard] is measured each time: from the first close on.
+  bool _follows = false;
 
   /// How far card [i] of the stack (below the picked one) has fallen: as
   /// the choreography says, and never above the picked card as it lands
@@ -477,6 +495,7 @@ class CardTransition extends ChangeNotifier {
       // far as it is on screen (less when the page is shrunk).
       _detailsCard = atTop ?? _detailsCard.translate(0, scrolled);
     }
+    _follows = true;
   }
 
   /// A finger takes hold while it moves: everything stops where it is.

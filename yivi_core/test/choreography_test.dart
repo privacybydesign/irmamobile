@@ -21,6 +21,16 @@ void main() {
   const motion = CardMotion(duration: 0.5, bounce: 0.4, aboveDuration: 0.6);
   final c = Choreography(snapshot, motion);
 
+  test("the spring ends exactly where it goes: nothing is left at `settled` "
+      "for whoever draws the card next", () {
+    final end = c.settled.inMilliseconds.toDouble();
+    expect(c.spring(end), 1);
+    expect(c.spring(end, above: true), 1);
+    expect(c.spring(end, velocity: 12), 1);
+    // Until shortly before, it is the spring itself (its bounce).
+    expect(c.spring(_peak(c)), greaterThan(1.02));
+  });
+
   test("everything is at rest by `settled`", () {
     final end = c.settled.inMilliseconds.toDouble();
     for (var i = 0; i < 12; i++) {

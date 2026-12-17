@@ -92,16 +92,28 @@ class Choreography {
   /// A damped spring from 0 to 1, [ms] after it started, starting at
   /// [velocity] (of the whole way per second: a finger let go). The cards
   /// above the picked one ([above]) take their own, slower time.
+  ///
+  /// What is left of the way near the end (its last tremble, under a
+  /// hundredth) is taken away over the last [_landingMs], so at [settled]
+  /// everything is exactly where it goes: what draws it from then on (the
+  /// stack, the open details) takes over without a tick.
   double spring(double ms, {double velocity = 0, bool above = false}) {
     if (ms <= 0) return 0;
     final response = above ? motion.aboveDuration : motion.duration;
     final t = ms / 1000, z = motion.damping, w = 2 * pi / response;
-    if (z >= 1) return 1 - exp(-w * t) * (1 + (w - velocity) * t);
-    final wd = w * sqrt(1 - z * z);
-    return 1 -
-        exp(-z * w * t) *
-            (cos(wd * t) + ((z * w - velocity) / wd) * sin(wd * t));
+    final left = z >= 1
+        ? exp(-w * t) * (1 + (w - velocity) * t)
+        : () {
+            final wd = w * sqrt(1 - z * z);
+            return exp(-z * w * t) *
+                (cos(wd * t) + ((z * w - velocity) / wd) * sin(wd * t));
+          }();
+    final end = ((settled.inMilliseconds - ms) / _landingMs).clamp(0.0, 1.0);
+    return 1 - left * end * end * (3 - 2 * end);
   }
+
+  /// How long before [settled] the spring's leftover starts to go.
+  static const double _landingMs = 150;
 
   /// How long until everything is at rest (opening or closing): the
   /// spring within 0.1% of its end, so the page that takes over (or the
