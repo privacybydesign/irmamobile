@@ -47,7 +47,9 @@ class CardPileRow extends StatelessWidget {
     final change = Row(
       key: actionKey,
       mainAxisSize: MainAxisSize.min,
-      spacing: 7,
+      // The chevron belongs to the word: 6 behind it, with the 2.7 that is
+      // left of the glyph's own empty side.
+      spacing: 3.3,
       children: [
         Flexible(
           child: Text(
@@ -57,7 +59,22 @@ class CardPileRow extends StatelessWidget {
                 .copyWith(color: palette.link),
           ),
         ),
-        Icon(Icons.chevron_right_rounded, size: 18, color: palette.link),
+        // The glyph has a third of its box empty at each side: the box is
+        // cut at the left, so little of it is left.
+        SizedBox(
+          width: 13,
+          height: 18,
+          child: OverflowBox(
+            minWidth: 18,
+            maxWidth: 18,
+            alignment: Alignment.centerRight,
+            child: Icon(
+              Icons.chevron_right_rounded,
+              size: 18,
+              color: palette.link,
+            ),
+          ),
+        ),
       ],
     );
     // With large text the action goes under the words, not beside them.

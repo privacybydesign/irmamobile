@@ -280,13 +280,13 @@ void main() {
       );
       expect(find.text("sanne@example.nl"), findsOneWidget);
       expect(find.byKey(DisclosureKeys.pile), findsOneWidget);
-      expect(find.text("Deel"), findsOneWidget);
+      expect(find.text("Deel gegevens"), findsOneWidget);
     });
   });
 
   testWidgets("Delen sends the answer and the cards", (tester) async {
     final spy = await _pump(tester, disclosureSession(eenvoudig(), id: _id));
-    await tester.tap(find.text("Deel"));
+    await tester.tap(find.text("Deel gegevens"));
     final (choices, cards) = spy.shares.single;
     expect(
       choices.single.slots.single.credentials.single.credentialHash,
@@ -515,33 +515,31 @@ void main() {
       );
     });
 
-    for (final (verified, trust) in [
-      (true, "Bekend bij Yivi"),
-      (false, "Niet bekend bij Yivi"),
-    ]) {
-      testWidgets("under the name, small: '$trust'", (tester) async {
-        await _pump(
-          tester,
-          disclosureSession(drie(), verified: verified, id: _id),
-          size: const Size(390, 440),
-        );
-        await scroll(tester);
-        final line = find.descendant(
-          of: find.byType(PartyBarTitle),
-          matching: find.byKey(const Key("party_bar_trust")),
-        );
-        expect(tester.widget<Text>(line).data, trust);
-        final name = find.descendant(
-          of: find.byType(PartyBarTitle),
-          matching: find.text("Webshop"),
-        );
-        expect(
-          tester.getRect(line).top,
-          greaterThanOrEqualTo(tester.getRect(name).bottom),
-        );
-        expect(tester.takeException(), isNull);
-      });
-    }
+    testWidgets("only the name, at the logo's middle: no line under it", (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        disclosureSession(drie(), id: _id),
+        size: const Size(390, 440),
+      );
+      await scroll(tester);
+      expect(find.byKey(const Key("party_bar_trust")), findsNothing);
+      expect(find.text("Bekend bij Yivi"), findsNothing);
+      final name = find.descendant(
+        of: find.byType(PartyBarTitle),
+        matching: find.text("Webshop"),
+      );
+      final logo = find.descendant(
+        of: find.byType(PartyBarTitle),
+        matching: find.byType(RequestorLogo),
+      );
+      expect(
+        tester.getCenter(name).dy,
+        moreOrLessEquals(tester.getCenter(logo).dy, epsilon: 1),
+      );
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets("a long name ends in '…' on one line", (tester) async {
       await _pump(
@@ -935,7 +933,7 @@ void main() {
       await scrollTo(tester, 0);
       expect(find.byKey(DisclosureKeys.more), findsOneWidget);
       // Never disabled for scrolling.
-      await tester.tap(find.text("Deel"));
+      await tester.tap(find.text("Deel gegevens"));
       expect(spy.shares, hasLength(1));
     });
 

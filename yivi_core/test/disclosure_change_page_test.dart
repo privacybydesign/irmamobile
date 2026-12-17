@@ -289,7 +289,10 @@ void main() {
       );
     }
 
-    expect(find.descendant(of: bar, matching: find.text("Deel")), findsOne);
+    expect(
+      find.descendant(of: bar, matching: find.text("Deel gegevens")),
+      findsOne,
+    );
 
     await tester.tap(find.byKey(DisclosureKeys.pile));
     // The page is pushed this frame; the bar has changed by the next.
@@ -311,11 +314,14 @@ void main() {
     await tester.pump();
     await tester.pump();
     for (var i = 0; i < 8; i++) {
-      cut("Deel");
+      cut("Deel gegevens");
       await tester.pump(const Duration(milliseconds: 50));
     }
     await tester.pumpAndSettle();
-    expect(find.descendant(of: bar, matching: find.text("Deel")), findsOne);
+    expect(
+      find.descendant(of: bar, matching: find.text("Deel gegevens")),
+      findsOne,
+    );
   });
 
   testWidgets("a photo opens full screen over the flow and its bar", (

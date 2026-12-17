@@ -375,9 +375,10 @@ class PartyLine extends StatelessWidget {
 }
 
 /// The party in the top bar once its name has scrolled under it: its logo
-/// (30) with the badge, its name on one line, ending in "…" when it is too
-/// long for the room between the bar's buttons, and under the name, small,
-/// whether Yivi knows it ("Bekend bij Yivi"), as the header's line says.
+/// (30) with the badge, and next to it, at the logo's middle, its name on
+/// one line, ending in "…" when it is too long for the room between the
+/// bar's buttons. Whether Yivi knows it is on the logo's badge; the
+/// header's line says it in words.
 class PartyBarTitle extends StatelessWidget {
   final TrustedParty requestor;
 
@@ -387,7 +388,6 @@ class PartyBarTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     final style = RequestorTrustStyle.of(context, requestor);
-    final trust = style.label;
     return Row(
       key: const Key("party_bar_title"),
       mainAxisSize: MainAxisSize.min,
@@ -395,27 +395,13 @@ class PartyBarTitle extends StatelessWidget {
       children: [
         RequestorLogo(requestor: requestor, style: style, size: 30),
         Flexible(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                requestor.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: palette
-                    .display(15, weight: FontWeight.w600)
-                    .copyWith(height: 20 / 15, color: palette.text),
-              ),
-              if (trust != null)
-                Text(
-                  trust,
-                  key: const Key("party_bar_trust"),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: palette.caption.copyWith(color: palette.secondaryText),
-                ),
-            ],
+          child: Text(
+            requestor.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: palette
+                .display(15, weight: FontWeight.w600)
+                .copyWith(height: 20 / 15, color: palette.text),
           ),
         ),
       ],

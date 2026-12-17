@@ -1437,7 +1437,7 @@
       "not_revocable": "Can't be checked"
     },
     "button": {
-      "share": "Share",
+      "share": "Share data",
       "sign_and_share": "Sign",
       "close": "Close"
     },
