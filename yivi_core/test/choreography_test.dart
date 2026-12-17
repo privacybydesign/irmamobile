@@ -1,3 +1,4 @@
+import "dart:math";
 import "dart:ui";
 
 import "package:flutter_test/flutter_test.dart";
@@ -25,7 +26,7 @@ void main() {
       "for whoever draws the card next", () {
     final end = c.settled.inMilliseconds.toDouble();
     expect(c.spring(end), 1);
-    expect(c.spring(end, above: true), 1);
+    expect(c.spring(end, part: CardPart.above), 1);
     expect(c.spring(end, velocity: 12), 1);
     // Until shortly before, it is the spring itself (its bounce).
     expect(c.spring(_peak(c)), greaterThan(1.02));
@@ -97,6 +98,79 @@ void main() {
     expect(pose.dy, lessThan(0));
     expect(pose.scale, greaterThan(1));
     expect(pose.opacity, 1);
+  });
+
+  group("near and far feel alike", () {
+    // The lowest card of a long stack: 520 to go to the details.
+    final far = Choreography(
+      TransitionSnapshot(
+        origin: CardOrigin.stack,
+        hash: "far",
+        picked: 11,
+        cards: [
+          for (var i = 0; i < 12; i++)
+            Rect.fromLTWH(16, 24 + i * 56.0, 358, 226),
+        ],
+        target: const Rect.fromLTWH(16, 120, 358, 226),
+        screenHeight: 844,
+      ),
+      motion,
+    );
+    // The top card: 96 to go, and eleven cards below that fall 700.
+    final near = Choreography(
+      TransitionSnapshot(
+        origin: CardOrigin.stack,
+        hash: "near",
+        picked: 0,
+        cards: far.snapshot.cards,
+        target: far.snapshot.target,
+        screenHeight: 844,
+      ),
+      motion,
+    );
+    double most(Choreography c, CardPart part) {
+      var best = 0.0;
+      for (var ms = 0.0; ms < 3000; ms += 2) {
+        best = max(best, c.spring(ms, part: part));
+      }
+      return best;
+    }
+
+    test("the card and the cards below take the same time, near or far", () {
+      for (final c in [near, far]) {
+        expect(c.response(CardPart.picked), motion.duration);
+        expect(c.response(CardPart.below), motion.duration);
+      }
+    });
+
+    test("a card from far runs further past its place than one from near, "
+        "but never more than 16 points", () {
+      final fromFar = (most(far, CardPart.picked) - 1) * 520;
+      final fromNear = (most(near, CardPart.picked) - 1) * 96;
+      expect(fromFar, greaterThan(fromNear));
+      expect(fromFar, lessThan(16));
+      expect(fromFar, greaterThan(12));
+      // A short way (44) bounces nearly as the motion says.
+      expect(c.damping(CardPart.picked), closeTo(motion.damping, 0.03));
+    });
+
+    test("the cards below land with a bounce too, of at most 16 points", () {
+      final drop = near.pose(1, 1).dy;
+      var lowest = 1.0;
+      for (var ms = 0.0; ms < 3000; ms += 2) {
+        lowest = min(lowest, near.closing(3, ms, 1));
+      }
+      expect(lowest, lessThan(0));
+      expect(-lowest * drop, lessThan(16));
+      expect(-lowest * drop, greaterThan(10));
+    });
+
+    test("a card above is out of sight before the bar's band lets go", () {
+      expect(far.pose(2, 0.7).opacity, 0);
+      expect(far.pose(2, 0.35).opacity, closeTo(0.5, 1e-9));
+      // The band is whole until the uppermost card is 75 % on its way.
+      expect(far.headerOpacity(picked: 1, top: 0.7) * 4, greaterThan(1));
+    });
   });
 
   test("the header goes and comes with the uppermost card", () {
