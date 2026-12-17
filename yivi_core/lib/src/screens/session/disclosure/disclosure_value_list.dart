@@ -3,7 +3,6 @@ import "package:material_ui/material_ui.dart";
 import "../../../models/credential.dart";
 import "../../../models/log_entry.dart";
 import "../../../models/session_state.dart";
-import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
@@ -96,7 +95,6 @@ class DisclosureValueCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PinnedPathFrame(
-    radius: YiviCorners.cardRadius,
     child: SurfaceCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

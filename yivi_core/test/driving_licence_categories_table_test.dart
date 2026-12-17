@@ -4,6 +4,7 @@ import "package:flutter_svg/flutter_svg.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/theme/theme.dart";
+import "package:yivi_core/src/widgets/bars/app_bar.dart";
 import "package:yivi_core/src/widgets/credential_card/attribute_groups/attribute_group.dart";
 import "package:yivi_core/src/widgets/credential_card/attribute_groups/attribute_value_formatting.dart";
 import "package:yivi_core/src/widgets/credential_card/attribute_groups/driving_licence/driving_licence_categories_renderer.dart";
@@ -235,7 +236,11 @@ void main() {
       ),
     );
 
-    testWidgets("expanding puts the title at the top of the scroll view", (
+    // Where the page's bar ends (the test screen has no status bar), and
+    // the 12 under it.
+    const underBar = YiviAppBar.toolbarHeight + 12;
+
+    testWidgets("expanding puts the title right under the page's bar", (
       tester,
     ) async {
       await tester.pumpWidget(page());
@@ -245,11 +250,11 @@ void main() {
       await toggleAndSettle(tester);
 
       expect(find.text("AM"), findsOneWidget, reason: "expanded");
-      // The scroll view starts at y = 0 on this test screen (no app bar).
-      expect(tester.getTopLeft(title).dy, closeTo(0, 0.5));
+      // Not at the scroll view's top: that runs on behind the bar.
+      expect(tester.getTopLeft(title).dy, closeTo(underBar, 0.5));
     });
 
-    testWidgets("collapsing puts the title at the top too", (tester) async {
+    testWidgets("collapsing puts the title under the bar too", (tester) async {
       await tester.pumpWidget(page(above: 100));
       await tester.pumpAndSettle();
       await toggleAndSettle(tester); // expand
@@ -263,7 +268,7 @@ void main() {
       await toggleAndSettle(tester); // collapse
 
       expect(find.text("AM"), findsNothing, reason: "collapsed");
-      expect(tester.getTopLeft(title).dy, closeTo(0, 0.5));
+      expect(tester.getTopLeft(title).dy, closeTo(underBar, 0.5));
     });
 
     testWidgets("scrolls as far as it can when the content ends", (

@@ -25,9 +25,11 @@ class _FlatRow extends StatelessWidget {
     // own layout).
     final values = node is RowNode || node is PrimArrayNode || node is AgeNode;
     // An age row ends on its "Show all ages" link, a tap target with room
-    // of its own under its words: no more below that.
+    // of its own under its words: no more below that. A group (a table)
+    // keeps its own room below: it may end on such a link too.
     final endsOnLink = switch (node) {
       AgeNode(:final ages) => ages.length > 1,
+      AttributeGroupNode() => true,
       _ => false,
     };
     final content = Padding(
@@ -225,7 +227,9 @@ class _LeafContent extends StatelessWidget {
     final bytes = decodeAttributeImage(value);
     if (bytes == null) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(top: YiviSpace.x4),
+      // Under it 4 more than under a value: a line of text has that much
+      // empty under its letters, a picture none.
+      padding: const EdgeInsets.only(top: YiviSpace.x4, bottom: YiviSpace.x4),
       // An SVG (an Open Badge's picture) is drawn like a logo; only a bitmap
       // opens full screen.
       child: isSvgImage(bytes, mimeType: value?.mimeType)

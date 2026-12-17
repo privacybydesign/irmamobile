@@ -6,7 +6,6 @@ import "package:flutter/rendering.dart";
 import "package:flutter/scheduler.dart";
 import "package:material_ui/material_ui.dart";
 
-import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
@@ -21,7 +20,7 @@ import "../../sheet/sheet.dart";
 //
 // In a long nested structure the names scroll away. Once they have, the top
 // of the white block that holds the list stays put against the page's bar: a
-// strip in the block's colour and top corners that says where the row under
+// strip in the block's colour, square against the bar, that says where the row under
 // it is ("Faculteiten 1/2 › … › Vakken 1/2 › Resultaat"). Tapping it goes
 // back to the start of the structure. It leaves with the block.
 //
@@ -32,19 +31,12 @@ import "../../sheet/sheet.dart";
 
 /// A white block (a card, the share screen's block of values) whose lists
 /// of values pin their path under the page's bar while it scrolls (see
-/// above). [radius] is the block's top corners (a card's by default),
-/// [color] its fill.
+/// above). [color] is its fill.
 class PinnedPathFrame extends StatefulWidget {
-  final BorderRadius radius;
   final Color? color;
   final Widget child;
 
-  const PinnedPathFrame({
-    super.key,
-    this.radius = YiviCorners.cardRadius,
-    this.color,
-    required this.child,
-  });
+  const PinnedPathFrame({super.key, this.color, required this.child});
 
   /// The strip's height. It lies against the bar, at the top of what
   /// scrolls: no room between them ([gap] is 0), where values would show
@@ -54,6 +46,18 @@ class PinnedPathFrame extends StatefulWidget {
 
   /// The strip, to find it (tests).
   static const stripKey = Key("pinned_path_strip");
+
+  /// The bottom of the bar over [scrollable], on the screen: the status bar
+  /// and the bar, or the top of the scroll view where that is lower (a
+  /// sheet, a pane under a bar).
+  static double barBottom(BuildContext context, ScrollableState scrollable) {
+    final viewport = scrollable.context.findRenderObject();
+    final viewportTop = viewport is RenderBox && viewport.attached
+        ? viewport.localToGlobal(Offset.zero).dy
+        : 0.0;
+    final status = MediaQueryData.fromView(View.of(context)).padding.top;
+    return math.max(viewportTop, status + YiviAppBar.toolbarHeight);
+  }
 
   @override
   State<PinnedPathFrame> createState() => _PinnedPathFrameState();
@@ -182,17 +186,10 @@ class _PinnedPathFrameState extends State<PinnedPathFrame> {
     final scrollable = _scrollable;
     final frame = context.laidOutBox;
     if (scrollable == null || frame == null) return null;
-    // The bar's bottom: the status bar and the bar, or the top of the
-    // scroll view where that is lower (a sheet, a pane under a bar).
-    final viewport = scrollable.context.findRenderObject();
-    final viewportTop = viewport is RenderBox && viewport.attached
-        ? viewport.localToGlobal(Offset.zero).dy
-        : 0.0;
-    final status = MediaQueryData.fromView(View.of(context)).padding.top;
     return _Layout(
       top: frame.localToGlobal(Offset.zero).dy + _pixels,
       height: frame.size.height,
-      edge: math.max(viewportTop, status + YiviAppBar.toolbarHeight),
+      edge: PinnedPathFrame.barBottom(context, scrollable),
       rows: [
         for (final mark in _marks)
           if (mark.attached && mark.hasSize)
@@ -301,9 +298,7 @@ class _PinnedPathFrameState extends State<PinnedPathFrame> {
                     Container(height: pin.top - pin.gapTop, color: behind),
                     _Strip(
                       path: pin.path,
-                      radius: widget.radius,
                       color: widget.color ?? palette.surface,
-                      behind: behind,
                       onTap: _jump,
                     ),
                   ],
@@ -329,21 +324,10 @@ class _FrameScope extends InheritedWidget {
 /// The strip: the path in one line, the last part in the text colour.
 class _Strip extends StatelessWidget {
   final List<String> path;
-  final BorderRadius radius;
   final Color color;
-
-  /// Behind the strip's round corners: the page's colour, over the block's
-  /// values scrolling under it.
-  final Color behind;
   final VoidCallback onTap;
 
-  const _Strip({
-    required this.path,
-    required this.radius,
-    required this.color,
-    required this.behind,
-    required this.onTap,
-  });
+  const _Strip({required this.path, required this.color, required this.onTap});
 
   /// The outermost name, then the nearest two.
   static List<String> shown(List<String> path) => path.length > 3
@@ -373,8 +357,9 @@ class _Strip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Square: it lies against the bar's straight edge.
             ColoredBox(
-              color: behind,
+              color: color,
               child: Container(
                 // Grows with larger text.
                 constraints: const BoxConstraints(
@@ -382,13 +367,6 @@ class _Strip extends StatelessWidget {
                 ),
                 alignment: AlignmentDirectional.centerStart,
                 padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
-                decoration: BoxDecoration(
-                  color: color,
-                  borderRadius: BorderRadius.only(
-                    topLeft: radius.topLeft,
-                    topRight: radius.topRight,
-                  ),
-                ),
                 child: Row(
                   spacing: 6,
                   children: [

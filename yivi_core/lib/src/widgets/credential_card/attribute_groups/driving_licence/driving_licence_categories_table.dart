@@ -1,6 +1,5 @@
 import "dart:math";
 
-import "package:flutter/rendering.dart";
 import "package:flutter_svg/flutter_svg.dart";
 import "package:material_ui/material_ui.dart";
 
@@ -69,21 +68,23 @@ class _DrivingLicenceCategoriesTableState
     _reveal();
   }
 
-  /// Scrolls the nearest vertical scroll view so the section title sits at
-  /// its top (right under the app bar), as far as the content allows.
+  /// Scrolls the nearest vertical scroll view so the section title sits
+  /// right under the page's bar (12 under it, as the start of a structure
+  /// the pinned path goes back to), as far as the content allows. The
+  /// scroll view may run on behind the bar: its own top is not the place.
   void _reveal() {
     if (!mounted) return;
     final title = _titleKey.currentContext?.findRenderObject();
     final scrollable = Scrollable.maybeOf(context, axis: Axis.vertical);
-    if (title == null || scrollable == null) return;
-    final viewport = RenderAbstractViewport.maybeOf(title);
-    if (viewport == null) return;
+    if (title is! RenderBox || !title.attached || scrollable == null) return;
 
     final position = scrollable.position;
-    final target = viewport
-        .getOffsetToReveal(title, 0)
-        .offset
-        .clamp(position.minScrollExtent, position.maxScrollExtent);
+    final top = title.localToGlobal(Offset.zero).dy;
+    final bar = PinnedPathFrame.barBottom(context, scrollable);
+    final target = (position.pixels + top - bar - YiviSpace.x12).clamp(
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
     if ((target - position.pixels).abs() < 1) return;
 
     scrollToOrJump(
@@ -147,7 +148,12 @@ class _DrivingLicenceCategoriesTableState
                     child: _table(context, t),
                   ),
                 ),
-              if (_collapsible) _summaryRow(context, t),
+              // The link has room of its own under its words; without it
+              // the table ends as a row of values does.
+              if (_collapsible)
+                _summaryRow(context, t)
+              else
+                const SizedBox(height: YiviSpace.x8),
             ],
           ),
         ),
