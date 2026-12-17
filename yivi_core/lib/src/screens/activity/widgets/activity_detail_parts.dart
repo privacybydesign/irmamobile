@@ -203,9 +203,10 @@ VoidCallback? _activityPartyOpener(
 /// who vouches for it, and two pills: the day and the time. Each fact
 /// once: the cards themselves are under it.
 ///
-/// An entry with cards (received, shared or signed with) is drawn as
-/// those cards, fanned out, with the party's logo on their corner
-/// ([CardFan]); the logo with the badge is for an entry without cards.
+/// The other party is the picture of every entry it took part in, with or
+/// without cards: the page is about who you dealt with. Deleted cards, with
+/// no party involved, are the picture themselves: grey and fanned out, the
+/// bin on their corner ([CardFan]).
 ///
 /// With [onParty] the logo and the line open the party's page.
 class ActivityHeroHeader extends StatelessWidget {
@@ -275,13 +276,6 @@ class ActivityHeroHeader extends StatelessWidget {
     final onParty = this.onParty;
     final heroTag = logoHeroTag;
     final sentence = sentenceOf(context, entry);
-    // The cards in the picture: what you got, or what you shared or
-    // signed with.
-    final fanned = switch (kind) {
-      ActivityKind.received => _received(entry),
-      ActivityKind.shared || ActivityKind.signed => entry.cards,
-      ActivityKind.deleted => const <ActivityEntryCard>[],
-    };
     // Deleted cards: no party was involved, the cards are the picture.
     final deleted = kind == ActivityKind.deleted && entry.cards.isNotEmpty;
     final name = nameOf(context, entry);
@@ -306,19 +300,6 @@ class ActivityHeroHeader extends StatelessWidget {
             size: CardFan.logoSize,
             iconSize: 18,
           ),
-        ),
-      );
-    } else if (fanned.isNotEmpty) {
-      // The cards, with the other party on the corner.
-      picture = Padding(
-        padding: const EdgeInsets.only(bottom: CardFan.badgeBelow),
-        child: CardFan(
-          key: const Key("activity_hero_fan"),
-          // What was shared shows; the rest of each card is smeared.
-          cards: [for (final c in fanned) c.picture],
-          obscured: [for (final c in fanned) c.hidden],
-          ring: palette.background,
-          logo: flies(ActivityPartyLogo(party: party, size: CardFan.logoSize)),
         ),
       );
     } else {

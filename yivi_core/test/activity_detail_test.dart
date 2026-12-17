@@ -292,8 +292,8 @@ void main() {
       );
     });
 
-    testWidgets("shared: the cards fanned out, the party's logo on their "
-        "corner", (tester) async {
+    testWidgets("shared: the party's logo is the picture, also with "
+        "cards", (tester) async {
       await pump(
         tester,
         _log(
@@ -304,15 +304,15 @@ void main() {
           ],
         ),
       );
-      expect(find.byKey(const Key("activity_hero_logo")), findsNothing);
-      final fan = find.byKey(const Key("activity_hero_fan"));
+      final logo = find.byKey(const Key("activity_hero_logo"));
+      expect(tester.getSize(logo), const Size.square(96));
       expect(
-        find.descendant(of: fan, matching: find.byType(CredentialCardArt)),
-        findsNWidgets(3),
+        find.descendant(of: logo, matching: find.byType(ActivityPartyLogo)),
+        findsOneWidget,
       );
       expect(
-        find.descendant(of: fan, matching: find.byType(ActivityPartyLogo)),
-        findsOneWidget,
+        find.descendant(of: _hero, matching: find.byType(CardFan)),
+        findsNothing,
       );
     });
 
@@ -330,8 +330,8 @@ void main() {
       );
     });
 
-    testWidgets("received: the cards fanned out, the issuer's logo on "
-        "their corner, how many in the sentence", (tester) async {
+    testWidgets("received: the issuer's logo is the picture, how many "
+        "cards in the sentence", (tester) async {
       await pump(
         tester,
         _log(
@@ -343,21 +343,23 @@ void main() {
         ),
       );
       expect(heroSentence(tester), "You got 3 cards from");
-      final fan = find.byType(CardFan);
-      expect(find.descendant(of: _hero, matching: fan), findsOneWidget);
-      expect(tester.widget<CardFan>(fan).cards, hasLength(3));
+      // The issuer is the picture, with the arrow on its corner; the
+      // cards are under it.
       expect(
-        find.descendant(of: fan, matching: find.byType(ActivityPartyLogo)),
+        find.descendant(of: _hero, matching: find.byType(CardFan)),
+        findsNothing,
+      );
+      final logo = find.byKey(const Key("activity_hero_logo"));
+      expect(
+        find.descendant(of: logo, matching: find.byType(ActivityPartyLogo)),
         findsOneWidget,
       );
-      expect(find.byKey(const Key("activity_hero_logo")), findsNothing);
-      // No arrow: the cards say it.
       expect(
         find.descendant(
           of: _hero,
           matching: find.byIcon(ActivityKind.received.icon),
         ),
-        findsNothing,
+        findsOneWidget,
       );
       await openParty(tester);
     });
@@ -578,12 +580,11 @@ void main() {
       expect(_cardsPage, findsNothing);
     });
 
-    testWidgets("the logo on the fan's corner is the hero into the party's "
-        "page", (tester) async {
+    testWidgets("the logo is the hero into the party's page", (tester) async {
       await pump(tester, _log(LogType.disclosure));
       expect(
         find.descendant(
-          of: find.byKey(const Key("activity_hero_fan")),
+          of: find.byKey(const Key("activity_hero_logo")),
           matching: find.byType(Hero),
         ),
         findsOneWidget,

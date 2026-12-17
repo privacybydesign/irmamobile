@@ -21,14 +21,13 @@ import "activity_detail_parts.dart";
 
 /// One log entry as a row, on the Activity tab and on a card's details: the
 /// other party's logo with what happened on its corner (a small badge, the
-/// row's one colour), the party, and one grey line with what happened.
+/// row's one colour), the party on a line of its own (names are long), and
+/// one grey line with what happened, the time at its end.
 ///
-/// On the Activity tab names are long and rows many, so a row has room: the
-/// name has the whole line, and the grey line under it is short (what
-/// happened and how much: the details shared, the cards received; the time
-/// at its end). Rows sit edge to
+/// On the Activity tab rows are many, so a row has room, and the grey line
+/// also says how much: the details shared, the cards received. Rows sit edge to
 /// edge on a white band, a divider between them; pressed, a row turns grey.
-/// On a card's details the time is next to the name.
+/// On a card's details rows are closer, in a card, and have a chevron.
 class ActivityCard extends ConsumerWidget {
   final LogInfo logEntry;
 
@@ -174,23 +173,21 @@ class ActivityCard extends ConsumerWidget {
                       : _LogoLead(entry: entry),
                 ),
                 title: deleted ? cardsText : entry.party.name,
-                time: onCard ? timestamp : null,
-                second: onCard
-                    ? line
-                    : Row(
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        spacing: YiviSpace.x8,
-                        children: [
-                          Expanded(child: line),
-                          Text(
-                            timestamp,
-                            style: palette.rowSubtitle.copyWith(
-                              color: palette.secondaryText,
-                            ),
-                          ),
-                        ],
+                // The name has the whole line; the time ends the grey one.
+                second: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  spacing: YiviSpace.x8,
+                  children: [
+                    Expanded(child: line),
+                    Text(
+                      timestamp,
+                      style: palette.rowSubtitle.copyWith(
+                        color: palette.secondaryText,
                       ),
+                    ),
+                  ],
+                ),
               ),
               if (divider)
                 PositionedDirectional(
