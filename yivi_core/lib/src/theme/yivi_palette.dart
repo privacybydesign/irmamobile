@@ -102,9 +102,9 @@ class YiviPalette {
   final Color searchMark;
 
   /// The floating tab bar of a phone held upright (iOS): the capsule, its
-  /// 1 edge, a 1 rim along its top and a soft shade inside its edge (both
-  /// unused for now). Solid, in the app's colours: the surface with a
-  /// divider edge, as the bar had before.
+  /// 1 edge, a 1 rim along its top and a soft shade inside its edge (the
+  /// shade unused for now). Glass, as iOS's own: off-white (dark: grey)
+  /// and partly see-through, over the blurred page.
   final Color tabBar;
   final Color tabBarEdge;
   final Color tabBarRim;
@@ -227,9 +227,9 @@ class YiviPalette {
     glassShadow: Color(0x1A000000),
     dangerFill: Color(0xFFBD1919),
     searchMark: Color(0xFFFFE88F),
-    tabBar: Color(0xFFFFFFFF),
-    tabBarEdge: Color(0xFFEAE5E2),
-    tabBarRim: Color(0x00FFFFFF),
+    tabBar: Color(0xB8F6F6F6),
+    tabBarEdge: Color(0x14000000),
+    tabBarRim: Color(0xB3FFFFFF),
     tabBarShade: Color(0x00000000),
     tabPlatter: Color(0xFFEAF3F9),
     tabPlatterEdge: Color(0xFFCFE4EF),
@@ -278,9 +278,9 @@ class YiviPalette {
     glassShadow: Color(0x73000000),
     dangerFill: Color(0xFFC42B2B),
     searchMark: Color(0xFF6B5300),
-    tabBar: Color(0xFF1C1C1E),
-    tabBarEdge: Color(0xFF38383A),
-    tabBarRim: Color(0x00FFFFFF),
+    tabBar: Color(0xB82C2C2E),
+    tabBarEdge: Color(0x1FFFFFFF),
+    tabBarRim: Color(0x2EFFFFFF),
     tabBarShade: Color(0x00000000),
     // Black, darker than the bar.
     tabPlatter: Color(0xFF000000),

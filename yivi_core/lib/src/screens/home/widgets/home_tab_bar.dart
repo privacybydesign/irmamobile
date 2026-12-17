@@ -998,13 +998,35 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
     final capsule = Stack(
       clipBehavior: Clip.none,
       children: [
+        // Glass, as iOS's own bars: what is behind it blurred, under a
+        // fill that lets it through. Its shadow only round it, not under
+        // the glass, which would grey it.
         Positioned.fill(
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              shape: const StadiumBorder(),
-              shadows: [YiviEdges.floatingShadow(palette)],
+          child: CustomPaint(
+            painter: _CapsuleShadowPainter(YiviEdges.floatingShadow(palette)),
+          ),
+        ),
+        Positioned.fill(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(_height / 2),
+            child: BackdropFilter(
+              key: const Key("nav_tab_glass"),
+              filter: ui.ImageFilter.compose(
+                outer: _saturate(1.6),
+                inner: ui.ImageFilter.blur(
+                  sigmaX: 16,
+                  sigmaY: 16,
+                  tileMode: TileMode.clamp,
+                ),
+              ),
+              child: CustomPaint(
+                painter: _CapsulePainter(
+                  palette,
+                  // Increase Contrast: no see-through.
+                  solid: MediaQuery.highContrastOf(context),
+                ),
+              ),
             ),
-            child: CustomPaint(painter: _CapsulePainter(palette)),
           ),
         ),
         Positioned(
@@ -1053,6 +1075,7 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
           child: ClipRRect(
             borderRadius: BorderRadius.circular(drop.shortestSide / 2),
             child: BackdropFilter(
+              key: const Key("nav_tab_drop"),
               filter: _saturate(1 + 0.4 * shown),
               child: ColoredBox(color: tint),
             ),
@@ -1228,12 +1251,42 @@ class _GlassFace extends StatelessWidget {
   }
 }
 
-/// The floating tab bar's capsule: solid, a soft shade inside its edge
-/// (light), a light rim along its top (dark), and a 0.5 hairline round it.
+/// The shadow of the floating tab bar's capsule, only outside it: the
+/// capsule is glass, and its own shadow under it would grey it.
+class _CapsuleShadowPainter extends CustomPainter {
+  final BoxShadow shadow;
+
+  const _CapsuleShadowPainter(this.shadow);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final shape = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(size.height / 2),
+    );
+    canvas.save();
+    canvas.clipPath(
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect((Offset.zero & size).inflate(64))
+        ..addRRect(shape),
+    );
+    canvas.drawRRect(shape.shift(shadow.offset), shadow.toPaint());
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_CapsuleShadowPainter old) => old.shadow != shadow;
+}
+
+/// The floating tab bar's capsule: a fill that lets the blurred page
+/// through ([solid]: not), a soft shade inside its edge and a light rim
+/// along its top (where the palette has them), and a hairline round it.
 class _CapsulePainter extends CustomPainter {
   final YiviPalette palette;
+  final bool solid;
 
-  const _CapsulePainter(this.palette);
+  const _CapsulePainter(this.palette, {this.solid = false});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1242,7 +1295,11 @@ class _CapsulePainter extends CustomPainter {
       rect,
       Radius.circular(size.height / 2),
     );
-    canvas.drawRRect(shape, Paint()..color = palette.tabBar);
+    canvas.drawRRect(
+      shape,
+      Paint()
+        ..color = solid ? palette.tabBar.withValues(alpha: 1) : palette.tabBar,
+    );
     canvas.save();
     canvas.clipRRect(shape);
     if (palette.tabBarShade.a > 0) {
@@ -1273,7 +1330,8 @@ class _CapsulePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_CapsulePainter old) => old.palette != palette;
+  bool shouldRepaint(_CapsulePainter old) =>
+      old.palette != palette || old.solid != solid;
 }
 
 /// The lifted lens' shadows, faded in with it ([shown]), as iOS's (from

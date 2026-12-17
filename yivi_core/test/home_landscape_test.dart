@@ -399,10 +399,9 @@ void main() {
     iosTest("upright on iOS: the drop shows while a finger is down and is "
         "gone once it settled", (tester) async {
       await pump(tester, view: iphone14, insets: iphoneUprightInsets);
-      final glass = find.descendant(
-        of: find.byType(HomeTabBar),
-        matching: find.byType(BackdropFilter),
-      );
+      // The bar itself is glass: the page blurred behind it.
+      expect(find.byKey(const Key("nav_tab_glass")), findsOneWidget);
+      final glass = find.byKey(const Key("nav_tab_drop"));
       expect(glass, findsNothing);
       final finger = await tester.startGesture(
         tester.getCenter(find.byKey(const Key("nav_button_data"))),
@@ -606,13 +605,7 @@ void main() {
       );
       await tester.pump();
       expect(tester.getCenter(platter).dx, closeTo(icon("notifications"), 1));
-      expect(
-        find.descendant(
-          of: find.byType(HomeTabBar),
-          matching: find.byType(BackdropFilter),
-        ),
-        findsNothing,
-      );
+      expect(find.byKey(const Key("nav_tab_drop")), findsNothing);
       // No swell, no stretch, even past More.
       await finger.moveTo(
         tester.getCenter(find.byKey(const Key("nav_button_scanner"))),
