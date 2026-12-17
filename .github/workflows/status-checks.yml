@@ -32,7 +32,7 @@ jobs:
       pull-requests: write # dependency review
     with:
       # The image determines which Xcode versions are available. Keep both the same in
-      # delivery.yml and ios-record-changed-tests.yml.
+      # the other workflows, see the README.
       macos-runner: xcode-27
       xcode-version: "27.1"
     secrets:

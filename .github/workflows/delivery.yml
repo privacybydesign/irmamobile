@@ -16,12 +16,13 @@ jobs:
     permissions:
       contents: read
     with:
-      # Keep both the same in status-checks.yml and ios-record-changed-tests.yml.
+      # Keep both the same in the other workflows, see the README.
       macos-runner: xcode-27
       xcode-version: "27.1"
     # These are secrets of the environments ad-hoc-alpha, android-alpha, app-store-beta and
     # android-beta, not of the repository. They have to be passed by name all the same; each
-    # job then gets the value of its own environment.
+    # job then gets the value of its own environment. The last four are the store credentials;
+    # while they have no value, the production builds are not uploaded.
     secrets:
       ANDROID_SIGNING_KEYSTORE: ${{ secrets.ANDROID_SIGNING_KEYSTORE }}
       ANDROID_SIGNING_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_SIGNING_KEYSTORE_PASSWORD }}
@@ -30,3 +31,7 @@ jobs:
       APPLE_PROVISIONING_PROFILE: ${{ secrets.APPLE_PROVISIONING_PROFILE }}
       SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
       SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+      APP_STORE_CONNECT_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
+      APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+      APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}

@@ -54,6 +54,6 @@ jobs:
       pr: ${{ inputs.pr || github.event.pull_request.number }}
       base: ${{ inputs.base || github.event.pull_request.base.ref }}
       tests-dir: ${{ inputs.tests_dir || 'integration_test' }}
-      # Keep both the same in status-checks.yml and delivery.yml.
+      # Keep both the same in the other workflows, see the README.
       macos-runner: xcode-27
       xcode-version: "27.1"
