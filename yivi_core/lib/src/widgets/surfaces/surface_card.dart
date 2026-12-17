@@ -3,6 +3,7 @@ import "package:material_ui/material_ui.dart";
 import "../../theme/yivi_corners.dart";
 import "../../theme/yivi_edges.dart";
 import "../../theme/yivi_palette.dart";
+import "row_highlight.dart";
 
 /// A white card around [child]: the surface colour and the card corner,
 /// flat ([decoration]). With [clipBehavior] the child is clipped to the
@@ -67,7 +68,7 @@ class SurfaceCard extends StatelessWidget {
         shape: shape(context, selected: selected),
         clipBehavior: Clip.antiAlias,
         // The theme's grey press highlight, as every row.
-        child: InkWell(
+        child: RowPress(
           onTap: onTap,
           child: Container(
             padding: padding,

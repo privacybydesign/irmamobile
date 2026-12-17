@@ -1,5 +1,7 @@
+import "dart:async";
 import "dart:math" as math;
 
+import "package:flutter/gestures.dart";
 import "package:flutter/rendering.dart";
 import "package:flutter/scheduler.dart";
 import "package:material_ui/material_ui.dart";
@@ -11,8 +13,8 @@ import "package:material_ui/material_ui.dart";
 ///
 /// A list of rows puts a [RowHighlightGroup] around them, each row in a
 /// [RowHighlightSlot] and each line in a [RowLine]. A row passes
-/// [RowHighlight.of] to its InkWell's `onHighlightChanged`, so the lines
-/// follow the InkWell's own highlight: on press, gone on scroll or release.
+/// [RowHighlight.of] to its [RowPress]'s `onHighlightChanged`, so the lines
+/// follow the row's own highlight: on press, gone on scroll or release.
 class RowHighlightGroup extends StatefulWidget {
   final Widget child;
 
@@ -205,8 +207,7 @@ class _SlotScope extends InheritedWidget {
 }
 
 /// A pressable row inside a card's padding that lights up as every other
-/// row: the theme's grey press highlight, on a Material of its own, so it is
-/// drawn over the card and not under it. The highlight reaches [bleed] past
+/// row ([RowPress]). The highlight reaches [bleed] past
 /// the row on each side, out to the card's edges, in [borderRadius] corners
 /// (where the card does not clip it itself); the row keeps its own size and
 /// place. [onHighlightChanged] is usually [RowHighlight.of], so the lines
@@ -229,16 +230,15 @@ class RowInk extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = Material(
-      type: MaterialType.transparency,
-      borderRadius: borderRadius,
-      clipBehavior: borderRadius == null ? Clip.none : Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        onHighlightChanged: onHighlightChanged,
-        child: Padding(padding: bleed, child: child),
-      ),
+    final press = RowPress(
+      onTap: onTap,
+      onHighlightChanged: onHighlightChanged,
+      child: Padding(padding: bleed, child: child),
     );
+    final radius = borderRadius;
+    final ink = radius == null
+        ? press
+        : ClipRRect(borderRadius: radius, child: press);
     if (bleed == EdgeInsets.zero) return ink;
     return _Bleed(bleed: bleed, child: ink);
   }
@@ -342,5 +342,136 @@ class _RenderBleed extends RenderProxyBox {
   @override
   void applyPaintTransform(RenderBox child, Matrix4 transform) {
     transform.translateByDouble(_shift.dx, _shift.dy, 0, 1);
+  }
+}
+
+/// What a row does under the finger: it turns grey (the theme's highlight
+/// colour), as a row of an iOS list, and takes the tap.
+///
+/// The grey is there at once, without fading in, [_delay] after the finger
+/// comes down: long enough for a scroll that starts on the row to pass
+/// without a flash, well before a tap is told from a scroll (100 ms). It
+/// fades out when the finger lifts or moves away (a scroll). A tap shorter
+/// than the delay still flashes.
+///
+/// It draws the grey behind [child], in its own box: what is around it
+/// clips it (a card's corners). [onHighlightChanged] is usually
+/// [RowHighlight.of], so the lines next to the row give way meanwhile.
+class RowPress extends StatefulWidget {
+  /// Null: the row does not answer a press.
+  final VoidCallback? onTap;
+  final ValueChanged<bool>? onHighlightChanged;
+  final Widget child;
+
+  const RowPress({
+    super.key,
+    required this.onTap,
+    this.onHighlightChanged,
+    required this.child,
+  });
+
+  static const _delay = Duration(milliseconds: 40);
+  static const _fade = Duration(milliseconds: 180);
+
+  @override
+  State<RowPress> createState() => _RowPressState();
+}
+
+class _RowPressState extends State<RowPress>
+    with SingleTickerProviderStateMixin {
+  late final _grey = AnimationController(
+    vsync: this,
+    reverseDuration: RowPress._fade,
+  );
+  Timer? _soon;
+  bool _lit = false;
+
+  /// Where the finger came down (null once it has moved away), and whether
+  /// the row has been grey since.
+  Offset? _down;
+  bool _shown = false;
+
+  /// Reached with a keyboard: grey while it has the focus.
+  bool _focused = false;
+
+  @override
+  void dispose() {
+    _soon?.cancel();
+    _grey.dispose();
+    super.dispose();
+  }
+
+  void _light() {
+    _soon?.cancel();
+    _soon = null;
+    if (_lit || !mounted) return;
+    _lit = true;
+    _shown = true;
+    _grey.value = 1;
+    widget.onHighlightChanged?.call(true);
+  }
+
+  void _dim() {
+    _soon?.cancel();
+    _soon = null;
+    if (!_lit || !mounted) return;
+    _lit = false;
+    _grey.reverse();
+    widget.onHighlightChanged?.call(false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final onTap = widget.onTap;
+    if (onTap == null) return widget.child;
+    final grey = Theme.of(context).highlightColor;
+    // With a keyboard (or switch control) it takes the focus and Enter.
+    return FocusableActionDetector(
+      actions: {
+        ActivateIntent: CallbackAction<ActivateIntent>(
+          onInvoke: (_) => onTap(),
+        ),
+      },
+      onShowFocusHighlight: (on) => setState(() => _focused = on),
+      child: Listener(
+        // The tap's own callbacks only come once it is told from a
+        // scroll, and not at all when it loses before that: the touch
+        // itself says when it began, moved away or ended.
+        onPointerDown: (e) {
+          _down = e.position;
+          _shown = false;
+          _soon?.cancel();
+          _soon = Timer(RowPress._delay, _light);
+        },
+        onPointerMove: (e) {
+          final down = _down;
+          if (down != null && (e.position - down).distance > kTouchSlop) {
+            _down = null;
+            _dim();
+          }
+        },
+        onPointerUp: (_) {
+          // Lifted before the delay, without moving away: lit for a
+          // moment all the same.
+          if (!_shown && _down != null) _light();
+          _dim();
+        },
+        onPointerCancel: (_) => _dim(),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: AnimatedBuilder(
+            animation: _grey,
+            builder: (context, child) => ColoredBox(
+              color: grey.withValues(
+                alpha: grey.a * (_focused ? 1 : _grey.value),
+              ),
+              child: child,
+            ),
+            child: widget.child,
+          ),
+        ),
+      ),
+    );
   }
 }

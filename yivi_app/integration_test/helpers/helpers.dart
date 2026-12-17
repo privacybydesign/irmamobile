@@ -9,7 +9,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_riverpod/misc.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:local_auth/local_auth.dart";
-import "package:material_ui/material_ui.dart" show Icons, InkWell;
+import "package:material_ui/material_ui.dart" show Icons;
 import "package:yivi/ocr_processor.dart";
 import "package:yivi_core/app.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
@@ -50,6 +50,7 @@ import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_a
 import "package:yivi_core/src/widgets/credential_card/card_attribute_list.dart";
 import "package:yivi_core/src/widgets/credential_card/models/credential_card_status.dart";
 import "package:yivi_core/src/widgets/feedback/dialog.dart";
+import "package:yivi_core/src/widgets/surfaces/row_highlight.dart";
 import "package:yivi_core/yivi_core.dart" show YiviApp;
 
 import "../irma_binding.dart";
@@ -1359,10 +1360,10 @@ Finder findWalletCards(String credId, {bool skipOffstage = true}) =>
     find.byKey(Key("${credId}_tile"), skipOffstage: skipOffstage);
 
 /// All tappable cards on the data tab, in screen order: a GestureDetector in
-/// the stack and grid, an InkWell in the list.
+/// the stack and grid, a RowPress in the list.
 Finder findAllWalletCards({bool skipOffstage = true}) => find.byWidgetPredicate(
   (w) =>
-      (w is GestureDetector || w is InkWell) &&
+      (w is GestureDetector || w is RowPress) &&
       w.key is ValueKey<String> &&
       (w.key as ValueKey<String>).value.endsWith("_tile"),
   skipOffstage: skipOffstage,

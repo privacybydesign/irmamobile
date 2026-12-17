@@ -17,6 +17,7 @@ import "../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../widgets/sheet/sheet.dart";
 import "../../widgets/sheet/sheet_actions.dart";
 import "../../widgets/surfaces/inset_group.dart";
+import "../../widgets/surfaces/row_highlight.dart";
 import "../../widgets/text/section_header.dart";
 import "../session/issue_flow/issue_sheet.dart";
 import "email_linking.dart";
@@ -273,7 +274,7 @@ class _EmailTile extends StatelessWidget {
             color: palette.surface,
             shape: shape,
             clipBehavior: Clip.antiAlias,
-            child: InkWell(
+            child: RowPress(
               key: Key("secure_app_card_${card.hash}"),
               onTap: onTap,
               child: Padding(

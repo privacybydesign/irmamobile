@@ -4,11 +4,11 @@ import "../../../models/credential.dart";
 import "../../../models/requestor_trust.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../util/i18n.dart";
-import "../../../widgets/buttons/press_scale.dart";
 import "../../../widgets/flight/flight.dart";
 import "../../../widgets/surfaces/corner_badge.dart";
 import "../../../widgets/surfaces/party_avatar.dart";
 import "../../../widgets/surfaces/party_row.dart";
+import "../../../widgets/surfaces/row_highlight.dart";
 import "../../../widgets/surfaces/surface_card.dart";
 
 /// The colours and words of a [RequestorTrust] tier, in one place: the badge
@@ -289,7 +289,7 @@ class RequestorCard extends StatelessWidget {
     final style = RequestorTrustStyle.of(context, requestor);
     final label = style.label;
     final tap = style.trust == RequestorTrust.unevaluated ? null : onInfo;
-    final card = _card(context, style, label, chevron: tap != null);
+    final card = _card(context, style, label, onTap: tap);
     final status = label ?? "";
     if (tap == null) {
       return Semantics(
@@ -306,15 +306,7 @@ class RequestorCard extends StatelessWidget {
         "status": status,
       }),
       excludeSemantics: true,
-      child: PressScale(
-        scale: PressScale.card,
-        child: GestureDetector(
-          key: const Key("session_requestor_info"),
-          behavior: HitTestBehavior.opaque,
-          onTap: tap,
-          child: card,
-        ),
-      ),
+      child: card,
     );
   }
 
@@ -322,39 +314,50 @@ class RequestorCard extends StatelessWidget {
     BuildContext context,
     RequestorTrustStyle style,
     String? label, {
-    required bool chevron,
+    required VoidCallback? onTap,
   }) {
     final palette = YiviPalette.of(context);
-    return DecoratedBox(
-      key: const Key("session_requestor_header"),
-      decoration: SurfaceCard.decoration(context),
-      child: PartyRow(
-        lead: RequestorLogo(
-          requestor: requestor,
-          style: style,
-          size: PartyRow.logoSize,
-          flightKey: logoKey,
-          heroTag: logoHeroTag,
-        ),
-        title: requestor.name,
-        titleKey: const Key("session_requestor_name"),
-        // The page is about them: the whole name.
-        titleMaxLines: 2,
-        second: label == null
-            ? null
-            : Text(
-                label,
-                key: const Key("session_requestor_trust"),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: PartyRow.secondStyle(
-                  palette,
-                  color: style.labelInk(palette),
-                ),
-              ),
-        chevron: chevron,
-        chevronKey: const Key("session_requestor_chevron"),
+    final chevron = onTap != null;
+    // A row on a card of its own: pressed, it turns grey as a row of a
+    // list, within the card's corners.
+    final row = PartyRow(
+      lead: RequestorLogo(
+        requestor: requestor,
+        style: style,
+        size: PartyRow.logoSize,
+        flightKey: logoKey,
+        heroTag: logoHeroTag,
       ),
+      title: requestor.name,
+      titleKey: const Key("session_requestor_name"),
+      // The page is about them: the whole name.
+      titleMaxLines: 2,
+      second: label == null
+          ? null
+          : Text(
+              label,
+              key: const Key("session_requestor_trust"),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: PartyRow.secondStyle(
+                palette,
+                color: style.labelInk(palette),
+              ),
+            ),
+      chevron: chevron,
+      chevronKey: const Key("session_requestor_chevron"),
+    );
+    return SurfaceCard(
+      key: const Key("session_requestor_header"),
+      padding: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: onTap == null
+          ? row
+          : RowPress(
+              key: const Key("session_requestor_info"),
+              onTap: onTap,
+              child: row,
+            ),
     );
   }
 }

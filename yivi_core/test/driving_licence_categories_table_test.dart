@@ -8,6 +8,7 @@ import "package:yivi_core/src/widgets/credential_card/attribute_groups/attribute
 import "package:yivi_core/src/widgets/credential_card/attribute_groups/attribute_value_formatting.dart";
 import "package:yivi_core/src/widgets/credential_card/attribute_groups/driving_licence/driving_licence_categories_renderer.dart";
 import "package:yivi_core/src/widgets/credential_card/attribute_groups/driving_licence/driving_licence_categories_table.dart";
+import "package:yivi_core/src/widgets/surfaces/row_highlight.dart";
 
 import "support/test_app.dart";
 
@@ -159,13 +160,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     final toggle = find.byKey(_toggleKey);
-    // On a Material of its own, so the highlight is not hidden under a card
-    // without one; it reaches the card's edges, 16 past the row.
-    expect(
-      find.descendant(of: toggle, matching: find.byType(Material)),
-      findsOneWidget,
-    );
-    final ink = find.descendant(of: toggle, matching: find.byType(InkWell));
+    // The row's own highlight reaches the card's edges, 16 past the row.
+    final ink = find.descendant(of: toggle, matching: find.byType(RowPress));
     expect(tester.getSize(ink).width, tester.getSize(toggle).width + 32);
     expect(tester.getRect(ink).left, tester.getRect(toggle).left - 16);
   });

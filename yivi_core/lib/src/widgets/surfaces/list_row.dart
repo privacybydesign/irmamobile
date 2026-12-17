@@ -193,7 +193,7 @@ class ListRow extends StatelessWidget {
           ignoring: !enabled,
           child: Opacity(
             opacity: enabled ? 1 : 0.5,
-            child: InkWell(
+            child: RowPress(
               onTap: onTap,
               // The lines next to the row give way while it is lit.
               onHighlightChanged: RowHighlight.of(context),

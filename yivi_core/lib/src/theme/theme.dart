@@ -241,8 +241,8 @@ class YiviThemeData {
       progressIndicatorTheme: ProgressIndicatorThemeData(color: primary),
       pageTransitionsTheme: yiviPageTransitionsTheme,
       // No ripple. A pressed row lights up grey, as in an iOS list (system
-      // grey 4 over the row); buttons and cards opt out of that and give
-      // their own feedback (they scale or give way).
+      // grey 4 over the row, drawn by RowPress); buttons and cards give
+      // their own feedback instead (they scale or give way).
       splashFactory: NoSplash.splashFactory,
       splashColor: Colors.transparent,
       highlightColor: isDark

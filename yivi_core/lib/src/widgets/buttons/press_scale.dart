@@ -48,7 +48,8 @@ class PressScale extends StatelessWidget {
   /// Pills, links, plain icons, tabs.
   static const button = 0.97;
 
-  /// Cards and card-sized spots.
+  /// Pictures of a card or a thing you pick up. Not a card that is a row
+  /// (a logo, a name, a chevron): that turns grey ([RowPress]).
   static const card = 0.98;
 
   final Widget child;

@@ -280,7 +280,7 @@ class _Row<T> extends StatelessWidget {
     // The theme's grey lights the row up while it is pressed, as on iOS.
     return Semantics(
       selected: item.checked ?? false,
-      child: InkWell(
+      child: RowPress(
         key: item.key,
         onTap: () => Navigator.of(context).pop(item.value),
         // The lines next to the row give way while it is lit.

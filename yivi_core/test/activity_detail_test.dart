@@ -14,6 +14,7 @@ import "package:yivi_core/src/theme/yivi_palette.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
 import "package:yivi_core/src/widgets/credential_card/card_fan.dart";
 import "package:yivi_core/src/widgets/surfaces/corner_badge.dart";
+import "package:yivi_core/src/widgets/surfaces/row_highlight.dart";
 
 import "helpers/credential_factory.dart";
 import "support/onboarding_v2_harness.dart";
@@ -526,7 +527,7 @@ void main() {
         findsOneWidget,
       );
       // No way into a card's details from here, and nothing says there is.
-      for (final type in [InkWell, GestureDetector]) {
+      for (final type in [InkWell, RowPress, GestureDetector]) {
         expect(
           find.descendant(of: tiles, matching: find.byType(type)),
           findsNothing,

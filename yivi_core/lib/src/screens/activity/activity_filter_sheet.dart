@@ -595,7 +595,7 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
           ),
         if (!_allParties && parties.length > _partiesShown)
           Builder(
-            builder: (context) => InkWell(
+            builder: (context) => RowPress(
               key: const Key("activity_filter_all_parties"),
               onTap: () => setState(() => _allParties = true),
               // The line above it gives way while it is lit.
@@ -721,7 +721,7 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
           side: BorderSide(color: palette.outline),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: RowPress(
           key: key,
           onTap: () async {
             final today = DateTime.now();

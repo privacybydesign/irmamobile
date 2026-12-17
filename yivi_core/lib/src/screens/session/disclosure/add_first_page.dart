@@ -14,7 +14,6 @@ import "../../../util/i18n.dart";
 import "../../../util/pushed_routes.dart";
 import "../../../widgets/bars/action_bar.dart";
 import "../../../widgets/bars/compact_bar.dart";
-import "../../../widgets/buttons/press_scale.dart";
 import "../../../widgets/credential_card/add_plus_badge.dart";
 import "../../../widgets/credential_card/card_art/card_art_support.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
@@ -724,35 +723,29 @@ class _AddPicture extends StatelessWidget {
       button: true,
       label: words.title,
       excludeSemantics: true,
-      child: PressScale(
-        scale: PressScale.card,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: SurfaceCard(
-            padding: const EdgeInsets.fromLTRB(
-              YiviSpace.x16,
-              26,
-              YiviSpace.x16,
-              22,
+      // Pressed, the card turns grey as a row does; it does not move.
+      child: SurfaceCard(
+        onTap: onTap,
+        padding: const EdgeInsets.fromLTRB(
+          YiviSpace.x16,
+          26,
+          YiviSpace.x16,
+          22,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: KeyedSubtree(
+                key: DisclosureKeys.addPicture,
+                child: picture,
+              ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: KeyedSubtree(
-                    key: DisclosureKeys.addPicture,
-                    child: picture,
-                  ),
-                ),
-                SizedBox(height: fanned ? 26 : 14),
-                _Caption(words.title),
-                if (sub != null && sub.isNotEmpty) _PictureSub(sub, words.tone),
-                for (final a in words.asked)
-                  Center(child: _AskedTagChip(text: a)),
-              ],
-            ),
-          ),
+            SizedBox(height: fanned ? 26 : 14),
+            _Caption(words.title),
+            if (sub != null && sub.isNotEmpty) _PictureSub(sub, words.tone),
+            for (final a in words.asked) Center(child: _AskedTagChip(text: a)),
+          ],
         ),
       ),
     );

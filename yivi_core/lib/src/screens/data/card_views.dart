@@ -687,7 +687,7 @@ class _CardButtonState extends State<_CardButton> {
         excludeSemantics: true,
         child: Material(
           color: rowFill,
-          child: InkWell(
+          child: RowPress(
             key: Key("${credential.credentialId}_tile"),
             onTap: open,
             onHighlightChanged: RowHighlight.of(context),
