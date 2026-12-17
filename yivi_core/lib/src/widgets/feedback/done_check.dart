@@ -53,6 +53,7 @@ class DoneCheck extends StatelessWidget {
                 child: CustomPaint(
                   painter: _DoneCheckPainter(
                     disc: palette.successSurface,
+                    green: palette.successInk,
                     drawn: draw,
                   ),
                 ),
@@ -68,9 +69,16 @@ class DoneCheck extends StatelessWidget {
 /// The done disc on a 180 grid: the soft green disc with a 4 pt green edge,
 /// and the check of a 96 box drawn up to [drawn].
 class _DoneCheckPainter extends CustomPainter {
-  _DoneCheckPainter({required this.disc, required this.drawn});
+  _DoneCheckPainter({
+    required this.disc,
+    required this.green,
+    required this.drawn,
+  });
 
   final Color disc;
+
+  /// The edge and the check.
+  final Color green;
   final double drawn;
 
   @override
@@ -82,7 +90,7 @@ class _DoneCheckPainter extends CustomPainter {
       center,
       88,
       Paint()
-        ..color = YiviPalette.successMark
+        ..color = green
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4,
     );
@@ -99,7 +107,7 @@ class _DoneCheckPainter extends CustomPainter {
     canvas.drawPath(
       metric.extractPath(0, metric.length * drawn),
       Paint()
-        ..color = YiviPalette.successMark
+        ..color = green
         ..style = PaintingStyle.stroke
         ..strokeWidth = 5
         ..strokeCap = StrokeCap.round
@@ -109,5 +117,7 @@ class _DoneCheckPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DoneCheckPainter oldDelegate) =>
-      oldDelegate.drawn != drawn || oldDelegate.disc != disc;
+      oldDelegate.drawn != drawn ||
+      oldDelegate.disc != disc ||
+      oldDelegate.green != green;
 }

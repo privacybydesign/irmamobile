@@ -603,7 +603,7 @@ class _AddDataListPageState extends ConsumerState<_AddDataListPage> {
                       Icon(
                         Icons.check_rounded,
                         size: 18,
-                        color: palette.successPillInk,
+                        color: palette.successInk,
                       ),
                       Expanded(
                         child: Text(

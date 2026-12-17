@@ -158,7 +158,7 @@ class ActivityCard extends ConsumerWidget {
                     if (!onCard)
                       CornerBadge(
                         icon: kind.icon,
-                        fill: kind.badge,
+                        fill: kind.badge(YiviPalette.of(context)),
                         size: 16,
                         iconSize: 10,
                       ),
@@ -214,7 +214,7 @@ class _LogoLead extends StatelessWidget {
             bottom: -3,
             child: CornerBadge(
               icon: kind.icon,
-              fill: kind.badge,
+              fill: kind.badge(YiviPalette.of(context)),
               size: 20,
               iconSize: 12,
               ring: palette.surface,
@@ -282,7 +282,7 @@ class _PileLead extends StatelessWidget {
                   child: deleted
                       ? CornerBadge(
                           icon: kind.icon,
-                          fill: kind.badge,
+                          fill: kind.badge(YiviPalette.of(context)),
                           size: logo,
                           iconSize: 14,
                           ring: palette.surface,

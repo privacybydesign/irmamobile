@@ -60,13 +60,14 @@ class CardActivitySection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (activity != null && entries.isNotEmpty)
-          // In line with the section's heading above it.
+          // In line with the section's heading above it, and as far above
+          // the list as a heading is above its card elsewhere on the page.
           Padding(
             padding: const EdgeInsets.fromLTRB(
               YiviSpace.x16,
               0,
               YiviSpace.x16,
-              YiviSpace.x12,
+              6,
             ),
             child: Text(
               summary(),
@@ -77,7 +78,8 @@ class CardActivitySection extends ConsumerWidget {
             ),
           )
         else
-          const SizedBox(height: YiviSpace.x8),
+          // Nothing under the heading itself: a heading's usual 6.
+          const SizedBox(height: 6),
         SurfaceCard(
           clipBehavior: Clip.antiAlias,
           child: RowHighlightGroup(

@@ -13,7 +13,8 @@ class AboutRow extends StatelessWidget {
   final String value;
   final Key? valueKey;
 
-  /// A button about the value, just before it (the "i" of the share count).
+  /// A button that explains the label, right after it (the "i" of the
+  /// share count): the values stay in one column at the end.
   final Widget? info;
 
   const AboutRow({
@@ -57,23 +58,16 @@ class AboutRow extends StatelessWidget {
                   ),
                 ),
               ),
+              ?info,
               const SizedBox(width: YiviSpace.x12),
               Expanded(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    ?info,
-                    Flexible(
-                      child: ExcludeSemantics(
-                        child: text(
-                          value,
-                          key: valueKey,
-                          color: palette.secondaryText,
-                          align: TextAlign.end,
-                        ),
-                      ),
-                    ),
-                  ],
+                child: ExcludeSemantics(
+                  child: text(
+                    value,
+                    key: valueKey,
+                    color: palette.secondaryText,
+                    align: TextAlign.end,
+                  ),
                 ),
               ),
             ],

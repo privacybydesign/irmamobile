@@ -139,7 +139,7 @@ class ActivityBarTitle extends StatelessWidget {
         children: [
           CornerBadge(
             icon: kind.icon,
-            fill: kind.badge,
+            fill: kind.badge(YiviPalette.of(context)),
             size: 20,
             iconSize: 12,
           ),
@@ -302,7 +302,7 @@ class ActivityHeroHeader extends StatelessWidget {
           ring: palette.background,
           logo: CornerBadge(
             icon: kind.icon,
-            fill: kind.badge,
+            fill: kind.badge(YiviPalette.of(context)),
             size: CardFan.logoSize,
             iconSize: 18,
           ),
@@ -338,7 +338,7 @@ class ActivityHeroHeader extends StatelessWidget {
                   bottom: -7,
                   child: CornerBadge(
                     icon: kind.icon,
-                    fill: kind.badge,
+                    fill: kind.badge(YiviPalette.of(context)),
                     size: badgeSize,
                     iconSize: 18,
                     ring: palette.background,

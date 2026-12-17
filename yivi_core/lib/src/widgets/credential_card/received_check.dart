@@ -13,7 +13,7 @@ class ReceivedCheck extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CornerBadge(
     icon: Icons.check,
-    fill: YiviPalette.successMark,
+    fill: YiviPalette.of(context).successInk,
     size: size,
     iconSize: size * 0.54,
     ring: YiviPalette.of(context).background,

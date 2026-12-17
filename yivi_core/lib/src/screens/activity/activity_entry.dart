@@ -13,28 +13,24 @@ enum ActivityKind {
     semanticsKey: "activity.data_shared_semantics",
     relationKey: "activity.shared_with",
     icon: Icons.arrow_upward_rounded,
-    badge: YiviPalette.lightLink,
   ),
   received(
     labelKey: "activity.kind.received",
     semanticsKey: "activity.data_received_semantics",
     relationKey: "activity.received_from",
     icon: Icons.arrow_downward_rounded,
-    badge: YiviPalette.successMark,
   ),
   signed(
     labelKey: "activity.kind.signed",
     semanticsKey: "activity.signed_message_semantics",
     relationKey: "activity.signed_for",
     icon: Icons.edit_rounded,
-    badge: Color(0xFF484747),
   ),
   deleted(
     labelKey: "activity.kind.deleted",
     semanticsKey: "activity.data_deleted_semantics",
     relationKey: "activity.deleted_from",
     icon: Icons.delete_outline_rounded,
-    badge: YiviPalette.lightDanger,
   );
 
   /// The short label: on the tags and the detail header ("Shared").
@@ -45,15 +41,20 @@ enum ActivityKind {
   final String relationKey;
   final IconData icon;
 
-  /// The badge colour; white icons on it, in both themes.
-  final Color badge;
+  /// The badge colour; white icons on it, in both themes. Received is the
+  /// one icon green, which follows the theme.
+  Color badge(YiviPalette palette) => switch (this) {
+    shared => YiviPalette.lightLink,
+    received => palette.successInk,
+    signed => const Color(0xFF484747),
+    deleted => YiviPalette.lightDanger,
+  };
 
   const ActivityKind({
     required this.labelKey,
     required this.semanticsKey,
     required this.relationKey,
     required this.icon,
-    required this.badge,
   });
 
   /// The kinds, in the order the app lists them.

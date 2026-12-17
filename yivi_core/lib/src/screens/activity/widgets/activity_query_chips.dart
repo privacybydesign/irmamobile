@@ -230,7 +230,7 @@ class ActivityToggleTag extends StatelessWidget {
                       ExcludeSemantics(
                         child: CornerBadge(
                           icon: kind.icon,
-                          fill: kind.badge,
+                          fill: kind.badge(YiviPalette.of(context)),
                           size: 18,
                           iconSize: 11,
                         ),

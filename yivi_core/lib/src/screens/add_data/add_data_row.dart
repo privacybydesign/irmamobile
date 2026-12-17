@@ -105,7 +105,7 @@ class SecuresAppChip extends StatelessWidget {
                 Icon(
                   Icons.shield_outlined,
                   size: 13,
-                  color: palette.successPillInk,
+                  color: palette.successInk,
                 ),
                 Text(
                   context.tr("secure.chip"),

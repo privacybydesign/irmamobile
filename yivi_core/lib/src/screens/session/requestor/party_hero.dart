@@ -25,11 +25,14 @@ enum PartyDirection {
   none;
 
   /// The badge, as the activity list draws what happened.
-  ({IconData icon, Color fill})? get mark => switch (this) {
-    give => (icon: ActivityKind.shared.icon, fill: ActivityKind.shared.badge),
+  ({IconData icon, Color fill})? mark(YiviPalette palette) => switch (this) {
+    give => (
+      icon: ActivityKind.shared.icon,
+      fill: ActivityKind.shared.badge(palette),
+    ),
     receive => (
       icon: ActivityKind.received.icon,
-      fill: ActivityKind.received.badge,
+      fill: ActivityKind.received.badge(palette),
     ),
     none => null,
   };
@@ -125,7 +128,7 @@ class PartyHero extends StatelessWidget {
                     requestor: requestor,
                     style: style,
                     size: logoSize,
-                    mark: direction.mark,
+                    mark: direction.mark(palette),
                     showBadge: direction != PartyDirection.none,
                     badgeRing: ring,
                     flightKey: logoKey,

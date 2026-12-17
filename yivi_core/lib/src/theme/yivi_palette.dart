@@ -137,8 +137,8 @@ class YiviPalette {
   /// Brand red, the same in both variants.
   final Color primary = const Color(0xFFBA3354);
 
-  /// The green of a done tick, a finished chip read and the "received"
-  /// badge: the same in both themes.
+  /// The mid green: [successInk] in dark mode, and the fill of the green
+  /// square and of a switch that is on, the same in both themes.
   static const successMark = Color(0xFF00973A);
 
   /// The light [link] and [danger] as constants, for the activity badges
@@ -369,10 +369,11 @@ class YiviPalette {
 
   bool get isDark => brightness == Brightness.dark;
 
-  /// The green of a trust check or a done mark on a page (a badge, a
-  /// tick): [successText] in light mode; in dark mode [successMark], which
-  /// reads as green there where [successText] is a pale mint. For green
-  /// text use [successTextInk] or [successPillInk].
+  /// The one green of every icon and icon badge (a trust check, the
+  /// "received" badge, a done tick, a chosen option): [successText] in
+  /// light mode, the darker green that carries a white glyph best; in dark
+  /// mode [successMark], which reads as green there where [successText] is
+  /// a pale mint. For green text use [successTextInk] or [successPillInk].
   Color get successInk => isDark ? successMark : successText;
 
   /// Green text on a card, row or page ("Staat nu in je app", the "Known
@@ -400,14 +401,8 @@ class YiviPalette {
   Color get squarePurple => const Color(0xFF6D55B5);
   Color get squareTeal => const Color(0xFF00838F);
 
-  /// The one green for text in dark mode; marks stay [successMark].
+  /// The one green for text in dark mode; icons stay [successInk].
   static const darkTextGreen = Color(0xFF30C86A);
-
-  /// The tick by the chosen option of a list (language, appearance):
-  /// [successText] in light mode, as the other ticks on a page
-  /// ([successInk]); in dark mode [darkTextGreen], as [successMark] is too
-  /// dim for a thin tick on a dark row.
-  Color get checkMark => isDark ? darkTextGreen : successText;
 
   /// Fill of a red button that cannot be pressed yet: a neutral step
   /// above the page, with [secondaryText] on it (4.3:1 light, 4.4:1 dark).
@@ -428,11 +423,12 @@ class YiviPalette {
   );
 
   /// Fill and strong colour of [tone]: a dialog's icon disc, a status
-  /// picture, a soft box.
+  /// picture, a soft box. The strong colour colours an icon, so success's
+  /// is the icon green ([successInk]).
   (Color, Color) tone(YiviTone tone) => switch (tone) {
     YiviTone.neutral => (infoSurface, heading),
     YiviTone.info => (infoSurface, link),
-    YiviTone.success => (successSurface, successText),
+    YiviTone.success => (successSurface, successInk),
     YiviTone.warning => (warningSurface, warningText),
     YiviTone.danger => (errorSurface, danger),
   };

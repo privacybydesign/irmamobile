@@ -63,7 +63,12 @@ class ScanPill extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 18, color: colour),
+                // Icons take the one icon green; the words, the text green.
+                Icon(
+                  icon,
+                  size: 18,
+                  color: state == ScanState.found ? palette.successInk : colour,
+                ),
                 const SizedBox(width: YiviSpace.x8),
                 Flexible(
                   child: Text(

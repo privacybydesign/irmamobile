@@ -565,7 +565,7 @@ class _Details extends ConsumerWidget {
         ),
         // Its summary line right under it, as a subtitle; the section
         // keeps the usual gap itself when there is none.
-        heading("wallet.detail.activity", below: 2),
+        heading("wallet.detail.activity", below: 0),
         CardActivitySection(credential: credential),
         // About this card: its validity, how often it can still be shared,
         // and the way to the technical details, as one card.

@@ -280,10 +280,13 @@ void main() {
           .dx,
       tester.getTopRight(find.text("6 more times")).dx,
     );
-    // Before the value, not after it.
+    // Right after the label, not beside the value.
     expect(
-      tester.getCenter(info).dx,
-      lessThan(tester.getTopLeft(find.text("6 more times")).dx),
+      tester.getTopLeft(info).dx,
+      moreOrLessEquals(
+        tester.getTopRight(find.text("Can be shared")).dx,
+        epsilon: 0.5,
+      ),
     );
     await tester.tap(info);
     await tester.pumpAndSettle();

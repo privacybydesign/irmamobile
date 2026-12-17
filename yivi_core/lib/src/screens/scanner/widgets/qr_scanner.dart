@@ -260,7 +260,7 @@ class _ResultDisc extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: success
-                ? const Color(0xFF21915A)
+                ? YiviPalette.dark.successInk
                 : YiviPalette.dark.dangerFill,
           ),
           child: Icon(

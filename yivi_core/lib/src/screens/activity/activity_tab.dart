@@ -233,7 +233,12 @@ class _ActivityTabState extends ConsumerState<ActivityTab> {
   _Suggestion _suggestion(ActivityOption o, ActivityWords words) {
     final (leading, title) = switch (o) {
       KindOption(:final kind) => (
-        CornerBadge(icon: kind.icon, fill: kind.badge, size: 20, iconSize: 12),
+        CornerBadge(
+          icon: kind.icon,
+          fill: kind.badge(YiviPalette.of(context)),
+          size: 20,
+          iconSize: 12,
+        ),
         words.kind(kind),
       ),
       CardOption(:final card) => (
@@ -369,7 +374,7 @@ class _ActivityTabState extends ConsumerState<ActivityTab> {
                 if (q.kinds.contains(kind.logType))
                   CornerBadge(
                     icon: kind.icon,
-                    fill: kind.badge,
+                    fill: kind.badge(YiviPalette.of(context)),
                     size: 24,
                     iconSize: 14,
                   ),

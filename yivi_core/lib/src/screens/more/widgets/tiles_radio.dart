@@ -46,7 +46,7 @@ class _RadioTilesCardState extends State<RadioTilesCard> {
 
   @override
   Widget build(BuildContext context) {
-    final check = YiviPalette.of(context).checkMark;
+    final check = YiviPalette.of(context).successInk;
     return InsetGroup(
       header: widget.header,
       children: widget.options
