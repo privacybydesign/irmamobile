@@ -192,8 +192,8 @@ void main() {
   });
 
   testWidgets("the card's rows say only what happened, no fields or card "
-      "pictures (the card is the page), with a chevron; the same row on the "
-      "Activity tab shows both, without one", (tester) async {
+      "pictures (the card is the page); the same row on the Activity tab "
+      "says how much, with the same chevron", (tester) async {
     await pump(tester);
     expect(find.byType(ActivityCard), findsWidgets);
     expect(find.byType(CardPile), findsNothing);
@@ -224,7 +224,8 @@ void main() {
     expect(find.byType(ActivityPartyLogo), findsOneWidget);
     // The grey line counts what went out; the entry names it.
     expect(find.text("Shared · 1 detail"), findsOneWidget);
-    expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
+    // The same row as on the card: a chevron, the time beside the name.
+    expect(find.byIcon(Icons.chevron_right_rounded), findsOneWidget);
   });
 
   testWidgets("a row opens the entry over the card; back returns", (

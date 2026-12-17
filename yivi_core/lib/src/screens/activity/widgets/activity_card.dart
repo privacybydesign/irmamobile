@@ -157,11 +157,11 @@ class ActivityCard extends ConsumerWidget {
           onHighlightChanged: RowHighlight.of(context),
           child: Stack(
             children: [
-              // On a card's details, among rows that only show something,
-              // the chevron says this one opens; on the Activity tab every
-              // row does.
+              // The same on the Activity tab and on a card's details: the
+              // time beside the name, a chevron at the row's middle.
               PartyRow(
-                chevron: onCard,
+                chevron: true,
+                time: timestamp,
                 verticalPadding: onCard ? YiviSpace.x12 : 18,
                 leadGap: onCard ? PartyRow.gap : _tabLeadGap,
                 lineGap: onCard ? YiviSpace.x2 : 5,
@@ -173,21 +173,7 @@ class ActivityCard extends ConsumerWidget {
                       : _LogoLead(entry: entry),
                 ),
                 title: deleted ? cardsText : entry.party.name,
-                // The name has the whole line; the time ends the grey one.
-                second: Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  spacing: YiviSpace.x8,
-                  children: [
-                    Expanded(child: line),
-                    Text(
-                      timestamp,
-                      style: palette.rowSubtitle.copyWith(
-                        color: palette.secondaryText,
-                      ),
-                    ),
-                  ],
-                ),
+                second: line,
               ),
               if (divider)
                 PositionedDirectional(
