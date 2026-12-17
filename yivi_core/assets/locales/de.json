@@ -23,6 +23,9 @@
     "received_from": "Empfangen von",
     "empty_placeholder": "Es gibt noch keine gespeicherten Aktivitäten",
     "yesterday": "Gestern",
+    "details_count-0": "{count} Angaben",
+    "details_count-1": "1 Angabe",
+    "details_count-2": "{count} Angaben",
     "deleted_from": "Daten gelöscht von",
     "signed_for": "Nachricht signiert für",
     "note": {

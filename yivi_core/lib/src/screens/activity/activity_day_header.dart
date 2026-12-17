@@ -39,7 +39,10 @@ class _DayHeader extends SliverPersistentHeaderDelegate {
     this.joinsBar = false,
   });
 
-  double get _height => YiviSpace.x16 + textScaler.scale(24) + YiviSpace.x8;
+  double get _height => YiviSpace.x16 + textScaler.scale(24) + _below;
+
+  /// Between the day and its first row.
+  static const double _below = 10;
 
   @override
   double get maxExtent => _height;
@@ -62,7 +65,7 @@ class _DayHeader extends SliverPersistentHeaderDelegate {
           YiviSpace.x16,
           YiviSpace.x16,
           YiviSpace.x16,
-          YiviSpace.x8,
+          _below,
         ),
         child: Semantics(
           header: true,

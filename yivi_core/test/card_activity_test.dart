@@ -8,6 +8,7 @@ import "package:yivi_core/src/models/protocol.dart";
 import "package:yivi_core/src/providers/activity_providers.dart";
 import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 import "package:yivi_core/src/screens/activity/widgets/activity_card.dart";
+import "package:yivi_core/src/screens/activity/widgets/activity_detail_parts.dart";
 import "package:yivi_core/src/screens/data/credential_detail/card_activity_section.dart";
 import "package:yivi_core/src/screens/data/credential_detail/credential_detail_screen.dart";
 import "package:yivi_core/src/screens/home/widgets/home_tab.dart";
@@ -218,11 +219,11 @@ void main() {
       home: ActivityCard(logEntry: log.first, onTap: () {}),
     );
     await settle(tester);
-    expect(find.byKey(const Key("activity_row_cards")), findsOneWidget);
-    expect(
-      find.textContaining("Shared · ", findRichText: true),
-      findsOneWidget,
-    );
+    // The party's logo at the start, as on the card; the cards are named.
+    expect(find.byType(CardPile), findsNothing);
+    expect(find.byType(ActivityPartyLogo), findsOneWidget);
+    // The grey line counts what went out; the entry names it.
+    expect(find.text("Shared · 1 detail"), findsOneWidget);
     expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
   });
 

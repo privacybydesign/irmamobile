@@ -552,6 +552,11 @@ class _ActivityTabState extends ConsumerState<ActivityTab> {
           for (final group in groups)
             SliverMainAxisGroup(
               slivers: [
+                // Room above a day, on the page: it scrolls away, so the
+                // header that sticks under the bar is no higher for it.
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: YiviSpace.x12),
+                ),
                 SliverPersistentHeader(
                   pinned: true,
                   delegate: _DayHeader(

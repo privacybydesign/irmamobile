@@ -23,6 +23,9 @@
     "received_from": "Reçu de",
     "empty_placeholder": "Aucune activité n'a encore été enregistrée",
     "yesterday": "Hier",
+    "details_count-0": "{count} donnée",
+    "details_count-1": "1 donnée",
+    "details_count-2": "{count} données",
     "deleted_from": "Données supprimées de",
     "signed_for": "Message signé pour",
     "note": {

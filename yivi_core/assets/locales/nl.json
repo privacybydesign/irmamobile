@@ -23,6 +23,9 @@
     "received_from": "Ontvangen van",
     "empty_placeholder": "Er zijn momenteel geen activiteiten",
     "yesterday": "Gisteren",
+    "details_count-0": "{count} gegevens",
+    "details_count-1": "1 gegeven",
+    "details_count-2": "{count} gegevens",
     "deleted_from": "Gegevens verwijderd van",
     "signed_for": "Bericht ondertekend voor",
     "note": {

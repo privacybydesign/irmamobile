@@ -23,6 +23,9 @@
     "received_from": "Received from",
     "empty_placeholder": "There are no logged activities yet",
     "yesterday": "Yesterday",
+    "details_count-0": "{count} details",
+    "details_count-1": "1 detail",
+    "details_count-2": "{count} details",
     "deleted_from": "Data deleted from",
     "signed_for": "Message signed for",
     "note": {

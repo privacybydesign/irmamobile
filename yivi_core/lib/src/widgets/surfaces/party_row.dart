@@ -32,6 +32,13 @@ class PartyRow extends StatelessWidget {
   final Key? chevronKey;
   final double minHeight;
 
+  /// Above and below the row, between [lead] and the text, and between
+  /// the title and [second]: a list with long names and a lot of rows
+  /// (the Activity tab) takes more room than a row on a card.
+  final double verticalPadding;
+  final double leadGap;
+  final double lineGap;
+
   const PartyRow({
     super.key,
     required this.lead,
@@ -43,6 +50,9 @@ class PartyRow extends StatelessWidget {
     this.chevron = false,
     this.chevronKey,
     this.minHeight = 0,
+    this.verticalPadding = YiviSpace.x12,
+    this.leadGap = gap,
+    this.lineGap = YiviSpace.x2,
   });
 
   /// The logo at the start of a row that has no cards to show.
@@ -76,19 +86,19 @@ class PartyRow extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           padding: EdgeInsetsDirectional.fromSTEB(
             YiviSpace.x16,
-            YiviSpace.x12,
+            verticalPadding,
             chevron ? 40 : YiviSpace.x16,
-            YiviSpace.x12,
+            verticalPadding,
           ),
           child: Row(
-            spacing: gap,
+            spacing: leadGap,
             children: [
               lead,
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: YiviSpace.x2,
+                  spacing: lineGap,
                   children: [
                     if (time == null)
                       name
