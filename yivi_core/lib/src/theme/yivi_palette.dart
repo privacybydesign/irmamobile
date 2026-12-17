@@ -111,8 +111,8 @@ class YiviPalette {
   final Color tabBarShade;
 
   /// The platter under the open tab in the floating tab bar, and its 1
-  /// edge: the app's lens (tint with the outline; dark: raised tint with
-  /// the handle).
+  /// edge: iOS's own grey, without an edge (dark: black, darker than the
+  /// bar).
   final Color tabPlatter;
   final Color tabPlatterEdge;
 
@@ -231,8 +231,10 @@ class YiviPalette {
     tabBarEdge: Color(0x14000000),
     tabBarRim: Color(0xB3FFFFFF),
     tabBarShade: Color(0x00000000),
-    tabPlatter: Color(0xFFEAF3F9),
-    tabPlatterEdge: Color(0xFFCFE4EF),
+    // iOS's own grey (#DDDDDD on its #F4F4F4 bar), as a shade of the
+    // glass it lies in; no edge.
+    tabPlatter: Color(0x1A000000),
+    tabPlatterEdge: Color(0x00000000),
     tabInk: Color(0xFF000000),
     tabLensTint: Color(0x0AFFFFFF),
     tabLensGloss: Color(0x38FFFFFF),
