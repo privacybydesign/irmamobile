@@ -53,6 +53,14 @@ abstract class Pointer {
       }
     }
 
+    // The EU AV profile's own scheme for a credential offer (Annex A); the offer
+    // is the same as under openid-credential-offer://.
+    const avVciScheme = "av-vci://";
+    if (content.startsWith(avVciScheme)) {
+      content =
+          "openid-credential-offer://${content.substring(avVciScheme.length)}";
+    }
+
     if (content.startsWith("eudi-openid4vp://") ||
         content.startsWith("openid4vp://")) {
       final uri = Uri.parse(content);
