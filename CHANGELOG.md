@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Two more causes of failing CI runs are gone. The SBOM job of the delivery workflow uses the Gradle cache of the app builds, where it still downloaded everything from Maven Central. Updating the schemes before a build no longer fails when a scheme changes while CI checks it out
 - Release builds are uploaded to TestFlight (internal testers) and to the internal track of Google Play by the delivery workflow, when a merge to `master` raises the build number. Moving a build further stays a manual step in App Store Connect and the Play Console. The new "Distribution dry run" workflow, started by hand, has both stores validate a release build without uploading it
 - The release builds of the delivery workflow only start when the build number in `pubspec.yaml` goes up, no longer on any change to the version line: the stores refuse a build number they have already seen
+- What a user writes in the feedback box of the review prompt arrives under User Feedback in Sentry, one item per message. It was sent as a plain message, which put it between the errors under Issues and, since 8.5.1, all in one issue ([#874](https://github.com/privacybydesign/irmamobile/issues/874))
 
 ## [8.6.0] - 2026-12-15
 ### Changed
