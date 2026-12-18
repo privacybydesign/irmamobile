@@ -131,14 +131,14 @@
     },
     "age": {
       "label": "Age",
-      "over": "Older than {age}",
+      "over": "{age} or older",
       "not_over": "Not older than {age}",
-      "over_and_not_over": "Older than {over}, not older than {notOver}",
+      "over_and_not_over": "{over} or older, not older than {notOver}",
       "show_all": "Show all ages",
       "hide_all": "Hide ages",
-      "over_label": "Older than",
-      "chip_yes": "Older than {age}: yes",
-      "chip_no": "Older than {age}: no"
+      "over_label": "At least",
+      "chip_yes": "{age} or older: yes",
+      "chip_no": "{age} or older: no"
     }
   },
   "data": {
@@ -164,6 +164,9 @@
         "get_button": "Add",
         "disclosure_info_markdown": "**Note:** You will retrieve all available data, but you will only share the data needed in the request.",
         "obtain": "Add {credential} to my Yivi-app"
+      },
+      "proof_of_age": {
+        "choose_document": "Which document do you want to use?"
       },
       "nfc_unsupported": {
         "title": "NFC not supported",

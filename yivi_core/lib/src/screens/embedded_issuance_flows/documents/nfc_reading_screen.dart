@@ -11,6 +11,7 @@ import "package:vcmrtd/vcmrtd.dart";
 import "../../../../package_name.dart";
 import "../../../../routing.dart";
 import "../../../../yivi_core.dart";
+import "../../../data/proof_of_age.dart";
 import "../../../models/session.dart";
 import "../../../providers/document_reader_providers.dart";
 import "../../../providers/nfc_availability_provider.dart";
@@ -295,6 +296,7 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
     var livenessStarted = false;
     try {
       final passportIssuer = ref.read(passportIssuerProvider);
+      final ageVerification = ref.read(ageVerificationFlowProvider);
 
       final startValidation = await passportIssuer
           .startSessionAtPassportIssuer();
@@ -379,6 +381,7 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
           passportIssuer,
           // ignore: use_build_context_synchronously
           navContext,
+          ageVerification: ageVerification,
           pushReplacement: faceVerification,
           faceVerification: faceVerification,
         );
@@ -405,10 +408,25 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
     RawDocumentData result,
     PassportIssuer passportIssuer,
     BuildContext navContext, {
+    required bool ageVerification,
     bool pushReplacement = false,
     bool faceVerification = false,
   }) async {
     try {
+      if (ageVerification) {
+        final offer = await passportIssuer.startAgeVerification(result);
+        if (!navContext.mounted) {
+          return;
+        }
+        await handlePointer(
+          navContext,
+          proofOfAgeSessionPointer(offer.openIdCredentialOfferUri),
+          pushReplacement: pushReplacement,
+          transactionCode: offer.txCode,
+        );
+        return;
+      }
+
       // start the issuance session at the irma server
       final sessionPtr = await passportIssuer.startIrmaIssuanceSession(
         result,

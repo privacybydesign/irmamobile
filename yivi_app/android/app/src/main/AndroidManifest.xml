@@ -69,6 +69,7 @@
               <category android:name="android.intent.category.DEFAULT" />
               <category android:name="android.intent.category.BROWSABLE" />
               <data android:scheme="openid-credential-offer" />
+              <data android:scheme="av-vci" />
             </intent-filter>
         </activity>
         <activity

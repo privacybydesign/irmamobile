@@ -72,6 +72,10 @@ class IrmaPreferences {
          _credentialOrderKey,
          defaultValue: [],
        ),
+       _ageVerificationOn = preferences.getStringList(
+         _ageVerificationOnKey,
+         defaultValue: [],
+       ),
        _reviewSuccessCount = preferences.getInt(
          _reviewSuccessCountKey,
          defaultValue: 0,
@@ -191,6 +195,9 @@ class IrmaPreferences {
 
   // Used to store the prefered order of credentials in the data tab
   static const String _credentialOrderKey = "preference.credential_order";
+
+  static const String _ageVerificationOnKey = "preference.age_verification_on";
+  final Preference<List<String>> _ageVerificationOn;
   // list of credential ids stored as json string
   final Preference<List<String>> _credentialOrder;
 
@@ -327,6 +334,11 @@ class IrmaPreferences {
 
   Future<bool> setCredentialOrder(List<String> order) =>
       _credentialOrder.setValue(order);
+
+  List<String> getAgeVerificationOn() => _ageVerificationOn.getValue();
+
+  Future<bool> setAgeVerificationOn(List<String> passportIssuers) =>
+      _ageVerificationOn.setValue(passportIssuers);
 
   // --- App-store review prompt ----------------------------------------------
 

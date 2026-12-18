@@ -131,14 +131,14 @@
     },
     "age": {
       "label": "Leeftijd",
-      "over": "Ouder dan {age}",
+      "over": "{age} jaar of ouder",
       "not_over": "Niet ouder dan {age}",
-      "over_and_not_over": "Ouder dan {over}, niet ouder dan {notOver}",
+      "over_and_not_over": "{over} jaar of ouder, niet ouder dan {notOver}",
       "show_all": "Toon alle leeftijden",
       "hide_all": "Verberg leeftijden",
-      "over_label": "Ouder dan",
-      "chip_yes": "Ouder dan {age}: ja",
-      "chip_no": "Ouder dan {age}: nee"
+      "over_label": "Minstens",
+      "chip_yes": "{age} jaar of ouder: ja",
+      "chip_no": "{age} jaar of ouder: nee"
     }
   },
   "data": {
@@ -164,6 +164,9 @@
         "get_button": "Voeg toe",
         "disclosure_info_markdown": "**Let op:** Je haalt alle beschikbare gegevens op maar je deelt alleen de gegevens die nodig zijn.",
         "obtain": "Voeg {credential} toe aan mijn Yivi-app"
+      },
+      "proof_of_age": {
+        "choose_document": "Welk document wil je gebruiken?"
       },
       "nfc_unsupported": {
         "title": "NFC niet ondersteund",

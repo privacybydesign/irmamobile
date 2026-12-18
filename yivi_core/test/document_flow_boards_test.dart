@@ -549,11 +549,11 @@ void main() {
     ) async {
       await pumpPermission(tester);
 
-      expect(find.text("Ouder dan 21, niet ouder dan 65"), findsOneWidget);
+      expect(find.text("21 jaar of ouder, niet ouder dan 65"), findsOneWidget);
       await tester.tap(find.text("Toon alle leeftijden"));
       await tester.pumpAndSettle();
 
-      expect(find.text("Ouder dan"), findsOneWidget);
+      expect(find.text("Minstens"), findsOneWidget);
       expect(find.text("✓ 12"), findsOneWidget);
       expect(find.text("– 65"), findsOneWidget);
       final chip = tester.getRect(
