@@ -6,7 +6,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Fixed
-- The MRZ scanner no longer repairs a document number that does not match its check digit. Since 8.4.0 it swapped one look-alike character (0/O, 0/D, 0/Q, 1/I, 2/Z, 5/S, 8/B) until the check digit fitted. That used the check digit up, so a number misread in another way could come out as a different number that passes every check, and the chip then refused the key derived from it. Such a frame is thrown away again, as before 8.4.0, and the scan goes on until the number is read as printed. A reading is still only accepted once two camera frames agree. The MRZ parser's own repair of O and 0 in a passport number, which is older than 8.4.0, is unchanged
+- The MRZ scanner no longer repairs a document number that does not match its check digit. Since 8.3.2 it swapped one look-alike character (0/O, 0/D, 0/Q, 1/I, 2/Z, 5/S, 8/B) until the check digit fitted. That used the check digit up, so a number misread in another way could come out as a different number that passes every check, and the chip then refused the key derived from it. Such a frame is thrown away again, as before 8.3.2, and the scan goes on until the number is read as printed. A reading is still only accepted once two camera frames agree. The MRZ parser's own repair of O and 0 in a passport number, which is older than 8.3.2, is unchanged
 
 ### Security
 - Update four Ruby gems that Fastlane and CocoaPods use to build the app: addressable to 2.10.0, activesupport to 7.2.4, concurrent-ruby to 1.3.8 and faraday to 1.10.6. This solves 25 of the 28 open security alerts for the gems. They are only used to build the app and are not part of it
