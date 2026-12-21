@@ -2,8 +2,7 @@ import "package:flutter_test/flutter_test.dart";
 import "package:mrz_parser/mrz_parser.dart";
 import "package:yivi_core/src/util/mrz_reading.dart";
 
-// ICAO 9303 specimens. TD1 document number D23145890 (check digit 7), TD3 document
-// number L898902C3 (check digit 6).
+// ICAO 9303 specimens. TD1 document number D23145890, TD3 document number L898902C3.
 const _td1 = [
   "I<UTOD231458907<<<<<<<<<<<<<<<",
   "7408122F1204159UTO<<<<<<<<<<<6",
@@ -77,71 +76,23 @@ void main() {
     });
   });
 
-  group("correctDocumentNumber", () {
-    test("leaves a reading whose check digit matches unchanged", () {
-      expect(correctDocumentNumber(_td1), _td1);
-      expect(correctDocumentNumber(_td3), _td3);
+  // The scanner hands the OCR lines to the parser as they are. A document number
+  // that does not match its check digit is then refused. Guessing which character
+  // was misread can produce another number that passes every check, and the chip
+  // refuses the key derived from it.
+  group("a misread document number", () {
+    test("is refused on an ID card", () {
+      expect(IdCardMrzParser().tryParse(_td1), isNotNull);
+      // D2314S890 and D2314589O for D23145890.
+      expect(IdCardMrzParser().tryParse(_misread(_td1, 0, 10, "S")), isNull);
+      expect(IdCardMrzParser().tryParse(_misread(_td1, 0, 13, "O")), isNull);
     });
 
-    test("fixes a TD1 document number misread S for 5", () {
-      // D2314S890: only S->5 restores check digit 7.
-      expect(correctDocumentNumber(_misread(_td1, 0, 10, "S")), _td1);
-    });
-
-    test("fixes a TD1 document number misread O for 0", () {
-      expect(correctDocumentNumber(_misread(_td1, 0, 13, "O")), _td1);
-    });
-
-    test("fixes a TD3 document number misread O for 0", () {
-      expect(correctDocumentNumber(_misread(_td3, 1, 5, "O")), _td3);
-    });
-
-    test("fixes a TD1 document number misread D for 0", () {
-      expect(correctDocumentNumber(_misread(_td1, 0, 13, "D")), _td1);
-    });
-
-    test("prefers turning a letter back into a digit when several swaps fit", () {
-      // DZ3145890: Z->2 restores the check digit, but so does 8->B (DZ3145B90),
-      // because 2/Z and 8/B shift the sum by the same amount here. Only Z->2 turns a
-      // letter back into a digit.
-      expect(correctDocumentNumber(_misread(_td1, 0, 6, "Z")), _td1);
-    });
-
-    test(
-      "leaves the reading alone when several swaps turn a letter into a digit",
-      () {
-        // D23145B90: B->8 restores the check digit, and so does D->0 (023145B90).
-        final misread = _misread(_td1, 0, 11, "B");
-        expect(correctDocumentNumber(misread), misread);
-      },
-    );
-
-    test("leaves the reading alone when no single swap fits", () {
-      // DX3145890: X is not a confusable character, and no swap of the others
-      // happens to restore the check digit either.
-      final misread = _misread(_td1, 0, 6, "X");
-      expect(correctDocumentNumber(misread), misread);
-    });
-
-    test("reads a misread check digit as the digit it resembles", () {
-      // Check digit 7 read as T still validates the document number as is.
-      final misread = _misread(_td1, 0, 14, "T");
-      expect(correctDocumentNumber(misread), misread);
-      // ...and still lets a misread document number be corrected against it.
-      final both = _misread(misread, 0, 10, "S");
-      expect(correctDocumentNumber(both), misread);
-    });
-
-    test("skips TD1 long document numbers", () {
-      final long = _misread(_td1, 0, 14, "<");
-      expect(correctDocumentNumber(long), long);
-    });
-
-    test("skips lines that are not a TD1, TD2 or TD3 MRZ", () {
-      const drivingLicence = ["D1NLD15094962111659VV72K1KD54"];
-      expect(correctDocumentNumber(drivingLicence), drivingLicence);
-      final short = [..._td1.take(2)];
-      expect(correctDocumentNumber(short), short);
+    test("is refused on a passport", () {
+      expect(PassportMrzParser().tryParse(_td3), isNotNull);
+      // LB98902C3 for L898902C3. Not O for 0: that one the parser turns back itself
+      // on a passport.
+      expect(PassportMrzParser().tryParse(_misread(_td3, 1, 1, "B")), isNull);
     });
   });
 
