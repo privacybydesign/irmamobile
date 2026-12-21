@@ -306,7 +306,9 @@ class MrzScannerState extends ConsumerState<MrzScanner>
         setState(() => _showGlareHint = showGlareHint);
       }
 
-      final parsed = widget.mrzParser.tryParse(lines);
+      final parsed = widget.mrzParser.tryParse(
+        lines == null ? null : readDutchDocumentNumber(lines),
+      );
       final result = parsed == null ? null : _confirmation.confirm(parsed);
 
       if (result != null) {
