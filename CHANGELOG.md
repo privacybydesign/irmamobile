@@ -6,7 +6,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Fixed
-- When the chip of a document refuses the key derived from the scanned or entered data, the NFC screen says that the details do not match the chip and offers "Go back", to the scanner or the manual entry, instead of "Try again" with the same data. The reader also stops at the first refusal, where it offered the chip the same key five times: a chip counts refusals and may answer slower after each. This needs the vcmrtd release that reports a refused key as `DocumentReadingError.accessKeyRejected`
+- When the chip of a document refuses the key derived from the scanned or entered data, the NFC screen says that the details do not match the chip and offers "Go back", to the scanner or the manual entry, instead of "Try again" with the same data. The reader also stops at the first refusal, where it offered the chip the same key five times: a chip counts refusals and may answer slower after each. This comes with the upgrade of vcmrtd to v5.4.0 This needs the vcmrtd release that reports a refused key as `DocumentReadingError.accessKeyRejected`
 
 ### Security
 - Update four Ruby gems that Fastlane and CocoaPods use to build the app: addressable to 2.10.0, activesupport to 7.2.4, concurrent-ruby to 1.3.8 and faraday to 1.10.6. This solves 25 of the 28 open security alerts for the gems. They are only used to build the app and are not part of it
