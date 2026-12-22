@@ -1,5 +1,3 @@
-import "dart:math";
-
 import "package:collection/collection.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart" hide Notification;
@@ -25,6 +23,8 @@ import "../data/card_transition/card_origin.dart";
 import "../data/card_transition/card_transition_layer.dart";
 import "../data/card_transition/open_card.dart";
 import "../data/credential_detail/credential_detail_screen.dart";
+import "../data/empty_data_pictures.dart";
+import "../home/widgets/empty_tab.dart";
 import "../home/widgets/home_tab.dart";
 import "notifications_provider.dart";
 import "widgets/no_notifications.dart";
@@ -209,31 +209,6 @@ class _NotificationsTabState extends ConsumerState<NotificationsTab> {
     ];
   }
 
-  /// Nothing yet: the picture and its words in the middle of the room
-  /// between the bar at the top and the tab bar, as on the empty Data tab.
-  /// It scrolls, so a pull still refreshes.
-  Widget _empty(BuildContext context) {
-    final insets = MediaQuery.paddingOf(context);
-    final padding = EdgeInsets.fromLTRB(
-      YiviSpace.x16,
-      insets.top + TitleScrollEdge.barHeight,
-      YiviSpace.x16,
-      insets.bottom + bottomBarSpace(context),
-    );
-    return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: padding,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: max(0, constraints.maxHeight - padding.vertical),
-          ),
-          child: const Center(child: NoNotifications()),
-        ),
-      ),
-    );
-  }
-
   void _onNotificationDismiss(Notification notification) {
     ref.read(notificationsProvider.notifier).dismiss(notification.id);
   }
@@ -281,12 +256,17 @@ class _NotificationsTabState extends ConsumerState<NotificationsTab> {
                   : null;
 
               // Without notifications no title either, as the empty Data
-              // tab: the picture and its words in the middle.
+              // and Activity tabs.
               final list = RefreshIndicator(
                 edgeOffset: padding.top,
                 onRefresh: () => Future.sync(_onRefresh),
                 child: notifications.isEmpty
-                    ? _empty(context)
+                    // It scrolls, so a pull still refreshes.
+                    ? const EmptyTab(
+                        picture: EmptyPictureKind.notifications,
+                        words: NoNotifications(),
+                        alwaysScrolls: true,
+                      )
                     : ListView(
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: tabPagePadding(

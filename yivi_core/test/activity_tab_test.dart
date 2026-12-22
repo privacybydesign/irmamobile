@@ -16,6 +16,7 @@ import "package:yivi_core/src/screens/activity/widgets/activity_query_chips.dart
 import "package:yivi_core/src/screens/home/widgets/home_tab_top.dart";
 import "package:yivi_core/src/theme/yivi_palette.dart";
 import "package:yivi_core/src/widgets/bars/scroll_edge.dart";
+import "package:yivi_core/src/widgets/bars/title_scroll_edge.dart";
 import "package:yivi_core/src/widgets/input/search_input.dart";
 
 import "helpers/credential_factory.dart";
@@ -182,6 +183,38 @@ void main() {
     await tester.tap(find.byKey(const Key("activity_search_field")));
     await _settle(tester);
   }
+
+  testWidgets("without activity: a picture and its words, and no title, "
+      "field or filter", (tester) async {
+    bridge.respond = (event) => switch (event) {
+      QueryLogsEvent() => LogPageEvent(
+        requestId: event.requestId,
+        page: _answer(const [], event.query),
+      ),
+      ListPartiesEvent() => PartiesEvent(
+        requestId: event.requestId,
+        parties: const [],
+      ),
+      _ => null,
+    };
+    // The picture loops; standing still, the screen settles.
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await pump(tester);
+    expect(find.byKey(const Key("activity_empty")), findsOneWidget);
+    expect(find.text("No activity yet"), findsOneWidget);
+    expect(
+      find.text(
+        "This is where you see what you have shared, received and signed, "
+        "and with whom.",
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(TabLargeTitle), findsNothing);
+    expect(find.byKey(const Key("activity_search_field")), findsNothing);
+    expect(find.byKey(const Key("activity_filter_button")), findsNothing);
+  });
 
   testWidgets("no tags until something is asked", (tester) async {
     await pump(tester);

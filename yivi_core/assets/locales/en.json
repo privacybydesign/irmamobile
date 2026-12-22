@@ -21,7 +21,10 @@
     "signed_message_semantics": "Message signed from {otherParty} on {date}",
     "shared_with": "Shared with",
     "received_from": "Received from",
-    "empty_placeholder": "There are no logged activities yet",
+    "empty": {
+      "title": "No activity yet",
+      "text": "This is where you see what you have shared, received and signed, and with whom."
+    },
     "yesterday": "Yesterday",
     "details_count-0": "{count} details",
     "details_count-1": "1 detail",

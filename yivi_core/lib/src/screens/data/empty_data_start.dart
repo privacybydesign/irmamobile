@@ -1,5 +1,3 @@
-import "dart:math";
-
 import "package:material_ui/material_ui.dart";
 
 import "../../theme/yivi_palette.dart";
@@ -13,39 +11,19 @@ import "../../widgets/sheet/sheet_heading.dart";
 import "../../widgets/surfaces/inset_group.dart";
 import "../../widgets/surfaces/list_row.dart";
 import "../add_data/add_data_sheet.dart";
+import "../home/widgets/empty_tab.dart";
 import "../home/widgets/open_qr_scanner.dart";
 import "empty_data_pictures.dart";
 
-/// The empty Data tab, held upright, centred: quiet, as most people know what to do
+/// The empty Data tab, held upright: quiet, as most people know what to do
 /// (Scan and + are already in the bar). One picture, "No data yet", one
 /// sentence, and one line for whoever is unsure, which opens the guide.
 class EmptyDataStart extends StatelessWidget {
   const EmptyDataStart({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final bottom = MediaQuery.paddingOf(context).bottom + 112;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final side = max(
-          YiviSpace.x16,
-          (constraints.maxWidth - mediumContentMaxWidth) / 2,
-        );
-        final padding = EdgeInsets.fromLTRB(side, YiviSpace.x16, side, bottom);
-        // In the middle of the room between the bar at the top and the tab
-        // bar; it scrolls when it does not fit (large text).
-        return SingleChildScrollView(
-          padding: padding,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: max(0, constraints.maxHeight - padding.vertical),
-            ),
-            child: const Center(child: EmptyDataQuiet()),
-          ),
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) =>
+      const EmptyTab(picture: EmptyPictureKind.slot, words: EmptyDataQuiet());
 }
 
 /// The picture, "No data yet", its sentence and "Not sure what to do
@@ -55,40 +33,14 @@ class EmptyDataQuiet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x8),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const EmptyDataPicture(EmptyPictureKind.slot),
-          const SizedBox(height: 20),
-          Semantics(
-            header: true,
-            child: Text(
-              context.tr("data_tab.start.title"),
-              textAlign: TextAlign.center,
-              style: palette
-                  .display(22, weight: FontWeight.w700)
-                  .copyWith(height: 28 / 22),
-            ),
-          ),
-          const SizedBox(height: YiviSpace.x8),
-          Text(
-            context.tr("data_tab.start.lead"),
-            textAlign: TextAlign.center,
-            style: palette.paragraph.copyWith(
-              color: palette.secondaryText,
-              height: 22 / 15,
-            ),
-          ),
-          const SizedBox(height: YiviSpace.x4),
-          TextLink(
-            key: const Key("empty_data_unsure"),
-            label: context.tr("data_tab.start.unsure"),
-            onPressed: () => _showEmptyDataGuide(context),
-          ),
-        ],
+    return EmptyTabWords(
+      picture: EmptyPictureKind.slot,
+      title: context.tr("data_tab.start.title"),
+      text: context.tr("data_tab.start.lead"),
+      below: TextLink(
+        key: const Key("empty_data_unsure"),
+        label: context.tr("data_tab.start.unsure"),
+        onPressed: () => _showEmptyDataGuide(context),
       ),
     );
   }

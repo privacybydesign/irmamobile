@@ -21,7 +21,10 @@
     "signed_message_semantics": "Nachricht von {otherParty} am {date} signiert",
     "shared_with": "Geteilt mit",
     "received_from": "Empfangen von",
-    "empty_placeholder": "Es gibt noch keine gespeicherten Aktivitäten",
+    "empty": {
+      "title": "Noch keine Aktivität",
+      "text": "Hier siehst du, was du geteilt, erhalten und unterschrieben hast, und mit wem."
+    },
     "yesterday": "Gestern",
     "details_count-0": "{count} Angaben",
     "details_count-1": "1 Angabe",

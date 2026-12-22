@@ -26,8 +26,11 @@ import "../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../widgets/feedback/spinner.dart";
 import "../../widgets/input/search_input.dart";
 import "../../widgets/layout/tab_layout.dart";
+import "../../widgets/layout/two_pane.dart";
 import "../../widgets/surfaces/corner_badge.dart";
 import "../../widgets/surfaces/row_highlight.dart";
+import "../data/empty_data_pictures.dart";
+import "../home/widgets/empty_tab.dart";
 import "../home/widgets/home_tab_top.dart";
 import "../home/widgets/search_tab_controller.dart";
 import "../home/widgets/search_tab_scaffold.dart";
@@ -546,9 +549,7 @@ class _ActivityTabState extends ConsumerState<ActivityTab> {
         if (logEntries.isEmpty && !query.isEmpty) ...[
           padded(const EmptyListMessage("activity.query.none")),
           if (!_typing) padded(Center(child: clear)),
-        ] else if (logEntries.isEmpty)
-          padded(const EmptyListMessage("activity.empty_placeholder"))
-        else ...[
+        ] else ...[
           for (final group in groups)
             SliverMainAxisGroup(
               slivers: [
@@ -627,8 +628,25 @@ class _ActivityTabState extends ConsumerState<ActivityTab> {
     ref.listen(activitySearchProvider, _follow);
     final state = ref.watch(activityLogProvider);
     final query = state.filter;
-    final chips = _chips(_searching ? _asked : query);
     final panes = useHomePanes(context);
+    // Nothing happened yet: no title, field or filter, as the empty Data
+    // and Notifications tabs.
+    if (state.loaded && state.entries.isEmpty && query.isEmpty && !_searching) {
+      final empty = EmptyTab(
+        key: const Key("activity_empty"),
+        picture: EmptyPictureKind.activity,
+        words: EmptyTabWords(
+          picture: EmptyPictureKind.activity,
+          title: context.tr("activity.empty.title"),
+          text: context.tr("activity.empty.text"),
+        ),
+      );
+      return Scaffold(
+        backgroundColor: YiviPalette.of(context).background,
+        body: panes ? TwoPane(list: empty, detail: null) : empty,
+      );
+    }
+    final chips = _chips(_searching ? _asked : query);
     final suggestionRow = _typing ? _suggestionRow(inset: !panes) : null;
     // A phone held sideways has little height: there the tags scroll with
     // the log, and only stay at the top while searching.

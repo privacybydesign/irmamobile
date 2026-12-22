@@ -6,8 +6,9 @@ import "package:material_ui/material_ui.dart";
 import "../../theme/yivi_palette.dart";
 import "../../util/test_detection.dart";
 
-/// The pictures of the empty Data tab and its guide, in the card templates'
-/// language: one small scene on a pastel circle. Each is a still SVG with
+/// The pictures of the empty tabs (Data, Activity, Notifications) and of
+/// the Data tab's guide, in the card templates' language: one small scene
+/// on a pastel circle. Each is a still SVG with
 /// its moving parts as layers of their own on top, moved here; they stand
 /// still when the user asked for less motion ([motionStill]).
 class EmptyDataPicture extends StatefulWidget {
@@ -16,15 +17,17 @@ class EmptyDataPicture extends StatefulWidget {
   const EmptyDataPicture(this.kind, {super.key});
 
   /// How much room [kind] takes.
-  static Size sizeOf(EmptyPictureKind kind) => _pictures[kind]!.size;
+  static Size sizeOf(EmptyPictureKind kind) => _pictures[kind]!.shown;
 
   @override
   State<EmptyDataPicture> createState() => _EmptyDataPictureState();
 }
 
-/// Which picture: the empty tab's card over its slot, or one of the guide's
-/// three answers.
-enum EmptyPictureKind { slot, screen, phone, self }
+/// Which picture: an empty tab's (the Data tab's card over its slot, the
+/// Activity tab's card with what was shared and received, the
+/// Notifications tab's card with a bell), or one of the guide's three
+/// answers.
+enum EmptyPictureKind { slot, activity, notifications, screen, phone, self }
 
 class _EmptyDataPictureState extends State<EmptyDataPicture>
     with SingleTickerProviderStateMixin {
@@ -63,22 +66,50 @@ class _EmptyDataPictureState extends State<EmptyDataPicture>
   /// ease-in-out alternate.
   static double _wave(double p) => (1 - cos(2 * pi * p)) / 2;
 
+  /// A bell's swing in degrees: still for the first half of its loop,
+  /// then left, right, a little left, and to rest.
+  static double _swing(double p) {
+    const stops = [(0.55, 0.0), (0.65, -14.0), (0.75, 11.0), (0.85, -6.0)];
+    if (p <= stops.first.$1) return 0;
+    for (var i = 0; i < stops.length; i++) {
+      final (at, from) = stops[i];
+      final (next, to) = i + 1 < stops.length ? stops[i + 1] : (1.0, 0.0);
+      if (p <= next) {
+        final t = Curves.easeInOut.transform((p - at) / (next - at));
+        return from + (to - from) * t;
+      }
+    }
+    return 0;
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = _pictures[widget.kind]!;
-    final dark = YiviPalette.of(context).isDark;
+    final palette = YiviPalette.of(context);
+    final dark = palette.isDark;
+    // A badge's ring is the page showing through around it.
+    final page =
+        "#${(palette.background.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, "0")}";
+    String onPage(String svg) => svg.replaceAll(_ring, page);
     return ExcludeSemantics(
       child: SizedBox(
-        width: p.size.width,
-        height: p.size.height,
-        child: AnimatedBuilder(
-          animation: _clock,
-          builder: (context, _) => Stack(
-            clipBehavior: Clip.none,
-            children: [
-              _layer(dark ? _darkDisc(p.base) : p.base, p.size),
-              for (final m in p.moving) _moving(m, p.size),
-            ],
+        width: p.shown.width,
+        height: p.shown.height,
+        // Drawn at its own size, shown at [_Picture.shown].
+        child: FittedBox(
+          child: SizedBox(
+            width: p.size.width,
+            height: p.size.height,
+            child: AnimatedBuilder(
+              animation: _clock,
+              builder: (context, _) => Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  _layer(onPage(dark ? _darkDisc(p.base) : p.base), p.size),
+                  for (final m in p.moving) _moving(m, p.size, onPage),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -103,8 +134,8 @@ class _EmptyDataPictureState extends State<EmptyDataPicture>
     fit: BoxFit.fill,
   );
 
-  Widget _moving(_Moving m, Size size) {
-    final layer = _layer(m.svg, size);
+  Widget _moving(_Moving m, Size size, String Function(String) onPage) {
+    final layer = _layer(onPage(m.svg), size);
     final p = _phase(m.period, m.shift);
     switch (m.motion) {
       case _Motion.still:
@@ -112,6 +143,22 @@ class _EmptyDataPictureState extends State<EmptyDataPicture>
       case _Motion.bob:
         return Transform.translate(
           offset: Offset(0, -4 * _wave(p)),
+          child: layer,
+        );
+      case _Motion.rise:
+        return Transform.translate(
+          offset: Offset(0, -5 * _wave(p)),
+          child: layer,
+        );
+      case _Motion.sink:
+        return Transform.translate(
+          offset: Offset(0, 5 * _wave(p)),
+          child: layer,
+        );
+      case _Motion.ring:
+        return Transform.rotate(
+          angle: _swing(p) * pi / 180,
+          origin: m.centre - size.center(Offset.zero),
           child: layer,
         );
       case _Motion.sweep:
@@ -145,7 +192,7 @@ class _EmptyDataPictureState extends State<EmptyDataPicture>
   }
 }
 
-enum _Motion { still, bob, sweep, twinkle, ripple }
+enum _Motion { still, bob, rise, sink, ring, sweep, twinkle, ripple }
 
 class _Moving {
   final String svg;
@@ -155,7 +202,7 @@ class _Moving {
   final double period;
   final double shift;
 
-  /// The point it scales around, in the picture's own points.
+  /// The point it scales or turns around, in the picture's own points.
   final Offset centre;
 
   const _Moving(
@@ -168,22 +215,49 @@ class _Moving {
 }
 
 class _Picture {
+  /// The size it is drawn at, and the one it is shown at when that is
+  /// another.
   final Size size;
+  final Size shown;
   final String base;
   final List<_Moving> moving;
 
-  const _Picture(this.size, this.base, this.moving);
+  const _Picture(this.size, this.base, this.moving, {Size? shown})
+    : shown = shown ?? size;
 }
+
+/// An empty tab's picture is shown larger than it is drawn.
+const _tabSize = Size(240, 180);
+
+/// Where the page's colour goes in a picture: the ring around a badge.
+const _ring = "#EAF3F9";
 
 String _svg(String viewBox, String body) =>
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="$viewBox">$body</svg>';
 
 const _slotBox = "0 0 176 132";
 
+/// A small card, a little askew, in a gradient from [top] to [bottom].
+String _miniCard(String top, String bottom) =>
+    '<defs><linearGradient id="c" x1="0" y1="0" x2="0" y2="1">'
+    '<stop offset="0" stop-color="$top"/>'
+    '<stop offset="1" stop-color="$bottom"/></linearGradient></defs>'
+    '<g transform="rotate(-5 88 64)">'
+    '<rect x="30" y="26" width="116" height="74" rx="10" fill="url(#c)"/>'
+    '<rect x="40" y="36" width="19" height="19" rx="6.5" fill="#FFFFFF" '
+    'fill-opacity="0.16" stroke="#FFFFFF" stroke-opacity="0.34"/>'
+    '<rect x="66" y="39" width="27" height="4" rx="2" fill="#FFFFFF" '
+    'fill-opacity="0.6"/>'
+    '<rect x="66" y="46.5" width="46" height="5" rx="2.5" fill="#FFFFFF"/>'
+    '<rect x="40" y="76" width="30" height="4" rx="2" fill="#FFFFFF" '
+    'fill-opacity="0.6"/>'
+    '<rect x="40" y="84" width="52" height="5" rx="2.5" fill="#FFFFFF"/></g>';
+
 final _pictures = <EmptyPictureKind, _Picture>{
   // A card bobbing over the dashed slot it would go in, with sparkles.
   EmptyPictureKind.slot: _Picture(
     const Size(176, 132),
+    shown: _tabSize,
     _svg(
       _slotBox,
       '<circle cx="88" cy="66" r="60" fill="#FBEFD8" data-dark-fill="#E7A22B" data-dark-opacity="0.16"/>'
@@ -265,6 +339,129 @@ final _pictures = <EmptyPictureKind, _Picture>{
         ),
         _Motion.bob,
         3.6,
+      ),
+    ],
+  ),
+
+  // A card with what happened to it on its corners: shared (up) and
+  // received (down), as the badges on the Activity tab's rows.
+  EmptyPictureKind.activity: _Picture(
+    const Size(176, 132),
+    shown: _tabSize,
+    _svg(
+      _slotBox,
+      '<circle cx="88" cy="66" r="60" fill="#DCEAF6" data-dark-fill="#2E9BD6" data-dark-opacity="0.18"/>'
+      '<ellipse cx="90" cy="121" rx="48" ry="5" fill="#000000" '
+      'fill-opacity="0.10"/>',
+    ),
+    [
+      _Moving(
+        _svg(_slotBox, _miniCard("#C8405F", "#8C2040")),
+        _Motion.bob,
+        3.6,
+      ),
+      _Moving(
+        _svg(
+          _slotBox,
+          '<circle cx="146" cy="34" r="17" fill="#1D4E89" stroke="$_ring" '
+          'stroke-width="3"/>'
+          '<path d="M146 42V27M139.5 32.8L146 26.5l6.5 6.3" fill="none" '
+          'stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" '
+          'stroke-linejoin="round"/>',
+        ),
+        _Motion.rise,
+        2.6,
+      ),
+      _Moving(
+        _svg(
+          _slotBox,
+          '<circle cx="30" cy="94" r="17" fill="#00973A" stroke="$_ring" '
+          'stroke-width="3"/>'
+          '<path d="M30 86v15M23.5 95.2L30 101.5l6.5-6.3" fill="none" '
+          'stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" '
+          'stroke-linejoin="round"/>',
+        ),
+        _Motion.sink,
+        2.6,
+        shift: 1.3,
+      ),
+      _Moving(
+        _svg(
+          _slotBox,
+          '<path d="M24 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#E7A22B"/>',
+        ),
+        _Motion.twinkle,
+        2.4,
+        centre: const Offset(24, 27),
+      ),
+      _Moving(
+        _svg(_slotBox, '<circle cx="162" cy="88" r="4" fill="#8B5CF6"/>'),
+        _Motion.twinkle,
+        2.4,
+        shift: 0.8,
+        centre: const Offset(162, 88),
+      ),
+    ],
+  ),
+
+  // A card with a bell that rings now and then, and the clock of one that
+  // expires soon.
+  EmptyPictureKind.notifications: _Picture(
+    const Size(176, 132),
+    shown: _tabSize,
+    _svg(
+      _slotBox,
+      '<circle cx="88" cy="66" r="60" fill="#F6DCE3" data-dark-fill="#BA3354" data-dark-opacity="0.22"/>'
+      '<ellipse cx="90" cy="121" rx="48" ry="5" fill="#000000" '
+      'fill-opacity="0.10"/>',
+    ),
+    [
+      _Moving(
+        _svg(_slotBox, _miniCard("#22507E", "#15375C")),
+        _Motion.bob,
+        3.6,
+      ),
+      _Moving(
+        _svg(
+          _slotBox,
+          '<circle cx="146" cy="34" r="17" fill="#BA3354" stroke="$_ring" '
+          'stroke-width="3"/>'
+          '<path transform="translate(134 22)" d="M6.5 17V11a5.5 5.5 0 0 1 '
+          '11 0v6M4.5 17h15M10.5 20h3" fill="none" stroke="#FFFFFF" '
+          'stroke-width="1.9" stroke-linecap="round" '
+          'stroke-linejoin="round"/>',
+        ),
+        _Motion.ring,
+        3.6,
+        centre: const Offset(146, 21),
+      ),
+      _Moving(
+        _svg(
+          _slotBox,
+          '<circle cx="30" cy="94" r="15" fill="#EBA73B" stroke="$_ring" '
+          'stroke-width="3"/>'
+          '<path d="M30 86.5a7.5 7.5 0 1 0 0 15a7.5 7.5 0 1 0 0-15M30 '
+          '90v4.3l2.8 1.8" fill="none" stroke="#3D2700" stroke-width="1.9" '
+          'stroke-linecap="round" stroke-linejoin="round"/>',
+        ),
+        _Motion.still,
+        1,
+      ),
+      _Moving(
+        _svg(
+          _slotBox,
+          '<path d="M24 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#E7A22B"/>',
+        ),
+        _Motion.twinkle,
+        2.4,
+        centre: const Offset(24, 27),
+      ),
+      _Moving(
+        _svg(_slotBox, '<circle cx="162" cy="88" r="4" fill="#2E9BD6"/>'),
+        _Motion.twinkle,
+        2.4,
+        shift: 0.8,
+        centre: const Offset(162, 88),
       ),
     ],
   ),

@@ -385,25 +385,19 @@ class _Content extends ConsumerWidget {
         // Problematic credentials keep the overview non-empty even when every
         // loadable credential is gone, so the user can still see and delete them.
         cards.isEmpty && snap.problematic.isEmpty
-            ? Padding(
-                padding: EdgeInsets.only(top: topInset),
-                child: Column(
-                  children: [
-                    Expanded(
-                      // Next to the pane: the same quiet start in the list
-                      // column, in its middle.
-                      child: useHomePanes(context)
-                          ? const Align(
-                              child: SingleChildScrollView(
-                                padding: EdgeInsets.all(YiviSpace.x16),
-                                child: EmptyDataQuiet(),
-                              ),
-                            )
-                          : const EmptyDataStart(),
-                    ),
-                  ],
-                ),
-              )
+            // Next to the pane: the same quiet start in the list column,
+            // in its middle.
+            ? useHomePanes(context)
+                  ? Padding(
+                      padding: EdgeInsets.only(top: topInset),
+                      child: const Align(
+                        child: SingleChildScrollView(
+                          padding: EdgeInsets.all(YiviSpace.x16),
+                          child: EmptyDataQuiet(),
+                        ),
+                      ),
+                    )
+                  : const EmptyDataStart()
             : _CardList(
                 searchIndex: searchIndex,
                 cards: cards,
