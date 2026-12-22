@@ -759,7 +759,6 @@ void main() {
         who["share.tech.row.identifier"]!.value,
         "pbdf-requestors.webshopnoord",
       );
-      expect(who["share.tech.row.identifier"]!.mono, isTrue);
       expect(
         who["share.tech.row.trust_level"]!.value,
         "share.tech.level.verified",

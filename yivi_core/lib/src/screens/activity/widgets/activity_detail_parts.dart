@@ -630,30 +630,21 @@ class _ActivityValuesState extends State<_ActivityValues> {
         DisclosureValueCard(
           key: const Key("activity_values"),
           children: [
-            Padding(
-              // As the share screen's block; its rows keep their own room.
-              padding: const EdgeInsets.symmetric(vertical: YiviSpace.x8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, card) in cards.indexed) ...[
-                    // A line where another card's values start.
-                    if (i > 0 && !_sameCard(cards[i - 1], card))
-                      const CardValuesLine(),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: YiviSpace.x16,
-                      ),
-                      child: DisclosureValueList.logged(
-                        card: card.credential,
-                        requestor: entry.party.name,
-                        foldable: true,
-                      ),
-                    ),
-                  ],
-                ],
+            // As Details on a card's own page: the rows keep their own room
+            // above and below.
+            for (final (i, card) in cards.indexed) ...[
+              // A line where another card's values start.
+              if (i > 0 && !_sameCard(cards[i - 1], card))
+                const CardValuesLine(),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
+                child: DisclosureValueList.logged(
+                  card: card.credential,
+                  requestor: entry.party.name,
+                  foldable: true,
+                ),
               ),
-            ),
+            ],
           ],
         ),
         CardPileRow(

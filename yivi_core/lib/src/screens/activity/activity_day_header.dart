@@ -24,8 +24,8 @@ class _TopSpace extends SliverPersistentHeaderDelegate {
 
 /// A day's header, on the page colour: it sticks under the bar while its
 /// rows scroll, and the next day's pushes it away. With [joinsBar],
-/// as soon as a row goes under it, it takes the colour of the bar's band
-/// and a line of its own, under the bar's line.
+/// as soon as a row goes under it, it takes the colour of the bar's band,
+/// with a hairline between the bar and it.
 class _DayHeader extends SliverPersistentHeaderDelegate {
   final String title;
   final YiviPalette palette;
@@ -44,6 +44,11 @@ class _DayHeader extends SliverPersistentHeaderDelegate {
   /// Between the day and its first row.
   static const double _below = 10;
 
+  /// The hairline between the bar and a day stuck under it: black at 10 %
+  /// (light) or white at 13 % (dark), as the iOS scroll edge.
+  static const _line = Color(0x1A000000);
+  static const _lineDark = Color(0x21FFFFFF);
+
   @override
   double get maxExtent => _height;
 
@@ -56,10 +61,8 @@ class _DayHeader extends SliverPersistentHeaderDelegate {
     // ([overlaps]) is when its first row starts to go under it. In a day's
     // group [shrinkOffset] only grows once that row has gone all the way.
     final under = joinsBar && (overlaps || shrinkOffset > 0);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: under ? ScrollEdgeBand.fill(palette) : palette.background,
-      ),
+    final header = ColoredBox(
+      color: under ? ScrollEdgeBand.fill(palette) : palette.background,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
           YiviSpace.x16,
@@ -77,6 +80,20 @@ class _DayHeader extends SliverPersistentHeaderDelegate {
           ),
         ),
       ),
+    );
+    if (!under) return header;
+    // Over the fill, one device pixel: the text does not move for it.
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(
+            color: palette.isDark ? _lineDark : _line,
+            width: 1 / MediaQuery.devicePixelRatioOf(context),
+          ),
+        ),
+      ),
+      child: header,
     );
   }
 

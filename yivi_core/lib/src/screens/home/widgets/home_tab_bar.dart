@@ -681,20 +681,8 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
     final scan = HomeScanButton(
       size: HomeScanButton.barSize,
       pressScale: HomeScanButton.barPressScale,
-      // The bar's shadow, a step deeper: under a red circle on the cards
-      // the bar's own barely shows.
-      shadows: [
-        BoxShadow(
-          color: palette.tabScanShadow,
-          blurRadius: 24,
-          offset: const Offset(0, 8),
-        ),
-        BoxShadow(
-          color: palette.tabScanShadowNear,
-          blurRadius: 6,
-          offset: const Offset(0, 2),
-        ),
-      ],
+      // The bar's own shadow: the two float at one height.
+      shadows: [YiviEdges.floatingShadow(palette)],
     );
     return SizedBox(
       height: _height,

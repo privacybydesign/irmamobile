@@ -598,15 +598,25 @@ void main() {
     await _settle(tester);
     final header = find.ancestor(
       of: find.textContaining("17 October"),
-      matching: find.byType(DecoratedBox),
+      matching: find.byType(ColoredBox),
     );
     // No safe area in the test: the bar ends at its own height.
     expect(tester.getTopLeft(header.first).dy, HomeTabTop.barHeight);
     final palette = YiviPalette.of(tester.element(header.first));
     expect(
-      (tester.widget<DecoratedBox>(header.first).decoration as BoxDecoration)
-          .color,
+      tester.widget<ColoredBox>(header.first).color,
       ScrollEdgeBand.fill(palette),
+    );
+    // A hairline between the bar and the day stuck under it.
+    final line = tester.widget<DecoratedBox>(
+      find
+          .ancestor(of: header.first, matching: find.byType(DecoratedBox))
+          .first,
+    );
+    expect(line.position, DecorationPosition.foreground);
+    expect(
+      ((line.decoration as BoxDecoration).border! as Border).top.color,
+      const Color(0x1A000000),
     );
   });
 
@@ -618,7 +628,7 @@ void main() {
     );
     final header = find.ancestor(
       of: find.textContaining("17 October"),
-      matching: find.byType(DecoratedBox),
+      matching: find.byType(ColoredBox),
     );
     final scroll = tester.state<ScrollableState>(
       find
@@ -629,9 +639,7 @@ void main() {
           .first,
     );
     final palette = YiviPalette.of(tester.element(header.first));
-    Color? color() =>
-        (tester.widget<DecoratedBox>(header.first).decoration as BoxDecoration)
-            .color;
+    Color? color() => tester.widget<ColoredBox>(header.first).color;
     var checked = 0;
     for (var px = 0.0; px < 200; px += 2) {
       scroll.position.jumpTo(px);

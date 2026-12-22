@@ -440,8 +440,9 @@ class _ValueBlock extends StatelessWidget {
               border: Border(top: BorderSide(color: palette.divider)),
             )
           : null,
-      // The list's rows keep their own room above and below.
-      padding: EdgeInsets.fromLTRB(0, chip ? 12 : 8, 0, YiviSpace.x8),
+      // The rows keep their own room above and below, as Details on a
+      // card's own page; the chip has 12 above it.
+      padding: EdgeInsets.only(top: chip ? 12 : 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

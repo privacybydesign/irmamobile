@@ -129,11 +129,6 @@ class YiviPalette {
   final Color tabLensGlossLow;
   final Color tabLensRim;
 
-  /// The Scan button beside the floating tab bar: a deeper shadow than the
-  /// bar's, which barely shows under a red circle, and a near one.
-  final Color tabScanShadow;
-  final Color tabScanShadowNear;
-
   /// Brand red, the same in both variants.
   final Color primary = const Color(0xFFBA3354);
 
@@ -190,8 +185,6 @@ class YiviPalette {
     required this.tabLensGlossRim,
     required this.tabLensGlossLow,
     required this.tabLensRim,
-    required this.tabScanShadow,
-    required this.tabScanShadowNear,
   });
 
   static const light = YiviPalette._(
@@ -241,8 +234,6 @@ class YiviPalette {
     tabLensGlossRim: Color(0xFFFFFFFF),
     tabLensGlossLow: Color(0xB3FFFFFF),
     tabLensRim: Color(0x29000000),
-    tabScanShadow: Color(0x38000000),
-    tabScanShadowNear: Color(0x1F000000),
   );
 
   // Neutral greys: no blue cast.
@@ -294,8 +285,6 @@ class YiviPalette {
     tabLensGlossRim: Color(0x8CFFFFFF),
     tabLensGlossLow: Color(0x38FFFFFF),
     tabLensRim: Color(0x38FFFFFF),
-    tabScanShadow: Color(0x99000000),
-    tabScanShadowNear: Color(0x66000000),
   );
 
   /// [light] for a sheet's content: the sheet as [background], and [tint]
@@ -365,8 +354,6 @@ class YiviPalette {
     tabLensGlossRim: tabLensGlossRim,
     tabLensGlossLow: tabLensGlossLow,
     tabLensRim: tabLensRim,
-    tabScanShadow: tabScanShadow,
-    tabScanShadowNear: tabScanShadowNear,
   );
 
   bool get isDark => brightness == Brightness.dark;

@@ -9,6 +9,7 @@ import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/feedback/app_toast.dart";
 import "../../../widgets/sheet/sheet.dart";
+import "../../../widgets/surfaces/fact_row.dart";
 import "../../../widgets/surfaces/surface_card.dart";
 import "../../../widgets/text/section_header.dart";
 import "../layout/session_scaffold.dart";
@@ -92,11 +93,9 @@ class _TechnicalDetails extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final (i, r) in g.rows.indexed) ...[
-              if (i > 0)
-                Divider(height: 1, thickness: 1, color: palette.divider),
-              _Row(row: r),
-            ],
+            // As the values of a card: no line between them.
+            for (final r in g.rows)
+              FactRow(label: r.label, value: r.value, selectable: true),
           ],
         ),
       ),
@@ -152,48 +151,6 @@ class _TechnicalDetails extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _Row extends StatelessWidget {
-  final TechRow row;
-
-  const _Row({required this.row});
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
-    final value = palette
-        .body(15, weight: FontWeight.w600)
-        .copyWith(height: 20 / 15, color: palette.text);
-    return MergeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: YiviSpace.x12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: YiviSpace.x2,
-          children: [
-            Text(
-              row.label,
-              style: palette.caption.copyWith(
-                height: 17 / 12,
-                color: palette.secondaryText,
-              ),
-            ),
-            SelectableText(
-              row.value,
-              style: row.mono
-                  ? value.copyWith(
-                      fontFamily: "monospace",
-                      fontFamilyFallback: const ["Menlo", "Courier"],
-                      letterSpacing: -0.1,
-                    )
-                  : value,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

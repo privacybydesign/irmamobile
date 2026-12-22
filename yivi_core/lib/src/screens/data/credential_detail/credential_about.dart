@@ -11,12 +11,12 @@ import "../../../util/adaptive_layout.dart";
 import "../../../util/date_formatter.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/bars/app_bar.dart";
-import "../../../widgets/credential_card/attribute_groups/attribute_value_formatting.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/credential_card/models/credential_card_status.dart";
 import "../../../widgets/layout/centred_max_width.dart";
 import "../../../widgets/sheet/sheet.dart";
 import "../../../widgets/surfaces/about_row.dart";
+import "../../../widgets/surfaces/fact_row.dart";
 import "../../../widgets/surfaces/inset_group.dart";
 import "../../../widgets/surfaces/list_row.dart";
 import "../../../widgets/surfaces/point_row.dart";
@@ -275,38 +275,38 @@ class _TechnicalDetailsPage extends StatelessWidget {
       (
         tr("section_card"),
         [
-          _Fact(
+          FactRow(
             key: const Key("credential_detail_type"),
             label: tr("type"),
             value: credential.credentialId,
           ),
           if (credential.issuer.id.isNotEmpty)
-            _Fact(label: tr("issuer_id"), value: credential.issuer.id),
-          _Fact(
+            FactRow(label: tr("issuer_id"), value: credential.issuer.id),
+          FactRow(
             label: context.tr("wallet.detail.card_design"),
             value: _sourceLabel(context, credential),
           ),
-          _Fact(label: tr("singleton"), value: yesNo(credential.isSingleton)),
+          FactRow(label: tr("singleton"), value: yesNo(credential.isSingleton)),
         ],
       ),
       (
         tr("section_validity"),
         [
           if (issued != null)
-            _Fact(label: tr("issued"), value: printableDate(issued, lang)),
-          _Fact(
+            FactRow(label: tr("issued"), value: printableDate(issued, lang)),
+          FactRow(
             label: tr("expires"),
             value: expiry == null
                 ? context.tr("wallet.detail.no_end_date")
                 : moment(expiry),
           ),
-          _Fact(
+          FactRow(
             label: tr("revocable"),
             value: yesNo(credential.revocationSupported),
           ),
           if (credential.revoked)
-            _Fact(label: tr("revoked"), value: yesNo(true)),
-          _Fact(
+            FactRow(label: tr("revoked"), value: yesNo(true)),
+          FactRow(
             label: tr("reobtainable"),
             value: yesNo((credential.issueUrl ?? "").isNotEmpty),
           ),
@@ -315,19 +315,22 @@ class _TechnicalDetailsPage extends StatelessWidget {
       (
         tr("section_storage"),
         [
-          _Fact(
+          FactRow(
             key: const Key("credential_detail_format"),
             valueKey: const Key("credential_detail_format_value"),
             label: context.tr("wallet.detail.format"),
             value: _formatLabel(credential),
           ),
           if (copies != null)
-            _Fact(
+            FactRow(
               key: const Key("credential_detail_copies"),
               label: tr("copies"),
               value: copies,
             ),
-          _Fact(label: tr("fields"), value: "${credential.attributes.length}"),
+          FactRow(
+            label: tr("fields"),
+            value: "${credential.attributes.length}",
+          ),
         ],
       ),
     ];
@@ -366,17 +369,7 @@ class _TechnicalDetailsPage extends StatelessWidget {
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final (j, fact) in facts.indexed) ...[
-                            if (j > 0)
-                              Divider(
-                                height: 1,
-                                thickness: 1,
-                                color: palette.divider,
-                              ),
-                            fact,
-                          ],
-                        ],
+                        children: facts,
                       ),
                     ),
                   ],
@@ -384,47 +377,6 @@ class _TechnicalDetailsPage extends StatelessWidget {
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A fact, as a field in the card's details: its label over its value, at
-/// least 44 high.
-class _Fact extends StatelessWidget {
-  final String label;
-  final String value;
-  final Key? valueKey;
-
-  const _Fact({
-    super.key,
-    required this.label,
-    required this.value,
-    this.valueKey,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: YiviSpace.minTap),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: YiviSpace.x8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          spacing: YiviSpace.x2,
-          children: [
-            Text(label, style: attributeLabelStyle(context)),
-            Text(
-              value,
-              key: valueKey,
-              style: attributeValueStyle(
-                context,
-                AttributeColors.of(context).value,
-              ),
-            ),
-          ],
         ),
       ),
     );

@@ -168,7 +168,7 @@ class ActivityCard extends ConsumerWidget {
                 // Deleted cards are the row's subject, no party was
                 // involved: they stand where the logo would.
                 lead: ExcludeSemantics(
-                  child: deleted && !onCard
+                  child: deleted
                       ? _DeletedLead(entry: entry)
                       : _LogoLead(entry: entry),
                 ),

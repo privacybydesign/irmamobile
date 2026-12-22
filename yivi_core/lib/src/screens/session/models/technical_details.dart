@@ -3,14 +3,12 @@ import "../../../models/log_entry.dart" show CredentialFormat, LogCredential;
 import "../../../models/protocol.dart";
 import "../../../models/session_state.dart";
 
-/// One line of the technical details: a label and its value. Identifiers
-/// are [mono]spaced.
+/// One line of the technical details: a label and its value.
 class TechRow {
   final String label;
   final String value;
-  final bool mono;
 
-  const TechRow(this.label, this.value, {this.mono = false});
+  const TechRow(this.label, this.value);
 }
 
 class TechGroup {
@@ -142,8 +140,7 @@ List<TechRow> _partyRows(TrustedParty party, Translate t) {
 
   return [
     TechRow(t("share.tech.row.name"), party.name),
-    if (party.id.isNotEmpty)
-      TechRow(t("share.tech.row.identifier"), party.id, mono: true),
+    if (party.id.isNotEmpty) TechRow(t("share.tech.row.identifier"), party.id),
     TechRow(t("share.tech.row.trust_level"), level),
     if (source != null && source.isNotEmpty)
       TechRow(t("share.tech.row.trust_source"), source),
@@ -151,13 +148,9 @@ List<TechRow> _partyRows(TrustedParty party, Translate t) {
         when anchor.isNotEmpty && party.trustSource != TrustSource.other)
       TechRow(t("share.tech.row.trust_anchor"), anchor),
     if (evidence?.registrationId case final id? when id.isNotEmpty)
-      TechRow(t("share.tech.row.registration"), id, mono: true),
+      TechRow(t("share.tech.row.registration"), id),
     if (certificate != null) ...[
-      TechRow(
-        t("share.tech.row.cert_subject"),
-        certificate.subject,
-        mono: true,
-      ),
+      TechRow(t("share.tech.row.cert_subject"), certificate.subject),
       TechRow(t("share.tech.row.cert_issuer"), certificate.issuer),
       if (notAfter != null)
         TechRow(t("share.tech.row.cert_valid"), _date(notAfter)),
@@ -176,7 +169,7 @@ List<TechRow> _howRows(SessionState session, Translate t) => [
     t("share.tech.session.${session.type.name}"),
   ),
   if (session.responseMode case final mode? when mode.isNotEmpty)
-    TechRow(t("share.tech.row.response"), mode, mono: true),
+    TechRow(t("share.tech.row.response"), mode),
 ];
 
 String _protocol(Protocol protocol, Translate t) => switch (protocol) {
