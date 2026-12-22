@@ -674,8 +674,12 @@ class _Details extends ConsumerWidget {
       tone: tone,
       icon: icon,
       title: title,
+      // With the button too, a card that no longer works says so. (Used
+      // up, the title already does.)
       message: reobtain
-          ? null
+          ? (status.revoked || timeState == ExpireState.expired
+                ? context.tr("credential.notice.unusable")
+                : null)
           : status.deprecated
           ? context.tr("credential.deprecated")
           : usable

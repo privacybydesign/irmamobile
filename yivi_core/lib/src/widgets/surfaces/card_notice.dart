@@ -1,19 +1,18 @@
 import "package:material_ui/material_ui.dart";
 
-import "../../theme/yivi_corners.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../buttons/pill_buttons.dart";
+import "surface_card.dart";
 
 enum CardNoticeTone { warning, danger }
 
-/// What is wrong with a card, under its name on its details: one tinted
-/// strip with an icon, a short [title], at times a [message] under it, and
-/// at the end a small [actionLabel] pill ("Reobtain"). Only when something
-/// is wrong; a card that is fine has none.
-///
-/// When the title and the pill do not fit on one line (large text), the pill
-/// goes under the text, lined up with it.
+/// What is wrong with a card, under its name on its details: a white block
+/// as the others on the page, with the kind of trouble in a round disc
+/// (amber: soon, red: it no longer works), a short [title], at times a
+/// [message] under it, and at the end a button over the whole width
+/// ([actionLabel], "Reobtain"). Only when something is wrong; a card that
+/// is fine has none.
 class CardNotice extends StatelessWidget {
   final CardNoticeTone tone;
   final IconData icon;
@@ -38,135 +37,87 @@ class CardNotice extends StatelessWidget {
     this.actionKey,
   });
 
-  static const double _iconSize = 18;
-  static const double _gap = 10;
-  static const double _start = 14;
+  static const double _disc = 36;
 
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
+    // The colours of the badge on a notification's row: amber takes dark
+    // ink, red white.
     final (fill, ink) = switch (tone) {
-      CardNoticeTone.warning => (palette.warningSurface, palette.warningText),
-      CardNoticeTone.danger => (palette.errorSurface, palette.errorText),
+      CardNoticeTone.warning => (palette.squareAmber, const Color(0xFF3D2700)),
+      CardNoticeTone.danger => (palette.dangerFill, Colors.white),
     };
-    final titleStyle = palette
-        .body(15, weight: FontWeight.w600)
-        .copyWith(color: ink, height: 20 / 15);
-    final messageStyle = palette
-        .body(13.5)
-        .copyWith(color: ink, height: 19 / 13.5);
-    final action = actionLabel == null
-        ? null
-        : SmallPill(
-            key: actionKey,
-            label: actionLabel!,
-            icon: actionIcon,
-            tone: SmallPillTone.onTint,
-            ink: ink,
-            onPressed: onAction,
-          );
-    final scaler = MediaQuery.textScalerOf(context);
-    final iconSize = scaler.scale(_iconSize);
+    final message = this.message;
+    final actionLabel = this.actionLabel;
+    final actionIcon = this.actionIcon;
 
-    final text = MergeSemantics(
+    return SurfaceCard(
+      padding: const EdgeInsets.all(YiviSpace.x16),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 14,
         children: [
-          Text(title, style: titleStyle),
-          if (message != null)
-            Padding(
-              padding: const EdgeInsets.only(top: YiviSpace.x2),
-              child: Text(message!, key: messageKey, style: messageStyle),
-            ),
-        ],
-      ),
-    );
-    final glyph = ExcludeSemantics(
-      child: Padding(
-        padding: EdgeInsets.only(top: message == null ? 0 : 1),
-        child: Icon(icon, size: iconSize, color: ink),
-      ),
-    );
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final textRoom = constraints.maxWidth - _start - 8 - iconSize - _gap;
-        final pillWidth = action == null
-            ? 0.0
-            : SmallPill.widthOf(
-                context,
-                actionLabel!,
-                withIcon: actionIcon != null,
-              );
-        final titlePainter = TextPainter(
-          text: TextSpan(text: title, style: titleStyle),
-          textDirection: Directionality.of(context),
-          textScaler: scaler,
-          maxLines: 1,
-        )..layout();
-        final titleWidth = titlePainter.width;
-        titlePainter.dispose();
-        // The pill beside the title, or (large text) under the text.
-        final stacked =
-            action != null && titleWidth > textRoom - _gap - pillWidth;
-        final twoLines = message != null || stacked;
-
-        final Widget content;
-        if (stacked) {
-          content = Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: _gap,
+          Row(
+            // One line stands at the disc's middle, two start at its top.
+            crossAxisAlignment: message == null
+                ? CrossAxisAlignment.center
+                : CrossAxisAlignment.start,
+            spacing: YiviSpace.x12,
             children: [
-              glyph,
+              ExcludeSemantics(
+                child: Container(
+                  width: _disc,
+                  height: _disc,
+                  decoration: BoxDecoration(
+                    color: fill,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, size: 20, color: ink),
+                ),
+              ),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: YiviSpace.x8,
-                  children: [text, action],
+                child: MergeSemantics(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 3,
+                    children: [
+                      Text(
+                        title,
+                        style: palette
+                            .display(16, weight: FontWeight.w500)
+                            .copyWith(color: palette.text, height: 21 / 16),
+                      ),
+                      if (message != null)
+                        Text(
+                          message,
+                          key: messageKey,
+                          style: palette.paragraphSmall.copyWith(
+                            color: palette.secondaryText,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ],
-          );
-        } else {
-          content = Row(
-            crossAxisAlignment: twoLines
-                ? CrossAxisAlignment.start
-                : CrossAxisAlignment.center,
-            spacing: _gap,
-            children: [
-              glyph,
-              Expanded(child: text),
-              ?action,
-            ],
-          );
-        }
-
-        return DecoratedBox(
-          decoration: ShapeDecoration(
-            color: fill,
-            shape: RoundedRectangleBorder(borderRadius: YiviCorners.cardRadius),
           ),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Padding(
-              padding: twoLines
-                  ? const EdgeInsetsDirectional.fromSTEB(
-                      _start,
-                      YiviSpace.x12,
-                      _start,
-                      YiviSpace.x12,
-                    )
-                  : const EdgeInsetsDirectional.fromSTEB(
-                      _start,
-                      YiviSpace.x8,
-                      YiviSpace.x8,
-                      YiviSpace.x8,
+          if (actionLabel != null)
+            PillButton(
+              key: actionKey,
+              style: PillStyle.neutral,
+              leading: actionIcon == null
+                  ? null
+                  : Icon(
+                      actionIcon,
+                      size: 20,
+                      color: YiviPalette.light.surface,
                     ),
-              child: content,
+              label: actionLabel,
+              onPressed: onAction,
             ),
-          ),
-        );
-      },
+        ],
+      ),
     );
   }
 }

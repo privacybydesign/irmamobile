@@ -244,6 +244,7 @@
       "revoked": "Révoquée par l'émetteur",
       "used_up": "Plus aucun partage",
       "few_left": "{count} partages restants",
+      "unusable": "Vous ne pouvez plus la partager.",
       "not_obtainable_usable": "Vous ne pouvez pas l'obtenir à nouveau dans Yivi. Retournez chez {issuer} pour en obtenir une nouvelle.",
       "not_obtainable_unusable": "Vous ne pouvez plus la partager. Retournez chez {issuer} pour en obtenir une nouvelle."
     }

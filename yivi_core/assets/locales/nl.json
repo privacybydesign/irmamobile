@@ -244,6 +244,7 @@
       "revoked": "Ingetrokken door de uitgever",
       "used_up": "Niet meer te delen",
       "few_left": "Nog {count} keer te delen",
+      "unusable": "Je kunt het niet meer delen.",
       "not_obtainable_usable": "Je kunt dit kaartje niet opnieuw ophalen in Yivi. Ga terug naar {issuer} voor een nieuw kaartje.",
       "not_obtainable_unusable": "Je kunt het niet meer delen. Ga terug naar {issuer} voor een nieuw kaartje."
     }

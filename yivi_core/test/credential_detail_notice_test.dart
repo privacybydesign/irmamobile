@@ -165,9 +165,10 @@ void main() {
         final n = notice(tester);
         expect(n.tone, tone);
         expect(n.title, startsWith(title));
-        // It can be got again: no message, and Reobtain where it always
-        // is, at the end of the details. A card that no longer works
-        // (revoked, expired, used up) has it in the notice too, at the top.
+        // It can be got again: Reobtain where it always is, at the end of
+        // the details. A card that no longer works (revoked, expired, used
+        // up) has it in the notice too, at the top, as a button over its
+        // whole width.
         expect(
           inNotice(find.byKey(const Key("credential_detail_notice_reobtain"))),
           tone == CardNoticeTone.danger ? findsOneWidget : findsNothing,
@@ -181,7 +182,22 @@ void main() {
                 .dy,
           ),
         );
-        expect(n.message, isNull);
+        // Revoked or expired, it also says what that means.
+        expect(
+          n.message,
+          name == "revoked" || name == "expired"
+              ? "You can no longer share it."
+              : isNull,
+        );
+        if (tone == CardNoticeTone.danger) {
+          final button = find.byKey(
+            const Key("credential_detail_notice_reobtain"),
+          );
+          expect(
+            tester.getSize(button).width,
+            tester.getSize(find.byKey(_notice)).width - 32,
+          );
+        }
       });
     }
 

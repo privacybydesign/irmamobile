@@ -244,6 +244,7 @@
       "revoked": "Revoked by the issuer",
       "used_up": "No shares left",
       "few_left": "{count} shares left",
+      "unusable": "You can no longer share it.",
       "not_obtainable_usable": "You can't reobtain it in Yivi. Go back to {issuer} for a new one.",
       "not_obtainable_unusable": "You can no longer share it. Go back to {issuer} for a new one."
     }

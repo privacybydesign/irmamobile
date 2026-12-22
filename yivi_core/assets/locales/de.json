@@ -244,6 +244,7 @@
       "revoked": "Vom Aussteller widerrufen",
       "used_up": "Keine Weitergaben mehr",
       "few_left": "Noch {count} Mal teilbar",
+      "unusable": "Sie können sie nicht mehr teilen.",
       "not_obtainable_usable": "Sie können sie in Yivi nicht erneut abrufen. Wenden Sie sich für eine neue an {issuer}.",
       "not_obtainable_unusable": "Sie können sie nicht mehr teilen. Wenden Sie sich für eine neue an {issuer}."
     }

@@ -426,14 +426,6 @@ class PillButton extends StatelessWidget {
   }
 }
 
-enum SmallPillTone {
-  tint,
-
-  /// On a tinted strip (a card's notice): the surface colour, its label in
-  /// the strip's ink ([SmallPill.ink]).
-  onTint,
-}
-
 /// A small action inside content: "Change", "Add", "Add a new …", "Why?".
 /// 32 high and at least 44 wide, Open Sans 13 semibold. It takes no more
 /// room than it shows, so a card header does not grow for it; the card or
@@ -441,21 +433,15 @@ enum SmallPillTone {
 class SmallPill extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
-  final SmallPillTone tone;
 
-  /// A 14 pt icon before the label ("↻ Reobtain").
+  /// A 14 pt icon before the label.
   final IconData? icon;
-
-  /// The label's colour for [SmallPillTone.onTint].
-  final Color? ink;
 
   const SmallPill({
     super.key,
     required this.label,
     required this.onPressed,
-    this.tone = SmallPillTone.tint,
     this.icon,
-    this.ink,
   });
 
   static const double height = 32;
@@ -466,36 +452,10 @@ class SmallPill extends StatelessWidget {
   static TextStyle _style(YiviPalette palette) =>
       palette.body(13, weight: FontWeight.w600);
 
-  /// How wide a pill with [label] (and an icon) is, at the current text
-  /// size: for a row that decides whether it fits beside a text.
-  static double widthOf(
-    BuildContext context,
-    String label, {
-    bool withIcon = false,
-  }) {
-    final scaler = MediaQuery.textScalerOf(context);
-    final text = TextPainter(
-      text: TextSpan(text: label, style: _style(YiviPalette.of(context))),
-      textDirection: Directionality.of(context),
-      textScaler: scaler,
-      maxLines: 1,
-    )..layout();
-    final textWidth = text.width;
-    text.dispose();
-    final icon = withIcon ? scaler.scale(_iconSize) + _gap : 0.0;
-    return math.max(
-      YiviSpace.minTap,
-      2 * _side + icon + textWidth.ceilToDouble(),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final (Color fill, Color fg) = switch (tone) {
-      SmallPillTone.tint => (palette.tint, palette.link),
-      SmallPillTone.onTint => (palette.surface, ink ?? palette.text),
-    };
+    final (fill, fg) = (palette.tint, palette.link);
     final pill = Material(
       color: fill,
       shape: const StadiumBorder(),
