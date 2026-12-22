@@ -161,6 +161,7 @@ func (ah *eventHandler) clearAllData() (err error) {
 
 	dispatchCredentialsEvent()
 	dispatchEnrollmentStatusEvent()
+	dispatchNotificationsEvent()
 	return nil
 }
 
@@ -278,6 +279,27 @@ func (ah *eventHandler) setPreferences(event *clientPreferencesEvent) error {
 func (ah *eventHandler) setLocale(event *setLocaleEvent) error {
 	yiviClient.SetLocale(event.Locale)
 	dispatchCredentialsEvent()
+	// The notifications carry the names of their cards.
+	dispatchNotificationsEvent()
+	return nil
+}
+
+// The client answers both through ClientHandler.NotificationsChanged, which
+// sends the list again, so there is nothing to dispatch here.
+
+func (ah *eventHandler) markNotificationsRead(event *markNotificationsReadEvent) error {
+	return yiviClient.MarkNotificationsRead(event.Ids)
+}
+
+func (ah *eventHandler) dismissNotification(event *dismissNotificationEvent) error {
+	return yiviClient.DismissNotification(event.Id)
+}
+
+// The app is in the foreground again. Time passed while nothing ran, so a card
+// may have become expiring soon or expired: bring the notifications in step.
+// The client signals what changed and reports a failing pass itself.
+func (ah *eventHandler) appResumed() error {
+	_ = yiviClient.ReconcileNotifications()
 	return nil
 }
 

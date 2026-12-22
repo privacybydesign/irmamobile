@@ -22,6 +22,7 @@ import "package:yivi_core/src/models/event.dart";
 import "package:yivi_core/src/models/handle_url_event.dart";
 import "package:yivi_core/src/models/log_entry.dart";
 import "package:yivi_core/src/models/native_events.dart";
+import "package:yivi_core/src/models/notification.dart";
 import "package:yivi_core/src/models/refresh_credential_statuses_event.dart";
 import "package:yivi_core/src/models/scheme_events.dart";
 import "package:yivi_core/src/models/session.dart";
@@ -52,6 +53,9 @@ final _outgoing = <String, BridgeEvent Function()>{
       DeleteCredentialEvent(hashByFormat: {CredentialFormat.idemix: "h"}),
   "UpdateSchemesEvent": UpdateSchemesEvent.new,
   "RefreshCredentialStatusesEvent": RefreshCredentialStatusesEvent.new,
+  "MarkNotificationsReadEvent": () => MarkNotificationsReadEvent(ids: ["n"]),
+  "DismissNotificationEvent": () => DismissNotificationEvent(id: "n"),
+  "AppResumedEvent": AppResumedEvent.new,
   "QueryLogsEvent": () => QueryLogsEvent("r", const LogQuery()),
   "CountLogsEvent": () => CountLogsEvent("r", const [LogFilter()]),
   "ListPartiesEvent": () => ListPartiesEvent("r", const LogFilter()),
@@ -79,6 +83,7 @@ const _incoming = [
   "EudiConfigurationEvent",
   "CredentialsEvent",
   "CredentialStoreEvent",
+  "NotificationsEvent",
   "SessionStateEvent",
   "SessionPreviewEvent",
   "EnrollmentStatusEvent",

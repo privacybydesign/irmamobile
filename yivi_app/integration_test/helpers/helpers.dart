@@ -625,6 +625,25 @@ Element _cardRoot(Finder finder) {
   return art.first;
 }
 
+/// Whether a card that is not read from the wallet (a shared card, a card
+/// in the activity) is past [expiryDate], in unix seconds.
+bool _expiredBy(int? expiryDate) =>
+    expiryDate != null &&
+    expiryDate != 0 &&
+    !DateTime.now().isBefore(
+      DateTime.fromMillisecondsSinceEpoch(expiryDate * 1000),
+    );
+
+/// Whether such a card expires within seven days, the line irmago draws.
+bool _expiresSoonBy(int? expiryDate) =>
+    expiryDate != null &&
+    expiryDate != 0 &&
+    !_expiredBy(expiryDate) &&
+    DateTime.fromMillisecondsSinceEpoch(
+          expiryDate * 1000,
+        ).difference(DateTime.now()) <=
+        const Duration(days: 7);
+
 /// The status a card shows for [status]:
 /// revoked over expired over expiring soon.
 String? _statusName(CredentialCardStatus status) => status.revoked
@@ -723,6 +742,8 @@ Future<void> evaluateCredentialCard(
       final instance = widget.card;
       status = CredentialCardStatus(
         expiryDateUnix: instance.expiryDate,
+        expired: _expiredBy(instance.expiryDate),
+        expiresSoon: _expiresSoonBy(instance.expiryDate),
         revoked: instance.revoked,
         batchInstanceCountsRemaining: {
           instance.format: instance.batchInstanceCountRemaining,
@@ -761,6 +782,8 @@ Future<void> evaluateCredentialCard(
       final credential = widget.credential;
       status = CredentialCardStatus(
         expiryDateUnix: credential.expiryDate,
+        expired: _expiredBy(credential.expiryDate),
+        expiresSoon: _expiresSoonBy(credential.expiryDate),
         revoked: credential.revoked,
         batchInstanceCountsRemaining: const {},
         issueUrl: credential.issueUrl,
@@ -793,8 +816,12 @@ Future<void> evaluateCredentialCard(
 
     case CredentialDetailScreen():
       final credential = _walletCredential(tester, root, widget.hash);
+      // A card in the wallet says itself whether it has expired or will
+      // soon: irmago decides that.
       status = CredentialCardStatus(
         expiryDateUnix: credential.expiryDate,
+        expired: credential.expired,
+        expiresSoon: credential.expiresSoon,
         revoked: credential.revoked,
         batchInstanceCountsRemaining: credential.batchInstanceCountsRemaining,
         issueUrl: credential.issueUrl,

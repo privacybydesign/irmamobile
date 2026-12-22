@@ -395,6 +395,8 @@ class _Details extends ConsumerWidget {
     final lang = context.lang;
     final status = CredentialCardStatus(
       expiryDateUnix: credential.expiryDate,
+      expired: credential.expired,
+      expiresSoon: credential.expiresSoon,
       revoked: credential.revoked,
       batchInstanceCountsRemaining: credential.batchInstanceCountsRemaining,
       issueUrl: credential.issueUrl,

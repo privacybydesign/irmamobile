@@ -16,6 +16,7 @@ import "../models/event.dart";
 import "../models/handle_url_event.dart";
 import "../models/log_entry.dart";
 import "../models/native_events.dart";
+import "../models/notification.dart";
 import "../models/scheme_rules.dart";
 import "../models/session_preview.dart";
 import "../models/session_state.dart";
@@ -39,6 +40,7 @@ class IrmaClientBridge extends IrmaBridge {
     "EudiConfigurationEvent": EudiConfigurationEvent.fromJson,
     "CredentialsEvent": CredentialsEvent.fromJson,
     "CredentialStoreEvent": CredentialStoreEvent.fromJson,
+    "NotificationsEvent": NotificationsEvent.fromJson,
     "SessionStateEvent": SessionStateEvent.fromJson,
     "SessionPreviewEvent": SessionPreviewEvent.fromJson,
     "EnrollmentStatusEvent": EnrollmentStatusEvent.fromJson,
@@ -104,6 +106,7 @@ class IrmaClientBridge extends IrmaBridge {
           "DebugSchemesEvent",
           "CredentialsEvent",
           "CredentialStoreEvent",
+          "NotificationsEvent",
           "LogPageEvent",
           "PartiesEvent",
         };

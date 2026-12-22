@@ -1,111 +1,28 @@
-import "dart:convert";
-
 import "package:flutter/services.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
-import "package:yivi_core/src/data/irma_preferences.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
-import "package:yivi_core/src/models/credential.dart";
+import "package:yivi_core/src/models/notification.dart";
 import "package:yivi_core/src/providers/irma_repository_provider.dart";
-import "package:yivi_core/src/screens/notifications/models/credential_status_notification.dart";
-import "package:yivi_core/src/screens/notifications/models/notification.dart";
 import "package:yivi_core/src/screens/notifications/notifications_provider.dart";
 
 import "helpers/credential_factory.dart";
 import "support/onboarding_v2_harness.dart";
 
-/// Drives the notifications state the way the app does: a first load, a
-/// reload, mark read, mark all read and dismiss. Only this class knows
-/// which state holder it drives.
-class _Driver {
-  final ProviderContainer _container;
-
-  _Driver(IrmaRepository repo)
-    : _container = ProviderContainer(
-        overrides: [irmaRepositoryProvider.overrideWithValue(repo)],
-      ) {
-    _keepAlive = _container.listen(notificationsProvider, (_, s) {
-      if (s is NotificationsLoading) sawLoading = true;
-    });
-  }
-
-  late final ProviderSubscription<NotificationsState> _keepAlive;
-
-  NotificationsNotifier get _notifier =>
-      _container.read(notificationsProvider.notifier);
-  NotificationsState get _state => _container.read(notificationsProvider);
-
-  /// Whether the last action went through a loading state on its way.
-  bool sawLoading = false;
-
-  Future<List<Notification>> load() => _until(() => _state);
-
-  Future<List<Notification>> reload() => _until(_notifier.reload);
-
-  Future<List<Notification>> markRead(String id) =>
-      _until(() => _notifier.markRead(id));
-
-  Future<List<Notification>> markAllRead() => _until(_notifier.markAllRead);
-
-  Future<List<Notification>> dismiss(String id) =>
-      _until(() => _notifier.dismiss(id));
-
-  int get unreadCount => (_state as NotificationsLoaded).unreadCount;
-  bool get hasUnread => (_state as NotificationsLoaded).hasUnread;
-
-  /// Runs [act] and waits until the list is loaded and every queued store
-  /// write is done.
-  Future<List<Notification>> _until(void Function() act) async {
-    sawLoading = false;
-    act();
-    for (var i = 0; i < 1000; i++) {
-      await Future<void>.delayed(const Duration(milliseconds: 10));
-      if (_state is NotificationsLoaded) break;
-    }
-    // The writes queued after the change.
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-    return (_state as NotificationsLoaded).notifications;
-  }
-
-  Future<void> close() async {
-    _keepAlive.close();
-    _container.dispose();
-  }
-}
-
-Credential _card(
+Notification _about(
   String hash, {
-  bool revoked = false,
-  DateTime? expires,
-  String type = "irma-demo.test.card",
-}) {
-  final c = testCredential(
-    type: type,
-    hash: hash,
-    expiryDate: expires == null ? null : expires.millisecondsSinceEpoch ~/ 1000,
-  );
-  return Credential(
-    credentialId: c.credentialId,
-    hash: c.hash,
-    name: c.name,
-    issuer: c.issuer,
-    credentialInstanceIds: c.credentialInstanceIds,
-    batchInstanceCountsRemaining: c.batchInstanceCountsRemaining,
-    attributes: c.attributes,
-    revoked: revoked,
-    revocationSupported: revoked,
-    issueUrl: null,
-    expiryDate: c.expiryDate,
-  );
-}
-
-DateTime _inDays(int days) => DateTime.now().add(Duration(days: days));
+  NotificationKind kind = NotificationKind.expired,
+  bool read = false,
+}) => testNotification(
+  testCredential(type: "irma-demo.test.card", hash: hash),
+  kind: kind,
+  read: read,
+);
 
 void main() {
   late RecordingBridge bridge;
-  late IrmaPreferences prefs;
   late IrmaRepository repo;
-  late _Driver driver;
+  late ProviderContainer container;
 
   setUp(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -115,135 +32,209 @@ void main() {
           (_) async => null,
         );
     bridge = RecordingBridge();
-    prefs = await freshPreferences();
-    repo = IrmaRepository(client: bridge, preferences: prefs);
-    driver = _Driver(repo);
+    repo = IrmaRepository(
+      client: bridge,
+      preferences: await freshPreferences(),
+    );
+    container = ProviderContainer(
+      overrides: [irmaRepositoryProvider.overrideWithValue(repo)],
+    );
+    // Kept alive, as the home screen does.
+    container.listen(notificationsProvider, (_, _) {});
+    bridge.dispatched.clear();
   });
 
   tearDown(() async {
-    await driver.close();
+    container.dispose();
     await repo.close();
   });
 
-  /// The app's cards, as Go sends them; waits until the repository has them.
-  Future<void> cards(List<Credential> credentials) async {
-    bridge.deliver(CredentialsEvent(credentials: credentials));
+  NotificationsState state() => container.read(notificationsProvider);
+  NotificationsLoaded loaded() => state() as NotificationsLoaded;
+  NotificationsNotifier notifier() =>
+      container.read(notificationsProvider.notifier);
+
+  /// The list as irmago sends it; waits until the app has it.
+  Future<void> send(List<Notification> notifications) async {
+    bridge.deliver(NotificationsEvent(notifications: notifications));
     await Future<void>.delayed(const Duration(milliseconds: 20));
   }
 
-  Future<List<Map<String, dynamic>>> stored() async {
-    final raw = await prefs.serializedNotifications.stream.first;
-    if (raw.isEmpty) return [];
-    return (jsonDecode(raw) as List).cast<Map<String, dynamic>>();
-  }
+  List<T> sent<T>() => bridge.dispatched.whereType<T>().toList();
 
-  CredentialStatusNotificationType typeOf(Notification n) =>
-      (n as CredentialStatusNotification).type;
+  test("loading until irmago sends the first list", () async {
+    expect(state(), isA<NotificationsLoading>());
+    await send([]);
+    expect(loaded().notifications, isEmpty);
+    expect(loaded().hasUnread, isFalse);
+  });
 
-  test("a revoked, an expired and an expiring card: three unread", () async {
-    await cards([
-      _card("a", revoked: true),
-      _card("b", expires: _inDays(-1)),
-      _card("c", expires: _inDays(3)),
-      _card("d", expires: _inDays(100)),
+  test("shows the list as irmago sends it, in its order", () async {
+    await send([
+      _about("a", kind: NotificationKind.revoked),
+      _about("b", read: true),
+      _about("c", kind: NotificationKind.expiringSoon),
     ]);
-    final list = await driver.load();
-    expect(list.map(typeOf), [
-      CredentialStatusNotificationType.revoked,
-      CredentialStatusNotificationType.expired,
-      CredentialStatusNotificationType.expiringSoon,
+    expect(loaded().notifications.map((n) => n.credentialHash), [
+      "a",
+      "b",
+      "c",
     ]);
-    expect(list.every((n) => !n.read), isTrue);
-    expect(driver.unreadCount, 3);
-    expect(driver.hasUnread, isTrue);
-    expect((await stored()).map((r) => r["credentialHash"]), ["a", "b", "c"]);
+    expect(loaded().unreadCount, 2);
+    expect(loaded().hasUnread, isTrue);
   });
 
-  test("a stored record keeps its id, flags and time", () async {
-    await cards([_card("a", revoked: true)]);
-    final first = (await driver.load()).single;
-    await driver.markRead(first.id);
-    final again = (await driver.reload()).single;
-    expect(again.id, first.id);
-    expect(again.read, isTrue);
-    expect(again.timestamp, first.timestamp);
+  test("before the first list, reading and dismissing do nothing", () {
+    notifier().markAllRead();
+    notifier().markRead("n-a");
+    notifier().dismiss("n-a");
+    expect(state(), isA<NotificationsLoading>());
+    expect(bridge.dispatched, isEmpty);
   });
 
-  test("a record whose card is gone is dropped on reload", () async {
-    await cards([_card("a", revoked: true), _card("b", revoked: true)]);
-    await driver.load();
-    await cards([_card("a", revoked: true)]);
-    final list = await driver.reload();
-    expect(list.map((n) => n.id).length, 1);
-    expect((await stored()).map((r) => r["credentialHash"]), ["a"]);
-  });
+  test("marking read shows at once and tells irmago", () async {
+    await send([_about("a"), _about("b")]);
 
-  test("expiring soon, then expired: a new record, the old one gone", () async {
-    await cards([_card("a", expires: _inDays(3))]);
-    final soon = (await driver.load()).single;
-    await cards([_card("a", expires: _inDays(-1))]);
-    final expired = (await driver.reload()).single;
-    expect(typeOf(expired), CredentialStatusNotificationType.expired);
-    expect(expired.id, isNot(soon.id));
-    expect((await stored()).single["type"], "expired");
-  });
+    notifier().markRead("n-a");
+    // No wait: the dot goes in the same frame.
+    expect(loaded().notifications.map((n) => n.read), [true, false]);
+    expect(loaded().unreadCount, 1);
+    expect(sent<MarkNotificationsReadEvent>().single.ids, ["n-a"]);
 
-  test("mark one read, mark all read, dismiss", () async {
-    await cards([
-      _card("a", revoked: true),
-      _card("b", revoked: true),
-      _card("c", revoked: true),
-    ]);
-    final list = await driver.load();
-    var now = await driver.markRead(list[0].id);
-    expect(now.where((n) => n.read).length, 1);
-    expect(driver.unreadCount, 2);
-    expect((await stored()).where((r) => r["read"] == true).length, 1);
-
-    now = await driver.markAllRead();
-    expect(now.every((n) => n.read), isTrue);
-    expect(driver.hasUnread, isFalse);
-    expect((await stored()).every((r) => r["read"] == true), isTrue);
-
-    now = await driver.dismiss(list[1].id);
-    expect(now.map((n) => n.id), [list[0].id, list[2].id]);
+    notifier().markRead("n-a");
+    notifier().markRead("unknown");
     expect(
-      (await stored()).singleWhere((r) => r["id"] == list[1].id)["softDeleted"],
-      isTrue,
+      sent<MarkNotificationsReadEvent>(),
+      hasLength(1),
+      reason: "nothing changed, so nothing is sent",
     );
   });
 
-  test("a dismissed notification stays hidden after a fresh load", () async {
-    await cards([_card("a", revoked: true), _card("b", revoked: true)]);
-    final list = await driver.load();
-    await driver.dismiss(list[0].id);
-    await driver.close();
-    driver = _Driver(repo);
-    final again = await driver.load();
-    expect(again.map((n) => n.id), [list[1].id]);
+  test("marking all read sends the unread ones, once", () async {
+    await send([_about("a"), _about("b", read: true), _about("c")]);
+
+    notifier().markAllRead();
+    expect(loaded().hasUnread, isFalse);
+    expect(sent<MarkNotificationsReadEvent>().single.ids, ["n-a", "n-c"]);
+
+    notifier().markAllRead();
+    expect(sent<MarkNotificationsReadEvent>(), hasLength(1));
   });
 
-  test("corrupt stored records: an empty start, the store cleared", () async {
-    await prefs.serializedNotifications.set("{not json");
-    await cards([_card("a", revoked: true)]);
-    final list = await driver.load();
-    expect(list.length, 1);
-    expect((await stored()).length, 1);
+  test("dismissing removes at once and tells irmago", () async {
+    await send([_about("a"), _about("b")]);
+
+    notifier().dismiss("n-a");
+    expect(loaded().notifications.map((n) => n.credentialHash), ["b"]);
+    expect(sent<DismissNotificationEvent>().single.id, "n-a");
+
+    notifier().dismiss("n-a");
+    expect(sent<DismissNotificationEvent>(), hasLength(1));
   });
 
-  test("mark read, mark all read and dismiss do not show loading", () async {
-    await cards([_card("a", revoked: true), _card("b", revoked: true)]);
-    final list = await driver.load();
-    await driver.markRead(list[0].id);
-    expect(driver.sawLoading, isFalse, reason: "mark read");
-    await driver.markAllRead();
-    expect(driver.sawLoading, isFalse, reason: "mark all read");
-    await driver.dismiss(list[1].id);
-    expect(driver.sawLoading, isFalse, reason: "dismiss");
+  test("never shows loading again after the first list", () async {
+    final seen = <NotificationsState>[];
+    container.listen(notificationsProvider, (_, s) => seen.add(s));
+    await send([_about("a"), _about("b")]);
+    notifier().markRead("n-a");
+    notifier().dismiss("n-b");
+    await send([_about("a", read: true)]);
+    expect(seen.whereType<NotificationsLoading>(), isEmpty);
   });
 
-  test("credentials that never arrive: an empty list after 5 s", () async {
-    final list = await driver.load();
-    expect(list, isEmpty);
-  }, timeout: const Timeout(Duration(seconds: 15)));
+  test("the list irmago sends next takes the place of the one shown", () async {
+    await send([_about("a"), _about("b")]);
+    notifier().dismiss("n-a");
+    notifier().markRead("n-b");
+
+    // irmago's answer: a is gone, b is read, and a card expired meanwhile.
+    await send([_about("c"), _about("b", read: true)]);
+    expect(loaded().notifications.map((n) => n.credentialHash), ["c", "b"]);
+    expect(loaded().unreadCount, 1);
+  });
+
+  test("returning to the app is told to irmago", () {
+    repo.appResumed();
+    expect(sent<AppResumedEvent>(), hasLength(1));
+    expect(sent<AppResumedEvent>().single.wireName, "AppResumedEvent");
+  });
+
+  group("what irmago sends", () {
+    Map<String, dynamic> wire(String kind, {Map<String, dynamic>? image}) => {
+      "id": "0b0e6c1e-0000-4000-8000-000000000001",
+      "kind": kind,
+      "occurred_at": 1782820800,
+      "read": true,
+      "credential": {
+        "credential_id": "pbdf.sidn-pbdf.email",
+        "hash": "h1",
+        "name": "E-mail address",
+        "issuer_name": "SIDN",
+        "image": ?image,
+      },
+    };
+
+    test("is read into a notification", () {
+      final event = NotificationsEvent.fromJson({
+        "notifications": [
+          wire(
+            "credential_expiring_soon",
+            image: {"base64": "aGk=", "mime_type": "image/png"},
+          ),
+        ],
+      });
+      final n = event.notifications.single;
+      expect(n.id, "0b0e6c1e-0000-4000-8000-000000000001");
+      expect(n.kind, NotificationKind.expiringSoon);
+      expect(n.read, isTrue);
+      expect(
+        n.timestamp,
+        DateTime.fromMillisecondsSinceEpoch(1782820800 * 1000),
+      );
+      expect(n.credentialHash, "h1");
+      expect(n.credentialTypeId, "pbdf.sidn-pbdf.email");
+      expect(n.credentialName, "E-mail address");
+      expect(n.issuerName, "SIDN");
+      expect(n.logoImage?.mimeType, "image/png");
+      expect(n.titleKey, "notifications.credential_status.expiring_soon.title");
+      expect(
+        n.messageKey,
+        "notifications.credential_status.expiring_soon.message",
+      );
+    });
+
+    test("each kind has its words", () {
+      for (final (kind, key) in [
+        ("credential_revoked", "revoked"),
+        ("credential_expired", "expired"),
+        ("credential_expiring_soon", "expiring_soon"),
+      ]) {
+        final n = Notification.fromJson(wire(kind))!;
+        expect(n.titleKey, "notifications.credential_status.$key.title");
+        expect(n.logoImage, isNull);
+      }
+    });
+
+    test("a kind the app does not know is left out", () {
+      final event = NotificationsEvent.fromJson({
+        "notifications": [wire("something_newer"), wire("credential_revoked")],
+      });
+      expect(event.notifications.single.kind, NotificationKind.revoked);
+    });
+
+    test("what the app sends back", () {
+      expect(MarkNotificationsReadEvent(ids: ["a", "b"]).toJson(), {
+        "ids": ["a", "b"],
+      });
+      expect(
+        MarkNotificationsReadEvent(ids: []).wireName,
+        "MarkNotificationsReadEvent",
+      );
+      expect(DismissNotificationEvent(id: "a").toJson(), {"id": "a"});
+      expect(
+        DismissNotificationEvent(id: "a").wireName,
+        "DismissNotificationEvent",
+      );
+    });
+  });
 }

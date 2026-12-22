@@ -48,8 +48,12 @@ class CredentialCardStatus {
     required this.deprecated,
   });
 
+  /// [expired] and [expiresSoon] are the card's own flags, as irmago sent
+  /// them: the app does not hold the expiry date against the clock itself.
   factory CredentialCardStatus({
     int? expiryDateUnix,
+    bool expired = false,
+    bool expiresSoon = false,
     required bool revoked,
     required Map<CredentialFormat, int?> batchInstanceCountsRemaining,
     int lowInstanceCountThreshold = 5,
@@ -64,7 +68,11 @@ class CredentialCardStatus {
       (c) => c != null,
     );
 
-    final timeExpireState = _computeTimeExpireState(expiryDate);
+    final timeExpireState = expired
+        ? ExpireState.expired
+        : expiresSoon
+        ? ExpireState.almostExpired
+        : ExpireState.notExpired;
     final instanceExpireState = _computeInstanceExpireState(
       instanceCount,
       lowInstanceCountThreshold,
@@ -93,13 +101,6 @@ class CredentialCardStatus {
       showReobtain: showReobtain,
       deprecated: deprecated,
     );
-  }
-
-  static ExpireState _computeTimeExpireState(CardExpiryDate? expiryDate) {
-    if (expiryDate == null) return ExpireState.notExpired;
-    if (expiryDate.expired) return ExpireState.expired;
-    if (expiryDate.expiresSoon) return ExpireState.almostExpired;
-    return ExpireState.notExpired;
   }
 
   static ExpireState _computeInstanceExpireState(

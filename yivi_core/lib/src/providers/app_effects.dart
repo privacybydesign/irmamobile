@@ -42,6 +42,19 @@ final schemeUpdateProvider = Provider<void>((ref) {
   ref.onDispose(listener.dispose);
 });
 
+/// Tells irmago each time the app returns to the foreground: time passed
+/// while nothing ran, so a card may have become expiring soon or expired.
+/// irmago looks once by itself at the start.
+final appResumedProvider = Provider<void>((ref) {
+  final repo = ref.watch(irmaRepositoryProvider);
+  final listener = AppLifecycleListener(
+    onStateChange: (state) {
+      if (state == AppLifecycleState.resumed) repo.appResumed();
+    },
+  );
+  ref.onDispose(listener.dispose);
+});
+
 /// Keeps [CardMovement.off] in step with the "Card movement" setting.
 final cardMovementEffectProvider = Provider<void>((ref) {
   final subscription = ref

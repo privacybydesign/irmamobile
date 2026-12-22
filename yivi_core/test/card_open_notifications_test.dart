@@ -9,7 +9,6 @@ import "package:yivi_core/src/screens/data/card_transition/card_transition.dart"
 import "package:yivi_core/src/screens/data/credential_detail/credential_detail_screen.dart";
 import "package:yivi_core/src/screens/home/home_screen.dart";
 import "package:yivi_core/src/screens/home/widgets/home_tab.dart";
-import "package:yivi_core/src/screens/notifications/models/credential_status_notification.dart";
 import "package:yivi_core/src/screens/notifications/notifications_provider.dart";
 import "package:yivi_core/src/screens/notifications/widgets/notification_card.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
@@ -68,9 +67,9 @@ void main() {
       ..padding = iphoneUprightInsets
       ..viewPadding = iphoneUprightInsets;
     addTearDown(tester.view.reset);
-    bridge.deliver(
-      CredentialsEvent(credentials: [_expiringSoon(), _expired()]),
-    );
+    final cards = [_expiringSoon(), _expired()];
+    bridge.deliver(CredentialsEvent(credentials: cards));
+    bridge.deliver(notificationsFor(cards));
     await pumpRoutes(
       tester,
       repo: repo,
@@ -94,10 +93,7 @@ void main() {
 
   /// The notification card about [hash], and its picture.
   Finder card(String hash) => find.byWidgetPredicate(
-    (w) =>
-        w is NotificationCard &&
-        w.notification is CredentialStatusNotification &&
-        (w.notification as CredentialStatusNotification).credentialHash == hash,
+    (w) => w is NotificationCard && w.notification.credentialHash == hash,
   );
   Finder picture(String hash) =>
       find.descendant(of: card(hash), matching: find.byType(CredentialCardArt));
@@ -113,10 +109,7 @@ void main() {
   bool read(WidgetTester tester, String hash) {
     final state = container(tester).read(notificationsProvider);
     return (state as NotificationsLoaded).notifications.any(
-      (n) =>
-          n is CredentialStatusNotification &&
-          n.credentialHash == hash &&
-          n.read,
+      (n) => n.credentialHash == hash && n.read,
     );
   }
 

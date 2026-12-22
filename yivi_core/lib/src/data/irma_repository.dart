@@ -20,6 +20,7 @@ import "../models/event.dart";
 import "../models/handle_url_event.dart";
 import "../models/log_entry.dart";
 import "../models/native_events.dart";
+import "../models/notification.dart";
 import "../models/scheme_rules.dart";
 import "../models/session.dart";
 import "../models/session_events.dart";
@@ -97,6 +98,7 @@ class IrmaRepository {
   final _eudiConfigurationSubject = BehaviorSubject<EudiConfiguration>();
   final _credentialsSubject = BehaviorSubject<WalletCredentials>();
   final _credentialStoreSubject = BehaviorSubject<List<CredentialStoreItem>>();
+  final _notificationsSubject = BehaviorSubject<List<Notification>>();
 
   final _enrollmentStatusEventSubject =
       BehaviorSubject<EnrollmentStatusEvent>();
@@ -138,6 +140,7 @@ class IrmaRepository {
       _eudiConfigurationSubject.close(),
       _credentialsSubject.close(),
       _credentialStoreSubject.close(),
+      _notificationsSubject.close(),
       _enrollmentStatusEventSubject.close(),
       _enrollmentEventSubject.close(),
       _changePinEventSubject.close(),
@@ -175,6 +178,8 @@ class IrmaRepository {
       ));
     } else if (event is CredentialStoreEvent) {
       _credentialStoreSubject.add(event.credentials);
+    } else if (event is NotificationsEvent) {
+      _notificationsSubject.add(event.notifications);
     } else if (event is ChangePinBaseEvent) {
       _changePinEventSubject.add(event);
     } else if (event is EnrollmentStatusEvent) {
@@ -253,6 +258,23 @@ class IrmaRepository {
   Stream<WalletCredentials> getCredentials() {
     return _credentialsSubject.stream;
   }
+
+  // -- Notifications
+  /// The notifications to show, newest first: the list irmago last sent, and
+  /// each one it sends after.
+  Stream<List<Notification>> getNotifications() => _notificationsSubject.stream;
+
+  void markNotificationsRead(List<String> ids) {
+    if (ids.isEmpty) return;
+    bridgedDispatch(MarkNotificationsReadEvent(ids: ids));
+  }
+
+  void dismissNotification(String id) =>
+      bridgedDispatch(DismissNotificationEvent(id: id));
+
+  /// Tells irmago the app is in the foreground again, so it looks at what
+  /// changed with time alone.
+  void appResumed() => bridgedDispatch(AppResumedEvent());
 
   Stream<List<CredentialStoreItem>> getCredentialStoreItems() {
     return _credentialStoreSubject.stream;

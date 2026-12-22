@@ -74,9 +74,6 @@ class IrmaPreferences {
              DateTime.fromMillisecondsSinceEpoch(seconds * 1000),
          encode: (date) => (date.millisecondsSinceEpoch / 1000).round(),
        ),
-       serializedNotifications = Pref.of(
-         p.getString("preference.notifications", defaultValue: ""),
-       ),
        _acceptedTermsUrl = Pref.of(
          p.getString(_acceptedTermsUrlKey, defaultValue: _noTermsAccepted),
        ),
@@ -164,6 +161,8 @@ class IrmaPreferences {
     "preference.feature_flag.formFieldsV2",
     "preference.show_disclosure_dialog",
     "preference.completed_disclosure_permission_intro",
+    // The notification records: irmago keeps the notifications now.
+    "preference.notifications",
   ];
 
   final Pref<bool> screenshotsEnabled;
@@ -207,9 +206,6 @@ class IrmaPreferences {
 
   /// When the schemes were last updated; stored in seconds.
   final Pref<DateTime> lastSchemeUpdate;
-
-  /// The notification records, as JSON.
-  final Pref<String> serializedNotifications;
 
   /// Whether the latest terms were accepted: stored as the URL of the terms
   /// accepted, which counts when it is the latest Dutch one.

@@ -313,6 +313,8 @@ Credential _$CredentialFromJson(Map<String, dynamic> json) => Credential(
       : CredentialDisplay.fromJson(json['display'] as Map<String, dynamic>),
   issuanceDate: (json['issuance_date'] as num?)?.toInt(),
   expiryDate: (json['expiry_date'] as num?)?.toInt(),
+  expired: json['expired'] as bool? ?? false,
+  expiresSoon: json['expires_soon'] as bool? ?? false,
   isSingleton: json['is_singleton'] as bool? ?? false,
   deprecated: json['deprecated'] as bool? ?? false,
 );
@@ -333,6 +335,8 @@ Map<String, dynamic> _$CredentialToJson(Credential instance) =>
       'attributes': instance.attributes,
       'issuance_date': instance.issuanceDate,
       'expiry_date': instance.expiryDate,
+      'expired': instance.expired,
+      'expires_soon': instance.expiresSoon,
       'revoked': instance.revoked,
       'revocation_supported': instance.revocationSupported,
       'issue_url': instance.issueUrl,

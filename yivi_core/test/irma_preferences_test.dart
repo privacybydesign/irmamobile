@@ -87,12 +87,6 @@ void main() {
           1700000000,
         ),
         (
-          "notifications",
-          (p) => p.serializedNotifications.set("[]"),
-          "preference.notifications",
-          "[]",
-        ),
-        (
           "accepted terms, the Dutch URL",
           (p) => p.acceptedLatestTerms.set(true),
           "preference.accepted_terms_url",
@@ -202,7 +196,6 @@ void main() {
           (p) => p.lastSchemeUpdate.stream.first,
           DateTime.fromMillisecondsSinceEpoch(0),
         ),
-        ("notifications", (p) => p.serializedNotifications.stream.first, ""),
         ("accepted terms", (p) => p.acceptedLatestTerms.stream.first, false),
         ("credential order", (p) async => p.credentialOrder.value, <String>[]),
         ("card order", (p) async => p.cardOrder.value, <String>[]),
@@ -246,6 +239,7 @@ void main() {
     final store = await StreamingSharedPreferences.instance;
     await store.setBool("preference.devmode_visible", true);
     await store.setBool("preference.show_disclosure_dialog", true);
+    await store.setString("preference.notifications", "[]");
     IrmaPreferences(
       store,
       mostRecentTermsUrlNl: "nl",
@@ -254,6 +248,7 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(await _raw("preference.devmode_visible"), isNull);
     expect(await _raw("preference.show_disclosure_dialog"), isNull);
+    expect(await _raw("preference.notifications"), isNull);
   });
 
   test("clearAll empties the store but keeps the name notice off", () async {

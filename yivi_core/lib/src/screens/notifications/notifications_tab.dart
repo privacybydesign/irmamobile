@@ -2,7 +2,9 @@ import "package:collection/collection.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart" hide Notification;
 
+import "../../models/notification.dart";
 import "../../providers/credential_store_provider.dart";
+import "../../providers/irma_repository_provider.dart";
 import "../../providers/pane_selection_provider.dart";
 import "../../providers/wallet_cards_provider.dart";
 import "../../theme/yivi_corners.dart";
@@ -22,8 +24,6 @@ import "../data/card_transition/card_origin.dart";
 import "../data/card_transition/card_transition_layer.dart";
 import "../data/card_transition/open_card.dart";
 import "../data/credential_detail/credential_detail_screen.dart";
-import "models/credential_status_notification.dart";
-import "models/notification.dart";
 import "notifications_provider.dart";
 import "widgets/no_notifications.dart";
 import "widgets/notification_card.dart";
@@ -39,7 +39,6 @@ class _NotificationsTabState extends ConsumerState<NotificationsTab> {
     Notification notification,
     BuildContext pictureContext,
   ) {
-    if (notification is! CredentialStatusNotification) return;
     ref.read(notificationsProvider.notifier).markRead(notification.id);
 
     // The card itself when it is still in the wallet, else another card of
@@ -99,18 +98,14 @@ class _NotificationsTabState extends ConsumerState<NotificationsTab> {
     final selected = ref.watch(selectedNotificationCardProvider);
     return inWallet(selected)
         ? selected
-        : notifications
-              .whereType<CredentialStatusNotification>()
-              .map((n) => n.credentialHash)
-              .firstWhereOrNull(inWallet);
+        : notifications.map((n) => n.credentialHash).firstWhereOrNull(inWallet);
   }
 
   /// The notification whose card the detail pane shows: the one picked,
   /// else the first about that card.
   String? _paneNotificationId(List<Notification> notifications, String? hash) {
     if (hash == null) return null;
-    bool about(Notification n) =>
-        n is CredentialStatusNotification && n.credentialHash == hash;
+    bool about(Notification n) => n.credentialHash == hash;
     final picked = ref.watch(selectedNotificationProvider);
     final match =
         notifications.firstWhereOrNull((n) => n.id == picked && about(n)) ??
@@ -147,8 +142,10 @@ class _NotificationsTabState extends ConsumerState<NotificationsTab> {
     ref.read(notificationsProvider.notifier).dismiss(notification.id);
   }
 
+  /// A pull to refresh: irmago looks at the cards again and sends the list
+  /// when it changed.
   void _onRefresh() {
-    ref.read(notificationsProvider.notifier).reload();
+    ref.read(irmaRepositoryProvider).appResumed();
   }
 
   @override

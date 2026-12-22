@@ -61,6 +61,7 @@ class AppState extends ConsumerState<App> {
     ref.watch(privacyScreenProvider);
     ref.watch(cardMovementEffectProvider);
     ref.watch(schemeUpdateProvider);
+    ref.watch(appResumedProvider);
     ref.watch(nameChangedResetProvider);
     ref.watch(idleLockProvider);
     final appearance = ref.watch(appearanceProvider);

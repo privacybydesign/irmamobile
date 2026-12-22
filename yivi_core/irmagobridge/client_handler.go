@@ -33,6 +33,17 @@ func (ch *YiviClientHandler) CredentialsChanged() {
 	dispatchCredentialsEvent()
 }
 
+// NotificationsChanged says the notifications the app is showing are stale: one
+// came or went in a reconcile pass, or the user read or dismissed one. It names
+// none, so the app gets the whole list again.
+//
+// Recovered for the same reason as CredentialsChanged: the pass also runs on
+// irmago goroutines that do not recover.
+func (ch *YiviClientHandler) NotificationsChanged() {
+	defer recoverFromPanic("NotificationsChanged panicked")
+	dispatchNotificationsEvent()
+}
+
 func (ch *YiviClientHandler) EnrollmentFailure(managerIdentifier irma.SchemeManagerIdentifier, plainErr error) {
 	// Make sure the error is wrapped in a SessionError, so we only have one type to handle in irma_mobile
 	err, ok := plainErr.(*irma.SessionError)

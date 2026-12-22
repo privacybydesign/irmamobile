@@ -5,7 +5,7 @@ go 1.27.5
 require (
 	github.com/go-errors/errors v1.5.1
 	github.com/privacybydesign/gabi v0.0.0-20261214083003-66bd2e1cab70
-	github.com/privacybydesign/irmago v1.7.2
+	github.com/privacybydesign/irmago v1.7.3-0.20261222092945-0af66cfe421e
 	github.com/sirupsen/logrus v1.10.2
 	golang.org/x/mobile v0.0.0-20260816165457-f98cc9b3c733
 )
@@ -91,5 +91,3 @@ require (
 	gorm.io/gorm v1.31.2 // indirect
 	lukechampine.com/blake3 v1.4.1 // indirect
 )
-
-replace github.com/privacybydesign/irmago => /private/tmp/claude-501/s/567806751388/scratchpad/irmago-v9

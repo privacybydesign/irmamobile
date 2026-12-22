@@ -3,6 +3,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:intl/intl.dart";
 import "package:material_ui/material_ui.dart" hide Notification;
 
+import "../../../models/notification.dart";
 import "../../../providers/wallet_cards_provider.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
@@ -13,8 +14,6 @@ import "../../../widgets/surfaces/avatar.dart";
 import "../../../widgets/surfaces/base64_image.dart";
 import "../../../widgets/surfaces/surface_card.dart";
 import "../../data/card_transition/card_slots.dart";
-import "../models/credential_status_notification.dart";
-import "../models/notification.dart";
 
 class NotificationCard extends ConsumerWidget {
   final Notification notification;
@@ -38,63 +37,52 @@ class NotificationCard extends ConsumerWidget {
     final palette = YiviPalette.of(context);
     final lang = context.lang;
 
-    String title = "";
-    String contentMessage = "";
-    Widget? picture;
-    IconData? icon;
-    Color iconColor = palette.heading;
-
-    final notification =
-        this.notification; // To prevent the need for type casting.
     final localizedTimeStamp = context.tr("credential.date_at_time", {
       "date": DateFormat.yMMMMd(lang).format(notification.timestamp),
       "time": DateFormat.jm(lang).format(notification.timestamp),
     });
 
-    if (notification is CredentialStatusNotification) {
-      title = context.tr(notification.titleKey, {
-        "credentialName": notification.credentialName,
-      });
-      contentMessage = context.tr(notification.messageKey, {
-        "credentialName": notification.credentialName,
-        "issuerName": notification.issuerName,
-      });
-      final (kindIcon, tone) = notification.type.look;
-      icon = kindIcon;
-      iconColor = palette.tone(tone).$2;
+    final title = context.tr(notification.titleKey, {
+      "credentialName": notification.credentialName,
+    });
+    final contentMessage = context.tr(notification.messageKey, {
+      "credentialName": notification.credentialName,
+      "issuerName": notification.issuerName,
+    });
+    final (icon, tone) = notification.kind.look;
+    final iconColor = palette.tone(tone).$2;
 
-      final card = (ref.watch(
-        walletCardsProvider,
-      )).firstWhereOrNull((c) => c.hash == notification.credentialHash);
-      if (card != null) {
-        final greyed =
-            notification.type != CredentialStatusNotificationType.expiringSoon;
-        picture = CardSlot(
-          hash: card.hash,
-          view: CardSlotView.notifications,
-          // An expired card is shown washed out; opened, the card flies as it
-          // is in the wallet (the grey goes at take-off).
-          child: CardSlotPicture(
-            child: CredentialCardArt(
-              credential: card,
-              width: 64,
-              greyedOut: greyed,
-            ),
+    final Widget picture;
+    final card = (ref.watch(
+      walletCardsProvider,
+    )).firstWhereOrNull((c) => c.hash == notification.credentialHash);
+    if (card != null) {
+      final greyed = notification.kind != NotificationKind.expiringSoon;
+      picture = CardSlot(
+        hash: card.hash,
+        view: CardSlotView.notifications,
+        // An expired card is shown washed out; opened, the card flies as it
+        // is in the wallet (the grey goes at take-off).
+        child: CardSlotPicture(
+          child: CredentialCardArt(
+            credential: card,
+            width: 64,
+            greyedOut: greyed,
           ),
-        );
-      } else {
-        picture = Avatar(
-          size: 48,
-          initials: "i",
-          logoImage: notification.logoImage == null
-              ? null
-              : Base64Image(
-                  base64: notification.logoImage!.base64,
-                  mimeType: notification.logoImage!.mimeType,
-                  fit: BoxFit.cover,
-                ),
-        );
-      }
+        ),
+      );
+    } else {
+      picture = Avatar(
+        size: 48,
+        initials: "i",
+        logoImage: notification.logoImage == null
+            ? null
+            : Base64Image(
+                base64: notification.logoImage!.base64,
+                mimeType: notification.logoImage!.mimeType,
+                fit: BoxFit.cover,
+              ),
+      );
     }
 
     return Semantics(
@@ -114,12 +102,10 @@ class NotificationCard extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: YiviSpace.x16,
             children: [
-              ?(picture == null
-                  ? null
-                  : Padding(
-                      padding: const EdgeInsets.only(top: YiviSpace.x4),
-                      child: picture,
-                    )),
+              Padding(
+                padding: const EdgeInsets.only(top: YiviSpace.x4),
+                child: picture,
+              ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -132,8 +118,7 @@ class NotificationCard extends ConsumerWidget {
                     Row(
                       spacing: YiviSpace.x4,
                       children: [
-                        if (icon != null)
-                          Icon(icon, size: 16, color: iconColor),
+                        Icon(icon, size: 16, color: iconColor),
                         Flexible(
                           child: Text(
                             title,
@@ -169,16 +154,10 @@ class NotificationCard extends ConsumerWidget {
 
 /// The icon and tone of each kind of notification: on its card and in the
 /// picture of the empty Notifications tab.
-extension NotificationLook on CredentialStatusNotificationType {
+extension NotificationLook on NotificationKind {
   (IconData, YiviTone) get look => switch (this) {
-    CredentialStatusNotificationType.expiringSoon => (
-      Icons.schedule,
-      YiviTone.warning,
-    ),
-    CredentialStatusNotificationType.expired => (
-      Icons.warning_amber_rounded,
-      YiviTone.danger,
-    ),
-    CredentialStatusNotificationType.revoked => (Icons.block, YiviTone.danger),
+    NotificationKind.expiringSoon => (Icons.schedule, YiviTone.warning),
+    NotificationKind.expired => (Icons.warning_amber_rounded, YiviTone.danger),
+    NotificationKind.revoked => (Icons.block, YiviTone.danger),
   };
 }

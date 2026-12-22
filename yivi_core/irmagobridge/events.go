@@ -119,6 +119,21 @@ type sessionPreviewEvent struct {
 	Preview *client.SessionPreview `json:"preview"`
 }
 
+// The notifications are pushed in full whenever they change; the app answers
+// with what the user did.
+
+type notificationsEvent struct {
+	Notifications []clientmodels.Notification `json:"notifications"`
+}
+
+type markNotificationsReadEvent struct {
+	Ids []string `json:"ids"`
+}
+
+type dismissNotificationEvent struct {
+	Id string `json:"id"`
+}
+
 type eudiConfigurationEvent struct {
 	EudiConfiguration *WrappedEudiConfiguration `json:"eudi_configuration"`
 }

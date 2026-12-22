@@ -449,6 +449,13 @@ class Credential {
     null => null,
   };
   final int? expiryDate;
+
+  /// Past its [expiryDate], or not yet but within the last days before it.
+  /// irmago decides both (it owns the line for "soon") each time it sends
+  /// the cards, and at most one is true. False for a card not read from the
+  /// wallet.
+  final bool expired;
+  final bool expiresSoon;
   final bool revoked;
   final bool revocationSupported;
   final String? issueUrl;
@@ -478,6 +485,8 @@ class Credential {
     this.display,
     this.issuanceDate,
     this.expiryDate,
+    this.expired = false,
+    this.expiresSoon = false,
     this.isSingleton = false,
     this.deprecated = false,
   });
@@ -503,6 +512,8 @@ class Credential {
     display: display,
     issuanceDate: issuanceDate,
     expiryDate: expiryDate,
+    expired: expired,
+    expiresSoon: expiresSoon,
     isSingleton: isSingleton,
     deprecated: deprecated,
   );

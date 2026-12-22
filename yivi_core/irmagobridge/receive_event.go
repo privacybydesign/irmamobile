@@ -43,6 +43,7 @@ func handleNativeEvent(eventName, payloadString string) {
 		dispatchEnrollmentStatusEvent()
 		dispatchConfigurationEvent()
 		dispatchPreferencesEvent()
+		dispatchNotificationsEvent()
 	case "EnrollEvent":
 		event := &enrollEvent{}
 		if err = json.Unmarshal(payloadBytes, event); err == nil {
@@ -162,6 +163,18 @@ func handleNativeEvent(eventName, payloadString string) {
 		if err = json.Unmarshal(payloadBytes, &event); err == nil {
 			err = bridgeEventHandler.removeCertificate(event)
 		}
+	case "MarkNotificationsReadEvent":
+		event := &markNotificationsReadEvent{}
+		if err = json.Unmarshal(payloadBytes, &event); err == nil {
+			err = bridgeEventHandler.markNotificationsRead(event)
+		}
+	case "DismissNotificationEvent":
+		event := &dismissNotificationEvent{}
+		if err = json.Unmarshal(payloadBytes, &event); err == nil {
+			err = bridgeEventHandler.dismissNotification(event)
+		}
+	case "AppResumedEvent":
+		err = bridgeEventHandler.appResumed()
 	case "SetLocaleEvent":
 		event := &setLocaleEvent{}
 		if err = json.Unmarshal(payloadBytes, &event); err == nil {

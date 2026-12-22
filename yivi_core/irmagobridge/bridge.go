@@ -35,6 +35,9 @@ const (
 	eudiCrlUpdateInterval = 60 * time.Minute
 	// how often our own sweep re-fetches the referenced Token Status Lists
 	statusTokenListRefreshInterval = 60 * time.Minute
+	// How often the notifications are brought in step with the cards while the
+	// app stays open, for a card that crosses an expiry line meanwhile.
+	notificationsReconcileInterval = 60 * time.Minute
 )
 
 var bridge IrmaMobileBridge
@@ -203,7 +206,10 @@ func startClient(appDataPath string, assetsPath string, signer Signer, aesKeyCop
 	// The client owns both jobs. Its status sweep runs immediately and then on
 	// the interval, and wakes the app itself through ClientHandler.
 	// CredentialsChanged whenever a status actually moved.
-	yiviClient.InitJobs(eudiCrlUpdateInterval, statusTokenListRefreshInterval)
+	//
+	// The notification pass runs the same way and wakes the app through
+	// ClientHandler.NotificationsChanged.
+	yiviClient.InitJobs(eudiCrlUpdateInterval, statusTokenListRefreshInterval, notificationsReconcileInterval)
 }
 
 // useTLSConfigForDefaultTransport gives Go's default HTTP transport the same TLS

@@ -126,6 +126,22 @@ func dispatchCredentialsEvent() {
 	})
 }
 
+// dispatchNotificationsEvent sends the notifications to show, in full. When
+// they cannot be read the app keeps the list it has.
+func dispatchNotificationsEvent() {
+	// The first reconcile pass can finish before startClient has stored the
+	// client; the app gets its first list on AppReadyEvent either way.
+	if yiviClient == nil {
+		return
+	}
+	notifications, err := yiviClient.GetNotifications()
+	if err != nil {
+		reportError(errors.Errorf("Failed to get notifications: %w", err), false)
+		return
+	}
+	dispatchEvent(&notificationsEvent{Notifications: notifications})
+}
+
 func dispatchEnrollmentStatusEvent() {
 	dispatchEvent(&enrollmentStatusEvent{
 		EnrolledSchemeManagerIds:   yiviClient.EnrolledSchemeManagers(),

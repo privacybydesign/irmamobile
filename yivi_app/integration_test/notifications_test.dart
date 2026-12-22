@@ -387,8 +387,8 @@ Future<void> testMultipleNotificationsAndPerCardNavigation(
 ) async {
   await pumpAndUnlockApp(tester, irmaBinding.repository);
   await _issueAndRevokeDemoCredential(tester, irmaBinding);
-  // 3-day TTL puts the SD-JWT cred squarely in the expiringSoon window
-  // (validDays <= 7) without needing to wait for it to expire.
+  // 3-day TTL puts the SD-JWT cred squarely in irmago's expiring-soon
+  // window (seven days) without needing to wait for it to expire.
   await _issueOid4vciEmailCredential(
     tester,
     irmaBinding,
@@ -508,12 +508,13 @@ Future<void> testLifecycleResumeTriggersLoadNotifications(
   await pumpAndUnlockApp(tester, irmaBinding.repository);
   await _issueAndRevokeDemoCredential(tester, irmaBinding);
 
-  // Pre-condition: Initialize ran with 0 creds before issuance, and no event
-  // has retriggered LoadNotifications since. Bell is off.
-  expect(notificationsIndicatorShown(tester), false);
+  // irmago adds the notification the moment it finds the revocation, so the
+  // dot is on without the app asking.
+  expect(notificationsIndicatorShown(tester), true);
 
-  // Drive the lifecycle observer in app.dart that calls
-  // notificationsBloc.add(LoadNotifications()) on resume.
+  // Returning to the app has irmago look at the cards again. Nothing
+  // changed, so the one notification stays as it is: still one, still
+  // unread.
   WidgetsBinding.instance.handleAppLifecycleStateChanged(
     AppLifecycleState.resumed,
   );
@@ -553,13 +554,14 @@ Future<void> testColdStartPersistsDismissedFlag(
   await tester.pumpAndSettle();
   expect(notificationCardFinder, findsNothing);
 
-  // Build the notifications afresh, the same cold-start path as a real app
-  // launch: read the stored records, run each handler against the live
-  // credential store, derive the notifications. The dismissed flag must
-  // survive the JSON round-trip.
+  // Build the notifications afresh from what irmago last sent, and have
+  // irmago look at the cards again: the dismissed one is kept in its table
+  // and must not come back.
   ProviderScope.containerOf(
     tester.element(find.byType(NotificationsTab)),
   ).invalidate(notificationsProvider);
+  await tester.pumpAndSettle();
+  await tester.drag(find.byType(RefreshIndicator), const Offset(0, 500));
   await tester.pumpAndSettle();
 
   expect(find.byType(NotificationCard), findsNothing);
@@ -596,7 +598,7 @@ Future<void> testTypeTransitionExpiringSoonToExpired(
 
   // Leave the tab → MarkAllNotificationsAsRead fires (HomeScreen's
   // listener); the existing
-  // (hash, expiringSoon) record now has read=true.
+  // The expiring-soon notification is now read in irmago.
   await tester.tapAndSettle(find.byKey(const Key("nav_button_data")));
   await tester.pumpAndSettle();
 
@@ -616,9 +618,8 @@ Future<void> testTypeTransitionExpiringSoonToExpired(
   await tester.drag(find.byType(RefreshIndicator), const Offset(0, 500));
   await tester.pumpAndSettle();
 
-  // The handler dropped the (hash, expiringSoon) record (no live cred matches
-  // that type anymore) and minted a fresh (hash, expired) record with
-  // read=false.
+  // irmago's pass removed the expiring-soon notification (the card is past
+  // that) and added a fresh, unread one for the expiry.
   final expiredCardFinder = find.byType(NotificationCard);
   expect(expiredCardFinder, findsOneWidget);
   await evaluateNotificationCard(

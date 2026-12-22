@@ -1,5 +1,3 @@
-import "dart:convert";
-
 import "package:flutter/services.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:go_router/go_router.dart";
@@ -7,6 +5,7 @@ import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/models/client_preferences.dart";
 import "package:yivi_core/src/models/credential.dart";
+import "package:yivi_core/src/models/notification.dart";
 import "package:yivi_core/src/providers/credentials_provider.dart";
 import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 import "package:yivi_core/src/screens/activity/activity_tab.dart";
@@ -118,20 +117,21 @@ void main() {
   testWidgets("leaving Notifications marks what it showed read", (
     tester,
   ) async {
-    bridge.deliver(CredentialsEvent(credentials: [_revoked("a")]));
+    final cards = [_revoked("a")];
+    bridge.deliver(CredentialsEvent(credentials: cards));
+    bridge.deliver(notificationsFor(cards));
     await pump(tester);
     await tapTab(tester, "notifications");
     expect(shown(NotificationsTab), isTrue);
+    expect(bridge.dispatched.whereType<MarkNotificationsReadEvent>(), isEmpty);
     await tapTab(tester, "data");
     for (var i = 0; i < 5; i++) {
       await settle(tester);
     }
-    final raw = await tester.runAsync(
-      () => repo.preferences.serializedNotifications.stream.first,
+    expect(
+      bridge.dispatched.whereType<MarkNotificationsReadEvent>().single.ids,
+      ["n-a"],
     );
-    final records = (jsonDecode(raw!) as List).cast<Map<String, dynamic>>();
-    expect(records, isNotEmpty);
-    expect(records.every((r) => r["read"] == true), isTrue);
   });
 
   testWidgets("the tab labels keep their size at large system text", (

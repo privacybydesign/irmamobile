@@ -1,12 +1,12 @@
 import "package:material_ui/material_ui.dart";
 
+import "../../../models/notification.dart" show NotificationKind;
 import "../../../theme/yivi_edges.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../theme/yivi_tone.dart";
 import "../../../widgets/feedback/dialog.dart";
 import "../../../widgets/text/translated_text.dart";
-import "../models/credential_status_notification.dart";
 import "notification_card.dart";
 
 /// The Notifications tab before there is anything in it: three faded
@@ -69,12 +69,12 @@ class _Picture extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     final kinds = [
-      for (final type in [
-        CredentialStatusNotificationType.revoked,
-        CredentialStatusNotificationType.expired,
-        CredentialStatusNotificationType.expiringSoon,
+      for (final kind in [
+        NotificationKind.revoked,
+        NotificationKind.expired,
+        NotificationKind.expiringSoon,
       ])
-        type.look,
+        kind.look,
     ];
     return SizedBox(
       width: _width + 24,
