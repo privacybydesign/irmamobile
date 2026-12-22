@@ -6,6 +6,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Security
+- When it asks for an SMS code, the app proves to the SMS issuer that the request comes from the real Yivi app on a real device: with hardware key attestation on Android, also in the F-Droid app, and with App Attest on iOS. The issuer uses this to stop scripts from having SMS messages sent. A device that cannot prove it still gets its code ([#667](https://github.com/privacybydesign/irmamobile/issues/667))
 - Update four Ruby gems that Fastlane and CocoaPods use to build the app: addressable to 2.10.0, activesupport to 7.2.4, concurrent-ruby to 1.3.8 and faraday to 1.10.6. This solves 25 of the 28 open security alerts for the gems. They are only used to build the app and are not part of it
 
 ### Internal

@@ -5,6 +5,7 @@ import "package:flutter_test/flutter_test.dart";
 import "package:http/http.dart" as http;
 import "package:http/testing.dart";
 import "package:yivi_core/src/providers/sms_issuance_provider.dart";
+import "package:yivi_core/src/util/app_attestation.dart";
 
 const _host = "https://issuer.example";
 const _secret = "test-hmac-secret";
@@ -20,7 +21,92 @@ Future<Challenge> _issueChallenge() {
   );
 }
 
+class _FakeAttester implements AppAttester {
+  _FakeAttester(this.proof);
+
+  final Map<String, Object?>? proof;
+  final attested = <String>[];
+
+  @override
+  Future<Map<String, Object?>?> attest(String data) async {
+    attested.add(data);
+    return proof;
+  }
+}
+
+/// Sends an SMS request to an issuer that answers the attestation challenge
+/// with [challengeResponse], and returns the body of that request.
+Future<Map<String, dynamic>> _sendWithAttestation(
+  http.Response challengeResponse,
+  AppAttester attester,
+) async {
+  String? sentBody;
+  final client = MockClient((request) async {
+    switch (request.url.path) {
+      case "/api/embedded/attestation-challenge":
+        return challengeResponse;
+      case "/api/embedded/send":
+        sentBody = request.body;
+        return http.Response("", 200);
+      default:
+        return http.Response("not found", 404);
+    }
+  });
+
+  final api = DefaultSmsIssuerApi(
+    host: _host,
+    client: client,
+    attester: attester,
+  );
+  await api.sendSms(phoneNumber: "+31612345678", language: "en");
+  return jsonDecode(sentBody!) as Map<String, dynamic>;
+}
+
 void main() {
+  group("DefaultSmsIssuerApi.sendSms app attestation", () {
+    test("attests to the challenge and the phone number", () async {
+      final attester = _FakeAttester({
+        "android_cert_chain": ["bGVhZg==", "cm9vdA=="],
+      });
+
+      final body = await _sendWithAttestation(
+        http.Response(jsonEncode({"challenge": "one-time"}), 200),
+        attester,
+      );
+
+      expect(attester.attested, ["one-time+31612345678"]);
+      expect(body["attestation"], {
+        "challenge": "one-time",
+        "android_cert_chain": ["bGVhZg==", "cm9vdA=="],
+      });
+    });
+
+    test("sends without attestation when the device cannot attest", () async {
+      final body = await _sendWithAttestation(
+        http.Response(jsonEncode({"challenge": "one-time"}), 200),
+        _FakeAttester(null),
+      );
+
+      expect(body["phone"], "+31612345678");
+      expect(body.containsKey("attestation"), isFalse);
+    });
+
+    test("does not attest when the issuer hands out no challenge", () async {
+      // An issuer without the endpoint answers 404, or 200 with its web page.
+      for (final response in [
+        http.Response("not found", 404),
+        http.Response("<!doctype html>", 200),
+      ]) {
+        final attester = _FakeAttester({"ios_attestation": "b2JqZWN0"});
+
+        final body = await _sendWithAttestation(response, attester);
+
+        expect(attester.attested, isEmpty);
+        expect(body.containsKey("attestation"), isFalse);
+      }
+    });
+  });
+
   group("DefaultSmsIssuerApi.sendSms", () {
     test(
       "fetches a challenge and attaches a verifiable altcha field",
