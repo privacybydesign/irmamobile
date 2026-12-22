@@ -785,8 +785,8 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "954c8e445b7541fb0788af9424e273253a3c2c69"
-      resolved-ref: "954c8e445b7541fb0788af9424e273253a3c2c69"
+      ref: "v4.0.0"
+      resolved-ref: "dd274c592817c54da8c63e3eec3f213216883a23"
       url: "https://github.com/privacybydesign/mrz_parser"
     source: git
     version: "2.0.1"
