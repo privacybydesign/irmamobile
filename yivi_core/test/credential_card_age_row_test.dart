@@ -51,6 +51,7 @@ Future<void> _pumpList(
   List<schemaless.Attribute> attributes, {
   AgeDisplay ageDisplay = AgeDisplay.collapsed,
   List<schemaless.Attribute>? compareTo,
+  String? credentialId,
 }) async {
   await _pump(
     tester,
@@ -58,6 +59,8 @@ Future<void> _pumpList(
       attributes,
       ageDisplay: ageDisplay,
       compareTo: compareTo,
+      credentialId: credentialId,
+      namespaced: credentialId != null,
     ),
   );
 }
@@ -304,7 +307,7 @@ void main() {
         ageOver(21, true),
         ageOver(65, false),
         ageOver(67, false),
-      ]);
+      ], credentialId: "eu.europa.ec.av.1");
 
       expect(find.text("Age"), findsOneWidget);
       expect(find.text("21 or older"), findsOneWidget);
@@ -314,6 +317,30 @@ void main() {
       );
       expect(find.text("Show all ages"), findsNothing);
       expect(find.text("Age over 18"), findsNothing);
+    });
+
+    testWidgets("shows the lowest age not reached when none is", (
+      tester,
+    ) async {
+      await _pumpList(tester, [
+        ageOver(18, false),
+        ageOver(13, false),
+      ], credentialId: "eu.europa.ec.av.1");
+
+      expect(find.text("Not older than 13"), findsOneWidget);
+    });
+
+    testWidgets("a comparison keeps every age on its own row", (tester) async {
+      final ages = [ageOver(18, true), ageOver(21, false)];
+      await _pumpList(
+        tester,
+        ages,
+        compareTo: ages,
+        credentialId: "eu.europa.ec.av.1",
+      );
+
+      expect(find.text("Age over 18"), findsOneWidget);
+      expect(find.text("Age over 21"), findsOneWidget);
     });
 
     testWidgets("IRMA ages keep their own row", (tester) async {

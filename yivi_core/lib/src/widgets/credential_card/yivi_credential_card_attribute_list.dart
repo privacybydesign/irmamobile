@@ -179,8 +179,7 @@ class _AgeNode extends _Node {
 
   /// The claim path of the first age attribute, where the row stands.
   final List<dynamic> path;
-  final bool proofOfAge;
-  _AgeNode({required this.ages, required this.path, required this.proofOfAge});
+  _AgeNode({required this.ages, required this.path});
 }
 
 bool _isImage(schemaless.Attribute a) =>
@@ -457,7 +456,11 @@ void _stampItemTotals(_Node node) {
   }
 }
 
-final _ageClaim = RegExp(r"^(?:age_)?over_?(\d+)$");
+// ─────────────────────────────────────────────────────────────────────────────
+// Ages — `overNN` attributes fold into one row per group.
+// ─────────────────────────────────────────────────────────────────────────────
+
+final _ageClaim = RegExp(r"^over(\d+)$");
 
 _AgeEntry? _ageEntry(schemaless.Attribute attribute) {
   final claim = attribute.claimPath.lastOrNull;
@@ -498,14 +501,7 @@ void _collapseAges(List<_Node> children) {
 
   if (firstIndex != null) {
     ages.sort((a, b) => a.age.compareTo(b.age));
-    rest.insert(
-      firstIndex,
-      _AgeNode(
-        ages: ages,
-        path: firstPath!,
-        proofOfAge: firstPath.lastOrNull.toString().startsWith("age_over_"),
-      ),
-    );
+    rest.insert(firstIndex, _AgeNode(ages: ages, path: firstPath!));
     children
       ..clear()
       ..addAll(rest);
@@ -930,6 +926,11 @@ class _LeafContent extends StatelessWidget {
   }
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Age — the highest age that is true and the lowest that is false, with one
+// chip per age under it once expanded.
+// ─────────────────────────────────────────────────────────────────────────────
+
 class _AgeContent extends StatefulWidget {
   final _AgeNode node;
   final CredentialCardLayout layout;
@@ -946,14 +947,6 @@ class _AgeContentState extends State<_AgeContent> {
     final ages = widget.node.ages;
     final over = ages.where((a) => a.over).map((a) => a.age).lastOrNull;
     final notOver = ages.where((a) => !a.over).map((a) => a.age).firstOrNull;
-
-    if (widget.node.proofOfAge && over != null) {
-      return FlutterI18n.translate(
-        context,
-        "credential.age.over",
-        translationParams: {"age": "$over"},
-      );
-    }
 
     final (key, params) = switch ((over, notOver)) {
       (final over?, final notOver?) => (
@@ -975,7 +968,7 @@ class _AgeContentState extends State<_AgeContent> {
     final theme = IrmaTheme.of(context);
     final layout = widget.layout;
     // Nothing to expand into when there is only one age.
-    final canExpand = widget.node.ages.length > 1 && !widget.node.proofOfAge;
+    final canExpand = widget.node.ages.length > 1;
 
     return Column(
       mainAxisSize: .min,
