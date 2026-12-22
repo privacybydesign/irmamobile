@@ -66,7 +66,7 @@ Set<String> passportIssuers(List<CredentialStoreItem> items) => {
       ?passportIssuerBase(item.credential.issueURL),
 };
 
-// null: the passport issuer could not tell, so the remembered answer stays.
+// null: the passport issuer could not tell, so the last answer stays.
 Future<bool?> fetchAgeVerificationOn(http.Client client, String base) async {
   try {
     final response = await client

@@ -1,14 +1,20 @@
+import "dart:async";
+
+import "package:flutter/widgets.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
+import "../data/proof_of_age.dart";
 import "../models/schemaless/credential_store.dart";
+import "../util/language.dart";
 
+import "age_verification_provider.dart";
 import "irma_repository_provider.dart";
+import "preferences_provider.dart";
 
-final credentialStoreProvider =
+/// The credentials the schemes list, as irmago sends them.
+final schemeCredentialStoreProvider =
     StreamProvider.autoDispose<List<CredentialStoreItem>>((ref) async* {
       final repo = ref.watch(irmaRepositoryProvider);
-      // Each time the list of data to add opens.
-      repo.refreshAgeVerificationAvailability();
 
       // Credentials that require onboard NFC issuance (passport, ID card, driving
       // licence) stay in the store on devices without NFC hardware (e.g. iPads).
@@ -16,6 +22,33 @@ final credentialStoreProvider =
       // cannot load them without NFC — see `SchemalessAddDataScreen` and
       // `nfcAvailableProvider`.
       yield* repo.getCredentialStoreItems();
+    });
+
+final _ageVerificationRefreshProvider = Provider.autoDispose<void>((ref) {
+  final items = ref.watch(schemeCredentialStoreProvider).value;
+  if (items == null) return;
+  unawaited(
+    ref.read(ageVerificationProvider.notifier).refresh(passportIssuers(items)),
+  );
+});
+
+/// The scheme's credentials, with proof of age where the passport issuer has it
+/// on. Asks the passport issuers each time the list of data to add opens.
+final credentialStoreProvider =
+    StreamProvider.autoDispose<List<CredentialStoreItem>>((ref) async* {
+      ref.watch(_ageVerificationRefreshProvider);
+      final ageVerificationOn = ref.watch(ageVerificationProvider);
+      final items = await ref.watch(schemeCredentialStoreProvider.future);
+      yield withProofOfAge(
+        items,
+        effectiveAppLanguage(
+          preferredLanguageCode: ref
+              .read(preferencesProvider)
+              .preferredLanguageCode,
+          systemLocale: WidgetsBinding.instance.platformDispatcher.locale,
+        ),
+        ageVerificationOn: ageVerificationOn,
+      );
     });
 
 /// Which environment a credential comes from, as the attribute index divides

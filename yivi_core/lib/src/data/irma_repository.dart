@@ -6,7 +6,6 @@ import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_web_auth_2/flutter_web_auth_2.dart";
-import "package:http/http.dart" as http;
 import "package:material_ui/material_ui.dart";
 import "package:package_info_plus/package_info_plus.dart";
 import "package:rxdart/rxdart.dart";
@@ -40,14 +39,11 @@ import "../providers/email_issuance_provider.dart";
 import "../providers/ocr_processor_provider.dart";
 import "../providers/passport_issuer_provider.dart";
 import "../providers/sms_issuance_provider.dart";
-import "../screens/add_data/widgets/proof_of_age_document_sheet.dart";
 import "../sentry/sentry.dart";
 import "../util/navigation.dart";
-import "../widgets/yivi_bottom_sheet.dart";
 import "app_language.dart";
 import "irma_bridge.dart";
 import "irma_preferences.dart";
-import "proof_of_age.dart";
 import "recent_session_parties.dart";
 import "session_repository.dart";
 
@@ -126,10 +122,6 @@ class IrmaRepository {
   final _schemalessCredentialsSubject =
       BehaviorSubject<schemaless.SchemalessCredentials>();
   final _credentialStoreSubject = BehaviorSubject<List<CredentialStoreItem>>();
-  List<CredentialStoreItem> _credentialStore = [];
-  late final Set<String> _ageVerificationOn = preferences
-      .getAgeVerificationOn()
-      .toSet();
 
   final _enrollmentStatusEventSubject =
       BehaviorSubject<EnrollmentStatusEvent>();
@@ -227,8 +219,7 @@ class IrmaRepository {
         problematic: event.problematic,
       ));
     } else if (event is SchemalessCredentialStoreEvent) {
-      _credentialStore = event.credentials;
-      _emitCredentialStore();
+      _credentialStoreSubject.add(event.credentials);
     } else if (event is AuthenticationEvent) {
       _authenticationEventSubject.add(event);
       if (event is AuthenticationSuccessEvent) {
@@ -611,30 +602,6 @@ class IrmaRepository {
   /// emitted the first session state.
   int allocateSessionId() => ++_nextSessionId;
 
-  void _emitCredentialStore() => _credentialStoreSubject.add(
-    withProofOfAge(
-      _credentialStore,
-      _appLanguage.current,
-      ageVerificationOn: _ageVerificationOn,
-    ),
-  );
-
-  Future<void> refreshAgeVerificationAvailability() async {
-    if (_credentialStore.isEmpty) return;
-    final client = http.Client();
-    try {
-      for (final issuer in passportIssuers(_credentialStore)) {
-        final on = await fetchAgeVerificationOn(client, issuer);
-        if (on == true) _ageVerificationOn.add(issuer);
-        if (on == false) _ageVerificationOn.remove(issuer);
-      }
-    } finally {
-      client.close();
-    }
-    await preferences.setAgeVerificationOn(_ageVerificationOn.toList());
-    _emitCredentialStore();
-  }
-
   // One-time codes the app already knows for an OpenID4VCI session, so the
   // session screen grants with them instead of asking the user.
   final Map<int, String> _knownTransactionCodes = {};
@@ -973,12 +940,16 @@ class IrmaRepository {
   ///   link to a registered native app (UZI register, Belastingdienst);
   ///   everything else goes through `openURL` (in-app browser, falling
   ///   back to external for opted-in URLs).
+  ///
+  /// With [proofOfAge] set, the document is read for proof of age instead of
+  /// its own credential.
   Future<void> openIssueURL(
     BuildContext context,
     String credentialId,
     String? issueURL,
-    WidgetRef ref,
-  ) async {
+    WidgetRef ref, {
+    bool proofOfAge = false,
+  }) async {
     // issueURL is already resolved to the effective app language by irmago.
     final url = issueURL;
     if (url == null || url.isEmpty) {
@@ -1003,32 +974,9 @@ class IrmaRepository {
       "pbdf-staging.sidn-pbdf.mobilenumber": _startMobileNumberIssuance,
       "pbdf-staging.sidn-pbdf.email": _startEmailIssuance,
     };
-    if (isProofOfAge(credentialId)) {
-      return showYiviBottomSheet(
-        context: context,
-        titleKey: "data.add.proof_of_age.choose_document",
-        centerTitle: true,
-        child: ProofOfAgeDocumentSheet(
-          documents: proofOfAgeDocuments(
-            _credentialStoreSubject.valueOrNull ?? [],
-            credentialId,
-          ),
-          onChosen: (document) {
-            Navigator.of(context).pop();
-            ref.read(ageVerificationFlowProvider.notifier).set(true);
-            embeddedFlows[document.credentialId]!(
-              context,
-              document.issueURL ?? "",
-              ref,
-            );
-          },
-        ),
-      );
-    }
-
     final flow = embeddedFlows[credentialId];
     if (flow != null) {
-      ref.read(ageVerificationFlowProvider.notifier).set(false);
+      ref.read(ageVerificationFlowProvider.notifier).set(proofOfAge);
       return flow(context, url, ref);
     }
 

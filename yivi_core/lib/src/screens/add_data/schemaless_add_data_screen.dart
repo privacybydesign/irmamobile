@@ -2,6 +2,7 @@ import "package:flutter_i18n/flutter_i18n.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../data/proof_of_age.dart";
 import "../../models/schemaless/credential_store.dart";
 import "../../providers/irma_repository_provider.dart";
 import "../../providers/nfc_availability_provider.dart";
@@ -14,7 +15,9 @@ import "../../widgets/credential_card/schemaless_yivi_credential_type_card.dart"
 import "../../widgets/irma_app_bar.dart";
 import "../../widgets/irma_dialog.dart";
 import "../../widgets/section_header.dart";
+import "../../widgets/yivi_bottom_sheet.dart";
 import "../../widgets/yivi_themed_button.dart";
+import "widgets/proof_of_age_document_sheet.dart";
 
 class SchemalessAddDataScreen extends ConsumerWidget {
   /// Shows an explanation that the credential cannot be loaded because the
@@ -35,6 +38,37 @@ class SchemalessAddDataScreen extends ConsumerWidget {
       ),
     );
   }
+
+  void _addDocument(
+    BuildContext context,
+    WidgetRef ref,
+    CredentialDescriptor document, {
+    bool proofOfAge = false,
+  }) => IrmaRepositoryProvider.of(context).openIssueURL(
+    context,
+    document.credentialId,
+    document.issueURL,
+    ref,
+    proofOfAge: proofOfAge,
+  );
+
+  void _chooseProofOfAgeDocument(
+    BuildContext context,
+    WidgetRef ref,
+    List<CredentialStoreItem> store,
+    String proofOfAgeId,
+  ) => showYiviBottomSheet(
+    context: context,
+    titleKey: "data.add.proof_of_age.choose_document",
+    centerTitle: true,
+    child: ProofOfAgeDocumentSheet(
+      documents: proofOfAgeDocuments(store, proofOfAgeId),
+      onChosen: (document) {
+        Navigator.of(context).pop();
+        _addDocument(context, ref, document, proofOfAge: true);
+      },
+    ),
+  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -122,20 +156,26 @@ class SchemalessAddDataScreen extends ConsumerWidget {
                                     onTap: nfcBlocked
                                         ? () =>
                                               _showNfcUnsupportedDialog(context)
+                                        : isProofOfAge(credential.credentialId)
+                                        ? () => _chooseProofOfAgeDocument(
+                                            context,
+                                            ref,
+                                            [
+                                              for (final section in value)
+                                                ...section.items,
+                                            ],
+                                            credential.credentialId,
+                                          )
                                         // A document goes straight to the
                                         // camera, without the details page.
                                         : credentialRequiresNfc(
                                             credential.credentialId,
                                           )
-                                        ? () =>
-                                              IrmaRepositoryProvider.of(
-                                                context,
-                                              ).openIssueURL(
-                                                context,
-                                                credential.credentialId,
-                                                credential.issueURL,
-                                                ref,
-                                              )
+                                        ? () => _addDocument(
+                                            context,
+                                            ref,
+                                            credential,
+                                          )
                                         : () => context
                                               .pushSchemalessDataDetailsScreen(
                                                 AddDataDetailsRouteParams(

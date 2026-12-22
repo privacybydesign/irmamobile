@@ -13,9 +13,11 @@ import "package:yivi_core/src/models/schemaless/schemaless_events.dart";
 import "package:yivi_core/src/providers/irma_repository_provider.dart";
 import "package:yivi_core/src/providers/nfc_availability_provider.dart";
 import "package:yivi_core/src/providers/ocr_processor_provider.dart";
+import "package:yivi_core/src/providers/passport_issuer_provider.dart";
 import "package:yivi_core/src/providers/preferences_provider.dart";
 import "package:yivi_core/src/providers/schemaless_credential_store_provider.dart";
 import "package:yivi_core/src/screens/add_data/schemaless_add_data_screen.dart";
+import "package:yivi_core/src/screens/add_data/widgets/proof_of_age_document_sheet.dart";
 import "package:yivi_core/src/theme/theme.dart";
 import "package:yivi_core/src/util/test_detection.dart";
 import "package:yivi_core/src/widgets/irma_app_bar.dart";
@@ -69,6 +71,7 @@ final _store = [
       _item("pbdf.pbdf.residencepermit", "ResidencePermit"),
       _item("pbdf.pbdf.drivinglicence", "DrivingLicence"),
       _item("pbdf.sidn-pbdf.email", "Email"),
+      _item("pbdf.av.proofofage", "ProofOfAge"),
     ],
   ),
 ];
@@ -169,6 +172,10 @@ void main() {
     await settle(tester);
   }
 
+  bool readsForProofOfAge(WidgetTester tester) => ProviderScope.containerOf(
+    tester.element(find.textContaining("camera ")),
+  ).read(ageVerificationFlowProvider);
+
   group("adding a document", () {
     for (final (credentialId, document) in [
       ("pbdf.pbdf.passport", "passport"),
@@ -211,6 +218,47 @@ void main() {
       expect(find.text("details page"), findsOneWidget);
       expect(find.textContaining("camera"), findsNothing);
     });
+
+    testWidgets("proof of age asks for a document, then reads it for proof of "
+        "age", (tester) async {
+      await pumpAddData(tester, ocrProcessor: _FakeOcrProcessor());
+      await settle(tester);
+
+      await tester.ensureVisible(
+        find.byKey(const Key("pbdf.av.proofofage_tile")),
+      );
+      await tapCredential(tester, "pbdf.av.proofofage");
+
+      final sheet = find.byType(ProofOfAgeDocumentSheet);
+      expect(sheet, findsOneWidget);
+      expect(
+        find.descendant(of: sheet, matching: find.text("DrivingLicence")),
+        findsNothing,
+      );
+
+      await tester.tap(
+        find.descendant(of: sheet, matching: find.text("IdCard")),
+      );
+      await settle(tester);
+
+      expect(find.text("camera id_card"), findsOneWidget);
+      expect(readsForProofOfAge(tester), isTrue);
+    });
+
+    testWidgets(
+      "a document read after proof of age is for its own credential",
+      (tester) async {
+        await pumpAddData(tester, ocrProcessor: _FakeOcrProcessor());
+        await settle(tester);
+        ProviderScope.containerOf(
+          tester.element(find.byType(SchemalessAddDataScreen)),
+        ).read(ageVerificationFlowProvider.notifier).set(true);
+
+        await tapCredential(tester, "pbdf.pbdf.passport");
+
+        expect(readsForProofOfAge(tester), isFalse);
+      },
+    );
 
     testWidgets("Back from the camera returns to the list", (tester) async {
       await pumpAddData(tester, ocrProcessor: _FakeOcrProcessor());
