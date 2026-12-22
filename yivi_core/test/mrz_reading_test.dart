@@ -13,15 +13,25 @@ const _td3 = [
   "L898902C36UTO7408122F1204159ZE184226B<<<<<10",
 ];
 
-// Made-up Dutch documents with the number NX0B815K7.
+// Made-up Dutch documents with the number NX0B815K7. They expire on 2 August
+// 2028, and their newer twins on 1 December 2029.
 const _dutchCard = [
   "I<NLDNX0B815K74<<<<<<<<<<<<<<<",
-  "6503101F3108022NLD<<<<<<<<<<<4",
+  "6503101F2808026NLD<<<<<<<<<<<6",
   "JANSSEN<<ROOS<<<<<<<<<<<<<<<<<",
 ];
 const _dutchPassport = [
   "P<NLDJANSSEN<<ROOS<<<<<<<<<<<<<<<<<<<<<<<<<<",
-  "NX0B815K74NLD6503101F3108022<<<<<<<<<<<<<<<4",
+  "NX0B815K74NLD6503101F2808026<<<<<<<<<<<<<<<6",
+];
+const _newerDutchCard = [
+  "I<NLDNX0B815K74<<<<<<<<<<<<<<<",
+  "6503101F2912017NLD<<<<<<<<<<<8",
+  "JANSSEN<<ROOS<<<<<<<<<<<<<<<<<",
+];
+const _newerDutchPassport = [
+  "P<NLDJANSSEN<<ROOS<<<<<<<<<<<<<<<<<<<<<<<<<<",
+  "NX0B815K74NLD6503101F2912017<<<<<<<<<<<<<<<8",
 ];
 
 /// Replaces the character at [index] of line [line] in [lines].
@@ -111,8 +121,10 @@ void main() {
   // One misread the parser does read through, by a rule that does not use the check
   // digit: the Netherlands has no letter O in the numbers of its passports and ID
   // cards, so an O read in one is a 0. The camera reads that 0 as an O in many
-  // frames. The rule itself is tested in the parser; this is here to see that the
-  // app has a parser with it.
+  // frames. Since 1 December 2019 these numbers have no 0 either, so the rule
+  // stops at a document that expires ten years after that date or later. The
+  // rule itself is tested in the parser; this is here to see that the app has a
+  // parser with it.
   group("an O read in a Dutch document number", () {
     test("is a 0 on an ID card", () {
       final read = _misread(_dutchCard, 0, 7, "O");
@@ -128,6 +140,25 @@ void main() {
       // The 8 read as a B as well.
       final read = _misread(_misread(_dutchCard, 0, 7, "O"), 0, 9, "B");
       expect(IdCardMrzParser().tryParse(read), isNull);
+    });
+
+    test("is refused on a document that has no 0 either", () {
+      expect(
+        IdCardMrzParser().parse(_newerDutchCard).documentNumber,
+        "NX0B815K7",
+      );
+      expect(
+        PassportMrzParser().parse(_newerDutchPassport).documentNumber,
+        "NX0B815K7",
+      );
+      expect(
+        IdCardMrzParser().tryParse(_misread(_newerDutchCard, 0, 7, "O")),
+        isNull,
+      );
+      expect(
+        PassportMrzParser().tryParse(_misread(_newerDutchPassport, 1, 2, "O")),
+        isNull,
+      );
     });
   });
 
