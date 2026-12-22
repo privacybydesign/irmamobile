@@ -287,6 +287,13 @@ class FakePassportIssuer implements PassportIssuer {
   ) {
     throw UnimplementedError();
   }
+
+  @override
+  Future<AgeVerificationOffer> startAgeVerification(
+    RawDocumentData documentDataResult,
+  ) {
+    throw UnimplementedError();
+  }
 }
 
 // ====================================================================================

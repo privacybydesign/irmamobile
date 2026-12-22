@@ -6,6 +6,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Fixed
+- When the chip of a document refuses the key derived from the scanned or entered data, the NFC screen says that the details do not match the chip and offers "Go back", to the scanner or the manual entry, instead of "Try again" with the same data. The reader also stops at the first refusal, where it offered the chip the same key five times: a chip counts refusals and may answer slower after each. This comes with the upgrade of vcmrtd to v5.4.0 This needs the vcmrtd release that reports a refused key as `DocumentReadingError.accessKeyRejected`
 - The camera reads the MRZ of a passport that has no personal number in it, such as a Dutch passport issued since August 2021. Both lines of such a passport hold a run of 15 or more `<`. ML Kit broke each line off in that run and returned the end of the line, with its check digit, as a separate piece of text, so the app found no MRZ and the scan never finished unless the passport was held very close. The app now puts the pieces of a line back together by their place in the frame: the MRZ is printed in a fixed pitch, so the width of what was skipped tells how many `<` it held. No letter or digit is added or changed, and the check digits still decide whether the lines are accepted.
 
 ### Security

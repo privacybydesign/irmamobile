@@ -613,6 +613,7 @@ GoRouter createRouter(BuildContext buildContext, WidgetRef ref) {
                   configuration: args.configuration,
                 ),
                 onCancel: context.goHomeScreen,
+                onBackToMrz: context.pop,
               );
             },
           ),
@@ -645,6 +646,7 @@ GoRouter createRouter(BuildContext buildContext, WidgetRef ref) {
                   dateOfExpiry: args.dateOfExpiry,
                 ),
                 onCancel: context.goHomeScreen,
+                onBackToMrz: context.pop,
               );
             },
           ),
@@ -679,6 +681,7 @@ GoRouter createRouter(BuildContext buildContext, WidgetRef ref) {
                   dateOfExpiry: args.dateOfExpiry,
                 ),
                 onCancel: context.goHomeScreen,
+                onBackToMrz: context.pop,
               );
             },
           ),
@@ -716,6 +719,7 @@ GoRouter createRouter(BuildContext buildContext, WidgetRef ref) {
                   documentType: .residencePermit,
                 ),
                 onCancel: context.goHomeScreen,
+                onBackToMrz: context.pop,
               );
             },
           ),
