@@ -946,6 +946,47 @@ void main() {
     }, variant: _iosOnly);
   });
 
+  testWidgets("a card's read carries on when the screen is built again with "
+      "the same details", (tester) async {
+    // The route makes the MRZ object anew every time the router builds it, and
+    // the reader belongs to that object. Equal details must give the same
+    // reader, or the screen swaps a running read for one that has not started.
+    final readers = <_ScriptedReader>[];
+    final overrides = [
+      idCardReaderProvider.overrideWith2((mrz) {
+        final reader = _ScriptedReader();
+        readers.add(reader);
+        return reader;
+      }),
+      passportIssuerProvider.overrideWithValue(_StubIssuer()),
+      nfcStatusReaderProvider.overrideWithValue(() async => NfcStatus.enabled),
+      nfcSettingsOpenerProvider.overrideWithValue(settingsOpener),
+    ];
+    Future<void> buildScreen() => pumpDocumentFlow(
+      tester,
+      NfcReadingScreen(
+        mrz: ScannedIdCardMrz(
+          documentNumber: "AB1234567",
+          countryCode: "NLD",
+          dateOfBirth: DateTime(1990, 1, 1),
+          dateOfExpiry: DateTime(2030, 12, 31),
+        ),
+        translationKeys: _translationKeys("id_card"),
+      ),
+      overrides: overrides,
+    );
+
+    await buildScreen();
+    readers.single.emit(_readingPhoto);
+    await tester.pumpAndSettle();
+    expect(find.text(_percent(_readingPhoto)), findsOneWidget);
+
+    await buildScreen();
+
+    expect(readers, hasLength(1));
+    expect(find.text(_percent(_readingPhoto)), findsOneWidget);
+  }, variant: _androidOnly);
+
   testWidgets("a failed read keeps the error layout, with retry", (
     tester,
   ) async {
