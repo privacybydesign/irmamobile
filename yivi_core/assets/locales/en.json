@@ -363,6 +363,15 @@
         "explanation": "By enabling error reporting you're helping us improve the user experience. This option also allows your app to send us a periodic app status message. Of course, we do all of that without having access to your personal information or transactions."
       }
     },
+    "no_internet": {
+      "app_bar": "No internet",
+      "title": "Yivi can't connect",
+      "explanation": "Turn on Wi-Fi or mobile data and try again. You don't have to enter anything again.",
+      "why": {
+        "question": "Why do I need internet?",
+        "answer": "To set up the app, Yivi registers it with Yivi's server. From then on that server checks your PIN. That way, someone who gets hold of your phone cannot keep guessing it.\n\nThe data you add to Yivi stays on your phone. The server does not get to see it.\n\nIs your internet on and does it still not work? Check that the date and time on your phone are right, or try again later."
+      }
+    },
     "submit": {
       "title": "Logging in",
       "progress_enrollment": "Welcome! Please wait a moment, we're signing you up."

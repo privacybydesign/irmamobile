@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Changed
+- When setting up the app fails because the phone has no internet, the app says so and asks to turn on Wi-Fi or mobile data. It used to say only that something went wrong. "Try again" goes on with the PIN and e-mail address that were entered, and the question "Why do I need internet?" opens an explanation.
+
 ### Security
 - Update four Ruby gems that Fastlane and CocoaPods use to build the app: addressable to 2.10.0, activesupport to 7.2.4, concurrent-ruby to 1.3.8 and faraday to 1.10.6. This solves 25 of the 28 open security alerts for the gems. They are only used to build the app and are not part of it
 
