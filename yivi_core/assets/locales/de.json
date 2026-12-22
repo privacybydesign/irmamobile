@@ -963,19 +963,25 @@
     "empty_text": "Hier siehst du, wenn Daten in deiner App bald ablaufen, abgelaufen sind oder vom Aussteller widerrufen wurden. So kannst du sie rechtzeitig erneuern.",
     "credential_status": {
       "revoked": {
-        "title": "Daten widerrufen",
-        "message": "{issuerName} hat diese Daten widerrufen: {credentialName}"
+        "title": "Daten widerrufen"
       },
       "expired": {
-        "title": "Daten abgelaufen",
-        "message": "Diese Daten sind abgelaufen: {credentialName}"
+        "title": "Daten abgelaufen"
       },
       "expiring_soon": {
-        "title": "Daten laufen bald ab",
-        "message": "Diese Daten laufen bald ab: {credentialName}"
+        "title": "Daten laufen bald ab"
       }
     },
-    "new_count": "{count} neu",
+    "new": "Neu",
+    "earlier": "Früher",
+    "row": {
+      "revoked_by": "Widerrufen von {issuerName}",
+      "expired_on": "Abgelaufen am {date}",
+      "expires_today": "Läuft heute ab",
+      "expires_in-0": "Läuft in {count} Tagen ab",
+      "expires_in-1": "Läuft morgen ab",
+      "expires_in-2": "Läuft in {count} Tagen ab"
+    },
     "swipe_hint": "Wische eine Mitteilung nach links, um sie zu löschen."
   },
   "switch": {

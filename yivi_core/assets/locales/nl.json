@@ -963,19 +963,25 @@
     "empty_text": "Hier zie je het als gegevens in je app bijna verlopen, verlopen zijn of door de uitgever zijn ingetrokken. Dan kun je ze op tijd vernieuwen.",
     "credential_status": {
       "revoked": {
-        "title": "Gegevens ingetrokken",
-        "message": "{issuerName} heeft deze gegevens ingetrokken: {credentialName}"
+        "title": "Gegevens ingetrokken"
       },
       "expired": {
-        "title": "Gegevens verlopen",
-        "message": "Deze gegevens zijn verlopen: {credentialName}"
+        "title": "Gegevens verlopen"
       },
       "expiring_soon": {
-        "title": "Gegevens verlopen bijna",
-        "message": "Deze gegevens verlopen bijna: {credentialName}"
+        "title": "Gegevens verlopen bijna"
       }
     },
-    "new_count": "{count} nieuw",
+    "new": "Nieuw",
+    "earlier": "Eerder",
+    "row": {
+      "revoked_by": "Ingetrokken door {issuerName}",
+      "expired_on": "Verlopen op {date}",
+      "expires_today": "Verloopt vandaag",
+      "expires_in-0": "Verloopt over {count} dagen",
+      "expires_in-1": "Verloopt morgen",
+      "expires_in-2": "Verloopt over {count} dagen"
+    },
     "swipe_hint": "Veeg een melding naar links om hem te verwijderen."
   },
   "switch": {

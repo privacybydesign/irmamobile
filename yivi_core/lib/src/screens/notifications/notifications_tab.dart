@@ -1,3 +1,5 @@
+import "dart:math";
+
 import "package:collection/collection.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart" hide Notification;
@@ -7,7 +9,6 @@ import "../../providers/credential_store_provider.dart";
 import "../../providers/irma_repository_provider.dart";
 import "../../providers/pane_selection_provider.dart";
 import "../../providers/wallet_cards_provider.dart";
-import "../../theme/yivi_corners.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../../util/adaptive_layout.dart";
@@ -15,15 +16,16 @@ import "../../util/i18n.dart";
 import "../../widgets/bars/title_scroll_edge.dart";
 import "../../widgets/feedback/app_toast.dart";
 import "../../widgets/feedback/spinner.dart";
-import "../../widgets/layout/centred_max_width.dart";
 import "../../widgets/layout/tab_layout.dart";
 import "../../widgets/layout/two_pane.dart";
+import "../../widgets/surfaces/row_highlight.dart";
 import "../../widgets/text/translated_text.dart";
 import "../add_data/add_data_sheet.dart";
 import "../data/card_transition/card_origin.dart";
 import "../data/card_transition/card_transition_layer.dart";
 import "../data/card_transition/open_card.dart";
 import "../data/credential_detail/credential_detail_screen.dart";
+import "../home/widgets/home_tab.dart";
 import "notifications_provider.dart";
 import "widgets/no_notifications.dart";
 import "widgets/notification_card.dart";
@@ -35,10 +37,15 @@ class NotificationsTab extends ConsumerStatefulWidget {
 }
 
 class _NotificationsTabState extends ConsumerState<NotificationsTab> {
+  /// The notifications read since the tab was opened: they stay under
+  /// "New" until it is left.
+  final _readHere = <String>{};
+
   void _onNotificationTap(
     Notification notification,
     BuildContext pictureContext,
   ) {
+    if (!notification.read) _readHere.add(notification.id);
     ref.read(notificationsProvider.notifier).markRead(notification.id);
 
     // The card itself when it is still in the wallet, else another card of
@@ -138,6 +145,95 @@ class _NotificationsTabState extends ConsumerState<NotificationsTab> {
     );
   }
 
+  /// The notifications under "New" and "Earlier", each a white band of
+  /// rows from edge to edge. What was read during this visit stays under
+  /// "New" until the tab is left, so a row does not jump away under the
+  /// finger (or under the card that flies back to it).
+  List<Widget> _sections(List<Notification> notifications, String? openId) {
+    final palette = YiviPalette.of(context);
+    bool isNew(Notification n) => !n.read || _readHere.contains(n.id);
+    final bandEdge = palette.isDark
+        ? BorderSide.none
+        : BorderSide(color: palette.divider);
+    return [
+      for (final (titleKey, rows) in [
+        ("notifications.new", notifications.where(isNew).toList()),
+        ("notifications.earlier", notifications.whereNot(isNew).toList()),
+      ])
+        if (rows.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              YiviSpace.x16,
+              YiviSpace.x16,
+              YiviSpace.x16,
+              10,
+            ),
+            child: Semantics(
+              header: true,
+              child: TranslatedText(
+                titleKey,
+                maxLines: 1,
+                style: palette.display(18).copyWith(height: 24 / 18),
+              ),
+            ),
+          ),
+          RowHighlightGroup(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: palette.surface,
+                border: Border(top: bandEdge, bottom: bandEdge),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, notification) in rows.indexed)
+                    RowHighlightSlot(
+                      index: i,
+                      child: YiviDismissible(
+                        key: Key(notification.id),
+                        onDismissed: () => _onNotificationDismiss(notification),
+                        child: NotificationCard(
+                          notification: notification,
+                          selected: notification.id == openId,
+                          divider: i < rows.length - 1,
+                          onTap: (pictureContext) =>
+                              _onNotificationTap(notification, pictureContext),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+    ];
+  }
+
+  /// Nothing yet: the picture and its words in the middle of the room
+  /// between the bar at the top and the tab bar, as on the empty Data tab.
+  /// It scrolls, so a pull still refreshes.
+  Widget _empty(BuildContext context) {
+    final insets = MediaQuery.paddingOf(context);
+    final padding = EdgeInsets.fromLTRB(
+      YiviSpace.x16,
+      insets.top + TitleScrollEdge.barHeight,
+      YiviSpace.x16,
+      insets.bottom + bottomBarSpace(context),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: padding,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: max(0, constraints.maxHeight - padding.vertical),
+          ),
+          child: const Center(child: NoNotifications()),
+        ),
+      ),
+    );
+  }
+
   void _onNotificationDismiss(Notification notification) {
     ref.read(notificationsProvider.notifier).dismiss(notification.id);
   }
@@ -152,6 +248,11 @@ class _NotificationsTabState extends ConsumerState<NotificationsTab> {
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     final padding = MediaQuery.paddingOf(context);
+    ref.listen(homeTabProvider, (_, tab) {
+      if (tab != HomeTab.notifications && _readHere.isNotEmpty) {
+        setState(_readHere.clear);
+      }
+    });
 
     return Scaffold(
       backgroundColor: palette.background,
@@ -173,90 +274,48 @@ class _NotificationsTabState extends ConsumerState<NotificationsTab> {
                 return Center(child: Spinner());
               }
               final notifications = state.notifications;
-              final unread = state.unreadCount;
               final panes = useHomePanes(context);
               final paneHash = panes ? _paneHash(notifications) : null;
               final openId = panes
                   ? _paneNotificationId(notifications, paneHash)
                   : null;
 
+              // Without notifications no title either, as the empty Data
+              // tab: the picture and its words in the middle.
               final list = RefreshIndicator(
                 edgeOffset: padding.top,
                 onRefresh: () => Future.sync(_onRefresh),
-                child: ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: tabPagePadding(context),
-                  children: [
-                    CentredMaxWidth(
-                      maxWidth: mediumContentMaxWidth,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                child: notifications.isEmpty
+                    ? _empty(context)
+                    : ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: tabPagePadding(
+                          context,
+                        ).copyWith(left: 0, right: 0),
                         children: [
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              bottom: YiviSpace.x16,
+                          const Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: YiviSpace.x16,
                             ),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.baseline,
-                              textBaseline: TextBaseline.alphabetic,
-                              children: [
-                                Expanded(
-                                  child: const TabLargeTitle(
-                                    "notifications.title",
-                                  ),
-                                ),
-                                if (unread > 0)
-                                  Text(
-                                    context.tr("notifications.new_count", {
-                                      "count": "$unread",
-                                    }),
-                                    style: palette.paragraphSmall.copyWith(
-                                      color: palette.heading,
-                                    ),
-                                  ),
-                              ],
+                            child: TabLargeTitle("notifications.title"),
+                          ),
+                          ..._sections(notifications, openId),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              YiviSpace.x16,
+                              10,
+                              YiviSpace.x16,
+                              0,
+                            ),
+                            child: TranslatedText(
+                              "notifications.swipe_hint",
+                              style: palette.rowSubtitle.copyWith(
+                                color: palette.secondaryText,
+                              ),
                             ),
                           ),
-                          if (notifications.isEmpty)
-                            const NoNotifications()
-                          else ...[
-                            for (final notification in notifications)
-                              Padding(
-                                padding: const EdgeInsets.only(
-                                  bottom: YiviSpace.x8,
-                                ),
-                                child: YiviDismissible(
-                                  key: Key(notification.id),
-                                  borderRadius: YiviCorners.cardRadius,
-                                  onDismissed: () =>
-                                      _onNotificationDismiss(notification),
-                                  child: NotificationCard(
-                                    notification: notification,
-                                    selected: notification.id == openId,
-                                    onTap: (pictureContext) =>
-                                        _onNotificationTap(
-                                          notification,
-                                          pictureContext,
-                                        ),
-                                  ),
-                                ),
-                              ),
-                            Padding(
-                              padding: const EdgeInsets.only(top: YiviSpace.x8),
-                              child: TranslatedText(
-                                "notifications.swipe_hint",
-                                textAlign: TextAlign.center,
-                                style: palette.caption.copyWith(
-                                  color: palette.secondaryText,
-                                ),
-                              ),
-                            ),
-                          ],
                         ],
                       ),
-                    ),
-                  ],
-                ),
               );
               return panes ? _withDetailPane(list, paneHash) : list;
             },

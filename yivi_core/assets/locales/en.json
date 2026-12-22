@@ -963,19 +963,25 @@
     "empty_text": "This is where you see when data in your app is about to expire, has expired, or was revoked by its issuer, so you can renew it in time.",
     "credential_status": {
       "revoked": {
-        "title": "Data revoked",
-        "message": "{issuerName} has revoked this data: {credentialName}"
+        "title": "Data revoked"
       },
       "expired": {
-        "title": "Data expired",
-        "message": "This data has expired: {credentialName}"
+        "title": "Data expired"
       },
       "expiring_soon": {
-        "title": "Data expiring soon",
-        "message": "This data is expiring soon: {credentialName}"
+        "title": "Data expiring soon"
       }
     },
-    "new_count": "{count} new",
+    "new": "New",
+    "earlier": "Earlier",
+    "row": {
+      "revoked_by": "Revoked by {issuerName}",
+      "expired_on": "Expired on {date}",
+      "expires_today": "Expires today",
+      "expires_in-0": "Expires in {count} days",
+      "expires_in-1": "Expires tomorrow",
+      "expires_in-2": "Expires in {count} days"
+    },
     "swipe_hint": "Swipe a notification to the left to delete it."
   },
   "switch": {

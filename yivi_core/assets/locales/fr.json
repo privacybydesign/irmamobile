@@ -963,19 +963,25 @@
     "empty_text": "Ici, vous voyez quand des données de votre appli vont bientôt expirer, ont expiré ou ont été révoquées par leur émetteur, pour pouvoir les renouveler à temps.",
     "credential_status": {
       "revoked": {
-        "title": "Données révoquées",
-        "message": "{issuerName} a révoqué ces données : {credentialName}"
+        "title": "Données révoquées"
       },
       "expired": {
-        "title": "Données expirées",
-        "message": "Ces données ont expiré : {credentialName}"
+        "title": "Données expirées"
       },
       "expiring_soon": {
-        "title": "Données bientôt expirées",
-        "message": "Ces données vont bientôt expirer : {credentialName}"
+        "title": "Données bientôt expirées"
       }
     },
-    "new_count": "{count} nouvelle(s)",
+    "new": "Nouvelles",
+    "earlier": "Plus anciennes",
+    "row": {
+      "revoked_by": "Révoquées par {issuerName}",
+      "expired_on": "Expirées le {date}",
+      "expires_today": "Expirent aujourd’hui",
+      "expires_in-0": "Expirent dans {count} jours",
+      "expires_in-1": "Expirent demain",
+      "expires_in-2": "Expirent dans {count} jours"
+    },
     "swipe_hint": "Balayez une notification vers la gauche pour la supprimer."
   },
   "switch": {

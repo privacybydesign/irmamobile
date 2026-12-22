@@ -76,11 +76,9 @@ class Notification {
     );
   }
 
-  /// Translation keys of its title and message.
+  /// Translation key of what kind it is, in a few words.
   String get titleKey =>
       "notifications.credential_status.${kind._localeKey}.title";
-  String get messageKey =>
-      "notifications.credential_status.${kind._localeKey}.message";
 
   /// This notification, read.
   Notification asRead() => read

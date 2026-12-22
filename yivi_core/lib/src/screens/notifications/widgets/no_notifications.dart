@@ -9,7 +9,8 @@ import "../../../widgets/feedback/dialog.dart";
 import "../../../widgets/text/translated_text.dart";
 import "notification_card.dart";
 
-/// The Notifications tab before there is anything in it: three faded
+/// The Notifications tab before there is anything in it, centred and
+/// without the tab's title, as the empty Data tab: three faded
 /// notifications of the kinds that can come (a card that expires soon, has
 /// expired, or was revoked) under a bell, "No notifications", and what they
 /// are about.
@@ -21,20 +22,21 @@ class NoNotifications extends StatelessWidget {
     final palette = YiviPalette.of(context);
     return Padding(
       key: const Key("notifications_empty"),
-      padding: const EdgeInsets.fromLTRB(
-        YiviSpace.x16,
-        YiviSpace.x48,
-        YiviSpace.x16,
-        0,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x8),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           const ExcludeSemantics(child: _Picture()),
-          const SizedBox(height: YiviSpace.x32),
-          TranslatedText(
-            "notifications.empty",
-            textAlign: TextAlign.center,
-            style: palette.titleSmall.copyWith(color: palette.text),
+          const SizedBox(height: 20),
+          Semantics(
+            header: true,
+            child: TranslatedText(
+              "notifications.empty",
+              textAlign: TextAlign.center,
+              style: palette
+                  .display(22, weight: FontWeight.w700)
+                  .copyWith(height: 28 / 22, color: palette.text),
+            ),
           ),
           const SizedBox(height: YiviSpace.x8),
           ConstrainedBox(

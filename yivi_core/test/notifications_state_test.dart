@@ -197,10 +197,6 @@ void main() {
       expect(n.issuerName, "SIDN");
       expect(n.logoImage?.mimeType, "image/png");
       expect(n.titleKey, "notifications.credential_status.expiring_soon.title");
-      expect(
-        n.messageKey,
-        "notifications.credential_status.expiring_soon.message",
-      );
     });
 
     test("each kind has its words", () {

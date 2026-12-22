@@ -4,7 +4,9 @@ import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/notification.dart";
 import "package:yivi_core/src/screens/notifications/notifications_tab.dart";
+import "package:yivi_core/src/screens/notifications/widgets/no_notifications.dart";
 import "package:yivi_core/src/screens/notifications/widgets/notification_card.dart";
+import "package:yivi_core/src/widgets/bars/title_scroll_edge.dart";
 import "package:yivi_core/src/widgets/feedback/spinner.dart";
 
 import "helpers/credential_factory.dart";
@@ -43,6 +45,56 @@ void main() {
     );
   });
   tearDown(() => repo.close());
+
+  testWidgets("unread notifications are under New, read ones under Earlier, "
+      "and each row says what is going on", (tester) async {
+    final soon = testCredential(
+      type: "irma-demo.test.soon",
+      hash: "soon",
+      name: "Passport",
+      expiryDate:
+          DateTime.now().add(const Duration(days: 3)).millisecondsSinceEpoch ~/
+          1000,
+    );
+    final revoked = _revoked("rev");
+    bridge.deliver(CredentialsEvent(credentials: [soon, revoked]));
+    bridge.deliver(
+      NotificationsEvent(
+        notifications: [
+          testNotification(soon, kind: NotificationKind.expiringSoon),
+          testNotification(revoked, kind: NotificationKind.revoked, read: true),
+        ],
+      ),
+    );
+    await pumpHome(tester, repo: repo, home: NotificationsTab());
+    for (var i = 0; i < 20; i++) {
+      await settle(tester);
+      if (find.byType(NotificationCard).evaluate().length == 2) break;
+    }
+
+    final newTop = tester.getTopLeft(find.text("New")).dy;
+    final earlierTop = tester.getTopLeft(find.text("Earlier")).dy;
+    final soonTop = tester.getTopLeft(find.text("Expires in 3 days")).dy;
+    final revokedTop = tester
+        .getTopLeft(find.text("Revoked by ${revoked.issuer.name}"))
+        .dy;
+    expect(newTop < soonTop, isTrue);
+    expect(soonTop < earlierTop, isTrue);
+    expect(earlierTop < revokedTop, isTrue);
+    expect(find.byType(TabLargeTitle), findsOneWidget);
+  });
+
+  testWidgets("without notifications the tab has no title", (tester) async {
+    bridge.deliver(CredentialsEvent(credentials: const []));
+    bridge.deliver(NotificationsEvent(notifications: const []));
+    await pumpHome(tester, repo: repo, home: NotificationsTab());
+    for (var i = 0; i < 20; i++) {
+      await settle(tester);
+      if (find.byType(NoNotifications).evaluate().isNotEmpty) break;
+    }
+    expect(find.byType(NoNotifications), findsOneWidget);
+    expect(find.byType(TabLargeTitle), findsNothing);
+  });
 
   testWidgets("dismissing a notification removes it without a spinner", (
     tester,
