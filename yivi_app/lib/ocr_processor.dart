@@ -38,7 +38,7 @@ class GoogleMLKitOcrProcessor implements OcrProcessor {
         );
 
     return OcrResult(
-      lines: mrzLinesFromText(recognizedText.text),
+      lines: mrzLines(recognizedText.text, _pieces(recognizedText)),
       reflection: hasGlare ? Reflection.present : Reflection.absent,
     );
   }
@@ -81,6 +81,68 @@ class GoogleMLKitOcrProcessor implements OcrProcessor {
         .where(_looksLikeMrz)
         .map(_normalizeMrzLine)
         .toList();
+
+    final lines = fixMrzLineLengths(candidates);
+    if (lines.isEmpty) return null;
+
+    final count = mrzLineCount(lines.first.length);
+    return _getFinalListToParse(lines.sublist(max(0, lines.length - count)));
+  }
+
+  /// The MRZ lines in what ML Kit read in a frame: [text] as a whole, and [pieces],
+  /// its lines of text with the corners of the box around each.
+  ///
+  /// The lines as ML Kit read them are taken when they are a whole MRZ. When they
+  /// are not, or are too few for the format their length is of (two lines of 30
+  /// characters are no ID card), the rows are put back together from the pieces.
+  @visibleForTesting
+  static List<String>? mrzLines(
+    String text,
+    Iterable<(String, List<Offset>)> pieces,
+  ) {
+    final asRead = mrzLinesFromText(text);
+    if (asRead != null && asRead.length == mrzLineCount(asRead.first.length)) {
+      return asRead;
+    }
+    return mrzLinesFromPieces(pieces) ?? asRead;
+  }
+
+  /// Every line of text ML Kit read in a frame, with the corners of the box around
+  /// it. The corners come in the order of the text, whichever way the frame is
+  /// turned; the upright box is used when ML Kit gives no corners.
+  static List<(String, List<Offset>)> _pieces(RecognizedText recognized) => [
+    for (final block in recognized.blocks)
+      for (final line in block.lines)
+        (
+          line.text,
+          line.cornerPoints.length == 4
+              ? [
+                  for (final p in line.cornerPoints)
+                    Offset(p.x.toDouble(), p.y.toDouble()),
+                ]
+              : [
+                  line.boundingBox.topLeft,
+                  line.boundingBox.topRight,
+                  line.boundingBox.bottomRight,
+                  line.boundingBox.bottomLeft,
+                ],
+        ),
+  ];
+
+  /// Picks the MRZ lines out of all the text ML Kit read in a frame, as
+  /// [mrzLinesFromText] does, after putting the rows back together that ML Kit read
+  /// in pieces.
+  ///
+  /// ML Kit breaks a line off in a long run of fillers and returns what follows the
+  /// run as text of its own. Both lines of a passport without a personal number have
+  /// such a run, so [mrzLinesFromText] finds no MRZ in it.
+  @visibleForTesting
+  static List<String>? mrzLinesFromPieces(
+    Iterable<(String, List<Offset>)> pieces,
+  ) {
+    final candidates = joinMrzRowPieces(
+      pieces,
+    ).where(_looksLikeMrz).map(_normalizeMrzLine).toList();
 
     final lines = fixMrzLineLengths(candidates);
     if (lines.isEmpty) return null;
