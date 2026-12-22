@@ -92,16 +92,18 @@ class AppState extends ConsumerState<App> {
           // mirrored (see CaptureCoverText), and every touch counts as use
           // for the idle lock.
           builder: (context, child) => CaptureCoverText(
-            child: IdleUseListener(
-              onUse: ref.read(idleLockProvider).noteUse,
-              child: CardTransitions(
-                child: StatusBarScrollsToTop(
-                  child: SidePanelInset(
-                    child: UnfocusOnTapOutside(
-                      child: LegacyMaterialBridge(
-                        child: LockGate(
-                          child: StoreReviewGate(
-                            child: SystemNavigationBarStyle(
+            // Outermost: the lock screen and the side panel end at
+            // Android's navigation buttons too.
+            child: SystemNavigationBarStyle(
+              child: IdleUseListener(
+                onUse: ref.read(idleLockProvider).noteUse,
+                child: CardTransitions(
+                  child: StatusBarScrollsToTop(
+                    child: SidePanelInset(
+                      child: UnfocusOnTapOutside(
+                        child: LegacyMaterialBridge(
+                          child: LockGate(
+                            child: StoreReviewGate(
                               child: child ?? const SizedBox.shrink(),
                             ),
                           ),

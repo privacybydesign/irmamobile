@@ -24,27 +24,30 @@ void main() {
   Future<bool> locked() => app.repo.appLock.locked.first;
 
   group("25. the privacy screen follows the screenshot setting", () {
+    // On and off only: the cover's colour goes over the same channel.
+    List<String> switches() => [
+      for (final call in app.privacyScreenCalls)
+        if (call.endsWith("PrivacyScreen")) call,
+    ];
+
     testWidgets("screenshots off: on; then switched on: off", (tester) async {
       await app.pump(tester);
-      expect(app.privacyScreenCalls, ["enablePrivacyScreen"]);
+      expect(switches(), ["enablePrivacyScreen"]);
 
       await app.repo.preferences.screenshotsEnabled.set(true);
       await app.run(tester);
-      expect(app.privacyScreenCalls, [
-        "enablePrivacyScreen",
-        "disablePrivacyScreen",
-      ]);
+      expect(switches(), ["enablePrivacyScreen", "disablePrivacyScreen"]);
 
       await app.repo.preferences.screenshotsEnabled.set(false);
       await app.run(tester);
-      expect(app.privacyScreenCalls.last, "enablePrivacyScreen");
+      expect(switches().last, "enablePrivacyScreen");
       await app.unmount(tester);
     });
 
     testWidgets("screenshots on at the start: off", (tester) async {
       await app.repo.preferences.screenshotsEnabled.set(true);
       await app.pump(tester);
-      expect(app.privacyScreenCalls, ["disablePrivacyScreen"]);
+      expect(switches(), ["disablePrivacyScreen"]);
       await app.unmount(tester);
     });
   });

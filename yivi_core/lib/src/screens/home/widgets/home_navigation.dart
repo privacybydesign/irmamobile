@@ -39,8 +39,8 @@ abstract final class HomeNavigation {
   static bool docked(BuildContext context) => !isIOSTheme(context);
 
   /// Whether a docked bar is on screen, at the bottom, with nothing over it:
-  /// it is under Android's navigation buttons then, and the solid band
-  /// that SystemNavigationBarStyle puts behind them stays away.
+  /// it ends on Android's navigation buttons then, and what
+  /// SystemNavigationBarStyle puts behind them takes the bar's colour.
   static final bottomBarShown = ValueNotifier(false);
 
   /// The docked bars on screen now (a bar is built anew when the layout
