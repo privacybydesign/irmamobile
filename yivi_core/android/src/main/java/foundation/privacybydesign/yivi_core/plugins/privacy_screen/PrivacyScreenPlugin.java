@@ -13,6 +13,8 @@ import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding;
 import android.os.Build;
 import android.app.Activity;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.WindowManager;
 public class PrivacyScreenPlugin implements MethodCallHandler, FlutterPlugin, ActivityAware {
     private Activity mainActivity;
@@ -20,6 +22,17 @@ public class PrivacyScreenPlugin implements MethodCallHandler, FlutterPlugin, Ac
     // view. On until the app says otherwise, so the window is protected before the first
     // Flutter frame instead of only once Dart has read the user's preference.
     private boolean secure = true;
+
+    // What the app shows in place of itself while its window does not have the
+    // focus. FLAG_SECURE and hideFromRecents only blank pictures of the app; the
+    // recents view shows the app it was opened from as the window itself, still
+    // drawing, so that card is covered by the app.
+    private PrivacyCoverView cover;
+    private Integer coverColor;
+    // How many flows of the app's own have system UI over it (the biometric
+    // prompt), which takes the focus as well: the cover is held back for them.
+    private int held = 0;
+    private final ViewTreeObserver.OnWindowFocusChangeListener focusListener = this::coverWithout;
     public void onAttachedToEngine(FlutterPlugin.FlutterPluginBinding binding) {
         MethodChannel channel = new MethodChannel(binding.getBinaryMessenger(), "privacy_screen");
         channel.setMethodCallHandler(this);
@@ -32,8 +45,29 @@ public class PrivacyScreenPlugin implements MethodCallHandler, FlutterPlugin, Ac
         mainActivity = binding.getActivity();
         applySecureFlag();
         hideFromRecents(mainActivity);
+        mainActivity.getWindow().getDecorView().getViewTreeObserver()
+                .addOnWindowFocusChangeListener(focusListener);
         protectAgainstOverlays(mainActivity);
         hideFromUntrustedAccessibilityServices(mainActivity);
+    }
+
+    // Covers the app when its window is without the focus: the recents view, the
+    // notification shade, a dialog of the system. Not when screenshots are
+    // allowed, as on iOS, and not under system UI the app asked for itself.
+    private void coverWithout(boolean focus) {
+        if (mainActivity == null) return;
+        if (focus || !secure || held > 0) {
+            if (cover != null) cover.setVisibility(View.GONE);
+            return;
+        }
+        if (cover == null) {
+            cover = new PrivacyCoverView(mainActivity);
+            if (coverColor != null) cover.setColor(coverColor);
+            mainActivity.addContentView(cover, new ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        }
+        cover.setVisibility(View.VISIBLE);
+        cover.bringToFront();
     }
 
     private void applySecureFlag() {
@@ -89,6 +123,12 @@ public class PrivacyScreenPlugin implements MethodCallHandler, FlutterPlugin, Ac
     }
     @Override
     public void onDetachedFromActivity(){
+        if (mainActivity != null) {
+            mainActivity.getWindow().getDecorView().getViewTreeObserver()
+                    .removeOnWindowFocusChangeListener(focusListener);
+        }
+        // The cover is a view of that activity.
+        cover = null;
         mainActivity = null;
     }
     @Override
@@ -109,15 +149,30 @@ public class PrivacyScreenPlugin implements MethodCallHandler, FlutterPlugin, Ac
         else if (call.method.equals("disablePrivacyScreen")) {
             secure = false;
             applySecureFlag();
+            if (cover != null) cover.setVisibility(View.GONE);
             result.success(null);
         }
-        // Nothing to suspend or reveal here: the Android privacy screen is FLAG_SECURE, which
-        // keeps the window out of screenshots and the recents view but draws nothing
-        // on top of the app, so system UI shown during a flow is unaffected by it.
-        // Accepted rather than left unimplemented so the channel behaves the same on
-        // both platforms and callers need no platform check.
-        else if (call.method.equals("suspendPrivacyScreen") || call.method.equals("resumePrivacyScreen")
-                || call.method.equals("reveal") || call.method.equals("setCoverColor")) {
+        // System UI the app asked for itself takes the focus too: the cover is
+        // held back for it, whichever way iOS shows it.
+        else if (call.method.equals("suspendPrivacyScreen")) {
+            held += 1;
+            result.success(null);
+        }
+        else if (call.method.equals("resumePrivacyScreen")) {
+            held = Math.max(0, held - 1);
+            result.success(null);
+        }
+        // The background of the lock screen, for the cover.
+        else if (call.method.equals("setCoverColor")) {
+            if (call.arguments instanceof Number) {
+                coverColor = ((Number) call.arguments).intValue();
+                if (cover != null) cover.setColor(coverColor);
+            }
+            result.success(null);
+        }
+        // Nothing to reveal: the surface is new on every return, so there is no
+        // old frame to hold a cover over. Accepted so callers need no platform check.
+        else if (call.method.equals("reveal")) {
             result.success(null);
         }
         else {

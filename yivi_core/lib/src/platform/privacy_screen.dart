@@ -61,16 +61,23 @@ class PrivacyScreen {
   /// picture of it) would show on the return, before the lock screen.
   ///
   /// Called once the first frames after the return are drawn; iOS takes the
-  /// cover away as soon as one of them is on screen. Android has no cover:
-  /// its surface is new on every return, so there is no old frame to show.
+  /// cover away as soon as one of them is on screen. Android has no such
+  /// cover: its surface is new on every return, so there is no old frame to
+  /// show.
   static Future<void> reveal() => _invokeOnIos("reveal");
 
-  /// Sets the colour of that cover: the background of the lock screen, so the
-  /// cover turns into the lock screen without a visible change.
-  static Future<void> setCoverColor(Color color) =>
-      _invokeOnIos("setCoverColor", color.toARGB32());
+  /// Sets the colour of the cover: the background of the lock screen, so the
+  /// iOS cover turns into the lock screen without a visible change. Android
+  /// has a cover of its own in that colour, over the app in the recents view.
+  static Future<void> setCoverColor(Color color) async {
+    try {
+      await _channel.invokeMethod("setCoverColor", color.toARGB32());
+    } on MissingPluginException {
+      // No native side, as in a test: there is no cover.
+    }
+  }
 
-  /// Calls [method] of the cover, which only iOS has.
+  /// Calls [method], which only iOS has.
   static Future<void> _invokeOnIos(String method, [Object? argument]) async {
     if (defaultTargetPlatform != TargetPlatform.iOS) return;
     try {
