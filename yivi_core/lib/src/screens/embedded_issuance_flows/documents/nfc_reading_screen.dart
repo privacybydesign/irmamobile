@@ -93,10 +93,16 @@ class NfcReadingScreen extends ConsumerStatefulWidget {
   final NfcReadingTranslationKeys translationKeys;
   final VoidCallback? onCancel;
 
+  /// Goes back to where [mrz] came from, the scanner or the manual entry. The
+  /// screen offers it instead of a retry when the chip refused the key derived
+  /// from [mrz], because the same data is refused again.
+  final VoidCallback? onBackToMrz;
+
   const NfcReadingScreen({
     required this.mrz,
     required this.translationKeys,
     this.onCancel,
+    this.onBackToMrz,
     super.key,
   });
 
@@ -127,6 +133,11 @@ const _stageKeys = "document_flow.nfc";
 /// Asks the user to put the phone back on the document, both while the reader
 /// retries a lost connection and when it gave up.
 const _repositionTipKey = "$_stageKeys.reposition_tip";
+
+/// Shown when the chip refused the key derived from the scanned or entered
+/// data: the data is not this document's, so it has to be read again.
+const _keyRejectedTitleKey = "$_stageKeys.key_rejected_title";
+const _keyRejectedTipKey = "$_stageKeys.key_rejected_tip";
 
 class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
     with RouteAware, WidgetsBindingObserver {
@@ -549,14 +560,18 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
       :final logs,
       :final sensitiveLogs,
     )) {
+      final keyRejected = error == .accessKeyRejected;
       final (tipKey, tipParams) = _failureTip(error);
       return _buildError(
         context,
-        titleKey: widget.translationKeys.error,
+        titleKey: keyRejected
+            ? _keyRejectedTitleKey
+            : widget.translationKeys.error,
         tipKey: tipKey,
         tipParams: tipParams,
         logs: logs,
         sensitiveLogs: sensitiveLogs,
+        onGoBack: keyRejected ? widget.onBackToMrz : null,
       );
     }
 
@@ -630,6 +645,7 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
         const {},
       ),
       .invalidatedByUser => ("", const {}),
+      .accessKeyRejected => (_keyRejectedTipKey, _documentParams(context)),
     };
   }
 
@@ -775,6 +791,7 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
     required String logs,
     String? sensitiveLogs,
     String illustrationAsset = "error/general_error_illustration.svg",
+    VoidCallback? onGoBack,
   }) {
     final theme = IrmaTheme.of(context);
     final isPortrait = MediaQuery.orientationOf(context) == .portrait;
@@ -812,9 +829,10 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
         padding: .all(theme.defaultSpacing),
         child: SvgPicture.asset(yiviAsset(illustrationAsset)),
       ),
+      // With [onGoBack] a retry is no use, so going back takes its place.
       bottomNavigationBar: IrmaBottomBar(
-        primaryButtonLabel: "ui.retry",
-        onPrimaryPressed: retry,
+        primaryButtonLabel: onGoBack != null ? "ui.go_back" : "ui.retry",
+        onPrimaryPressed: onGoBack ?? retry,
         secondaryButtonLabel: "ui.cancel",
         onSecondaryPressed: cancel,
       ),

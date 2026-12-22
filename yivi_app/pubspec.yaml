@@ -55,9 +55,7 @@ dev_dependencies:
   vcmrtd:
     git:
       url: https://github.com/privacybydesign/vcmrtd.git
-      # Master with the age verification call and its one-time code (#272); move to
-      # the release tag that includes it.
-      ref: 32fc70cb5e9f3fefaae3a3eab4eea73319d28d53
+      ref: v5.4.0
       path: vcmrtd
   package_info_plus: ^10.1.0
   collection: ^1.18.0

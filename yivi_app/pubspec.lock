@@ -1385,8 +1385,8 @@ packages:
     dependency: "direct dev"
     description:
       path: vcmrtd
-      ref: "32fc70cb5e9f3fefaae3a3eab4eea73319d28d53"
-      resolved-ref: "32fc70cb5e9f3fefaae3a3eab4eea73319d28d53"
+      ref: "v5.4.0"
+      resolved-ref: "8e48ed03fcab4a8f05e92e844273da44f18d4b9c"
       url: "https://github.com/privacybydesign/vcmrtd.git"
     source: git
     version: "2.0.0"
