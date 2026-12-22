@@ -3,9 +3,9 @@ import "package:mrz_parser/mrz_parser.dart";
 // The MRZ carries no error-correcting code, only check digits: a weighted sum mod 10
 // that detects misreads but cannot locate them. So nothing here changes a field to
 // make its check digit fit. A line gets its fillers recounted, which changes no
-// field; the number of a Dutch passport or ID card is read by the rules of its
-// format, before any check digit is looked at; and a reading is only accepted once
-// a second frame agrees with it.
+// field, and a reading is only accepted once a second frame agrees with it. What a
+// field can hold by the rules of its format, such as no letter O in the number of a
+// Dutch passport or ID card, is for the MRZ parser.
 
 /// Line length of a TD1 MRZ (ID card), which has three lines.
 const _td1LineLength = 30;
@@ -21,14 +21,6 @@ const minMrzLineLength = 25;
 
 /// How many characters a line may be off its MRZ length and still be repaired.
 const _maxLengthRepair = 3;
-
-/// ICAO 9303 document numbers are 9 characters.
-const _documentNumberLength = 9;
-
-/// The issuing state is characters 3 to 5 of the first line, in TD1 and in TD3.
-const _issuingStateStart = 2;
-
-const _netherlands = "NLD";
 
 /// How many lines an MRZ with lines of [lineLength] characters has.
 int mrzLineCount(int lineLength) => lineLength == _td1LineLength ? 3 : 2;
@@ -81,60 +73,6 @@ String fixMrzLineLength(String line, int length) {
   return line.substring(0, run.start) +
       "<" * newRunLength +
       line.substring(run.end);
-}
-
-/// Returns [lines] with every letter O in the document number read as the digit 0,
-/// when they are the MRZ of a Dutch passport or ID card.
-///
-/// The letter O is not used in the numbers of those documents
-/// (https://www.rijksoverheid.nl/onderwerpen/paspoort-en-identiteitskaart/vraag-en-antwoord/bevat-mijn-paspoortnummer-het-cijfer-0-of-de-letter-o),
-/// and the camera reads their 0 as an O in many frames. This follows from the format
-/// of the document and does not look at the check digit, which is still there to
-/// reject the result.
-///
-/// Only a document the Netherlands issued to one of its nationals is taken to be
-/// one: a passport or an ID card. A residence permit and a foreign document are left
-/// as read, since their numbers may have an O.
-List<String> readDutchDocumentNumber(List<String> lines) {
-  final int numberLine;
-  final int numberStart;
-  final int nationalityStart;
-  if (lines.length == mrzLineCount(_td1LineLength) &&
-      lines.every((l) => l.length == _td1LineLength)) {
-    // TD1 (ID card): the number is in the first line, the nationality in the second.
-    numberLine = 0;
-    numberStart = 5;
-    nationalityStart = 15;
-  } else if (lines.length == mrzLineCount(_td3LineLength) &&
-      lines.every((l) => l.length == _td3LineLength)) {
-    // TD3 (passport): both are in the second line.
-    numberLine = 1;
-    numberStart = 0;
-    nationalityStart = 10;
-  } else {
-    return lines;
-  }
-
-  final issuingState = lines[0].substring(
-    _issuingStateStart,
-    _issuingStateStart + _netherlands.length,
-  );
-  final nationality = lines[1].substring(
-    nationalityStart,
-    nationalityStart + _netherlands.length,
-  );
-  if (issuingState != _netherlands || nationality != _netherlands) return lines;
-
-  final line = lines[numberLine];
-  final numberEnd = numberStart + _documentNumberLength;
-  final number = line.substring(numberStart, numberEnd);
-  if (!number.contains("O")) return lines;
-
-  return [...lines]
-    ..[numberLine] =
-        line.substring(0, numberStart) +
-        number.replaceAll("O", "0") +
-        line.substring(numberEnd);
 }
 
 /// Accepts an MRZ reading only once two frames produced it.

@@ -746,8 +746,8 @@ packages:
     dependency: transitive
     description:
       path: "."
-      ref: "v3.0.0"
-      resolved-ref: "60707b97560fef5015a4e53c0a07354971a01b18"
+      ref: "0f293fcda23b1a7cd34114108045c763111e30d9"
+      resolved-ref: "0f293fcda23b1a7cd34114108045c763111e30d9"
       url: "https://github.com/privacybydesign/mrz_parser"
     source: git
     version: "2.0.1"
