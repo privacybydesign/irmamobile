@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The release builds of the delivery workflow only start when the build number in `pubspec.yaml` goes up, no longer on any change to the version line: the stores refuse a build number they have already seen
 - What a user writes in the feedback box of the review prompt arrives under User Feedback in Sentry, one item per message. It was sent as a plain message, which put it between the errors under Issues and, since 8.5.1, all in one issue ([#874](https://github.com/privacybydesign/irmamobile/issues/874))
 
+### Fixed
+- While an ID card or a residence permit was read, the NFC screen could swap the running read for one that had not started. The reader is kept per scanned document, and two readings of the same card never counted as equal, so the screen got a new reader whenever it was built again with the same details. Passports and driving licences were not affected
+
 ## [8.6.0] - 2026-12-15
 ### Changed
 - Upgrade irmago to v1.7.2. A credential signed with an issuer key that a scheme update gave the expiry date -1 is treated as revoked and no longer used in sessions, and the app reads its credentials again after every IRMA scheme update. gabi moves along with it and rejects malformed zero-knowledge proofs ([GHSA-9j2f-qcm7-fw2g](https://github.com/privacybydesign/gabi/security/advisories/GHSA-9j2f-qcm7-fw2g))
