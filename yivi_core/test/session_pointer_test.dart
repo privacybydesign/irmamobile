@@ -87,18 +87,14 @@ void main() {
       },
     );
 
-    test(
-      "av-vci:// is the same credential offer as openid-credential-offer://",
-      () {
-        const query =
-            'credential_offer={"credential_issuer":"https://issuer.example","credential_configuration_ids":["eu.europa.ec.eudi.age_verification_mdoc"]}';
-        final pointer =
-            Pointer.fromString("av-vci://?$query") as SessionPointer;
-        expect(pointer.protocol, Protocol.openid4vci);
-        expect(pointer.irmaqr, "issuing");
-        expect(pointer.u, "openid-credential-offer://?$query");
-      },
-    );
+    test("av-vci:// is a credential offer, passed on as it is", () {
+      const query =
+          'credential_offer={"credential_issuer":"https://issuer.example","credential_configuration_ids":["eu.europa.ec.eudi.age_verification_mdoc"]}';
+      final pointer = Pointer.fromString("av-vci://?$query") as SessionPointer;
+      expect(pointer.protocol, Protocol.openid4vci);
+      expect(pointer.irmaqr, "issuing");
+      expect(pointer.u, "av-vci://?$query");
+    });
 
     test("av-vci:// without an offer throws MissingPointer", () {
       expect(

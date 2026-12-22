@@ -8,7 +8,6 @@ import "package:flutter_svg/flutter_svg.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../package_name.dart";
-import "../../data/proof_of_age.dart";
 import "../../models/credential_events.dart";
 import "../../models/schemaless/schemaless_events.dart" as schemaless;
 import "../../providers/irma_repository_provider.dart";
@@ -320,16 +319,12 @@ class _CredentialsTypeList extends StatelessWidget {
               credentialId: c.credentialId,
               credentialName: c.name,
               issuerName: c.issuer.name,
-              credentialImageBase64: switch (proofOfAgeImage(
-                c.credentialId,
-                c.image,
-              )) {
-                final image? => Base64Image(
-                  base64: image.base64,
-                  mimeType: image.mimeType,
-                ),
-                null => null,
-              },
+              credentialImageBase64: c.image != null
+                  ? Base64Image(
+                      base64: c.image!.base64,
+                      mimeType: c.image!.mimeType,
+                    )
+                  : null,
               onTap: () => context.pushCredentialsDetailsScreen(
                 CredentialsDetailsRouteParams(credentialTypeId: c.credentialId),
               ),
@@ -450,16 +445,12 @@ class _ReorderableCredentialList extends ConsumerWidget {
                   credentialId: cred.credentialId,
                   credentialName: cred.name,
                   issuerName: cred.issuer.name,
-                  credentialImageBase64: switch (proofOfAgeImage(
-                    cred.credentialId,
-                    cred.image,
-                  )) {
-                    final image? => Base64Image(
-                      base64: image.base64,
-                      mimeType: image.mimeType,
-                    ),
-                    null => null,
-                  },
+                  credentialImageBase64: cred.image != null
+                      ? Base64Image(
+                          base64: cred.image!.base64,
+                          mimeType: cred.image!.mimeType,
+                        )
+                      : null,
                   onTap: () => context.pushCredentialsDetailsScreen(
                     CredentialsDetailsRouteParams(
                       credentialTypeId: cred.credentialId,

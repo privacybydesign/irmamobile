@@ -61,7 +61,11 @@ class YiviCredentialCardAttributeList extends StatelessWidget {
     var remaining = attributes;
     for (final renderer
         in renderers ?? attributeGroupRenderers[credentialId] ?? const []) {
-      final group = renderer.claim(remaining, compareTo: compareTo);
+      final group = renderer.claim(
+        remaining,
+        compareTo: compareTo,
+        disclosure: disclosure,
+      );
       if (group == null) continue;
       final claimedKeys = {
         for (final a in group.claimed) claimPathKey(a.claimPath),

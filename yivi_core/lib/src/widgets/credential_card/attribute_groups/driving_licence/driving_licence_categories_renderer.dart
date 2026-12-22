@@ -40,6 +40,7 @@ class DrivingLicenceCategoriesRenderer implements AttributeGroupRenderer {
   AttributeGroup? claim(
     List<schemaless.Attribute> available, {
     List<schemaless.Attribute>? compareTo,
+    bool disclosure = false,
   }) {
     final claimed = available.where((a) => _match(a) != null).toList();
     if (claimed.isEmpty) return null;

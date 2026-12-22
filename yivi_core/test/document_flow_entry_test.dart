@@ -44,7 +44,7 @@ CredentialStoreItem _item(String credentialId, String name) =>
         credentialId: credentialId,
         name: name,
         issuer: TrustedParty(
-          id: "issuer",
+          id: "pbdf.pbdf",
           name: "Issuer",
           url: null,
           parent: null,
@@ -71,7 +71,7 @@ final _store = [
       _item("pbdf.pbdf.residencepermit", "ResidencePermit"),
       _item("pbdf.pbdf.drivinglicence", "DrivingLicence"),
       _item("pbdf.sidn-pbdf.email", "Email"),
-      _item("pbdf.av.proofofage", "ProofOfAge"),
+      _item("eu.europa.ec.av.1", "ProofOfAge"),
     ],
   ),
 ];
@@ -225,9 +225,9 @@ void main() {
       await settle(tester);
 
       await tester.ensureVisible(
-        find.byKey(const Key("pbdf.av.proofofage_tile")),
+        find.byKey(const Key("eu.europa.ec.av.1_tile")),
       );
-      await tapCredential(tester, "pbdf.av.proofofage");
+      await tapCredential(tester, "eu.europa.ec.av.1");
 
       final sheet = find.byType(ProofOfAgeDocumentSheet);
       expect(sheet, findsOneWidget);

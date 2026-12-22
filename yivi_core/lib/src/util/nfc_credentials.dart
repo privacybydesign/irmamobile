@@ -1,5 +1,3 @@
-import "../data/proof_of_age.dart";
-
 /// Full credential IDs whose issuance requires reading a physical document over
 /// the device's onboard NFC chip (passport, ID card, residence permit, driving
 /// licence).
@@ -24,5 +22,4 @@ const Set<String> nfcRequiringCredentialIds = {
 
 /// Whether obtaining the credential with [credentialId] requires onboard NFC.
 bool credentialRequiresNfc(String credentialId) =>
-    nfcRequiringCredentialIds.contains(credentialId) ||
-    isProofOfAge(credentialId);
+    nfcRequiringCredentialIds.contains(credentialId);

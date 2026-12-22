@@ -18,9 +18,11 @@ class ProofOfAgeRenderer implements AttributeGroupRenderer {
   AttributeGroup? claim(
     List<schemaless.Attribute> available, {
     List<schemaless.Attribute>? compareTo,
+    bool disclosure = false,
   }) {
-    // Comparing against another credential needs every age on its own row.
-    if (compareTo != null) return null;
+    // Comparing against another credential needs every age on its own row, and
+    // sharing has to show each age that is shared.
+    if (compareTo != null || disclosure) return null;
 
     final claimed = <schemaless.Attribute>[];
     final reached = <int>[];

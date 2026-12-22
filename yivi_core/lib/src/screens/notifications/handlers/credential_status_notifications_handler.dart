@@ -2,7 +2,6 @@ import "package:collection/collection.dart";
 import "package:flutter/foundation.dart";
 
 import "../../../data/irma_repository.dart";
-import "../../../data/proof_of_age.dart";
 import "../../../models/schemaless/schemaless_events.dart" as schemaless;
 import "../../../widgets/credential_card/models/card_expiry_date.dart";
 import "../models/credential_status_notification.dart";
@@ -53,7 +52,7 @@ class CredentialStatusNotificationsHandler extends NotificationHandler {
           credentialTypeId: cred.credentialId,
           credentialName: cred.name,
           issuerName: cred.issuer.name,
-          logoImage: proofOfAgeImage(cred.credentialId, cred.image),
+          logoImage: cred.image,
         ),
       );
     }

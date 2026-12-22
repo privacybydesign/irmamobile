@@ -13,7 +13,6 @@ Future<void> handlePointer(
   BuildContext context,
   Pointer pointer, {
   bool pushReplacement = false,
-  String? transactionCode,
 }) async {
   try {
     await pointer.validate(irmaRepository: IrmaRepositoryProvider.of(context));
@@ -31,12 +30,7 @@ Future<void> handlePointer(
   }
 
   if (pointer is SessionPointer && context.mounted) {
-    _startSession(
-      context,
-      pointer,
-      pushReplacement: pushReplacement,
-      transactionCode: transactionCode,
-    );
+    _startSession(context, pointer, pushReplacement: pushReplacement);
   }
 }
 
@@ -48,14 +42,10 @@ void _startSession(
   BuildContext context,
   SessionPointer sessionPointer, {
   bool pushReplacement = false,
-  String? transactionCode,
 }) {
   final repo = IrmaRepositoryProvider.of(context);
 
   final sessionId = repo.allocateSessionId();
-  if (transactionCode != null) {
-    repo.setKnownTransactionCode(sessionId, transactionCode);
-  }
   // Any session active at this moment is "underlying" — ours does not exist on
   // the Go side yet, so we don't need to exclude it.
   final hasUnderlying = repo.hasActiveSessions();

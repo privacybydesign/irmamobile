@@ -420,9 +420,11 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
         }
         await handlePointer(
           navContext,
-          proofOfAgeSessionPointer(offer.openIdCredentialOfferUri),
+          proofOfAgeSessionPointer(
+            offer.openIdCredentialOfferUri,
+            offer.txCode,
+          ),
           pushReplacement: pushReplacement,
-          transactionCode: offer.txCode,
         );
         return;
       }

@@ -194,6 +194,8 @@ github.com/privacybydesign/gabi v0.0.0-20261214083003-66bd2e1cab70 h1:j0n1T+mxEN
 github.com/privacybydesign/gabi v0.0.0-20261214083003-66bd2e1cab70/go.mod h1:PFHj5uYgd7NW5o18K1TMuDGii6z1TKjOK1RY4/1c7v4=
 github.com/privacybydesign/irmago v1.7.2 h1:NTd4/FRyvb1+0cdFtdryg5PYCIhvyAA0VjkwlUzaY/k=
 github.com/privacybydesign/irmago v1.7.2/go.mod h1:iEhQGBkrzxpv8oqr+f47Dde8Z11zji4+watml0g4i9Q=
+github.com/privacybydesign/irmago v1.7.3-0.20261222102946-8558bfd3529d h1:mZEzKlm1bTldLGPUIy1qxkOJJWkothCQIsTQ9VBWFdo=
+github.com/privacybydesign/irmago v1.7.3-0.20261222102946-8558bfd3529d/go.mod h1:iEhQGBkrzxpv8oqr+f47Dde8Z11zji4+watml0g4i9Q=
 github.com/robfig/cron/v3 v3.0.1 h1:WdRxkvbJztn8LMz/QEvLN5sBU+xKpSqwwUO1Pjr4qDs=
 github.com/robfig/cron/v3 v3.0.1/go.mod h1:eQICP3HwyT7UooqI/z+Ov+PtYAWygg1TEWWzGIFLtro=
 github.com/rogpeppe/go-internal v1.6.1/go.mod h1:xXDCJY+GAPziupqXw64V24skbSoqbTEfhy4qGm1nDQc=

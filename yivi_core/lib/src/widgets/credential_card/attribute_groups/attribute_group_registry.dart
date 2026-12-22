@@ -1,3 +1,4 @@
+import "../../../data/proof_of_age.dart";
 import "attribute_group.dart";
 import "driving_licence/driving_licence_categories_renderer.dart";
 import "proof_of_age/proof_of_age_renderer.dart";
@@ -9,5 +10,5 @@ const Map<String, List<AttributeGroupRenderer>> attributeGroupRenderers = {
   "pbdf.pbdf.drivinglicence": [DrivingLicenceCategoriesRenderer()],
   "pbdf-staging.pbdf.drivinglicence": [DrivingLicenceCategoriesRenderer()],
   "irma-demo.pbdf.drivinglicence": [DrivingLicenceCategoriesRenderer()],
-  "eu.europa.ec.av.1": [ProofOfAgeRenderer()],
+  proofOfAgeId: [ProofOfAgeRenderer()],
 };

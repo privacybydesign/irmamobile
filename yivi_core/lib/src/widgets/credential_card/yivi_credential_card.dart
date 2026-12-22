@@ -2,7 +2,6 @@ import "package:flutter_i18n/flutter_i18n.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
-import "../../data/proof_of_age.dart";
 import "../../models/log_entry.dart";
 import "../../models/schemaless/credential_store.dart";
 import "../../models/schemaless/schemaless_events.dart";
@@ -87,16 +86,12 @@ class YiviCredentialCard extends ConsumerWidget {
          ),
          credentialName: credential.name,
          issuerName: credential.issuer.name,
-         image: switch (proofOfAgeImage(
-           credential.credentialId,
-           credential.image,
-         )) {
-           final image? => Base64Image(
-             base64: image.base64,
-             mimeType: image.mimeType,
-           ),
-           null => null,
-         },
+         image: credential.image != null
+             ? Base64Image(
+                 base64: credential.image!.base64,
+                 mimeType: credential.image!.mimeType,
+               )
+             : null,
          attributes: credential.attributes,
          status: CredentialCardStatus(
            expiryDateUnix: credential.expiryDate,
@@ -135,16 +130,12 @@ class YiviCredentialCard extends ConsumerWidget {
          credentialName: instance.name,
          issuerName: instance.issuer.name,
          imagePath: instance.imagePath,
-         image: switch (proofOfAgeImage(
-           instance.credentialId,
-           instance.image,
-         )) {
-           final image? => Base64Image(
-             base64: image.base64,
-             mimeType: image.mimeType,
-           ),
-           null => null,
-         },
+         image: instance.image != null
+             ? Base64Image(
+                 base64: instance.image!.base64,
+                 mimeType: instance.image!.mimeType,
+               )
+             : null,
          attributes: instance.attributes,
          status: CredentialCardStatus(
            expiryDateUnix: instance.expiryDate,
@@ -181,16 +172,12 @@ class YiviCredentialCard extends ConsumerWidget {
          namespaced: descriptor.format == CredentialFormat.msoMdoc,
          credentialName: descriptor.name,
          issuerName: descriptor.issuer.name,
-         image: switch (proofOfAgeImage(
-           descriptor.credentialId,
-           descriptor.image,
-         )) {
-           final image? => Base64Image(
-             base64: image.base64,
-             mimeType: image.mimeType,
-           ),
-           null => null,
-         },
+         image: descriptor.image != null
+             ? Base64Image(
+                 base64: descriptor.image!.base64,
+                 mimeType: descriptor.image!.mimeType,
+               )
+             : null,
          attributes: descriptor.attributes
              .where(
                (a) =>
@@ -251,16 +238,12 @@ class YiviCredentialCard extends ConsumerWidget {
          namespaced: descriptor.format == CredentialFormat.msoMdoc,
          credentialName: descriptor.name,
          issuerName: descriptor.issuer.name,
-         image: switch (proofOfAgeImage(
-           descriptor.credentialId,
-           descriptor.image,
-         )) {
-           final image? => Base64Image(
-             base64: image.base64,
-             mimeType: image.mimeType,
-           ),
-           null => null,
-         },
+         image: descriptor.image != null
+             ? Base64Image(
+                 base64: descriptor.image!.base64,
+                 mimeType: descriptor.image!.mimeType,
+               )
+             : null,
          attributes: descriptor.attributes,
          status: CredentialCardStatus(
            revoked: false,
@@ -296,16 +279,12 @@ class YiviCredentialCard extends ConsumerWidget {
          namespaced: logCredential.formats.contains(CredentialFormat.msoMdoc),
          credentialName: logCredential.name,
          issuerName: logCredential.issuer.name,
-         image: switch (proofOfAgeImage(
-           logCredential.credentialId,
-           logCredential.image,
-         )) {
-           final image? => Base64Image(
-             base64: image.base64,
-             mimeType: image.mimeType,
-           ),
-           null => null,
-         },
+         image: logCredential.image != null
+             ? Base64Image(
+                 base64: logCredential.image!.base64,
+                 mimeType: logCredential.image!.mimeType,
+               )
+             : null,
          attributes: logCredential.attributes,
          status: CredentialCardStatus(
            revoked: logCredential.revoked,

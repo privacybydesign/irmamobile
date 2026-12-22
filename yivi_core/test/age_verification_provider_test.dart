@@ -8,14 +8,15 @@ import "package:yivi_core/src/models/schemaless/credential_store.dart";
 import "package:yivi_core/src/models/schemaless/schemaless_events.dart";
 import "package:yivi_core/src/providers/age_verification_provider.dart";
 import "package:yivi_core/src/providers/preferences_provider.dart";
+import "package:yivi_core/src/providers/proof_of_age_logos_provider.dart";
 import "package:yivi_core/src/providers/schemaless_credential_store_provider.dart";
 
 const _issuer = "https://passport-issuer.yivi.app";
 
-final _passport = CredentialStoreItem(
+CredentialStoreItem _item(String credentialId) => CredentialStoreItem(
   credential: CredentialDescriptor(
-    credentialId: "pbdf.pbdf.passport",
-    name: "Passport",
+    credentialId: credentialId,
+    name: credentialId,
     issuer: TrustedParty(
       id: "pbdf.pbdf",
       name: "Yivi",
@@ -31,11 +32,11 @@ final _passport = CredentialStoreItem(
 );
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-  SharedPreferences.setMockInitialValues({});
-
   late http.Response Function() answer;
   late ProviderContainer container;
+
+  TestWidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences.setMockInitialValues({});
 
   setUp(() async {
     final preferences = await IrmaPreferences.fromInstance(
@@ -44,10 +45,11 @@ void main() {
     );
     container = ProviderContainer(
       overrides: [
-        preferencesProvider.overrideWithValue(preferences),
         schemeCredentialStoreProvider.overrideWith(
-          (ref) => Stream.value([_passport]),
+          (ref) => Stream.value([_item("pbdf.pbdf.passport")]),
         ),
+        proofOfAgeLogosProvider.overrideWith((ref) => const {}),
+        preferencesProvider.overrideWithValue(preferences),
         ageVerificationClientProvider.overrideWithValue(
           MockClient((_) async => answer()),
         ),
@@ -77,7 +79,7 @@ void main() {
     "the store holds proof of age when the passport issuer has it on",
     () async {
       answer = on;
-      expect(await openStore(), ["pbdf.pbdf.passport", "pbdf.av.proofofage"]);
+      expect(await openStore(), ["pbdf.pbdf.passport", "eu.europa.ec.av.1"]);
     },
   );
 
@@ -105,6 +107,6 @@ void main() {
     answer = on;
     await openStore();
     answer = failed;
-    expect(await openStore(), ["pbdf.pbdf.passport", "pbdf.av.proofofage"]);
+    expect(await openStore(), ["pbdf.pbdf.passport", "eu.europa.ec.av.1"]);
   });
 }

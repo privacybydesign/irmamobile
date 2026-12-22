@@ -60,6 +60,7 @@ class _FakeRenderer implements AttributeGroupRenderer {
   AttributeGroup? claim(
     List<schemaless.Attribute> available, {
     List<schemaless.Attribute>? compareTo,
+    bool disclosure = false,
   }) {
     seen.add([for (final a in available) a.claimPath.first as String]);
     final claimed = available

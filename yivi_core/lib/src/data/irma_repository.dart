@@ -602,16 +602,6 @@ class IrmaRepository {
   /// emitted the first session state.
   int allocateSessionId() => ++_nextSessionId;
 
-  // One-time codes the app already knows for an OpenID4VCI session, so the
-  // session screen grants with them instead of asking the user.
-  final Map<int, String> _knownTransactionCodes = {};
-
-  void setKnownTransactionCode(int sessionId, String code) =>
-      _knownTransactionCodes[sessionId] = code;
-
-  String? takeKnownTransactionCode(int sessionId) =>
-      _knownTransactionCodes.remove(sessionId);
-
   bool hasActiveSessions({int? excludeSessionId}) {
     return _sessionRepository.hasActiveSessions(
       excludeSessionId: excludeSessionId,

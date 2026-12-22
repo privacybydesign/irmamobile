@@ -11,6 +11,7 @@ import "embedded_issuance_flows/email_issuance_test.dart"
     as email_issuance_test;
 import "embedded_issuance_flows/id_card_test.dart" as id_card_test;
 import "embedded_issuance_flows/passport_test.dart" as passport_test;
+import "embedded_issuance_flows/proof_of_age_test.dart" as proof_of_age_test;
 import "embedded_issuance_flows/sms_issuance_test.dart" as sms_issuance_test;
 import "enroll_test.dart" as enroll_test;
 import "eudi_disclosure_sessions/eudi_disclosure_sessions_test_all.dart"
@@ -71,6 +72,7 @@ void main() {
   // issue_wizard_test.main();
   notifications_test.main();
   passport_test.main();
+  proof_of_age_test.main();
   driving_licence_test.main();
   id_card_test.main();
   sms_issuance_test.main();

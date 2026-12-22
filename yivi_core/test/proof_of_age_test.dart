@@ -1,6 +1,6 @@
 import "dart:convert";
+import "dart:io";
 
-import "package:flutter/services.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:http/http.dart" as http;
 import "package:http/testing.dart";
@@ -8,11 +8,11 @@ import "package:yivi_core/src/data/proof_of_age.dart";
 import "package:yivi_core/src/models/protocol.dart";
 import "package:yivi_core/src/models/schemaless/credential_store.dart";
 import "package:yivi_core/src/models/schemaless/schemaless_events.dart";
-import "package:yivi_core/src/models/session.dart";
-import "package:yivi_core/src/util/nfc_credentials.dart";
+import "package:yivi_core/src/providers/age_verification_provider.dart";
+import "package:yivi_core/src/providers/proof_of_age_logos_provider.dart";
 
-final _issuer = TrustedParty(
-  id: "pbdf.pbdf",
+TrustedParty _issuer(String scheme) => TrustedParty(
+  id: "$scheme.pbdf",
   name: "Yivi",
   url: null,
   parent: null,
@@ -27,7 +27,7 @@ CredentialStoreItem _item(String credentialId, {String? issueURL}) =>
       credential: CredentialDescriptor(
         credentialId: credentialId,
         name: credentialId,
-        issuer: _issuer,
+        issuer: _issuer(credentialId.split(".").first),
         category: "Personal data",
         attributes: const [],
         issueURL: issueURL,
@@ -36,156 +36,103 @@ CredentialStoreItem _item(String credentialId, {String? issueURL}) =>
     );
 
 void main() {
-  setUpAll(() async {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    await loadProofOfAgeIcon(rootBundle);
-  });
-
-  test("adds proof of age right after each passport, with its issuer", () {
-    final items = withProofOfAge(
-      [
-        _item("pbdf.pbdf.email"),
-        _item(
-          "pbdf.pbdf.passport",
-          issueURL: "https://passport-issuer.yivi.app/",
-        ),
-        _item(
-          "pbdf-staging.pbdf.passport",
-          issueURL: "https://passport-issuer.staging.yivi.app/",
-        ),
-      ],
-      "en",
-      ageVerificationOn: {_production, _staging},
-    );
-
-    expect(items.map((i) => i.credential.credentialId), [
-      "pbdf.pbdf.email",
-      "pbdf.pbdf.passport",
-      "pbdf.av.proofofage",
-      "pbdf-staging.pbdf.passport",
-      "pbdf-staging.av.proofofage",
-    ]);
-    final staging = items.last.credential;
-    expect(staging.name, "Proof of age");
-    expect(staging.issueURL, "https://passport-issuer.staging.yivi.app/");
-    expect(staging.issuer.id, "pbdf.pbdf");
-    expect(staging.attributes.single.claimPath, [
-      "eu.europa.ec.av.1",
-      "age_over_18",
-    ]);
-  });
-
-  test("shows its own icon, not the passport's", () {
-    final items = withProofOfAge(
-      [_item("pbdf.pbdf.passport", issueURL: "$_production/")],
-      "en",
-      ageVerificationOn: {_production},
-    );
-    final image = items.last.credential.image!;
-    expect(image.mimeType, "image/svg+xml");
-    expect(utf8.decode(base64Decode(image.base64)), startsWith("<svg"));
-  });
-
-  test(
-    "gives the issued age verification mdoc the icon, whatever it came with",
-    () {
-      final issuerLogo = LogoImage(base64: "abc", mimeType: "image/png");
-      expect(
-        proofOfAgeImage("eu.europa.ec.av.1", issuerLogo)!.mimeType,
-        "image/svg+xml",
-      );
-      expect(
-        proofOfAgeImage("eu.europa.ec.av.1", null)!.mimeType,
-        "image/svg+xml",
-      );
-      expect(
-        proofOfAgeImage("pbdf.pbdf.passport", issuerLogo),
-        same(issuerLogo),
-      );
-      expect(proofOfAgeImage("pbdf.pbdf.passport", null), isNull);
-    },
-  );
-
   test("opens the offer as a session the app started itself", () {
     const offer =
         'openid-credential-offer://?credential_offer={"credential_issuer":"https://issuer.example","credential_configuration_ids":["eu.europa.ec.eudi.age_verification_mdoc"]}';
-    final pointer = proofOfAgeSessionPointer(offer) as SessionPointer;
+    final pointer = proofOfAgeSessionPointer(offer, "123456");
     expect(pointer.protocol, Protocol.openid4vci);
     expect(
       pointer.continueOnSecondDevice,
       isTrue,
       reason: "like the passport session, so it ends on the success screen",
     );
+    expect(pointer.toJson()["transaction_code"], "123456");
   });
 
-  test("names it in the app language", () {
-    final items = withProofOfAge(
-      [_item("pbdf.pbdf.passport", issueURL: "$_production/")],
-      "nl",
-      ageVerificationOn: {_production},
-    );
-    expect(items.last.credential.name, "Leeftijdsbewijs");
-  });
+  final passports = [
+    _item("pbdf.pbdf.email"),
+    _item("pbdf.pbdf.passport", issueURL: "$_production/en"),
+    _item("pbdf-staging.pbdf.passport", issueURL: "$_staging/en"),
+    _item("pbdf-staging.pbdf.idcard", issueURL: "$_staging/en"),
+    _item("pbdf-staging.pbdf.drivinglicence", issueURL: "$_staging/en"),
+  ];
 
-  test("adds nothing without a passport to read it from", () {
-    final items = withProofOfAge(
-      [_item("pbdf.pbdf.email")],
+  List<CredentialDescriptor> proofsOfAge({
+    required Set<String> on,
+    Map<String, LogoImage?> logos = const {},
+  }) => [
+    for (final item in withProofOfAge(
+      passports,
       "en",
-      ageVerificationOn: {_production},
-    );
-    expect(items, hasLength(1));
+      ageVerificationOn: on,
+      logos: logos,
+    ))
+      if (isProofOfAge(item.credential.credentialId)) item.credential,
+  ];
+
+  test("adds proof of age for each passport issuer that has it on", () {
+    expect(proofsOfAge(on: {_production, _staging}).map(schemeOf), [
+      "pbdf",
+      "pbdf-staging",
+    ]);
+    expect(proofsOfAge(on: {_staging}).map(schemeOf), ["pbdf-staging"]);
+    expect(proofsOfAge(on: {}), isEmpty);
   });
 
-  test("goes straight to the document scan, like the passport", () {
-    expect(isProofOfAge("pbdf-staging.av.proofofage"), isTrue);
-    expect(isProofOfAge("pbdf-staging.pbdf.passport"), isFalse);
-    expect(credentialRequiresNfc("pbdf-staging.av.proofofage"), isTrue);
+  test("is named in the app language, in English for any other", () {
+    String nameIn(String language) =>
+        withProofOfAge(
+              passports,
+              language,
+              ageVerificationOn: {_production},
+              logos: const {},
+            )
+            .singleWhere((i) => isProofOfAge(i.credential.credentialId))
+            .credential
+            .name;
+
+    expect(nameIn("en"), "Proof of age");
+    expect(nameIn("nl"), "Leeftijdsbewijs");
+    expect(nameIn("de"), "Altersnachweis");
+    expect(nameIn("fr"), "Preuve d'âge");
+    expect(nameIn("es"), "Proof of age");
+  });
+
+  test("shows the logo of its own scheme", () {
+    final logo = LogoImage(base64: "abc", mimeType: "image/png");
+    final [production, staging] = proofsOfAge(
+      on: {_production, _staging},
+      logos: {"pbdf": null, "pbdf-staging": logo},
+    );
+    expect(production.image, isNull);
+    expect(staging.image, same(logo));
   });
 
   test("offers the documents it can be read from, of its own environment", () {
-    final store = [
-      _item("pbdf.pbdf.passport"),
-      _item("pbdf-staging.pbdf.drivinglicence"),
-      _item("pbdf-staging.pbdf.residencepermit"),
-      _item("pbdf-staging.pbdf.passport"),
-      _item("pbdf-staging.pbdf.idcard"),
-      _item("pbdf-staging.pbdf.email"),
-    ];
     expect(
       proofOfAgeDocuments(
-        store,
-        "pbdf-staging.av.proofofage",
+        passports,
+        proofsOfAge(on: {_staging}).single,
       ).map((d) => d.credentialId),
       ["pbdf-staging.pbdf.passport", "pbdf-staging.pbdf.idcard"],
     );
   });
 
-  group("age verification switched off at the passport issuer", () {
-    final store = [
-      _item("pbdf.pbdf.passport", issueURL: "$_production/"),
-      _item("pbdf-staging.pbdf.passport", issueURL: "$_staging/"),
-    ];
+  test("reads the logo from the scheme", () async {
+    final schemes = Directory.systemTemp.createTempSync();
+    addTearDown(() => schemes.deleteSync(recursive: true));
+    File("${schemes.path}/pbdf-staging/pbdf/Issues/ageVerification/logo.png")
+      ..createSync(recursive: true)
+      ..writeAsBytesSync([1, 2, 3]);
 
-    test("leaves proof of age out where it is off", () {
-      final items = withProofOfAge(
-        store,
-        "en",
-        ageVerificationOn: {_production},
-      );
-      expect(items.map((i) => i.credential.credentialId), [
-        "pbdf.pbdf.passport",
-        "pbdf.av.proofofage",
-        "pbdf-staging.pbdf.passport",
-      ]);
-    });
+    final logo = await readProofOfAgeLogo(schemes.path, "pbdf-staging");
+    expect(base64Decode(logo!.base64), [1, 2, 3]);
+    expect(await readProofOfAgeLogo(schemes.path, "pbdf"), isNull);
+  });
 
-    test("leaves it out while nothing is known yet", () {
-      final items = withProofOfAge(store, "en", ageVerificationOn: {});
-      expect(
-        items.where((i) => isProofOfAge(i.credential.credentialId)),
-        isEmpty,
-      );
-    });
+  test("asks the passport issuers only", () {
+    expect(passportIssuers(passports), {_production, _staging});
+    expect(passportIssuers([passports.first]), isEmpty);
   });
 
   test("finds the passport issuer from the passport's issue URL", () {

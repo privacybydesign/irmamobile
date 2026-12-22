@@ -52,6 +52,7 @@ Future<void> _pumpList(
   AgeDisplay ageDisplay = AgeDisplay.collapsed,
   List<schemaless.Attribute>? compareTo,
   String? credentialId,
+  bool disclosure = false,
 }) async {
   await _pump(
     tester,
@@ -60,6 +61,7 @@ Future<void> _pumpList(
       ageDisplay: ageDisplay,
       compareTo: compareTo,
       credentialId: credentialId,
+      disclosure: disclosure,
       namespaced: credentialId != null,
     ),
   );
@@ -341,6 +343,18 @@ void main() {
 
       expect(find.text("Age over 18"), findsOneWidget);
       expect(find.text("Age over 21"), findsOneWidget);
+    });
+
+    testWidgets("sharing shows every age that is shared", (tester) async {
+      await _pumpList(
+        tester,
+        [ageOver(18, true), ageOver(65, false)],
+        credentialId: "eu.europa.ec.av.1",
+        disclosure: true,
+      );
+
+      expect(find.text("Age over 18"), findsOneWidget);
+      expect(find.text("Age over 65"), findsOneWidget);
     });
 
     testWidgets("IRMA ages keep their own row", (tester) async {

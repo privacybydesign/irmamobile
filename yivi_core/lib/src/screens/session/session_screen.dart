@@ -177,11 +177,10 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
       final session = next.value;
       if (session == null || _autoTriggeredForOpenID4VCI) return;
 
-      if (session.status != SessionStatus.requestPreAuthorizedCode) return;
-      final knownCode = _repo.takeKnownTransactionCode(widget.sessionId);
-      if (session.transactionCodeParameters == null || knownCode != null) {
+      if (session.status == SessionStatus.requestPreAuthorizedCode &&
+          session.transactionCodeParameters == null) {
         _autoTriggeredForOpenID4VCI = true;
-        _grantPreAuthorizedCode(session, transactionCode: knownCode);
+        _grantPreAuthorizedCode(session, transactionCode: null);
       }
     });
 

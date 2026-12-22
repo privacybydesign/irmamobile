@@ -45,32 +45,10 @@ import "helpers/helpers.dart";
 import "irma_binding.dart";
 import "util.dart";
 
-/// The `boolean_yes` / `boolean_no` translations the card renders booleans
-/// through (`yivi_core/assets/locales/{en,nl}.json`).
-const _yesEn = "Yes";
-const _noEn = "No";
-const _yesNl = "Ja";
-
-/// The age card as the wallet renders Jane Doe's default thresholds. The
-/// issuer adds no elements of its own to an age-verification mdoc (the AV
-/// profile forbids any other attribute), so this is the complete, ordered row
-/// list: metadata order puts the mandatory `age_over_18` first, then the
-/// optional thresholds ascending.
-final List<AttrRow> _avDefaultExpectedAttributes = [
-  (avLabel(18), _yesEn),
-  (avLabel(13), _yesEn),
-  (avLabel(15), _yesEn),
-  (avLabel(16), _yesEn),
-  (avLabel(21), _yesEn),
-  (avLabel(23), _yesEn),
-  (avLabel(25), _yesEn),
-  (avLabel(27), _yesEn),
-  (avLabel(28), _yesEn),
-  (avLabel(40), _noEn),
-  (avLabel(60), _noEn),
-  (avLabel(65), _noEn),
-  (avLabel(67), _noEn),
-];
+/// The one row the age card shows for Jane Doe's default thresholds: the highest
+/// age reached.
+const _avDefaultAgeEn = "28 or older";
+const _avDefaultAgeNl = "28 jaar of ouder";
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -183,8 +161,8 @@ Future<void> testIssueAvMdocHappyPath(
     find.byType(YiviCredentialCard).first,
     credentialName: avCredentialName,
     isExpired: false,
-    attributes: _avDefaultExpectedAttributes,
   );
+  _expectAge(_avDefaultAgeEn);
   await _scrollToAndTapPrimaryButton(tester);
 
   await tester.waitFor(find.byType(IssuanceSuccessScreen));
@@ -202,8 +180,8 @@ Future<void> testIssueAvMdocHappyPath(
     instancesRemaining: mdocBatchSize,
     isExpired: false,
     expectReobtainButton: false,
-    attributes: _avDefaultExpectedAttributes,
   );
+  _expectAge(_avDefaultAgeEn);
 }
 
 /// Test 2: a wrong transaction code keeps the user on the tx_code screen with
@@ -285,8 +263,8 @@ Future<void> testReissueSameAvMdocKeepsOneCard(
     credentialName: avCredentialName,
     issuerName: eudiIssuerDisplayName,
     instancesRemaining: mdocBatchSize,
-    attributes: _avDefaultExpectedAttributes,
   );
+  _expectAge(_avDefaultAgeEn);
 
   // The details screen is a pushed route, and the shell's nav bar behind it is
   // parallaxed off-screen, so pop back to the data tab before the activity tab
@@ -337,8 +315,8 @@ Future<void> testDeleteAvMdoc(
     find.byType(YiviCredentialCard).first,
     credentialName: avCredentialName,
     issuerName: eudiIssuerDisplayName,
-    attributes: _avDefaultExpectedAttributes,
   );
+  _expectAge(_avDefaultAgeEn);
 }
 
 /// Test 6: the activity log entry for an issuance names the issuer and lists
@@ -359,8 +337,8 @@ Future<void> testActivityLogAfterIssuance(
     credentialName: avCredentialName,
     issuerName: eudiIssuerDisplayName,
     isExpired: false,
-    attributes: _avDefaultExpectedAttributes,
   );
+  _expectAge(_avDefaultAgeEn);
 }
 
 // =============================================================================
@@ -488,9 +466,8 @@ Future<void> testIssueMdlPortraitAndPrivileges(
 // =============================================================================
 
 /// Test 9: the issuer publishes English only, so after switching the app to
-/// Dutch the age card keeps its English name and labels (irmago falls back to
-/// the published language) while the app's own strings, such as the boolean
-/// values, follow the app language. Nothing renders blank.
+/// Dutch the age card keeps its English name (irmago falls back to the published
+/// language) while the app's own age text follows the app language.
 Future<void> testDutchAppLanguageKeepsEnglishLabels(
   WidgetTester tester,
   IntegrationTestIrmaBinding irmaBinding,
@@ -533,13 +510,8 @@ Future<void> testDutchAppLanguageKeepsEnglishLabels(
     find.descendant(of: card, matching: find.text(avCredentialName)),
     findsOneWidget,
   );
-  expect(
-    find.descendant(of: card, matching: find.text(avLabel(18))),
-    findsOneWidget,
-  );
-  // The app's own translation of the boolean value follows the app language.
-  _expectAttributeRow(tester, card, avLabel(18), _yesNl);
-  expect(find.descendant(of: card, matching: find.text(_yesEn)), findsNothing);
+  // The app's own age text follows the app language.
+  _expectAge(_avDefaultAgeNl);
 }
 
 /// Test 10: the data-tab search finds the age mdoc by credential name and by
@@ -622,6 +594,16 @@ Future<void> _navigateToLatestActivity(WidgetTester tester) async {
     find.byType(ActivityCard, skipOffstage: false).at(0),
   );
   expect(find.byType(ActivityDetailsScreen), findsOneWidget);
+}
+
+/// Asserts that the age card shows [age] and no row per threshold.
+void _expectAge(String age) {
+  final card = find.byType(YiviCredentialCard).first;
+  expect(find.descendant(of: card, matching: find.text(age)), findsOneWidget);
+  expect(
+    find.descendant(of: card, matching: find.text(avLabel(18))),
+    findsNothing,
+  );
 }
 
 /// Asserts that the card's attribute list renders a row labelled [label]

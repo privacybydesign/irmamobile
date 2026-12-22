@@ -2,7 +2,6 @@ import "package:flutter_i18n/flutter_i18n.dart";
 import "package:intl/intl.dart";
 import "package:material_ui/material_ui.dart";
 
-import "../../../data/proof_of_age.dart";
 import "../../../models/log_entry.dart";
 import "../../../theme/theme.dart";
 import "../../../util/navigation.dart";
@@ -44,16 +43,12 @@ class ActivityCard extends StatelessWidget {
         translationParams: {"issuerName": title, "date": localizedTimeStamp},
       );
 
-      logoImage = switch (proofOfAgeImage(
-        firstCred.credentialId,
-        firstCred.image,
-      )) {
-        final image? => Base64Image(
-          base64: image.base64,
-          mimeType: image.mimeType,
-        ),
-        null => null,
-      };
+      logoImage = firstCred.image != null
+          ? Base64Image(
+              base64: firstCred.image!.base64,
+              mimeType: firstCred.image!.mimeType,
+            )
+          : null;
     } else {
       if (logEntry.type == LogType.issuance) {
         final serverName = logEntry.issuanceLog!.issuer?.name ?? "";

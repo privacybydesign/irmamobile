@@ -10,6 +10,7 @@ import "../util/language.dart";
 import "age_verification_provider.dart";
 import "irma_repository_provider.dart";
 import "preferences_provider.dart";
+import "proof_of_age_logos_provider.dart";
 
 /// The credentials the schemes list, as irmago sends them.
 final schemeCredentialStoreProvider =
@@ -38,9 +39,10 @@ final credentialStoreProvider =
     StreamProvider.autoDispose<List<CredentialStoreItem>>((ref) async* {
       ref.watch(_ageVerificationRefreshProvider);
       final ageVerificationOn = ref.watch(ageVerificationProvider);
-      final items = await ref.watch(schemeCredentialStoreProvider.future);
+      // The list does not wait for the logos.
+      final logos = ref.watch(proofOfAgeLogosProvider).value ?? const {};
       yield withProofOfAge(
-        items,
+        await ref.watch(schemeCredentialStoreProvider.future),
         effectiveAppLanguage(
           preferredLanguageCode: ref
               .read(preferencesProvider)
@@ -48,6 +50,7 @@ final credentialStoreProvider =
           systemLocale: WidgetsBinding.instance.platformDispatcher.locale,
         ),
         ageVerificationOn: ageVerificationOn,
+        logos: logos,
       );
     });
 
@@ -131,7 +134,7 @@ final groupedCredentialStoreProvider =
 /// attribute index names its staging and demo schemes `pbdf-staging` and
 /// `irma-demo`.
 CredentialStoreSource _sourceOf(CredentialStoreItem item) {
-  final scheme = item.credential.credentialId.split(".").first;
+  final scheme = schemeOf(item.credential);
   if (scheme.endsWith("-staging")) return CredentialStoreSource.staging;
   if (scheme.endsWith("-demo")) return CredentialStoreSource.demo;
   return CredentialStoreSource.production;

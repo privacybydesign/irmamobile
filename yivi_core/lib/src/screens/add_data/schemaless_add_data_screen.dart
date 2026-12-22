@@ -56,13 +56,13 @@ class SchemalessAddDataScreen extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     List<CredentialStoreItem> store,
-    String proofOfAgeId,
+    CredentialDescriptor proofOfAge,
   ) => showYiviBottomSheet(
     context: context,
     titleKey: "data.add.proof_of_age.choose_document",
     centerTitle: true,
     child: ProofOfAgeDocumentSheet(
-      documents: proofOfAgeDocuments(store, proofOfAgeId),
+      documents: proofOfAgeDocuments(store, proofOfAge),
       onChosen: (document) {
         Navigator.of(context).pop();
         _addDocument(context, ref, document, proofOfAge: true);
@@ -130,9 +130,10 @@ class SchemalessAddDataScreen extends ConsumerWidget {
                                 () {
                                   final nfcBlocked =
                                       !nfcAvailable &&
-                                      credentialRequiresNfc(
-                                        credential.credentialId,
-                                      );
+                                      (isProofOfAge(credential.credentialId) ||
+                                          credentialRequiresNfc(
+                                            credential.credentialId,
+                                          ));
                                   return SchemalessYiviCredentialTypeCard(
                                     credentialImageBase64:
                                         credential.image != null
@@ -164,7 +165,7 @@ class SchemalessAddDataScreen extends ConsumerWidget {
                                               for (final section in value)
                                                 ...section.items,
                                             ],
-                                            credential.credentialId,
+                                            credential,
                                           )
                                         // A document goes straight to the
                                         // camera, without the details page.
