@@ -62,12 +62,11 @@ class BiometricService {
   /// [localizedReason] is shown in the OS prompt.
   Future<bool> authenticate({required String localizedReason}) async {
     final auth = _ref.read(localAuthProvider);
-    // The OS biometric prompt makes the app resign-active. On iOS that fires
-    // the privacy-screen blur, which then covers the whole screen for the full
-    // duration of the Face ID scan (it's only removed once the app becomes
-    // active again) — making Face ID look slow behind a lingering blur. Hold
-    // the privacy screen back for the prompt; leaving the app while it is up
-    // still blurs. See PrivacyScreenPlugin.swift.
+    // The OS biometric prompt makes the app resign-active. On iOS that puts
+    // up the privacy screen, whose eye and logo make no sense over a Face ID
+    // scan. So for the prompt it is a plain blur. It cannot be held back
+    // altogether, nor taken away before the app is active again: see
+    // PrivacyScreen.suspendDuring.
     // The try wraps the suspension too, not just the prompt: suspendDuring makes
     // its own channel calls, and a throw from those must not escape a method
     // whose contract is to report success as a bool.
@@ -78,6 +77,7 @@ class BiometricService {
           biometricOnly: true,
           persistAcrossBackgrounding: true, // was stickyAuth in local_auth <3
         ),
+        plainBlur: true,
       );
     } catch (_) {
       return false;

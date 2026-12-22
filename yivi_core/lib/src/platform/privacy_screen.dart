@@ -80,11 +80,19 @@ class PrivacyScreen {
     }
   }
 
-  /// Runs [action] with the privacy screen held back, for flows that put system
-  /// UI on top of the app: the iOS NFC reader sheet and the OS biometric
-  /// prompt. Both resign the app active without backgrounding it, and the app
-  /// stays resigned until they close, so the blur would otherwise sit over the
-  /// whole scan. Leaving the app during [action] still blurs, and the user's
+  /// Runs [action], a flow that puts system UI on top of the app: the iOS NFC
+  /// reader sheet or the OS biometric prompt. Both resign the app active
+  /// without backgrounding it, and the app stays resigned until they close,
+  /// so the privacy screen would otherwise sit over the whole scan.
+  ///
+  /// By default the privacy screen is held back for [action] (the NFC read:
+  /// its animation stays in view). With [plainBlur] it is replaced by a blur
+  /// without the eye and the logo, until the app is active again (the
+  /// biometric prompt). The prompt cannot have the blur held back: on
+  /// iOS 27 the App Switcher then showed the live app once after it, see
+  /// `plainCount` in PrivacyScreenPlugin.swift.
+  ///
+  /// Leaving the app during [action] still covers it, and the user's
   /// screenshot preference is untouched either way — unlike
   /// [disablePrivacyScreen], which switches the privacy screen off outright.
   ///
@@ -92,18 +100,21 @@ class PrivacyScreen {
   /// They survive the app being backgrounded, because the system UI they cover
   /// does too: a biometric prompt started with `persistAcrossBackgrounding` is
   /// re-presented when the app becomes active again, with this call still
-  /// pending, so dropping the suspension on the way out would blur that second
-  /// prompt. The price is that a suspension which never made it back holds the
-  /// resign-active blur for the rest of the process. Only a debug hot restart
-  /// gets there, since the native count is static and a killed isolate takes
-  /// the process with it, and the cover that hides the app in the background
-  /// is added whatever the count says, so it is never the one at stake.
-  static Future<T> suspendDuring<T>(Future<T> Function() action) async {
-    await _channel.invokeMethod("suspendPrivacyScreen");
+  /// pending. The price is that a suspension which never made it back holds
+  /// the resign-active blur for the rest of the process. Only a debug hot
+  /// restart gets there, since the native count is static and a killed isolate
+  /// takes the process with it, and the cover that hides the app in the
+  /// background is added whatever the count says, so it is never the one at
+  /// stake.
+  static Future<T> suspendDuring<T>(
+    Future<T> Function() action, {
+    bool plainBlur = false,
+  }) async {
+    await _channel.invokeMethod("suspendPrivacyScreen", plainBlur);
     try {
       return await action();
     } finally {
-      await _channel.invokeMethod("resumePrivacyScreen");
+      await _channel.invokeMethod("resumePrivacyScreen", plainBlur);
     }
   }
 }

@@ -7,13 +7,10 @@ public class PrivacyScreenPlugin: NSObject, FlutterPlugin {
 
     static var enabled = true
 
-    /// The overlay currently on screen, if there is one. Kept instead of looked
-    /// up again on removal: `keyWindow` is deprecated and resolves to whichever
-    /// window happens to be key across all connected scenes, so adding to one
-    /// view hierarchy and searching another would strand the blur on screen for
-    /// the rest of the process. Weak, so it drops to nil by itself once the view
-    /// is removed or its hierarchy is torn down.
-    private static weak var blurView: UIVisualEffectView?
+    /// The window of the blur currently on screen, if there is one: a window
+    /// of its own above the app's, as the capture cover has. Kept, so the one
+    /// that was put up is the one taken down.
+    private static var blurWindow: UIWindow?
 
     /// The cover that hides the app from the moment it goes to the background
     /// until it is back and Flutter has drawn itself again, see `addReturnCover`.
@@ -56,6 +53,19 @@ public class PrivacyScreenPlugin: NSObject, FlutterPlugin {
     /// cannot un-suspend each other.
     private static var suspendCount = 0
 
+    /// How many in-app flows currently want the plain blur, without the eye
+    /// and the logo, in place of the privacy screen: the OS biometric prompt.
+    ///
+    /// The blur is not held back for that prompt as it is for the NFC sheet.
+    /// On iOS 27, after the app resigned active under the Face ID prompt with
+    /// nothing of its own over it, the system did not draw what the app put
+    /// up the next time it resigned: the App Switcher showed the live app
+    /// once, until the app had been active again. Only a full, visible cover
+    /// that stays until the app is active again prevented that; a transparent
+    /// one, a one-point one, a picture of the app itself, and a blur taken
+    /// away when the prompt was answered did not.
+    private static var plainCount = 0
+
     public static func register(with registrar: FlutterPluginRegistrar) {
         let channel = FlutterMethodChannel(name: "privacy_screen", binaryMessenger: registrar.messenger())
         let instance = PrivacyScreenPlugin()
@@ -71,12 +81,13 @@ public class PrivacyScreenPlugin: NSObject, FlutterPlugin {
         //
         // willResignActive also fires for system UI drawn in front of a still
         // foregrounded app — the NFC reader sheet, the OS biometric prompt — and
-        // the app stays resigned for as long as that UI is up, so blurring there
-        // covers our own UI for the whole scan. Those two flows suspend the
-        // privacy screen for their duration instead. didEnterBackground is
-        // observed as well, so leaving the app during such a flow is still
-        // caught: suspension holds back the resign-active blur, never the
-        // cover that hides the app once it is in the background.
+        // the app stays resigned for as long as that UI is up, so the privacy
+        // screen there covers our own UI for the whole scan. The NFC read
+        // suspends it for its duration; the biometric prompt gets a plain blur
+        // instead (see `plainCount`).
+        // didEnterBackground is observed as well, so leaving the app during
+        // such a flow is still caught: neither holds back the cover that hides
+        // the app once it is in the background.
         let notificationCenter = NotificationCenter.default
         notificationCenter.addObserver(self, selector: #selector(appWillResignActive(_:)), name: UIApplication.willResignActiveNotification, object: nil)
         notificationCenter.addObserver(self, selector: #selector(appDidEnterBackground(_:)), name: UIApplication.didEnterBackgroundNotification, object: nil)
@@ -185,15 +196,11 @@ public class PrivacyScreenPlugin: NSObject, FlutterPlugin {
 
     @objc static func appWillResignActive(_ notification:Notification) {
         // Accepted gap: the App Switcher gesture also only resigns the app active,
-        // so during a suspended flow the switcher card shows the live screen. That
-        // screen is the NFC scanning animation, or whatever the biometric prompt
-        // was raised over: the lock screen, but also Settings, or the unlocked
-        // wallet behind the post-unlock opt-in dialog. For the prompt that is no
-        // worse than before, when authenticate switched the privacy screen off
-        // outright; for the read the card used to be blurred and now is not.
-        // There is no way to tell the two causes of resigning apart from here.
+        // so during a suspended flow (the NFC read) the switcher card shows the
+        // live screen, the scanning animation. There is no way to tell the two
+        // causes of resigning apart from here.
         guard suspendCount == 0 else { return }
-        addBlur(notification)
+        addBlur(notification, plain: plainCount > 0)
     }
 
     @objc static func appDidEnterBackground(_ notification:Notification) {
@@ -233,6 +240,9 @@ public class PrivacyScreenPlugin: NSObject, FlutterPlugin {
         addMark(to: cover, on: cover.backgroundColor)
         v.addSubview(cover)
         returnCover = cover
+        // The cover is what shows in the background: the blur's window, above
+        // it, would grey it.
+        removeBlur()
         revealRequested = false
         returnGeneration += 1
     }
@@ -292,25 +302,39 @@ public class PrivacyScreenPlugin: NSObject, FlutterPlugin {
         revealRequested = false
     }
 
-    private static func addBlur(_ notification:Notification) {
-        // Never stack overlays: appResumed removes a single view, so any
-        // unbalanced add would leave a blur behind on screen for good.
-        //
-        // The original set `v.backgroundColor = .clear` here and never put it
-        // back. Dropped rather than kept: it was a permanent mutation of the root
-        // view for a temporary overlay, and FlutterView covers that view, so it
-        // has nothing to show either way. Not something to restore.
-        guard enabled, blurView == nil,
-              let v = appWindow(for: notification)?.rootViewController?.view else { return }
-        let blurEffect = UIBlurEffect(style: .light)
-        let blurEffectView = UIVisualEffectView(effect: blurEffect)
-        //always fill the view
-        blurEffectView.frame = v.bounds
+    /// Puts the blur over the app, with the privacy mark on it, or `plain`:
+    /// only the blur.
+    private static func addBlur(_ notification: Notification, plain: Bool) {
+        // Never stack overlays: one window is kept, so an unbalanced add would
+        // leave a blur behind on screen for good.
+        guard enabled, blurWindow == nil,
+              let scene = appWindow(for: notification)?.windowScene else { return }
+        let controller = UIViewController()
+        controller.view.backgroundColor = .clear
+        let blurEffectView = UIVisualEffectView(effect: UIBlurEffect(style: .light))
+        blurEffectView.frame = controller.view.bounds
         blurEffectView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         // The blur is light whatever the app is: the light mark on it.
-        addMark(to: blurEffectView.contentView, on: .white)
-        v.addSubview(blurEffectView)
-        blurView = blurEffectView
+        if !plain { addMark(to: blurEffectView.contentView, on: .white) }
+        controller.view.addSubview(blurEffectView)
+
+        // Shown without being made key, as the capture cover: the app's window
+        // keeps the keyboard and its first responder.
+        let window = UIWindow(windowScene: scene)
+        window.windowLevel = UIWindow.Level(rawValue: UIWindow.Level.alert.rawValue + 1)
+        window.rootViewController = controller
+        window.isUserInteractionEnabled = false
+        window.isHidden = false
+        blurWindow = window
+        // Drawn now, not at the end of this turn of the run loop: the app is
+        // resigning, and what the system shows of it from here on is taken
+        // right after.
+        CATransaction.flush()
+    }
+
+    private static func removeBlur() {
+        blurWindow?.isHidden = true
+        blurWindow = nil
     }
 
     /// The app's own window: of the scene the notification is about, or of
@@ -319,7 +343,7 @@ public class PrivacyScreenPlugin: NSObject, FlutterPlugin {
     /// resigns; the capture cover's window is never the one to blur.
     private static func appWindow(for notification: Notification) -> UIWindow? {
         let scene = (notification.object as? UIWindowScene) ?? activeScene()
-        let windows = (scene?.windows ?? []).filter { $0 !== captureCoverWindow && !$0.isHidden }
+        let windows = (scene?.windows ?? []).filter { $0 !== captureCoverWindow && $0 !== blurWindow && !$0.isHidden }
         return windows.first { $0.isKeyWindow }
             ?? windows.first { $0.rootViewController is FlutterViewController }
             ?? windows.first
@@ -328,8 +352,7 @@ public class PrivacyScreenPlugin: NSObject, FlutterPlugin {
     @objc static func appResumed(_ notification:Notification) {
         // Deliberately not gated on `enabled`: disabling the privacy screen while
         // the overlay is up would otherwise strand it on screen.
-        blurView?.removeFromSuperview()
-        blurView = nil
+        removeBlur()
         // The cover from the background stays: Flutter still shows its frame
         // from before. The app takes it away with `reveal`; the backstop is for
         // an app that never does. Its mark goes now: the cover is plain again
@@ -384,15 +407,28 @@ public class PrivacyScreenPlugin: NSObject, FlutterPlugin {
             }
             result(true)
             break
-        // Hold back the blur for a flow that shows system UI on top of the app,
-        // which resigns the app active without backgrounding it. Balanced by
-        // resumePrivacyScreen; leaves the user's screenshot preference alone.
+        // A flow that shows system UI on top of the app, which resigns the app
+        // active without backgrounding it: the blur is held back for it (the
+        // NFC sheet), or with `true` as argument plain, without the mark (the
+        // biometric prompt). Balanced by resumePrivacyScreen with the same
+        // argument; leaves the user's screenshot preference alone.
         case "suspendPrivacyScreen":
-            PrivacyScreenPlugin.suspendCount += 1
+            if call.arguments as? Bool == true {
+                PrivacyScreenPlugin.plainCount += 1
+            } else {
+                PrivacyScreenPlugin.suspendCount += 1
+            }
             result(true)
             break
         case "resumePrivacyScreen":
-            PrivacyScreenPlugin.suspendCount = max(0, PrivacyScreenPlugin.suspendCount - 1)
+            if call.arguments as? Bool == true {
+                // The blur stays until the app is active again, a moment
+                // after the prompt is answered: taken away at the answer, the
+                // App Switcher showed the live app once all the same.
+                PrivacyScreenPlugin.plainCount = max(0, PrivacyScreenPlugin.plainCount - 1)
+            } else {
+                PrivacyScreenPlugin.suspendCount = max(0, PrivacyScreenPlugin.suspendCount - 1)
+            }
             result(true)
             break
         default:

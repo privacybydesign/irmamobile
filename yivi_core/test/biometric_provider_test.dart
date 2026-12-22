@@ -77,13 +77,17 @@ BiometricService service(LocalAuthentication auth) {
 /// Records what the `privacy_screen` channel is asked to do during a test.
 /// [failingMethod] makes that one method throw, standing in for a platform side
 /// that answers the rest normally.
-List<String> recordPrivacyScreenCalls({String? failingMethod}) {
+List<String> recordPrivacyScreenCalls({
+  String? failingMethod,
+  List<Object?>? arguments,
+}) {
   final calls = <String>[];
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .setMockMethodCallHandler(const MethodChannel("privacy_screen"), (
         call,
       ) async {
         calls.add(call.method);
+        arguments?.add(call.arguments);
         if (call.method == failingMethod) {
           throw PlatformException(code: "err");
         }
@@ -122,8 +126,9 @@ void main() {
     expect(await available(_FakeLocalAuth(error: true)), false);
   });
 
-  test("authenticate holds the privacy screen back for the prompt", () async {
-    final calls = recordPrivacyScreenCalls();
+  test("authenticate asks for the plain blur for the prompt", () async {
+    final arguments = <Object?>[];
+    final calls = recordPrivacyScreenCalls(arguments: arguments);
     late List<String> callsDuringPrompt;
     final auth = _FakeLocalAuth(
       onPrompt: () => callsDuringPrompt = List.of(calls),
@@ -131,11 +136,14 @@ void main() {
 
     expect(await service(auth).authenticate(localizedReason: "unlock"), true);
 
-    // The blur must be held back for the whole prompt, not just switched off
-    // and on around it: no enable/disable, so the user's screenshot preference
-    // is never touched.
+    // The plain blur is there for the whole prompt, not switched off and on
+    // around it: no enable/disable, so the user's screenshot preference is
+    // never touched.
     expect(callsDuringPrompt, ["suspendPrivacyScreen"]);
     expect(calls, ["suspendPrivacyScreen", "resumePrivacyScreen"]);
+    // Plain, not held back: after a prompt with nothing over the app, iOS
+    // showed the live app in the App Switcher once.
+    expect(arguments, [true, true]);
   });
 
   test(
