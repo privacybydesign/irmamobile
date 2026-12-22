@@ -221,14 +221,16 @@ public class PrivacyScreenPlugin: NSObject, FlutterPlugin {
     ///
     /// So the cover goes up here, on the way out, whatever the screenshot
     /// setting says: at this point nobody knows how long the app will be away.
-    /// It is plain, in the colour of the lock screen, so it turns into the
-    /// lock screen without a visible change.
+    /// It is in the colour of the lock screen, with the privacy mark on it for
+    /// the App Switcher; the mark goes as the app becomes active, so the cover
+    /// turns into the lock screen without a visible change.
     private static func addReturnCover(_ notification: Notification) {
         guard returnCover == nil,
               let v = appWindow(for: notification)?.rootViewController?.view else { return }
         let cover = UIView(frame: v.bounds)
         cover.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         cover.backgroundColor = returnCoverColor ?? .systemBackground
+        addMark(to: cover, on: cover.backgroundColor)
         v.addSubview(cover)
         returnCover = cover
         revealRequested = false
@@ -262,6 +264,28 @@ public class PrivacyScreenPlugin: NSObject, FlutterPlugin {
         }
     }
 
+    /// The tag of the mark on a cover, to find it again.
+    private static let markTag = 0x59697669
+
+    /// Puts the privacy mark on `view`: a crossed-out eye in a blue circle in
+    /// the middle (hidden from view, not locked) and the app's logo small at
+    /// the bottom. It is what the App Switcher shows of the app. Light or
+    /// dark by how light `background` is (the lock screen follows the app's
+    /// own setting, not always the system's).
+    private static func addMark(to view: UIView, on background: UIColor?) {
+        let mark = PrivacyMarkView(frame: view.bounds)
+        mark.tag = markTag
+        mark.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        mark.dark = isDark(background)
+        view.addSubview(mark)
+    }
+
+    private static func isDark(_ color: UIColor?) -> Bool {
+        var white: CGFloat = 1
+        color?.resolvedColor(with: UITraitCollection.current).getWhite(&white, alpha: nil)
+        return white < 0.5
+    }
+
     private static func removeReturnCover() {
         returnCover?.removeFromSuperview()
         returnCover = nil
@@ -283,6 +307,8 @@ public class PrivacyScreenPlugin: NSObject, FlutterPlugin {
         //always fill the view
         blurEffectView.frame = v.bounds
         blurEffectView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        // The blur is light whatever the app is: the light mark on it.
+        addMark(to: blurEffectView.contentView, on: .white)
         v.addSubview(blurEffectView)
         blurView = blurEffectView
     }
@@ -306,8 +332,10 @@ public class PrivacyScreenPlugin: NSObject, FlutterPlugin {
         blurView = nil
         // The cover from the background stays: Flutter still shows its frame
         // from before. The app takes it away with `reveal`; the backstop is for
-        // an app that never does.
-        guard returnCover != nil else { return }
+        // an app that never does. Its mark goes now: the cover is plain again
+        // and turns into the lock screen without a visible change.
+        guard let cover = returnCover else { return }
+        cover.viewWithTag(markTag)?.removeFromSuperview()
         let generation = returnGeneration
         DispatchQueue.main.asyncAfter(deadline: .now() + revealBackstop) {
             guard generation == returnGeneration else { return }
@@ -351,6 +379,8 @@ public class PrivacyScreenPlugin: NSObject, FlutterPlugin {
                     alpha: 1)
                 PrivacyScreenPlugin.returnCoverColor = color
                 PrivacyScreenPlugin.returnCover?.backgroundColor = color
+                (PrivacyScreenPlugin.returnCover?.viewWithTag(PrivacyScreenPlugin.markTag) as? PrivacyMarkView)?
+                    .dark = PrivacyScreenPlugin.isDark(color)
             }
             result(true)
             break
@@ -368,5 +398,96 @@ public class PrivacyScreenPlugin: NSObject, FlutterPlugin {
         default:
             result(FlutterMethodNotImplemented)
         }
+    }
+}
+
+/// What a privacy cover shows: a crossed-out eye in a blue circle in the
+/// middle, and the app's logo (its launch image, when it has one) small at
+/// the bottom. No words: nothing to translate, and it reads at the size of
+/// an App Switcher card.
+private class PrivacyMarkView: UIView {
+    private static let circleSize: CGFloat = 112
+    private static let iconSize: CGFloat = 60
+
+    private let circle = UIView()
+    private let logo = UIImageView(image: UIImage(named: "LaunchImage"))
+    private let eye = CAShapeLayer()
+    private let pupil = CAShapeLayer()
+    private let gap = CAShapeLayer()
+    private let slash = CAShapeLayer()
+
+    var dark = false { didSet { applyColors() } }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+
+        circle.layer.cornerRadius = Self.circleSize / 2
+        circle.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(circle)
+
+        // Drawn on a 24 pt grid, as the design's icon.
+        let scale = Self.iconSize / 24
+        let inset = (Self.circleSize - Self.iconSize) / 2
+        var place = CGAffineTransform(translationX: inset, y: inset).scaledBy(x: scale, y: scale)
+        func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x, y: y) }
+
+        let outline = UIBezierPath()
+        outline.move(to: point(2.6, 12))
+        outline.addCurve(to: point(12, 5.8), controlPoint1: point(4.6, 8.1), controlPoint2: point(8, 5.8))
+        outline.addCurve(to: point(21.4, 12), controlPoint1: point(16, 5.8), controlPoint2: point(19.4, 8.1))
+        outline.addCurve(to: point(12, 18.2), controlPoint1: point(19.4, 15.9), controlPoint2: point(16, 18.2))
+        outline.addCurve(to: point(2.6, 12), controlPoint1: point(8, 18.2), controlPoint2: point(4.6, 15.9))
+        outline.close()
+        let ring = UIBezierPath(arcCenter: point(12, 12), radius: 2.7, startAngle: 0, endAngle: 2 * .pi, clockwise: true)
+        // The line through the eye, and under it a wider one in the circle's
+        // colour that cuts the eye open around it.
+        let cut = UIBezierPath()
+        cut.move(to: point(4.5, 3.8))
+        cut.addLine(to: point(19.5, 20.2))
+        let line = UIBezierPath()
+        line.move(to: point(5, 4.3))
+        line.addLine(to: point(19, 19.7))
+
+        for (layer, path, width) in [(eye, outline, 2.2), (pupil, ring, 2.2), (gap, cut, 5.6), (slash, line, 2.2)] {
+            layer.path = path.cgPath.copy(using: &place)
+            layer.lineWidth = CGFloat(width) * scale
+            layer.fillColor = UIColor.clear.cgColor
+            layer.lineCap = .round
+            layer.lineJoin = .round
+            circle.layer.addSublayer(layer)
+        }
+
+        logo.contentMode = .scaleAspectFit
+        logo.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(logo)
+
+        NSLayoutConstraint.activate([
+            circle.centerXAnchor.constraint(equalTo: centerXAnchor),
+            circle.centerYAnchor.constraint(equalTo: centerYAnchor),
+            circle.widthAnchor.constraint(equalToConstant: Self.circleSize),
+            circle.heightAnchor.constraint(equalToConstant: Self.circleSize),
+            logo.centerXAnchor.constraint(equalTo: centerXAnchor),
+            logo.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor, constant: -40),
+            logo.widthAnchor.constraint(equalToConstant: 136),
+            logo.heightAnchor.constraint(equalToConstant: 96),
+        ])
+        applyColors()
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    private func applyColors() {
+        // Yivi's sky blue under its link blue; in the dark a navy under a
+        // light blue.
+        let fill = dark ? UIColor(red: 0x16 / 255.0, green: 0x30 / 255.0, blue: 0x4D / 255.0, alpha: 1)
+                        : UIColor(red: 0xCF / 255.0, green: 0xE4 / 255.0, blue: 0xEF / 255.0, alpha: 1)
+        let ink = dark ? UIColor(red: 0xB9 / 255.0, green: 0xDB / 255.0, blue: 0xF2 / 255.0, alpha: 1)
+                       : UIColor(red: 0x1D / 255.0, green: 0x4E / 255.0, blue: 0x89 / 255.0, alpha: 1)
+        circle.backgroundColor = fill
+        for layer in [eye, pupil, slash] { layer.strokeColor = ink.cgColor }
+        gap.strokeColor = fill.cgColor
+        // The logo's own light or dark drawing.
+        logo.overrideUserInterfaceStyle = dark ? .dark : .light
     }
 }
