@@ -1009,6 +1009,8 @@
       "driving_licence": "driving licence"
     },
     "nfc": {
+      "key_rejected_title": "The details don't match the chip",
+      "key_rejected_tip": "Often one character was read or typed wrong. Go back and scan your {document} again, or check what you entered.",
       "off_title": "Turn on NFC",
       "off_body": "Your phone uses it to read the chip in your {document}.",
       "off_body_tablet": "Your tablet uses it to read the chip in your {document}.",

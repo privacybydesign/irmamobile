@@ -145,6 +145,9 @@ class DocumentFlow extends Notifier<DocumentFlowState> {
   /// The face intro's answer, while it is up.
   Completer<bool>? _face;
 
+  /// The camera and the typing that [read] took away, for [captureAgain].
+  List<CaptureStep> _captures = const [];
+
   @override
   DocumentFlowState build() {
     ref.onDispose(() {
@@ -174,12 +177,22 @@ class DocumentFlow extends Notifier<DocumentFlowState> {
     )) {
       return;
     }
+    _captures = state.stack.whereType<CaptureStep>().toList();
     state = state.copyWith(
       stack: [
         ...state.stack.where((s) => s is! CaptureStep),
         ChipIntroStep(mrz),
       ],
     );
+  }
+
+  /// The chip refused the key made from the details: back to where they
+  /// came from, the camera or the typing, to read them again. Reading the
+  /// chip again with the same details would be refused again.
+  void captureAgain() {
+    final i = state.stack.indexWhere((s) => s is ChipIntroStep);
+    if (i < 0) return;
+    state = state.copyWith(stack: [...state.stack.take(i), ..._captures]);
   }
 
   /// "Start" on the chip introduction: the chip is read at once, as a new

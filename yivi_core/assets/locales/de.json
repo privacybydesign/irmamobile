@@ -1009,6 +1009,8 @@
       "driving_licence": "Führerschein"
     },
     "nfc": {
+      "key_rejected_title": "Die Daten passen nicht zum Chip",
+      "key_rejected_tip": "Oft wurde ein Zeichen falsch gelesen oder eingegeben. Gehen Sie zurück und scannen Sie Ihren {document} erneut, oder prüfen Sie Ihre Eingabe.",
       "off_title": "NFC einschalten",
       "off_body": "Damit liest Ihr Telefon den Chip in Ihrem {document}.",
       "off_body_tablet": "Damit liest Ihr Tablet den Chip in Ihrem {document}.",

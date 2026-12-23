@@ -1009,6 +1009,8 @@
       "driving_licence": "permis de conduire"
     },
     "nfc": {
+      "key_rejected_title": "Les données ne correspondent pas à la puce",
+      "key_rejected_tip": "Souvent, un caractère a été mal lu ou mal saisi. Revenez en arrière et scannez de nouveau votre {document}, ou vérifiez votre saisie.",
       "off_title": "Activez le NFC",
       "off_body": "Votre téléphone l'utilise pour lire la puce de votre {document}.",
       "off_body_tablet": "Votre tablette l'utilise pour lire la puce de votre {document}.",

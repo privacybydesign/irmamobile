@@ -5,6 +5,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Fixed
+- When the chip of a document refuses the key derived from the scanned or entered data, the NFC screen says that the details do not match the chip and offers "Go back", to the scanner or the manual entry, instead of "Try again" with the same data. The reader also stops at the first refusal, where it offered the chip the same key five times: a chip counts refusals and may answer slower after each. This comes with the upgrade of vcmrtd to v5.4.0 This needs the vcmrtd release that reports a refused key as `DocumentReadingError.accessKeyRejected`
+- The camera reads the MRZ of a passport that has no personal number in it, such as a Dutch passport issued since August 2021. Both lines of such a passport hold a run of 15 or more `<`. ML Kit broke each line off in that run and returned the end of the line, with its check digit, as a separate piece of text, so the app found no MRZ and the scan never finished unless the passport was held very close. The app now puts the pieces of a line back together by their place in the frame: the MRZ is printed in a fixed pitch, so the width of what was skipped tells how many `<` it held. No letter or digit is added or changed, and the check digits still decide whether the lines are accepted.
+
+### Security
+- Update four Ruby gems that Fastlane and CocoaPods use to build the app: addressable to 2.10.0, activesupport to 7.2.4, concurrent-ruby to 1.3.8 and faraday to 1.10.6. This solves 25 of the 28 open security alerts for the gems. They are only used to build the app and are not part of it
+
+### Internal
+- The jobs of the CI and delivery pipelines moved to the shared repository [github-workflows](https://github.com/privacybydesign/github-workflows), so a pipeline is changed in one place for every repository. The secrets, the environments and the versions of Flutter, Go and Xcode stay in this repository. The actions move to their current major versions with it; the old ones still targeted Node.js 20, which GitHub no longer supports
+- Two more causes of failing CI runs are gone. The SBOM job of the delivery workflow uses the Gradle cache of the app builds, where it still downloaded everything from Maven Central. Updating the schemes before a build no longer fails when a scheme changes while CI checks it out
+- Release builds are uploaded to TestFlight (internal testers) and to the internal track of Google Play by the delivery workflow, when a merge to `master` raises the build number. Moving a build further stays a manual step in App Store Connect and the Play Console. The new "Distribution dry run" workflow, started by hand, has both stores validate a release build without uploading it
+- The release builds of the delivery workflow only start when the build number in `pubspec.yaml` goes up, no longer on any change to the version line: the stores refuse a build number they have already seen
+- What a user writes in the feedback box of the review prompt arrives under User Feedback in Sentry, one item per message. It was sent as a plain message, which put it between the errors under Issues and, since 8.5.1, all in one issue ([#874](https://github.com/privacybydesign/irmamobile/issues/874))
+
+### Fixed
+- While an ID card or a residence permit was read, the NFC screen could swap the running read for one that had not started. The reader is kept per scanned document, and two readings of the same card never counted as equal, so the screen got a new reader whenever it was built again with the same details. Passports and driving licences were not affected
 
 ## [8.6.0] - 2026-12-15
 ### Changed

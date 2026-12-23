@@ -538,6 +538,57 @@ void main() {
     }, variant: _iosOnly);
   });
 
+  group("a key the chip refused", () {
+    Future<void> pumpTyped(WidgetTester tester) async {
+      await h.pump(
+        tester,
+        issuer: _StubIssuer(),
+        reader: () => reader,
+        overrides: [
+          nfcStatusReaderProvider.overrideWithValue(() async => nfcStatus),
+          nfcSettingsOpenerProvider.overrideWithValue(settingsOpener),
+        ],
+      );
+      await h.toChip(tester);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets("says the details don't match and offers Go back, not Try "
+        "again", (tester) async {
+      await pumpScreen(tester);
+      reader.emit(_failed(DocumentReadingError.accessKeyRejected));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NfcStageScaffold), findsOneWidget);
+      expect(find.text("The details don't match the chip"), findsOneWidget);
+      expect(
+        find.textContaining("Go back and scan your passport again"),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: primaryButton(), matching: find.text("Go back")),
+        findsOneWidget,
+      );
+      expect(find.text("Try again"), findsNothing);
+    }, variant: _androidOnly);
+
+    testWidgets("Go back is where the details were typed, and the same "
+        "details are not read again", (tester) async {
+      await pumpTyped(tester);
+      reader.emit(_failed(DocumentReadingError.accessKeyRejected));
+      await tester.pumpAndSettle();
+      expect(find.text("The details don't match the chip"), findsOneWidget);
+      final reads = reader.readCount;
+
+      await tester.tap(primaryButton().last);
+      await tester.pumpAndSettle();
+
+      expect(find.text("The details don't match the chip"), findsNothing);
+      expect(find.byKey(const Key("document_nr_input_field")), findsOneWidget);
+      expect(reader.readCount, reads);
+    }, variant: _androidOnly);
+  });
+
   testWidgets("a failed read is a layout of its own: its picture, the text, "
       "a way to the logs and Try again", (tester) async {
     await pumpScreen(tester);

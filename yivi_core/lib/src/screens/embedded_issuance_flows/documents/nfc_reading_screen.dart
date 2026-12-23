@@ -101,6 +101,11 @@ NfcChipState nfcChipStateOf(
 /// for that.
 const nfcRepositionKey = "document_flow.nfc.reposition";
 
+/// Shown when the chip refused the key derived from the scanned or entered
+/// details: they are not this document's, so they have to be read again.
+const _keyRejectedTitleKey = "document_flow.nfc.key_rejected_title";
+const _keyRejectedTipKey = "document_flow.nfc.key_rejected_tip";
+
 /// The chip read of the stage: it starts the read at once, from Start on
 /// the chip introduction (on iOS that opens Apple's NFC sheet),
 /// carries on when NFC is switched on in the settings, and hands the read
@@ -339,10 +344,24 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
     final uiState = _passportReadingStateToUiState(passportState);
 
     if (passportState case DocumentReaderFailed(
+      :final error,
       :final logs,
       :final sensitiveLogs,
     )) {
-      return _buildError(context, uiState, logs, sensitiveLogs: sensitiveLogs);
+      return _buildError(
+        context,
+        uiState,
+        logs,
+        sensitiveLogs: sensitiveLogs,
+        // The chip refused the key made from the details: the same details
+        // are refused again, so going back to them takes the retry's place.
+        onGoBack: error == .accessKeyRejected && flow != null
+            ? () {
+                ref.read(_issuance.notifier).cancel();
+                flow.captureAgain();
+              }
+            : null,
+      );
     }
 
     // Cancelled, or still cancelling.
@@ -432,6 +451,7 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
     String? logs, {
     String? sensitiveLogs,
     String illustrationAsset = "error/general_error_illustration.svg",
+    VoidCallback? onGoBack,
   }) {
     return NfcStageScaffold(
       picture: SvgPicture.asset(
@@ -442,7 +462,11 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
       titleKey: uiState.stateKey,
       bodyKey: uiState.tipKey,
       textParams: {"document": _documentName(context)},
-      actions: [DocumentFlowButton(labelKey: "ui.retry", onPressed: _retry)],
+      actions: [
+        onGoBack != null
+            ? DocumentFlowButton(labelKey: "ui.go_back", onPressed: onGoBack)
+            : DocumentFlowButton(labelKey: "ui.retry", onPressed: _retry),
+      ],
       below: logs == null
           ? null
           : TextLink(
@@ -478,6 +502,7 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
     return switch (state) {
       DocumentReaderCancelled() => _k("cancelled"),
       DocumentReaderCancelling() => _k("cancelled_by_user"),
+      DocumentReaderFailed(error: .accessKeyRejected) => _keyRejectedTitleKey,
       DocumentReaderFailed() => _k("error"),
       _ => "",
     };
@@ -509,6 +534,7 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
       .unknown => _k("error_generic"),
       .failedToInitiateSession => _k("failed_to_initiate_session"),
       .invalidatedByUser => "",
+      .accessKeyRejected => _keyRejectedTipKey,
     };
   }
 }

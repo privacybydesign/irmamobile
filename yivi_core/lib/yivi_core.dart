@@ -40,6 +40,7 @@ export "src/theme/theme.dart" show YiviTheme;
 export "src/theme/yivi_palette.dart" show YiviPalette;
 export "src/theme/yivi_space.dart" show YiviSpace;
 export "src/util/mrz_glare.dart" show Reflection, glareTileShare, mrzHasGlare;
+export "src/util/mrz_rows.dart" show joinMrzRowPieces;
 export "src/widgets/bars/app_bar.dart" show YiviAppBar, YiviBackButton;
 export "src/widgets/feedback/spinner.dart" show Spinner;
 export "src/widgets/text/translated_text.dart" show TranslatedText;

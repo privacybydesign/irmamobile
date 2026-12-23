@@ -1009,6 +1009,8 @@
       "driving_licence": "rijbewijs"
     },
     "nfc": {
+      "key_rejected_title": "De gegevens passen niet bij de chip",
+      "key_rejected_tip": "Vaak is één teken verkeerd gelezen of ingevuld. Ga terug en scan je {document} opnieuw, of controleer wat je hebt ingevuld.",
       "off_title": "Zet NFC aan",
       "off_body": "Daarmee leest je telefoon de chip in je {document}.",
       "off_body_tablet": "Daarmee leest je tablet de chip in je {document}.",
