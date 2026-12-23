@@ -1022,6 +1022,8 @@
       "waiting_nfc_title": "Wachten op NFC…",
       "waiting_nfc_body": "Je iPhone geeft NFC zo weer vrij. Houd je telefoon op je {document}.",
       "reposition_tip": "Til je telefoon even van je {document} en leg hem terug. Houd hem dan stil.",
+      "key_rejected_title": "De gegevens passen niet bij de chip",
+      "key_rejected_tip": "Vaak is één teken verkeerd gelezen of ingevuld. Ga terug en scan je {document} opnieuw, of controleer wat je hebt ingevuld.",
       "done_title": "Je {document} is gelezen",
       "done_body": "Je kunt je telefoon weer oppakken.",
       "off_title": "Zet NFC aan",

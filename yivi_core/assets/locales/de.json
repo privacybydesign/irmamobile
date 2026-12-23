@@ -1022,6 +1022,8 @@
       "waiting_nfc_title": "Warten auf NFC…",
       "waiting_nfc_body": "Ihr iPhone gibt NFC gleich wieder frei. Lassen Sie Ihr Telefon auf Ihrem {document}.",
       "reposition_tip": "Heben Sie Ihr Telefon kurz von Ihrem {document} ab und legen Sie es wieder auf. Halten Sie es dann still.",
+      "key_rejected_title": "Die Daten passen nicht zum Chip",
+      "key_rejected_tip": "Oft wurde ein Zeichen falsch gelesen oder eingegeben. Gehen Sie zurück und scannen Sie Ihren {document} erneut, oder prüfen Sie Ihre Eingabe.",
       "done_title": "Ihr {document} wurde gelesen",
       "done_body": "Sie können Ihr Telefon wieder aufnehmen.",
       "off_title": "NFC einschalten",

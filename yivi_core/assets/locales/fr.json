@@ -1022,6 +1022,8 @@
       "waiting_nfc_title": "En attente de la NFC…",
       "waiting_nfc_body": "Votre iPhone va bientôt libérer la NFC. Gardez votre téléphone sur votre {document}.",
       "reposition_tip": "Soulevez un instant votre téléphone, puis reposez-le sur votre {document} sans le bouger.",
+      "key_rejected_title": "Les données ne correspondent pas à la puce",
+      "key_rejected_tip": "Souvent, un caractère a été mal lu ou mal saisi. Revenez en arrière et scannez de nouveau votre {document}, ou vérifiez votre saisie.",
       "done_title": "Lecture de votre {document} terminée",
       "done_body": "Vous pouvez reprendre votre téléphone.",
       "off_title": "Activez le NFC",
