@@ -15,31 +15,39 @@ import "../requestor/party_hero.dart";
 import "../requestor/requestor_card.dart";
 import "../requestor/requestor_trust_page.dart";
 import "disclosure_keys.dart";
+import "flow_bar.dart";
 
 /// Opens the page of the party asking in [session], its logo flying from
 /// the header: [cards] are the cards shared, for its technical details;
-/// "Niet delen" there calls [onClose].
+/// "Niet delen" there calls [onClose]. With the flow's left column held
+/// ([FlowBar.held]) it is a page of the right column, on the flow's own
+/// navigator, beside who asks: no logo to fly.
 void openPartyPage(
   BuildContext context,
   SessionState session, {
   required List<SelectableCredentialInstance> cards,
   required VoidCallback onClose,
   PushedRoutes? routes,
-}) => pushRequestorTrustPage(
-  context: context,
-  requestor: session.requestor,
-  logoHeroTag: requestorLogoHeroTag(session.requestor),
-  onDontShare: onClose,
-  technicalDetails: technicalDetailsOf(session, cards, context.tr),
-  routes: routes,
-);
+}) {
+  final held = FlowBar.held(context);
+  pushRequestorTrustPage(
+    context: context,
+    requestor: session.requestor,
+    logoHeroTag: held ? null : requestorLogoHeroTag(session.requestor),
+    onDontShare: onClose,
+    technicalDetails: technicalDetailsOf(session, cards, context.tr),
+    routes: held ? null : routes,
+    column: held,
+  );
+}
 
 /// The frame of the add step and the overview: who asks at the top
 /// ([header], a [PartyHero]), the party in the bar once that has scrolled
 /// under it ([scrolledPast]), [content] under it and [bar] at the bottom,
 /// over the red wash when nobody vouches for the party ([unknown]). Held
 /// sideways and on a tablet the header and [bar] are in the panel at the
-/// left, [content] scrolls at the right.
+/// left, [content] scrolls at the right; in the flow that panel is held
+/// ([FlowBar.held]) and this page is the right column only.
 class PartyPageFrame extends StatelessWidget {
   final SessionState session;
   final VoidCallback? onDismiss;
@@ -83,6 +91,46 @@ class PartyPageFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wrapScroll = this.wrapScroll;
+    if (FlowBar.held(context)) {
+      // The right column: the close button in its bar, the content under
+      // it. Who asks and the button go to the held left column; the wash
+      // is behind both, so the page has no colour of its own.
+      return SessionScaffold(
+        onDismiss: onDismiss,
+        scrollsUnderBars: true,
+        transparent: true,
+        edgeColor: unknown ? YiviPalette.of(context).errorSurface : null,
+        body: Builder(
+          builder: (context) {
+            final insets = MediaQuery.paddingOf(context);
+            final scroll = FillScrollView(
+              key: contentKey,
+              scrollKey: DisclosureKeys.scrollView,
+              controller: controller,
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.fromLTRB(
+                YiviSpace.pageSide,
+                insets.top + YiviSpace.x4,
+                YiviSpace.pageSide,
+                56 + insets.bottom,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ...content,
+                  // They take no room.
+                  FlowBar.panelTop(context, top: header, unknown: unknown),
+                  bar,
+                ],
+              ),
+            );
+            return wrapScroll == null
+                ? scroll
+                : wrapScroll(insets.bottom, scroll);
+          },
+        ),
+      );
+    }
     if (useSessionSplit(context)) {
       final panelContent = SessionPanelContent(
         key: contentKey,

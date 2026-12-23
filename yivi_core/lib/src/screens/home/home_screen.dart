@@ -2,15 +2,17 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../models/native_events.dart";
+import "../../providers/column_stack_provider.dart";
 import "../../providers/irma_repository_provider.dart";
 import "../../providers/pane_selection_provider.dart";
+import "../../theme/yivi_edges.dart";
 import "../../theme/yivi_palette.dart";
-import "../../theme/yivi_space.dart";
 import "../../util/adaptive_layout.dart";
 import "../../util/after_frame.dart";
 import "../../widgets/bars/floating_bar_placement.dart";
 import "../../widgets/bars/scroll_to_top.dart";
 import "../../widgets/layout/centred_max_width.dart";
+import "../../widgets/layout/column_stack.dart";
 import "../activity/activity_tab.dart";
 import "../data/card_transition/card_origin.dart";
 import "../data/card_transition/card_transition.dart";
@@ -29,7 +31,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  /// The tabs, kept alive across the layouts (tab bar, rail, sidebar).
+  /// The tabs, kept alive across the layouts (tab bar, rail).
   final _keptTabs = GlobalKey();
 
   /// Each tab, to scroll its lists up when its button is tapped again.
@@ -39,6 +41,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   /// top, as on iOS.
   void _changeTab(HomeTab tab) {
     if (tab == ref.read(homeTabProvider)) {
+      // Pages open beside the list close first: back to the tab's own two
+      // columns.
+      final stacks = ref.read(columnStacksProvider.notifier);
+      if (stacks.of(tab).pages.isNotEmpty) return stacks.clear(tab);
       final shown = _tabKeys[tab]!.currentContext;
       if (shown != null) scrollListsToTop(shown);
       return;
@@ -64,6 +70,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (useHomePanes(context) && _openCard(context) != null) {
       afterFrame(_handCardToPane);
     }
+    // Turned upright with pages open beside a pane: back on the tab, no
+    // page of their own.
+    if (!useHomePanes(context) &&
+        ref.read(columnStacksProvider).values.any((s) => s.pages.isNotEmpty)) {
+      afterFrame(ref.read(columnStacksProvider.notifier).clearAll);
+    }
     final tabState = ref.watch(homeTabProvider);
     return Builder(
       builder: (context) {
@@ -78,6 +90,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             if (CardTransitionScope.maybeOf(context)?.closeOpen() ?? false) {
               return;
             }
+            // Then a page open beside a pane.
+            if (useHomePanes(context) &&
+                ref.read(columnStacksProvider.notifier).pop(tabState)) {
+              return;
+            }
             if (tabState == .data) {
               ref
                   .read(irmaRepositoryProvider)
@@ -90,9 +107,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: Scaffold(
               backgroundColor: palette.background,
               resizeToAvoidBottomInset: false,
-              body: useSidebar(context)
-                  ? _withSidebar(context, tabState)
-                  : useHomePanes(context)
+              body: useHomePanes(context)
                   ? _withRail(context, tabState)
                   : _withTabBar(context, tabState),
             ),
@@ -181,21 +196,51 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     },
   );
 
-  /// A phone held sideways, and a tablet below [sidebarBreakpoint]: a rail
-  /// on the left instead of the tab bar, with the tab (a list and the picked
-  /// item's details) beside it. On iOS the rail floats in the safe area, on
-  /// Android it is docked to the edge.
+  /// Every wide screen (a phone held sideways, a tablet either way up): a
+  /// rail on the left instead of the tab bar, with the tab (a list and the
+  /// picked item's details) beside it. On iOS the rail is glass, centred
+  /// top to bottom, the Scan button loose in the corner below it and a line
+  /// between rail and tab; on Android the rail is docked to the edge, the
+  /// Scan button at its bottom.
   Widget _withRail(BuildContext context, HomeTab tab) {
+    final palette = YiviPalette.of(context);
     final padding = MediaQuery.paddingOf(context);
+    final size = MediaQuery.sizeOf(context);
     final docked = HomeNavigation.docked(context);
-    // Floating: in the safe area on the notch side; 16 from the edge without
-    // a notch. Docked: at the edge, the inset inside the rail.
-    final railLeft = docked ? 0.0 : (padding.left > 0 ? padding.left : 16.0);
-    final railWidth = docked
-        ? padding.left + HomeRail.dockedWidth
-        : HomeRail.width;
-    // The tabs keep 16 on their sides: their content starts 12 from the rail.
-    final contentLeft = railLeft + railWidth - 4;
+    final rail = HomeRail(
+      selectedTab: tab,
+      onChangeTab: _changeTab,
+      docked: docked,
+    );
+    if (docked) {
+      final railWidth = padding.left + HomeRail.dockedWidth;
+      return Stack(
+        children: [
+          Positioned.fill(
+            left: railWidth,
+            child: MediaQuery.removePadding(
+              context: context,
+              removeLeft: true,
+              child: _tab(tab),
+            ),
+          ),
+          Positioned(left: 0, top: 0, bottom: 0, width: railWidth, child: rail),
+        ],
+      );
+    }
+    // In the safe area on the notch side; 16 from the edge without a notch.
+    final railLeft = padding.left > 0 ? padding.left : 16.0;
+    // The tab starts 12 to the rail's right, after the line.
+    final contentLeft = railLeft + HomeRail.width + 12;
+    // Scan in the corner, 16 from the bottom edge; the rail in the middle
+    // of the height, or of the room above Scan (12 apart) when it would
+    // come any nearer.
+    final scanTop =
+        size.height - HomeScanButton.cornerGap - HomeScanButton.railFreeSize;
+    final centred = (size.height - HomeRail.height) / 2;
+    final railTop = centred + HomeRail.height <= scanTop - 12
+        ? centred
+        : padding.top + (scanTop - 12 - padding.top - HomeRail.height) / 2;
     return Stack(
       children: [
         Positioned.fill(
@@ -206,66 +251,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: _tab(tab),
           ),
         ),
-        if (docked)
-          Positioned(
-            left: 0,
-            top: 0,
-            bottom: 0,
-            width: railWidth,
-            child: HomeRail(
-              selectedTab: tab,
-              onChangeTab: _changeTab,
-              docked: true,
-            ),
-          )
-        else
-          Positioned(
-            left: railLeft,
-            top: padding.top,
-            bottom: padding.bottom,
-            width: railWidth,
-            child: Center(
-              child: HomeRail(
-                selectedTab: tab,
-                onChangeTab: _changeTab,
-                docked: false,
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
-  /// The tablet layout: the sidebar on the left instead of the tab bar,
-  /// floating with a margin on iOS, docked to the edge on Android.
-  Widget _withSidebar(BuildContext context, HomeTab tab) {
-    final padding = MediaQuery.paddingOf(context);
-    final docked = HomeNavigation.docked(context);
-    final sidebar = HomeSidebar(
-      selectedTab: tab,
-      onChangeTab: _changeTab,
-      docked: docked,
-    );
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (docked)
-          SizedBox(width: padding.left + sidebarWidth + 16, child: sidebar)
-        else
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              padding.left + 16,
-              padding.top + 16,
-              YiviSpace.x16,
-              padding.bottom + 16,
-            ),
-            child: SizedBox(width: sidebarWidth, child: sidebar),
-          ),
-        Expanded(
-          child: MediaQuery.removePadding(
-            context: context,
-            removeLeft: true,
-            child: _tab(tab),
+        Positioned(
+          key: const Key("home_rail_line"),
+          left: contentLeft - 1,
+          top: 0,
+          bottom: 0,
+          width: 1,
+          child: ColoredBox(color: palette.divider),
+        ),
+        Positioned(left: railLeft, top: railTop, child: rail),
+        Positioned(
+          left: railLeft,
+          top: scanTop,
+          child: HomeScanButton(
+            size: HomeScanButton.railFreeSize,
+            pressScale: HomeScanButton.barPressScale,
+            // The rail's own shadow: the two float at one height.
+            shadows: [YiviEdges.floatingShadow(palette)],
           ),
         ),
       ],
@@ -304,7 +306,11 @@ class _KeptTabsState extends State<_KeptTabs> {
           if (_visited.contains(tab))
             KeyedSubtree(
               key: ValueKey(tab),
-              child: _kept(tab, shown: tab == widget.selected),
+              // The tab's own pages beside its panes.
+              child: ColumnStackTab(
+                stack: tab,
+                child: _kept(tab, shown: tab == widget.selected),
+              ),
             ),
       ],
     );

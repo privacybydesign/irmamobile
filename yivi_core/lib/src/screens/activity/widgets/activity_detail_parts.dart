@@ -26,6 +26,7 @@ import "../../../widgets/surfaces/status_chip.dart";
 import "../../../widgets/surfaces/surface_card.dart";
 import "../../../widgets/text/section_header.dart";
 import "../../../widgets/text/translated_text.dart";
+import "../../home/pane_handoffs.dart";
 import "../../need_help/activity_help.dart";
 import "../../session/disclosure/card_spots.dart";
 import "../../session/disclosure/disclosure_value_list.dart";
@@ -177,22 +178,38 @@ VoidCallback? _activityPartyOpener(
   final issuance = log.issuanceLog;
   final protocol = issuance?.protocol ?? disclosure?.protocol;
   final cards = issuance?.credentials ?? disclosure?.credentials ?? const [];
-  return () => pushRequestorTrustPage(
-    context: context,
-    requestor: party,
-    issuer: received,
-    past: true,
-    logoHeroTag: logoHeroTag,
-    technicalDetails: protocol == null
-        ? null
-        : loggedTechnicalDetailsOf(
-            party: party,
-            protocol: protocol,
-            cards: cards,
-            received: received,
-            t: context.tr,
-          ),
-    technicalIntro: context.tr("activity.tech.intro"),
+  final technicalDetails = protocol == null
+      ? null
+      : loggedTechnicalDetailsOf(
+          party: party,
+          protocol: protocol,
+          cards: cards,
+          received: received,
+          t: context.tr,
+        );
+  final technicalIntro = context.tr("activity.tech.intro");
+  // Beside the rail the next column, else a page of its own.
+  return () => openSubpage(
+    context,
+    source: "party",
+    column: (_) => RequestorTrustPage(
+      requestor: party,
+      issuer: received,
+      past: true,
+      technicalDetails: technicalDetails,
+      technicalIntro: technicalIntro,
+      homeColumn: true,
+    ),
+    push: (handoff) => pushRequestorTrustPage(
+      context: context,
+      requestor: party,
+      issuer: received,
+      past: true,
+      logoHeroTag: logoHeroTag,
+      technicalDetails: technicalDetails,
+      technicalIntro: technicalIntro,
+      wrap: handoff,
+    ),
   );
 }
 
@@ -637,7 +654,11 @@ class _ActivityValuesState extends State<_ActivityValues> {
               if (i > 0 && !_sameCard(cards[i - 1], card))
                 const CardValuesLine(),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
+                // On a tablet more room at the sides (and above and below
+                // each row, [ActivityDetailPane]).
+                padding: EdgeInsets.symmetric(
+                  horizontal: isTabletWindow(context) ? 20 : YiviSpace.x16,
+                ),
                 child: DisclosureValueList.logged(
                   card: card.credential,
                   requestor: entry.party.name,
@@ -829,9 +850,12 @@ class ActivityDetailBody extends StatelessWidget {
         if (compactHeader)
           Padding(
             padding: EdgeInsets.fromLTRB(YiviSpace.x16, top, YiviSpace.x16, 0),
-            child: _ActivityCompactBar(
-              key: const Key("activity_detail_compact_header"),
-              entry: entry,
+            child: KeyedSubtree(
+              key: nameKey,
+              child: _ActivityCompactBar(
+                key: const Key("activity_detail_compact_header"),
+                entry: entry,
+              ),
             ),
           )
         else

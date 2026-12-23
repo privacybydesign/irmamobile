@@ -766,7 +766,7 @@ class _RouteFixedBarState extends State<RouteFixedBar> {
     _register(levels.toList());
     final still = BarRole._(_sources, snapTitle: widget.title != null);
     if (_levels.isEmpty ||
-        isExpandedLayout(context) ||
+        isTabletWindow(context) ||
         MediaQuery.disableAnimationsOf(context)) {
       return _withGhosts(widget.builder(context, still), const []);
     }

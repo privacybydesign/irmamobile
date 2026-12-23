@@ -41,13 +41,15 @@ class SheetBottomBar extends StatelessWidget {
         ),
       );
     }
+    final metrics = SheetMetrics.of(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        YiviSpace.x16,
+        metrics.side,
         YiviSpace.x8,
-        YiviSpace.x16,
-        // The sheet ends at the screen's bottom edge.
-        FloatingBarPlacement.buttonBottom(context),
+        metrics.side,
+        // The phone's sheet ends at the screen's bottom edge; a tablet's
+        // keeps its button clear of its own.
+        metrics.buttonBottom ?? FloatingBarPlacement.buttonBottom(context),
       ),
       child: child,
     );
@@ -107,7 +109,9 @@ class SheetSplit extends StatelessWidget {
         : sheetStack(pageBottom, own);
     return _InSplit(
       child: Padding(
-        padding: const EdgeInsets.only(top: YiviSpace.x12),
+        // 20 from the sheet's sides, as its bar, where the sheet is no
+        // wider than the columns.
+        padding: const EdgeInsets.fromLTRB(20, YiviSpace.x12, 20, 0),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: sidewaysMaxWidth),

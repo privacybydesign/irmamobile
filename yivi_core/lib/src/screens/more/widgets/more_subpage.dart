@@ -3,12 +3,16 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
+import "../../../util/adaptive_layout.dart";
+import "../../../util/i18n.dart";
 import "../../../widgets/bars/app_bar.dart";
-import "../../../widgets/layout/two_pane.dart";
+import "../../../widgets/layout/centred_max_width.dart";
+import "../../../widgets/layout/column_page.dart";
+import "../../../widgets/layout/column_stack.dart";
 
 /// A page the More tab opens (Instellingen, Veelgestelde vragen): in the
-/// tab's detail pane ([embedded]) with its title on the page, else on a
-/// page of its own under an app bar with the title. [children] scroll under
+/// tab's detail pane ([embedded]) or its column stack with its title on
+/// the page ([TitledColumnPage]), else on a page of its own under an app bar with the title. [children] scroll under
 /// the floating app bar.
 class MoreSubpage extends StatelessWidget {
   final bool embedded;
@@ -48,27 +52,42 @@ class MoreSubpage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // In the pane, or as a page of the tab's column stack: under the
+    // column's own bar, which shows the title once the page's has gone
+    // under it.
+    if (embedded || ColumnStack.maybeOf(context) != null) {
+      return TitledColumnPage(
+        title: barTitleText ?? context.tr(titleKey),
+        // A page with a title of its own has no other.
+        showTitle: barTitle,
+        controller: controller,
+        physics: physics,
+        children: children,
+      );
+    }
+    final column = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    );
     final scroll = SingleChildScrollView(
       controller: controller,
       physics: physics,
-      padding: embedded
-          ? PaneTitle.pagePadding(context)
-          : EdgeInsets.fromLTRB(
-              YiviSpace.x16,
-              top,
-              YiviSpace.x16,
-              YiviSpace.x48,
-            ),
+      padding: EdgeInsets.fromLTRB(
+        YiviSpace.x16,
+        top,
+        YiviSpace.x16,
+        YiviSpace.x48,
+      ),
       // Inside the scroll view, so the content starts below the floating
       // app bar and scrolls underneath it.
       child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [if (embedded) PaneTitle(titleKey), ...children],
-        ),
+        // On a tablet a page of its own (Hulp nodig? from an error) is a
+        // readable column in the middle of the window.
+        child: isTabletWindow(context)
+            ? CentredMaxWidth(maxWidth: readableColumnWidth, child: column)
+            : column,
       ),
     );
-    if (embedded) return scroll;
     return Scaffold(
       extendBodyBehindAppBar: true,
       backgroundColor: YiviPalette.of(context).background,

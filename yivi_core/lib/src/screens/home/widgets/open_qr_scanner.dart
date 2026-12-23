@@ -9,5 +9,8 @@ import "../../scanner/lock_scanner_sheet.dart";
 /// sheet asks for the camera itself, and goes on after the scan
 /// ([LockScannerSheet]): the PIN when the app is locked, and an issuance in
 /// the same sheet; anything else closes it and opens as it always does.
-Future<void> openQrCodeScanner(BuildContext context) =>
-    showSheet<void>(context: context, builder: (_) => const LockScannerSheet());
+Future<void> openQrCodeScanner(BuildContext context) => showSheet<void>(
+  context: context,
+  compactOnTablet: true,
+  builder: (_) => const LockScannerSheet(),
+);

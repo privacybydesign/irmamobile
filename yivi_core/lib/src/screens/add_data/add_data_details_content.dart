@@ -107,9 +107,9 @@ class AddDataDetailsContent extends StatelessWidget {
       ),
     );
     final title = Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding: EdgeInsets.fromLTRB(
         YiviSpace.x4,
-        YiviSpace.x24,
+        part == AddDataDetailsPart.start ? 0 : YiviSpace.x24,
         YiviSpace.x4,
         0,
       ),
@@ -200,7 +200,16 @@ class AddDataDetailsContent extends StatelessWidget {
         ...issuer,
         ?rows,
       ],
-      AddDataDetailsPart.start => [hero, title, ?secures],
+      // The left column of a sheet held sideways: the title above the card,
+      // so the card sits lower and the title reads first.
+      AddDataDetailsPart.start => [
+        Padding(
+          padding: const EdgeInsets.only(bottom: YiviSpace.x16),
+          child: title,
+        ),
+        hero,
+        ?secures,
+      ],
       AddDataDetailsPart.end => [...youGet, ...issuer, ?rows],
     };
     return Column(

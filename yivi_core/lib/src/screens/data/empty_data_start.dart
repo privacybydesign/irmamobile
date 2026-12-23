@@ -51,6 +51,7 @@ class EmptyDataQuiet extends StatelessWidget {
 /// and one button.
 Future<void> _showEmptyDataGuide(BuildContext context) => showSheet<void>(
   context: context,
+  standalone: true,
   builder: (_) => _EmptyDataGuide(tab: context),
 );
 

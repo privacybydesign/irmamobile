@@ -11,6 +11,8 @@ import "package:yivi_core/src/screens/enrollment/widgets/enrollment_actions.dart
 import "package:yivi_core/src/screens/pin/providers/biometric_provider.dart";
 import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
+import "package:yivi_core/src/widgets/surfaces/inset_group.dart";
+import "package:yivi_core/src/widgets/surfaces/point_row.dart";
 
 import "support/devices.dart";
 import "support/onboarding_v2_harness.dart";
@@ -20,6 +22,10 @@ import "support/onboarding_v2_harness.dart";
 const _sizes = {
   "phone upright": (iphone14, EdgeInsets.fromLTRB(0, 62, 0, 34)),
   "phone sideways": (iphone14Sideways, EdgeInsets.fromLTRB(62, 0, 62, 21)),
+  "phone 16 Pro sideways": (
+    iphone16ProSideways,
+    EdgeInsets.fromLTRB(62, 0, 62, 21),
+  ),
   "tablet upright": (ipadAir, EdgeInsets.fromLTRB(0, 24, 0, 20)),
   "tablet sideways": (ipadAirSideways, EdgeInsets.fromLTRB(0, 24, 0, 20)),
 };
@@ -430,6 +436,224 @@ void main() {
         await tester.pump();
         await tester.tap(find.byKey(const Key("biometric_not_now")));
         expect(answers, [false]);
+      });
+    }
+  });
+
+  /// Where the parts of a step stand, at every size: sideways the picture
+  /// and (on a phone) the title on the left, the rest on the right with the
+  /// button as wide as the rows; upright one centred column.
+  group("layout", () {
+    bool sideways(String name) => name.contains("sideways");
+    bool tablet(String name) => name.startsWith("tablet");
+
+    Future<void> pumpStep(WidgetTester tester, String name, Widget page) async {
+      final (size, padding) = _sizes[name]!;
+      _device(tester, size, padding);
+      await pumpHome(
+        tester,
+        repo: repo,
+        overrides: [biometricTypeProvider.overrideWith((ref) async => null)],
+        home: page,
+      );
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    double centre(WidgetTester tester) =>
+        tester.view.physicalSize.width / tester.view.devicePixelRatio / 2;
+
+    /// The title on the left of the centre line on a phone held sideways,
+    /// on the right on a tablet held sideways, across it upright.
+    void expectTitle(WidgetTester tester, String name, Finder title) {
+      final rect = tester.getRect(title);
+      final middle = centre(tester);
+      if (!sideways(name)) {
+        expect(rect.center.dx, moreOrLessEquals(middle, epsilon: 1));
+      } else if (tablet(name)) {
+        expect(rect.left, greaterThan(middle));
+      } else {
+        expect(rect.right, lessThan(middle));
+      }
+    }
+
+    void expectPictureLeft(WidgetTester tester, String name, Finder picture) {
+      final rect = tester.getRect(picture);
+      if (sideways(name)) {
+        expect(rect.right, lessThan(centre(tester)));
+      } else {
+        expect(rect.center.dx, moreOrLessEquals(centre(tester), epsilon: 1));
+      }
+    }
+
+    /// Sideways the rows on the right; everywhere the button as wide as
+    /// them, and under them.
+    void expectRowsAndButton(
+      WidgetTester tester,
+      String name,
+      Finder rows,
+      Finder button, {
+      bool below = true,
+    }) {
+      final r = tester.getRect(rows);
+      final b = tester.getRect(button);
+      if (sideways(name)) expect(r.left, greaterThan(centre(tester)));
+      if (below) expect(b.top, greaterThan(r.bottom));
+      expect(b.left, moreOrLessEquals(r.left, epsilon: 0.5));
+      expect(b.right, moreOrLessEquals(r.right, epsilon: 0.5));
+    }
+
+    for (final name in _sizes.keys) {
+      testWidgets("$name: welcome", (tester) async {
+        await pumpStep(tester, name, WelcomeScreen(onContinue: () {}));
+        expectRowsAndButton(
+          tester,
+          name,
+          find.byType(InsetGroup),
+          find.byKey(const Key("enrollment_next_button")),
+          // On a phone held sideways the rows scroll above the button.
+          below: !sideways(name) || tablet(name),
+        );
+        final title = tester.getRect(
+          find.text("Your digital identity, safe on your phone"),
+        );
+        // Sideways the title stays with the cards, on the left, also on a
+        // tablet.
+        if (sideways(name)) {
+          expect(title.right, lessThan(centre(tester)));
+        } else {
+          expect(title.center.dx, moreOrLessEquals(centre(tester), epsilon: 1));
+        }
+        // On a tablet 23 above and below the row's content (about 88 high
+        // with one line of text), on a phone 12 (64).
+        final row = find.byType(PointRow).first;
+        final content = find.descendant(of: row, matching: find.byType(Row));
+        expect(
+          tester.getSize(row).height - tester.getSize(content).height,
+          tablet(name) ? 46 : 24,
+        );
+      });
+
+      testWidgets("$name: terms", (tester) async {
+        await pumpStep(
+          tester,
+          name,
+          EnrollmentTermsScreen(
+            actions: EnrollmentStepActions(
+              primary: "Accept",
+              primaryKey: const Key("go"),
+              onPrimary: () {},
+            ),
+          ),
+        );
+        final picture = find.byKey(const Key("enrollment_terms_picture"));
+        expectPictureLeft(tester, name, picture);
+        expectTitle(tester, name, find.text("Before you start"));
+        expectRowsAndButton(
+          tester,
+          name,
+          find.byType(InsetGroup),
+          find.byKey(const Key("go")),
+        );
+        expect(tester.getSize(picture).width, switch (name) {
+          "tablet upright" => 288,
+          "tablet sideways" => 330,
+          _ => 160,
+        });
+        if (tablet(name)) {
+          expect(
+            tester
+                .getSize(find.byKey(const Key("enrollment_terms_open")))
+                .height,
+            greaterThanOrEqualTo(88),
+          );
+        }
+      });
+
+      testWidgets("$name: error reports", (tester) async {
+        await pumpStep(
+          tester,
+          name,
+          EnrollmentErrorReportsScreen(
+            actions: EnrollmentStepActions(
+              primary: "Share",
+              primaryKey: const Key("share"),
+              onPrimary: () {},
+              secondary: "Don't",
+              secondaryKey: const Key("dont"),
+              onSecondary: () {},
+            ),
+          ),
+        );
+        final picture = find.byKey(
+          const Key("enrollment_error_reports_picture"),
+        );
+        expectPictureLeft(tester, name, picture);
+        expectTitle(tester, name, find.text("Help improve Yivi?"));
+        final rows = tester.getRect(
+          find.byKey(const Key("error_reports_points")),
+        );
+        final dont = tester.getRect(find.byKey(const Key("dont")));
+        final share = tester.getRect(find.byKey(const Key("share")));
+        if (sideways(name)) expect(rows.left, greaterThan(centre(tester)));
+        expect(dont.left, moreOrLessEquals(rows.left, epsilon: 0.5));
+        expect(share.right, moreOrLessEquals(rows.right, epsilon: 0.5));
+        expect(tester.getSize(picture).width, tablet(name) ? 330 : 176);
+      });
+
+      testWidgets("$name: Face ID", (tester) async {
+        await pumpStep(
+          tester,
+          name,
+          EnrollmentBiometricScreen(
+            actions: EnrollmentStepActions(
+              primary: "Use",
+              primaryKey: const Key("use"),
+              onPrimary: () {},
+              secondary: "Not now",
+              secondaryKey: const Key("not_now"),
+              onSecondary: () {},
+            ),
+          ),
+        );
+        expectTitle(
+          tester,
+          name,
+          find.text("Open Yivi with your fingerprint?"),
+        );
+        final use = tester.getRect(find.byKey(const Key("use")));
+        if (sideways(name)) expect(use.left, greaterThan(centre(tester)));
+      });
+
+      testWidgets("$name: done", (tester) async {
+        var shown = false;
+        late StateSetter set;
+        await pumpStep(
+          tester,
+          name,
+          StatefulBuilder(
+            builder: (context, setState) {
+              set = setState;
+              return shown
+                  ? const EnrollmentDonePage(ready: true)
+                  : const SizedBox();
+            },
+          ),
+        );
+        // Shown after the harness has loaded, as it comes after a step.
+        set(() => shown = true);
+        for (var i = 0; i < 30; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        expectTitle(tester, name, find.text("You’re all set"));
+        final lock = tester.getRect(find.byType(EnrollmentLock));
+        expect(lock.width, tablet(name) ? 144 : 96);
+        if (sideways(name)) expect(lock.right, lessThan(centre(tester)));
+        final lead = tester.getRect(
+          find.text("Your app is ready, and protected with your PIN."),
+        );
+        if (sideways(name)) expect(lead.left, greaterThan(centre(tester)));
       });
     }
   });

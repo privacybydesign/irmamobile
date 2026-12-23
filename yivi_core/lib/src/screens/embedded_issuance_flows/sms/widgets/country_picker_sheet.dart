@@ -69,6 +69,7 @@ Future<Country?> showCountryPickerSheet({
   required List<String> common,
 }) => showSheet<Country>(
   context: context,
+  standalone: true,
   builder: (_) =>
       _CountryPicker(countries: countries, selected: selected, common: common),
 );
@@ -202,7 +203,8 @@ class _CountryPickerState extends State<_CountryPicker> {
     return SheetPage.scroll(
       // Sideways the search field is in the bar, next to the title.
       title: SheetTitle(_t("country_title"), widget: landscape ? search : null),
-      padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
+      padding: EdgeInsets.symmetric(horizontal: SheetMetrics.of(context).side),
+      typing: true,
       slivers: [
         if (!landscape) SliverToBoxAdapter(child: search),
         if (query.isEmpty) ...[

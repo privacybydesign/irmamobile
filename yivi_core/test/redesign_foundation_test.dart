@@ -123,6 +123,8 @@ void main() {
       ("upright", iphone14, false),
       ("phone sideways", iphone14Sideways, true),
       ("unfolded phone sideways", unfoldedSideways, true),
+      ("tablet upright", ipadAir, false),
+      ("tablet sideways", ipadAirSideways, true),
     ]) {
       testWidgets("$name: the disc ${sideways ? "beside" : "above"} the "
           "title", (tester) async {
@@ -233,8 +235,8 @@ void main() {
     testWidgets("centres the sheet in the safe area, clear of a side panel", (
       tester,
     ) async {
-      // An unfolded phone held sideways: a panel down the right side.
-      _setWindow(tester, unfoldedSideways);
+      // A tablet held sideways with a panel down the right side.
+      _setWindow(tester, ipadAirSideways);
       tester.view.padding = unfoldedSidewaysInsets;
       final navigator = await pumpHome(tester);
 
@@ -242,8 +244,8 @@ void main() {
       await tester.pumpAndSettle();
 
       final sheet = tester.getRect(_sheetFrame.last);
-      expect(sheet.right, lessThanOrEqualTo(951 - 84 - 24));
-      expect(sheet.center.dx, closeTo((951 - 84) / 2, 0.5));
+      expect(sheet.right, lessThanOrEqualTo(1180 - 84 - 24));
+      expect(sheet.center.dx, closeTo((1180 - 84) / 2, 0.5));
     });
 
     testWidgets("gives a full-screen state the whole window on an unfolded "

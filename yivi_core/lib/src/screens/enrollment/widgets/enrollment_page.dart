@@ -16,13 +16,46 @@ import "enrollment_bar.dart";
 /// is wider than high, on a phone and on a tablet.
 bool enrollmentSideways(BuildContext context) => isWiderThanHigh(context);
 
+/// The four ways an enrollment page lays out.
+enum EnrollmentLayout {
+  /// A phone held upright: [EnrollmentPage.about] fills the top, the action
+  /// sits low.
+  uprightPhone,
+
+  /// A tablet held upright: one centred column.
+  uprightTablet,
+
+  /// A phone held sideways: the picture and the title on the left, the rest
+  /// and the buttons on the right.
+  phoneSideways,
+
+  /// A tablet held sideways: only the picture on the left, the title, the
+  /// text, the rows and the buttons on the right.
+  tabletSideways;
+
+  static EnrollmentLayout of(BuildContext context) {
+    final tablet = isTabletWindow(context);
+    if (enrollmentSideways(context)) {
+      return tablet ? tabletSideways : phoneSideways;
+    }
+    return tablet ? uprightTablet : uprightPhone;
+  }
+
+  bool get sideways => this == phoneSideways || this == tabletSideways;
+  bool get tablet => this == uprightTablet || this == tabletSideways;
+}
+
+/// On a tablet, the room between the picture, the title, the rows and the
+/// buttons: more air than on a phone.
+const double enrollmentTabletGap = 36;
+
 /// The height of the bar with the back and Skip buttons.
 const double _topBarHeight = YiviIconButton.size;
 
 /// One page of the enrollment, in every size, by one rule:
 /// - wider than high (a phone or tablet held sideways): two columns, what
 ///   the page is about ([about]) on the left, what to do ([action]) on the
-///   right, under the thumb;
+///   right, under the thumb; on a tablet with more room between them;
 /// - a phone held upright: [about] fills the top and [action] sits low, its
 ///   lowest button where the app's bottom-bar buttons are;
 /// - a tablet held upright: one centred column of at most
@@ -37,6 +70,10 @@ class EnrollmentPage extends StatelessWidget {
   final Widget action;
   final Widget? trailing;
 
+  /// A bar of its own at the top instead of [trailing] (the failed step's,
+  /// with the back arrow and its title).
+  final PreferredSizeWidget? appBar;
+
   /// On a phone held upright, [about] starts at the top instead of in the
   /// middle of the room above [action] (a page that reads from the top).
   final bool aboutAtTop;
@@ -50,6 +87,7 @@ class EnrollmentPage extends StatelessWidget {
     this.about,
     required this.action,
     this.trailing,
+    this.appBar,
     this.fillAction = false,
     this.aboutAtTop = false,
   });
@@ -66,13 +104,14 @@ class EnrollmentPage extends StatelessWidget {
     );
 
     final Widget body;
-    if (sideways) {
-      body = _Sideways(
+    if (sideways && tablet) {
+      body = _TabletSideways(about: about, action: action, top: barSpace);
+    } else if (sideways) {
+      body = _PhoneSideways(
         about: about,
         action: action,
-        tablet: tablet,
         top: barSpace,
-        fillAction: fillAction && !tablet,
+        fillAction: fillAction,
       );
     } else if (tablet) {
       body = _UprightTablet(about: about, action: action, top: barSpace);
@@ -89,6 +128,7 @@ class EnrollmentPage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: palette.background,
+      appBar: appBar,
       body: SafeArea(
         bottom: false,
         child: Stack(
@@ -128,58 +168,89 @@ class _Centred extends StatelessWidget {
   }
 }
 
-class _Sideways extends StatelessWidget {
+/// The page runs to the bottom of the screen (the SafeArea above takes the
+/// sides and the top): clear of the home indicator, or [least] from the
+/// keyboard or the edge.
+double _sidewaysBottom(BuildContext context, double least) =>
+    max(least, MediaQuery.paddingOf(context).bottom);
+
+/// A phone held sideways: two equal columns, the picture and the title on
+/// the left, the rest and the buttons on the right.
+class _PhoneSideways extends StatelessWidget {
   final Widget? about;
   final Widget action;
-  final bool tablet;
   final double top;
   final bool fillAction;
 
-  const _Sideways({
+  const _PhoneSideways({
     required this.about,
     required this.action,
-    required this.tablet,
     required this.top,
     required this.fillAction,
   });
 
   @override
   Widget build(BuildContext context) {
-    // The page runs to the bottom of the screen (the SafeArea above takes
-    // the sides and the top): clear of the home indicator, or 16 from the
-    // keyboard or the edge.
-    final bottom = max(
-      tablet ? 20.0 : 16.0,
-      MediaQuery.paddingOf(context).bottom,
+    final padding = EdgeInsets.only(
+      top: top,
+      bottom: _sidewaysBottom(context, 16),
     );
     final columns = Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tablet ? 80 : YiviSpace.x24,
+      spacing: YiviSpace.x24,
       children: [
         if (about != null)
           Expanded(
-            child: _Centred(
-              padding: EdgeInsets.only(top: top, bottom: bottom),
-              child: about!,
-            ),
+            child: _Centred(padding: padding, child: about!),
           ),
         Expanded(
           child: fillAction
-              ? Padding(
-                  padding: EdgeInsets.only(top: top, bottom: bottom),
-                  child: action,
-                )
-              : _Centred(
-                  padding: EdgeInsets.only(top: top, bottom: bottom),
-                  child: action,
-                ),
+              ? Padding(padding: padding, child: action)
+              : _Centred(padding: padding, child: action),
         ),
       ],
     );
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: tablet ? YiviSpace.x48 : YiviSpace.pageSide,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: YiviSpace.pageSide),
+      child: CentredMaxWidth(maxWidth: wideColumnsMaxWidth, child: columns),
+    );
+  }
+}
+
+/// A tablet held sideways: the picture centred in the left half, the title,
+/// the text, the rows and the buttons in the right one.
+class _TabletSideways extends StatelessWidget {
+  final Widget? about;
+  final Widget action;
+  final double top;
+
+  const _TabletSideways({
+    required this.about,
+    required this.action,
+    required this.top,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final padding = EdgeInsets.only(
+      top: top,
+      bottom: _sidewaysBottom(context, 20),
+    );
+    final columns = Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 80,
+      children: [
+        if (about != null)
+          Expanded(
+            child: _Centred(padding: padding, child: about!),
+          ),
+        Expanded(
+          child: _Centred(padding: padding, child: action),
+        ),
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x48),
       child: CentredMaxWidth(maxWidth: wideColumnsMaxWidth, child: columns),
     );
   }
@@ -210,7 +281,7 @@ class _UprightTablet extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: YiviSpace.x48,
+          spacing: enrollmentTabletGap,
           children: [?about, action],
         ),
       ),
@@ -262,7 +333,7 @@ class _UprightPhone extends StatelessWidget {
   }
 }
 
-/// An enrollment page's title: 24, or 32 on a tablet.
+/// An enrollment page's title: 24, or 34 on a tablet.
 class EnrollmentTitle extends StatelessWidget {
   final String translationKey;
   final TextAlign? textAlign;
@@ -278,8 +349,8 @@ class EnrollmentTitle extends StatelessWidget {
       isHeader: true,
       textAlign: textAlign,
       style: palette
-          .display(tablet ? 32 : 24, weight: FontWeight.w700)
-          .copyWith(height: tablet ? 40 / 32 : 32 / 24),
+          .display(tablet ? 34 : 24, weight: FontWeight.w700)
+          .copyWith(height: tablet ? 42 / 34 : 32 / 24),
     );
   }
 }

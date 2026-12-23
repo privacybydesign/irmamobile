@@ -8,6 +8,7 @@ import "../../search/credentials_search.dart";
 import "../../theme/yivi_corners.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
+import "../../util/adaptive_layout.dart";
 import "../../util/after_frame.dart";
 import "../../util/i18n.dart";
 import "../../widgets/buttons/pill_buttons.dart";
@@ -36,6 +37,7 @@ Future<ActivityQuery?> showActivityFilterSheet(
   ActivityQuery query,
 ) => showSheet<ActivityQuery>(
   context: context,
+  standalone: true,
   builder: (_) => _ActivityFilterSheet(initial: query),
 );
 
@@ -174,10 +176,10 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
     return SheetPage.scroll(
       key: const Key("activity_filter_main"),
       title: SheetTitle(_t("sheet.title")),
-      padding: const EdgeInsets.fromLTRB(
-        YiviSpace.x16,
+      padding: EdgeInsets.fromLTRB(
+        SheetMetrics.of(context).side,
         YiviSpace.x4,
-        YiviSpace.x16,
+        SheetMetrics.of(context).side,
         YiviSpace.x24,
       ),
       action: SheetAction(
@@ -197,21 +199,52 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
               height: 240,
               child: Center(child: Spinner()),
             )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _readback(palette),
-                SectionHeader(_t("sheet.kinds"), hint: _t("sheet.many")),
-                _kinds(),
-                SectionHeader(_t("sheet.card"), hint: _t("sheet.one")),
-                _cardRow(palette),
-                if (_q.card != null) ..._fields(palette),
-                SectionHeader(_t("sheet.party"), hint: _t("sheet.one")),
-                _partyList(palette),
-                SectionHeader(_t("sheet.when")),
-                _periods(palette),
-              ],
-            ),
+          : _groups(palette),
+    );
+  }
+
+  /// The blue line of what is asked, then the groups: one under the other,
+  /// or where the sheet has columns (650 wide on a phone held sideways) in
+  /// two, what happened, the card and when at the left, with whom at the
+  /// right.
+  Widget _groups(YiviPalette palette) {
+    final what = [
+      SectionHeader(_t("sheet.kinds"), hint: _t("sheet.many")),
+      _kinds(),
+      SectionHeader(_t("sheet.card"), hint: _t("sheet.one")),
+      _cardRow(palette),
+      if (_q.card != null) ..._fields(palette),
+    ];
+    final who = [
+      SectionHeader(_t("sheet.party"), hint: _t("sheet.one")),
+      _partyList(palette),
+    ];
+    final when = [SectionHeader(_t("sheet.when")), _periods(palette)];
+    if (!useSheetColumns(context)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [_readback(palette), ...what, ...who, ...when],
+      );
+    }
+    Widget column(List<Widget> children) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _readback(palette),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: YiviSpace.x16,
+          children: [
+            column([...what, ...when]),
+            column(who),
+          ],
+        ),
+      ],
     );
   }
 

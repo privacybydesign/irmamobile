@@ -157,90 +157,133 @@ class _EnrollmentDonePageState extends State<EnrollmentDonePage>
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final sideways = enrollmentSideways(context);
+    final layout = EnrollmentLayout.of(context);
+    final sideways = layout.sideways;
+    // The title on the left on a phone held sideways, centred as upright;
+    // the lead with the button on the right.
+    final titleAlign = layout == EnrollmentLayout.tabletSideways
+        ? TextAlign.start
+        : TextAlign.center;
     final align = sideways ? TextAlign.start : TextAlign.center;
     final actions = widget.actions;
+    // Half as large again on a tablet.
+    final lockSize = layout.tablet
+        ? EnrollmentLock.size * 1.5
+        : EnrollmentLock.size;
 
     final lock = Center(
       child: enrollmentLockHero(
-        AnimatedBuilder(
-          animation: Listenable.merge([_progress, _reveal]),
-          builder: (context, _) =>
-              EnrollmentLock(progress: _progress.value, reveal: _reveal.value),
+        SizedBox.square(
+          dimension: lockSize,
+          child: FittedBox(
+            child: AnimatedBuilder(
+              animation: Listenable.merge([_progress, _reveal]),
+              builder: (context, _) => EnrollmentLock(
+                progress: _progress.value,
+                reveal: _reveal.value,
+              ),
+            ),
+          ),
         ),
         tag: widget.heroTag,
       ),
     );
 
-    final text = AnimatedBuilder(
+    final title = AnimatedBuilder(
       animation: _reveal,
       builder: (context, _) {
         final done = _reveal.value > 0.3;
-        final lead = const Interval(
-          _leadStart,
-          1,
-          curve: YiviMotion.ease,
-        ).transform(_reveal.value);
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: sideways
-              ? CrossAxisAlignment.start
-              : CrossAxisAlignment.center,
-          children: [
-            Semantics(
-              liveRegion: true,
-              child: AnimatedSwitcher(
-                duration: YiviMotion.duration(context, YiviMotion.standard),
-                layoutBuilder: (current, previous) => Stack(
-                  alignment: sideways ? Alignment.topLeft : Alignment.center,
-                  children: [...previous, ?current],
-                ),
-                child: EnrollmentTitle(
-                  done ? "enrollment.done.title" : "enrollment.setting_up",
-                  key: ValueKey(done),
-                  textAlign: align,
-                ),
-              ),
+        return Semantics(
+          liveRegion: true,
+          child: AnimatedSwitcher(
+            duration: YiviMotion.duration(context, YiviMotion.standard),
+            layoutBuilder: (current, previous) => Stack(
+              alignment: titleAlign == TextAlign.start
+                  ? Alignment.topLeft
+                  : Alignment.center,
+              children: [...previous, ?current],
             ),
-            const SizedBox(height: YiviSpace.x8),
-            Opacity(
-              opacity: lead,
-              child: Transform.translate(
-                offset: Offset(0, 14 * (1 - lead)),
-                child: ExcludeSemantics(
-                  excluding: lead == 0,
-                  child: EnrollmentLead(
-                    "enrollment.done.body",
-                    textAlign: align,
-                  ),
-                ),
-              ),
+            child: EnrollmentTitle(
+              done ? "enrollment.done.title" : "enrollment.setting_up",
+              key: ValueKey(done),
+              textAlign: titleAlign,
             ),
-          ],
+          ),
         );
       },
     );
 
-    // The ripple reaches about 1.15 times the lock's width past its edge:
-    // the text starts below it.
-    final about = sideways
-        ? lock
-        : Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [lock, const SizedBox(height: 80), text],
-          );
+    final lead = AnimatedBuilder(
+      animation: _reveal,
+      builder: (context, _) {
+        final shown = const Interval(
+          _leadStart,
+          1,
+          curve: YiviMotion.ease,
+        ).transform(_reveal.value);
+        return Opacity(
+          opacity: shown,
+          child: Transform.translate(
+            offset: Offset(0, 14 * (1 - shown)),
+            child: ExcludeSemantics(
+              excluding: shown == 0,
+              child: EnrollmentLead("enrollment.done.body", textAlign: align),
+            ),
+          ),
+        );
+      },
+    );
+
+    Widget text(CrossAxisAlignment alignment, List<Widget> children) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: alignment,
+      children: children,
+    );
+
     final buttons = EnrollmentStepButtons(actions: actions);
-    final action = sideways
-        ? Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              text,
-              const SizedBox(height: YiviSpace.x24),
-              buttons,
-            ],
-          )
-        : buttons;
+    final Widget about;
+    final Widget action;
+    switch (layout) {
+      case EnrollmentLayout.uprightPhone || EnrollmentLayout.uprightTablet:
+        // The ripple reaches about 1.15 times the lock's width past its
+        // edge: the text starts below it.
+        about = Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            lock,
+            SizedBox(height: 80 * lockSize / EnrollmentLock.size),
+            text(CrossAxisAlignment.center, [
+              title,
+              const SizedBox(height: YiviSpace.x8),
+              lead,
+            ]),
+          ],
+        );
+        action = buttons;
+      case EnrollmentLayout.phoneSideways:
+        // The lock and the title on the left, as every step held sideways;
+        // the title below the ripple, as upright.
+        about = Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [lock, const SizedBox(height: 80), title],
+        );
+        action = text(CrossAxisAlignment.stretch, [
+          lead,
+          const SizedBox(height: YiviSpace.x24),
+          buttons,
+        ]);
+      case EnrollmentLayout.tabletSideways:
+        about = lock;
+        action = text(CrossAxisAlignment.stretch, [
+          text(CrossAxisAlignment.start, [
+            title,
+            const SizedBox(height: YiviSpace.x8),
+            lead,
+          ]),
+          const SizedBox(height: enrollmentTabletGap),
+          buttons,
+        ]);
+    }
     return ColoredBox(
       color: palette.background,
       child: EnrollmentPage(about: about, action: action),

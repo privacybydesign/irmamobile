@@ -12,12 +12,14 @@ import "../../../util/adaptive_layout.dart";
 import "../../../util/date_formatter.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
+import "../../../widgets/layout/column_stack.dart";
 import "../../../widgets/surfaces/row_highlight.dart";
 import "../../../widgets/surfaces/surface_card.dart";
 import "../../activity/activity_detail_screen.dart";
 import "../../activity/activity_entry.dart";
 import "../../activity/widgets/activity_card.dart";
 import "../../activity/widgets/activity_detail_parts.dart";
+import "../../home/pane_handoffs.dart";
 import "../../home/widgets/home_tab.dart";
 import "../card_transition/card_transition.dart";
 import "../wallet/wallet_detail_scaffold.dart";
@@ -93,7 +95,13 @@ class CardActivitySection extends ConsumerWidget {
                       logEntry: log,
                       onCard: true,
                       divider: i < entries.length - 1 || more,
-                      onTap: () => _pushCardActivityEntry(context, log),
+                      // Open beside the card's details.
+                      selected:
+                          ColumnStack.maybeOf(
+                            context,
+                          )?.isOpen(_entrySource(log)) ??
+                          false,
+                      onTap: () => _openCardActivityEntry(context, log),
                     ),
                   ),
                 if (more)
@@ -219,13 +227,22 @@ void _askActivityTab(BuildContext context, WidgetRef ref, ActivityQuery query) {
 CardTransition? _openCard(BuildContext context) =>
     CardTransitionScope.currentOf(context);
 
+/// What opens [log] beside the card's details: its row.
+Object _entrySource(LogInfo log) => ("card_activity", logKey(log));
+
 /// Opens [log] as a page over the card: it slides in from the side, with
 /// back (to the card) at the left and close (the card too) at the right.
-void _pushCardActivityEntry(BuildContext context, LogInfo log) {
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => _CardActivityEntryPage(log: log)),
-  );
-}
+/// Beside the rail it is the next column instead.
+void _openCardActivityEntry(BuildContext context, LogInfo log) => openSubpage(
+  context,
+  source: _entrySource(log),
+  column: (_) => ActivityDetailPane(logEntry: log),
+  push: (handoff) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => handoff(_CardActivityEntryPage(log: log)),
+    ),
+  ),
+);
 
 class _CardActivityEntryPage extends ConsumerWidget {
   final LogInfo log;

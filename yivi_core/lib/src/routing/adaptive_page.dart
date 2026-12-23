@@ -11,10 +11,10 @@ import "../widgets/sheet/sheet.dart";
 import "pane_handoff.dart";
 
 /// How a screen is presented at tablet widths (from
-/// [expandedLayoutBreakpoint]); on phones every screen fills the window.
+/// [isTabletWindow]); on phones every screen fills the window.
 enum PresentationMode {
-  /// A 540 × 720 form sheet over the dimmed app (settings, help, add data,
-  /// documents, e-mail and phone, errors). A sheet opened from a sheet steps
+  /// A form sheet over the dimmed app (an error, Change PIN, the debug
+  /// screen). A sheet opened from a sheet (an error over Change PIN) steps
   /// in inside the same frame.
   sheet,
 
@@ -68,8 +68,7 @@ class _AdaptiveRoute<T> extends PageRoute<T>
 
   AdaptivePage<T> get _page => settings as AdaptivePage<T>;
 
-  bool get _expanded =>
-      navigator != null && isExpandedLayout(navigator!.context);
+  bool get _expanded => navigator != null && isTabletWindow(navigator!.context);
 
   bool get _sheet => _page.mode == PresentationMode.sheet && _expanded;
 
@@ -141,7 +140,7 @@ class _AdaptiveRoute<T> extends PageRoute<T>
   @override
   Widget buildContent(BuildContext context) {
     final child = _page.child;
-    if (!isExpandedLayout(context) || _page.mode == PresentationMode.window) {
+    if (!isTabletWindow(context) || _page.mode == PresentationMode.window) {
       return child;
     }
     final palette = YiviPalette.of(context);
@@ -265,7 +264,7 @@ class _AdaptiveRoute<T> extends PageRoute<T>
       return FadeTransition(opacity: animation, child: child);
     }
 
-    if (isExpandedLayout(context)) {
+    if (isTabletWindow(context)) {
       if (_page.mode != PresentationMode.sheet) {
         return FadeTransition(opacity: curved, child: child);
       }

@@ -11,6 +11,8 @@ import "../../../util/i18n.dart";
 import "../../../util/pushed_routes.dart";
 import "../../../util/string.dart";
 import "../../../widgets/bars/app_bar.dart";
+import "../../../widgets/layout/column_page.dart";
+import "../../../widgets/layout/column_stack.dart";
 import "../../../widgets/sheet/sheet.dart";
 import "../../../widgets/sheet/sheet_layout.dart";
 import "../../../widgets/surfaces/about_row.dart";
@@ -45,6 +47,12 @@ const _euTrustedList =
 ///
 /// With [routes] the page goes when the screen that pushed it goes (a
 /// request that ends while it is open).
+///
+/// [column]: the page is the right column of a request whose left column,
+/// who asks, is held beside it (see [RequestorTrustPage.column]).
+///
+/// [wrap] goes around the page (what hands it to a home tab's column stack
+/// when the phone turns sideways).
 Future<void> pushRequestorTrustPage({
   required BuildContext context,
   required TrustedParty requestor,
@@ -55,17 +63,22 @@ Future<void> pushRequestorTrustPage({
   String? technicalIntro,
   Object? logoHeroTag,
   PushedRoutes? routes,
+  bool column = false,
+  Widget Function(Widget page)? wrap,
 }) {
   final route = MaterialPageRoute<void>(
-    builder: (_) => RequestorTrustPage(
-      requestor: requestor,
-      onDontShare: onDontShare,
-      technicalDetails: technicalDetails,
-      technicalIntro: technicalIntro,
-      issuer: issuer,
-      past: past,
-      logoHeroTag: logoHeroTag,
-      routes: routes,
+    builder: (_) => (wrap ?? (page) => page)(
+      RequestorTrustPage(
+        requestor: requestor,
+        onDontShare: onDontShare,
+        technicalDetails: technicalDetails,
+        technicalIntro: technicalIntro,
+        issuer: issuer,
+        past: past,
+        logoHeroTag: logoHeroTag,
+        routes: routes,
+        column: column,
+      ),
     ),
   );
   return PushedRoutes.pushOn(routes, context, route);
@@ -112,6 +125,18 @@ class RequestorTrustPage extends StatelessWidget {
   /// them when null.
   final VoidCallback? onTechnicalDetails;
 
+  /// The right column of a request held sideways or on a tablet, beside
+  /// who asks (held in the left column): the back arrow, a title, and
+  /// what it means; not who it is again.
+  final bool column;
+
+  /// A column of a home tab beside the rail ([ColumnStack]): the issuer of
+  /// a card, the party of an activity entry. Who it is and what that means
+  /// in one column under the column's bar, which shows the party's name
+  /// once that has scrolled under it; the technical details open as the
+  /// next column.
+  final bool homeColumn;
+
   const RequestorTrustPage({
     super.key,
     required this.requestor,
@@ -124,18 +149,30 @@ class RequestorTrustPage extends StatelessWidget {
     this.routes,
     this.onBack,
     this.onTechnicalDetails,
+    this.column = false,
+    this.homeColumn = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final inSheet = SheetPages.maybeOf(context) != null;
     final groups = technicalDetails;
+    if (homeColumn) {
+      return _TrustSemantics(
+        child: KeyedSubtree(
+          key: const Key("requestor_trust_page"),
+          child: _inColumn(context, groups),
+        ),
+      );
+    }
     final (who, facts) = _trustContent(
       context,
       requestor: requestor,
       issuer: issuer,
       past: past,
-      split: inSheet ? useSheetColumns(context) : useSessionSplit(context),
+      split: inSheet
+          ? useSheetColumns(context)
+          : column || useSessionSplit(context),
       onDontShare: onDontShare,
       logoHeroTag: logoHeroTag,
       onTechnicalDetails: inSheet || groups == null
@@ -150,6 +187,8 @@ class RequestorTrustPage extends StatelessWidget {
     );
     final page = inSheet
         ? _inSheet(context, who, facts)
+        : column
+        ? _column(context, facts)
         : _pushed(context, who, facts);
     return _TrustSemantics(
       child: KeyedSubtree(key: const Key("requestor_trust_page"), child: page),
@@ -196,6 +235,89 @@ class RequestorTrustPage extends StatelessWidget {
               },
             ),
           );
+  }
+
+  /// A column of a home tab ([homeColumn]).
+  Widget _inColumn(BuildContext context, List<TechGroup>? groups) {
+    final stack = ColumnStack.maybeOf(context);
+    final (who, facts) = _trustContent(
+      context,
+      requestor: requestor,
+      issuer: issuer,
+      past: past,
+      split: false,
+      // No logo hero: the page comes in with its column, not as a route.
+      onTechnicalDetails: groups == null || stack == null
+          ? null
+          : () => stack.open(
+              source: "technical_details",
+              builder: (_) => TechnicalDetailsPage(
+                groups: groups,
+                intro: technicalIntro,
+                homeColumn: true,
+              ),
+            ),
+    );
+    return ColumnPage(
+      compactTitle: ColumnPage.title(context, requestor.name),
+      builder: (context, padding, headerKey) => SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        // At most 480 wide in the middle on a tablet.
+        padding: padding,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Column(
+              key: headerKey,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: who,
+            ),
+            ...facts,
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The right column ([column]): its bar with the back arrow, the title,
+  /// and the facts under it.
+  Widget _column(BuildContext context, List<Widget> facts) {
+    final palette = YiviPalette.of(context);
+    return SessionScaffold(
+      scrollsUnderBars: true,
+      leading: const YiviBackButton(key: Key("trust_page_back")),
+      body: Builder(
+        builder: (context) {
+          final insets = MediaQuery.paddingOf(context);
+          return SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              YiviSpace.x16,
+              YiviSpace.x4 + insets.top,
+              YiviSpace.x16,
+              YiviSpace.x24 + insets.bottom,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x4),
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      context.tr("share.trust.sheet.name"),
+                      key: const Key("trust_page_title"),
+                      style: palette.titleStep,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: YiviSpace.x16),
+                ...facts,
+              ],
+            ),
+          );
+        },
+      ),
+    );
   }
 
   Widget _inSheet(BuildContext context, List<Widget> who, List<Widget> facts) =>

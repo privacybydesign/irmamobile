@@ -12,6 +12,7 @@ import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
 import "package:yivi_core/src/screens/session/disclosure/which_card_page.dart";
 import "package:yivi_core/src/screens/session/issue_flow/issue_sheet.dart";
 import "package:yivi_core/src/screens/session/models/disclosure_plan_view.dart";
+import "package:yivi_core/src/screens/session/requestor/party_hero.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
 import "package:yivi_core/src/widgets/credential_card/card_tile.dart";
 import "package:yivi_core/src/widgets/flight/flight.dart";
@@ -494,27 +495,42 @@ void main() {
     });
   });
 
-  for (final (name, size) in [
-    ("held sideways", iphone16ProSideways),
-    ("on a tablet", ipadPro12),
+  for (final (name, size, tablet) in [
+    ("held sideways", iphone16ProSideways, false),
+    ("on a tablet upright", ipadAir, true),
+    ("on a tablet sideways", ipadAirSideways, true),
   ]) {
-    testWidgets("$name: the title and the button in the panel, the rows "
-        "beside", (tester) async {
+    testWidgets("$name: the page in the right column, its button the held "
+        "column's", (tester) async {
       await _open(tester, drie(), "change_pick_0", size: size);
-      final panel = find.byKey(const Key("choice_panel"));
+      final panel = find.byKey(DisclosureKeys.panel);
       expect(panel, findsOneWidget);
-      // At the bottom of the panel, where its button is: the flow's bar,
-      // which stays there while pages change.
+      // The held column keeps who asks; the button there is the page's.
       final p = tester.getRect(panel);
       final b = tester.getRect(_choose);
       expect(b.left, greaterThanOrEqualTo(p.left - 1));
       expect(b.right, lessThanOrEqualTo(p.right + 1));
-      // As the panel's own button: above its bottom inset (16 here).
-      expect(b.bottom, closeTo(p.bottom - 16, 1));
-      expect(
-        tester.getTopLeft(_row("pp-1")).dx,
-        greaterThan(tester.getTopRight(panel).dx),
+      final hero = find.descendant(of: panel, matching: find.byType(PartyHero));
+      expect(hero, findsOneWidget);
+      if (tablet) {
+        expect(b.top - tester.getRect(hero).bottom, closeTo(32, 1));
+      } else {
+        expect(b.bottom, closeTo(p.bottom - 16, 1));
+      }
+      // The back arrow above the right column, the title under it.
+      final back = tester.getRect(_back);
+      expect(back.left, greaterThan(p.right));
+      final title = tester.getRect(
+        find
+            .descendant(
+              of: find.byKey(const Key("choice_page")),
+              matching: find.byType(Text),
+            )
+            .first,
       );
+      expect(title.top, greaterThanOrEqualTo(back.bottom));
+      expect(title.left, closeTo(back.left, 8));
+      expect(tester.getTopLeft(_row("pp-1")).dx, greaterThan(p.right));
       await _tap(tester, _row("dr-1"));
       await _tap(tester, _choose);
       expect(_sheet, findsNothing);

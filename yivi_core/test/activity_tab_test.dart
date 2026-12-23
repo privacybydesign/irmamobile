@@ -1071,7 +1071,8 @@ void main() {
 
     testWidgets(
       "sideways: the newest entry is in the pane until one is picked; the "
-      "field row floats over the list, the tags and suggestions under it",
+      "narrow bar has search and filter; search swaps it for the field, the "
+      "tags and suggestions under it",
       (tester) async {
         tester.view.devicePixelRatio = 1;
         tester.view.physicalSize = iphone16ProSideways;
@@ -1103,11 +1104,16 @@ void main() {
           findsWidgets,
         );
 
-        // Over the list, before any search.
+        // The narrow bar over the list, before any search: the title, search
+        // and filter.
         final fieldBox = find.byKey(const Key("activity_search_field"));
-        expect(fieldBox, findsOneWidget);
-        await tester.tap(fieldBox);
+        expect(fieldBox, findsNothing);
+        expect(find.byKey(const Key("column_bar_title")), findsOneWidget);
+        expect(find.byKey(const Key("activity_filter_button")), findsOneWidget);
+        await tester.tap(find.byKey(const Key("activity_search_button")));
         await _settle(tester);
+        expect(fieldBox, findsOneWidget);
+        expect(find.byKey(const Key("column_bar_title")), findsNothing);
         expect(find.byKey(const Key("activity_suggestions")), findsOneWidget);
         await tester.tap(
           find.byKey(const Key("activity_suggestion_kind:signed")),

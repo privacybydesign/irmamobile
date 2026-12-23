@@ -81,7 +81,56 @@ void main() {
     expect(newTop < soonTop, isTrue);
     expect(soonTop < earlierTop, isTrue);
     expect(earlierTop < revokedTop, isTrue);
-    expect(find.byType(TabLargeTitle), findsOneWidget);
+    // The test's window is wider than high, a phone held sideways: the
+    // title in the narrow bar over the list, no large title.
+    expect(
+      find.descendant(
+        of: find.byType(ColumnTitleBar),
+        matching: find.text("Notifications"),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets("on a tablet the narrow bar with the title is over the list, "
+      "not over the pane", (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(1180, 820);
+    addTearDown(tester.view.reset);
+    final soon = testCredential(
+      type: "irma-demo.test.soon",
+      hash: "soon",
+      name: "Passport",
+      expiryDate:
+          DateTime.now().add(const Duration(days: 3)).millisecondsSinceEpoch ~/
+          1000,
+    );
+    bridge.deliver(CredentialsEvent(credentials: [soon]));
+    bridge.deliver(
+      NotificationsEvent(
+        notifications: [
+          testNotification(soon, kind: NotificationKind.expiringSoon),
+        ],
+      ),
+    );
+    await pumpHome(tester, repo: repo, home: NotificationsTab());
+    for (var i = 0; i < 20; i++) {
+      await settle(tester);
+      if (find.byType(NotificationCard).evaluate().isNotEmpty) break;
+    }
+    // As on a phone held sideways: no large title.
+    expect(find.byType(ColumnTitleBar), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ColumnTitleBar),
+        matching: find.text("Notifications"),
+      ),
+      findsOneWidget,
+    );
+    final edge = tester.getRect(find.byType(TitleScrollEdge));
+    // The list column: 400 wide sideways.
+    expect(edge.width, 400);
   });
 
   testWidgets("without notifications the tab has no title", (tester) async {

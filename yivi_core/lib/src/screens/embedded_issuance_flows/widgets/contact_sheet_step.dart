@@ -443,18 +443,26 @@ class _ContactSheetStepState extends ConsumerState<ContactSheetStep> {
     );
     // Left by dragging its header down: no close button.
     final exits = SheetExits(onBack: _back, close: SheetClose.none);
+    // Both pages are typed on: on a tablet the way on stays in the bar.
     return sideways
         ? SheetPage.split(
             title: title,
             exits: exits,
             action: action,
+            typing: true,
             child: body,
           )
         : SheetPage.scroll(
             title: title,
             exits: exits,
-            padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
+            padding: EdgeInsets.symmetric(
+              horizontal: SheetMetrics.of(context).side,
+            ),
             action: action,
+            typing: true,
+            // On a tablet a low sheet, as high as the taller of the two
+            // pages (a flow's sheet never gets lower).
+            fit: Sheet.of(context).floating,
             child: Padding(
               padding: const EdgeInsets.only(top: YiviSpace.x8),
               child: body,

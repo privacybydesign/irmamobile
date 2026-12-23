@@ -48,11 +48,11 @@ void main() {
     expect((await open(tester, iphone16Pro)).$2, isFalse);
   });
 
-  testWidgets("an unfolded phone held upright: a 540 form sheet, one column", (
+  testWidgets("an unfolded phone held upright: a 572 sheet, one column", (
     tester,
   ) async {
     final (width, columns) = await open(tester, const Size(867, 1232));
-    expect(width, 540);
+    expect(width, 572);
     expect(columns, isFalse);
   });
 
@@ -60,23 +60,23 @@ void main() {
     expect((await open(tester, const Size(667, 375))).$2, isTrue);
   });
 
-  testWidgets("an 11-inch iPad held upright: a 540 form sheet, one column", (
+  testWidgets("an 11-inch iPad held upright: a 572 sheet, one column", (
     tester,
   ) async {
     final (width, columns) = await open(tester, ipadAir);
-    expect(width, 540);
+    expect(width, 572);
     expect(columns, isFalse);
   });
 
-  testWidgets("a 13-inch iPad held upright: 540, one column", (tester) async {
+  testWidgets("a 13-inch iPad held upright: 572, one column", (tester) async {
     final (width, columns) = await open(tester, ipadPro12);
-    expect(width, 540);
+    expect(width, 572);
     expect(columns, isFalse);
   });
 
-  testWidgets("a tablet held sideways: 540, one column", (tester) async {
+  testWidgets("a tablet held sideways: 572, one column", (tester) async {
     final (width, columns) = await open(tester, const Size(1232, 867));
-    expect(width, 540);
+    expect(width, 572);
     expect(columns, isFalse);
   });
 }

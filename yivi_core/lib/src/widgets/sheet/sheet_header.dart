@@ -6,9 +6,11 @@ part of "sheet.dart";
 ///
 /// - Phone: the round back button at the left when [onBack] is set,
 ///   [action] and the round close button at the right.
-/// - Tablet (a floating form sheet): text buttons, as on an iPad: "‹ Back"
-///   when [onBack] is set, else "Cancel", at the left; [action] at the
-///   right; no close button (a tap outside the sheet closes it).
+/// - Tablet (a floating sheet): the same round back button at the left; at
+///   the right [action] when it is in the bar, else the close button. The
+///   way on never stands next to the close button: with [action] in the bar
+///   and no way back, the close button is at the left; with a way back,
+///   there is none (a tap outside the sheet closes it too).
 ///
 /// Explanatory text goes at the top of the sheet's scrolling content, not
 /// here.
@@ -149,8 +151,6 @@ class SheetHeader extends StatelessWidget {
       ),
     );
 
-    // Through _closeSheet, so a [SheetConfirmDismiss] can ask first.
-    void close() => Sheet.of(context).close();
     final keepsClose = SheetKeepsClose.of(context);
     // A phone held sideways: the way on takes the close button's place;
     // a page without one keeps the close button.
@@ -158,27 +158,18 @@ class SheetHeader extends StatelessWidget {
     final closable = adding && action != null
         ? closeAtStart && onBack == null
         : this.closable || keepsClose || adding;
-    final closeStart =
-        !floating && closable && closeAtStart && onBack == null && !keepsClose;
+    // Floating, and on a standalone sheet held sideways, the way on in the
+    // bar keeps the close button away from it: at the left without a way
+    // back, else gone.
+    final apart =
+        floating || (sideways && _SheetFloating.standaloneOf(context));
+    final closeStart = apart
+        ? closable && action != null && onBack == null
+        : closable && closeAtStart && onBack == null && !keepsClose;
     final Widget? start = closeStart
         ? _closeButton(context, BarSpot.start)
-        : floating
-        ? (onBack != null || closable
-              ? _held(
-                  BarSpot.start,
-                  (#text, onBack != null),
-                  _BarTextButton(
-                    key: const Key("glass_sheet_text_back"),
-                    label: context.tr(
-                      onBack != null ? "ui.previous" : "ui.cancel",
-                    ),
-                    chevron: onBack != null,
-                    onTap: onBack ?? close,
-                  ),
-                )
-              : null)
         : (onBack != null ? _backButton(onBack) : null);
-    final endClose = !floating && closable && !closeStart;
+    final endClose = closable && !closeStart && !(apart && action != null);
     final end = <Widget>[
       if (action != null)
         Flexible(
@@ -196,7 +187,14 @@ class SheetHeader extends StatelessWidget {
                 // Drawn whole while the room eases: clipped, a growing
                 // capsule showed a square edge.
                 clipBehavior: Clip.none,
-                child: SheetBarButton(action: action, onTap: onAction),
+                child: floating
+                    // On a tablet the capsule keeps 24 from the sheet's
+                    // edge, where the close button's cross would be.
+                    ? Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 10),
+                        child: SheetBarButton(action: action, onTap: onAction),
+                      )
+                    : SheetBarButton(action: action, onTap: onAction),
               ),
             ),
           ),
@@ -205,13 +203,16 @@ class SheetHeader extends StatelessWidget {
     ];
     return Padding(
       // A little room under the buttons, for the band once content scrolls
-      // under the bar; less above them on a phone held sideways.
-      padding: EdgeInsets.fromLTRB(
-        YiviSpace.x16,
-        sideways ? 12 : 16,
-        YiviSpace.x16,
-        YiviSpace.x4,
-      ),
+      // under the bar; less above them on a phone held sideways. A tablet's
+      // bar is as high, its buttons in its middle.
+      padding: floating
+          ? SheetMetrics.of(context).bar
+          : EdgeInsets.fromLTRB(
+              YiviSpace.x16,
+              sideways ? 12 : 16,
+              YiviSpace.x16,
+              YiviSpace.x4,
+            ),
       child: SizedBox(
         height: YiviIconButton.size,
         child: CustomMultiChildLayout(
@@ -454,56 +455,4 @@ class _BarLayout extends MultiChildLayoutDelegate {
   @override
   bool shouldRelayout(_BarLayout old) =>
       old.direction != direction || old.fill != fill;
-}
-
-/// A text button in the bar of a tablet's form sheet: "Cancel", or "‹ Back"
-/// with a chevron.
-class _BarTextButton extends StatelessWidget {
-  final String label;
-  final bool chevron;
-  final VoidCallback onTap;
-
-  const _BarTextButton({
-    super.key,
-    required this.label,
-    required this.chevron,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
-    return Semantics(
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: YiviSpace.minTap,
-            minWidth: YiviSpace.minTap,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (chevron)
-                Icon(Icons.chevron_left_rounded, size: 28, color: palette.link),
-              Padding(
-                padding: EdgeInsetsDirectional.only(
-                  start: chevron ? 0 : 4,
-                  end: YiviSpace.x4,
-                ),
-                child: Text(
-                  label,
-                  style: palette.barAction.copyWith(color: palette.link),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

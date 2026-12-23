@@ -24,13 +24,14 @@ const double tabTitleBottom = tabTitleTop + TabLargeTitle.height;
 
 /// The padding of a tab page's scrolling content: 16 at the sides, the large
 /// title at [tabTitleTop] below the status bar, and above the bottom bar.
-/// Held sideways the title starts level with the search field of the other
-/// tabs (12 from the top).
+/// Held sideways there is no large title: the content starts under the
+/// narrow bar ([ColumnTitleBar]).
 EdgeInsets tabPagePadding(BuildContext context) {
   final padding = MediaQuery.paddingOf(context);
   return EdgeInsets.fromLTRB(
     YiviSpace.x16,
-    padding.top + (usePhoneLandscape(context) ? 4 : tabTitleTop),
+    padding.top +
+        (usePhoneLandscape(context) ? ColumnTitleBar.bottom : tabTitleTop),
     YiviSpace.x16,
     padding.bottom + bottomBarSpace(context),
   );

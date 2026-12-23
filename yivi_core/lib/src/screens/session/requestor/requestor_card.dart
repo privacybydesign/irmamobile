@@ -276,12 +276,21 @@ class RequestorCard extends StatelessWidget {
   /// The logo is a hero into the party's page ([RequestorLogo.heroTag]).
   final Object? logoHeroTag;
 
+  /// The party's page is open beside it (a home tab's column stack): the
+  /// row is tinted, as a picked row of a list.
+  final bool selected;
+
+  /// The row's least height ([PartyRow.minHeight]).
+  final double minHeight;
+
   const RequestorCard({
     super.key,
     required this.requestor,
     this.onInfo,
     this.logoKey,
     this.logoHeroTag,
+    this.selected = false,
+    this.minHeight = 0,
   });
 
   @override
@@ -346,17 +355,19 @@ class RequestorCard extends StatelessWidget {
             ),
       chevron: chevron,
       chevronKey: const Key("session_requestor_chevron"),
+      minHeight: minHeight,
     );
+    final ground = selected ? ColoredBox(color: palette.tint, child: row) : row;
     return SurfaceCard(
       key: const Key("session_requestor_header"),
       padding: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: onTap == null
-          ? row
+          ? ground
           : RowPress(
               key: const Key("session_requestor_info"),
               onTap: onTap,
-              child: row,
+              child: ground,
             ),
     );
   }

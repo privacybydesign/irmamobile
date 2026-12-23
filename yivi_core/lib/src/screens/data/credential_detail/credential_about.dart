@@ -14,6 +14,8 @@ import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/credential_card/models/credential_card_status.dart";
 import "../../../widgets/layout/centred_max_width.dart";
+import "../../../widgets/layout/column_page.dart";
+import "../../../widgets/layout/column_stack.dart";
 import "../../../widgets/sheet/sheet.dart";
 import "../../../widgets/surfaces/about_row.dart";
 import "../../../widgets/surfaces/fact_row.dart";
@@ -22,6 +24,7 @@ import "../../../widgets/surfaces/list_row.dart";
 import "../../../widgets/surfaces/point_row.dart";
 import "../../../widgets/surfaces/surface_card.dart";
 import "../../../widgets/text/section_header.dart";
+import "../../home/pane_handoffs.dart";
 
 /// About this card, as one card on its details: until when it is valid and
 /// since when you have it, how many times it can still be shared (with a
@@ -111,9 +114,19 @@ class CredentialAboutCard extends StatelessWidget {
         key: const Key("credential_detail_technical"),
         dense: true,
         title: context.tr("wallet.detail.technical_details"),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => _TechnicalDetailsPage(credential: credential),
+        // Open beside the card's details.
+        selected:
+            ColumnStack.maybeOf(context)?.isOpen(_technicalSource) ?? false,
+        onTap: () => openSubpage(
+          context,
+          source: _technicalSource,
+          column: (_) =>
+              _TechnicalDetailsPage(credential: credential, inColumn: true),
+          push: (handoff) => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) =>
+                  handoff(_TechnicalDetailsPage(credential: credential)),
+            ),
           ),
         ),
       ),
@@ -145,6 +158,7 @@ class CredentialAboutCard extends StatelessWidget {
 Future<void> _showShareSheet(BuildContext context, Credential credential) =>
     showSheet<void>(
       context: context,
+      standalone: true,
       builder: (context) => _ShareSheet(credential: credential),
     );
 
@@ -251,10 +265,20 @@ class _Copies extends StatelessWidget {
 /// The card's technical details, pushed over its details: what the card is
 /// to the system (its type, its issuer's identifier, where its design comes
 /// from), its exact validity, and the formats it is kept in.
+/// What opens the technical details beside the card's details: their row.
+const _technicalSource = "technical_details";
+
 class _TechnicalDetailsPage extends StatelessWidget {
   final Credential credential;
 
-  const _TechnicalDetailsPage({required this.credential});
+  /// A column of a home tab, beside the card's details: the title on the
+  /// page, under the column's bar.
+  final bool inColumn;
+
+  const _TechnicalDetailsPage({
+    required this.credential,
+    this.inColumn = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -335,6 +359,30 @@ class _TechnicalDetailsPage extends StatelessWidget {
       ),
     ];
 
+    final content = [
+      for (final (i, (title, facts)) in groups.indexed) ...[
+        SectionHeader(
+          title,
+          top: i == 0 ? YiviSpace.x8 : YiviSpace.x32,
+          below: 6,
+        ),
+        SurfaceCard(
+          padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: facts,
+          ),
+        ),
+      ],
+    ];
+    if (inColumn) {
+      return TitledColumnPage(
+        key: const Key("credential_technical_details_page"),
+        title: context.tr("wallet.detail.technical_details"),
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: content,
+      );
+    }
     return Scaffold(
       key: const Key("credential_technical_details_page"),
       extendBodyBehindAppBar: true,
@@ -356,24 +404,7 @@ class _TechnicalDetailsPage extends StatelessWidget {
               maxWidth: detailsColumnWidth,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, (title, facts)) in groups.indexed) ...[
-                    SectionHeader(
-                      title,
-                      top: i == 0 ? YiviSpace.x8 : YiviSpace.x32,
-                      below: 6,
-                    ),
-                    SurfaceCard(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: YiviSpace.x16,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: facts,
-                      ),
-                    ),
-                  ],
-                ],
+                children: content,
               ),
             ),
           ),

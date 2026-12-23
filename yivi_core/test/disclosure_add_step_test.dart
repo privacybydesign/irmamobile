@@ -756,27 +756,32 @@ void main() {
     });
   });
 
-  for (final (name, size) in [
-    ("held sideways", iphone16ProSideways),
-    ("on a tablet", ipadPro12),
+  for (final (name, size, tablet) in [
+    ("held sideways", iphone16ProSideways, false),
+    ("on a tablet upright", ipadAir, true),
+    ("on a tablet sideways", ipadAirSideways, true),
+    ("on a large tablet", ipadPro12, true),
   ]) {
     testWidgets("$name: who asks and the button in the panel, the rows "
         "beside", (tester) async {
       await _pump(tester, disclosureSession(gemeente(), id: _id), size: size);
       final panel = find.byKey(DisclosureKeys.panel);
       expect(panel, findsOneWidget);
-      // At the bottom of the panel, where its button is: the flow's bar,
-      // which stays there while pages change.
+      // In the held left column: the flow's button, which stays there
+      // while pages change.
       final p = tester.getRect(panel);
       final b = tester.getRect(find.byKey(DisclosureKeys.next));
       expect(b.left, greaterThanOrEqualTo(p.left - 1));
       expect(b.right, lessThanOrEqualTo(p.right + 1));
-      // As the panel's own button: above its bottom inset (16 here).
-      expect(b.bottom, closeTo(p.bottom - 16, 1));
-      expect(
-        find.descendant(of: panel, matching: find.byType(PartyHero)),
-        findsOneWidget,
-      );
+      final hero = find.descendant(of: panel, matching: find.byType(PartyHero));
+      expect(hero, findsOneWidget);
+      if (tablet) {
+        // Right under who asks.
+        expect(b.top - tester.getRect(hero).bottom, closeTo(32, 1));
+      } else {
+        // At the foot of the column: above its bottom inset (16 here).
+        expect(b.bottom, closeTo(p.bottom - 16, 1));
+      }
       expect(
         find.descendant(of: panel, matching: find.text(_heading)),
         findsOneWidget,

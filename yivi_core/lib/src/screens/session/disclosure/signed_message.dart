@@ -238,6 +238,7 @@ Future<void> showSignedMessageSheet({
   }
   return showSheet<void>(
     context: context,
+    standalone: true,
     motion: SheetMotion.share,
     builder: (context) => PopScope(
       onPopInvokedWithResult: (didPop, _) {

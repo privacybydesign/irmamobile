@@ -10,9 +10,11 @@ import "package:yivi_core/src/platform/nfc_settings.dart";
 import "package:yivi_core/src/providers/document_reader_providers.dart";
 import "package:yivi_core/src/providers/nfc_availability_provider.dart";
 import "package:yivi_core/src/providers/nfc_settings_provider.dart";
+import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document_step_in_sheet.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/nfc_error_dialog.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/nfc_stage_view.dart";
 
+import "support/devices.dart";
 import "support/document_fakes.dart";
 import "support/document_sheet_harness.dart";
 import "support/waits.dart";
@@ -115,10 +117,12 @@ void main() {
     WidgetTester tester, {
     ScannedMrz? mrz,
     PassportIssuer? issuer,
+    Size size = iphone14,
   }) async {
     final scanned = mrz ?? _mrz;
     await h.pump(
       tester,
+      size: size,
       type: scanned.documentType,
       issuer: issuer ?? _StubIssuer(),
       reader: () => reader,
@@ -629,6 +633,24 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(reader.readCount, greaterThan(before));
+  }, variant: _androidOnly);
+
+  testWidgets("a failed read on a tablet held sideways: the upright single "
+      "column, as the sheet is as narrow as upright", (tester) async {
+    await pumpScreen(tester, size: ipadAirSideways);
+    reader.emit(
+      DocumentReaderFailed(
+        error: DocumentReadingError.unknown,
+        logs: "log",
+        sensitiveLogs: "sensitive log",
+      ),
+    );
+    await tester.pumpAndSettle();
+    final picture = tester.getRect(find.byKey(const Key("nfc_stage_picture")));
+    final text = tester.getRect(find.byKey(const Key("nfc_stage_text")));
+    // The picture above the words, not beside them.
+    expect(text.top, greaterThanOrEqualTo(picture.bottom));
+    expect(find.byType(SheetPictureCard), findsNothing);
   }, variant: _androidOnly);
 }
 

@@ -7,8 +7,9 @@
 //      is: the organisation that issued or asked for the data, or Yivi
 //      support. Yivi only answers for the app and the data it issues itself.
 //
-// Each step is a page of its own (in a form sheet on a tablet). From the
-// More tab the first one can also sit in the tab's detail pane.
+// Each step is a page of its own. Beside the rail (a tablet, a phone held
+// sideways) the first sits in the More tab's detail pane and each next step
+// comes in as the next column (ColumnStack).
 
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:go_router/go_router.dart";
@@ -23,6 +24,7 @@ import "../../util/i18n.dart";
 import "../../widgets/bars/compact_bar.dart";
 import "../../widgets/buttons/pill_buttons.dart";
 import "../../widgets/input/search_input.dart";
+import "../../widgets/layout/column_stack.dart";
 import "../../widgets/surfaces/icon_square.dart";
 import "../../widgets/surfaces/inset_group.dart";
 import "../../widgets/surfaces/list_row.dart";
@@ -53,12 +55,17 @@ class NeedHelpStep {
   /// Overrides the problem's route, after the user answered "about what?".
   final HelpRoute? route;
 
+  /// Opened with what the app knew (from an activity or an error): the
+  /// steps stay pages of their own, also beside the rail, as the first.
+  final bool onItsOwn;
+
   const NeedHelpStep({
     required this.problem,
     this.organisation,
     this.errorCode,
     this.errorReport,
     this.route,
+    this.onItsOwn = false,
   });
 
   NeedHelpStep copyWith({SupportParty? organisation, HelpRoute? route}) =>
@@ -68,6 +75,7 @@ class NeedHelpStep {
         errorCode: errorCode,
         errorReport: errorReport,
         route: route ?? this.route,
+        onItsOwn: onItsOwn,
       );
 
   /// Who helps further: the problem's route, or the user's answer. Yivi's
@@ -81,11 +89,42 @@ class NeedHelpStep {
   }
 }
 
-void _push(BuildContext context, String step, NeedHelpStep extra) =>
+/// The step [step] ("answer", "contact", "search"): beside the one before
+/// it in the More tab's columns, else pushed on its route.
+void _push(BuildContext context, String step, NeedHelpStep extra) {
+  final stack = ColumnStack.maybeOf(context);
+  if (stack == null) {
     context.push<void>("$needHelpLocation/$step", extra: extra);
+    return;
+  }
+  stack.open(
+    source: needHelpStepSource(step, extra),
+    builder: (_) => needHelpStepPage(step, extra),
+  );
+}
+
+/// What opens [step] about [extra] beside the step before: its row, tinted
+/// while it is open.
+Object needHelpStepSource(String step, NeedHelpStep extra) =>
+    (step, extra.problem.id, extra.route, extra.organisation?.name);
+
+/// Whether the step [step] about [extra] is open beside this one.
+bool _stepOpen(BuildContext context, String step, NeedHelpStep extra) =>
+    ColumnStack.maybeOf(context)?.isOpen(needHelpStepSource(step, extra)) ??
+    false;
+
+/// The page of the step [step] ("answer", "contact", "search").
+Widget needHelpStepPage(String step, NeedHelpStep extra) => switch (step) {
+  "answer" => NeedHelpAnswerScreen(step: extra),
+  "search" => NeedHelpOrganisationSearchScreen(step: extra),
+  _ => NeedHelpContactScreen(step: extra),
+};
+
+String _answerStep(NeedHelpStep step) =>
+    step.problem.hasAnswer ? "answer" : "contact";
 
 void _openAnswer(BuildContext context, NeedHelpStep step) =>
-    _push(context, step.problem.hasAnswer ? "answer" : "contact", step);
+    _push(context, _answerStep(step), step);
 
 void _openContact(BuildContext context, NeedHelpStep step) =>
     _push(context, "contact", step);
@@ -93,6 +132,8 @@ void _openContact(BuildContext context, NeedHelpStep step) =>
 /// Closes the whole flow, back to where it was opened: every step on top,
 /// and its first page unless that sits in the More tab's pane.
 void _closeNeedHelp(BuildContext context) {
+  // Beside the rail: back to the first step, in the More tab's pane.
+  if (ColumnStack.maybeOf(context) case final stack?) return stack.closeAll();
   final router = GoRouter.of(context);
   // The top match: a pushed step is a match of its own on top of the
   // location it was pushed from.
@@ -146,21 +187,32 @@ class NeedHelpScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final known = helpContext;
 
+    NeedHelpStep stepOf(
+      HelpProblem problem, {
+      SupportParty? organisation,
+      String? errorCode,
+    }) => NeedHelpStep(
+      problem: problem,
+      organisation: organisation,
+      errorCode: errorCode,
+      // An error report stays with the request, whichever problem the
+      // user picks: if it ends at Yivi, the report helps.
+      errorReport: known?.errorReport,
+      onItsOwn: known != null,
+    );
     void open(
       HelpProblem problem, {
       SupportParty? organisation,
       String? errorCode,
     }) => _openAnswer(
       context,
-      NeedHelpStep(
-        problem: problem,
-        organisation: organisation,
-        errorCode: errorCode,
-        // An error report stays with the request, whichever problem the
-        // user picks: if it ends at Yivi, the report helps.
-        errorReport: known?.errorReport,
-      ),
+      stepOf(problem, organisation: organisation, errorCode: errorCode),
     );
+    // Its answer open beside this page.
+    bool isOpen(HelpProblem problem) {
+      final step = stepOf(problem);
+      return _stepOpen(context, _answerStep(step), step);
+    }
 
     // The page keeps 24 between its parts; with 8 above each header the
     // sections are 32 apart, as in More, and so is the first one from the
@@ -207,6 +259,7 @@ class NeedHelpScreen extends StatelessWidget {
                   subtitle: problem.hasSubtitle
                       ? _tr(context, problem.subtitleKey)
                       : null,
+                  selected: isOpen(problem),
                   onTap: () => open(problem),
                 ),
             ],
@@ -221,6 +274,7 @@ class NeedHelpScreen extends StatelessWidget {
                 icon: HelpProblems.other.icon,
                 tone: HelpProblems.other.tone,
                 title: _tr(context, HelpProblems.other.titleKey),
+                selected: isOpen(HelpProblems.other),
                 onTap: () => open(HelpProblems.other),
               ),
             ],
@@ -343,6 +397,7 @@ class NeedHelpAnswerScreen extends StatelessWidget {
               icon: Icons.chat_bubble_outline_rounded,
               tone: HelpTone.rose,
               title: context.tr("need_help.answer.not_solved"),
+              selected: _stepOpen(context, "contact", step),
               onTap: () => _openContact(context, step),
             ),
           ],
@@ -436,14 +491,14 @@ class _ContactAsk extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // A fresh question: the organisation is the one the user picks next.
-    void go(HelpRoute route) => _openContact(
-      context,
-      NeedHelpStep(
-        problem: step.problem,
-        errorReport: step.errorReport,
-        route: route,
-      ),
+    NeedHelpStep next(HelpRoute route) => NeedHelpStep(
+      problem: step.problem,
+      errorReport: step.errorReport,
+      route: route,
+      onItsOwn: step.onItsOwn,
     );
+    void go(HelpRoute route) => _openContact(context, next(route));
+    bool isOpen(HelpRoute route) => _stepOpen(context, "contact", next(route));
 
     final problem = step.problem;
     return _NeedHelpPage(
@@ -459,6 +514,7 @@ class _ContactAsk extends StatelessWidget {
               tone: HelpTone.blue,
               title: _tr(context, problem.askKey("organisation")),
               subtitle: _tr(context, problem.askKey("organisation_subtitle")),
+              selected: isOpen(HelpRoute.organisation),
               onTap: () => go(HelpRoute.organisation),
             ),
             _HelpRow(
@@ -468,6 +524,7 @@ class _ContactAsk extends StatelessWidget {
               tone: HelpTone.rose,
               title: _tr(context, problem.askKey("app")),
               subtitle: _tr(context, problem.askKey("app_subtitle")),
+              selected: isOpen(HelpRoute.yivi),
               onTap: () => go(HelpRoute.yivi),
             ),
           ],
@@ -505,6 +562,11 @@ class _ContactChooseOrganisation extends ConsumerWidget {
                   subtitle: r.unfinished
                       ? context.tr("need_help.organisation.unfinished")
                       : null,
+                  selected: _stepOpen(
+                    context,
+                    "contact",
+                    step.copyWith(organisation: r.organisation),
+                  ),
                   onTap: () => select(r.organisation),
                 ),
             ],
@@ -521,6 +583,7 @@ class _ContactChooseOrganisation extends ConsumerWidget {
                     ? "need_help.organisation.search"
                     : "need_help.organisation.search_other",
               ),
+              selected: _stepOpen(context, "search", step),
               onTap: () => _push(context, "search", step),
             ),
           ],
@@ -596,6 +659,11 @@ class _NeedHelpOrganisationSearchScreenState
                 _HelpRow(
                   leading: _OrganisationAvatar(org),
                   title: org.name,
+                  selected: _stepOpen(
+                    context,
+                    "contact",
+                    widget.step.copyWith(organisation: org),
+                  ),
                   onTap: () => _openContact(
                     context,
                     widget.step.copyWith(organisation: org),
@@ -923,6 +991,9 @@ class _HelpRow extends StatelessWidget {
   final RowTrailing trailing;
   final VoidCallback onTap;
 
+  /// What it opens is open beside this page: the row is tinted.
+  final bool selected;
+
   const _HelpRow({
     super.key,
     this.leading,
@@ -931,6 +1002,7 @@ class _HelpRow extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.trailing = RowTrailing.chevron,
+    this.selected = false,
     required this.onTap,
   });
 
@@ -947,6 +1019,7 @@ class _HelpRow extends StatelessWidget {
           (icon == null
               ? null
               : IconSquare.row(icon: icon!, fill: tone.fill(palette))),
+      selected: selected,
       onTap: onTap,
     );
   }

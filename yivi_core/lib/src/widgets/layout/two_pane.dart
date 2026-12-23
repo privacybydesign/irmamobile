@@ -7,11 +7,13 @@ import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../../util/adaptive_layout.dart";
 import "../../util/i18n.dart";
+import "column_stack.dart";
 
 /// The tablet layout of a tab, also on a phone held sideways: its list on
 /// the left and, on the right, a pane with the details of the picked item.
 /// The pane fills the rest of the screen, edge to edge and top to bottom,
-/// with a line on its left.
+/// with a line on its left. A page opened from the pane shifts the columns
+/// to the left ([ColumnStack]).
 class TwoPane extends StatelessWidget {
   final Widget list;
 
@@ -32,93 +34,119 @@ class TwoPane extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     final padding = MediaQuery.paddingOf(context);
-    final phone = usePhoneLandscape(context);
     // What the pane shows lays itself out without system insets; it keeps
     // clear of them with [paneContentPadding], from [_PaneInsets].
     final inPane = MediaQuery.of(
       context,
     ).copyWith(padding: EdgeInsets.zero, viewPadding: EdgeInsets.zero);
+    final shown = AnimatedSwitcher(
+      duration: YiviMotion.duration(context, YiviMotion.quick),
+      child:
+          detail ??
+          // Centred in what is in sight: clear of a side panel on the right
+          // (an unfolded phone).
+          Padding(
+            padding: EdgeInsets.only(right: padding.right),
+            child: placeholder ?? const SizedBox.shrink(),
+          ),
+    );
 
     return LayoutBuilder(
-      builder: (context, constraints) => Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            width: phone
-                ? _phoneListPaneWidth(constraints.maxWidth)
-                : listPaneWidth,
-            // The pane covers the safe area on the right, not the list.
-            child: MediaQuery.removePadding(
-              context: context,
-              removeRight: true,
-              child: list,
-            ),
+      builder: (context, constraints) => ColumnStack(
+        // Each home tab has its own pages; elsewhere one of its own.
+        stack: ColumnStackTab.of(context) ?? _ownStack,
+        owner: detail?.key,
+        listWidth: listColumnWidth(context, constraints.maxWidth),
+        // The pane covers the safe area on the right, not the list.
+        list: MediaQuery.removePadding(
+          context: context,
+          removeRight: true,
+          child: list,
+        ),
+        detail: shown,
+        // The detail and the pages opened from it: a column with a line on
+        // its left, on the sheet colour.
+        frame: (context, child, insets, width) => DecoratedBox(
+          decoration: BoxDecoration(
+            color: palette.sheet,
+            border: Border(left: BorderSide(color: palette.divider)),
           ),
-          Expanded(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: palette.sheet,
-                border: Border(left: BorderSide(color: palette.divider)),
-              ),
-              child: ClipRect(
-                child: _PaneInsets(
-                  insets: padding.copyWith(left: 0),
-                  child: MediaQuery(
-                    data: inPane,
-                    // Cards in the pane one level above it, as on a sheet.
-                    child: YiviPaletteScope.onSheet(
-                      child: AnimatedSwitcher(
-                        duration: YiviMotion.duration(
-                          context,
-                          YiviMotion.quick,
-                        ),
-                        child:
-                            detail ??
-                            // Centred in what is in sight: clear of a side
-                            // panel on the right (an unfolded phone).
-                            Padding(
-                              padding: EdgeInsets.only(right: padding.right),
-                              child: placeholder ?? const SizedBox.shrink(),
-                            ),
-                      ),
-                    ),
-                  ),
-                ),
+          child: ClipRect(
+            child: _PaneInsets(
+              insets: insets,
+              width: width,
+              child: MediaQuery(
+                data: inPane,
+                // Cards in the pane one level above it, as on a sheet.
+                child: YiviPaletteScope.onSheet(child: child),
               ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }
 }
+
+/// The pages of a [TwoPane] outside the home tabs.
+const _ownStack = Object();
 
 /// The system insets over the detail pane: the status bar, the home
 /// indicator, and the Dynamic Island when it is on the right.
 class _PaneInsets extends InheritedWidget {
   final EdgeInsets insets;
 
-  const _PaneInsets({required this.insets, required super.child});
+  /// The pane's width.
+  final double width;
+
+  const _PaneInsets({
+    required this.insets,
+    required this.width,
+    required super.child,
+  });
+
+  static _PaneInsets? _of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_PaneInsets>();
 
   static EdgeInsets of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_PaneInsets>()?.insets ??
-      EdgeInsets.zero;
+      _of(context)?.insets ?? EdgeInsets.zero;
 
   @override
-  bool updateShouldNotify(_PaneInsets old) => old.insets != insets;
+  bool updateShouldNotify(_PaneInsets old) =>
+      old.insets != insets || old.width != width;
 }
 
-/// The list's width on a phone held sideways: its content (the tabs keep 16
-/// on either side) is 300 on an iPhone 17 Pro, between 260 and 320 on
-/// others.
-double _phoneListPaneWidth(double available) =>
-    ((available - 32) * 0.415).clamp(260, 320).roundToDouble() + 32;
+/// The system insets over the detail pane its content keeps clear of (the
+/// pane itself has none in its MediaQuery).
+EdgeInsets paneInsetsOf(BuildContext context) => _PaneInsets.of(context);
 
-/// The padding of what a detail pane shows: 32 on a tablet, 20 on a phone
-/// held sideways, clear of the status bar and home indicator, and of the
-/// Dynamic Island on the right.
-EdgeInsets paneContentPadding(BuildContext context) =>
-    _clear(context, EdgeInsets.all(usePhoneLandscape(context) ? 20 : 32));
+/// The list column's width beside the rail, in [available]: on a phone held
+/// sideways its content (the tabs keep 16 on either side) is 300 on an
+/// iPhone 17 Pro, between 260 and 320 on others; on a tablet 320 upright
+/// and 400 sideways.
+double listColumnWidth(BuildContext context, double available) {
+  if (usePhoneLandscape(context)) {
+    return ((available - 32) * 0.415).clamp(260, 320).roundToDouble() + 32;
+  }
+  return isWiderThanHigh(context) ? 400 : 320;
+}
+
+/// The most a detail column's content is wide on a tablet, in the middle
+/// of the column.
+const double columnContentMaxWidth = 480;
+
+/// The padding of what a detail pane shows: on a phone held sideways 20;
+/// on a tablet 24 at the top and bottom and at least 20 at the sides, its
+/// content at most [columnContentMaxWidth] wide in the middle. Clear of the
+/// status bar and home indicator, and of the Dynamic Island on the right.
+EdgeInsets paneContentPadding(BuildContext context) {
+  if (usePhoneLandscape(context)) {
+    return _clear(context, const EdgeInsets.all(20));
+  }
+  final width = _PaneInsets._of(context)?.width ?? 0;
+  final side = math.max(20.0, (width - columnContentMaxWidth) / 2);
+  return _clear(context, EdgeInsets.symmetric(horizontal: side, vertical: 24));
+}
 
 /// [base] plus the system insets over the pane: added at the top and
 /// bottom, and on the right only as far as the island reaches past [base].
@@ -135,20 +163,28 @@ EdgeInsets _clear(BuildContext context, EdgeInsets base) {
 /// The title at the top of a page shown in a detail pane (Settings, the
 /// FAQ) instead of its app bar.
 class PaneTitle extends StatelessWidget {
-  final String translationKey;
+  final String? translationKey;
 
-  const PaneTitle(this.translationKey, {super.key});
+  /// The title already in the user's language, in place of
+  /// [translationKey].
+  final String? text;
 
-  /// The padding of a page in a pane.
-  static EdgeInsets pagePadding(BuildContext context) => _clear(
-    context,
-    const EdgeInsets.fromLTRB(
-      YiviSpace.pageSide,
-      YiviSpace.x16,
-      YiviSpace.pageSide,
-      YiviSpace.x24,
-    ),
-  );
+  const PaneTitle(String this.translationKey, {super.key}) : text = null;
+
+  const PaneTitle.text(String this.text, {super.key}) : translationKey = null;
+
+  /// The padding of a page in a pane: on a tablet its content at most
+  /// [columnContentMaxWidth] wide in the middle.
+  static EdgeInsets pagePadding(BuildContext context) {
+    final width = _PaneInsets._of(context)?.width ?? 0;
+    final side = isTabletWindow(context)
+        ? math.max(YiviSpace.pageSide, (width - columnContentMaxWidth) / 2)
+        : YiviSpace.pageSide;
+    return _clear(
+      context,
+      EdgeInsets.fromLTRB(side, YiviSpace.x16, side, YiviSpace.x24),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -162,7 +198,10 @@ class PaneTitle extends StatelessWidget {
       ),
       child: Semantics(
         header: true,
-        child: Text(context.tr(translationKey), style: palette.titleCompact),
+        child: Text(
+          text ?? context.tr(translationKey!),
+          style: palette.titleCompact,
+        ),
       ),
     );
   }

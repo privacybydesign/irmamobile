@@ -489,7 +489,7 @@ class _IssueDetailsPage extends StatelessWidget {
     return SheetPage.scroll(
       title: title,
       exits: exits,
-      padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
+      padding: EdgeInsets.symmetric(horizontal: SheetMetrics.of(context).side),
       action: action,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -527,10 +527,10 @@ class _IssueDetailsInfoPage extends StatelessWidget {
       // The card in the bar from the start.
       title: SheetTitle(title, widget: _cardTitle(d), centred: true),
       exits: SheetExits(onBack: flow.controller.closeDetailsInfo),
-      padding: const EdgeInsets.fromLTRB(
-        YiviSpace.x16,
+      padding: EdgeInsets.fromLTRB(
+        SheetMetrics.of(context).side,
         0,
-        YiviSpace.x16,
+        SheetMetrics.of(context).side,
         YiviSpace.x24,
       ),
       child: Column(
@@ -786,7 +786,9 @@ class _IssueOfferPage extends StatelessWidget {
       SheetPage.scroll(
         title: title,
         exits: exits,
-        padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
+        padding: EdgeInsets.symmetric(
+          horizontal: SheetMetrics.of(context).side,
+        ),
         action: action,
         bottom: bottom,
         // Longer than the room above the button: how many values are still
@@ -994,7 +996,7 @@ class _IssueSuccessPage extends StatelessWidget {
     return SheetPage.scroll(
       title: title,
       exits: SheetExits(close: SheetClose.none),
-      padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
+      padding: EdgeInsets.symmetric(horizontal: SheetMetrics.of(context).side),
       action: action,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1028,7 +1030,9 @@ class _IssueSuccessPage extends StatelessWidget {
 /// "Success" that leads on ([IssueSheetHost.successOffer]): the added
 /// [card] as one row at the top ("Address added"), then a shield, the
 /// offer's title, its text and why. Its buttons: the quiet way out at the
-/// left, the way on at the right, as on every step.
+/// left, the way on at the right, as on every step. Where the way on is in
+/// the bar (a phone held sideways, never a button at the bottom there) the
+/// quiet way out is a link under the reasons.
 class _SuccessOfferPage extends StatelessWidget {
   final Credential card;
   final IssueSuccessOffer offer;
@@ -1039,6 +1043,7 @@ class _SuccessOfferPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     final action = offer.action;
+    final inBar = Sheet.actionInBar(context);
     final buttons = SheetActionRow(
       primaryKey: action.key,
       primaryLabel: action.label,
@@ -1052,8 +1057,9 @@ class _SuccessOfferPage extends StatelessWidget {
       key: const Key("sheet_success_offer"),
       title: SheetTitle(context.tr("issuance.success_feedback.header")),
       exits: SheetExits(close: SheetClose.none),
-      padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
-      bottom: buttons,
+      padding: EdgeInsets.symmetric(horizontal: SheetMetrics.of(context).side),
+      action: inBar ? action : null,
+      bottom: inBar ? null : buttons,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1174,6 +1180,16 @@ class _SuccessOfferPage extends StatelessWidget {
             ],
           ),
           const SizedBox(height: YiviSpace.x16),
+          if (inBar) ...[
+            Center(
+              child: TextLink(
+                key: offer.later.key,
+                label: offer.later.label,
+                onPressed: offer.later.enabled ? offer.later.onTap : null,
+              ),
+            ),
+            const SizedBox(height: YiviSpace.x16),
+          ],
         ],
       ),
     );

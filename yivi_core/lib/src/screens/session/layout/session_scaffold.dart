@@ -45,6 +45,10 @@ class SessionScaffold extends StatelessWidget {
   /// At the top left, in place of nothing (a back button).
   final Widget? leading;
 
+  /// No colour of its own: what is behind shows through (the right column
+  /// of a request held sideways, over the held column's red wash).
+  final bool transparent;
+
   const SessionScaffold({
     super.key,
     this.onDismiss,
@@ -59,6 +63,7 @@ class SessionScaffold extends StatelessWidget {
     this.edgeShown,
     this.edgeColor,
     this.leading,
+    this.transparent = false,
   });
 
   @override
@@ -66,7 +71,9 @@ class SessionScaffold extends StatelessWidget {
     return Scaffold(
       extendBodyBehindAppBar: true,
       extendBody: true,
-      backgroundColor: YiviPalette.of(context).background,
+      backgroundColor: transparent
+          ? Colors.transparent
+          : YiviPalette.of(context).background,
       // A wide body lays its bar out itself (the landscape result screens
       // put their button at the right).
       bottomNavigationBar: bottomNavigationBar == null

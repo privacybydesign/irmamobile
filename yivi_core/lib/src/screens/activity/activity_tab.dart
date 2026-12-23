@@ -26,7 +26,6 @@ import "../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../widgets/feedback/spinner.dart";
 import "../../widgets/input/search_input.dart";
 import "../../widgets/layout/tab_layout.dart";
-import "../../widgets/layout/two_pane.dart";
 import "../../widgets/surfaces/corner_badge.dart";
 import "../../widgets/surfaces/row_highlight.dart";
 import "../data/empty_data_pictures.dart";
@@ -554,9 +553,12 @@ class _ActivityTabState extends ConsumerState<ActivityTab> {
             SliverMainAxisGroup(
               slivers: [
                 // Room above a day, on the page: it scrolls away, so the
-                // header that sticks under the bar is no higher for it.
-                const SliverToBoxAdapter(
-                  child: SizedBox(height: YiviSpace.x12),
+                // header that sticks under the bar is no higher for it. On
+                // a tablet, with more room, 34 above the day's name.
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: isTabletWindow(context) ? 18 : YiviSpace.x12,
+                  ),
                 ),
                 SliverPersistentHeader(
                   pinned: true,
@@ -643,7 +645,14 @@ class _ActivityTabState extends ConsumerState<ActivityTab> {
       );
       return Scaffold(
         backgroundColor: YiviPalette.of(context).background,
-        body: panes ? TwoPane(list: empty, detail: null) : empty,
+        // On a wide screen no panes: the narrow bar with the title over
+        // the empty tab beside the rail.
+        body: panes
+            ? ColumnBarEdge(
+                bar: ColumnTitleBar(title: context.tr("home.nav_bar.activity")),
+                child: empty,
+              )
+            : empty,
       );
     }
     final chips = _chips(_searching ? _asked : query);
@@ -798,7 +807,6 @@ class _ActivityTabState extends ConsumerState<ActivityTab> {
       onStartSearch: _startSearchingInBar,
       field: (height) => _searchField(height: height),
       barAction: fieldAction,
-      rowAction: fieldAction,
       trailing: filterButton,
       // The tags pin under the bar as they scroll up to it; while
       // searching the tags and the suggestions are there at once.

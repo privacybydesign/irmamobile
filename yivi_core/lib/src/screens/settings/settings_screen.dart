@@ -17,9 +17,11 @@ import "../../util/adaptive_layout.dart";
 import "../../util/i18n.dart";
 import "../../util/language.dart";
 import "../../widgets/feedback/dialog.dart";
+import "../../widgets/layout/column_stack.dart";
 import "../../widgets/surfaces/inset_group.dart";
 import "../../widgets/surfaces/list_row.dart";
 import "../add_data/secure_app.dart";
+import "../change_language/change_language_screen.dart";
 import "../more/widgets/more_subpage.dart";
 import "../more/widgets/tiles.dart";
 import "../more/widgets/tiles_radio.dart";
@@ -220,7 +222,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 iconFill: YiviPalette.of(context).squareGreen,
                 labelTranslationKey: "settings.language",
                 value: language,
-                onTap: context.pushLanguageSettingsScreen,
+                // Open beside Instellingen.
+                selected:
+                    ColumnStack.maybeOf(
+                      context,
+                    )?.isOpen(languageSettingsSource) ??
+                    false,
+                onTap: () => openLanguageSettings(context),
               ),
               InternalLinkTile(
                 key: const Key("change_pin_link"),
@@ -244,6 +252,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ],
     );
   }
+}
+
+/// What opens Taal beside Instellingen: its row.
+const languageSettingsSource = "change_language";
+
+/// Taal: beside Instellingen in the More tab's column stack, else pushed
+/// as a page of its own.
+void openLanguageSettings(BuildContext context) {
+  final stack = ColumnStack.maybeOf(context);
+  if (stack == null) return context.pushLanguageSettingsScreen();
+  stack.open(
+    source: languageSettingsSource,
+    builder: (_) => ChangeLanguageScreen(),
+  );
 }
 
 Future<void> showConfirmDeleteDialog(BuildContext context) async {

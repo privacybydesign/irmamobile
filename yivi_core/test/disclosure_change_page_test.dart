@@ -8,6 +8,7 @@ import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_flow.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
 import "package:yivi_core/src/screens/session/models/disclosure_plan_view.dart";
+import "package:yivi_core/src/screens/session/requestor/party_hero.dart";
 import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
 import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
 import "package:yivi_core/src/widgets/credential_card/attribute_photo.dart";
@@ -25,6 +26,7 @@ Future<void> _pump(
   SessionState state, {
   Key via = DisclosureKeys.pile,
   Size size = iphone14,
+  bool open = true,
 }) async {
   await pumpTestApp(
     tester,
@@ -46,6 +48,7 @@ Future<void> _pump(
     ],
   );
   await tester.pumpAndSettle();
+  if (!open) return;
   await tester.ensureVisible(find.byKey(via));
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(via));
@@ -410,28 +413,145 @@ void main() {
     );
   });
 
-  for (final (name, size) in [
-    ("held sideways", iphone16ProSideways),
-    ("on a tablet", ipadPro12),
+  for (final (name, size, tablet) in [
+    ("held sideways", iphone16ProSideways, false),
+    ("on a tablet upright", ipadAir, true),
+    ("on a tablet sideways", ipadAirSideways, true),
+    ("on a large tablet", ipadPro12, true),
   ]) {
-    testWidgets("$name: the title and Klaar in the panel, the cards beside", (
-      tester,
-    ) async {
-      await _pump(tester, disclosureSession(drie(), id: _id), size: size);
-      final panel = find.byKey(DisclosureKeys.panel);
-      expect(panel, findsOneWidget);
-      // At the bottom of the panel, where its button is: the flow's bar,
-      // which stays there while pages change.
-      final p = tester.getRect(panel);
-      final b = tester.getRect(find.byKey(const Key("change_done")));
-      expect(b.left, greaterThanOrEqualTo(p.left - 1));
-      expect(b.right, lessThanOrEqualTo(p.right + 1));
-      // As the panel's own button: above its bottom inset (16 here).
-      expect(b.bottom, closeTo(p.bottom - 16, 1));
-      expect(
-        tester.getTopLeft(find.byKey(const Key("change_card_0"))).dx,
-        greaterThan(tester.getTopRight(panel).dx),
+    group(name, () {
+      Finder panel() => find.byKey(DisclosureKeys.panel);
+
+      /// The held column's own state: one scroll view, kept while the
+      /// right column changes.
+      ScrollableState held(WidgetTester tester) => tester.state(
+        find.descendant(of: panel(), matching: find.byType(Scrollable)).first,
       );
+
+      testWidgets("the left column held while Kies wat je deelt opens at "
+          "the right", (tester) async {
+        await _pump(
+          tester,
+          disclosureSession(drie(), id: _id),
+          size: size,
+          open: false,
+        );
+        expect(panel(), findsOneWidget);
+        final before = held(tester);
+        final rect = tester.getRect(panel());
+        final hero = tester.element(
+          find.descendant(of: panel(), matching: find.byType(PartyHero)),
+        );
+        await tester.ensureVisible(find.byKey(DisclosureKeys.pile));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(DisclosureKeys.pile));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 150));
+        // Mid-slide too: the same column, where it was.
+        expect(held(tester), same(before));
+        expect(tester.getRect(panel()), rect);
+        await tester.pumpAndSettle();
+        expect(_page, findsOneWidget);
+        expect(held(tester), same(before));
+        expect(
+          tester.element(
+            find.descendant(of: panel(), matching: find.byType(PartyHero)),
+          ),
+          same(hero),
+        );
+        expect(tester.getRect(panel()), rect);
+
+        // Its button is the page's, where the held column has it.
+        final b = tester.getRect(find.byKey(const Key("change_done")));
+        expect(b.left, greaterThanOrEqualTo(rect.left - 1));
+        expect(b.right, lessThanOrEqualTo(rect.right + 1));
+        if (tablet) {
+          // Right under who asks.
+          final h = tester.getRect(
+            find.descendant(of: panel(), matching: find.byType(PartyHero)),
+          );
+          expect(b.top - h.bottom, closeTo(32, 1));
+        } else {
+          // At the foot of the column, above its bottom inset (16 here).
+          expect(b.bottom, closeTo(rect.bottom - 16, 1));
+        }
+
+        // The back arrow above the right column, the title under it (not
+        // under the arrow), the cards beside the held column.
+        final back = tester.getRect(find.byKey(const Key("change_back")));
+        expect(back.left, greaterThan(rect.right));
+        final title = tester.getRect(
+          find.descendant(of: _page, matching: find.text("Kies wat je deelt")),
+        );
+        expect(title.top, greaterThanOrEqualTo(back.bottom));
+        expect(title.left, closeTo(back.left, 8));
+        expect(
+          tester.getTopLeft(find.byKey(const Key("change_card_0"))).dx,
+          greaterThan(rect.right),
+        );
+
+        // Back: the right column goes back, the left stays.
+        await tester.tap(find.byKey(const Key("change_back")));
+        await tester.pumpAndSettle();
+        expect(_page, findsNothing);
+        expect(find.byKey(DisclosureKeys.overview), findsOneWidget);
+        expect(held(tester), same(before));
+      });
+
+      testWidgets("the system back pops the right column", (tester) async {
+        await _pump(tester, disclosureSession(drie(), id: _id), size: size);
+        final before = held(tester);
+        expect(_page, findsOneWidget);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(_page, findsNothing);
+        expect(find.byKey(DisclosureKeys.overview), findsOneWidget);
+        expect(held(tester), same(before));
+      });
+
+      testWidgets("the party's page in the right column, the button kept", (
+        tester,
+      ) async {
+        await _pump(
+          tester,
+          disclosureSession(drie(), id: _id),
+          size: size,
+          open: false,
+        );
+        final before = held(tester);
+        final rect = tester.getRect(panel());
+        await tester.tap(find.byKey(DisclosureKeys.partyLine));
+        await tester.pumpAndSettle();
+        final title = find.byKey(const Key("trust_page_title"));
+        expect(title, findsOneWidget);
+        expect(tester.getRect(title).left, greaterThan(rect.right));
+        // Who it is stays at the left only.
+        expect(find.byKey(const Key("trust_sheet_head")), findsNothing);
+        expect(held(tester), same(before));
+        // The share button stays, in the held column.
+        final b = tester.getRect(find.byKey(DisclosureKeys.button));
+        expect(b.right, lessThanOrEqualTo(rect.right + 1));
+        await tester.tap(find.byKey(const Key("trust_page_back")));
+        await tester.pumpAndSettle();
+        expect(title, findsNothing);
+        expect(held(tester), same(before));
+      });
     });
   }
+
+  testWidgets("upright phone: the party's page over the whole screen", (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      disclosureSession(drie(), id: _id),
+      size: iphone16Pro,
+      open: false,
+    );
+    expect(find.byKey(DisclosureKeys.panel), findsNothing);
+    await tester.tap(find.byKey(DisclosureKeys.partyLine));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key("trust_sheet_head")), findsOneWidget);
+    expect(find.byKey(const Key("trust_page_title")), findsNothing);
+  });
 }

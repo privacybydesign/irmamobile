@@ -58,6 +58,9 @@ class _ViewMenu extends ConsumerWidget {
             ),
       ],
       footnote: arrangeable ? context.tr("wallet.arrange.hint") : null,
+      // A phone held sideways is low: the views and the ways to arrange
+      // side by side.
+      sideBySide: usePhoneLandscape(context),
     );
     if (!context.mounted) return;
     switch (picked) {

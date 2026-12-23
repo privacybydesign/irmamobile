@@ -560,10 +560,10 @@ class _AddDataListPageState extends ConsumerState<_AddDataListPage> {
         // In the bar while searching, as the Data tab's: then not here.
         if (!_inBar)
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              YiviSpace.x16,
+            padding: EdgeInsets.fromLTRB(
+              SheetMetrics.of(context).side,
               0,
-              YiviSpace.x16,
+              SheetMetrics.of(context).side,
               _fieldGap,
             ),
             sliver: SliverToBoxAdapter(
@@ -576,10 +576,10 @@ class _AddDataListPageState extends ConsumerState<_AddDataListPage> {
           ),
         if (justAdded != null)
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              YiviSpace.x16,
+            padding: EdgeInsets.fromLTRB(
+              SheetMetrics.of(context).side,
               0,
-              YiviSpace.x16,
+              SheetMetrics.of(context).side,
               YiviSpace.x16,
             ),
             sliver: SliverToBoxAdapter(
@@ -628,7 +628,7 @@ class _AddDataListPageState extends ConsumerState<_AddDataListPage> {
 
   /// [sliver] 16 from the sides, as all but the list's bands.
   Widget _inset(Widget sliver) => SliverPadding(
-    padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
+    padding: EdgeInsets.symmetric(horizontal: SheetMetrics.of(context).side),
     sliver: sliver,
   );
 }

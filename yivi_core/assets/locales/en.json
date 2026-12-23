@@ -939,7 +939,6 @@
   "ui": {
     "loading": "Loading…",
     "done": "Close",
-    "previous": "Previous",
     "cancel": "Cancel",
     "confirm": "Confirm",
     "delete": "Delete",

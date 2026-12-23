@@ -26,6 +26,9 @@ import "form_sheet_frame.dart";
 import "pull_to_dismiss_physics.dart";
 import "sheet_actions.dart";
 import "sheet_layout.dart";
+import "sheet_metrics.dart";
+
+export "sheet_metrics.dart";
 
 part "sheet_header.dart";
 part "sheet_page.dart";
@@ -48,8 +51,21 @@ class SheetsOverEverything extends InheritedWidget {
 /// attached to the bottom of the screen, as tall as a native iOS sheet (its
 /// top at the top of the safe area, where the Data tab's search field
 /// starts), that closes on a tap outside it or a drag down. It is a page
-/// route, so a [Hero] can fly into it. On tablets ([useFormSheet]) it is a
-/// form sheet in the middle, 540 wide.
+/// route, so a [Hero] can fly into it. On tablets ([useFormSheet]) it
+/// floats in the middle, 572 wide, with more air ([SheetMetrics.tablet]).
+///
+/// A [standalone] sheet is one thing on its own (a filter, a country, an
+/// explanation) rather than the steps of a flow (adding a card, a document,
+/// an e-mail address, the scanner): on a phone held sideways it is 650 wide
+/// in the middle, the screen beside it, where a flow's sheet spans the safe
+/// area; on a tablet it is as tall as its content ([SheetPage.fit]), where
+/// a flow's sheet keeps one height on every step. Held upright on a phone
+/// the two are the same.
+///
+/// With [compactOnTablet] (the QR scanner) a tablet's sheet keeps the
+/// smaller form sheet of before (540 by at most 720) and the phone's room
+/// inside ([SheetMetrics.phone]); its cross is at the top right as on any
+/// tablet sheet without a way back or on.
 ///
 /// To ask before it closes (for example while something is under way in it),
 /// wrap the content in a [SheetConfirmDismiss].
@@ -63,6 +79,8 @@ Future<T?> showSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   SheetMotion motion = SheetMotion.standard,
+  bool standalone = false,
+  bool compactOnTablet = false,
 }) {
   if (useFormSheet(context)) {
     // A page route, as on the phone, so heroes fly into the sheet (they
@@ -70,6 +88,8 @@ Future<T?> showSheet<T>({
     return Navigator.of(context, rootNavigator: true).push(
       _FormSheetRoute<T>(
         builder: builder,
+        standalone: standalone,
+        compact: compactOnTablet,
         barrierLabel: MaterialLocalizations.of(
           context,
         ).modalBarrierDismissLabel,
@@ -83,6 +103,7 @@ Future<T?> showSheet<T>({
     _SheetRoute<T>(
       builder: builder,
       motion: motion,
+      standalone: standalone,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     ),
   );
@@ -176,7 +197,18 @@ class _SheetScope extends InheritedWidget {
 class _FormSheetRoute<T> extends PageRoute<T> {
   final WidgetBuilder builder;
 
-  _FormSheetRoute({required this.builder, required this.barrierLabel});
+  /// See [showSheet].
+  final bool standalone;
+
+  /// See [showSheet]'s compactOnTablet.
+  final bool compact;
+
+  _FormSheetRoute({
+    required this.builder,
+    required this.standalone,
+    required this.compact,
+    required this.barrierLabel,
+  });
 
   @override
   final String? barrierLabel;
@@ -217,7 +249,7 @@ class _FormSheetRoute<T> extends PageRoute<T> {
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
-  ) => _formSheet(context, builder);
+  ) => _formSheet(context, builder, standalone: standalone, compact: compact);
 
   @override
   Widget buildTransitions(
@@ -228,29 +260,42 @@ class _FormSheetRoute<T> extends PageRoute<T> {
   ) => FormSheetFrame.transition(_curved, child);
 }
 
-/// The form sheet of [_FormSheetRoute], placed in the window. Every
-/// sheet is as tall as a form sheet may be; what the keyboard still covers
-/// the content ends above (as in the phone's sheet), so its buttons stay in
-/// sight.
-Widget _formSheet(BuildContext context, WidgetBuilder builder) =>
-    FormSheetFrame(
-      followKeyboard: true,
-      builder: (context, place) => MediaQuery.removeViewInsets(
-        context: context,
-        removeBottom: true,
-        child: Material(
-          type: MaterialType.transparency,
-          child: _FormSheetDrag(
-            child: _SheetSurface(
-              attached: false,
-              height: place.size.height,
-              keyboard: place.covered,
-              child: builder(context),
-            ),
-          ),
+/// The sheet of [_FormSheetRoute], placed in the window: 572 wide, and as
+/// tall as a flow's sheet may be, or a [standalone] one at most (a page that
+/// fits its content is lower, centred where the full sheet would be). What
+/// the keyboard still covers the content ends above (as in the phone's
+/// sheet), so its buttons stay in sight.
+Widget _formSheet(
+  BuildContext context,
+  WidgetBuilder builder, {
+  required bool standalone,
+  required bool compact,
+}) => FormSheetFrame(
+  followKeyboard: true,
+  width: compact ? FormSheetFrame.formWidth : FormSheetFrame.sheetWidth,
+  height: compact
+      ? FormSheetFrame.formHeight
+      : standalone
+      ? FormSheetFrame.standaloneHeight
+      : FormSheetFrame.sheetHeight,
+  builder: (context, place) => MediaQuery.removeViewInsets(
+    context: context,
+    removeBottom: true,
+    child: Material(
+      type: MaterialType.transparency,
+      child: _FormSheetDrag(
+        child: _SheetSurface(
+          attached: false,
+          height: place.size.height,
+          keyboard: place.covered,
+          metrics: compact ? SheetMetrics.phone : SheetMetrics.tablet,
+          standalone: standalone,
+          child: builder(context),
         ),
       ),
-    );
+    ),
+  ),
+);
 
 /// A drag down on a form sheet's header moves it down with the finger; far
 /// enough or fast enough it closes (through [Navigator.maybePop], so a
@@ -356,10 +401,14 @@ class _SheetRoute<T> extends PageRoute<T> {
   /// ([_delayClose]).
   SheetMotion motion;
 
+  /// See [showSheet].
+  final bool standalone;
+
   _SheetRoute({
     required this.builder,
     required this.barrierLabel,
     this.motion = SheetMotion.standard,
+    this.standalone = false,
   }) {
     _pull.addListener(_followPull);
   }
@@ -536,10 +585,27 @@ class _SheetRoute<T> extends PageRoute<T> {
   /// above it shows, so it is never covered.
   bool _fitted = false;
 
+  /// The sheet is narrower than the screen (a phone held sideways): the
+  /// page beside it shows, so it is never covered.
+  bool _narrow = false;
+
+  /// Whether the sheet, open as it is now, hides the page under it.
+  bool get _hides =>
+      controller?.status == AnimationStatus.completed && !_fitted && !_narrow;
+
   void _setFitted(bool fitted) {
     if (fitted == _fitted) return;
     _fitted = fitted;
-    _cover(controller?.status == AnimationStatus.completed && !fitted);
+    _cover(_hides);
+  }
+
+  /// Turned between upright and sideways while open: covered again or not.
+  void _setNarrow(bool narrow) {
+    if (narrow == _narrow) return;
+    _narrow = narrow;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (isActive) _cover(_hides);
+    });
   }
 
   /// While fully open the sheet hides the route under it: that page, which
@@ -568,8 +634,7 @@ class _SheetRoute<T> extends PageRoute<T> {
     if (_covering) _below?.offstage = true;
   }
 
-  void _onCoverStatus(AnimationStatus status) =>
-      _cover(status == AnimationStatus.completed && !_fitted);
+  void _onCoverStatus(AnimationStatus status) => _cover(_hides);
 
   @override
   void install() {
@@ -656,72 +721,94 @@ class _SheetRoute<T> extends PageRoute<T> {
     // As a native iOS sheet: from the top of the safe area to the bottom
     // (measured on iOS 27: the top edge at the top inset, 62 pt on an
     // iPhone 17 Pro). On a phone held sideways there is no top inset: 10
-    // below the top; the sheet goes from edge to edge, its content between
-    // the safe areas left and right.
+    // below the top.
     final height = (screen - (landscape ? 10 : media.padding.top)).clamp(
       0.0,
       screen,
     );
-    final sides = landscape
-        ? EdgeInsets.only(left: media.padding.left, right: media.padding.right)
-        : EdgeInsets.zero;
+    // Held sideways a flow's sheet spans the safe area, from the left edge
+    // of it to the right one; a stand-alone sheet is 650 wide in the middle
+    // of the screen, inside the safe area. The screen shows beside either.
+    final screenWidth = media.size.width;
+    final safeLeft = media.padding.left;
+    final safeWidth = math.max(
+      0.0,
+      screenWidth - safeLeft - media.padding.right,
+    );
+    final width = !landscape
+        ? null
+        : standalone
+        ? math.min(650.0, safeWidth)
+        : safeWidth;
+    final left = width == null
+        ? 0.0
+        : ((screenWidth - width) / 2)
+              .clamp(safeLeft, math.max(safeLeft, safeLeft + safeWidth - width))
+              .toDouble();
+    _setNarrow(width != null && width < screenWidth);
     // The sheet keeps its place and size when the keyboard comes up: only
     // its content ends above the keyboard (see _SheetSurface).
     return MediaQuery.removeViewInsets(
       context: context,
       removeBottom: true,
       child: Align(
-        alignment: Alignment.bottomCenter,
+        alignment: width == null
+            ? Alignment.bottomCenter
+            : Alignment.bottomLeft,
         // At most this high: a sheet that fits its content is lower.
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: height),
-          child: Material(
-            type: MaterialType.transparency,
-            child: LayoutBuilder(
-              builder: (context, _) => GestureDetector(
-                // Dragging the sheet outside its list (its header). Kept out
-                // of the semantics tree: as a scroll action it hid the whole
-                // sheet (title, close button, content) from screen readers.
-                // They close it with the close button or the barrier.
-                excludeFromSemantics: true,
-                behavior: HitTestBehavior.opaque,
-                onVerticalDragStart: (_) {
-                  _dragging = true;
-                  _startGesture();
-                },
-                onVerticalDragUpdate: (d) {
-                  if (_dragging) {
-                    _drag(d.primaryDelta ?? 0, _measure(context));
-                  }
-                },
-                onVerticalDragEnd: (d) {
-                  if (!_dragging) return;
-                  _dragging = false;
-                  _release(d.velocity.pixelsPerSecond.dy);
-                },
-                // Interrupted by the system: back in place.
-                onVerticalDragCancel: () {
-                  if (!_dragging) return;
-                  _dragging = false;
-                  if (_gesture && !_pulling) _release(0);
-                },
-                child: NotificationListener<ScrollStartNotification>(
-                  onNotification: (n) {
-                    _measure(context);
-                    return _onScrollStart(n);
+        child: _placed(
+          left: left,
+          width: width,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: height),
+            child: Material(
+              type: MaterialType.transparency,
+              child: LayoutBuilder(
+                builder: (context, _) => GestureDetector(
+                  // Dragging the sheet outside its list (its header). Kept out
+                  // of the semantics tree: as a scroll action it hid the whole
+                  // sheet (title, close button, content) from screen readers.
+                  // They close it with the close button or the barrier.
+                  excludeFromSemantics: true,
+                  behavior: HitTestBehavior.opaque,
+                  onVerticalDragStart: (_) {
+                    _dragging = true;
+                    _startGesture();
                   },
-                  child: _SheetScope(
-                    physics: _physics,
-                    child: _SheetSurface(
-                      attached: true,
-                      height: height,
-                      onFitted: _setFitted,
-                      keyboard: media.viewInsets.bottom,
-                      bottomInset: media.viewInsets.bottom > 0
-                          ? 0
-                          : media.padding.bottom,
-                      sides: sides,
-                      child: builder(context),
+                  onVerticalDragUpdate: (d) {
+                    if (_dragging) {
+                      _drag(d.primaryDelta ?? 0, _measure(context));
+                    }
+                  },
+                  onVerticalDragEnd: (d) {
+                    if (!_dragging) return;
+                    _dragging = false;
+                    _release(d.velocity.pixelsPerSecond.dy);
+                  },
+                  // Interrupted by the system: back in place.
+                  onVerticalDragCancel: () {
+                    if (!_dragging) return;
+                    _dragging = false;
+                    if (_gesture && !_pulling) _release(0);
+                  },
+                  child: NotificationListener<ScrollStartNotification>(
+                    onNotification: (n) {
+                      _measure(context);
+                      return _onScrollStart(n);
+                    },
+                    child: _SheetScope(
+                      physics: _physics,
+                      child: _SheetSurface(
+                        attached: true,
+                        height: height,
+                        onFitted: _setFitted,
+                        keyboard: media.viewInsets.bottom,
+                        bottomInset: media.viewInsets.bottom > 0
+                            ? 0
+                            : media.padding.bottom,
+                        standalone: standalone,
+                        child: builder(context),
+                      ),
                     ),
                   ),
                 ),
@@ -732,6 +819,19 @@ class _SheetRoute<T> extends PageRoute<T> {
       ),
     );
   }
+
+  /// [child] [width] wide, [left] from the screen's left edge; as it is
+  /// when [width] is null (upright: the screen's width).
+  static Widget _placed({
+    required double left,
+    required double? width,
+    required Widget child,
+  }) => width == null
+      ? child
+      : Padding(
+          padding: EdgeInsets.only(left: left),
+          child: SizedBox(width: width, child: child),
+        );
 
   @override
   Widget buildTransitions(
@@ -801,21 +901,25 @@ class _SheetSurface extends StatefulWidget {
   final double keyboard;
   final Widget child;
 
-  /// Held sideways: the safe areas left and right, between which the
-  /// content lies (the sheet itself goes from edge to edge).
-  final EdgeInsets sides;
+  /// See [showSheet]: in a flow (not standalone) a floating sheet never
+  /// gets lower from one page to the next.
+  final bool standalone;
 
   /// Told whether the sheet is lower than [height] (or on its way there), so
   /// the route leaves the page above it uncovered.
   final ValueChanged<bool>? onFitted;
+
+  /// The room inside it.
+  final SheetMetrics metrics;
 
   const _SheetSurface({
     required this.attached,
     required this.height,
     this.bottomInset = 0,
     this.keyboard = 0,
-    this.sides = EdgeInsets.zero,
+    this.standalone = false,
     this.onFitted,
+    this.metrics = SheetMetrics.phone,
     required this.child,
   });
 
@@ -857,6 +961,12 @@ class _SheetSurfaceState extends State<_SheetSurface>
       final wanted = _laidOut - slack;
       // Nearly full: just full.
       fit = wanted >= full - 24 ? null : wanted;
+    }
+    // A tablet's sheet in a flow keeps one height on every step: it grows to
+    // a taller page, and stays there.
+    if (!widget.attached && !widget.standalone && !_first) {
+      final now = _fit;
+      if (now == null || (fit != null && fit < now)) fit = now;
     }
     if (fit == _fit && !_first) return;
     if (fit != null && _fit != null && (fit - _fit!).abs() < 0.5) return;
@@ -903,7 +1013,7 @@ class _SheetSurfaceState extends State<_SheetSurface>
     // Solid, at the sheet level: in light the page colour, so its white cards stand out without a shadow; in dark below
     // the raised cards in it ([YiviPaletteScope]).
     final fill = palette.sheet;
-    return Surface(
+    final sheet = Surface(
       key: const Key("glass_sheet"),
       fill: fill,
       shape: shape,
@@ -911,33 +1021,35 @@ class _SheetSurfaceState extends State<_SheetSurface>
       // (useSheetColumns).
       child: LayoutBuilder(
         builder: (context, constraints) => SheetWidthScope(
-          width: constraints.maxWidth - widget.sides.horizontal,
+          width: constraints.maxWidth,
           child: ClipPath(
             clipper: ShapeBorderClipper(shape: shape),
             child: _SheetHeight(
               height: _height,
               onLaidOut: (h) => _laidOut = h,
-              child: Padding(
-                padding: widget.sides.copyWith(bottom: keyboard),
-                child: MediaQuery(
-                  data: media.copyWith(
-                    padding: media.padding.copyWith(
-                      top: 0,
-                      bottom: 20 + bottomInset,
-                      // In landscape the sheet sits between the side insets.
-                      left: 0,
-                      right: 0,
-                    ),
-                    // The device's inset where the sheet meets the bottom edge,
-                    // so a button lands where it does on a full screen.
-                    viewPadding: media.viewPadding.copyWith(
-                      top: 0,
-                      bottom: attached ? media.viewPadding.bottom : 0,
-                    ),
+              covered: (h) => attached ? keyboard : _covered(h),
+              child: MediaQuery(
+                data: media.copyWith(
+                  padding: media.padding.copyWith(
+                    top: 0,
+                    bottom: 20 + bottomInset,
+                    // In landscape the sheet sits between the side insets.
+                    left: 0,
+                    right: 0,
                   ),
-                  // Its bar has text buttons when it floats.
-                  child: _SheetFloating(
-                    floating: !attached,
+                  // The device's inset where the sheet meets the bottom edge,
+                  // so a button lands where it does on a full screen.
+                  viewPadding: media.viewPadding.copyWith(
+                    top: 0,
+                    bottom: attached ? media.viewPadding.bottom : 0,
+                  ),
+                ),
+                // Its bar has the way on at the bottom when it floats.
+                child: _SheetFloating(
+                  floating: !attached,
+                  standalone: widget.standalone,
+                  child: SheetMetricsScope(
+                    metrics: widget.metrics,
                     child: _SheetFit(
                       report: _report,
                       // Cards on the sheet one level above it.
@@ -951,7 +1063,29 @@ class _SheetSurfaceState extends State<_SheetSurface>
         ),
       ),
     );
+    if (attached) return sheet;
+    // Floating, a sheet lower than the full one sits in the middle of where
+    // the full one would be, or of what the keyboard leaves of it.
+    return AnimatedBuilder(
+      animation: _height,
+      child: sheet,
+      builder: (context, child) => Padding(
+        padding: EdgeInsets.only(top: _above(_height.value)),
+        child: child,
+      ),
+    );
   }
+
+  /// Floating: how far below the top of the full sheet's place a sheet
+  /// [height] high starts, centred in what the keyboard leaves of it.
+  double _above(double height) =>
+      math.max(0.0, (widget.height - widget.keyboard - height) / 2);
+
+  /// Floating: how much of a sheet [height] high the keyboard covers.
+  double _covered(double height) => math.max(
+    0.0,
+    _above(height) + height - (widget.height - widget.keyboard),
+  );
 }
 
 /// The sheet's height while it changes between fitting its content and
@@ -959,11 +1093,16 @@ class _SheetSurfaceState extends State<_SheetSurface>
 class _SheetHeight extends StatelessWidget {
   final Animation<double> height;
   final ValueChanged<double> onLaidOut;
+
+  /// How much of the sheet, at a height, the keyboard covers: the content
+  /// ends above it.
+  final double Function(double height) covered;
   final Widget child;
 
   const _SheetHeight({
     required this.height,
     required this.onLaidOut,
+    required this.covered,
     required this.child,
   });
 
@@ -974,7 +1113,13 @@ class _SheetHeight extends StatelessWidget {
       child: child,
       builder: (context, child) {
         onLaidOut(height.value);
-        return SizedBox(height: height.value, child: child);
+        return SizedBox(
+          height: height.value,
+          child: Padding(
+            padding: EdgeInsets.only(bottom: covered(height.value)),
+            child: child,
+          ),
+        );
       },
     );
   }
@@ -1009,28 +1154,61 @@ class _FitPage extends InheritedWidget {
 }
 
 /// Whether the sheet around [context] floats in the middle of the window
-/// (a tablet's form sheet) rather than being attached to the bottom edge.
-/// Its bar then has text buttons, as a native iPad form sheet: "Cancel" or
-/// "‹ Back" at the left, the way on at the right, no close button.
+/// (a tablet's sheet) rather than being attached to the bottom edge. Its
+/// way on is then at the bottom, full width, unless the page is one where
+/// you type ([_SheetTyping]).
+///
+/// It also says whether the sheet is [showSheet]'s standalone one.
 class _SheetFloating extends InheritedWidget {
   final bool floating;
+  final bool standalone;
 
-  const _SheetFloating({required this.floating, required super.child});
+  const _SheetFloating({
+    required this.floating,
+    required this.standalone,
+    required super.child,
+  });
 
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_SheetFloating>()?.floating ??
       false;
 
+  /// Whether the sheet around [context] stands on its own ([showSheet]).
+  static bool standaloneOf(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<_SheetFloating>()
+          ?.standalone ??
+      false;
+
   @override
-  bool updateShouldNotify(_SheetFloating old) => old.floating != floating;
+  bool updateShouldNotify(_SheetFloating old) =>
+      old.floating != floating || old.standalone != standalone;
 }
 
-/// Whether a sheet page shows its way on ([SheetAction]) in its bar: on a
-/// tablet's form sheet and in a wide sheet (a phone held sideways), where
-/// the keyboard would cover a button at the bottom. A phone held upright has
-/// it at the bottom, in the thumb's reach, right above the keyboard.
-bool _actionInBar(BuildContext context) =>
-    _SheetFloating.of(context) || useSheetColumns(context);
+/// Whether a sheet page shows its way on ([SheetAction]) in its bar: in a
+/// wide sheet (a phone held sideways), where there is no room for a button
+/// at the bottom, and on a tablet's sheet on a page where you type
+/// ([SheetPage.typing]), where the keyboard would cover it. A phone held
+/// upright, and a tablet's sheet on every other page, has it at the bottom,
+/// full width.
+bool _actionInBar(BuildContext context) => _SheetFloating.of(context)
+    ? _SheetTyping.of(context)
+    : useSheetColumns(context);
+
+/// Whether the sheet page around [context] is one where you type (a search,
+/// an address, a code): see [SheetPage.typing].
+class _SheetTyping extends InheritedWidget {
+  final bool typing;
+
+  const _SheetTyping({required this.typing, required super.child});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_SheetTyping>()?.typing ??
+      false;
+
+  @override
+  bool updateShouldNotify(_SheetTyping old) => old.typing != typing;
+}
 
 /// What a sideways [SheetPage] puts at the bottom of its
 /// [SheetSplit]'s left column: its [SheetPage.bottom], when it is not
@@ -1051,11 +1229,11 @@ class SheetSplitBottom extends InheritedWidget {
   bool updateShouldNotify(SheetSplitBottom old) => old.bottom != bottom;
 }
 
-/// Every page under it has the close button at the right of the bar on a
-/// phone held upright, also the pages that are otherwise left by back or a
-/// drag down (adding a card: there the way on is at the bottom, so the
-/// right of the bar is free). Held sideways and on a tablet the pages keep
-/// their own buttons, as the way on is in the bar there.
+/// Every page under it has the close button at the right of the bar where
+/// the way on is at the bottom (a phone held upright, a tablet's sheet), also
+/// the pages that are otherwise left by back or a drag down (adding a card:
+/// the right of the bar is free there). Where the way on is in the bar the
+/// pages keep their own buttons.
 class SheetKeepsClose extends InheritedWidget {
   const SheetKeepsClose({super.key, required super.child});
 
@@ -1170,7 +1348,8 @@ final class Sheet {
   /// outside a sheet.
   void delayClose(Duration delay) => _delayClose(_context, delay);
 
-  /// The way on goes in the bar: on a tablet's form sheet, and where a
-  /// sheet has columns (a phone held sideways), also outside a sheet.
+  /// The way on goes in the bar: where a sheet has columns (a phone held
+  /// sideways), also outside a sheet, and on a tablet's sheet on a page
+  /// where you type.
   static bool actionInBar(BuildContext context) => _actionInBar(context);
 }

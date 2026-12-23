@@ -13,11 +13,16 @@ class PointRow extends StatelessWidget {
   final String title;
   final String text;
 
+  /// Above and below the row's content: more on the enrollment's tablet
+  /// pages, which have the room.
+  final double vertical;
+
   const PointRow({
     super.key,
     required this.icon,
     required this.title,
     required this.text,
+    this.vertical = YiviSpace.x12,
   });
 
   /// The icon square's size.
@@ -42,9 +47,9 @@ class PointRow extends StatelessWidget {
     final tablet = isTabletWindow(context);
     return MergeSemantics(
       child: Padding(
-        padding: const EdgeInsets.symmetric(
+        padding: EdgeInsets.symmetric(
           horizontal: YiviSpace.x16,
-          vertical: YiviSpace.x12,
+          vertical: vertical,
         ),
         child: Row(
           spacing: YiviSpace.x12,

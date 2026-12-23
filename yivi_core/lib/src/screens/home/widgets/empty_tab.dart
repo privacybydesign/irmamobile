@@ -14,7 +14,10 @@ import "../../data/empty_data_pictures.dart";
 /// same place on each of them. The picture stands on the middle of the
 /// room between the bar at the top and the tab bar, the words hang under
 /// it, so a longer sentence moves nothing. It scrolls when it does not
-/// fit (large text).
+/// fit (large text). On a wide screen it has the whole width beside the
+/// rail, under the narrow bar ([ColumnTitleBar]): picture and words
+/// together in the middle of the room, side by side on a phone held
+/// sideways ([EmptyTabWords]).
 class EmptyTab extends StatelessWidget {
   /// The picture and its words, an [EmptyTabWords] with [picture].
   final Widget words;
@@ -32,6 +35,7 @@ class EmptyTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (isWideWindow(context)) return _wide(context);
     final insets = MediaQuery.paddingOf(context);
     final top = insets.top + TitleScrollEdge.barHeight;
     final bottom = insets.bottom + bottomBarSpace(context);
@@ -56,10 +60,33 @@ class EmptyTab extends StatelessWidget {
       },
     );
   }
+
+  Widget _wide(BuildContext context) {
+    final insets = MediaQuery.paddingOf(context);
+    final padding = EdgeInsets.fromLTRB(
+      max(insets.left, YiviSpace.x16),
+      insets.top + ColumnTitleBar.bottom + YiviSpace.x16,
+      max(insets.right, YiviSpace.x16),
+      insets.bottom + bottomBarSpace(context),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        physics: alwaysScrolls ? const AlwaysScrollableScrollPhysics() : null,
+        padding: padding,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: max(0.0, constraints.maxHeight - padding.vertical),
+          ),
+          child: Center(child: words),
+        ),
+      ),
+    );
+  }
 }
 
 /// The picture of an empty tab, its heading and its sentence, centred,
-/// and [below] under them.
+/// and [below] under them. On a phone held sideways, which is low, the
+/// words stand beside the picture, at their start.
 class EmptyTabWords extends StatelessWidget {
   final EmptyPictureKind picture;
   final String title;
@@ -77,6 +104,55 @@ class EmptyTabWords extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
+    final beside = usePhoneLandscape(context);
+    final align = beside ? TextAlign.start : TextAlign.center;
+    final words = [
+      Semantics(
+        header: true,
+        child: Text(
+          title,
+          textAlign: align,
+          style: palette
+              .display(22, weight: FontWeight.w700)
+              .copyWith(height: 28 / 22, color: palette.text),
+        ),
+      ),
+      const SizedBox(height: YiviSpace.x8),
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 320),
+        child: Text(
+          text,
+          textAlign: align,
+          style: palette.paragraph.copyWith(
+            color: palette.secondaryText,
+            height: 22 / 15,
+          ),
+        ),
+      ),
+      if (below case final below?) ...[
+        const SizedBox(height: YiviSpace.x4),
+        below,
+      ],
+    ];
+    if (beside) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: YiviSpace.x32,
+        children: [
+          EmptyDataPicture(picture),
+          Flexible(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 320),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: words,
+              ),
+            ),
+          ),
+        ],
+      );
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x8),
       child: Column(
@@ -84,32 +160,7 @@ class EmptyTabWords extends StatelessWidget {
         children: [
           EmptyDataPicture(picture),
           const SizedBox(height: 20),
-          Semantics(
-            header: true,
-            child: Text(
-              title,
-              textAlign: TextAlign.center,
-              style: palette
-                  .display(22, weight: FontWeight.w700)
-                  .copyWith(height: 28 / 22, color: palette.text),
-            ),
-          ),
-          const SizedBox(height: YiviSpace.x8),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 320),
-            child: Text(
-              text,
-              textAlign: TextAlign.center,
-              style: palette.paragraph.copyWith(
-                color: palette.secondaryText,
-                height: 22 / 15,
-              ),
-            ),
-          ),
-          if (below case final below?) ...[
-            const SizedBox(height: YiviSpace.x4),
-            below,
-          ],
+          ...words,
         ],
       ),
     );

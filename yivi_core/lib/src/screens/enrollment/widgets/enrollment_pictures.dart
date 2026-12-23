@@ -46,13 +46,20 @@ class EnrollmentPictureView extends StatelessWidget {
 
   static const double lift = 28;
 
-  /// How wide the picture is on a step's page and in a sheet.
+  /// How wide the picture is on a step's page; half as wide again on a
+  /// tablet, which has the room.
   static double pageWidth(BuildContext context) =>
-      isTabletWindow(context) ? 192 : 160;
+      isTabletWindow(context) ? 288 : 160;
 
-  /// How wide it is on a step that is mostly its picture (error reports).
+  /// How wide it is on a step that is mostly its picture (error reports),
+  /// and on a tablet held sideways, where the picture has the left half to
+  /// itself.
   static double largeWidth(BuildContext context) =>
-      isTabletWindow(context) ? 220 : 176;
+      isTabletWindow(context) ? 330 : 176;
+
+  /// How wide it is at the top of a sheet.
+  static double sheetWidth(BuildContext context) =>
+      isTabletWindow(context) ? 192 : 160;
 
   @override
   Widget build(BuildContext context) {

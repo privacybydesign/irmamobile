@@ -141,8 +141,11 @@ GoRouter _createRouter(Ref ref, ValueListenable<RedirectState> redirectState) {
               );
             },
           ),
+          // Hulp nodig? and its steps: beside the rail in the More tab's
+          // columns (the pages hand themselves over), else pages of their
+          // own.
           _adaptive(
-            mode: PresentationMode.sheet,
+            mode: PresentationMode.full,
             path: "need_help",
             // Opened with what the app knows (from an activity or an
             // error), it stays a page of its own: the pane would lose that.
@@ -153,20 +156,19 @@ GoRouter _createRouter(Ref ref, ValueListenable<RedirectState> redirectState) {
               _ => morePageHandoff(MorePage.needHelp, const NeedHelpScreen()),
             },
             routes: [
-              for (final (path, build)
-                  in <(String, Widget Function(NeedHelpStep))>[
-                    ("answer", (step) => NeedHelpAnswerScreen(step: step)),
-                    ("contact", (step) => NeedHelpContactScreen(step: step)),
-                    (
-                      "search",
-                      (step) => NeedHelpOrganisationSearchScreen(step: step),
-                    ),
-                  ])
+              for (final path in ["answer", "contact", "search"])
                 _adaptive(
-                  mode: PresentationMode.sheet,
+                  mode: PresentationMode.full,
                   path: path,
                   builder: (context, state) => switch (state.extra) {
-                    final NeedHelpStep step => build(step),
+                    final NeedHelpStep step when step.onItsOwn =>
+                      needHelpStepPage(path, step),
+                    final NeedHelpStep step => moreSubpageHandoff(
+                      MorePage.needHelp,
+                      source: needHelpStepSource(path, step),
+                      column: (_) => needHelpStepPage(path, step),
+                      child: needHelpStepPage(path, step),
+                    ),
                     _ => const NeedHelpScreen(),
                   },
                 ),
@@ -177,16 +179,23 @@ GoRouter _createRouter(Ref ref, ValueListenable<RedirectState> redirectState) {
             path: "debug",
             builder: (context, state) => const DebugScreen(),
           ),
+          // Instellingen and Taal: beside the rail in the More tab's
+          // columns, else pages of their own.
           _adaptive(
-            mode: PresentationMode.sheet,
+            mode: PresentationMode.full,
             path: "settings",
             builder: (context, state) =>
                 morePageHandoff(MorePage.settings, const SettingsScreen()),
             routes: [
               _adaptive(
-                mode: PresentationMode.sheet,
+                mode: PresentationMode.full,
                 path: "change_language",
-                builder: (context, state) => ChangeLanguageScreen(),
+                builder: (context, state) => moreSubpageHandoff(
+                  MorePage.settings,
+                  source: languageSettingsSource,
+                  column: (_) => ChangeLanguageScreen(),
+                  child: ChangeLanguageScreen(),
+                ),
               ),
             ],
           ),

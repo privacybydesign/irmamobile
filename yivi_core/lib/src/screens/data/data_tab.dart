@@ -8,7 +8,6 @@ import "package:material_ui/material_ui.dart";
 
 import "../../models/credential.dart";
 import "../../providers/credentials_provider.dart";
-import "../../providers/email_linking_provider.dart";
 import "../../providers/irma_repository_provider.dart";
 import "../../providers/pane_selection_provider.dart";
 import "../../providers/search_query_provider.dart";
@@ -194,8 +193,19 @@ class _DataTabState extends ConsumerState<DataTab> {
       look: IconButtonLook.bar,
     );
     final hash = panes ? ref.watch(dataPaneCardProvider) : null;
+    // No cards at all: on a wide screen no panes, the empty tab beside the
+    // rail.
+    final empty = switch ((
+      ref.watch(credentialsProvider),
+      ref.watch(credentialOrderControllerProvider),
+    )) {
+      (AsyncData(value: final snap), AsyncData(value: final cards)) =>
+        cards.isEmpty && snap.problematic.isEmpty,
+      _ => false,
+    };
 
     return SearchTabScaffold(
+      empty: panes && empty,
       searching: searching,
       title: context.tr("home.nav_bar.data"),
       searchLabel: context.tr("wallet.search_placeholder"),
@@ -203,9 +213,7 @@ class _DataTabState extends ConsumerState<DataTab> {
       onStartSearch: _startSearching,
       field: field,
       barAction: cancel,
-      // Next to a pane: + beside the field, Cancel in its place.
-      rowAction: searching ? cancel : add,
-      // On a phone held upright "…" at the bar's left and + at its right;
+      // "…" at the bar's left and + at its right; on a phone held upright
       // the + turns into the close button of a card that opens.
       leading: const _ViewMenuButton(),
       trailing: add,
@@ -385,19 +393,8 @@ class _Content extends ConsumerWidget {
         // Problematic credentials keep the overview non-empty even when every
         // loadable credential is gone, so the user can still see and delete them.
         cards.isEmpty && snap.problematic.isEmpty
-            // Next to the pane: the same quiet start in the list column,
-            // in its middle.
-            ? useHomePanes(context)
-                  ? Padding(
-                      padding: EdgeInsets.only(top: topInset),
-                      child: const Align(
-                        child: SingleChildScrollView(
-                          padding: EdgeInsets.all(YiviSpace.x16),
-                          child: EmptyDataQuiet(),
-                        ),
-                      ),
-                    )
-                  : const EmptyDataStart()
+            // On a wide screen beside the rail, without panes.
+            ? const EmptyDataStart()
             : _CardList(
                 searchIndex: searchIndex,
                 cards: cards,
@@ -524,7 +521,12 @@ class _CardList extends ConsumerWidget {
                 child: SizedBox(
                   height: !searching && onStartSearch != null
                       ? titleTop
-                      : topInset,
+                      // Beside the rail the cards right under the narrow
+                      // bar.
+                      : topInset +
+                            (!searching && isWideWindow(context)
+                                ? underHeader
+                                : 0),
                 ),
               ),
               if (!searching && onStartSearch != null)
@@ -540,19 +542,6 @@ class _CardList extends ConsumerWidget {
                           onTap: onStartSearch!,
                         ),
                       ),
-                    ),
-                  ),
-                ),
-              // Next to a pane; on a phone held upright the view menu is in the
-              // bar's top left.
-              if (!searching && onStartSearch == null)
-                box(
-                  // In line with the search field above it, in every view.
-                  CardTransitionFade(
-                    child: _Header(
-                      count: cards.length,
-                      view: view,
-                      bottom: underHeader,
                     ),
                   ),
                 ),
@@ -631,43 +620,6 @@ class _CardList extends ConsumerWidget {
           ),
         );
       },
-    );
-  }
-}
-
-/// "16 cards", and the menu that picks the view and arranges the cards.
-class _Header extends StatelessWidget {
-  final int count;
-  final WalletView view;
-
-  /// The room under it, above the cards.
-  final double bottom;
-
-  const _Header({
-    required this.count,
-    required this.view,
-    required this.bottom,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
-    return Padding(
-      padding: EdgeInsets.only(top: YiviSpace.x8, bottom: bottom),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              context.plural("wallet.count", count),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: palette.display(14).copyWith(color: palette.secondaryText),
-            ),
-          ),
-          // Nothing to arrange with one card: the views only.
-          _ViewMenu(view: view, arrangeable: count > 1),
-        ],
-      ),
     );
   }
 }

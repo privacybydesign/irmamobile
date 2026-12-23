@@ -12,12 +12,14 @@ import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../theme/yivi_tone.dart";
+import "../../../util/adaptive_layout.dart";
 import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
 import "../../../util/pushed_routes.dart";
 import "../../../widgets/bars/action_bar.dart";
 import "../../../widgets/bars/compact_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
+import "../../../widgets/credential_card/card_attribute_list.dart";
 import "../../../widgets/credential_card/card_pile_row.dart";
 import "../../../widgets/feedback/dialog.dart";
 import "../../../widgets/flight/flight.dart";
@@ -434,7 +436,11 @@ class _ValueBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    return Container(
+    // On a tablet more air: 13 above and below each value (8 on a phone),
+    // 20 from the sides (16).
+    final tablet = isTabletWindow(context);
+    final side = tablet ? 20.0 : YiviSpace.x16;
+    final block = Container(
       decoration: line
           ? BoxDecoration(
               border: Border(top: BorderSide(color: palette.divider)),
@@ -449,7 +455,7 @@ class _ValueBlock extends StatelessWidget {
           if (chip)
             Container(
               alignment: AlignmentDirectional.centerStart,
-              padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
+              padding: EdgeInsets.symmetric(horizontal: side),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
                 decoration: BoxDecoration(
@@ -469,7 +475,7 @@ class _ValueBlock extends StatelessWidget {
             if (i > 0 && cards[i - 1].hash != card.hash) const CardValuesLine(),
             Padding(
               key: ValueKey(card.hash),
-              padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
+              padding: EdgeInsets.symmetric(horizontal: side),
               child: DisclosureValueList(
                 card: card,
                 requestor: requestor,
@@ -480,6 +486,7 @@ class _ValueBlock extends StatelessWidget {
         ],
       ),
     );
+    return tablet ? AttributeRowRoom(room: 13, child: block) : block;
   }
 }
 

@@ -999,14 +999,7 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
             borderRadius: BorderRadius.circular(_height / 2),
             child: BackdropFilter(
               key: const Key("nav_tab_glass"),
-              filter: ui.ImageFilter.compose(
-                outer: _saturate(1.6),
-                inner: ui.ImageFilter.blur(
-                  sigmaX: 16,
-                  sigmaY: 16,
-                  tileMode: TileMode.clamp,
-                ),
-              ),
+              filter: _glassFilter,
               child: CustomPaint(
                 painter: _CapsulePainter(
                   palette,
@@ -1239,7 +1232,15 @@ class _GlassFace extends StatelessWidget {
   }
 }
 
-/// The shadow of the floating tab bar's capsule, only outside it: the
+/// The glass of the floating tab bar's capsule and the rail: what is behind
+/// it blurred and a little more saturated.
+final _glassFilter = ui.ImageFilter.compose(
+  outer: _FloatingTabBarState._saturate(1.6),
+  inner: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16, tileMode: TileMode.clamp),
+);
+
+/// The shadow of the floating tab bar's capsule (and the rail's), only
+/// outside it: the
 /// capsule is glass, and its own shadow under it would grey it.
 class _CapsuleShadowPainter extends CustomPainter {
   final BoxShadow shadow;
@@ -1250,7 +1251,7 @@ class _CapsuleShadowPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final shape = RRect.fromRectAndRadius(
       Offset.zero & size,
-      Radius.circular(size.height / 2),
+      Radius.circular(size.shortestSide / 2),
     );
     canvas.save();
     canvas.clipPath(
@@ -1281,7 +1282,7 @@ class _CapsulePainter extends CustomPainter {
     final rect = Offset.zero & size;
     final shape = RRect.fromRectAndRadius(
       rect,
-      Radius.circular(size.height / 2),
+      Radius.circular(size.shortestSide / 2),
     );
     canvas.drawRRect(
       shape,

@@ -8,6 +8,7 @@ import "../../../util/i18n.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/feedback/app_toast.dart";
+import "../../../widgets/layout/column_page.dart";
 import "../../../widgets/sheet/sheet.dart";
 import "../../../widgets/surfaces/fact_row.dart";
 import "../../../widgets/surfaces/surface_card.dart";
@@ -31,17 +32,30 @@ class TechnicalDetailsPage extends StatelessWidget {
   /// progress (a past one's, from its activity).
   final String? intro;
 
+  /// A column of a home tab beside the rail (over the party of an activity
+  /// entry): the title on the page, the groups in one column.
+  final bool homeColumn;
+
   const TechnicalDetailsPage({
     super.key,
     required this.groups,
     this.onBack,
     this.intro,
+    this.homeColumn = false,
   });
 
   @override
   Widget build(BuildContext context) => KeyedSubtree(
     key: const Key("technical_details_page"),
-    child: SheetPages.maybeOf(context) != null
+    child: homeColumn
+        ? TitledColumnPage(
+            title: context.tr("share.tech.title"),
+            physics: const AlwaysScrollableScrollPhysics(),
+            children: [
+              _TechnicalDetails(groups: groups, intro: intro, oneColumn: true),
+            ],
+          )
+        : SheetPages.maybeOf(context) != null
         ? SheetPage.scroll(
             title: SheetTitle(context.tr("share.tech.title")),
             exits: SheetExits(onBack: onBack),
@@ -81,7 +95,14 @@ class _TechnicalDetails extends StatelessWidget {
   final List<TechGroup> groups;
   final String? intro;
 
-  const _TechnicalDetails({required this.groups, this.intro});
+  /// The groups under each other also on a phone held sideways.
+  final bool oneColumn;
+
+  const _TechnicalDetails({
+    required this.groups,
+    this.intro,
+    this.oneColumn = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -113,7 +134,7 @@ class _TechnicalDetails extends StatelessWidget {
             ),
           ),
         ),
-        if (useSheetColumns(context))
+        if (!oneColumn && useSheetColumns(context))
           // A phone held sideways: the groups in two columns.
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,

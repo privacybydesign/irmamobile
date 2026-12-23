@@ -657,9 +657,10 @@ void main() {
 
     for (final (name, size, inBar) in [
       ("upright", iphone14, false),
-      // Sideways the way on is in the bar, as on a tablet.
+      // Sideways the way on is in the bar; on a tablet at the bottom of the
+      // sheet, full width.
       ("sideways", iphone16ProSideways, true),
-      ("on a tablet", ipadAir, true),
+      ("on a tablet", ipadAir, false),
     ]) {
       testWidgets("$name: Add first shows where adding goes, step 2; its way "
           "on opens the website", (tester) async {
@@ -678,16 +679,30 @@ void main() {
         final open = tester.getRect(
           find.byKey(const Key("sheet_open_website")),
         );
-        // At the bottom upright; in the bar sideways (with the back button)
-        // and on a tablet (with the title).
-        final bar = size.width > size.height
-            ? _barBack(tester)
-            : tester.getRect(find.byKey(const Key("glass_sheet_title")).last);
+        // At the bottom upright and on a tablet; in the bar sideways (with
+        // the back button).
         if (inBar) {
-          expect(open.center.dy, closeTo(bar.center.dy, 2));
+          expect(open.center.dy, closeTo(_barBack(tester).center.dy, 2));
+          // The picture under the words at the left; the three steps whole
+          // at the right.
+          final heading = tester.getRect(
+            find.byKey(const Key("sheet_website_heading")),
+          );
+          final picture = tester.getRect(
+            find.byKey(const Key("sheet_website_picture")),
+          );
+          final steps = tester.getRect(
+            find.byKey(const Key("sheet_website_steps")),
+          );
+          expect(picture.right, lessThan(size.width / 2));
+          expect(picture.top, greaterThan(heading.bottom));
+          expect(steps.left, greaterThan(size.width / 2));
+          expect(steps.bottom, lessThan(size.height));
         } else {
-          expect(open.top, greaterThan(size.height - 120));
+          final sheet = tester.getRect(find.byKey(const Key("glass_sheet")));
+          expect(open.top, greaterThan(sheet.bottom - 120));
           expect(open.left, lessThan(size.width / 2));
+          expect(open.width, sheet.width - (size == ipadAir ? 64 : 32));
         }
         await tester.tap(find.byKey(const Key("sheet_open_website")));
         await tester.pumpAndSettle();
@@ -1854,6 +1869,18 @@ void main() {
         expect(youGet.left, greaterThan(side.width / 2));
         expect(issuer.left, greaterThan(side.width / 2));
         expect(issuer.top, greaterThan(youGet.bottom));
+        // The title above the card in the left column.
+        final name = tester.getRect(
+          find.byWidgetPredicate(
+            (w) =>
+                w is Text &&
+                w.key != const Key("glass_sheet_title") &&
+                (w.data?.startsWith("Add ") ?? false),
+          ),
+        );
+        expect(name.right, lessThan(side.width / 2));
+        expect(name.bottom, lessThanOrEqualTo(hero.top - 16));
+        expect(name.top, lessThan(youGet.top + 24));
       });
 
       testWidgets("opened: Continue on the website in the bar", (tester) async {
@@ -1866,6 +1893,12 @@ void main() {
         expect(go.center.dy, closeTo(_barBack(tester).center.dy, 2));
         expect(go.bottom, lessThan(heading.top));
         expect(heading.right, lessThan(side.width / 2));
+        // The picture of Yivi and the website under the words at the left.
+        final picture = tester.getRect(
+          find.byKey(const Key("sheet_website_picture")),
+        );
+        expect(picture.right, lessThan(side.width / 2));
+        expect(picture.top, greaterThan(heading.bottom));
         expect(find.text("Continue on the website"), findsOneWidget);
         expect(find.byKey(const Key("sheet_website_heading")), findsOneWidget);
         // The issuer's pointer as the user comes back: the session is

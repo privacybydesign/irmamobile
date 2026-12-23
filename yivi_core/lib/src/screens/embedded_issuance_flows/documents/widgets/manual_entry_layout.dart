@@ -5,6 +5,7 @@ import "../../../../theme/yivi_space.dart";
 import "../../../../util/adaptive_layout.dart";
 import "../../../../widgets/input/pill_text_field.dart";
 import "../../../../widgets/sheet/sheet_layout.dart";
+import "../../../../widgets/sheet/sheet_metrics.dart";
 import "../../../../widgets/surfaces/surface_card.dart";
 import "../../../../widgets/text/translated_text.dart";
 import "../document_step_in_sheet.dart";
@@ -61,10 +62,10 @@ class ManualEntryScaffold extends StatelessWidget {
                 child: Padding(
                   padding: split
                       ? EdgeInsets.zero
-                      : const EdgeInsets.fromLTRB(
+                      : EdgeInsets.fromLTRB(
+                          SheetMetrics.of(context).side,
                           YiviSpace.x16,
-                          YiviSpace.x16,
-                          YiviSpace.x16,
+                          SheetMetrics.of(context).side,
                           YiviSpace.x24,
                         ),
                   child: ManualEntryLayout(

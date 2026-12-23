@@ -17,9 +17,11 @@ import "../../widgets/layout/tab_layout.dart";
 import "../../widgets/layout/two_pane.dart";
 import "../../widgets/surfaces/count_badge.dart";
 import "../../widgets/surfaces/icon_square.dart";
+import "../../widgets/surfaces/list_row.dart";
 import "../../widgets/surfaces/surface_card.dart";
 import "../../widgets/text/section_header.dart";
 import "../add_data/secure_app.dart";
+import "../home/pane_handoffs.dart";
 import "../home/widgets/home_tab.dart";
 import "../need_help/need_help_screen.dart";
 import "../settings/settings_screen.dart";
@@ -176,14 +178,17 @@ class _MoreTabState extends ConsumerState<MoreTab> {
       backgroundColor: palette.background,
       body: withPane
           ? TwoPane(
-              list: list,
+              // A tablet's rows with more room: 10 taller.
+              list: isTabletWindow(context)
+                  ? TileRoom(minHeight: ListRow.height + 10, child: list)
+                  : list,
               detail: switch (page) {
-                MorePage.settings => const SettingsScreen(
-                  key: Key("more_pane_settings"),
+                MorePage.settings => SettingsScreen(
+                  key: morePaneKey(MorePage.settings),
                   embedded: true,
                 ),
-                MorePage.needHelp => const NeedHelpScreen(
-                  key: Key("more_pane_need_help"),
+                MorePage.needHelp => NeedHelpScreen(
+                  key: morePaneKey(MorePage.needHelp),
                   embedded: true,
                 ),
               },

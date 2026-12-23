@@ -5,6 +5,7 @@ import "../../../providers/irma_repository_provider.dart";
 import "../../../providers/preferences_provider.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
+import "../../../util/adaptive_layout.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/sheet/sheet.dart";
 import "../../../widgets/surfaces/inset_group.dart";
@@ -28,66 +29,124 @@ class EnrollmentTermsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final palette = YiviPalette.of(context);
-    final sideways = enrollmentSideways(context);
-    final align = sideways ? TextAlign.start : TextAlign.center;
+    final layout = EnrollmentLayout.of(context);
+    final gap = layout.tablet ? enrollmentTabletGap : null;
 
-    final about = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: sideways
-          ? CrossAxisAlignment.start
-          : CrossAxisAlignment.center,
+    final picture = EnrollmentPictureView(
+      key: const Key("enrollment_terms_picture"),
+      picture: EnrollmentPicture.terms,
+      // On a tablet held sideways the picture has the left half to itself.
+      width: layout == EnrollmentLayout.tabletSideways
+          ? EnrollmentPictureView.largeWidth(context)
+          : EnrollmentPictureView.pageWidth(context),
+      // Upright only the picture sits higher, not the text.
+      raised: !layout.sideways,
+    );
+    // The title and the lead: in the left column on a phone held sideways,
+    // centred as upright; on a tablet held sideways at the start of the
+    // right column.
+    final align = layout == EnrollmentLayout.tabletSideways
+        ? TextAlign.start
+        : TextAlign.center;
+    final title = EnrollmentTitle("enrollment.terms.title", textAlign: align);
+    final lead = EnrollmentLead("enrollment.terms.lead", textAlign: align);
+    final rows = InsetGroup(
+      dividerIndent: EnrollmentPointRow.dividerIndent,
       children: [
-        EnrollmentPictureView(
-          key: const Key("enrollment_terms_picture"),
-          picture: EnrollmentPicture.terms,
-          width: EnrollmentPictureView.pageWidth(context),
-          // Upright only the picture sits higher, not the text.
-          raised: !sideways,
+        _DocumentRow(
+          key: const Key("enrollment_terms_open"),
+          icon: Icons.description_outlined,
+          titleKey: "enrollment.terms.terms_row_title",
+          textKey: "enrollment.terms.terms_row_text",
+          onTap: () => _showLegalSheet(context, LegalDocument.terms),
         ),
-        const SizedBox(height: YiviSpace.x16),
-        EnrollmentTitle("enrollment.terms.title", textAlign: align),
-        const SizedBox(height: YiviSpace.x8),
-        EnrollmentLead("enrollment.terms.lead", textAlign: align),
-        const SizedBox(height: YiviSpace.x24),
-        InsetGroup(
-          dividerIndent: EnrollmentPointRow.dividerIndent,
+        _DocumentRow(
+          key: const Key("enrollment_privacy_open"),
+          icon: Icons.verified_user_outlined,
+          titleKey: "enrollment.terms.privacy_row_title",
+          textKey: "enrollment.terms.privacy_row_text",
+          onTap: () => _showLegalSheet(context, LegalDocument.privacy),
+        ),
+      ],
+    );
+    final agree = Text(
+      context.tr("enrollment.terms.agree"),
+      key: const Key("enrollment_terms_agree"),
+      textAlign: TextAlign.center,
+      style: palette.rowSubtitle.copyWith(
+        color: palette.secondaryText,
+        height: 19 / 13,
+      ),
+    );
+    final buttons = EnrollmentStepButtons(actions: actions);
+
+    final Widget about;
+    final Widget action;
+    switch (layout) {
+      case EnrollmentLayout.uprightPhone || EnrollmentLayout.uprightTablet:
+        about = Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            _DocumentRow(
-              key: const Key("enrollment_terms_open"),
-              icon: Icons.description_outlined,
-              titleKey: "enrollment.terms.terms_row_title",
-              textKey: "enrollment.terms.terms_row_text",
-              onTap: () => _showLegalSheet(context, LegalDocument.terms),
-            ),
-            _DocumentRow(
-              key: const Key("enrollment_privacy_open"),
-              icon: Icons.verified_user_outlined,
-              titleKey: "enrollment.terms.privacy_row_title",
-              textKey: "enrollment.terms.privacy_row_text",
-              onTap: () => _showLegalSheet(context, LegalDocument.privacy),
-            ),
+            picture,
+            SizedBox(height: gap ?? YiviSpace.x16),
+            title,
+            const SizedBox(height: YiviSpace.x8),
+            lead,
+            SizedBox(height: gap ?? YiviSpace.x24),
+            rows,
           ],
-        ),
-      ],
-    );
-
-    final action = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          context.tr("enrollment.terms.agree"),
-          key: const Key("enrollment_terms_agree"),
-          textAlign: TextAlign.center,
-          style: palette.rowSubtitle.copyWith(
-            color: palette.secondaryText,
-            height: 19 / 13,
-          ),
-        ),
-        const SizedBox(height: YiviSpace.x12),
-        EnrollmentStepButtons(actions: actions),
-      ],
-    );
+        );
+        action = Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            agree,
+            const SizedBox(height: YiviSpace.x12),
+            buttons,
+          ],
+        );
+      case EnrollmentLayout.phoneSideways:
+        // The picture and the title on the left, the documents with the
+        // button on the right, as every step held sideways.
+        about = Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            picture,
+            const SizedBox(height: YiviSpace.x16),
+            title,
+            const SizedBox(height: YiviSpace.x8),
+            lead,
+          ],
+        );
+        action = Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            rows,
+            const SizedBox(height: YiviSpace.x16),
+            agree,
+            const SizedBox(height: YiviSpace.x12),
+            buttons,
+          ],
+        );
+      case EnrollmentLayout.tabletSideways:
+        about = picture;
+        action = Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            title,
+            const SizedBox(height: YiviSpace.x8),
+            lead,
+            const SizedBox(height: enrollmentTabletGap),
+            rows,
+            const SizedBox(height: enrollmentTabletGap),
+            agree,
+            const SizedBox(height: YiviSpace.x12),
+            buttons,
+          ],
+        );
+    }
 
     return EnrollmentPage(about: about, action: action);
   }
@@ -111,8 +170,13 @@ class _DocumentRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
+    final square = EnrollmentPointRow.iconSquare(palette, icon);
     return ListRow(
-      leading: EnrollmentPointRow.iconSquare(palette, icon),
+      // On a tablet the rows are about 88 high, as the points on the other
+      // pages: the icon's room is taller than the icon.
+      leading: isTabletWindow(context)
+          ? SizedBox(height: 64, child: Center(child: square))
+          : square,
       title: context.tr(titleKey),
       subtitle: context.tr(textKey),
       subtitleMaxLines: 2,
@@ -129,6 +193,7 @@ enum LegalDocument { terms, privacy }
 Future<void> _showLegalSheet(BuildContext context, LegalDocument document) =>
     showSheet<void>(
       context: context,
+      standalone: true,
       builder: (context) => _LegalSheet(document: document),
     );
 

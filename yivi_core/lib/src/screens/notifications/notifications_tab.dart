@@ -162,9 +162,10 @@ class _NotificationsTabState extends ConsumerState<NotificationsTab> {
       ])
         if (rows.isNotEmpty) ...[
           Padding(
-            padding: const EdgeInsets.fromLTRB(
+            // On a tablet, with more room, 32 above.
+            padding: EdgeInsets.fromLTRB(
               YiviSpace.x16,
-              YiviSpace.x16,
+              isTabletWindow(context) ? YiviSpace.x32 : YiviSpace.x16,
               YiviSpace.x16,
               10,
             ),
@@ -219,85 +220,125 @@ class _NotificationsTabState extends ConsumerState<NotificationsTab> {
     ref.read(irmaRepositoryProvider).appResumed();
   }
 
+  /// The notifications, or the empty tab without them, refreshed by a
+  /// pull.
+  Widget _list(List<Notification> notifications, String? openId) {
+    final palette = YiviPalette.of(context);
+    final padding = MediaQuery.paddingOf(context);
+    // Without notifications no title either, as the empty Data and
+    // Activity tabs.
+    return RefreshIndicator(
+      edgeOffset: padding.top,
+      onRefresh: () => Future.sync(_onRefresh),
+      child: notifications.isEmpty
+          // It scrolls, so a pull still refreshes.
+          ? const EmptyTab(
+              picture: EmptyPictureKind.notifications,
+              words: NoNotifications(),
+              alwaysScrolls: true,
+            )
+          : ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: tabPagePadding(context).copyWith(left: 0, right: 0),
+              children: [
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: YiviSpace.x16),
+                  child: TabLargeTitle("notifications.title"),
+                ),
+                ..._sections(notifications, openId),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    YiviSpace.x16,
+                    10,
+                    YiviSpace.x16,
+                    0,
+                  ),
+                  child: TranslatedText(
+                    "notifications.swipe_hint",
+                    style: palette.rowSubtitle.copyWith(
+                      color: palette.secondaryText,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+
+  /// Around a card opening from a notification the list fades.
+  Widget _followingCards(Widget child) => CardTransitionFollow(
+    opacity: (t) => t.othersOpacity,
+    fadeTo: YiviPalette.of(context).background,
+    touchable: true,
+    child: child,
+  );
+
+  /// The state, or null while it loads.
+  NotificationsLoaded? _loaded() => switch (ref.watch(notificationsProvider)) {
+    NotificationsLoading() => null,
+    final NotificationsLoaded loaded => loaded,
+  };
+
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final padding = MediaQuery.paddingOf(context);
     ref.listen(homeTabProvider, (_, tab) {
       if (tab != HomeTab.notifications && _readHere.isNotEmpty) {
         setState(_readHere.clear);
       }
     });
+    final title = context.tr("notifications.title");
 
+    if (useHomePanes(context)) {
+      return Scaffold(
+        backgroundColor: palette.background,
+        body: Builder(
+          builder: (context) {
+            final state = _loaded();
+            if (state == null) {
+              return TitleScrollEdge(
+                title: title,
+                largeTitleBottom: tabTitleBottom,
+                child: Center(child: Spinner()),
+              );
+            }
+            final notifications = state.notifications;
+            // Nothing yet: no panes, the narrow bar over the empty tab
+            // beside the rail.
+            if (notifications.isEmpty) {
+              return ColumnBarEdge(
+                bar: ColumnTitleBar(title: title),
+                child: _list(notifications, null),
+              );
+            }
+            final paneHash = _paneHash(notifications);
+            final openId = _paneNotificationId(notifications, paneHash);
+            // The small title over the list only, not over the pane.
+            return _withDetailPane(
+              TitleScrollEdge(
+                title: title,
+                largeTitleBottom: tabTitleBottom,
+                child: _followingCards(_list(notifications, openId)),
+              ),
+              paneHash,
+            );
+          },
+        ),
+      );
+    }
     return Scaffold(
       backgroundColor: palette.background,
       body: TitleScrollEdge(
-        title: context.tr("notifications.title"),
+        title: title,
         largeTitleBottom: tabTitleBottom,
-        // Around a card opening from a notification the list fades.
-        child: CardTransitionFollow(
-          opacity: (t) => t.othersOpacity,
-          fadeTo: palette.background,
-          touchable: true,
-          child: Builder(
+        child: _followingCards(
+          Builder(
             builder: (context) {
-              final state = switch (ref.watch(notificationsProvider)) {
-                NotificationsLoading() => null,
-                final NotificationsLoaded loaded => loaded,
-              };
+              final state = _loaded();
               if (state == null) {
                 return Center(child: Spinner());
               }
-              final notifications = state.notifications;
-              final panes = useHomePanes(context);
-              final paneHash = panes ? _paneHash(notifications) : null;
-              final openId = panes
-                  ? _paneNotificationId(notifications, paneHash)
-                  : null;
-
-              // Without notifications no title either, as the empty Data
-              // and Activity tabs.
-              final list = RefreshIndicator(
-                edgeOffset: padding.top,
-                onRefresh: () => Future.sync(_onRefresh),
-                child: notifications.isEmpty
-                    // It scrolls, so a pull still refreshes.
-                    ? const EmptyTab(
-                        picture: EmptyPictureKind.notifications,
-                        words: NoNotifications(),
-                        alwaysScrolls: true,
-                      )
-                    : ListView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: tabPagePadding(
-                          context,
-                        ).copyWith(left: 0, right: 0),
-                        children: [
-                          const Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: YiviSpace.x16,
-                            ),
-                            child: TabLargeTitle("notifications.title"),
-                          ),
-                          ..._sections(notifications, openId),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(
-                              YiviSpace.x16,
-                              10,
-                              YiviSpace.x16,
-                              0,
-                            ),
-                            child: TranslatedText(
-                              "notifications.swipe_hint",
-                              style: palette.rowSubtitle.copyWith(
-                                color: palette.secondaryText,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-              );
-              return panes ? _withDetailPane(list, paneHash) : list;
+              return _list(state.notifications, null);
             },
           ),
         ),

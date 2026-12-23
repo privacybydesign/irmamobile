@@ -123,6 +123,8 @@ class SheetPage extends StatefulWidget {
   /// The sheet is as high as this page's content, while it is the page on
   /// top: a short choice is a low sheet. It grows into the full sheet as a
   /// page without [fit] comes in over it, and goes back as that page goes.
+  /// On a tablet a standalone sheet's pages fit by default ([showSheet]); a
+  /// flow's sheet only grows ([_SheetSurfaceState._report]).
   final bool fit;
 
   /// On a phone held sideways, [bottom] (the progress) goes into the bar,
@@ -134,6 +136,11 @@ class SheetPage extends StatefulWidget {
   /// its scroll view: something that floats over the content there (that
   /// more is below). Only with a bottom under the content.
   final Widget Function(ScrollController controller, Widget child)? overScroll;
+
+  /// A page where you type (a search, an e-mail address, a phone number, a
+  /// code, a document's data): on a tablet its way on stays in the bar, where
+  /// the keyboard does not cover it, instead of at the bottom.
+  final bool typing;
 
   /// Content that scrolls under the bar: a [child] or [slivers].
   const SheetPage.scroll({
@@ -148,6 +155,7 @@ class SheetPage extends StatefulWidget {
     this.fit = false,
     this.underBar,
     this.overScroll,
+    this.typing = false,
   }) : _body = _PageBody.scroll,
        slotBottom = false,
        bottomInBar = false,
@@ -166,6 +174,7 @@ class SheetPage extends StatefulWidget {
     this.action,
     this.slotBottom = false,
     this.bottomInBar = false,
+    this.typing = false,
   }) : _body = _PageBody.fill,
        slivers = null,
        fit = false,
@@ -182,6 +191,7 @@ class SheetPage extends StatefulWidget {
     this.bottom,
     this.action,
     this.bottomInBar = false,
+    this.typing = false,
   }) : _body = _PageBody.split,
        slivers = null,
        padding = EdgeInsets.zero,
@@ -265,7 +275,11 @@ class _SheetPageState extends State<SheetPage> {
     final title = widget.title.text;
     final onBack = widget.exits.onBack;
     final action = widget.action;
-    final inBar = Sheet.actionInBar(context);
+    // As [Sheet.actionInBar] says for what is in the page (see _SheetTyping
+    // around it).
+    final inBar = Sheet.of(context).floating
+        ? widget.typing
+        : useSheetColumns(context);
     final bottomUp =
         widget.bottomInBar &&
         useSheetColumns(context) &&
@@ -291,10 +305,18 @@ class _SheetPageState extends State<SheetPage> {
       });
     }
     final top = role?.top ?? true;
+    // A page with its content as a child fits it on a tablet's standalone
+    // sheet.
+    final fit =
+        widget.fit ||
+        (widget._scrolls &&
+            widget.child != null &&
+            Sheet.of(context).floating &&
+            _SheetFloating.standaloneOf(context));
     // The page on top says how high the sheet should be: as its content, or
     // full.
     final report = top ? _SheetFit.of(context) : null;
-    if (report != null && !widget.fit) {
+    if (report != null && !fit) {
       afterFrame(() => report(null));
     }
     // A title widget both pages have (same key) does not hand over: the
@@ -456,9 +478,10 @@ class _SheetPageState extends State<SheetPage> {
         body: role == null ? body : role.slide(body),
       ),
     );
-    return report != null && widget.fit
-        ? _FitPage(report: report, child: page)
-        : page;
+    final typed = _SheetTyping(typing: widget.typing, child: page);
+    return report != null && fit
+        ? _FitPage(report: report, child: typed)
+        : typed;
   }
 
   /// [SheetPage.underBar] on the bar's band (the band as it is with
@@ -477,10 +500,10 @@ class _SheetPageState extends State<SheetPage> {
             color: ScrollEdgeBand.fill(palette, base: palette.sheet),
           ),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              YiviSpace.x16,
+            padding: EdgeInsets.fromLTRB(
+              SheetMetrics.of(context).side,
               YiviSpace.x4,
-              YiviSpace.x16,
+              SheetMetrics.of(context).side,
               10,
             ),
             child: row,
@@ -723,6 +746,7 @@ Future<void> showTitledSheet({
   required Widget child,
 }) => showSheet<void>(
   context: context,
+  standalone: true,
   builder: (context) =>
       SheetPage.scroll(title: SheetTitle(context.tr(titleKey)), child: child),
 );

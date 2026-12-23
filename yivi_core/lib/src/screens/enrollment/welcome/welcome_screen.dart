@@ -105,7 +105,12 @@ class WelcomeScreenState extends State<WelcomeScreen>
     // bottom of the column.
     final scrollValues = sideways && !tablet;
 
-    final cardWidth = tablet ? 300.0 : (sideways ? 180.0 : 240.0);
+    // On a tablet a quarter larger upright and a fifth sideways, smaller
+    // when the column is too narrow for it.
+    final cardWidth = tablet
+        ? (sideways ? 360.0 : 375.0)
+        : (sideways ? 180.0 : 240.0);
+    final gap = tablet ? enrollmentTabletGap : null;
     final about = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -117,7 +122,7 @@ class WelcomeScreenState extends State<WelcomeScreen>
             child: WelcomeCardFan(width: cardWidth, flight: _flight),
           ),
         ),
-        const SizedBox(height: YiviSpace.x16),
+        SizedBox(height: gap ?? YiviSpace.x16),
         _fades(
           const EnrollmentTitle(
             "enrollment.welcome.title",
@@ -171,7 +176,7 @@ class WelcomeScreenState extends State<WelcomeScreen>
             mainAxisSize: MainAxisSize.min,
             children: [
               values,
-              const SizedBox(height: YiviSpace.x24),
+              SizedBox(height: gap ?? YiviSpace.x24),
               startButton,
             ],
           );

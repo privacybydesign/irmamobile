@@ -93,6 +93,7 @@ Future<void> secureApp(BuildContext context) async {
   if (emails.isEmpty) return openEmailLinking(context);
   await showSheet<void>(
     context: context,
+    standalone: true,
     builder: (context) => _SecureAppSheet(emails: emails),
   );
 }
@@ -171,7 +172,7 @@ class _SecureAppSheetState extends State<_SecureAppSheet> {
     return SheetPage.scroll(
       key: const Key("secure_app_sheet"),
       title: SheetTitle(context.tr("secure.sheet.title")),
-      padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
+      padding: EdgeInsets.symmetric(horizontal: SheetMetrics.of(context).side),
       action: SheetAction(
         key: const Key("secure_app_use"),
         label: context.tr("secure.sheet.use"),

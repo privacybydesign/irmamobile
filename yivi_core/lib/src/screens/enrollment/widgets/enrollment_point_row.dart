@@ -1,6 +1,8 @@
 import "package:material_ui/material_ui.dart";
 
 import "../../../theme/yivi_palette.dart";
+import "../../../theme/yivi_space.dart";
+import "../../../util/adaptive_layout.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/surfaces/point_row.dart";
 
@@ -23,10 +25,14 @@ class EnrollmentPointRow extends StatelessWidget {
   static Widget iconSquare(YiviPalette palette, IconData icon) =>
       PointRow.iconSquare(palette, icon);
 
+  /// On a tablet a row is about 88 high (one line of text), 64 on a phone.
+  static const double tabletVertical = 23;
+
   @override
   Widget build(BuildContext context) => PointRow(
     icon: icon,
     title: context.tr(titleKey),
     text: context.tr(textKey),
+    vertical: isTabletWindow(context) ? tabletVertical : YiviSpace.x12,
   );
 }

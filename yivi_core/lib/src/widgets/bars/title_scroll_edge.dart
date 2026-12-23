@@ -13,8 +13,9 @@ import "scroll_edge.dart";
 
 /// The top of a tab page with a large title (More, Notifications): the hard
 /// scroll edge, and once the large title has scrolled under it a small title
-/// that fades in there, centred, as on iOS. On a phone held sideways only
-/// the page.
+/// that fades in there, centred, as on iOS. On a phone held sideways there
+/// is no large title: the narrow bar with the title is always there
+/// ([ColumnBarEdge]).
 class TitleScrollEdge extends StatefulWidget {
   /// The small title, the same as the large one.
   final String title;
@@ -69,9 +70,14 @@ class _TitleScrollEdgeState extends State<TitleScrollEdge> {
 
   @override
   Widget build(BuildContext context) {
-    // Held sideways the large title just scrolls away with the list: no
-    // band, no small title.
-    if (usePhoneLandscape(context)) return widget.child;
+    // Beside the rail (held sideways, a tablet): no large title, the small
+    // one stays in the list column's narrow bar.
+    if (isWideWindow(context)) {
+      return ColumnBarEdge(
+        bar: ColumnTitleBar(title: widget.title),
+        child: widget.child,
+      );
+    }
     final palette = YiviPalette.of(context);
     final top = MediaQuery.paddingOf(context).top;
     return NotificationListener<ScrollNotification>(
@@ -123,7 +129,13 @@ class TabLargeTitle extends StatelessWidget {
   static const double height = 44;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
+  Widget build(BuildContext context) {
+    // Beside the rail the narrow bar has the title ([ColumnTitleBar]).
+    if (isWideWindow(context)) return const SizedBox.shrink();
+    return _title(context);
+  }
+
+  Widget _title(BuildContext context) => SizedBox(
     height: height,
     child: Align(
       alignment: AlignmentDirectional.centerStart,
@@ -179,4 +191,98 @@ class BarTitleFade extends StatelessWidget {
     },
     child: child,
   );
+}
+
+/// The narrow bar at the top of a column beside the rail (a phone held
+/// sideways): [title] in the middle, [leading] at its left and [actions] at
+/// its right, 44 high, [top] under the status bar.
+class ColumnTitleBar extends StatelessWidget {
+  final String title;
+  final Widget? leading;
+  final List<Widget> actions;
+
+  const ColumnTitleBar({
+    super.key,
+    required this.title,
+    this.leading,
+    this.actions = const [],
+  });
+
+  static const double height = 44;
+
+  /// Its room under the status bar.
+  static const double top = 8;
+
+  /// Where it ends, under the status bar: where the column's content
+  /// starts.
+  static const double bottom = top + height;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YiviPalette.of(context);
+    return SizedBox(
+      height: height,
+      child: Stack(
+        children: [
+          // Clear of two buttons on either side.
+          Positioned.fill(
+            left: 92,
+            right: 92,
+            child: Center(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  key: const Key("column_bar_title"),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: palette
+                      .display(16, weight: FontWeight.w600)
+                      .copyWith(color: palette.text),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Row(children: [?leading, const Spacer(), ...actions]),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A column ([child]) that scrolls under its narrow [bar] ([ColumnTitleBar]
+/// or what takes its place), with the hard scroll edge once content is
+/// under it. [child] starts its content [ColumnTitleBar.bottom] under the
+/// status bar itself, and [extra] lower when [bar] is that much higher.
+class ColumnBarEdge extends StatelessWidget {
+  final Widget bar;
+  final double extra;
+  final Widget child;
+
+  const ColumnBarEdge({
+    super.key,
+    required this.bar,
+    this.extra = 0,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top;
+    return ScrollEdge(
+      height: top + ColumnTitleBar.bottom + extra,
+      bar: [
+        Positioned(
+          left: 0,
+          right: 0,
+          top: top + ColumnTitleBar.top,
+          child: bar,
+        ),
+      ],
+      child: child,
+    );
+  }
 }

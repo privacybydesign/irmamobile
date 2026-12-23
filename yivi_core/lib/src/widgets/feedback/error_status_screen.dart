@@ -6,6 +6,7 @@ import "../../theme/yivi_edges.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../../theme/yivi_tone.dart";
+import "../../util/adaptive_layout.dart";
 import "../../util/haptics.dart";
 import "../../util/i18n.dart";
 import "../buttons/pill_buttons.dart";
@@ -79,12 +80,18 @@ class ErrorStatusScreen extends StatelessWidget {
                 children: [
                   ?report,
                   if (details != null)
-                    Center(
+                    // Under the text: in the middle, or at its start when
+                    // the text stands beside the badge (sideways).
+                    Align(
+                      alignment: isWiderThanHigh(context)
+                          ? AlignmentDirectional.centerStart
+                          : Alignment.center,
                       child: TextLink(
                         key: const Key("error_details_toggle"),
                         label: context.tr("error.button_show_error"),
                         onPressed: () => showSheet<void>(
                           context: context,
+                          standalone: true,
                           builder: (_) => _ErrorDetailsSheet(details: details),
                         ),
                       ),
@@ -95,6 +102,16 @@ class ErrorStatusScreen extends StatelessWidget {
     );
   }
 }
+
+/// [details] in the sheet the "Show technical details" link opens, for a
+/// page that shows an error in its own layout (setting up the app failed,
+/// on a tablet).
+Future<void> showErrorDetailsSheet(BuildContext context, String details) =>
+    showSheet<void>(
+      context: context,
+      standalone: true,
+      builder: (_) => _ErrorDetailsSheet(details: details),
+    );
 
 /// The error's technical details in a sheet: monospace text that can be
 /// selected, and a button that copies all of it.

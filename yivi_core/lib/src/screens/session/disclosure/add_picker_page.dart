@@ -43,6 +43,7 @@ Future<void> showAddSheet({
   VoidCallback? onLanding,
 }) => showSheet<void>(
   context: context,
+  standalone: true,
   motion: way != null ? SheetMotion.issue : SheetMotion.share,
   builder: (_) => AddSheet(
     key: const Key("add_sheet"),

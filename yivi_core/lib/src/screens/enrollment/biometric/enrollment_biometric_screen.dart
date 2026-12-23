@@ -43,7 +43,8 @@ class EnrollmentBiometricScreen extends ConsumerWidget {
     final kind = biometricKindOf(context, type);
     final align = sideways ? TextAlign.start : TextAlign.center;
 
-    final glyph = tablet ? 92.0 : 72.0;
+    // Half as large again on a tablet, with its tile.
+    final glyph = tablet ? 138.0 : 72.0;
     // Turns into the lock of the done page when that comes in.
     final tile = enrollmentBiometricTile(
       EnrollmentTilePage.square(
@@ -52,18 +53,11 @@ class EnrollmentBiometricScreen extends ConsumerWidget {
       ),
     );
 
-    final text = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        EnrollmentTitle("enrollment.biometric.title_$kind", textAlign: align),
-        const SizedBox(height: YiviSpace.x8),
-        EnrollmentLead("enrollment.biometric.body", textAlign: align),
-      ],
-    );
     return EnrollmentTilePage(
       tile: tile,
-      text: text,
+      titleKey: "enrollment.biometric.title_$kind",
+      body: EnrollmentLead("enrollment.biometric.body", textAlign: align),
+      bodyGap: YiviSpace.x8,
       buttons: EnrollmentStepButtons(actions: actions),
       uprightAlignment: CrossAxisAlignment.stretch,
       sidewaysAlignment: CrossAxisAlignment.stretch,

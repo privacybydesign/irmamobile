@@ -38,11 +38,14 @@ class MenuItem<T> {
 /// An iOS pull-down menu of [items] under the button at [anchor]: glass,
 /// growing out of the button's corner, a row lighting up grey as it is
 /// pressed. [footnote] is a line of help under the choices. Resolves to the
-/// picked item's value, or null when it is closed without a pick.
+/// picked item's value, or null when it is closed without a pick. With
+/// [sideBySide] its sections stand side by side, for a low window (a phone
+/// held sideways).
 Future<T?> showYiviMenu<T>(
   BuildContext anchor, {
   required List<MenuItem<T>> items,
   String? footnote,
+  bool sideBySide = false,
 }) {
   final box = anchor.findRenderObject()! as RenderBox;
   final rect = box.localToGlobal(Offset.zero) & box.size;
@@ -52,6 +55,7 @@ Future<T?> showYiviMenu<T>(
       anchor: rect,
       items: items,
       footnote: footnote,
+      sideBySide: sideBySide,
       rtl: Directionality.of(anchor) == TextDirection.rtl,
       barrierLabel: MaterialLocalizations.of(anchor).modalBarrierDismissLabel,
     ),
@@ -62,6 +66,7 @@ class _MenuRoute<T> extends PopupRoute<T> with ReduceMotionFade<T> {
   final Rect anchor;
   final List<MenuItem<T>> items;
   final String? footnote;
+  final bool sideBySide;
   final bool rtl;
 
   @override
@@ -71,6 +76,7 @@ class _MenuRoute<T> extends PopupRoute<T> with ReduceMotionFade<T> {
     required this.anchor,
     required this.items,
     required this.footnote,
+    required this.sideBySide,
     required this.rtl,
     required this.barrierLabel,
   });
@@ -98,8 +104,11 @@ class _MenuRoute<T> extends PopupRoute<T> with ReduceMotionFade<T> {
         anchor: anchor,
         padding: MediaQuery.paddingOf(context),
         rtl: rtl,
+        columns: sideBySide
+            ? items.where((item) => item.section != null).length
+            : 1,
       ),
-      child: _Menu<T>(items: items, footnote: footnote),
+      child: _Menu<T>(items: items, footnote: footnote, sideBySide: sideBySide),
     );
   }
 
@@ -144,10 +153,14 @@ class _MenuPlacement extends SingleChildLayoutDelegate {
   final EdgeInsets padding;
   final bool rtl;
 
+  /// Its sections side by side, each [width] wide.
+  final int columns;
+
   _MenuPlacement({
     required this.anchor,
     required this.padding,
     required this.rtl,
+    this.columns = 1,
   });
 
   /// Whether the menu goes under the button: when that half of the screen
@@ -161,7 +174,10 @@ class _MenuPlacement extends SingleChildLayoutDelegate {
         ? constraints.maxHeight - anchor.bottom - gap - padding.bottom - margin
         : anchor.top - gap - padding.top - margin;
     return BoxConstraints(
-      maxWidth: min(width, constraints.maxWidth - 2 * margin),
+      maxWidth: min(
+        width * max(1, columns) - (columns > 1 ? 30 : 0),
+        constraints.maxWidth - 2 * margin,
+      ),
       maxHeight: max(0, room),
     );
   }
@@ -180,14 +196,94 @@ class _MenuPlacement extends SingleChildLayoutDelegate {
 
   @override
   bool shouldRelayout(_MenuPlacement old) =>
-      old.anchor != anchor || old.padding != padding || old.rtl != rtl;
+      old.anchor != anchor ||
+      old.padding != padding ||
+      old.rtl != rtl ||
+      old.columns != columns;
 }
 
 class _Menu<T> extends StatelessWidget {
   final List<MenuItem<T>> items;
   final String? footnote;
+  final bool sideBySide;
 
-  const _Menu({required this.items, required this.footnote});
+  const _Menu({
+    required this.items,
+    required this.footnote,
+    this.sideBySide = false,
+  });
+
+  /// The rows from [from] up to [to], their sections' headings with them.
+  List<Widget> _rows(
+    YiviPalette palette,
+    Widget divider,
+    Widget gap,
+    int from,
+    int to,
+  ) => [
+    for (final (i, item) in items.indexed.skip(from).take(to - from)) ...[
+      if (item.section case final section?) ...[
+        if (i > from) gap,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            YiviSpace.x16,
+            10,
+            YiviSpace.x16,
+            YiviSpace.x2,
+          ),
+          child: Semantics(
+            header: true,
+            child: Text(
+              section,
+              style: palette
+                  .body(13, weight: FontWeight.w600)
+                  .copyWith(color: palette.secondaryText),
+            ),
+          ),
+        ),
+      ] else if (i > from)
+        RowLine(above: i - 1, child: divider),
+      RowHighlightSlot(
+        index: i,
+        child: _Row(item: item, palette: palette),
+      ),
+    ],
+  ];
+
+  /// Side by side: a column per section, a line between them.
+  Widget _columns(YiviPalette palette, Widget divider, Widget gap) {
+    final starts = [
+      for (final (i, item) in items.indexed)
+        if (item.section != null || i == 0) i,
+    ];
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (n, start) in starts.indexed) ...[
+            if (n > 0)
+              Container(
+                width: 0.5,
+                color: palette.secondaryText.withValues(alpha: 0.25),
+              ),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: _rows(
+                  palette,
+                  divider,
+                  gap,
+                  start,
+                  n + 1 < starts.length ? starts[n + 1] : items.length,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -214,33 +310,10 @@ class _Menu<T> extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final (i, item) in items.indexed) ...[
-                  if (item.section case final section?) ...[
-                    if (i > 0) gap,
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        YiviSpace.x16,
-                        10,
-                        YiviSpace.x16,
-                        YiviSpace.x2,
-                      ),
-                      child: Semantics(
-                        header: true,
-                        child: Text(
-                          section,
-                          style: palette
-                              .body(13, weight: FontWeight.w600)
-                              .copyWith(color: palette.secondaryText),
-                        ),
-                      ),
-                    ),
-                  ] else if (i > 0)
-                    RowLine(above: i - 1, child: divider),
-                  RowHighlightSlot(
-                    index: i,
-                    child: _Row(item: item, palette: palette),
-                  ),
-                ],
+                if (sideBySide)
+                  _columns(palette, divider, gap)
+                else
+                  ..._rows(palette, divider, gap, 0, items.length),
                 if (footnote != null) ...[
                   gap,
                   Padding(

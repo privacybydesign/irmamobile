@@ -103,23 +103,24 @@ class _IssueWebsiteStepState extends State<IssueWebsiteStep>
             action: action,
             bottom: widget.bottom,
             bottomInBar: true,
-            // A phone held sideways: the words at the left, the picture and
-            // the steps at the right.
+            // A phone held sideways: the words and under them the picture
+            // of Yivi and the website at the left; the three steps at the
+            // right, whole.
             child: SheetSplit(
-              start: [parts.heading, parts.lead],
+              start: [
+                parts.heading,
+                parts.lead,
+                const SizedBox(height: YiviSpace.x4),
+                SurfaceCard(
+                  key: const Key("sheet_website_picture"),
+                  padding: const EdgeInsets.symmetric(vertical: YiviSpace.x24),
+                  child: parts.picture,
+                ),
+              ],
               end: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: YiviSpace.x12,
-                children: [
-                  SurfaceCard(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: YiviSpace.x24,
-                    ),
-                    child: parts.picture,
-                  ),
-                  ?parts.steps,
-                  ?parts.other,
-                ],
+                children: [?parts.steps, ?parts.other],
               ),
             ),
           )
@@ -128,7 +129,9 @@ class _IssueWebsiteStepState extends State<IssueWebsiteStep>
             exits: exits,
             action: action,
             bottom: widget.bottom,
-            padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
+            padding: EdgeInsets.symmetric(
+              horizontal: SheetMetrics.of(context).side,
+            ),
             child: parts.column(),
           );
   }

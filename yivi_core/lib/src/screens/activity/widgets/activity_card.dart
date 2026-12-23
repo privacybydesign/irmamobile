@@ -162,7 +162,12 @@ class ActivityCard extends ConsumerWidget {
               PartyRow(
                 chevron: true,
                 time: timestamp,
-                verticalPadding: onCard ? YiviSpace.x12 : 18,
+                // On the tab 76 high; on a tablet, with more room, 88.
+                verticalPadding: onCard
+                    ? YiviSpace.x12
+                    : isTabletWindow(context)
+                    ? 24
+                    : 18,
                 leadGap: onCard ? PartyRow.gap : _tabLeadGap,
                 lineGap: onCard ? YiviSpace.x2 : 5,
                 // Deleted cards are the row's subject, no party was

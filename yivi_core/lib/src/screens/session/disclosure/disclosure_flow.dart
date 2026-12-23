@@ -77,7 +77,8 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
   final _spots = CardSpots();
 
   /// The pages pushed over the flow and its bar (the requestor's), on the
-  /// app's navigator, taken away when the request ends.
+  /// app's navigator, taken away when the request ends. Not when the left
+  /// column is held: the requestor's page is then one of the flow's own.
   final _routes = PushedRoutes(root: true);
 
   /// The flow's own navigator: the add step and the overview, "Kies wat je
@@ -422,8 +423,10 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
       child: page,
     );
     // The phases are the first page of the flow's own navigator; the bar
-    // stays over all of its pages. Back (Android's, a swipe) goes back in
-    // the flow first.
+    // stays over all of its pages. Held sideways and on a tablet the
+    // navigator is the right column, beside who asks and the button, which
+    // stay put ([FlowBarHost]). Back (Android's, a swipe) goes back in the
+    // flow first.
     return FlowBarHost(
       builder: (context, observer) => NavigatorPopHandler(
         onPopWithResult: (_) => _navigator.currentState?.maybePop(),

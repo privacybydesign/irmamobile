@@ -1,20 +1,25 @@
+import "package:flutter/cupertino.dart" show CupertinoIcons;
 import "package:material_ui/material_ui.dart";
 
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/adaptive_layout.dart";
 import "../../../util/i18n.dart";
-import "../../../widgets/bars/floating_bar_placement.dart";
+import "../../../widgets/bars/title_scroll_edge.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/input/search_input.dart";
 import "../../../widgets/layout/two_pane.dart";
 import "home_tab_top.dart";
-import "search_scroll_edge.dart";
 
 /// A home tab with a search field. On a phone held upright [HomeTabTop]:
-/// the large title, with the field up in the bar while searching. Next to
-/// a pane, or held sideways, the field floats in a row over the list
-/// ([SearchScrollEdge]), with [rowExtras] under it, beside the [detail].
+/// the large title, with the field up in the bar while searching. On a
+/// wide window (a phone held sideways, a tablet either way up) the list has
+/// a narrow bar instead ([ColumnTitleBar]), beside the [detail]: the title
+/// in the middle, [leading] at its left, the search button and [trailing]
+/// at its right, [rowExtras] under it; the search button swaps it for the
+/// field. With nothing in the tab ([empty]) a wide window has no panes: the
+/// narrow bar with the title and [trailing] over the whole width, the empty
+/// tab under it.
 class SearchTabScaffold extends StatelessWidget {
   final bool searching;
 
@@ -31,11 +36,8 @@ class SearchTabScaffold extends StatelessWidget {
   /// The field, [height] high: 44 in the bar, 48 over the list.
   final Widget Function(double height) field;
 
-  /// Next to the field in the bar of a phone held upright.
+  /// Next to the field in the bar.
   final Widget barAction;
-
-  /// Next to the field in the row over the list.
-  final Widget rowAction;
 
   /// In the bar of a phone held upright, while not searching.
   final Widget? leading;
@@ -46,8 +48,8 @@ class SearchTabScaffold extends StatelessWidget {
   final Widget? below;
   final double belowHeight;
 
-  /// Under the field in the row over the list, [rowExtrasHeight] high in
-  /// all (their gaps included).
+  /// Under the narrow bar over the list, [rowExtrasHeight] high in all
+  /// (their gaps included).
   final List<Widget> rowExtras;
   final double rowExtrasHeight;
 
@@ -59,6 +61,9 @@ class SearchTabScaffold extends StatelessWidget {
   final Widget? detail;
   final Widget? placeholder;
 
+  /// Nothing in the tab yet: [list] is the empty tab.
+  final bool empty;
+
   const SearchTabScaffold({
     super.key,
     required this.searching,
@@ -68,7 +73,6 @@ class SearchTabScaffold extends StatelessWidget {
     required this.onStartSearch,
     required this.field,
     required this.barAction,
-    required this.rowAction,
     this.leading,
     this.trailing,
     this.trailingTurnsIntoClose = false,
@@ -79,21 +83,12 @@ class SearchTabScaffold extends StatelessWidget {
     required this.list,
     this.detail,
     this.placeholder,
+    this.empty = false,
   });
 
-  /// The field's height over the list.
-  static const double _listFieldHeight = 48;
-
-  /// The field's row and the gap under it.
-  static const double rowHeight = _listFieldHeight + YiviSpace.x8;
-
-  /// Where the row over the list starts.
-  static double rowTop(BuildContext context) =>
-      MediaQuery.paddingOf(context).top + FloatingBarPlacement.topGap(context);
-
-  /// Where the row's band ends, with [extras] high under the field.
+  /// Where the narrow bar over the list ends, with [extras] high under it.
   static double edge(BuildContext context, {double extras = 0}) =>
-      rowTop(context) + rowHeight + extras;
+      MediaQuery.paddingOf(context).top + ColumnTitleBar.bottom + extras;
 
   @override
   Widget build(BuildContext context) {
@@ -121,23 +116,56 @@ class SearchTabScaffold extends StatelessWidget {
         trailingTurnsIntoClose: trailingTurnsIntoClose,
         child: list,
       );
-    } else {
-      final fieldRow = Row(
-        spacing: YiviSpace.x8,
-        children: [
-          Expanded(child: field(_listFieldHeight)),
-          rowAction,
-        ],
+    } else if (empty) {
+      body = ColumnBarEdge(
+        bar: ColumnTitleBar(title: title, actions: [?trailing]),
+        child: list,
       );
+    } else {
+      final bar = searching
+          ? Padding(
+              padding: const EdgeInsets.only(left: YiviSpace.x12, right: 4),
+              child: Row(
+                spacing: YiviSpace.x4,
+                children: [
+                  Expanded(child: field(SearchInput.barHeight)),
+                  barAction,
+                ],
+              ),
+            )
+          : ColumnTitleBar(
+              title: title,
+              leading: leading,
+              actions: [
+                YiviIconButton(
+                  key: searchButtonKey,
+                  icon: CupertinoIcons.search,
+                  label: searchLabel,
+                  onTap: onStartSearch,
+                  look: IconButtonLook.bar,
+                ),
+                ?trailing,
+              ],
+            );
       body = TwoPane(
-        list: SearchScrollEdge(
-          height: edge(context, extras: rowExtrasHeight),
-          top: rowTop(context),
-          row: rowExtras.isEmpty
-              ? fieldRow
+        list: ColumnBarEdge(
+          extra: rowExtrasHeight,
+          bar: rowExtras.isEmpty
+              ? bar
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [fieldRow, ...rowExtras],
+                  children: [
+                    bar,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: YiviSpace.x16,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: rowExtras,
+                      ),
+                    ),
+                  ],
                 ),
           child: list,
         ),

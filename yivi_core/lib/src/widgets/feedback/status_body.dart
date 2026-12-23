@@ -5,11 +5,13 @@ import "../../theme/yivi_space.dart";
 import "../../theme/yivi_tone.dart";
 import "../../util/adaptive_layout.dart";
 import "../../util/test_detection.dart";
+import "../bars/action_bar.dart";
 import "../layout/centred_max_width.dart";
 
 /// The middle of a status screen (an error, a warning, "update required"):
 /// a large tinted disc with an icon or picture, a heading, a message, an
-/// optional note and anything below that, centred and scrollable.
+/// optional note and anything below that, centred and scrollable. On a wide
+/// window the screen's buttons follow under the text ([StatusBodyActions]).
 class StatusBody extends StatelessWidget {
   final String title;
   final String? message;
@@ -48,8 +50,10 @@ class StatusBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
+    final tablet = isTabletWindow(context);
+    final actions = StatusBodyActions.of(context);
     final hasDisc = icon != null || picture != null || art != null;
-    final disc =
+    final phoneDisc =
         art ??
         (hasDisc
             ? _Disc(
@@ -60,6 +64,14 @@ class StatusBody extends StatelessWidget {
                     Icon(icon, size: 64, color: palette.tone(tone).$2),
               )
             : null);
+    // On a tablet the disc (or the badge) is half as large again, all of
+    // it at once: the ring, the icon or picture and the room around it.
+    final disc = tablet && phoneDisc != null
+        ? SizedBox.square(
+            dimension: _tabletDiscSize,
+            child: FittedBox(child: phoneDisc),
+          )
+        : phoneDisc;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -83,16 +95,24 @@ class StatusBody extends StatelessWidget {
               // Below and above the floating bars, scrolling underneath them.
               padding: insets,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
+                // A tablet held upright: one narrower column in the middle,
+                // the buttons under the text.
+                constraints: BoxConstraints(
+                  maxWidth: tablet ? _tabletColumnWidth : 480,
+                ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (disc != null)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: YiviSpace.x32),
+                        padding: EdgeInsets.only(
+                          bottom: tablet ? YiviSpace.x48 : YiviSpace.x32,
+                        ),
                         child: disc,
                       ),
-                    ..._texts(palette, TextAlign.center),
+                    ..._texts(palette, TextAlign.center, tablet: tablet),
+                    if (actions != null)
+                      _buttons(actions, tablet: tablet, centred: true),
                   ],
                 ),
               ),
@@ -116,7 +136,11 @@ class StatusBody extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
-                      children: _texts(palette, TextAlign.start),
+                      children: [
+                        ..._texts(palette, TextAlign.start, tablet: tablet),
+                        if (actions != null)
+                          _buttons(actions, tablet: tablet, centred: false),
+                      ],
                     ),
                   ),
                 ),
@@ -128,14 +152,78 @@ class StatusBody extends StatelessWidget {
     );
   }
 
-  List<Widget> _texts(YiviPalette palette, TextAlign align) => [
+  /// The disc and the badge on a tablet: 1.5 times the phone's 140.
+  static const double _tabletDiscSize = 210;
+
+  /// The column of a tablet held upright.
+  static const double _tabletColumnWidth = 440;
+
+  /// Together the buttons under the text are at most this wide.
+  static const double _buttonsMaxWidth = 360;
+
+  /// The status screen's buttons under the text, instead of in the bar at
+  /// the bottom: the main one alone, or two side by side as the bar puts
+  /// them on a low screen, the main one at the end.
+  Widget _buttons(
+    ActionBar bar, {
+    required bool tablet,
+    required bool centred,
+  }) {
+    if (bar.actions.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: EdgeInsets.only(top: tablet ? 36 : YiviSpace.x24),
+      child: Align(
+        alignment: centred
+            ? Alignment.center
+            : AlignmentDirectional.centerStart,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _buttonsMaxWidth),
+          child: KeyedSubtree(
+            key: bar.key,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (bar.above case final above?)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: YiviSpace.x12),
+                    child: above,
+                  ),
+                if (bar.actions.length < 2)
+                  bar.actions.single
+                else
+                  Row(
+                    spacing: YiviSpace.x12,
+                    children: [
+                      for (final a in bar.actions.reversed) Expanded(child: a),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _texts(
+    YiviPalette palette,
+    TextAlign align, {
+    required bool tablet,
+  }) => [
     Semantics(
       header: true,
-      child: Text(title, textAlign: align, style: palette.titleResult),
+      child: Text(
+        title,
+        textAlign: align,
+        style: tablet
+            ? palette.titleResult.copyWith(fontSize: 28, height: 34 / 28)
+            : palette.titleResult,
+      ),
     ),
     if ((message ?? "").isNotEmpty)
       Padding(
-        padding: const EdgeInsets.only(top: YiviSpace.x12),
+        padding: EdgeInsets.only(top: tablet ? 14 : YiviSpace.x12),
         child: Text(message!, textAlign: align, style: palette.lead),
       ),
     if ((note ?? "").isNotEmpty)
@@ -156,6 +244,21 @@ class StatusBody extends StatelessWidget {
         child: footer,
       ),
   ];
+}
+
+/// The buttons a [StatusScreen] hands its [StatusBody] on a wide window (a
+/// tablet, a phone held sideways), to stand under the text rather than in
+/// the bar at the bottom. Without a [bar] they stay in the bar.
+class StatusBodyActions extends InheritedWidget {
+  final ActionBar? bar;
+
+  const StatusBodyActions({super.key, required this.bar, required super.child});
+
+  static ActionBar? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<StatusBodyActions>()?.bar;
+
+  @override
+  bool updateShouldNotify(StatusBodyActions old) => old.bar != bar;
 }
 
 /// A 140 pt disc in the tone's soft colour, with a slow pulse ring behind it.

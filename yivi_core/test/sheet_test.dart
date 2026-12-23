@@ -1,6 +1,7 @@
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/theme/back_swipe_transitions.dart";
+import "package:yivi_core/src/widgets/bars/app_bar.dart";
 import "package:yivi_core/src/widgets/bars/route_fixed_bar.dart";
 import "package:yivi_core/src/widgets/buttons/close_button.dart";
 import "package:yivi_core/src/widgets/sheet/sheet.dart";
@@ -120,15 +121,19 @@ void main() {
       expect(tapped, 1);
     });
 
-    testWidgets("a tablet: Back as text at the left, the way on at the "
-        "right, no close button", (tester) async {
+    testWidgets("a tablet: the phone's back and close buttons, the way on "
+        "full width at the bottom", (tester) async {
       await open(tester, ipadAir);
-      expect(find.byType(YiviCloseButton), findsNothing);
-      expect(find.text("Previous"), findsOneWidget);
+      expect(find.byType(YiviCloseButton), findsOneWidget);
+      expect(find.byType(YiviBackButton), findsOneWidget);
+      expect(find.text("Previous"), findsNothing);
       final next = tester.getRect(find.byKey(const Key("next")));
-      expect(next.center.dy, closeTo(title(tester).center.dy, 2));
       final sheet = tester.getRect(find.byKey(const Key("glass_sheet")));
-      expect(sheet.width, 540);
+      expect(sheet.width, 572);
+      expect(next.width, 572 - 64);
+      expect(sheet.bottom - next.bottom, 28);
+      await tester.tap(find.byKey(const Key("next")));
+      expect(tapped, 1);
     });
 
     testWidgets("a tablet: a drag down on the form sheet closes it", (
@@ -425,9 +430,8 @@ void main() {
       view.physicalSize = ipadAirSideways;
       addTearDown(() => view.physicalSize = const Size(400, 800));
       await open(tester, answer: false);
-      // A form sheet has "Cancel" at the left of its bar, no close button.
-      expect(find.byType(YiviCloseButton), findsNothing);
-      await tester.tap(find.byKey(const Key("glass_sheet_text_back")));
+      // The tablet's sheet has the phone's close button at the right.
+      await tester.tap(find.byType(YiviCloseButton));
       await tester.pumpAndSettle();
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();

@@ -69,7 +69,10 @@ class ChoiceButton {
 /// button; the title is the page's heading and shows small and centred in
 /// the bar once it has scrolled under it; [button] at the bottom, always.
 /// Held sideways and on a tablet the title, the lead and the button are in
-/// the panel at the left, the choice at the right.
+/// the panel at the left, the choice at the right; in the flow, whose left
+/// column is held ([FlowBar.held]), the page is the right column only, laid
+/// out as upright with its title under its back arrow, and the button is
+/// the held column's.
 class ChoicePageFrame extends StatefulWidget {
   /// The title, a translation key.
   final String titleKey;
@@ -83,8 +86,8 @@ class ChoicePageFrame extends StatefulWidget {
   /// The back arrow: back to "Kies wat je deelt" without applying.
   final VoidCallback onBack;
 
-  /// The keys of the back arrow, the panel (held sideways) and the
-  /// content, for the tests.
+  /// The keys of the back arrow, the panel (held sideways, outside the
+  /// flow) and the content, for the tests.
   final Key backKey;
   final Key panelKey;
   final Key contentKey;
@@ -171,7 +174,7 @@ class _ChoicePageFrameState extends State<ChoicePageFrame>
     );
     final back = YiviBackButton(key: widget.backKey, onTap: widget.onBack);
 
-    if (useSessionSplit(context)) {
+    if (useSessionSplit(context) && !FlowBar.held(context)) {
       return SessionScaffold(
         wide: true,
         scrollsUnderBars: true,

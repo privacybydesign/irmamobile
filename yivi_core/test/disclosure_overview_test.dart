@@ -1119,4 +1119,94 @@ void main() {
       );
     });
   });
+
+  group("in the flow, wide", () {
+    for (final (name, size, tablet) in [
+      ("held sideways", iphone16ProSideways, false),
+      ("on a tablet upright", ipadAir, true),
+      ("on a tablet sideways", ipadAirSideways, true),
+    ]) {
+      testWidgets("$name: who asks and the button held at the left, the "
+          "list at the right", (tester) async {
+        await _pump(
+          tester,
+          disclosureSession(drie(), id: _id),
+          size: size,
+          inFlow: true,
+        );
+        final panel = find.byKey(DisclosureKeys.panel);
+        final p = tester.getRect(panel);
+        final hero = find.descendant(
+          of: panel,
+          matching: find.byType(PartyHero),
+        );
+        expect(hero, findsOneWidget);
+        // Only there.
+        expect(find.byType(PartyHero), findsOneWidget);
+        final b = tester.getRect(find.byKey(DisclosureKeys.button));
+        expect(b.left, greaterThanOrEqualTo(p.left - 1));
+        expect(b.right, lessThanOrEqualTo(p.right + 1));
+        if (tablet) {
+          // The party block at the top, the button right under it.
+          expect(b.top - tester.getRect(hero).bottom, closeTo(32, 1));
+          expect(b.bottom, lessThan(p.center.dy));
+        } else {
+          expect(b.bottom, closeTo(p.bottom - 16, 1));
+        }
+        expect(
+          tester.getRect(find.byKey(DisclosureKeys.values)).left,
+          greaterThan(p.right),
+        );
+        // The close button above the right column.
+        final close = tester.getRect(find.byKey(const Key("session_close")));
+        expect(close.left, greaterThan(p.right));
+        expect(
+          close.right,
+          closeTo(tester.getRect(find.byKey(DisclosureKeys.values)).right, 1),
+        );
+      });
+    }
+
+    testWidgets("upright phone: no held column", (tester) async {
+      await _pump(
+        tester,
+        disclosureSession(drie(), id: _id),
+        size: iphone16Pro,
+        inFlow: true,
+      );
+      expect(find.byKey(DisclosureKeys.panel), findsNothing);
+      expect(find.byType(PartyHero), findsOneWidget);
+    });
+  });
+
+  group("more air on a tablet", () {
+    for (final (name, size, room, side) in [
+      ("upright phone", iphone16Pro, 8.0, 16.0),
+      ("tablet upright", ipadAir, 13.0, 20.0),
+      ("tablet sideways", ipadAirSideways, 13.0, 20.0),
+    ]) {
+      testWidgets("$name: $room above a value, $side from the side", (
+        tester,
+      ) async {
+        await _pump(
+          tester,
+          disclosureSession(drie(), id: _id),
+          size: size,
+          inFlow: true,
+        );
+        final card = tester.getRect(find.byKey(DisclosureKeys.values));
+        final row = find
+            .descendant(
+              of: find.byKey(DisclosureKeys.values),
+              matching: find.byType(AttributeRowMark),
+            )
+            .first;
+        final label = tester.getRect(
+          find.descendant(of: row, matching: find.byType(Text)).first,
+        );
+        expect(label.left - card.left, closeTo(side, 0.5));
+        expect(label.top - tester.getRect(row).top, closeTo(room, 0.5));
+      });
+    }
+  });
 }

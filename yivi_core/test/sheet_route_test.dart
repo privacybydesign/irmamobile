@@ -115,10 +115,10 @@ void main() {
     expect(Sheet.of(_inSheet).hand, isNotNull);
   });
 
-  testWidgets("the action in the bar: on a tablet's form sheet and "
-      "sideways; outside a sheet by the window", (tester) async {
+  testWidgets("the action in the bar: sideways, and on a tablet's sheet only "
+      "where you type; outside a sheet by the window", (tester) async {
     await open(tester, tablet);
-    expect(Sheet.actionInBar(_inSheet), isTrue);
+    expect(Sheet.actionInBar(_inSheet), isFalse);
     await open(tester, phone);
     expect(Sheet.actionInBar(_inSheet), isFalse);
     expect(Sheet.actionInBar(_home), isFalse);

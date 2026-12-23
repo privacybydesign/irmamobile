@@ -45,6 +45,22 @@ class AttributeRowMark extends StatelessWidget {
   Widget build(BuildContext context) => child;
 }
 
+/// The room above and below each row of values of the [CardAttributeList]s
+/// under it, in place of the 8 of a phone ([_FlatRow]): more on the list
+/// pages of a tablet.
+class AttributeRowRoom extends InheritedWidget {
+  final double room;
+
+  const AttributeRowRoom({super.key, required this.room, required super.child});
+
+  static double of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AttributeRowRoom>()?.room ??
+      _FlatRow._padding;
+
+  @override
+  bool updateShouldNotify(AttributeRowRoom old) => old.room != room;
+}
+
 class CardAttributeList extends StatelessWidget {
   final List<Attribute> attributes;
   final List<Attribute>? compareTo;

@@ -184,6 +184,12 @@ class _DocumentSheetStepState extends ConsumerState<DocumentSheetStep>
       // No step progress anywhere in a document's flow.
       bottomInBar: true,
       slotBottom: true,
+      // Typing the document's data in: on a tablet the way on stays in the
+      // bar, clear of the keyboard.
+      typing: switch (flow.top) {
+        CaptureStep(manual: true) => true,
+        _ => false,
+      },
       // System back steps back in the flow first; closing the sheet
       // leaves the screens as they are while it goes.
       // A container of its own: its routes block the semantics of

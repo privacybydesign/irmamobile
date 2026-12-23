@@ -2,6 +2,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
+import "../sheet/sheet_metrics.dart";
 import "icon_square.dart";
 import "row_highlight.dart";
 
@@ -108,7 +109,11 @@ class ListRow extends StatelessWidget {
           RowTrailing.none => null,
         };
     final row = ConstrainedBox(
-      constraints: BoxConstraints(minHeight: dense ? heightDense : height),
+      // In a tablet's sheet 16 taller ([SheetMetrics.rowExtra]).
+      constraints: BoxConstraints(
+        minHeight:
+            (dense ? heightDense : height) + SheetMetrics.of(context).rowExtra,
+      ),
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           side + indent,

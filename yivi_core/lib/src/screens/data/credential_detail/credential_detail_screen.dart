@@ -26,14 +26,18 @@ import "../../../widgets/credential_card/instance_hint.dart";
 import "../../../widgets/credential_card/models/credential_card_status.dart";
 import "../../../widgets/feedback/app_toast.dart";
 import "../../../widgets/layout/centred_max_width.dart";
-import "../../../widgets/layout/two_pane.dart";
+import "../../../widgets/layout/column_page.dart";
+import "../../../widgets/layout/column_stack.dart";
 import "../../../widgets/surfaces/card_notice.dart";
 import "../../../widgets/surfaces/surface_card.dart";
 import "../../../widgets/text/section_header.dart";
 import "../../add_data/add_data_sheet.dart";
+import "../../home/pane_handoffs.dart";
+import "../../home/widgets/home_tab.dart";
 import "../../session/issuance/sheet_card_title.dart";
 import "../../session/requestor/requestor_card.dart";
 import "../../session/requestor/requestor_trust_page.dart";
+import "../card_transition/card_origin.dart";
 import "../card_transition/card_transition.dart";
 import "../card_transition/card_transition_layer.dart";
 import "../card_transition/open_card.dart";
@@ -125,84 +129,92 @@ class _CredentialDetailScreenState
     final hintText = card?.hintTexts[_hash];
 
     final transition = widget.transition;
-    return WalletDetailScaffold(
-      transition: transition,
-      closeKey: const Key("credential_detail_done"),
-      // The small card and its name, centred, as in the add data details.
-      titleBuilder: credential == null
-          ? null
-          : (context, opacity) => CompactBarDropIn(
-              shown: _scrolledPast,
-              bar: (t) => Opacity(
-                key: const Key("credential_compact_bar"),
-                opacity: (opacity * t).clamp(0.0, 1.0),
-                child: SheetCardTitle(
-                  picture: CredentialCardArt(
-                    credential: credential,
-                    width: SheetCardTitle.pictureWidth,
+    // A page pushed from here moves beside the card's pane when the phone
+    // turns sideways.
+    return SubpageOwner(
+      tab: transition.origin == CardOrigin.notification
+          ? HomeTab.notifications
+          : HomeTab.data,
+      owner: ValueKey(_hash),
+      child: WalletDetailScaffold(
+        transition: transition,
+        closeKey: const Key("credential_detail_done"),
+        // The small card and its name, centred, as in the add data details.
+        titleBuilder: credential == null
+            ? null
+            : (context, opacity) => CompactBarDropIn(
+                shown: _scrolledPast,
+                bar: (t) => Opacity(
+                  key: const Key("credential_compact_bar"),
+                  opacity: (opacity * t).clamp(0.0, 1.0),
+                  child: SheetCardTitle(
+                    picture: CredentialCardArt(
+                      credential: credential,
+                      width: SheetCardTitle.pictureWidth,
+                    ),
+                    name: credential.name,
                   ),
-                  name: credential.name,
                 ),
               ),
-            ),
-      builder: (context, physics) {
-        if (credential == null) return const SizedBox.shrink();
-        return LayoutBuilder(
-          builder: (context, constraints) {
-            final width = _cardWidth(
-              constraints.maxWidth - 2 * YiviSpace.pageSide,
-            );
-            return NotificationListener<ScrollNotification>(
-              onNotification: _onScroll,
-              child: ListView(
-                controller: transition.detailsScroll,
-                // Pulling down at the top dismisses the page.
-                physics: physics,
-                padding: EdgeInsets.fromLTRB(
-                  YiviSpace.x16,
-                  padding.top + YiviAppBar.contentTop,
-                  YiviSpace.x16,
-                  padding.bottom + YiviSpace.sectionGap,
-                ),
-                children: [
-                  Center(
-                    child: Semantics(
-                      button: true,
-                      label: context.tr("wallet.detail.back_to_cards"),
-                      child: GestureDetector(
-                        onTap: _close,
-                        // Just drawn: the transition moves it.
-                        child: CredentialCardArt(
-                          key: _headerKey,
-                          credential: credential,
-                          width: width,
-                          hintText: hintText,
-                          // As on its card on the Data tab: what is wrong with it.
-                          problem: cardProblemOf(context, credential),
+        builder: (context, physics) {
+          if (credential == null) return const SizedBox.shrink();
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              final width = _cardWidth(
+                constraints.maxWidth - 2 * YiviSpace.pageSide,
+              );
+              return NotificationListener<ScrollNotification>(
+                onNotification: _onScroll,
+                child: ListView(
+                  controller: transition.detailsScroll,
+                  // Pulling down at the top dismisses the page.
+                  physics: physics,
+                  padding: EdgeInsets.fromLTRB(
+                    YiviSpace.x16,
+                    padding.top + YiviAppBar.contentTop,
+                    YiviSpace.x16,
+                    padding.bottom + YiviSpace.sectionGap,
+                  ),
+                  children: [
+                    Center(
+                      child: Semantics(
+                        button: true,
+                        label: context.tr("wallet.detail.back_to_cards"),
+                        child: GestureDetector(
+                          onTap: _close,
+                          // Just drawn: the transition moves it.
+                          child: CredentialCardArt(
+                            key: _headerKey,
+                            credential: credential,
+                            width: width,
+                            hintText: hintText,
+                            // As on its card on the Data tab: what is wrong with it.
+                            problem: cardProblemOf(context, credential),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  CentredMaxWidth(
-                    maxWidth: _maxWidth,
-                    child: _Details(
-                      credential: credential,
-                      // Only on the card the search found, not on a sibling
-                      // picked after.
-                      found: _hash == widget.hash ? widget.found : null,
-                      siblings: card!.siblings,
-                      hintTexts: card.hintTexts,
-                      onSwitch: _switch,
-                      // Its place in the list is gone: no way back.
-                      onDeleted: transition.dismiss,
+                    CentredMaxWidth(
+                      maxWidth: _maxWidth,
+                      child: _Details(
+                        credential: credential,
+                        // Only on the card the search found, not on a sibling
+                        // picked after.
+                        found: _hash == widget.hash ? widget.found : null,
+                        siblings: card!.siblings,
+                        hintTexts: card.hintTexts,
+                        onSwitch: _switch,
+                        // Its place in the list is gone: no way back.
+                        onDeleted: transition.dismiss,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
+                  ],
+                ),
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }
@@ -239,53 +251,74 @@ class CredentialDetailPane extends ConsumerWidget {
     // Held sideways the pane is low: the card shows small, beside its name,
     // instead of big above the details.
     final compact = usePhoneLandscape(context);
+    // A tablet has more room: the name larger, the card further down.
+    final tablet = isTabletWindow(context);
     final details = _Details(
       credential: credential,
       found: found,
       showTitle: !compact,
+      titleSize: tablet ? 28 : 24,
+      roomy: tablet,
       siblings: card.siblings,
       hintTexts: card.hintTexts,
       onSwitch: onSwitch,
       onDeleted: onDeleted,
     );
-    final padding = paneContentPadding(context);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // The room inside the padding, which is wider at a side panel: a
-        // card any wider would be squeezed to fit, out of proportion.
-        final width = _cardWidth(constraints.maxWidth - padding.horizontal);
-        return ListView(
-          key: Key("credential_detail_pane_$hash"),
-          padding: padding,
-          children: [
-            if (compact)
-              _CompactHeader(credential: credential, hintText: hintText)
-            else
-              Center(
-                child: CredentialCardArt(
+    // Its own bar: once the card has gone half under it, the small card and
+    // its name, as on the details page of a phone held upright.
+    return ColumnPage(
+      headerPart: 0.5,
+      compactTitle: SheetCardTitle(
+        picture: CredentialCardArt(
+          credential: credential,
+          width: SheetCardTitle.pictureWidth,
+        ),
+        name: credential.name,
+      ),
+      builder: (context, padding, headerKey) => LayoutBuilder(
+        builder: (context, constraints) {
+          // The room inside the padding, which is wider at a side panel: a
+          // card any wider would be squeezed to fit, out of proportion.
+          final width = _cardWidth(constraints.maxWidth - padding.horizontal);
+          return ListView(
+            key: Key("credential_detail_pane_$hash"),
+            padding: tablet ? padding.copyWith(top: padding.top + 14) : padding,
+            children: [
+              if (compact)
+                _CompactHeader(
+                  key: headerKey,
                   credential: credential,
-                  width: width,
                   hintText: hintText,
-                  // As on its card on the Data tab: what is wrong with it.
-                  problem: cardProblemOf(context, credential),
+                )
+              else
+                Center(
+                  child: CredentialCardArt(
+                    key: headerKey,
+                    credential: credential,
+                    width: width,
+                    hintText: hintText,
+                    // As on its card on the Data tab: what is wrong with it.
+                    problem: cardProblemOf(context, credential),
+                  ),
                 ),
-              ),
-            CentredMaxWidth(maxWidth: _maxWidth, child: details),
-          ],
-        );
-      },
+              CentredMaxWidth(maxWidth: _maxWidth, child: details),
+            ],
+          );
+        },
+      ),
     );
   }
 }
 
 /// The card [hash] in the wallet, the cards of its type (itself among them)
 /// and their instance hints by hash; null when it is gone.
-({
+typedef _Card = ({
   Credential credential,
   List<Credential> siblings,
   Map<String, String> hintTexts,
-})?
-_watchCard(BuildContext context, WidgetRef ref, String hash) {
+});
+
+_Card? _watchCard(BuildContext context, WidgetRef ref, String hash) {
   final cards = ref.watch(walletCardsProvider);
   final credential = cards.firstWhereOrNull((c) => c.hash == hash);
   if (credential == null) return null;
@@ -299,6 +332,9 @@ _watchCard(BuildContext context, WidgetRef ref, String hash) {
     hintTexts: instanceHintTexts(context, siblings, hints),
   );
 }
+
+/// What opens the issuer's page beside the details: the issuer's row.
+const _issuerSource = "issuer";
 
 /// The card's width in [room], at most [_maxWidth].
 double _cardWidth(double room) => room.clamp(0.0, _maxWidth);
@@ -344,7 +380,11 @@ class _CompactHeader extends StatelessWidget {
   final Credential credential;
   final String hintText;
 
-  const _CompactHeader({required this.credential, required this.hintText});
+  const _CompactHeader({
+    super.key,
+    required this.credential,
+    required this.hintText,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -376,6 +416,12 @@ class _Details extends ConsumerWidget {
   /// compact header above them shows those).
   final bool showTitle;
 
+  /// The name's size there: 24, on a tablet's pane 28.
+  final double titleSize;
+
+  /// A tablet's pane: more room around the values and a taller issuer row.
+  final bool roomy;
+
   /// See [CredentialDetailScreen.found].
   final String? found;
 
@@ -383,6 +429,8 @@ class _Details extends ConsumerWidget {
     required this.credential,
     this.found,
     this.showTitle = true,
+    this.titleSize = 24,
+    this.roomy = false,
     required this.siblings,
     required this.hintTexts,
     required this.onSwitch,
@@ -434,7 +482,11 @@ class _Details extends ConsumerWidget {
           const SizedBox(height: YiviSpace.x24),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x4),
-            child: _Title(credential: credential, size: 24, centred: true),
+            child: _Title(
+              credential: credential,
+              size: titleSize,
+              centred: true,
+            ),
           ),
         ],
         // What is wrong with the card, if anything: one notice, no chips.
@@ -527,18 +579,23 @@ class _Details extends ConsumerWidget {
           child: SurfaceCard(
             clipBehavior: Clip.antiAlias,
             // The rows keep their own room above and below (an iOS grouped
-            // list).
-            padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
+            // list); on a tablet more of it.
+            padding: EdgeInsets.symmetric(
+              horizontal: roomy ? 20 : YiviSpace.x16,
+            ),
             child: _FoundField(
               found: foundLabel == null ? null : found,
-              builder: (key) => CardAttributeList(
-                credential.attributes,
-                credentialId: credential.credentialId,
-                namespaced: credential.isMdoc,
-                found: foundLabel == null ? null : found,
-                foundQuery: foundQuery,
-                foundKey: key,
-              ),
+              builder: (key) {
+                final list = CardAttributeList(
+                  credential.attributes,
+                  credentialId: credential.credentialId,
+                  namespaced: credential.isMdoc,
+                  found: foundLabel == null ? null : found,
+                  foundQuery: foundQuery,
+                  foundKey: key,
+                );
+                return roomy ? AttributeRowRoom(room: 15, child: list) : list;
+              },
             ),
           ),
         ),
@@ -555,11 +612,26 @@ class _Details extends ConsumerWidget {
               child: RequestorCard(
                 requestor: credential.issuer,
                 logoHeroTag: tag,
-                onInfo: () => pushRequestorTrustPage(
-                  context: context,
-                  requestor: credential.issuer,
-                  issuer: true,
-                  logoHeroTag: tag,
+                // Open beside the details.
+                selected:
+                    ColumnStack.maybeOf(context)?.isOpen(_issuerSource) ??
+                    false,
+                minHeight: roomy ? 76 : 0,
+                onInfo: () => openSubpage(
+                  context,
+                  source: _issuerSource,
+                  column: (_) => RequestorTrustPage(
+                    requestor: credential.issuer,
+                    issuer: true,
+                    homeColumn: true,
+                  ),
+                  push: (handoff) => pushRequestorTrustPage(
+                    context: context,
+                    requestor: credential.issuer,
+                    issuer: true,
+                    logoHeroTag: tag,
+                    wrap: handoff,
+                  ),
                 ),
               ),
             );

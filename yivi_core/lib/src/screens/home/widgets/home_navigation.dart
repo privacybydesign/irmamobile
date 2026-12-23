@@ -9,7 +9,6 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_svg/flutter_svg.dart";
 import "package:material_ui/material_ui.dart";
 
-import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_edges.dart";
 import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
@@ -150,8 +149,14 @@ class HomeScanButton extends StatelessWidget {
   /// Beside the floating tab bar it grows this much while pressed.
   static const double barPressScale = 1.12;
 
-  /// In the docked bar and the rail.
+  /// In the docked bar and the docked rail.
   static const double railSize = 56;
+
+  /// Loose in the corner beside the glass rail: as wide as the rail.
+  static const double railFreeSize = HomeRail.width;
+
+  /// Beside a rail, this far from the window's bottom edge.
+  static const double cornerGap = 16;
 
   /// Beside the floating tab bar, as high as the bar.
   static const double barSize = 62;
@@ -242,16 +247,7 @@ class TabIcon extends StatelessWidget {
   }
 }
 
-/// A floating tab bar, rail or sidebar in [shape]: the surface with a thin
-/// edge, lifted off the page by a soft shadow.
-ShapeDecoration _floating(YiviPalette palette, OutlinedBorder shape) =>
-    ShapeDecoration(
-      color: palette.surface,
-      shape: shape.copyWith(side: BorderSide(color: palette.divider)),
-      shadows: [YiviEdges.floatingShadow(palette)],
-    );
-
-/// A rail or sidebar docked at the left: the surface with a line at its
+/// A rail docked at the left: the surface with a line at its
 /// right.
 BoxDecoration _docked(YiviPalette palette) => BoxDecoration(
   color: palette.surface,

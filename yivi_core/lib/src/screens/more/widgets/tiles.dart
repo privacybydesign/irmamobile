@@ -183,6 +183,20 @@ class ToggleTile extends StatelessWidget {
   }
 }
 
+/// The least height of the [Tile]s under it: the More tab's list on a
+/// tablet gives its rows more room (10 more than a phone's).
+class TileRoom extends InheritedWidget {
+  final double minHeight;
+
+  const TileRoom({super.key, required this.minHeight, required super.child});
+
+  static double? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<TileRoom>()?.minHeight;
+
+  @override
+  bool updateShouldNotify(TileRoom old) => old.minHeight != minHeight;
+}
+
 class Tile extends StatelessWidget {
   final IconData? iconData;
 
@@ -253,7 +267,7 @@ class Tile extends StatelessWidget {
             palette.heading,
           );
 
-    return ListRow(
+    final row = ListRow(
       title: label ?? context.tr(labelTranslationKey!),
       subtitle: subtitleTranslationKey == null
           ? null
@@ -271,5 +285,12 @@ class Tile extends StatelessWidget {
       indent: indent,
       subtitleMaxLines: 99,
     );
+    final minHeight = TileRoom.of(context);
+    return minHeight == null
+        ? row
+        : ConstrainedBox(
+            constraints: BoxConstraints(minHeight: minHeight),
+            child: row,
+          );
   }
 }

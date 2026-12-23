@@ -939,7 +939,6 @@
   "ui": {
     "loading": "Chargement…",
     "done": "Terminé",
-    "previous": "Précédent",
     "cancel": "Annuler",
     "confirm": "Confirmer",
     "delete": "Supprimer",

@@ -49,7 +49,9 @@ class NfcStageScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    final isLandscape = isWiderThanHigh(context);
+    // The sheet's own width, not the window's: a tablet's sheet held
+    // sideways is the upright single column.
+    final isLandscape = useSheetColumns(context);
 
     final pictureArea = Center(
       key: const Key("nfc_stage_picture"),

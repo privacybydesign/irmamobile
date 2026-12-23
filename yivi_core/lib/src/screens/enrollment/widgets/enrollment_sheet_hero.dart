@@ -17,7 +17,7 @@ class EnrollmentSheetHero extends StatelessWidget {
       child: EnrollmentPictureView(
         key: const Key("enrollment_sheet_hero"),
         picture: picture,
-        width: EnrollmentPictureView.pageWidth(context),
+        width: EnrollmentPictureView.sheetWidth(context),
       ),
     ),
   );

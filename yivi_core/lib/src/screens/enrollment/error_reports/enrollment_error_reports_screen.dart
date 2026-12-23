@@ -44,15 +44,13 @@ class EnrollmentErrorReportsScreen extends StatelessWidget {
     final sideways = enrollmentSideways(context);
     final align = sideways ? TextAlign.start : TextAlign.center;
 
-    final text = Column(
+    // What is sent, in short: what the reporting details sheet held.
+    final body = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: sideways
           ? CrossAxisAlignment.start
           : CrossAxisAlignment.center,
       children: [
-        EnrollmentTitle("enrollment.error_reports.title", textAlign: align),
-        const SizedBox(height: YiviSpace.x16),
-        // What is sent, in short: what the reporting details sheet held.
         InsetGroup(
           key: const Key("error_reports_points"),
           dividerIndent: EnrollmentPointRow.dividerIndent,
@@ -77,7 +75,9 @@ class EnrollmentErrorReportsScreen extends StatelessWidget {
         // Upright only the picture sits higher, not the text.
         raised: !sideways,
       ),
-      text: text,
+      titleKey: "enrollment.error_reports.title",
+      body: body,
+      bodyGap: YiviSpace.x16,
       buttons: SizedBox(
         width: double.infinity,
         child: EnrollmentStepButtons(actions: actions),

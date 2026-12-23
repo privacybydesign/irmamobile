@@ -65,9 +65,10 @@ class SidewaysLayout extends StatelessWidget {
 }
 
 /// Whether a session screen is split in two columns, a [SessionPanel] at
-/// the left and the rest at the right: wider than high (a phone held
-/// sideways, a tablet on its side), and on a tablet held upright. Else one
-/// column, the button in the bar at the bottom.
+/// the left and the rest at the right: on every wide window
+/// ([isWideWindow]: a phone held sideways, a tablet either way up). Else
+/// one column, the button in the bar at the bottom. In a sheet it asks the
+/// sheet's width ([useSheetColumns]).
 bool useSessionSplit(BuildContext context) =>
     _useSessionColumns(context) || useSheetColumns(context);
 
@@ -88,18 +89,48 @@ class SessionPanel extends StatelessWidget {
   /// fit the room above [action], keeping its shape, instead of scrolling.
   final bool fitTop;
 
+  /// [action] right under [top] (32 between them), not at the bottom: who
+  /// asks and the button as one block at the top of the held column of a
+  /// request on a tablet. Scrolls together when it doesn't fit.
+  final bool actionUnderTop;
+
   const SessionPanel({
     super.key,
     required this.top,
     required this.action,
     this.above,
     this.fitTop = false,
+    this.actionUnderTop = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final above = this.above;
     final action = this.action;
+    if (actionUnderTop) {
+      return SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          0,
+          _sidewaysPanelTop(context),
+          0,
+          FloatingBarPlacement.buttonBottom(context),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ?top,
+            if (action != null) ...[
+              const SizedBox(height: YiviSpace.x32),
+              if (above != null) ...[
+                above,
+                const SizedBox(height: YiviSpace.x12),
+              ],
+              action,
+            ],
+          ],
+        ),
+      );
+    }
     return Padding(
       padding: EdgeInsets.fromLTRB(
         0,
@@ -182,5 +213,5 @@ class SessionPanelContent extends StatelessWidget {
 /// sideways instead ([useSheetColumns]): who asks and the button in a panel
 /// at the left, what is shared scrolling at the right.
 bool _useSessionColumns(BuildContext context) {
-  return isExpandedLayout(context) && !isWiderThanHigh(context);
+  return isTabletWindow(context) && !isWiderThanHigh(context);
 }

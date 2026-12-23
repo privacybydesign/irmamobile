@@ -57,7 +57,7 @@ class DisclosureValueList extends StatelessWidget {
       return AttributeRowMark(
         child: Padding(
           // As a row of the list.
-          padding: const EdgeInsets.symmetric(vertical: YiviSpace.x8),
+          padding: EdgeInsets.symmetric(vertical: AttributeRowRoom.of(context)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: YiviSpace.x2,

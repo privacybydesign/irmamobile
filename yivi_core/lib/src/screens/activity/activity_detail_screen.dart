@@ -1,3 +1,5 @@
+import "dart:math";
+
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
@@ -9,7 +11,8 @@ import "../../util/adaptive_layout.dart";
 import "../../util/after_frame.dart";
 import "../../widgets/bars/app_bar.dart";
 import "../../widgets/bars/compact_bar.dart";
-import "../../widgets/layout/two_pane.dart";
+import "../../widgets/credential_card/card_attribute_list.dart";
+import "../../widgets/layout/column_page.dart";
 import "activity_entry.dart";
 import "widgets/activity_detail_parts.dart";
 
@@ -123,7 +126,8 @@ class _ActivityDetailPageState extends ConsumerState<ActivityDetailPage> {
 }
 
 /// The detail pane of the activity tab in the tablet layout: the same
-/// content.
+/// content, under the column's own bar, which shows the party once its name
+/// has gone under it ([ColumnPage]).
 class ActivityDetailPane extends ConsumerWidget {
   final LogInfo logEntry;
 
@@ -133,19 +137,33 @@ class ActivityDetailPane extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final wallet = ref.watch(walletCardsProvider);
     final entry = ActivityEntry.fromLog(logEntry, wallet: wallet);
-    final padding = paneContentPadding(context);
-    return ListView(
-      key: Key("activity_detail_pane_${entry.key}"),
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.only(bottom: padding.bottom),
-      children: [
-        ActivityDetailBody(
-          entry: entry,
-          top: padding.top,
-          maxWidth: readableColumnWidth,
-          compactHeader: usePhoneLandscape(context),
+    final tablet = isTabletWindow(context);
+    final page = ColumnPage(
+      compactTitle: ActivityBarTitle(entry: entry),
+      builder: (context, padding, headerKey) => ListView(
+        key: Key("activity_detail_pane_${entry.key}"),
+        physics: const AlwaysScrollableScrollPhysics(),
+        // Its sections keep 16 at their sides themselves; on a tablet the
+        // column's content is at most 480 wide in the middle.
+        padding: EdgeInsets.fromLTRB(
+          tablet ? max(0.0, padding.left - YiviSpace.x16) : 0,
+          0,
+          tablet ? max(0.0, padding.right - YiviSpace.x16) : 0,
+          padding.bottom,
         ),
-      ],
+        children: [
+          ActivityDetailBody(
+            entry: entry,
+            top: padding.top,
+            nameKey: headerKey,
+            maxWidth: readableColumnWidth,
+            compactHeader: usePhoneLandscape(context),
+          ),
+        ],
+      ),
     );
+    // A tablet's values in their white blocks with more room above and
+    // below each row.
+    return tablet ? AttributeRowRoom(room: 15, child: page) : page;
   }
 }

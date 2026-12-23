@@ -211,7 +211,11 @@ class _OpenID4VCIPreAuthTxCodeScreenState
         // The close button, as on the offer that comes in over this page:
         // it stays put while the offer slides in.
         exits: SheetExits(onBack: widget.onDismiss),
-        padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
+        padding: EdgeInsets.symmetric(
+          horizontal: SheetMetrics.of(context).side,
+        ),
+        // A code is typed here: on a tablet the way on stays in the bar.
+        typing: true,
         // A code of a known length is also sent by itself once complete;
         // while it is checked the button turns, as on the e-mail code step.
         action: SheetAction(

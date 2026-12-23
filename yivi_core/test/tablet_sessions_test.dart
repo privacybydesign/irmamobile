@@ -140,9 +140,9 @@ void main() {
 
     expect(find.byType(BottomSheet), findsNothing);
     final options = tester.getRect(find.text("options"));
-    // A form sheet of 540, as on an iPad.
-    final width = FormSheetFrame.width(ipadPro13.width);
-    expect(width, 540);
+    // The app's sheet of 572 on a tablet.
+    final width = FormSheetFrame.sheetWidth(ipadPro13.width);
+    expect(width, 572);
     expect(options.left, greaterThan((ipadPro13.width - width) / 2 - 1));
     expect(options.right, lessThan((ipadPro13.width + width) / 2 + 1));
   });

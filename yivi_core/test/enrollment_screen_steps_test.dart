@@ -354,70 +354,80 @@ void main() {
     expect(currentLocation(router), "/home");
   });
 
-  testWidgets("after Face ID the step's tile turns into the lock of the done "
-      "page, and Continue comes with You're all set", (tester) async {
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = iphone14;
-    addTearDown(tester.view.reset);
-    await pumpRoutes(
+  for (final (name, size, lock) in [
+    ("phone", iphone14, EnrollmentLock.size),
+    ("tablet", ipadAir, EnrollmentLock.size * 1.5),
+    ("tablet sideways", ipadAirSideways, EnrollmentLock.size * 1.5),
+  ]) {
+    testWidgets("$name: after Face ID the step's tile turns into the lock of "
+        "the done page, and Continue comes with You're all set", (
       tester,
-      repo: repo,
-      initialLocation: "/enrollment",
-      overrides: [
-        biometricAvailableProvider.overrideWith((ref) async => true),
-        biometricTypeProvider.overrideWith(
-          (ref) async => BiometricType.fingerprint,
-        ),
-        emailLinkingOfferedProvider.overrideWithValue(false),
-      ],
-      routes: [
-        GoRoute(
-          path: "/enrollment",
-          builder: (context, state) => EnrollmentScreen(),
-        ),
-        GoRoute(path: "/home", builder: (context, state) => const SizedBox()),
-      ],
-    );
-    await settle(tester);
-    await tapVisible(tester, start);
-    await tapVisible(tester, accept);
-    await tapVisible(tester, dontShare);
-    Future<void> type(String pin) async {
-      for (final d in pin.split("")) {
-        await tester.tap(find.byKey(Key("number_pad_key_$d")));
-        await tester.pump(const Duration(milliseconds: 60));
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      addTearDown(tester.view.reset);
+      await pumpRoutes(
+        tester,
+        repo: repo,
+        initialLocation: "/enrollment",
+        overrides: [
+          biometricAvailableProvider.overrideWith((ref) async => true),
+          biometricTypeProvider.overrideWith(
+            (ref) async => BiometricType.fingerprint,
+          ),
+          emailLinkingOfferedProvider.overrideWithValue(false),
+        ],
+        routes: [
+          GoRoute(
+            path: "/enrollment",
+            builder: (context, state) => EnrollmentScreen(),
+          ),
+          GoRoute(path: "/home", builder: (context, state) => const SizedBox()),
+        ],
+      );
+      await settle(tester);
+      await tapVisible(tester, start);
+      await tapVisible(tester, accept);
+      await tapVisible(tester, dontShare);
+      Future<void> type(String pin) async {
+        for (final d in pin.split("")) {
+          await tester.tap(find.byKey(Key("number_pad_key_$d")));
+          await tester.pump(const Duration(milliseconds: 60));
+        }
       }
-    }
 
-    await type("58193");
-    await settle(tester);
-    await type("58193");
-    await tester.pump(pinSealPause);
-    await settle(tester);
-    expect(find.byType(EnrollmentBiometricScreen), findsOneWidget);
-    expect(find.textContaining("Step "), findsNothing);
+      await type("58193");
+      await settle(tester);
+      await type("58193");
+      await tester.pump(pinSealPause);
+      await settle(tester);
+      expect(find.byType(EnrollmentBiometricScreen), findsOneWidget);
+      expect(find.textContaining("Step "), findsNothing);
 
-    final tile = find.byType(IconSquare);
-    final tileRest = tester.getRect(tile);
-    await tester.tap(find.byKey(const Key("biometric_not_now")));
-    await tester.pump();
-    await tester.pump();
+      final tile = find.byType(IconSquare);
+      final tileRest = tester.getRect(tile);
+      await tester.tap(find.byKey(const Key("biometric_not_now")));
+      await tester.pump();
+      await tester.pump();
 
-    // On the way: one tile, smaller than it was and not yet the lock's
-    // size, while the step's own text has gone and the done page's is not
-    // there to read through it.
-    await tester.pump(const Duration(milliseconds: 200));
-    final flying = tester.getRect(tile);
-    expect(tile, findsOneWidget);
-    expect(flying.width, lessThan(tileRest.width));
-    expect(flying.width, greaterThan(EnrollmentLock.size));
-    expect(find.byKey(const Key("enrollment_continue")), findsNothing);
+      // On the way: one tile, smaller than it was and not yet the lock's
+      // size, while the step's own text has gone and the done page's is not
+      // there to read through it.
+      await tester.pump(const Duration(milliseconds: 200));
+      final flying = tester.getRect(tile);
+      expect(tile, findsOneWidget);
+      expect(flying.width, lessThan(tileRest.width));
+      expect(flying.width, greaterThan(lock));
+      expect(find.byKey(const Key("enrollment_continue")), findsNothing);
 
-    for (var i = 0; i < 40; i++) {
-      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(find.text("You’re all set"), findsOneWidget);
-    expect(find.byKey(const Key("enrollment_continue")), findsOneWidget);
-  });
+      for (var i = 0; i < 40; i++) {
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text("You’re all set"), findsOneWidget);
+      expect(find.byKey(const Key("enrollment_continue")), findsOneWidget);
+      // Landed: the lock at its own size, half as large again on a tablet.
+      expect(tester.getRect(find.byType(EnrollmentLock)).width, lock);
+    });
+  }
 }

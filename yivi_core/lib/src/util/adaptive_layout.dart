@@ -1,9 +1,5 @@
 import "package:material_ui/material_ui.dart";
 
-/// Width from which the app uses its tablet layouts: a sidebar instead of
-/// the floating tab bar, and a list pane next to a detail pane.
-const double expandedLayoutBreakpoint = 900;
-
 /// Maximum width of the content column on phones in landscape and on
 /// tablets in portrait or split view.
 const double mediumContentMaxWidth = 640;
@@ -31,21 +27,6 @@ const double sidewaysMaxWidth = 2 * sidewaysColumnWidth + sidewaysColumnGap;
 /// enrollment's pages, a status screen with its disc on the left).
 const double wideColumnsMaxWidth = 1000;
 
-/// Width of the list pane in the tablet layouts.
-const double listPaneWidth = 392;
-
-/// Width of the sidebar in the tablet layouts.
-const double sidebarWidth = 232;
-
-/// Width from which the home screen has the sidebar with labels; below it
-/// (a tablet or unfolded phone held sideways, an iPad held upright) the
-/// narrow floating rail, so the details pane keeps its room.
-const double sidebarBreakpoint = 1300;
-
-/// Whether the home screen has the sidebar ([sidebarBreakpoint]).
-bool useSidebar(BuildContext context) =>
-    MediaQuery.sizeOf(context).width >= sidebarBreakpoint;
-
 /// Window height from which the PIN screen puts its header (the request
 /// waiting behind the lock) apart, above the block with the keypad: below
 /// it the room left over is too small, and the header joins the block.
@@ -66,32 +47,31 @@ bool isWiderThanHigh(BuildContext context) {
   return size.width > size.height;
 }
 
-bool isExpandedLayout(BuildContext context) =>
-    MediaQuery.sizeOf(context).width >= expandedLayoutBreakpoint;
-
-/// Short side from which a window is a tablet's: an 11-inch iPad, an
-/// unfolded phone held upright.
+/// Short side from which a window is a tablet's: an iPad, upright or
+/// sideways. Every phone is under it, however wide it is held sideways (a
+/// large iPhone is 956 by 440), and so is an unfolded phone.
 const double _tabletShortSide = 700;
 
-/// Whether the window's short side is a tablet's ([_tabletShortSide]).
+/// Whether the window is a tablet's ([_tabletShortSide]). With
+/// [usePhoneLandscape] and [isWideWindow] the three questions the layouts
+/// ask: a tablet, a phone held sideways, or either.
 bool isTabletWindow(BuildContext context) =>
     MediaQuery.sizeOf(context).shortestSide >= _tabletShortSide;
 
 /// Whether sheets are form sheets in the middle of the window, as on an
-/// iPad: on the tablet layouts, and on any tablet window
-/// ([isTabletWindow]), under the tablet breakpoint too. Phones, upright or
-/// sideways, get the bottom sheet.
-bool useFormSheet(BuildContext context) =>
-    isExpandedLayout(context) || isTabletWindow(context);
+/// iPad: on a tablet. Phones, upright or sideways, get the bottom sheet.
+bool useFormSheet(BuildContext context) => isTabletWindow(context);
 
-/// A phone held sideways (or a narrow landscape split view): wider than
-/// high, but narrower than the tablet layouts. The share and issuance
-/// screens then keep who asks and the button in a panel at the left, and
-/// sheets lay their content out in two columns.
-bool usePhoneLandscape(BuildContext context) {
-  final size = MediaQuery.sizeOf(context);
-  return size.width < expandedLayoutBreakpoint && size.width > size.height;
-}
+/// A phone held sideways: wider than high, and not a tablet. The share and
+/// issuance screens then keep who asks and the button in a panel at the
+/// left, and sheets lay their content out in two columns.
+bool usePhoneLandscape(BuildContext context) =>
+    !isTabletWindow(context) && isWiderThanHigh(context);
+
+/// A wide window: a tablet either way up, or a phone held sideways.
+/// Everything but the upright phone.
+bool isWideWindow(BuildContext context) =>
+    isTabletWindow(context) || isWiderThanHigh(context);
 
 /// From this width a sheet lays its content out in two columns: a phone
 /// held sideways (an iPhone SE's sheet is 667 wide), an unfolded phone held
@@ -125,6 +105,5 @@ bool useSheetColumns(BuildContext context) {
 }
 
 /// The home tabs as a list with the picked item's details beside it: on a
-/// tablet, and on a phone held sideways.
-bool useHomePanes(BuildContext context) =>
-    isExpandedLayout(context) || usePhoneLandscape(context);
+/// tablet either way up, and on a phone held sideways.
+bool useHomePanes(BuildContext context) => isWideWindow(context);

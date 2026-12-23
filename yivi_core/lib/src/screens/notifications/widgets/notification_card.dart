@@ -9,6 +9,7 @@ import "../../../providers/wallet_cards_provider.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../theme/yivi_tone.dart";
+import "../../../util/adaptive_layout.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/surfaces/avatar.dart";
@@ -130,7 +131,8 @@ class NotificationCard extends ConsumerWidget {
                 PartyRow(
                   chevron: true,
                   time: time,
-                  verticalPadding: 18,
+                  // 76 high; on a tablet, with more room, 88.
+                  verticalPadding: isTabletWindow(context) ? 24 : 18,
                   leadGap: _leadGap,
                   lineGap: 5,
                   lead: ExcludeSemantics(

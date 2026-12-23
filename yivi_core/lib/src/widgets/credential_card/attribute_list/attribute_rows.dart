@@ -32,11 +32,9 @@ class _FlatRow extends StatelessWidget {
       AttributeGroupNode() => true,
       _ => false,
     };
+    final room = AttributeRowRoom.of(context);
     final content = Padding(
-      padding: EdgeInsets.only(
-        top: _padding,
-        bottom: endsOnLink ? 0 : _padding,
-      ),
+      padding: EdgeInsets.only(top: room, bottom: endsOnLink ? 0 : room),
       child: _RowContent(
         node: node,
         ctx: ctx,
