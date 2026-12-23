@@ -215,11 +215,13 @@ void main() {
     PassportIssuer? issuer,
     Size surface = documentFlowPhone,
     Locale locale = const Locale("en", "US"),
+    VoidCallback? onBackToMrz,
   }) => pumpDocumentFlow(
     tester,
     NfcReadingScreen(
       mrz: mrz ?? _mrz,
       translationKeys: _translationKeys(document),
+      onBackToMrz: onBackToMrz,
     ),
     surface: surface,
     locale: locale,
@@ -506,6 +508,107 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining("Lift your phone"), findsNothing);
+    }, variant: _androidOnly);
+
+    testWidgets("a key the chip refused sends the user back to the scan "
+        "instead of trying the same data again", (tester) async {
+      var wentBack = 0;
+      await pumpScreen(tester, onBackToMrz: () => wentBack += 1);
+      await emit(tester, DocumentReaderAuthenticating());
+      final reads = reader.readCount;
+
+      await emit(
+        tester,
+        DocumentReaderFailed(
+          error: DocumentReadingError.accessKeyRejected,
+          logs: "",
+          sensitiveLogs: "",
+        ),
+      );
+
+      expect(find.text("The details don't match the chip"), findsOneWidget);
+      expect(
+        find.textContaining("Go back and scan your passport again"),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: primaryButton(), matching: find.text("Go back")),
+        findsOneWidget,
+      );
+      expect(find.text("Try again"), findsNothing);
+
+      await tester.tap(primaryButton());
+      await tester.pumpAndSettle();
+
+      expect(wentBack, 1);
+      expect(reader.readCount, reads);
+    }, variant: _androidOnly);
+
+    // The longest document name in each language, so the text has to fit.
+    for (final (locale, title, tip) in const [
+      (
+        Locale("en", "US"),
+        "The details don't match the chip",
+        "Go back and scan your residence permit again",
+      ),
+      (
+        Locale("nl", "NL"),
+        "De gegevens passen niet bij de chip",
+        "Ga terug en scan je verblijfsvergunning opnieuw",
+      ),
+      (
+        Locale("de", "DE"),
+        "Die Daten passen nicht zum Chip",
+        "scannen Sie Ihren Aufenthaltstitel erneut",
+      ),
+      (
+        Locale("fr", "FR"),
+        "Les données ne correspondent pas à la puce",
+        "scannez de nouveau votre titre de séjour",
+      ),
+    ]) {
+      testWidgets("a refused key in ${locale.languageCode}", (tester) async {
+        await pumpScreen(
+          tester,
+          mrz: _residencePermitMrz,
+          document: "residence_permit",
+          locale: locale,
+          onBackToMrz: () {},
+        );
+
+        await emit(
+          tester,
+          DocumentReaderFailed(
+            error: DocumentReadingError.accessKeyRejected,
+            logs: "",
+            sensitiveLogs: "",
+          ),
+        );
+
+        expect(find.text(title), findsOneWidget);
+        expect(find.textContaining(tip), findsOneWidget);
+      }, variant: _androidOnly);
+    }
+
+    testWidgets("a refused key keeps the retry where there is no way back", (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+
+      await emit(
+        tester,
+        DocumentReaderFailed(
+          error: DocumentReadingError.accessKeyRejected,
+          logs: "",
+          sensitiveLogs: "",
+        ),
+      );
+
+      expect(find.text("The details don't match the chip"), findsOneWidget);
+      expect(
+        find.descendant(of: primaryButton(), matching: find.text("Try again")),
+        findsOneWidget,
+      );
     }, variant: _androidOnly);
 
     testWidgets("when iOS ended the session it asks to carry on and keeps the "
@@ -842,6 +945,47 @@ void main() {
       expect(message(DocumentReaderCancelled()), "Cancelled");
     }, variant: _iosOnly);
   });
+
+  testWidgets("a card's read carries on when the screen is built again with "
+      "the same details", (tester) async {
+    // The route makes the MRZ object anew every time the router builds it, and
+    // the reader belongs to that object. Equal details must give the same
+    // reader, or the screen swaps a running read for one that has not started.
+    final readers = <_ScriptedReader>[];
+    final overrides = [
+      idCardReaderProvider.overrideWith2((mrz) {
+        final reader = _ScriptedReader();
+        readers.add(reader);
+        return reader;
+      }),
+      passportIssuerProvider.overrideWithValue(_StubIssuer()),
+      nfcStatusReaderProvider.overrideWithValue(() async => NfcStatus.enabled),
+      nfcSettingsOpenerProvider.overrideWithValue(settingsOpener),
+    ];
+    Future<void> buildScreen() => pumpDocumentFlow(
+      tester,
+      NfcReadingScreen(
+        mrz: ScannedIdCardMrz(
+          documentNumber: "AB1234567",
+          countryCode: "NLD",
+          dateOfBirth: DateTime(1990, 1, 1),
+          dateOfExpiry: DateTime(2030, 12, 31),
+        ),
+        translationKeys: _translationKeys("id_card"),
+      ),
+      overrides: overrides,
+    );
+
+    await buildScreen();
+    readers.single.emit(_readingPhoto);
+    await tester.pumpAndSettle();
+    expect(find.text(_percent(_readingPhoto)), findsOneWidget);
+
+    await buildScreen();
+
+    expect(readers, hasLength(1));
+    expect(find.text(_percent(_readingPhoto)), findsOneWidget);
+  }, variant: _androidOnly);
 
   testWidgets("a failed read keeps the error layout, with retry", (
     tester,

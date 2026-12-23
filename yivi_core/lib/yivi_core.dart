@@ -40,6 +40,7 @@ export "src/screens/scanner/widgets/qr_camera_error.dart";
 export "src/util/mrz_glare.dart" show Reflection, glareTileShare, mrzHasGlare;
 export "src/util/mrz_reading.dart"
     show fixMrzLineLength, fixMrzLineLengths, minMrzLineLength, mrzLineCount;
+export "src/util/mrz_rows.dart" show joinMrzRowPieces;
 
 /// Builds the flavor's liveness service. Takes a [Ref] because the FOSS
 /// implementation's capture page is derived from the passport issuer the session
