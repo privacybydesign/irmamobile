@@ -5,14 +5,12 @@ import "package:integration_test/integration_test.dart";
 import "package:mrz_parser/mrz_parser.dart";
 import "package:vcmrtd/vcmrtd.dart";
 import "package:yivi_core/src/data/proof_of_age.dart";
-import "package:yivi_core/src/providers/age_verification_provider.dart";
 import "package:yivi_core/src/providers/document_reader_providers.dart";
 import "package:yivi_core/src/providers/passport_issuer_provider.dart";
 import "package:yivi_core/src/screens/add_data/widgets/proof_of_age_document_sheet.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/mrz_reader_screen.dart";
 import "package:yivi_core/src/screens/session/widgets/issuance_permission.dart";
 import "package:yivi_core/src/screens/session/widgets/issuance_success_screen.dart";
-import "package:yivi_core/src/widgets/credential_card/schemaless_yivi_credential_type_card.dart";
 
 import "../helpers/document_reading_helpers.dart";
 import "../helpers/eudi_stack_helpers.dart";
@@ -57,18 +55,6 @@ void main() {
 
       await _scrollToTile(tester, proofOfAgeId);
       final tile = find.byKey(const Key("${proofOfAgeId}_tile"));
-      expect(
-        tester
-            .widget<SchemalessYiviCredentialTypeCard>(
-              find.ancestor(
-                of: tile,
-                matching: find.byType(SchemalessYiviCredentialTypeCard),
-              ),
-            )
-            .credentialImageBase64,
-        isNotNull,
-        reason: "the logo of the scheme",
-      );
       await tester.tapAndSettle(tile);
       await tester.tapAndSettle(
         find.descendant(
@@ -125,20 +111,6 @@ void main() {
   });
 }
 
-class _FakeAgeVerification extends AgeVerificationNotifier {
-  final bool on;
-
-  _FakeAgeVerification({required this.on});
-
-  @override
-  Future<void> refresh(Set<String> passportIssuers) async {
-    // Answers later, like the real one: state cannot change during a build.
-    await Future<void>.value();
-    // Staging only: production would add a second one to the list.
-    if (on) state = {_passportIssuer};
-  }
-}
-
 Future<void> _openAddDataList(
   WidgetTester tester,
   IntegrationTestIrmaBinding irmaBinding, {
@@ -149,8 +121,9 @@ Future<void> _openAddDataList(
     tester,
     irmaBinding.repository,
     providerOverrides: [
-      ageVerificationProvider.overrideWith(
-        () => _FakeAgeVerification(on: ageVerificationOn),
+      // Staging only: production would add a second one to the list.
+      proofOfAgeEnabledProvider.overrideWith(
+        (ref, issuer) => ageVerificationOn && issuer == _passportIssuer,
       ),
       ...overrides,
     ],

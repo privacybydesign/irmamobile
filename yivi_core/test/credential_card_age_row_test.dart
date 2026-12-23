@@ -52,7 +52,6 @@ Future<void> _pumpList(
   AgeDisplay ageDisplay = AgeDisplay.collapsed,
   List<schemaless.Attribute>? compareTo,
   String? credentialId,
-  bool disclosure = false,
 }) async {
   await _pump(
     tester,
@@ -61,7 +60,6 @@ Future<void> _pumpList(
       ageDisplay: ageDisplay,
       compareTo: compareTo,
       credentialId: credentialId,
-      disclosure: disclosure,
       namespaced: credentialId != null,
     ),
   );
@@ -302,7 +300,7 @@ void main() {
       ),
     );
 
-    testWidgets("shows only the highest age reached", (tester) async {
+    testWidgets("folds into the same age row", (tester) async {
       await _pumpList(tester, [
         ageOver(13, true),
         ageOver(18, true),
@@ -312,24 +310,9 @@ void main() {
       ], credentialId: "eu.europa.ec.av.1");
 
       expect(find.text("Age"), findsOneWidget);
-      expect(find.text("21 or older"), findsOneWidget);
-      expect(
-        find.textContaining("not older", findRichText: true),
-        findsNothing,
-      );
-      expect(find.text("Show all ages"), findsNothing);
+      expect(find.text("21 or older, not older than 65"), findsOneWidget);
+      expect(find.text("Show all ages"), findsOneWidget);
       expect(find.text("Age over 18"), findsNothing);
-    });
-
-    testWidgets("shows the lowest age not reached when none is", (
-      tester,
-    ) async {
-      await _pumpList(tester, [
-        ageOver(18, false),
-        ageOver(13, false),
-      ], credentialId: "eu.europa.ec.av.1");
-
-      expect(find.text("Not older than 13"), findsOneWidget);
     });
 
     testWidgets("a comparison keeps every age on its own row", (tester) async {
@@ -343,23 +326,6 @@ void main() {
 
       expect(find.text("Age over 18"), findsOneWidget);
       expect(find.text("Age over 21"), findsOneWidget);
-    });
-
-    testWidgets("sharing shows every age that is shared", (tester) async {
-      await _pumpList(
-        tester,
-        [ageOver(18, true), ageOver(65, false)],
-        credentialId: "eu.europa.ec.av.1",
-        disclosure: true,
-      );
-
-      expect(find.text("Age over 18"), findsOneWidget);
-      expect(find.text("Age over 65"), findsOneWidget);
-    });
-
-    testWidgets("IRMA ages keep their own row", (tester) async {
-      await _pumpList(tester, _mixedAges);
-      expect(find.text("21 or older, not older than 65"), findsOneWidget);
     });
   });
 }

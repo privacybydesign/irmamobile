@@ -1,58 +1,21 @@
-import "dart:async";
-
-import "package:flutter/widgets.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
-import "../data/proof_of_age.dart";
 import "../models/schemaless/credential_store.dart";
-import "../util/language.dart";
 
-import "age_verification_provider.dart";
 import "irma_repository_provider.dart";
-import "preferences_provider.dart";
-import "proof_of_age_logos_provider.dart";
 
-/// The credentials the schemes list, as irmago sends them.
-final schemeCredentialStoreProvider =
-    StreamProvider.autoDispose<List<CredentialStoreItem>>((ref) async* {
-      final repo = ref.watch(irmaRepositoryProvider);
+final credentialStoreProvider = StreamProvider<List<CredentialStoreItem>>((
+  ref,
+) async* {
+  final repo = ref.watch(irmaRepositoryProvider);
 
-      // Credentials that require onboard NFC issuance (passport, ID card, driving
-      // licence) stay in the store on devices without NFC hardware (e.g. iPads).
-      // The add-data screen greys them out and explains, on tap, that the device
-      // cannot load them without NFC — see `SchemalessAddDataScreen` and
-      // `nfcAvailableProvider`.
-      yield* repo.getCredentialStoreItems();
-    });
-
-final _ageVerificationRefreshProvider = Provider.autoDispose<void>((ref) {
-  final items = ref.watch(schemeCredentialStoreProvider).value;
-  if (items == null) return;
-  unawaited(
-    ref.read(ageVerificationProvider.notifier).refresh(passportIssuers(items)),
-  );
+  // Credentials that require onboard NFC issuance (passport, ID card, driving
+  // licence) stay in the store on devices without NFC hardware (e.g. iPads).
+  // The add-data screen greys them out and explains, on tap, that the device
+  // cannot load them without NFC — see `SchemalessAddDataScreen` and
+  // `nfcAvailableProvider`.
+  yield* repo.getCredentialStoreItems();
 });
-
-/// The scheme's credentials, with proof of age where the passport issuer has it
-/// on. Asks the passport issuers each time the list of data to add opens.
-final credentialStoreProvider =
-    StreamProvider.autoDispose<List<CredentialStoreItem>>((ref) async* {
-      ref.watch(_ageVerificationRefreshProvider);
-      final ageVerificationOn = ref.watch(ageVerificationProvider);
-      // The list does not wait for the logos.
-      final logos = ref.watch(proofOfAgeLogosProvider).value ?? const {};
-      yield withProofOfAge(
-        await ref.watch(schemeCredentialStoreProvider.future),
-        effectiveAppLanguage(
-          preferredLanguageCode: ref
-              .read(preferencesProvider)
-              .preferredLanguageCode,
-          systemLocale: WidgetsBinding.instance.platformDispatcher.locale,
-        ),
-        ageVerificationOn: ageVerificationOn,
-        logos: logos,
-      );
-    });
 
 /// Which environment a credential comes from, as the attribute index divides
 /// them (portal.yivi.app/attribute-index): production `pbdf`, staging
@@ -86,7 +49,7 @@ class CredentialStoreCategory {
 const _personalCategoryNames = {"Personal", "Persoonlijk", "Persönlich"};
 
 final groupedCredentialStoreProvider =
-    StreamProvider.autoDispose<List<CredentialStoreCategory>>((ref) async* {
+    StreamProvider<List<CredentialStoreCategory>>((ref) async* {
       final all = await ref.watch(credentialStoreProvider.future);
 
       final categorized = <String, List<CredentialStoreItem>>{};
@@ -134,7 +97,7 @@ final groupedCredentialStoreProvider =
 /// attribute index names its staging and demo schemes `pbdf-staging` and
 /// `irma-demo`.
 CredentialStoreSource _sourceOf(CredentialStoreItem item) {
-  final scheme = schemeOf(item.credential);
+  final scheme = item.credential.credentialId.split(".").first;
   if (scheme.endsWith("-staging")) return CredentialStoreSource.staging;
   if (scheme.endsWith("-demo")) return CredentialStoreSource.demo;
   return CredentialStoreSource.production;

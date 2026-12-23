@@ -46,9 +46,9 @@ import "irma_binding.dart";
 import "util.dart";
 
 /// The one row the age card shows for Jane Doe's default thresholds: the highest
-/// age reached.
-const _avDefaultAgeEn = "28 or older";
-const _avDefaultAgeNl = "28 jaar of ouder";
+/// age reached and the lowest one not reached.
+const _avDefaultAgeEn = "28 or older, not older than 40";
+const _avDefaultAgeNl = "28 jaar of ouder, niet ouder dan 40";
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();

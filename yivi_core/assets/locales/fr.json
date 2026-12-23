@@ -166,6 +166,8 @@
         "obtain": "Ajouter {credential} à mon appli Yivi"
       },
       "proof_of_age": {
+        "section": "Vérification de l'âge",
+        "name": "Preuve d'âge",
         "choose_document": "Quel document veux-tu utiliser ?"
       },
       "nfc_unsupported": {

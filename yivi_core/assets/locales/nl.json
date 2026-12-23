@@ -166,6 +166,8 @@
         "obtain": "Voeg {credential} toe aan mijn Yivi-app"
       },
       "proof_of_age": {
+        "section": "Leeftijdsverificatie",
+        "name": "Leeftijdsbewijs",
         "choose_document": "Welk document wil je gebruiken?"
       },
       "nfc_unsupported": {

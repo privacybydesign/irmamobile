@@ -930,16 +930,12 @@ class IrmaRepository {
   ///   link to a registered native app (UZI register, Belastingdienst);
   ///   everything else goes through `openURL` (in-app browser, falling
   ///   back to external for opted-in URLs).
-  ///
-  /// With [proofOfAge] set, the document is read for proof of age instead of
-  /// its own credential.
   Future<void> openIssueURL(
     BuildContext context,
     String credentialId,
     String? issueURL,
-    WidgetRef ref, {
-    bool proofOfAge = false,
-  }) async {
+    WidgetRef ref,
+  ) async {
     // issueURL is already resolved to the effective app language by irmago.
     final url = issueURL;
     if (url == null || url.isEmpty) {
@@ -966,7 +962,7 @@ class IrmaRepository {
     };
     final flow = embeddedFlows[credentialId];
     if (flow != null) {
-      ref.read(ageVerificationFlowProvider.notifier).set(proofOfAge);
+      ref.read(documentIssuanceProvider.notifier).set(issueDocumentCredential);
       return flow(context, url, ref);
     }
 

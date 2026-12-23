@@ -7,6 +7,7 @@ import "package:shared_preferences/shared_preferences.dart";
 import "package:yivi_core/src/data/irma_bridge.dart";
 import "package:yivi_core/src/data/irma_preferences.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
+import "package:yivi_core/src/data/proof_of_age.dart";
 import "package:yivi_core/src/models/event.dart";
 import "package:yivi_core/src/models/schemaless/credential_store.dart";
 import "package:yivi_core/src/models/schemaless/schemaless_events.dart";
@@ -71,7 +72,6 @@ final _store = [
       _item("pbdf.pbdf.residencepermit", "ResidencePermit"),
       _item("pbdf.pbdf.drivinglicence", "DrivingLicence"),
       _item("pbdf.sidn-pbdf.email", "Email"),
-      _item("eu.europa.ec.av.1", "ProofOfAge"),
     ],
   ),
 ];
@@ -99,6 +99,8 @@ void main() {
   Future<void> pumpAddData(
     WidgetTester tester, {
     OcrProcessor? ocrProcessor,
+    bool proofOfAgeOn = true,
+    bool nfcAvailable = true,
   }) async {
     final router = GoRouter(
       initialLocation: "/home/add_data",
@@ -140,7 +142,11 @@ void main() {
         groupedCredentialStoreProvider.overrideWith(
           (ref) => Stream.value(_store),
         ),
-        nfcAvailableProvider.overrideWith((ref) => Future.value(true)),
+        credentialStoreProvider.overrideWith(
+          (ref) => Stream.value([for (final c in _store) ...c.items]),
+        ),
+        proofOfAgeEnabledProvider.overrideWith((ref, issuer) => proofOfAgeOn),
+        nfcAvailableProvider.overrideWith((ref) => Future.value(nfcAvailable)),
         ocrProcessorProvider.overrideWithValue(ocrProcessor),
       ],
       child: IrmaRepositoryProvider(
@@ -172,9 +178,9 @@ void main() {
     await settle(tester);
   }
 
-  bool readsForProofOfAge(WidgetTester tester) => ProviderScope.containerOf(
+  DocumentIssuance issuanceOf(WidgetTester tester) => ProviderScope.containerOf(
     tester.element(find.textContaining("camera ")),
-  ).read(ageVerificationFlowProvider);
+  ).read(documentIssuanceProvider);
 
   group("adding a document", () {
     for (final (credentialId, document) in [
@@ -242,7 +248,7 @@ void main() {
       await settle(tester);
 
       expect(find.text("camera id_card"), findsOneWidget);
-      expect(readsForProofOfAge(tester), isTrue);
+      expect(issuanceOf(tester), issueProofOfAge);
     });
 
     testWidgets(
@@ -252,13 +258,38 @@ void main() {
         await settle(tester);
         ProviderScope.containerOf(
           tester.element(find.byType(SchemalessAddDataScreen)),
-        ).read(ageVerificationFlowProvider.notifier).set(true);
+        ).read(documentIssuanceProvider.notifier).set(issueProofOfAge);
 
         await tapCredential(tester, "pbdf.pbdf.passport");
 
-        expect(readsForProofOfAge(tester), isFalse);
+        expect(issuanceOf(tester), issueDocumentCredential);
       },
     );
+
+    testWidgets("proof of age is not offered while the passport issuer has it "
+        "off", (tester) async {
+      await pumpAddData(tester, proofOfAgeOn: false);
+      await settle(tester);
+
+      expect(find.byKey(const Key("pbdf.pbdf.passport_tile")), findsOneWidget);
+      expect(find.byKey(const Key("eu.europa.ec.av.1_tile")), findsNothing);
+      expect(find.text("Age verification"), findsNothing);
+    });
+
+    testWidgets("proof of age explains itself on a device without NFC", (
+      tester,
+    ) async {
+      await pumpAddData(tester, nfcAvailable: false);
+      await settle(tester);
+
+      await tester.ensureVisible(
+        find.byKey(const Key("eu.europa.ec.av.1_tile")),
+      );
+      await tapCredential(tester, "eu.europa.ec.av.1");
+
+      expect(find.byType(ProofOfAgeDocumentSheet), findsNothing);
+      expect(find.text("NFC not supported"), findsOneWidget);
+    });
 
     testWidgets("Back from the camera returns to the list", (tester) async {
       await pumpAddData(tester, ocrProcessor: _FakeOcrProcessor());

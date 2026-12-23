@@ -19,6 +19,7 @@ import "package:yivi_core/src/screens/session/widgets/openid4vci_preauth_txcode_
 
 import "../irma_binding.dart";
 import "../util.dart";
+import "helpers.dart";
 
 // ---------------------------------------------------------------------------
 // Hosts
@@ -164,6 +165,15 @@ Map<String, dynamic> mdlData({
 
 /// "Age Over NN", the label the issuer publishes for every threshold.
 String avLabel(int threshold) => "Age Over $threshold";
+
+/// The rows of a card with one age: the age row alone.
+List<AttrRow> avSingleAgeRow(String age) => [("Age", age)];
+
+/// The rows of a card with several ages: the age row and its toggle.
+List<AttrRow> avAgeRows(String ages) => [
+  ("Age", ages),
+  ("Show all ages", <String>[]),
+];
 
 // ---------------------------------------------------------------------------
 // Issuance: the Python issuer's offer endpoint

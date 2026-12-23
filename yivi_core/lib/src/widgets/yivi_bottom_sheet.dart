@@ -20,7 +20,6 @@ Future<void> showYiviBottomSheet({
   required Widget child,
   double minHeightFraction = 1 / 3,
   TextStyle? titleStyle,
-  bool centerTitle = false,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -35,7 +34,6 @@ Future<void> showYiviBottomSheet({
       titleKey: titleKey,
       minHeightFraction: minHeightFraction,
       titleStyle: titleStyle,
-      centerTitle: centerTitle,
       child: child,
     ),
   );
@@ -46,14 +44,12 @@ class _YiviBottomSheet extends StatefulWidget {
   final Widget child;
   final double minHeightFraction;
   final TextStyle? titleStyle;
-  final bool centerTitle;
 
   const _YiviBottomSheet({
     required this.titleKey,
     required this.child,
     required this.minHeightFraction,
     required this.titleStyle,
-    required this.centerTitle,
   });
 
   @override
@@ -106,7 +102,6 @@ class _YiviBottomSheetState extends State<_YiviBottomSheet> {
             _Header(
               titleKey: widget.titleKey,
               titleStyle: widget.titleStyle,
-              centerTitle: widget.centerTitle,
               scrolled: _scrolledDown,
             ),
             Flexible(
@@ -126,13 +121,11 @@ class _YiviBottomSheetState extends State<_YiviBottomSheet> {
 class _Header extends StatelessWidget {
   final String titleKey;
   final TextStyle? titleStyle;
-  final bool centerTitle;
   final bool scrolled;
 
   const _Header({
     required this.titleKey,
     required this.titleStyle,
-    required this.centerTitle,
     required this.scrolled,
   });
 
@@ -161,26 +154,20 @@ class _Header extends StatelessWidget {
             child: Stack(
               children: [
                 Padding(
-                  // Centred, the title keeps the close button's room on both
-                  // sides, so it is centred on the sheet and still clears it.
                   padding: EdgeInsets.fromLTRB(
-                    centerTitle ? _titleRightReservation : theme.defaultSpacing,
+                    theme.defaultSpacing,
                     theme.mediumSpacing,
                     _titleRightReservation,
                     theme.mediumSpacing,
                   ),
-                  child: SizedBox(
-                    width: centerTitle ? double.infinity : null,
-                    child: TranslatedText(
-                      titleKey,
-                      textAlign: centerTitle ? TextAlign.center : null,
-                      style:
-                          titleStyle ??
-                          credentialNameStyle(
-                            theme,
-                            19,
-                          ).copyWith(fontWeight: FontWeight.w600),
-                    ),
+                  child: TranslatedText(
+                    titleKey,
+                    style:
+                        titleStyle ??
+                        credentialNameStyle(
+                          theme,
+                          19,
+                        ).copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),
                 const Positioned(

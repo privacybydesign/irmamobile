@@ -9,6 +9,7 @@ import "package:go_router/go_router.dart";
 import "package:material_ui/material_ui.dart";
 import "package:vcmrtd/extensions.dart";
 import "package:vcmrtd/vcmrtd.dart";
+import "package:yivi_core/src/data/proof_of_age.dart";
 import "package:yivi_core/src/models/mrz.dart";
 import "package:yivi_core/src/providers/document_reader_providers.dart";
 import "package:yivi_core/src/providers/passport_issuer_provider.dart";
@@ -242,7 +243,7 @@ Future<GoRouter> _pumpNfcScreen(
   PassportIssuer issuer, {
   DocumentReader<PassportData>? reader,
   RegulaFaceService? faceService,
-  bool ageVerification = false,
+  DocumentIssuance issuance = issueDocumentCredential,
 }) async {
   final router = GoRouter(
     initialLocation: "/nfc",
@@ -273,8 +274,8 @@ Future<GoRouter> _pumpNfcScreen(
         regulaFaceServiceProvider.overrideWithValue(faceService),
         // The pause on the done stage has its own test.
         nfcDoneHoldProvider.overrideWithValue(Duration.zero),
-        ageVerificationFlowProvider.overrideWith(
-          () => helpers.ValueNotifier(ageVerification),
+        documentIssuanceProvider.overrideWith(
+          () => helpers.ValueNotifier(issuance),
         ),
       ],
       // TestContext disables the scanning animation's repeating ticker so
@@ -421,7 +422,7 @@ void main() {
       issuer,
       reader: _SucceedingPassportReader(),
       faceService: _GatedFaceService(gate),
-      ageVerification: true,
+      issuance: issueProofOfAge,
     );
 
     await tester.tap(

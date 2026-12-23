@@ -75,7 +75,7 @@ void main() {
           ("Gender", "V"),
           ("Date of birth", "10-04-1965"),
           // The overNN attributes are one age row, with its toggle.
-          ("Age", "Older than 21, not older than 65"),
+          ("Age", "21 or older, not older than 65"),
           ("Show all ages", <String>[]),
           ("Dutch nationality", "Yes"),
           ("City of birth", "Arnhem"),

@@ -68,6 +68,6 @@ Future<void> activityLogAfterDisclosureTest(
     cardsFinder,
     credentialName: avCredentialName,
     issuerName: eudiIssuerDisplayName,
-    attributes: [(avLabel(18), booleanYes), (avLabel(65), booleanNo)],
+    attributes: avAgeRows("18 or older, not older than 65"),
   );
 }

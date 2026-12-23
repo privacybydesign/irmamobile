@@ -63,14 +63,12 @@ class AttributeGroup {
 /// A group must show exactly the attributes it claims and nothing more: on a
 /// disclosure it is handed only what is being shared. The renderer owns the
 /// comparison colouring for its attributes: [compareTo] is the card's raw
-/// comparison list (null when the card compares nothing). [disclosure] is true
-/// when the attributes are being shared.
+/// comparison list (null when the card compares nothing).
 abstract interface class AttributeGroupRenderer {
   /// Pure: decides which of [available] to claim. Returns null to claim none.
   AttributeGroup? claim(
     List<schemaless.Attribute> available, {
     List<schemaless.Attribute>? compareTo,
-    bool disclosure = false,
   });
 }
 

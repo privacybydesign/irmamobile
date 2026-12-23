@@ -1,7 +1,9 @@
 import "package:flutter_i18n/flutter_i18n.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
+import "package:flutter_svg/flutter_svg.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../../package_name.dart";
 import "../../data/proof_of_age.dart";
 import "../../models/schemaless/credential_store.dart";
 import "../../providers/irma_repository_provider.dart";
@@ -39,41 +41,66 @@ class SchemalessAddDataScreen extends ConsumerWidget {
     );
   }
 
-  void _addDocument(
-    BuildContext context,
-    WidgetRef ref,
-    CredentialDescriptor document, {
-    bool proofOfAge = false,
-  }) => IrmaRepositoryProvider.of(context).openIssueURL(
-    context,
-    document.credentialId,
-    document.issueURL,
-    ref,
-    proofOfAge: proofOfAge,
-  );
-
   void _chooseProofOfAgeDocument(
     BuildContext context,
     WidgetRef ref,
-    List<CredentialStoreItem> store,
-    CredentialDescriptor proofOfAge,
+    ProofOfAgeOffering offering,
   ) => showYiviBottomSheet(
     context: context,
     titleKey: "data.add.proof_of_age.choose_document",
-    centerTitle: true,
     child: ProofOfAgeDocumentSheet(
-      documents: proofOfAgeDocuments(store, proofOfAge),
+      documents: offering.documents,
       onChosen: (document) {
         Navigator.of(context).pop();
-        _addDocument(context, ref, document, proofOfAge: true);
+        startProofOfAge(context, ref, document);
       },
     ),
   );
+
+  Widget _buildProofOfAge(
+    BuildContext context,
+    WidgetRef ref,
+    List<ProofOfAgeOffering> offerings, {
+    required bool nfcAvailable,
+  }) {
+    final theme = IrmaTheme.of(context);
+    return Column(
+      crossAxisAlignment: .start,
+      spacing: theme.smallSpacing,
+      children: [
+        const SectionHeader("data.add.proof_of_age.section"),
+        for (final offering in offerings)
+          SchemalessYiviCredentialTypeCard(
+            credentialImageBase64: SvgPicture.asset(yiviAsset("ui/age.svg")),
+            credentialName: FlutterI18n.translate(
+              context,
+              "data.add.proof_of_age.name",
+            ),
+            credentialId: proofOfAgeId,
+            issuerName: offering.staging
+                ? FlutterI18n.translate(context, "data.add.staging")
+                : offering.documents.map((d) => d.name).join(", "),
+            trailingIcon: Icons.add_circle_sharp,
+            disabled: !nfcAvailable,
+            disabledHint: nfcAvailable
+                ? null
+                : FlutterI18n.translate(
+                    context,
+                    "data.add.nfc_unsupported.hint",
+                  ),
+            onTap: nfcAvailable
+                ? () => _chooseProofOfAgeDocument(context, ref, offering)
+                : () => _showNfcUnsupportedDialog(context),
+          ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = IrmaTheme.of(context);
     final storeItems = ref.watch(groupedCredentialStoreProvider);
+    final proofOfAge = ref.watch(proofOfAgeOfferingsProvider);
 
     // Treat the device as NFC-capable while the check is loading or if it
     // fails: greying out a credential the user can actually obtain is worse
@@ -130,10 +157,9 @@ class SchemalessAddDataScreen extends ConsumerWidget {
                                 () {
                                   final nfcBlocked =
                                       !nfcAvailable &&
-                                      (isProofOfAge(credential.credentialId) ||
-                                          credentialRequiresNfc(
-                                            credential.credentialId,
-                                          ));
+                                      credentialRequiresNfc(
+                                        credential.credentialId,
+                                      );
                                   return SchemalessYiviCredentialTypeCard(
                                     credentialImageBase64:
                                         credential.image != null
@@ -157,26 +183,20 @@ class SchemalessAddDataScreen extends ConsumerWidget {
                                     onTap: nfcBlocked
                                         ? () =>
                                               _showNfcUnsupportedDialog(context)
-                                        : isProofOfAge(credential.credentialId)
-                                        ? () => _chooseProofOfAgeDocument(
-                                            context,
-                                            ref,
-                                            [
-                                              for (final section in value)
-                                                ...section.items,
-                                            ],
-                                            credential,
-                                          )
                                         // A document goes straight to the
                                         // camera, without the details page.
                                         : credentialRequiresNfc(
                                             credential.credentialId,
                                           )
-                                        ? () => _addDocument(
-                                            context,
-                                            ref,
-                                            credential,
-                                          )
+                                        ? () =>
+                                              IrmaRepositoryProvider.of(
+                                                context,
+                                              ).openIssueURL(
+                                                context,
+                                                credential.credentialId,
+                                                credential.issueURL,
+                                                ref,
+                                              )
                                         : () => context
                                               .pushSchemalessDataDetailsScreen(
                                                 AddDataDetailsRouteParams(
@@ -189,6 +209,13 @@ class SchemalessAddDataScreen extends ConsumerWidget {
                             ],
                           ),
                         ],
+                      ),
+                    if (proofOfAge.isNotEmpty)
+                      _buildProofOfAge(
+                        context,
+                        ref,
+                        proofOfAge,
+                        nfcAvailable: nfcAvailable,
                       ),
                     SizedBox(height: 25),
                   ],
