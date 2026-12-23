@@ -456,7 +456,7 @@ Future<void> testIssueMdlPortraitAndPrivileges(
   _expectAttributeRow(
     tester,
     card,
-    "vehicle_category_code",
+    "Vehicle category code",
     mdlVehicleCategory,
   );
 }

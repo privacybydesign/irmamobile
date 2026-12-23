@@ -55,7 +55,7 @@ Future<void> mdlPortraitAndPrivilegesTest(
     (
       "Driving Privileges",
       [
-        [("vehicle_category_code", mdlVehicleCategory)],
+        [("Vehicle category code", mdlVehicleCategory)],
       ],
     ),
     ("Portrait", <String>[]),
