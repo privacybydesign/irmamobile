@@ -6,8 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
-- Proof of age in the list of data to add, when the passport issuer has it on. It asks whether to read a passport or an ID card, then reads that document the usual way with the face check, and gets an age verification credential (an mdoc) from the EU issuer through the passport issuer's age verification endpoint, with the one-time code passed on without asking the user. The credential holds only `age_over_NN` statements, not the date of birth. It needs vcmrtd with `startAgeVerification`, pinned to its master commit until a release includes it
+- Proof of age in the list of data to add, when the passport issuer has it on. It asks whether to read a passport or an ID card, then reads that document the usual way with the face check, and gets an age verification credential (an mdoc) from the EU issuer through the passport issuer's age verification endpoint, with the one-time code passed on without asking the user. The credential holds only `age_over_NN` statements, not the date of birth.
 - The app opens `av-vci://` links, the EU age verification profile's scheme for a credential offer, the same as `openid-credential-offer://` links
+
+### Changed
+- Ages on a card read "18 or older" instead of "Older than 18", in all four languages, because the statement is true from that birthday on. The age row also takes `age_over_NN`, so a proof of age shows its ages in one row, with all ages behind a link
 
 ### Fixed
 - When the chip of a document refuses the key derived from the scanned or entered data, the NFC screen says that the details do not match the chip and offers "Go back", to the scanner or the manual entry, instead of "Try again" with the same data. The reader also stops at the first refusal, where it offered the chip the same key five times: a chip counts refusals and may answer slower after each. This comes with the upgrade of vcmrtd to v5.4.0 This needs the vcmrtd release that reports a refused key as `DocumentReadingError.accessKeyRejected`
