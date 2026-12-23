@@ -67,7 +67,7 @@ dev_dependencies:
   mrz_parser:
     git:
       url: https://github.com/privacybydesign/mrz_parser
-      ref: v3.0.0
+      ref: v4.0.0
 
   plugin_platform_interface: any
   url_launcher_platform_interface: any
