@@ -454,10 +454,13 @@ class _ListRow extends StatelessWidget {
                     label: problem,
                     tone: YiviTone.danger,
                   ),
-                Icon(
-                  Icons.chevron_right,
-                  color: selected ? palette.link : palette.faint,
-                ),
+                // A tablet's list stays beside the details: the fill says
+                // which card is open, no chevron.
+                if (!isTabletWindow(context))
+                  Icon(
+                    Icons.chevron_right,
+                    color: selected ? palette.link : palette.faint,
+                  ),
               ],
             ),
           ),

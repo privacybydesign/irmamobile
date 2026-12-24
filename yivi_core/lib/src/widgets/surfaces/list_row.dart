@@ -29,6 +29,9 @@ class ListRow extends StatelessWidget {
   /// What a detail pane shows: the row is tinted and its chevron blue.
   final bool selected;
 
+  /// No chevron is drawn for [RowTrailing.chevron]: a tablet's list column.
+  final bool hideChevron;
+
   /// A destructive action: a red title, no chevron.
   final bool danger;
 
@@ -67,6 +70,7 @@ class ListRow extends StatelessWidget {
     this.leading,
     this.value,
     this.trailing = RowTrailing.chevron,
+    this.hideChevron = false,
     this.trailingWidget,
     this.onTap,
     this.selected = false,
@@ -102,10 +106,15 @@ class ListRow extends StatelessWidget {
     final end =
         trailingWidget ??
         switch (danger ? RowTrailing.none : trailing) {
-          RowTrailing.chevron => Icon(
-            Icons.chevron_right,
-            color: selected ? palette.link : palette.faint,
-          ),
+          // In a list held beside its details the fill says which row is
+          // open; nothing goes to another page.
+          RowTrailing.chevron =>
+            hideChevron
+                ? null
+                : Icon(
+                    Icons.chevron_right,
+                    color: selected ? palette.link : palette.faint,
+                  ),
           RowTrailing.check => Icon(Icons.check_rounded, color: palette.link),
           RowTrailing.none => null,
         };

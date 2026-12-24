@@ -1010,6 +1010,14 @@ void main() {
       await tapCard(tester, "address");
       expect(fill("address"), rose);
       expect(fill("personal"), isNot(rose));
+      // Held beside the details: no chevron on a row.
+      expect(
+        find.descendant(
+          of: tile("personal"),
+          matching: find.byIcon(Icons.chevron_right),
+        ),
+        findsNothing,
+      );
 
       // The view menu: list and grid, no stack.
       await tester.tap(find.byKey(const Key("wallet_arrange")));

@@ -160,7 +160,8 @@ class ActivityCard extends ConsumerWidget {
               // The same on the Activity tab and on a card's details: the
               // time beside the name, a chevron at the row's middle.
               PartyRow(
-                chevron: true,
+                // Not in a tablet's list column, held beside the entry.
+                chevron: onCard || !isTabletWindow(context),
                 time: timestamp,
                 // On the tab 76 high; on a tablet, with more room, 88.
                 verticalPadding: onCard

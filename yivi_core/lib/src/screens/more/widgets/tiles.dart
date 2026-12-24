@@ -279,6 +279,8 @@ class Tile extends StatelessWidget {
       trailingWidget: trailing,
       onTap: onTap,
       selected: selected,
+      // A tablet's list column ([TileRoom]): no chevrons.
+      hideChevron: TileRoom.of(context) != null,
       danger: danger,
       enabled: enabled,
       link: isLink,

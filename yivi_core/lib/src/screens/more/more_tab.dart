@@ -254,7 +254,8 @@ class _FinishSetupRow extends StatelessWidget {
               fontSize: 12,
               plus: false,
             ),
-            Icon(Icons.chevron_right_rounded, color: palette.faint),
+            if (TileRoom.of(context) == null)
+              Icon(Icons.chevron_right_rounded, color: palette.faint),
           ],
         ),
       ),

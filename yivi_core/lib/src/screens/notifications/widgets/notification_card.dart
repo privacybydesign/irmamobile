@@ -129,7 +129,8 @@ class NotificationCard extends ConsumerWidget {
             child: Stack(
               children: [
                 PartyRow(
-                  chevron: true,
+                  // Not in a tablet's list column, held beside the card.
+                  chevron: !isTabletWindow(context),
                   time: time,
                   // 76 high; on a tablet, with more room, 88.
                   verticalPadding: isTabletWindow(context) ? 24 : 18,
