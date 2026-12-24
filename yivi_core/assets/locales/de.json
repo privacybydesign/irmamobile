@@ -363,6 +363,15 @@
         "explanation": "Durch die Aktivierung der Fehlerberichterstattung helfen Sie uns, die Benutzererfahrung zu verbessern. Diese Option ermöglicht es Ihrer App auch, uns eine regelmäßige App-Statusmeldung zu senden. Natürlich tun wir all das, ohne Zugriff auf Ihre persönlichen Informationen oder Transaktionen zu haben."
       }
     },
+    "no_internet": {
+      "app_bar": "Kein Internet",
+      "title": "Yivi kann keine Verbindung herstellen",
+      "explanation": "Schalten Sie WLAN oder mobile Daten ein und versuchen Sie es erneut. Sie müssen nichts noch einmal eingeben.",
+      "why": {
+        "question": "Warum brauche ich Internet?",
+        "answer": "Um die App einzurichten, meldet Yivi sie beim Server von Yivi an. Dieser Server prüft danach Ihre PIN. So kann jemand, der Ihr Telefon in die Hände bekommt, Ihre PIN nicht beliebig oft ausprobieren.\n\nDie Daten, die Sie in Yivi speichern, bleiben auf Ihrem Telefon. Der Server bekommt sie nicht zu sehen.\n\nIst Ihr Internet eingeschaltet und es funktioniert trotzdem nicht? Prüfen Sie, ob Datum und Uhrzeit Ihres Telefons stimmen, oder versuchen Sie es später noch einmal."
+      }
+    },
     "submit": {
       "title": "Anmeldung",
       "progress_enrollment": "Willkommen! Bitte warten Sie einen Moment, wir melden Sie an."
