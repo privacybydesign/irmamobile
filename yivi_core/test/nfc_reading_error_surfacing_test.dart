@@ -9,9 +9,11 @@ import "package:go_router/go_router.dart";
 import "package:material_ui/material_ui.dart";
 import "package:vcmrtd/extensions.dart";
 import "package:vcmrtd/vcmrtd.dart";
+import "package:yivi_core/src/data/proof_of_age.dart";
 import "package:yivi_core/src/models/mrz.dart";
 import "package:yivi_core/src/providers/document_reader_providers.dart";
 import "package:yivi_core/src/providers/passport_issuer_provider.dart";
+import "package:yivi_core/src/providers/provider_helpers.dart" as helpers;
 import "package:yivi_core/src/providers/regula_face_service_provider.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/face_verification_intro_screen.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/nfc_reading_screen.dart";
@@ -101,6 +103,20 @@ class _FailingIssuanceIssuer extends _AnnouncingPassportIssuer {
     RawDocumentData documentDataResult,
     DocumentType docType,
   ) async => throw Exception(message);
+}
+
+/// Announcing issuer that records the age verification call and then fails it,
+/// so the flow stops there.
+class _RecordingAgeIssuer extends _AnnouncingPassportIssuer {
+  var ageVerificationStarted = false;
+
+  @override
+  Future<AgeVerificationOffer> startAgeVerification(
+    RawDocumentData documentDataResult,
+  ) async {
+    ageVerificationStarted = true;
+    throw Exception("age verification reached");
+  }
 }
 
 /// Liveness service that completes with a transaction id, so the flow gets past
@@ -227,6 +243,7 @@ Future<GoRouter> _pumpNfcScreen(
   PassportIssuer issuer, {
   DocumentReader<PassportData>? reader,
   RegulaFaceService? faceService,
+  DocumentIssuance issuance = issueDocumentCredential,
 }) async {
   final router = GoRouter(
     initialLocation: "/nfc",
@@ -257,6 +274,9 @@ Future<GoRouter> _pumpNfcScreen(
         regulaFaceServiceProvider.overrideWithValue(faceService),
         // The pause on the done stage has its own test.
         nfcDoneHoldProvider.overrideWithValue(Duration.zero),
+        documentIssuanceProvider.overrideWith(
+          () => helpers.ValueNotifier(issuance),
+        ),
       ],
       // TestContext disables the scanning animation's repeating ticker so
       // pumpAndSettle does not hang.
@@ -391,6 +411,39 @@ void main() {
     // return the user to the readout page they already finished — the same
     // choice _startIssuance makes for this flow.
     expect(_stackDepth(router), depthBefore);
+  });
+
+  testWidgets("the age flow still starts issuance after the liveness UI tore "
+      "the screen down", (tester) async {
+    final gate = Completer<RegulaLivenessResult>();
+    final issuer = _RecordingAgeIssuer();
+    final router = await _pumpNfcScreen(
+      tester,
+      issuer,
+      reader: _SucceedingPassportReader(),
+      faceService: _GatedFaceService(gate),
+      issuance: issueProofOfAge,
+    );
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(FaceVerificationIntroScreen),
+        matching: find.byKey(const Key("bottom_bar_primary")),
+      ),
+    );
+    await _pumpFrames(tester);
+
+    router.go("/elsewhere");
+    await _pumpFrames(tester);
+    expect(find.byType(NfcReadingScreen), findsNothing);
+
+    gate.complete(
+      const RegulaLivenessResult(isLive: true, transactionId: "txn-1"),
+    );
+    await _pumpFrames(tester);
+
+    expect(issuer.ageVerificationStarted, isTrue);
+    expect(find.textContaining("age verification reached"), findsOneWidget);
   });
 
   testWidgets("a failure before the liveness session is not pushed onto "

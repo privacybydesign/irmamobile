@@ -80,7 +80,7 @@ Future<void> mixedSdJwtEmailAndAgeTest(
     ageCard,
     credentialName: avCredentialName,
     issuerName: eudiIssuerDisplayName,
-    attributes: [(avLabel(18), booleanYes)],
+    attributes: avSingleAgeRow("18 or older"),
   );
 
   await shareAndFinishEudiDisclosure(tester);
@@ -98,5 +98,5 @@ Future<void> mixedSdJwtEmailAndAgeTest(
     findsNWidgets(2),
   );
   expect(find.text(email, skipOffstage: false), findsOneWidget);
-  expect(find.text(avLabel(18), skipOffstage: false), findsOneWidget);
+  expect(find.text("18 or older", skipOffstage: false), findsOneWidget);
 }

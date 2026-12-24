@@ -5,7 +5,7 @@ go 1.27.5
 require (
 	github.com/go-errors/errors v1.5.1
 	github.com/privacybydesign/gabi v0.0.0-20261214083003-66bd2e1cab70
-	github.com/privacybydesign/irmago v1.7.2
+	github.com/privacybydesign/irmago v1.7.3-0.20261223100435-af905a02c190
 	github.com/sirupsen/logrus v1.10.2
 	golang.org/x/mobile v0.0.0-20260816165457-f98cc9b3c733
 )

@@ -70,7 +70,10 @@ abstract class Pointer {
       );
     }
 
-    if (content.startsWith("openid-credential-offer://")) {
+    // av-vci:// is the EU AV profile's own scheme for a credential offer (Annex
+    // A). irmago checks that it offers proof of age.
+    if (content.startsWith("openid-credential-offer://") ||
+        content.startsWith("av-vci://")) {
       final uri = Uri.parse(content);
       final credentialOfferUri = uri.queryParameters["credential_offer_uri"];
       final credentialOffer = uri.queryParameters["credential_offer"];
@@ -231,12 +234,23 @@ class SessionPointer implements Pointer {
   @JsonKey(name: "openid4vci_redirect_uri", includeIfNull: false)
   final String? openid4vciRedirectUri;
 
+  /// The transaction code of an OpenID4VCI offer the app already has, so irmago
+  /// does not ask the user for it.
+  @JsonKey(
+    name: "transaction_code",
+    includeIfNull: false,
+    includeFromJson: false,
+    includeToJson: true,
+  )
+  final String? transactionCode;
+
   SessionPointer({
     required this.u,
     required this.irmaqr,
     required this.protocol,
     this.continueOnSecondDevice = false,
     this.openid4vciRedirectUri,
+    this.transactionCode,
   });
 
   factory SessionPointer.fromJson(Map<String, dynamic> json) =>
@@ -284,6 +298,9 @@ class IssueWizardSessionPointer implements IssueWizardPointer, SessionPointer {
 
   @override
   String? get openid4vciRedirectUri => _sessionPointer.openid4vciRedirectUri;
+
+  @override
+  String? get transactionCode => _sessionPointer.transactionCode;
 
   @override
   Map<String, dynamic> toJson() => {

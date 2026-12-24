@@ -35,7 +35,7 @@ Future<void> credentialSetAgeOrPidTest(
     overviewCards,
     credentialName: avCredentialName,
     issuerName: eudiIssuerDisplayName,
-    attributes: [(avLabel(18), booleanYes)],
+    attributes: avSingleAgeRow("18 or older"),
   );
   await shareAndFinishEudiDisclosure(tester);
   await verifyMostRecentActivityLog(
@@ -44,7 +44,7 @@ Future<void> credentialSetAgeOrPidTest(
       (
         credentialName: avCredentialName,
         issuerName: eudiIssuerDisplayName,
-        attributes: [(avLabel(18), booleanYes)],
+        attributes: avSingleAgeRow("18 or older"),
       ),
     ],
   );

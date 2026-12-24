@@ -962,6 +962,7 @@ class IrmaRepository {
     };
     final flow = embeddedFlows[credentialId];
     if (flow != null) {
+      ref.read(documentIssuanceProvider.notifier).set(issueDocumentCredential);
       return flow(context, url, ref);
     }
 
