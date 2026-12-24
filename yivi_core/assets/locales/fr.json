@@ -368,6 +368,15 @@
         "explanation": "En activant le signalement des erreurs, vous nous aidez à améliorer l'expérience utilisateur. Cette option permet aussi à votre appli de nous envoyer régulièrement un message sur son état. Nous faisons tout cela sans avoir accès à vos informations personnelles ni à vos transactions."
       }
     },
+    "no_internet": {
+      "app_bar": "Pas d'internet",
+      "title": "Yivi ne parvient pas à se connecter",
+      "explanation": "Activez le Wi-Fi ou les données mobiles, puis réessayez. Vous n'aurez rien à saisir de nouveau.",
+      "why": {
+        "question": "Pourquoi ai-je besoin d'internet ?",
+        "answer": "Pour configurer l'appli, Yivi l'enregistre auprès du serveur de Yivi. Ce serveur vérifie ensuite votre code PIN. Ainsi, une personne qui met la main sur votre téléphone ne peut pas essayer des codes indéfiniment.\n\nLes données que vous ajoutez à Yivi restent sur votre téléphone. Le serveur ne peut pas les voir.\n\nVotre connexion internet est activée et cela ne fonctionne toujours pas ? Vérifiez que la date et l'heure de votre téléphone sont correctes, ou réessayez plus tard."
+      }
+    },
     "submit": {
       "title": "Connexion",
       "progress_enrollment": "Bienvenue ! Veuillez patienter un instant, nous procédons à votre inscription."

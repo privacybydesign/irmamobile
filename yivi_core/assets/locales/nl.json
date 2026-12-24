@@ -368,6 +368,15 @@
         "explanation": "Door de foutmeldingen automatisch naar ons door te sturen kunnen we problemen sneller verhelpen. Ook stuurt de app periodiek een melding of alles nog goed werkt. Natuurlijk doen we dat allemaal zonder toegang te hebben tot je persoonlijke gegevens of transacties."
       }
     },
+    "no_internet": {
+      "app_bar": "Geen internet",
+      "title": "Yivi kan geen verbinding maken",
+      "explanation": "Zet wifi of mobiele data aan en probeer het opnieuw. Je hoeft niets opnieuw in te vullen.",
+      "why": {
+        "question": "Waarom heb ik internet nodig?",
+        "answer": "Om de app in te stellen meldt Yivi je app aan bij de server van Yivi. Die server controleert daarna je pincode. Zo kan iemand die je mobiel in handen krijgt, je pincode niet eindeloos raden.\n\nDe gegevens die je in Yivi zet, blijven op je mobiel. De server krijgt ze niet te zien.\n\nStaat je internet aan en lukt het toch niet? Controleer of de datum en tijd van je mobiel kloppen, of probeer het later nog eens."
+      }
+    },
     "submit": {
       "title": "Aanmelden",
       "progress_enrollment": "Welkom! Even geduld, we melden je aan."

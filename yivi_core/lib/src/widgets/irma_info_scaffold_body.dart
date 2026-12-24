@@ -13,6 +13,10 @@ class IrmaInfoScaffoldBody extends StatelessWidget {
   final String? bodyTranslationKey;
   final Map<String, String>? bodyTranslationParams;
   final String? imagePath;
+
+  /// The height of the image, for a screen that has to leave room for its
+  /// text. Without it the image has its own size.
+  final double? imageHeight;
   final IconData? icon;
   final Color? iconColor;
   final String? linkTranslationKey;
@@ -28,6 +32,7 @@ class IrmaInfoScaffoldBody extends StatelessWidget {
     this.bodyTranslationParams,
     required this.bodyTranslationKey,
     this.imagePath,
+    this.imageHeight,
     this.icon,
     this.iconColor,
     this.linkDialogText,
@@ -79,8 +84,8 @@ class IrmaInfoScaffoldBody extends StatelessWidget {
                 ),
               if (imagePath != null)
                 (imagePath!.endsWith("svg"))
-                    ? SvgPicture.asset(imagePath!)
-                    : Image.asset(imagePath!),
+                    ? SvgPicture.asset(imagePath!, height: imageHeight)
+                    : Image.asset(imagePath!, height: imageHeight),
               SizedBox(height: theme.mediumSpacing),
             ],
             TranslatedText(
