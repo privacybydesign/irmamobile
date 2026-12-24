@@ -33,7 +33,7 @@ final idCardReaderProvider = NotifierProvider.autoDispose
         dataGroupReader: dgReader,
         nfc: nfc,
         config: DocumentReaderConfig(
-          readIfAvailable: {.dg1, .dg2, .dg11, .dg15},
+          readIfAvailable: {.dg1, .dg2, .dg11, .dg12, .dg15},
           // The NFC screen offers a button to carry on when iOS ends the session.
           askToResumeAfterSessionEnded: true,
         ),
@@ -74,7 +74,7 @@ final passportReaderProvider = NotifierProvider.autoDispose
         dataGroupReader: dgReader,
         nfc: nfc,
         config: DocumentReaderConfig(
-          readIfAvailable: {.dg1, .dg2, .dg11, .dg15},
+          readIfAvailable: {.dg1, .dg2, .dg11, .dg12, .dg15},
           // The NFC screen offers a button to carry on when iOS ends the session.
           askToResumeAfterSessionEnded: true,
         ),
