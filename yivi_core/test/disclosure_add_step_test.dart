@@ -1,6 +1,5 @@
 import "dart:async";
 
-import "package:flutter/rendering.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/models/credential.dart";
@@ -23,6 +22,7 @@ import "package:yivi_core/src/widgets/surfaces/list_row.dart";
 
 import "disclosure_fixtures.dart";
 import "support/devices.dart";
+import "support/session_card.dart";
 import "support/test_app.dart";
 
 const _id = 5;
@@ -77,25 +77,6 @@ Future<_Run> _pump(
   );
   await tester.pumpAndSettle();
   return run;
-}
-
-/// The content of the page's column: from its first child's top to its
-/// last child's bottom (the column itself fills the room between the bars).
-Rect _contentOf(WidgetTester tester) {
-  final box = find
-      .descendant(
-        of: find.byKey(DisclosureKeys.scrollView),
-        matching: find.byType(ConstrainedBox),
-      )
-      .first;
-  final column = find.descendant(of: box, matching: find.byType(Column)).first;
-  Rect? all;
-  tester.renderObject<RenderFlex>(column).visitChildren((child) {
-    final c = child as RenderBox;
-    final r = c.localToGlobal(Offset.zero) & c.size;
-    all = all == null ? r : all!.expandToInclude(r);
-  });
-  return all!;
 }
 
 Finder _row(int i) => find.byKey(Key("add_step_row_$i"));
@@ -811,48 +792,52 @@ void main() {
     ("on a tablet sideways", ipadAirSideways),
     ("on a large tablet", ipadPro12),
   ]) {
-    testWidgets("$name: who asks, the rows and the button in one column in "
+    testWidgets("$name: who asks, the rows and the button in one card in "
         "the middle", (tester) async {
       await _pump(tester, disclosureSession(gemeente(), id: _id), size: size);
       expect(find.byKey(DisclosureKeys.panel), findsNothing);
       expect(find.byType(PartyHero), findsOneWidget);
       expect(find.text(_heading), findsOneWidget);
 
-      // Who asks at the top of the content, the rows under it: 520 wide in
-      // the middle of the window.
-      final content = _contentOf(tester);
-      expect(content.width, closeTo(520, 0.5));
-      expect(content.center.dx, closeTo(size.width / 2, 0.5));
+      // One card 560 wide in the middle of the window, the flow's button at
+      // its foot; no flow bar at the bottom of the window.
+      final card = expectSessionCard(
+        tester,
+        size,
+        button: find.byKey(DisclosureKeys.next),
+      );
+      final content = sessionCardContent(card);
+      // Who asks at the top of the card, the rows under it.
       final hero = tester.getRect(find.byType(PartyHero));
-      expect(hero.top, closeTo(content.top, 0.5));
+      expect(hero.top, greaterThan(card.top));
       final row = tester.getRect(_row(0));
       expect(row.top, greaterThan(hero.bottom));
       expect(row.left, closeTo(content.left, 0.5));
-      expect(row.width, closeTo(520, 0.5));
+      expect(row.width, closeTo(content.width, 0.5));
+      expect(
+        row.bottom,
+        lessThan(tester.getRect(find.byKey(DisclosureKeys.next)).top),
+      );
 
-      // Close in the window's top right corner.
+      // Close in the window's top right corner, outside the card.
       final close = tester.getRect(find.byKey(const Key("session_close")));
       expect(close.right, closeTo(size.width - 16, 1));
       expect(close.top, lessThan(16));
+      expect(close.left, greaterThan(card.right));
 
-      // The flow's button at the bottom of the window, at most 360 wide,
-      // in the middle.
-      final bar = tester.getRect(find.byKey(const Key("flow_bar")));
-      expect(bar.bottom, size.height);
-      final b = tester.getRect(find.byKey(DisclosureKeys.next));
-      expect(b.width, lessThanOrEqualTo(360.5));
-      expect(b.width, greaterThan(300));
-      expect(b.center.dx, closeTo(size.width / 2, 0.5));
-      expect(b.bottom, closeTo(size.height - 16, 1));
-
-      // In the middle of the height, between the bars.
+      // Short: the card as high as its content, in the middle of the
+      // height under the bar.
       final top = tester.getRect(
         find.ancestor(
           of: find.byKey(const Key("session_close")),
           matching: find.byType(YiviAppBar),
         ),
       );
-      expect(content.top - top.bottom, closeTo(bar.top - content.bottom, 4));
+      expect(card.height, lessThan(size.height - top.bottom - 32));
+      expect(
+        card.top - (top.bottom + 8),
+        closeTo(size.height - 24 - card.bottom, 1),
+      );
     });
   }
 }

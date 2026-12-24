@@ -166,9 +166,36 @@ class _IssuancePermissionState extends State<IssuancePermission>
       );
     }
 
+    if (column) {
+      // A tablet: one white card, the button in it, as a request is.
+      return SessionScaffold(
+        wide: true,
+        scrollsUnderBars: true,
+        onDismiss: widget.onDismiss,
+        body: SessionCard(
+          scrollKey: const Key("issuance_scroll_view"),
+          controller: _scroll,
+          wrapScroll: (scroll) =>
+              MoreCue(controller: _scroll, bottom: 0, child: scroll),
+          button: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (risky) ...[
+                const IssuanceUnknownIssuer(),
+                const SizedBox(height: YiviSpace.x8),
+              ],
+              button,
+            ],
+          ),
+          children: [part(AddDataDetailsPart.all)],
+        ),
+      );
+    }
+
     final bar = ActionBar(
       above: risky ? const IssuanceUnknownIssuer() : null,
-      actions: [sessionColumnButton(context, button)],
+      actions: [button],
     );
 
     return SessionScaffold(
@@ -198,12 +225,9 @@ class _IssuancePermissionState extends State<IssuancePermission>
                     YiviSpace.x24,
                   ),
               child: Column(
-                mainAxisAlignment: column
-                    ? MainAxisAlignment.center
-                    : MainAxisAlignment.start,
                 children: [
                   CentredMaxWidth(
-                    maxWidth: column ? sessionColumnWidth : readableColumnWidth,
+                    maxWidth: readableColumnWidth,
                     child: part(AddDataDetailsPart.all),
                   ),
                 ],

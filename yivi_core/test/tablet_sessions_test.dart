@@ -6,6 +6,7 @@ import "package:yivi_core/src/screens/session/call_info_screen.dart";
 import "package:yivi_core/src/screens/session/issuance/issuance_permission.dart";
 import "package:yivi_core/src/screens/session/layout/session_layout.dart";
 import "package:yivi_core/src/screens/session/result/issuance_success_screen.dart";
+import "package:yivi_core/src/widgets/bars/action_bar.dart";
 import "package:yivi_core/src/widgets/layout/legacy_material_bridge.dart";
 import "package:yivi_core/src/widgets/sheet/form_sheet_frame.dart";
 import "package:yivi_core/src/widgets/sheet/sheet.dart";
@@ -13,8 +14,9 @@ import "package:yivi_core/src/widgets/sheet/sheet.dart";
 import "helpers/credential_factory.dart";
 import "support/devices.dart";
 import "support/onboarding_v2_harness.dart";
+import "support/session_card.dart";
 
-// A 13" iPad held upright: a session page is one column in the middle.
+// A 13" iPad held upright: a request's page is one card in the middle.
 
 void main() {
   late IrmaRepository repo;
@@ -60,24 +62,29 @@ void main() {
       onGivePermission: () {},
     );
 
-    testWidgets("tablet: one column in the middle, the values under the "
-        "title, the button at the bottom", (tester) async {
+    testWidgets("tablet: one card in the middle, the values under the "
+        "title, the button inside the card", (tester) async {
       await pump(tester, ipadPro13, screen());
 
       expect(find.byType(SidewaysLayout), findsNothing);
+      final card = expectSessionCard(
+        tester,
+        ipadPro13,
+        button: find.byKey(const Key("bottom_bar_primary")),
+      );
       final question = tester.getRect(find.byKey(const Key("issuance_title")));
       final values = tester.getRect(find.byKey(const Key("issuance_card_0")));
       final add = tester.getRect(find.byKey(const Key("bottom_bar_primary")));
       final middle = ipadPro13.width / 2;
       expect(values.top, greaterThan(question.bottom));
-      expect(values.width, lessThanOrEqualTo(sessionColumnWidth));
+      expect(values.left, greaterThanOrEqualTo(card.left));
+      expect(values.right, lessThanOrEqualTo(card.right));
       expect(values.center.dx, closeTo(middle, 1));
-      // The way on pinned at the bottom, in the middle; no Cancel (the
-      // close button declines).
-      expect(add.width, sessionColumnButtonWidth);
+      // The way on at the card's foot, in the middle; no bar at the bottom
+      // of the screen and no Cancel (the close button declines).
       expect(add.center.dx, closeTo(middle, 1));
-      expect(add.bottom, greaterThan(ipadPro13.height - 120));
       expect(add.top, greaterThan(values.bottom));
+      expect(find.byType(ActionBar), findsNothing);
       expect(find.byKey(const Key("bottom_bar_secondary")), findsNothing);
     });
 
@@ -93,11 +100,12 @@ void main() {
     });
   });
 
+  // The call is a result screen too ([SessionResult]).
   for (final (name, screen, button) in [
     (
       "the call",
       const CallInfoScreen(otherParty: "Gemeente", address: "+31201234567"),
-      find.text("Call Gemeente"),
+      find.byKey(const Key("bottom_bar_primary")),
     ),
     (
       "a result",
@@ -105,17 +113,16 @@ void main() {
       find.byKey(const Key("ok_button")),
     ),
   ]) {
-    testWidgets("$name, tablet: one column in the middle, the words under "
-        "the picture, the button at the bottom", (tester) async {
+    testWidgets("$name, tablet: one card in the middle, the words under "
+        "the picture, the button inside the card", (tester) async {
       await pump(tester, ipadPro13, screen);
 
       expect(find.byType(SidewaysLayout), findsNothing);
       expect(find.byKey(const Key("result_panel")), findsNothing);
-      final middle = ipadPro13.width / 2;
-      final rect = tester.getRect(button);
-      expect(rect.width, lessThanOrEqualTo(sessionColumnButtonWidth));
-      expect(rect.center.dx, closeTo(middle, 1));
-      expect(rect.bottom, greaterThan(ipadPro13.height - 120));
+      final card = expectSessionCard(tester, ipadPro13, button: button);
+      // As high as its content: well shorter than the window.
+      expect(card.height, lessThan(ipadPro13.height - 200));
+      expect(find.byType(ActionBar), findsNothing);
     });
   }
 

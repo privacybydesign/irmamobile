@@ -2,6 +2,7 @@ import "dart:math" as math;
 
 import "package:material_ui/material_ui.dart";
 
+import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/adaptive_layout.dart";
 import "../../../widgets/bars/app_bar.dart";
@@ -75,9 +76,11 @@ bool useSessionSplit(BuildContext context) =>
 /// Whether a request (sharing, signing) is one column in the middle of the
 /// window: on a tablet, either way up, as iPadOS shows a task that takes
 /// the whole screen. The bar's buttons stay in the window's corners (close
-/// at the right, back at the left), the content is [sessionColumnWidth]
-/// wide and stands in the middle of the height, and the one button is
-/// pinned at the bottom, [sessionColumnButtonWidth] wide. Not in a sheet.
+/// at the right, back at the left). A request's own pages and its result
+/// are one white card there ([SessionCard]) with the button in it; the
+/// other session screens have their content [sessionColumnWidth] wide in
+/// the middle of the height and the one button pinned at the bottom,
+/// [sessionColumnButtonWidth] wide. Not in a sheet.
 bool useSessionColumn(BuildContext context) =>
     isTabletWindow(context) && SheetWidthScope.of(context) == null;
 
@@ -256,4 +259,120 @@ class SessionPanelContent extends StatelessWidget {
 /// at the left, what is shared scrolling at the right.
 bool _useSessionColumns(BuildContext context) {
   return isTabletWindow(context) && !isWiderThanHigh(context);
+}
+
+/// A request's page on a tablet ([useSessionColumn]): one white card,
+/// [width] wide and [height] high (the page's room at most), in the middle
+/// of the page. It has that one size whatever is in it, so it stays where
+/// it is from page to page: [children] start at its top (or stand in the
+/// middle of the room, [centred]) and scroll inside it when they are
+/// higher; [button] stays at its foot. What is white on the page is a soft
+/// fill in the card ([YiviPaletteScope.onCard]).
+class SessionCard extends StatelessWidget {
+  static const double width = 560;
+  static const double height = 720;
+  static const double _radius = 28;
+  static const double _side = 24;
+
+  final List<Widget> children;
+
+  /// At the card's foot: the page's button, and what goes above it.
+  final Widget? button;
+
+  /// The key of the card's scroll view, and its controller.
+  final Key? scrollKey;
+  final ScrollController? controller;
+
+  /// Wraps the scroll view (a cue that more is below).
+  final Widget Function(Widget scroll)? wrapScroll;
+
+  /// [children] in the middle of the room above [button] when they are
+  /// lower than it (a result); else at its top.
+  final bool centred;
+
+  const SessionCard({
+    super.key,
+    required this.children,
+    this.button,
+    this.scrollKey,
+    this.controller,
+    this.wrapScroll,
+    this.centred = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final insets = MediaQuery.paddingOf(context);
+    final button = this.button;
+    final padding = EdgeInsets.fromLTRB(
+      _side,
+      YiviSpace.x32,
+      _side,
+      button == null ? _side : YiviSpace.x8,
+    );
+    final scroll = LayoutBuilder(
+      builder: (context, room) => SingleChildScrollView(
+        key: scrollKey,
+        controller: controller,
+        padding: padding,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: centred
+                ? math.max(0, room.maxHeight - padding.vertical)
+                : 0,
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
+          ),
+        ),
+      ),
+    );
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        YiviSpace.pageSide + insets.left,
+        insets.top + YiviSpace.x8,
+        YiviSpace.pageSide + insets.right,
+        math.max(insets.bottom, YiviSpace.x24),
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: width, maxHeight: height),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(_radius),
+            child: ColoredBox(
+              key: const Key("session_card"),
+              color: YiviPalette.of(context).surface,
+              child: YiviPaletteScope.onCard(
+                child: MediaQuery.removePadding(
+                  context: context,
+                  removeTop: true,
+                  removeBottom: true,
+                  removeLeft: true,
+                  removeRight: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(child: wrapScroll?.call(scroll) ?? scroll),
+                      if (button != null)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            _side,
+                            YiviSpace.x12,
+                            _side,
+                            _side,
+                          ),
+                          child: button,
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

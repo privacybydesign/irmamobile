@@ -204,6 +204,26 @@ class _ChoicePageFrameState extends State<ChoicePageFrame>
         ),
       );
     }
+    if (centred) {
+      // A tablet: one white card, as the overview is.
+      return SessionScaffold(
+        scrollsUnderBars: true,
+        wide: true,
+        leading: back,
+        body: KeyedSubtree(
+          key: widget.contentKey,
+          child: SessionCard(
+            button: FlowBar.slot(context, content: button),
+            children: [
+              ...titleBlock,
+              if (widget.gapAfterTitle > 0)
+                SizedBox(height: widget.gapAfterTitle),
+              ...widget.children,
+            ],
+          ),
+        ),
+      );
+    }
     return SessionScaffold(
       appBarTitle: widget.titleKey,
       barTitleVisibility: headerUnder,
@@ -224,9 +244,6 @@ class _ChoicePageFrameState extends State<ChoicePageFrame>
                 YiviSpace.pageSide + insets.bottom,
               ),
               child: Column(
-                mainAxisAlignment: centred
-                    ? MainAxisAlignment.center
-                    : MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ...titleBlock,

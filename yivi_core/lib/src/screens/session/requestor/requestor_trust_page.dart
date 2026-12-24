@@ -213,6 +213,14 @@ class RequestorTrustPage extends StatelessWidget {
               content: SessionPanelContent(children: facts),
             ),
           )
+        : useSessionColumn(context)
+        // A tablet: one white card, as the request is.
+        ? SessionScaffold(
+            wide: true,
+            scrollsUnderBars: true,
+            leading: back,
+            body: SessionCard(children: [...who, ...facts]),
+          )
         : SessionScaffold(
             scrollsUnderBars: true,
             leading: back,
@@ -227,10 +235,6 @@ class RequestorTrustPage extends StatelessWidget {
                     YiviSpace.x24 + insets.bottom,
                   ),
                   child: Column(
-                    // A tablet's one column: in the middle of the height.
-                    mainAxisAlignment: useSessionColumn(context)
-                        ? MainAxisAlignment.center
-                        : MainAxisAlignment.start,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [...who, ...facts],
                   ),

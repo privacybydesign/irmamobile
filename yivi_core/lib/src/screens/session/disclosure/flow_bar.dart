@@ -130,10 +130,7 @@ class _FlowBarHostState extends State<FlowBarHost> {
   /// page comes on top it switches in one frame, a hard cut: no fade of
   /// the old over the new (two labels on one button).
   Widget _content(BuildContext context, _FlowBarSlotState current) =>
-      KeyedSubtree(
-        key: ObjectKey(current),
-        child: sessionColumnButton(context, current.widget.content),
-      );
+      KeyedSubtree(key: ObjectKey(current), child: current.widget.content);
 
   /// [bar] built again when the bar should change; nothing without a page
   /// that has a button.
@@ -153,6 +150,9 @@ class _FlowBarHostState extends State<FlowBarHost> {
       host: this,
       child: SheetsOverEverything(child: widget.builder(context, _observer)),
     );
+    // A tablet's one column: each page has its button in its own card
+    // ([SessionCard]), so there is no bar here.
+    if (useSessionColumn(context)) return pages;
     if (!useRequestSplit(context)) {
       // At the bottom, over the pages, which keep its room free.
       return Stack(
@@ -327,7 +327,9 @@ abstract final class FlowBar {
   /// The page's button and what goes above it ([content]): in the flow,
   /// given to its bar (the page keeps the room at its bottom, where the
   /// flow's bar is; none when the left column is held); elsewhere the
-  /// page's own bar ([ActionBar]), or with [panel] the content itself.
+  /// page's own bar ([ActionBar]), or with [panel] the content itself. On
+  /// a tablet's one column always the content itself, for the page's card
+  /// ([SessionCard]).
   static Widget slot(
     BuildContext context, {
     required Widget content,
@@ -335,9 +337,9 @@ abstract final class FlowBar {
   }) {
     final scope = context.getInheritedWidgetOfExactType<_FlowBarScope>();
     if (scope == null) {
-      return panel
+      return panel || useSessionColumn(context)
           ? content
-          : ActionBar(actions: [sessionColumnButton(context, content)]);
+          : ActionBar(actions: [content]);
     }
     return _FlowBarSlot(host: scope.host, content: content);
   }
@@ -383,6 +385,8 @@ class _FlowBarSlotState extends State<_FlowBarSlot> {
 
   @override
   Widget build(BuildContext context) {
+    // A tablet's one column: the button itself, in the page's card.
+    if (useSessionColumn(context)) return widget.content;
     // In the held left column: no room here.
     if (useRequestSplit(context)) return const SizedBox.shrink();
     // The room the flow's bar takes at the bottom of the page (where the

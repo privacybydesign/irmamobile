@@ -168,13 +168,38 @@ class PartyPageFrame extends StatelessWidget {
       );
     }
 
+    if (useSessionColumn(context)) {
+      // A tablet: one white card in the middle of the page, the button in
+      // it; the wash over the whole width behind it.
+      return SessionScaffold(
+        onDismiss: onDismiss,
+        scrollsUnderBars: true,
+        wide: true,
+        edgeColor: unknown ? YiviPalette.of(context).errorSurface : null,
+        body: TrustWash(
+          on: unknown,
+          washKey: DisclosureKeys.trustWash,
+          fill: true,
+          child: KeyedSubtree(
+            key: contentKey,
+            child: SessionCard(
+              scrollKey: DisclosureKeys.scrollView,
+              controller: controller,
+              wrapScroll: wrapScroll == null
+                  ? null
+                  : (scroll) => wrapScroll(0, scroll),
+              button: bar,
+              children: [header, const SizedBox(height: 18), ...content],
+            ),
+          ),
+        ),
+      );
+    }
+
     return SessionScaffold(
       barTitle: PartyBarTitle(requestor: session.requestor),
       onDismiss: onDismiss,
       scrollsUnderBars: true,
-      // A tablet's one column: the wash over the whole width, the content
-      // in the middle of it ([requestPageSide]).
-      wide: useSessionColumn(context),
       bottomNavigationBar: bar,
       edgeColor: unknown ? YiviPalette.of(context).errorSurface : null,
       barTitleVisibility: scrolledPast,
@@ -192,16 +217,12 @@ class PartyPageFrame extends StatelessWidget {
                 controller: controller,
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: EdgeInsets.fromLTRB(
-                  requestPageSide(context, insets.left),
+                  YiviSpace.pageSide + insets.left,
                   PartyHero.top(insets),
-                  requestPageSide(context, insets.right),
+                  YiviSpace.pageSide + insets.right,
                   YiviSpace.pageSide + insets.bottom,
                 ),
                 child: Column(
-                  // A tablet's one column: in the middle of the height.
-                  mainAxisAlignment: useSessionColumn(context)
-                      ? MainAxisAlignment.center
-                      : MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     header,

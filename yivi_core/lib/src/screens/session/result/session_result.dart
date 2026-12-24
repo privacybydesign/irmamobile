@@ -4,8 +4,6 @@ import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../widgets/bars/action_bar.dart";
 import "../../../widgets/bars/app_bar.dart";
-import "../../../widgets/layout/centred_max_width.dart";
-import "../../../widgets/layout/fill_scroll_view.dart";
 import "../layout/session_layout.dart";
 import "../layout/session_scaffold.dart";
 
@@ -123,6 +121,24 @@ class SessionResult extends StatelessWidget {
           ),
         ),
       );
+    } else if (column) {
+      // A tablet: one white card, as the request was.
+      screen = SessionScaffold(
+        onDismiss: onClose,
+        leading: leading,
+        wide: true,
+        scrollsUnderBars: true,
+        body: SessionCard(
+          centred: true,
+          button: action,
+          children: [
+            Center(child: hero),
+            SizedBox(height: heroGap),
+            shown,
+            const SizedBox(height: YiviSpace.x16),
+          ],
+        ),
+      );
     } else {
       screen = SessionScaffold(
         onDismiss: onClose,
@@ -144,24 +160,11 @@ class SessionResult extends StatelessWidget {
               SizedBox(height: heroGap),
               shown,
             ];
-            if (!column) return ListView(padding: padding, children: parts);
-            return FillScrollView(
-              padding: padding,
-              child: CentredMaxWidth(
-                maxWidth: sessionColumnWidth,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: parts,
-                ),
-              ),
-            );
+            return ListView(padding: padding, children: parts);
           },
         ),
         bottomNavigationBar: switch (action) {
-          final action? => ActionBar(
-            actions: [sessionColumnButton(context, action)],
-          ),
+          final action? => ActionBar(actions: [action]),
           null => null,
         },
       );

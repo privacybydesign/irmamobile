@@ -1,4 +1,3 @@
-import "package:flutter/rendering.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/models/credential.dart";
@@ -17,6 +16,7 @@ import "package:yivi_core/src/widgets/credential_card/attribute_photo.dart";
 
 import "disclosure_fixtures.dart";
 import "support/devices.dart";
+import "support/session_card.dart";
 import "support/test_app.dart";
 
 const _id = 8;
@@ -55,29 +55,6 @@ Future<void> _pump(
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(via));
   await tester.pumpAndSettle();
-}
-
-/// The content of the page's column under [page]: from its first child's
-/// top to its last child's bottom (the column itself fills the room).
-Rect _contentOf(WidgetTester tester, Finder page) {
-  final view = find
-      .descendant(
-        of: page,
-        matching: find.byType(SingleChildScrollView),
-        matchRoot: true,
-      )
-      .first;
-  final box = find
-      .descendant(of: view, matching: find.byType(ConstrainedBox))
-      .first;
-  final column = find.descendant(of: box, matching: find.byType(Column)).first;
-  Rect? all;
-  tester.renderObject<RenderFlex>(column).visitChildren((child) {
-    final c = child as RenderBox;
-    final r = c.localToGlobal(Offset.zero) & c.size;
-    all = all == null ? r : all!.expandToInclude(r);
-  });
-  return all!;
 }
 
 Finder _page = find.byKey(const Key("change_page"));
@@ -558,14 +535,22 @@ void main() {
     ("on a large tablet", ipadPro12),
   ]) {
     group(name, () {
-      Finder bar() => find.byKey(const Key("flow_bar"));
-      Finder pill() =>
-          find.descendant(of: bar(), matching: find.byType(PrimaryPillButton));
+      // Each page has its button in its own card ([SessionCard]).
+      Finder pill() => find.descendant(
+        of: sessionCard,
+        matching: find.byType(PrimaryPillButton),
+      );
       Finder label(String text) =>
-          find.descendant(of: bar(), matching: find.text(text));
+          find.descendant(of: pill(), matching: find.text(text));
+      Rect barOf(WidgetTester tester, Key button) => tester.getRect(
+        find.ancestor(
+          of: find.byKey(button),
+          matching: find.byType(YiviAppBar),
+        ),
+      );
 
-      testWidgets("Kies wat je deelt: a page of its own in the middle, back "
-          "at the top left, the button kept at the bottom", (tester) async {
+      testWidgets("Kies wat je deelt: a card of its own in the middle, back "
+          "at the top left, its button inside the card", (tester) async {
         await _pump(
           tester,
           disclosureSession(drie(), id: _id),
@@ -574,60 +559,55 @@ void main() {
         );
         expect(find.byKey(DisclosureKeys.panel), findsNothing);
         expect(label("Deel gegevens"), findsOne);
+        // The overview's card, its button at the card's foot.
+        expectSessionCard(tester, size, button: pill());
         final rest = tester.getRect(pill());
-        // At most 360 wide, in the middle, at the bottom of the window.
-        expect(rest.width, lessThanOrEqualTo(360.5));
-        expect(rest.width, greaterThan(300));
-        expect(rest.center.dx, closeTo(size.width / 2, 0.5));
-        expect(rest.bottom, closeTo(size.height - 16, 1));
 
         await tester.ensureVisible(find.byKey(DisclosureKeys.pile));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(DisclosureKeys.pile));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 150));
-        // Mid-slide: the one button where it was, already the page's.
-        expect(pill(), findsOne);
-        expect(tester.getRect(pill()), rest);
-        expect(label("Ga verder"), findsOne);
         await tester.pumpAndSettle();
         expect(_page, findsOneWidget);
-        expect(tester.getRect(pill()), rest);
-        expect(label("Ga verder"), findsOne);
         expect(find.byKey(DisclosureKeys.panel), findsNothing);
+        // The page's own card, its button "Ga verder" inside it.
+        expect(
+          find.descendant(of: _page, matching: sessionCard),
+          findsOneWidget,
+        );
+        final card = expectSessionCard(tester, size, button: pill());
+        expect(label("Ga verder"), findsOne);
 
         // A full page: the back arrow in the window's top left corner, no
         // close button.
         final back = tester.getRect(find.byKey(const Key("change_back")));
         expect(back.left, closeTo(16, 1));
         expect(back.top, lessThan(16));
+        expect(back.right, lessThan(card.left));
         expect(find.byKey(const Key("session_close")), findsNothing);
 
-        // The content 520 wide in the middle, the title and lead centred.
-        final content = _contentOf(tester, _page);
-        expect(content.width, closeTo(520, 0.5));
-        expect(content.center.dx, closeTo(size.width / 2, 0.5));
-        final card = tester.getRect(find.byKey(const Key("change_card_0")));
-        expect(card.left, closeTo(content.left, 0.5));
-        expect(card.width, closeTo(520, 0.5));
+        // The choices across the card, the title and lead centred.
+        final content = sessionCardContent(card);
+        final choice = tester.getRect(find.byKey(const Key("change_card_0")));
+        expect(choice.left, closeTo(content.left, 0.5));
+        expect(choice.width, closeTo(content.width, 0.5));
         for (final text in [
           "Kies wat je deelt",
           "Uit deze kaartjes komen je gegevens.",
         ]) {
           final t = find.descendant(of: _page, matching: find.text(text));
+          expect(t, findsOneWidget);
           expect(tester.widget<Text>(t).textAlign, TextAlign.center);
           expect(tester.getRect(t).center.dx, closeTo(size.width / 2, 0.5));
         }
 
-        final top = tester.getRect(
-          find.ancestor(
-            of: find.byKey(const Key("change_back")),
-            matching: find.byType(YiviAppBar),
-          ),
+        // Not taller than the room under the bar; in its middle when short.
+        final top = barOf(tester, const Key("change_back"));
+        expect(card.top, greaterThanOrEqualTo(top.bottom));
+        expect(card.bottom, lessThanOrEqualTo(size.height - 24 + 0.5));
+        expect(
+          card.top - (top.bottom + 8),
+          closeTo(size.height - 24 - card.bottom, 1),
         );
-        final b = tester.getRect(bar());
-        // In the middle of the height, between the bars.
-        expect(content.top - top.bottom, closeTo(b.top - content.bottom, 2));
 
         // Back: the overview, its button in the same place.
         await tester.tap(find.byKey(const Key("change_back")));
@@ -648,7 +628,7 @@ void main() {
         expect(label("Deel gegevens"), findsOne);
       });
 
-      testWidgets("the party's page: a page of its own in the middle, back "
+      testWidgets("the party's page: a card of its own in the middle, back "
           "at the top left", (tester) async {
         await _pump(
           tester,
@@ -669,26 +649,25 @@ void main() {
         expect(back.left, closeTo(16, 1));
         expect(back.top, lessThan(16));
 
-        // 520 wide in the middle.
-        final content = _contentOf(tester, page);
-        expect(content.width, closeTo(520, 0.5));
-        expect(content.center.dx, closeTo(size.width / 2, 0.5));
-        final top = tester.getRect(
-          find.ancestor(
-            of: find.byKey(const Key("trust_page_back")),
-            matching: find.byType(YiviAppBar),
-          ),
-        );
-        if (content.height < size.height - top.bottom - 28) {
-          // In the middle of the room under the bar (4 under it, 24 above
-          // the bottom: the page's own margins).
+        // One card 560 wide in the middle, who it is inside it; no button.
+        expect(find.descendant(of: page, matching: sessionCard), findsOne);
+        final card = expectSessionCard(tester, size);
+        expect(pill(), findsNothing);
+        final head = tester.getRect(find.byKey(const Key("trust_sheet_head")));
+        expect(head.top, greaterThan(card.top));
+        expect(head.left, greaterThanOrEqualTo(card.left + 24 - 0.5));
+        expect(head.right, lessThanOrEqualTo(card.right - 24 + 0.5));
+        final top = barOf(tester, const Key("trust_page_back"));
+        final room = size.height - 24 - (top.bottom + 8);
+        if (card.height < room - 1) {
+          // As high as its content, in the middle of the room under the bar.
           expect(
-            content.top - (top.bottom + 4),
-            closeTo(size.height - 24 - content.bottom, 2),
+            card.top - (top.bottom + 8),
+            closeTo(size.height - 24 - card.bottom, 1),
           );
         } else {
-          // Higher than the room: 4 under the bar, and it scrolls.
-          expect(content.top, closeTo(top.bottom + 4, 1));
+          // Higher than the room: the card fills it, and its list scrolls.
+          expect(card.top, closeTo(top.bottom + 8, 1));
           final scroll = tester.state<ScrollableState>(
             find.descendant(of: page, matching: find.byType(Scrollable)),
           );

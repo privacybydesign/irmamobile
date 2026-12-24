@@ -196,7 +196,9 @@ class _MoreCueState extends State<MoreCue> {
         },
         child: Stack(
           children: [
-            Positioned.fill(child: widget.child),
+            // Not positioned: as high as the child, which fills the room
+            // unless it is a card's list ([SessionCard]).
+            widget.child,
             if (_shown && _left > 0)
               Positioned(
                 left: 0,

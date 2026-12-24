@@ -1,6 +1,5 @@
 import "dart:math" as math;
 
-import "package:flutter/rendering.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
@@ -14,6 +13,7 @@ import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_overview_page.dart";
 import "package:yivi_core/src/screens/session/disclosure/flow_bar.dart";
+import "package:yivi_core/src/screens/session/layout/session_layout.dart";
 import "package:yivi_core/src/screens/session/models/disclosure_plan_view.dart";
 import "package:yivi_core/src/screens/session/requestor/party_hero.dart";
 import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
@@ -26,6 +26,7 @@ import "package:yivi_core/src/widgets/credential_card/card_attribute_list.dart";
 
 import "disclosure_fixtures.dart";
 import "support/devices.dart";
+import "support/session_card.dart";
 import "support/test_app.dart";
 
 const _id = 3;
@@ -142,25 +143,6 @@ Finder _inValues(String text) => find.descendant(
   of: find.byKey(DisclosureKeys.values),
   matching: find.text(text),
 );
-
-/// The content of the page's column: from its first child's top to its
-/// last child's bottom (the column itself fills the room between the bars).
-Rect _contentOf(WidgetTester tester) {
-  final box = find
-      .descendant(
-        of: find.byKey(DisclosureKeys.scrollView),
-        matching: find.byType(ConstrainedBox),
-      )
-      .first;
-  final column = find.descendant(of: box, matching: find.byType(Column)).first;
-  Rect? all;
-  tester.renderObject<RenderFlex>(column).visitChildren((child) {
-    final c = child as RenderBox;
-    final r = c.localToGlobal(Offset.zero) & c.size;
-    all = all == null ? r : all!.expandToInclude(r);
-  });
-  return all!;
-}
 
 /// The hero says [sentence] above [name], its heading.
 void _expectHero(WidgetTester tester, String sentence, String name) {
@@ -1178,76 +1160,99 @@ void main() {
       ("on a tablet sideways", ipadAirSideways),
       ("on a large tablet", ipadPro12),
     ]) {
-      testWidgets("$name: one column in the middle, close in the corner, the "
-          "button at the bottom", (tester) async {
+      testWidgets("$name: one card in the middle, close in the corner, the "
+          "button inside the card", (tester) async {
         await _pump(
           tester,
           disclosureSession(eenvoudig(), id: _id),
           size: size,
           inFlow: true,
         );
-        // Not split: no held column, who asks once, at the top of the list.
+        // Not split: no held column, who asks once, at the top of the card.
         expect(find.byKey(DisclosureKeys.panel), findsNothing);
         expect(find.byType(PartyHero), findsOneWidget);
 
-        // The content 520 wide in the middle of the window.
-        final content = _contentOf(tester);
-        expect(content.width, closeTo(520, 0.5));
-        expect(content.center.dx, closeTo(size.width / 2, 0.5));
+        // One card 560 wide in the middle of the window, the button at its
+        // foot; no flow bar at the bottom of the window.
+        final card = expectSessionCard(
+          tester,
+          size,
+          button: find.byKey(DisclosureKeys.button),
+        );
+        final content = sessionCardContent(card);
         final hero = tester.getRect(find.byType(PartyHero));
         final values = tester.getRect(find.byKey(DisclosureKeys.values));
-        expect(hero.top, closeTo(content.top, 0.5));
+        expect(hero.top, greaterThan(card.top));
         expect(values.left, closeTo(content.left, 0.5));
-        expect(values.width, closeTo(520, 0.5));
+        expect(values.width, closeTo(content.width, 0.5));
+        expect(
+          values.bottom,
+          lessThan(tester.getRect(find.byKey(DisclosureKeys.button)).top),
+        );
 
-        // The close button in the window's top right corner.
+        // The close button in the window's top right corner, outside the
+        // card.
         final close = tester.getRect(find.byKey(const Key("session_close")));
         expect(close.right, closeTo(size.width - 16, 1));
         expect(close.top, lessThan(16));
-        expect(close.left, greaterThan(content.right));
+        expect(close.left, greaterThan(card.right));
 
-        // The flow's bar at the bottom of the window, over its whole width;
-        // the button in it at most 360 wide, in the middle.
-        final bar = tester.getRect(find.byKey(const Key("flow_bar")));
-        expect(bar.bottom, size.height);
-        expect(bar.width, size.width);
-        final b = tester.getRect(find.byKey(DisclosureKeys.button));
-        expect(b.width, lessThanOrEqualTo(360.5));
-        expect(b.width, greaterThan(300));
-        expect(b.center.dx, closeTo(size.width / 2, 0.5));
-        expect(b.bottom, closeTo(size.height - 16, 1));
-        expect(b.top, greaterThanOrEqualTo(bar.top));
-
-        // Short: in the middle of the height, between the bars.
-        final top = tester.getRect(
-          find.ancestor(
-            of: find.byKey(const Key("session_close")),
-            matching: find.byType(YiviAppBar),
-          ),
-        );
-        expect(content.top - top.bottom, closeTo(bar.top - content.bottom, 4));
+        // Short: the party's name is not the bar's title; nothing scrolls.
+        expect(find.byType(PartyBarTitle), findsNothing);
         expect(_position(tester).maxScrollExtent, 0);
       });
     }
 
-    testWidgets("on a tablet sideways, higher than the room: it starts at "
-        "the top and scrolls", (tester) async {
+    testWidgets("on a tablet, short: the card its one size all the same, in "
+        "the middle of the room between the insets", (tester) async {
+      tester.view.padding = const FakeViewPadding(top: 24, bottom: 20);
+      await _pump(
+        tester,
+        disclosureSession(eenvoudig(), id: _id),
+        size: ipadAir,
+        inFlow: true,
+      );
+      final card = expectSessionCard(
+        tester,
+        ipadAir,
+        button: find.byKey(DisclosureKeys.button),
+      );
+      // One size whatever is in it: a long list has the same card.
+      expect(card.height, SessionCard.height);
+      // The card stands 8 under the bar (which is under the top inset) and
+      // at least 24 above the bottom; in the middle of that room.
+      final bar = tester.getRect(
+        find.ancestor(
+          of: find.byKey(const Key("session_close")),
+          matching: find.byType(YiviAppBar),
+        ),
+      );
+      expect(bar.top, 0);
+      expect(bar.bottom, greaterThan(24));
+      final top = bar.bottom + 8;
+      final bottom = ipadAir.height - 24;
+      expect(card.top - top, closeTo(bottom - card.bottom, 1));
+    });
+
+    testWidgets("on a tablet sideways, higher than the room: the card fills "
+        "the height and its list scrolls above the button", (tester) async {
       await _pump(
         tester,
         disclosureSession(drie(), id: _id),
         size: ipadAirSideways,
         inFlow: true,
       );
-      final content = _contentOf(tester);
-      final bar = tester.getRect(find.byKey(const Key("flow_bar")));
-      expect(content.height, greaterThan(bar.top - 52));
-      expect(content.width, closeTo(520, 0.5));
-      expect(content.center.dx, closeTo(ipadAirSideways.width / 2, 0.5));
-      // 16 under the close button's row, as on an upright phone.
-      final close = tester.getRect(find.byKey(const Key("session_close")));
-      expect(content.top, closeTo(close.bottom + 16, 1));
+      final card = expectSessionCard(
+        tester,
+        ipadAirSideways,
+        button: find.byKey(DisclosureKeys.button),
+      );
+      // As high as the page lets it be: not past the window's foot.
+      expect(card.height, greaterThan(ipadAirSideways.height / 2));
+      expect(card.bottom, lessThanOrEqualTo(ipadAirSideways.height - 24 + 0.5));
       expect(_position(tester).maxScrollExtent, greaterThan(0));
-      // The end scrolls clear of the button.
+      // The end scrolls clear of the button, which stays at the card's foot.
+      final button = tester.getRect(find.byKey(DisclosureKeys.button));
       await tester.drag(
         find.byKey(DisclosureKeys.scrollView),
         const Offset(0, -2000),
@@ -1255,8 +1260,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         tester.getRect(find.byKey(DisclosureKeys.pile)).bottom,
-        lessThanOrEqualTo(bar.top),
+        lessThanOrEqualTo(button.top),
       );
+      expect(tester.getRect(find.byKey(DisclosureKeys.button)), button);
     });
 
     for (final (name, size) in [
@@ -1275,10 +1281,8 @@ void main() {
         expect(wash.top, 0);
         expect(wash.left, 0);
         expect(wash.right, size.width);
-        // The content still 520 wide in the middle.
-        final content = _contentOf(tester);
-        expect(content.width, closeTo(520, 0.5));
-        expect(content.center.dx, closeTo(size.width / 2, 0.5));
+        // The card still 560 wide in the middle.
+        expectSessionCard(tester, size);
       });
     }
 

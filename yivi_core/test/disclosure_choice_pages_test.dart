@@ -1,6 +1,6 @@
 import "dart:async";
+import "dart:math" as math;
 
-import "package:flutter/rendering.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/models/session_state.dart";
@@ -12,6 +12,7 @@ import "package:yivi_core/src/screens/session/disclosure/disclosure_flow.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
 import "package:yivi_core/src/screens/session/disclosure/which_card_page.dart";
 import "package:yivi_core/src/screens/session/issue_flow/issue_sheet.dart";
+import "package:yivi_core/src/screens/session/layout/session_layout.dart";
 import "package:yivi_core/src/screens/session/models/disclosure_plan_view.dart";
 import "package:yivi_core/src/screens/session/requestor/party_hero.dart";
 import "package:yivi_core/src/widgets/bars/app_bar.dart";
@@ -21,6 +22,7 @@ import "package:yivi_core/src/widgets/flight/flight.dart";
 
 import "disclosure_fixtures.dart";
 import "support/devices.dart";
+import "support/session_card.dart";
 import "support/test_app.dart";
 
 const _id = 9;
@@ -72,28 +74,6 @@ Future<StreamController<SessionState>> _open(
   await tester.tap(find.byKey(Key(link)));
   if (settle) await tester.pumpAndSettle();
   return states;
-}
-
-/// The content of the choice page's column: from its first child's top to
-/// its last child's bottom (the column itself fills the room).
-Rect _contentOf(WidgetTester tester) {
-  final view = find
-      .descendant(
-        of: find.byKey(const Key("choice_page")),
-        matching: find.byType(SingleChildScrollView),
-      )
-      .first;
-  final box = find
-      .descendant(of: view, matching: find.byType(ConstrainedBox))
-      .first;
-  final column = find.descendant(of: box, matching: find.byType(Column)).first;
-  Rect? all;
-  tester.renderObject<RenderFlex>(column).visitChildren((child) {
-    final c = child as RenderBox;
-    final r = c.localToGlobal(Offset.zero) & c.size;
-    all = all == null ? r : all!.expandToInclude(r);
-  });
-  return all!;
 }
 
 Finder _row(String hash) => find.byKey(Key("which_card_row_$hash"));
@@ -556,16 +536,14 @@ void main() {
     ("on a tablet upright", ipadAir),
     ("on a tablet sideways", ipadAirSideways),
   ]) {
-    Finder bar() => find.byKey(const Key("flow_bar"));
     Rect barOf(WidgetTester tester) => tester.getRect(
       find.ancestor(of: _back, matching: find.byType(YiviAppBar)),
     );
 
-    /// The page as on an upright phone: no held column, the back arrow in
-    /// the window's corner, the content 520 wide in the middle with its
-    /// title centred, and the flow's button at the bottom, at most 360
-    /// wide in the middle.
-    void expectOneColumn(WidgetTester tester, String title) {
+    /// The page as one card: no held column, the back arrow in the
+    /// window's corner, one card 560 wide in the middle with its title
+    /// centred, and the page's button ([_choose]) at the card's foot.
+    Rect expectOneCard(WidgetTester tester, String title) {
       expect(find.byKey(DisclosureKeys.panel), findsNothing);
       expect(find.byType(PartyHero), findsNothing);
       final back = tester.getRect(_back);
@@ -573,50 +551,64 @@ void main() {
       expect(back.top, lessThan(16));
       expect(find.byKey(const Key("session_close")), findsNothing);
 
-      final content = _contentOf(tester);
-      expect(content.width, closeTo(520, 0.5));
-      expect(content.center.dx, closeTo(size.width / 2, 0.5));
+      expect(
+        find.descendant(
+          of: find.byKey(const Key("choice_page")),
+          matching: sessionCard,
+        ),
+        findsOneWidget,
+      );
+      final card = expectSessionCard(tester, size, button: _choose);
+      expect(back.right, lessThan(card.left));
       final t = find.descendant(
         of: find.byKey(const Key("choice_page")),
         matching: find.text(title),
       );
+      // The title in the card only, not in the bar.
+      expect(t, findsOneWidget);
       expect(tester.widget<Text>(t).textAlign, TextAlign.center);
       expect(tester.getRect(t).center.dx, closeTo(size.width / 2, 0.5));
-
-      final b = tester.getRect(_choose);
-      expect(find.descendant(of: bar(), matching: _choose), findsOneWidget);
-      expect(b.width, lessThanOrEqualTo(360.5));
-      expect(b.width, greaterThan(300));
-      expect(b.center.dx, closeTo(size.width / 2, 0.5));
-      expect(b.bottom, closeTo(size.height - 16, 1));
+      expect(tester.getRect(t).top, greaterThan(card.top));
+      expect(_barTitleShown(tester, title), isFalse);
+      return card;
     }
 
-    testWidgets("$name: a page of its own in the middle, the title centred, "
-        "its button the flow's at the bottom", (tester) async {
+    testWidgets("$name: a card of its own in the middle, the title centred, "
+        "its button inside the card", (tester) async {
       await _open(tester, keuze(), "change_pick_1", size: size);
-      expectOneColumn(tester, "Welk kaartje deel je?");
-      // Short: in the middle of the height, between the bars.
-      final content = _contentOf(tester);
-      expect(
-        content.top - barOf(tester).bottom,
-        closeTo(tester.getRect(bar()).top - content.bottom, 2),
-      );
-      final row = tester.getRect(_row("e-2"));
-      expect(row.left, closeTo(content.left, 0.5));
-      expect(row.width, closeTo(520, 0.5));
-    });
-
-    testWidgets("$name: higher than the room, it starts at the top and "
-        "scrolls; Kies applies", (tester) async {
-      await _open(tester, drie(), "change_pick_0", size: size);
-      expectOneColumn(tester, "Welk kaartje deel je?");
-      final content = _contentOf(tester);
+      final card = expectOneCard(tester, "Welk kaartje deel je?");
+      // Short: the card its one size all the same, in the middle of the
+      // room under the bar.
       final top = barOf(tester);
       expect(
-        content.height,
-        greaterThan(tester.getRect(bar()).top - top.bottom),
+        card.height,
+        closeTo(
+          math.min(SessionCard.height, size.height - 24 - (top.bottom + 8)),
+          1,
+        ),
       );
-      expect(content.top, closeTo(top.bottom + 16, 1));
+      expect(
+        card.top - (top.bottom + 8),
+        closeTo(size.height - 24 - card.bottom, 1),
+      );
+      final content = sessionCardContent(card);
+      final row = tester.getRect(_row("e-2"));
+      expect(row.left, closeTo(content.left, 0.5));
+      expect(row.width, closeTo(content.width, 0.5));
+      expect(row.bottom, lessThan(tester.getRect(_choose).top));
+    });
+
+    testWidgets("$name: higher than the card, the card keeps its size and "
+        "its list scrolls; Kies applies", (tester) async {
+      await _open(tester, drie(), "change_pick_0", size: size);
+      final card = expectOneCard(tester, "Welk kaartje deel je?");
+      final top = barOf(tester);
+      final room = size.height - 24 - (top.bottom + 8);
+      expect(card.height, closeTo(math.min(SessionCard.height, room), 1));
+      expect(
+        card.top - (top.bottom + 8),
+        closeTo(size.height - 24 - card.bottom, 1),
+      );
       expect(
         tester
             .state<ScrollableState>(
@@ -634,11 +626,10 @@ void main() {
       await _tap(tester, _choose);
       expect(_sheet, findsNothing);
       expect(find.text("5012345678"), findsOneWidget);
-      // Back on Kies wat je deelt: the button in the same place, its label
-      // the page's.
+      // Back on Kies wat je deelt: its own card, its own button.
       expect(_change, findsOneWidget);
       expect(
-        find.descendant(of: bar(), matching: find.text("Ga verder")),
+        find.descendant(of: sessionCard, matching: find.text("Ga verder")),
         findsOneWidget,
       );
     });

@@ -304,6 +304,21 @@ class YiviPalette {
     surface: dark.raised,
   );
 
+  /// [light] for the content of a white card on the page (a request on a
+  /// tablet, [YiviPaletteScope.onCard]): the card as [background], and
+  /// what is white on the page ([surface]) a soft fill on it.
+  static final lightOnCard = light._with(
+    background: light.surface,
+    surface: const Color(0xFFF1F6FA),
+  );
+
+  /// [dark] for the content of such a card: each level one step lighter.
+  static final darkOnCard = dark._with(
+    background: dark.surface,
+    surface: dark.tint,
+    tint: dark.raisedTint,
+  );
+
   /// This palette with the levels given changed; everything else the same.
   YiviPalette _with({
     Color? background,
@@ -426,8 +441,13 @@ class YiviPalette {
   /// sheet ([YiviPaletteScope]).
   static YiviPalette of(BuildContext context) {
     final brightness = Theme.of(context).brightness;
-    if (YiviPaletteScope.onSheetOf(context)) {
-      return brightness == Brightness.dark ? darkOnSheet : lightOnSheet;
+    final scope = context
+        .dependOnInheritedWidgetOfExactType<YiviPaletteScope>();
+    if (scope != null) {
+      final dark = brightness == Brightness.dark;
+      return scope.card
+          ? (dark ? darkOnCard : lightOnCard)
+          : (dark ? darkOnSheet : lightOnSheet);
     }
     return forBrightness(brightness);
   }
@@ -510,11 +530,21 @@ class YiviPalette {
 /// the sheet it lies on. In the light variant only [YiviPalette.tint]
 /// changes ([YiviPalette.lightOnSheet]).
 class YiviPaletteScope extends InheritedWidget {
-  const YiviPaletteScope.onSheet({super.key, required super.child});
+  const YiviPaletteScope.onSheet({super.key, required super.child})
+    : card = false;
 
-  static bool onSheetOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<YiviPaletteScope>() != null;
+  /// The content of a white card on the page ([YiviPalette.lightOnCard]).
+  const YiviPaletteScope.onCard({super.key, required super.child})
+    : card = true;
+
+  final bool card;
+
+  static bool onSheetOf(BuildContext context) {
+    final scope = context
+        .dependOnInheritedWidgetOfExactType<YiviPaletteScope>();
+    return scope != null && !scope.card;
+  }
 
   @override
-  bool updateShouldNotify(YiviPaletteScope oldWidget) => false;
+  bool updateShouldNotify(YiviPaletteScope oldWidget) => oldWidget.card != card;
 }
