@@ -131,7 +131,7 @@ class PartyPageFrame extends StatelessWidget {
         ),
       );
     }
-    if (useSessionSplit(context)) {
+    if (useRequestSplit(context)) {
       final panelContent = SessionPanelContent(
         key: contentKey,
         scrollKey: DisclosureKeys.scrollView,
@@ -172,6 +172,9 @@ class PartyPageFrame extends StatelessWidget {
       barTitle: PartyBarTitle(requestor: session.requestor),
       onDismiss: onDismiss,
       scrollsUnderBars: true,
+      // A tablet's one column: the wash over the whole width, the content
+      // in the middle of it ([requestPageSide]).
+      wide: useSessionColumn(context),
       bottomNavigationBar: bar,
       edgeColor: unknown ? YiviPalette.of(context).errorSurface : null,
       barTitleVisibility: scrolledPast,
@@ -189,12 +192,16 @@ class PartyPageFrame extends StatelessWidget {
                 controller: controller,
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: EdgeInsets.fromLTRB(
-                  YiviSpace.pageSide + insets.left,
+                  requestPageSide(context, insets.left),
                   PartyHero.top(insets),
-                  YiviSpace.pageSide + insets.right,
+                  requestPageSide(context, insets.right),
                   YiviSpace.pageSide + insets.bottom,
                 ),
                 child: Column(
+                  // A tablet's one column: in the middle of the height.
+                  mainAxisAlignment: useSessionColumn(context)
+                      ? MainAxisAlignment.center
+                      : MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     header,

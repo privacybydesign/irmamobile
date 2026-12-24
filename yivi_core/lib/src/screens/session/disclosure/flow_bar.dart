@@ -130,7 +130,10 @@ class _FlowBarHostState extends State<FlowBarHost> {
   /// page comes on top it switches in one frame, a hard cut: no fade of
   /// the old over the new (two labels on one button).
   Widget _content(BuildContext context, _FlowBarSlotState current) =>
-      KeyedSubtree(key: ObjectKey(current), child: current.widget.content);
+      KeyedSubtree(
+        key: ObjectKey(current),
+        child: _columnButton(context, current.widget.content),
+      );
 
   /// [bar] built again when the bar should change; nothing without a page
   /// that has a button.
@@ -150,7 +153,7 @@ class _FlowBarHostState extends State<FlowBarHost> {
       host: this,
       child: SheetsOverEverything(child: widget.builder(context, _observer)),
     );
-    if (!useSessionSplit(context)) {
+    if (!useRequestSplit(context)) {
       // At the bottom, over the pages, which keep its room free.
       return Stack(
         children: [
@@ -256,6 +259,18 @@ class _FlowBarHostState extends State<FlowBarHost> {
   static const double _reach = YiviSpace.pageSide;
 }
 
+/// A tablet's one column ([useSessionColumn]): the button
+/// [sessionColumnButtonWidth] wide in the middle, not as wide as the bar.
+Widget _columnButton(BuildContext context, Widget content) =>
+    useSessionColumn(context)
+    ? Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: sessionColumnButtonWidth),
+          child: content,
+        ),
+      )
+    : content;
+
 /// Keeps the flow's list of pages as its navigator changes it.
 class _Observer extends NavigatorObserver {
   final void Function(void Function(List<Route<dynamic>>)) changed;
@@ -305,7 +320,7 @@ abstract final class FlowBar {
   /// the held column.
   static bool held(BuildContext context) =>
       context.getInheritedWidgetOfExactType<_FlowBarScope>() != null &&
-      useSessionSplit(context);
+      useRequestSplit(context);
 
   /// Who asks ([top], the party's hero) for the held left column, from the
   /// flow's first page; [unknown]: nobody vouches for the party, and the
@@ -331,7 +346,11 @@ abstract final class FlowBar {
     bool panel = false,
   }) {
     final scope = context.getInheritedWidgetOfExactType<_FlowBarScope>();
-    if (scope == null) return panel ? content : ActionBar(actions: [content]);
+    if (scope == null) {
+      return panel
+          ? content
+          : ActionBar(actions: [_columnButton(context, content)]);
+    }
     return _FlowBarSlot(host: scope.host, content: content);
   }
 }
@@ -377,7 +396,7 @@ class _FlowBarSlotState extends State<_FlowBarSlot> {
   @override
   Widget build(BuildContext context) {
     // In the held left column: no room here.
-    if (useSessionSplit(context)) return const SizedBox.shrink();
+    if (useRequestSplit(context)) return const SizedBox.shrink();
     // The room the flow's bar takes at the bottom of the page (where the
     // page's own bar was, so the page scrolls as it did).
     return IgnorePointer(

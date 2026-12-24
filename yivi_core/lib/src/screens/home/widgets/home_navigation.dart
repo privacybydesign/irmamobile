@@ -23,6 +23,7 @@ import "home_tab.dart";
 import "open_qr_scanner.dart";
 import "tab_bar_layout.dart";
 
+part "home_capsule.dart";
 part "home_rail.dart";
 part "home_tab_bar.dart";
 
@@ -154,6 +155,9 @@ class HomeScanButton extends StatelessWidget {
 
   /// Loose in the corner beside the glass rail: as wide as the rail.
   static const double railFreeSize = HomeRail.width;
+
+  /// Loose in a tablet's bottom right corner, under the capsule's columns.
+  static const double cornerSize = 68;
 
   /// Beside a rail, this far from the window's bottom edge.
   static const double cornerGap = 16;

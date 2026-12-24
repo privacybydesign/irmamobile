@@ -57,6 +57,7 @@ class TwoPane extends StatelessWidget {
         stack: ColumnStackTab.of(context) ?? _ownStack,
         owner: detail?.key,
         listWidth: listColumnWidth(context, constraints.maxWidth),
+        holdList: isTabletWindow(context),
         // The pane covers the safe area on the right, not the list.
         list: MediaQuery.removePadding(
           context: context,
@@ -122,13 +123,13 @@ EdgeInsets paneInsetsOf(BuildContext context) => _PaneInsets.of(context);
 
 /// The list column's width beside the rail, in [available]: on a phone held
 /// sideways its content (the tabs keep 16 on either side) is 300 on an
-/// iPhone 17 Pro, between 260 and 320 on others; on a tablet 320 upright
+/// iPhone 17 Pro, between 260 and 320 on others; on a tablet 360 upright
 /// and 400 sideways.
 double listColumnWidth(BuildContext context, double available) {
   if (usePhoneLandscape(context)) {
     return ((available - 32) * 0.415).clamp(260, 320).roundToDouble() + 32;
   }
-  return isWiderThanHigh(context) ? 400 : 320;
+  return isWiderThanHigh(context) ? 400 : 360;
 }
 
 /// The most a detail column's content is wide on a tablet, in the middle
@@ -156,7 +157,11 @@ EdgeInsets _clear(BuildContext context, EdgeInsets base) {
     base.left,
     base.top + insets.top,
     math.max(base.right, insets.right),
-    base.bottom + insets.bottom,
+    // Under a tablet's capsule the Scan button is loose in the corner over
+    // the pane: its content ends clear of it (16 from the bottom, 68 high,
+    // 8 to spare).
+    (useHomeCapsule(context) ? math.max(base.bottom, 92.0) : base.bottom) +
+        insets.bottom,
   );
 }
 

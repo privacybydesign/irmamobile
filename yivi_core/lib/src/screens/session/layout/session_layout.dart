@@ -72,6 +72,36 @@ class SidewaysLayout extends StatelessWidget {
 bool useSessionSplit(BuildContext context) =>
     _useSessionColumns(context) || useSheetColumns(context);
 
+/// Whether a request (sharing, signing) is one column in the middle of the
+/// window: on a tablet, either way up, as iPadOS shows a task that takes
+/// the whole screen. The bar's buttons stay in the window's corners (close
+/// at the right, back at the left), the content is [sessionColumnWidth]
+/// wide and stands in the middle of the height, and the one button is
+/// pinned at the bottom, [sessionColumnButtonWidth] wide. Not in a sheet.
+bool useSessionColumn(BuildContext context) =>
+    isTabletWindow(context) && SheetWidthScope.of(context) == null;
+
+/// Whether a request's pages are split in two columns ([useSessionSplit]):
+/// on a phone held sideways. A tablet has one column ([useSessionColumn]).
+bool useRequestSplit(BuildContext context) =>
+    useSessionSplit(context) && !useSessionColumn(context);
+
+/// A request's one column on a tablet, and its button.
+const double sessionColumnWidth = 520;
+const double sessionColumnButtonWidth = 360;
+
+/// The side padding of a request's page content: [YiviSpace.pageSide]
+/// inside the safe area; on a tablet as much as leaves the content
+/// [sessionColumnWidth] wide in the middle.
+double requestPageSide(BuildContext context, double inset) {
+  final side = YiviSpace.pageSide + inset;
+  if (!useSessionColumn(context)) return side;
+  return math.max(
+    side,
+    (MediaQuery.sizeOf(context).width - sessionColumnWidth) / 2,
+  );
+}
+
 /// The left column of a split session screen ([SidewaysLayout.panel]): [top]
 /// (the title, who asks, the result's picture) scrolls if it doesn't fit;
 /// [action] (the button, with [above] it a reason) stays at the bottom, as

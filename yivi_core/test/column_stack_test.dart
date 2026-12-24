@@ -19,7 +19,9 @@ import "package:yivi_core/src/screens/data/card_transition/card_transition.dart"
 import "package:yivi_core/src/screens/data/credential_detail/credential_detail_screen.dart";
 import "package:yivi_core/src/screens/home/home_screen.dart";
 import "package:yivi_core/src/screens/home/pane_handoffs.dart";
+import "package:yivi_core/src/screens/home/widgets/home_navigation.dart";
 import "package:yivi_core/src/screens/home/widgets/home_tab.dart";
+import "package:yivi_core/src/screens/home/widgets/home_tab_top.dart";
 import "package:yivi_core/src/screens/more/widgets/tiles.dart";
 import "package:yivi_core/src/screens/need_help/help_problem.dart";
 import "package:yivi_core/src/screens/need_help/need_help_screen.dart";
@@ -27,7 +29,9 @@ import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
 import "package:yivi_core/src/screens/session/requestor/requestor_trust_page.dart";
 import "package:yivi_core/src/screens/settings/settings_screen.dart";
 import "package:yivi_core/src/widgets/credential_card/card_attribute_list.dart";
+import "package:yivi_core/src/widgets/input/search_input.dart";
 import "package:yivi_core/src/widgets/layout/column_page.dart";
+import "package:yivi_core/src/widgets/layout/column_stack.dart";
 import "package:yivi_core/src/widgets/layout/two_pane.dart";
 import "package:yivi_core/src/widgets/surfaces/list_row.dart";
 
@@ -82,10 +86,16 @@ final _shared = LogInfo(
   removalLog: null,
 );
 
-/// Every wide window: beside the rail always two columns.
-const _wide = [
+/// A phone held sideways: beside the rail always two columns, the list
+/// leaves as a page opens.
+const _phonesSideways = [
   ("phone sideways", iphone16ProSideways, iphoneSidewaysInsets),
   ("large phone sideways", iphone17ProMaxSideways, iphoneSidewaysInsets),
+];
+
+/// A tablet: under the capsule the list held at the left, one column at
+/// the right.
+const _tablets = [
   ("small tablet upright", ipadMini, FakeViewPadding.zero),
   ("tablet upright", ipadAir, FakeViewPadding.zero),
   ("tablet sideways", ipadAirSideways, FakeViewPadding.zero),
@@ -225,6 +235,11 @@ void main() {
   final issuerRow = find.byKey(const Key("session_requestor_info"));
   final trustPage = find.byKey(const Key("requestor_trust_page"));
   final back = find.byKey(const Key("column_stack_back"));
+  // The details kept while a page covers them on a tablet.
+  final detailKept = find.byKey(
+    const Key("credential_detail_pane_personal"),
+    skipOffstage: false,
+  );
 
   /// The column (a [ColumnPage]) [what] is in.
   Rect columnOf(WidgetTester tester, Finder what) {
@@ -240,6 +255,32 @@ void main() {
   Rect besideRail(WidgetTester tester) =>
       tester.getRect(find.byType(TwoPane).first);
 
+  /// The list's column in the open tab.
+  Rect listColumn(WidgetTester tester) => tester.getRect(
+    find
+        .descendant(
+          of: find.byType(ColumnStack),
+          matching: find.byKey(const ValueKey("list")),
+        )
+        .first,
+  );
+
+  /// The list's width beside the details in [area].
+  double listWidthIn(WidgetTester tester, Rect area) =>
+      listColumnWidth(tester.element(find.byType(TwoPane).first), area.width);
+
+  /// The back arrow at the top left of [column], in its bar under the
+  /// capsule.
+  void expectBackIn(WidgetTester tester, Rect column) {
+    expect(back, findsOneWidget);
+    final arrow = tester.getRect(back);
+    expect(arrow.left - column.left, inInclusiveRange(0, 12));
+    expect(
+      arrow.top - (column.top + HomeCapsule.zone),
+      inInclusiveRange(0, 24),
+    );
+  }
+
   Future<void> openIssuer(WidgetTester tester) async {
     await tester.ensureVisible(issuerRow);
     await tester.pumpAndSettle();
@@ -247,7 +288,67 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  for (final (name, view, insets) in _wide) {
+  for (final (name, view, insets) in _tablets) {
+    iosTest("$name: the list held at the left; the issuer over the whole "
+        "right side in the details' place, the back arrow in its own bar; "
+        "back to the details", (tester) async {
+      await pump(tester, view: view, insets: insets);
+      final area = besideRail(tester);
+      final listWidth = listWidthIn(tester, area);
+      expect(listWidth, view.width > view.height ? 400 : 360);
+      // The list at the window's left edge, at its own width.
+      expect(area.left, 0);
+      final list = listColumn(tester);
+      expect(list.left, 0);
+      expect(list.width, closeTo(listWidth, 0.5));
+      final before = columnOf(tester, detail);
+      expect(before.left, closeTo(listWidth, 0.5));
+      expect(before.right, closeTo(area.right, 0.5));
+
+      await openIssuer(tester);
+      expect(trustPage, findsOneWidget);
+      // No page of its own: the root navigator has only home.
+      expect(find.byType(RequestorTrustPage), findsOneWidget);
+      final page = columnOf(tester, trustPage);
+      expect(page.left, closeTo(listWidth, 0.5));
+      expect(page.right, closeTo(area.right, 0.5));
+      expect(page.width, closeTo(area.width - listWidth, 0.5));
+      // The list stays where it was, and can be used.
+      expect(listColumn(tester), list);
+      expect(
+        find.byKey(const Key("wallet_scroll")).hitTestable(),
+        findsWidgets,
+      );
+      // The details kept, out of sight.
+      expect(detail, findsNothing);
+      expect(detailKept, findsOneWidget);
+      // The back arrow at the top left of the page itself.
+      expectBackIn(tester, page);
+      expect(find.descendant(of: trustPage, matching: back), findsOneWidget);
+      // The issuer's row stays tinted.
+      expect(
+        tester
+            .widget<RequestorCard>(
+              find.descendant(
+                of: detailKept,
+                matching: find.byType(RequestorCard, skipOffstage: false),
+                skipOffstage: false,
+              ),
+            )
+            .selected,
+        isTrue,
+      );
+
+      await tester.tap(back);
+      await tester.pumpAndSettle();
+      expect(trustPage, findsNothing);
+      expect(back, findsNothing);
+      expect(columnOf(tester, detail), before);
+      expect(listColumn(tester), list);
+    });
+  }
+
+  for (final (name, view, insets) in _phonesSideways) {
     iosTest("$name: two columns; the issuer shifts them one to the left, "
         "both as wide, the back arrow at the left column's top left", (
       tester,
@@ -308,8 +409,9 @@ void main() {
     expect(scrollable().position.pixels, offset);
   });
 
-  iosTest("halfway the slide: the columns move, nothing fades", (tester) async {
-    await pump(tester, view: ipadAir, insets: FakeViewPadding.zero);
+  iosTest("phone sideways, halfway the slide: the columns move, nothing "
+      "fades", (tester) async {
+    await pump(tester);
     final area = besideRail(tester);
     await tester.ensureVisible(issuerRow);
     await tester.pumpAndSettle();
@@ -328,35 +430,90 @@ void main() {
     expect(columnOf(tester, detail).left, closeTo(area.left, 0.5));
   });
 
-  for (final (how, close) in <(String, Future<void> Function(WidgetTester))>[
-    ("the back arrow", (tester) => tester.tap(back)),
-    ("the issuer's row again", (tester) => tester.tap(issuerRow)),
-    (
-      "a swipe to the right",
-      (tester) async {
-        await tester.timedDrag(
-          find.byType(TwoPane).first,
-          const Offset(300, 0),
-          const Duration(milliseconds: 200),
-        );
-      },
-    ),
-    (
-      "the system's back",
-      (tester) async {
-        await tester.binding.handlePopRoute();
-      },
-    ),
-    (
-      "the Data tab again in the rail",
-      (tester) async {
-        await tester.tap(find.byKey(const Key("nav_button_data")));
-      },
-    ),
-  ]) {
-    iosTest("$how shifts the columns back", (tester) async {
-      await pump(tester, view: ipadAirSideways, insets: FakeViewPadding.zero);
+  iosTest("tablet, halfway the slide: the page comes in from the right "
+      "over the details, the list stays, nothing fades", (tester) async {
+    await pump(tester, view: ipadAir, insets: FakeViewPadding.zero);
+    final area = besideRail(tester);
+    final list = listColumn(tester);
+    await tester.ensureVisible(issuerRow);
+    await tester.pumpAndSettle();
+    final start = columnOf(tester, detail).left;
+    expect(start, closeTo(list.right, 0.5));
+    final side = area.right - start;
+    await tester.tap(issuerRow);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    // The details on their way out to the left, the page right behind
+    // them; the list where it was.
+    final mid = columnOf(tester, detail).left;
+    expect(mid, lessThan(start));
+    expect(mid, greaterThan(start - side));
+    final page = columnOf(tester, trustPage);
+    expect(page.left, greaterThan(start));
+    expect(page.left, lessThan(area.right));
+    expect(page.left, closeTo(mid + side, 0.5));
+    expect(page.width, closeTo(side, 0.5));
+    expect(listColumn(tester), list);
+    expect(
+      find.ancestor(of: trustPage, matching: find.byType(FadeTransition)),
+      findsNothing,
+    );
+    await tester.pumpAndSettle();
+    expect(columnOf(tester, trustPage).left, closeTo(start, 0.5));
+    expect(detail, findsNothing);
+    expect(listColumn(tester), list);
+  });
+
+  for (final (how, view, close)
+      in <(String, Size, Future<void> Function(WidgetTester))>[
+        (
+          "tablet: the back arrow",
+          ipadAirSideways,
+          (tester) => tester.tap(back),
+        ),
+        // On a tablet the details, and the row in them, are out of sight.
+        (
+          "phone sideways: the issuer's row again",
+          iphone16ProSideways,
+          (tester) => tester.tap(issuerRow),
+        ),
+        (
+          "tablet: a swipe to the right",
+          ipadAirSideways,
+          (tester) async {
+            await tester.timedDrag(
+              find.byType(TwoPane).first,
+              const Offset(300, 0),
+              const Duration(milliseconds: 200),
+            );
+          },
+        ),
+        (
+          "tablet: the system's back",
+          ipadAirSideways,
+          (tester) async {
+            await tester.binding.handlePopRoute();
+          },
+        ),
+        (
+          "tablet: the Data tab again in the capsule",
+          ipadAirSideways,
+          (tester) async {
+            await tester.tap(find.byKey(const Key("nav_button_data")));
+          },
+        ),
+      ]) {
+    iosTest("$how closes the page: the details back beside the list", (
+      tester,
+    ) async {
+      final tablet = view == ipadAirSideways;
+      await pump(
+        tester,
+        view: view,
+        insets: tablet ? FakeViewPadding.zero : iphoneSidewaysInsets,
+      );
       final area = besideRail(tester);
+      final list = listColumn(tester);
       await openIssuer(tester);
       expect(trustPage, findsOneWidget);
       await close(tester);
@@ -371,6 +528,8 @@ void main() {
       );
       final root = columnOf(tester, detail);
       expect(root.right, closeTo(area.right, 0.5));
+      expect(root.left, closeTo(list.right, 0.5));
+      expect(listColumn(tester), list);
       expect(
         find.byKey(const Key("wallet_scroll")).hitTestable(),
         findsWidgets,
@@ -378,9 +537,12 @@ void main() {
     });
   }
 
-  iosTest("a short slow swipe to the right: the page stays", (tester) async {
+  iosTest("tablet, a short slow swipe to the right: the page stays", (
+    tester,
+  ) async {
     await pump(tester, view: ipadAirSideways, insets: FakeViewPadding.zero);
     final area = besideRail(tester);
+    final listWidth = listWidthIn(tester, area);
     await openIssuer(tester);
     await tester.timedDrag(
       find.byType(TwoPane).first,
@@ -390,12 +552,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(trustPage, findsOneWidget);
     expect(back, findsOneWidget);
-    expect(columnOf(tester, detail).left, closeTo(area.left, 0.5));
+    expect(detail, findsNothing);
+    expect(columnOf(tester, trustPage).left, closeTo(listWidth, 0.5));
     expect(columnOf(tester, trustPage).right, closeTo(area.right, 0.5));
     // And it still closes after.
     await tester.tap(back);
     await tester.pumpAndSettle();
     expect(trustPage, findsNothing);
+  });
+
+  iosTest("tablet: a slow swipe back is measured against the right side's "
+      "width", (tester) async {
+    await pump(tester, view: ipadAirSideways, insets: FakeViewPadding.zero);
+    final side =
+        besideRail(tester).width - listWidthIn(tester, besideRail(tester));
+    expect(side, 780);
+    await openIssuer(tester);
+    // 45 % of the right side (more than half of half the window): it
+    // stays.
+    await tester.timedDrag(
+      find.byType(TwoPane).first,
+      Offset(side * 0.45, 0),
+      const Duration(seconds: 1),
+    );
+    await tester.pumpAndSettle();
+    expect(trustPage, findsOneWidget);
+    // 62 %: past the middle of the right side, it closes.
+    await tester.timedDrag(
+      find.byType(TwoPane).first,
+      Offset(side * 0.62, 0),
+      const Duration(seconds: 1),
+    );
+    await tester.pumpAndSettle();
+    expect(trustPage, findsNothing);
+    expect(detail, findsOneWidget);
   });
 
   iosTest("another tab and back keeps the page open", (tester) async {
@@ -410,9 +600,9 @@ void main() {
     expect(back, findsOneWidget);
   });
 
-  iosTest("technical details, then the card's activity: one page at a "
-      "time beside the details", (tester) async {
-    await pump(tester, view: ipadAir, insets: FakeViewPadding.zero);
+  iosTest("phone sideways: technical details, then the issuer: one page at "
+      "a time beside the details", (tester) async {
+    await pump(tester);
     final technical = find.byKey(const Key("credential_detail_technical"));
     await tester.ensureVisible(technical);
     await tester.pumpAndSettle();
@@ -436,11 +626,49 @@ void main() {
     );
   });
 
-  iosTest("an entry of the card's activity beside it; the entry's party "
-      "shifts once more: the entry left, the party right", (tester) async {
+  iosTest("tablet: technical details over the right side, the issuer's "
+      "row with the details out of sight; back to the details", (tester) async {
+    await pump(tester, view: ipadAir, insets: FakeViewPadding.zero);
+    final area = besideRail(tester);
+    final listWidth = listWidthIn(tester, area);
+    final technical = find.byKey(const Key("credential_detail_technical"));
+    await tester.ensureVisible(technical);
+    await tester.pumpAndSettle();
+    await tester.tap(technical);
+    await tester.pumpAndSettle();
+    final page = find.byKey(const Key("credential_technical_details_page"));
+    expect(page, findsOneWidget);
+    final column = columnOf(tester, page);
+    expect(column.left, closeTo(listWidth, 0.5));
+    expect(column.right, closeTo(area.right, 0.5));
+    expect(detail, findsNothing);
+    expect(issuerRow.hitTestable(), findsNothing);
+    expectBackIn(tester, column);
+    await tester.tap(back);
+    await tester.pumpAndSettle();
+    expect(page, findsNothing);
+    expect(columnOf(tester, detail).left, closeTo(listWidth, 0.5));
+    expect(
+      container(
+        tester,
+      ).read(columnStacksProvider.notifier).of(HomeTab.data).pages,
+      isEmpty,
+    );
+  });
+
+  iosTest("tablet, two pages deep: an entry of the card's activity, then "
+      "its party, each over the right side; back twice to the details", (
+    tester,
+  ) async {
     await pump(tester, view: ipadAirSideways, insets: FakeViewPadding.zero);
     await pumpRealAsync(tester, rounds: 6);
     await tester.pumpAndSettle();
+    final area = besideRail(tester);
+    final listWidth = listWidthIn(tester, area);
+    final list = listColumn(tester);
+    List<StackPage> pages() => container(
+      tester,
+    ).read(columnStacksProvider.notifier).of(HomeTab.data).pages;
     final row = find.byKey(const Key("card_activity_e1"));
     await tester.ensureVisible(row);
     await tester.pumpAndSettle();
@@ -448,46 +676,72 @@ void main() {
     await tester.pumpAndSettle();
     final entry = find.byKey(const Key("activity_detail_pane_e1"));
     expect(entry, findsOneWidget);
+    // The entry in the details' place, its row in them still tinted.
+    final first = columnOf(tester, entry);
+    expect(first.left, closeTo(listWidth, 0.5));
+    expect(first.right, closeTo(area.right, 0.5));
+    expect(detail, findsNothing);
     expect(
       tester
-          .widget<ActivityCard>(find.byKey(const Key("card_activity_e1")))
+          .widget<ActivityCard>(
+            find.byKey(const Key("card_activity_e1"), skipOffstage: false),
+          )
           .selected,
       isTrue,
     );
-    final area = besideRail(tester);
-    expect(columnOf(tester, entry).right, closeTo(area.right, 0.5));
+    expectBackIn(tester, first);
 
-    // The party, from the entry's top.
+    // The party, from the entry's top: in the entry's place in turn.
     await tester.tap(find.byKey(const Key("activity_hero_party")));
     await tester.pumpAndSettle();
     expect(trustPage, findsOneWidget);
-    expect(columnOf(tester, entry).left, closeTo(area.left, 0.5));
-    expect(columnOf(tester, trustPage).right, closeTo(area.right, 0.5));
-    expect(detail.hitTestable(), findsNothing);
+    final second = columnOf(tester, trustPage);
+    expect(second.left, closeTo(listWidth, 0.5));
+    expect(second.right, closeTo(area.right, 0.5));
+    // Only the last page in sight; the details and the entry kept.
+    expect(entry, findsNothing);
     expect(
-      container(
-        tester,
-      ).read(columnStacksProvider.notifier).of(HomeTab.data).pages,
-      hasLength(2),
+      find.byKey(const Key("activity_detail_pane_e1"), skipOffstage: false),
+      findsOneWidget,
     );
+    expect(detail, findsNothing);
+    expect(detailKept, findsOneWidget);
+    expect(listColumn(tester), list);
+    expect(pages(), hasLength(2));
+    expectBackIn(tester, second);
 
-    // Back: the card's details and the entry again.
+    // Back: the entry again, with its arrow.
     await tester.tap(back);
     await tester.pumpAndSettle();
     expect(trustPage, findsNothing);
-    expect(columnOf(tester, detail).left, closeTo(area.left, 0.5));
-    expect(columnOf(tester, entry).right, closeTo(area.right, 0.5));
+    expect(pages(), hasLength(1));
+    expect(columnOf(tester, entry), first);
+    expectBackIn(tester, first);
+
+    // Back again: the details, no arrow.
+    await tester.tap(back);
+    await tester.pumpAndSettle();
+    expect(entry, findsNothing);
+    expect(pages(), isEmpty);
+    expect(back, findsNothing);
+    expect(columnOf(tester, detail).left, closeTo(listWidth, 0.5));
+    expect(columnOf(tester, detail).right, closeTo(area.right, 0.5));
+    expect(listColumn(tester), list);
   });
 
-  iosTest("Activity: the party of the entry in the pane beside it", (
-    tester,
-  ) async {
+  iosTest("Activity on a tablet: the entry's party over the right side, "
+      "the log held at the left with the entry's row tinted", (tester) async {
     await pump(tester, view: ipadAir, insets: FakeViewPadding.zero);
     await tester.tap(find.byKey(const Key("nav_button_activity")));
     await pumpRealAsync(tester, rounds: 6);
     await tester.pumpAndSettle();
     final entry = find.byKey(const Key("activity_detail_pane_e1"));
     expect(entry, findsOneWidget);
+    final area = besideRail(tester);
+    final listWidth = listWidthIn(tester, area);
+    final list = listColumn(tester);
+    expect(list.left, 0);
+    expect(columnOf(tester, entry).left, closeTo(listWidth, 0.5));
     await tester.tap(
       find.descendant(
         of: entry,
@@ -495,10 +749,17 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final area = besideRail(tester);
     expect(trustPage, findsOneWidget);
-    expect(columnOf(tester, entry).left, closeTo(area.left, 0.5));
-    expect(columnOf(tester, trustPage).right, closeTo(area.right, 0.5));
+    final page = columnOf(tester, trustPage);
+    expect(page.left, closeTo(listWidth, 0.5));
+    expect(page.right, closeTo(area.right, 0.5));
+    expect(entry, findsNothing);
+    expectBackIn(tester, page);
+    // The log stays, the entry's row in it tinted.
+    expect(listColumn(tester), list);
+    final logRow = find.byType(ActivityCard).hitTestable();
+    expect(logRow, findsOneWidget);
+    expect(tester.widget<ActivityCard>(logRow).selected, isTrue);
     expect(
       container(
         tester,
@@ -512,6 +773,51 @@ void main() {
       ).read(columnStacksProvider.notifier).of(HomeTab.data).pages,
       isEmpty,
     );
+    await tester.tap(back);
+    await tester.pumpAndSettle();
+    expect(trustPage, findsNothing);
+    expect(columnOf(tester, entry).left, closeTo(listWidth, 0.5));
+  });
+
+  iosTest("tablet, Activity: the field always under the bar, the filter at "
+      "the bar's right, no title; focused it searches, Cancel beside it "
+      "and the filter gone", (tester) async {
+    await pump(tester, view: ipadAir, insets: FakeViewPadding.zero);
+    await tester.tap(find.byKey(const Key("nav_button_activity")));
+    await pumpRealAsync(tester, rounds: 6);
+    await tester.pumpAndSettle();
+    final list = listColumn(tester);
+    final field = find.byKey(const Key("activity_search_field"));
+    final filter = find.byKey(const Key("activity_filter_button"));
+    final cancel = find.byKey(const Key("activity_search_cancel"));
+    expect(find.byKey(const Key("column_bar_title")), findsNothing);
+    expect(find.byKey(const Key("activity_search_button")), findsNothing);
+    expect(field, findsOneWidget);
+    expect(cancel, findsNothing);
+    // The filter at the right of the bar, under the capsule.
+    final button = tester.getRect(filter);
+    expect(button.right, closeTo(list.right - 4, 1));
+    expect(button.top, greaterThanOrEqualTo(HomeCapsule.zone));
+    // The field under it, 16 from the column's sides.
+    final box = tester.getRect(
+      find.ancestor(of: field, matching: find.byType(SearchInput)).first,
+    );
+    expect(box.left, closeTo(list.left + 16, 0.5));
+    expect(box.right, closeTo(list.right - 16, 0.5));
+    expect(box.height, HomeTabSearchField.height);
+    expect(box.top, greaterThanOrEqualTo(button.bottom));
+
+    await tester.tap(field);
+    await tester.pumpAndSettle();
+    expect(cancel, findsOneWidget);
+    expect(tester.getRect(cancel).left, greaterThan(box.left));
+    expect(filter, findsNothing);
+    expect(field, findsOneWidget);
+    await tester.tap(cancel);
+    await tester.pumpAndSettle();
+    expect(cancel, findsNothing);
+    expect(filter, findsOneWidget);
+    expect(field, findsOneWidget);
   });
 
   iosTest("sideways to upright with the issuer open: the tab, no page", (
@@ -575,13 +881,58 @@ void main() {
     final helpPane = find.byKey(const Key("more_pane_need_help"));
     final languageRow = find.byKey(const Key("change_language_link"));
     final language = find.byKey(const Key("change_language_column"));
+    final settingsKept = find.byKey(
+      const Key("more_pane_settings"),
+      skipOffstage: false,
+    );
+    final helpKept = find.byKey(
+      const Key("more_pane_need_help"),
+      skipOffstage: false,
+    );
 
     Future<void> openMore(WidgetTester tester) async {
       await tester.tap(find.byKey(const Key("nav_button_more")));
       await tester.pumpAndSettle();
     }
 
-    for (final (name, view, insets) in _wide) {
+    for (final (name, view, insets) in _tablets) {
+      iosTest("$name: Taal over Instellingen at the right, the More list "
+          "held; back to Instellingen", (tester) async {
+        final router = await pump(tester, view: view, insets: insets);
+        final area = besideRail(tester);
+        await openMore(tester);
+        final listWidth = listWidthIn(tester, area);
+        final list = listColumn(tester);
+        expect(list.left, 0);
+        await tester.ensureVisible(languageRow);
+        await tester.pumpAndSettle();
+        final before = columnOf(tester, settingsPane);
+        await tester.tap(languageRow);
+        await tester.pumpAndSettle();
+        expect(router.state.uri.toString(), "/home");
+        expect(language, findsOneWidget);
+        final page = columnOf(tester, language);
+        expect(page.left, closeTo(listWidth, 0.5));
+        expect(page.right, closeTo(area.right, 0.5));
+        expect(settingsPane, findsNothing);
+        expect(settingsKept, findsOneWidget);
+        // The More list stays.
+        expect(listColumn(tester), list);
+        expect(
+          find.byKey(const Key("open_settings_screen_button")).hitTestable(),
+          findsOneWidget,
+        );
+        expectBackIn(tester, page);
+
+        await tester.tap(back);
+        await tester.pumpAndSettle();
+        expect(language, findsNothing);
+        expect(back, findsNothing);
+        expect(columnOf(tester, settingsPane), before);
+      });
+    }
+
+    for (final (name, view, insets) in _phonesSideways) {
       iosTest("$name: Taal beside Instellingen, the list gone; back to the "
           "list", (tester) async {
         final router = await pump(tester, view: view, insets: insets);
@@ -615,11 +966,13 @@ void main() {
       });
     }
 
-    iosTest("Hulp nodig?: an answer, then who helps further; the arrow "
-        "goes back one column, Opgelost to the first", (tester) async {
+    iosTest("tablet, Hulp nodig?: an answer, then who helps further, each "
+        "over the right side; the arrow goes back one page, Opgelost to "
+        "Hulp nodig?", (tester) async {
       await pump(tester, view: ipadAir, insets: FakeViewPadding.zero);
       final area = besideRail(tester);
       await openMore(tester);
+      final listWidth = listWidthIn(tester, area);
       await tester.tap(find.byKey(const Key("open_need_help_button")));
       await tester.pumpAndSettle();
       expect(helpPane, findsOneWidget);
@@ -631,7 +984,12 @@ void main() {
       await tester.pumpAndSettle();
       final answer = find.byKey(const Key("need_help_answer"));
       expect(answer, findsOneWidget);
-      expect(columnOf(tester, answer).right, closeTo(area.right, 0.5));
+      final first = columnOf(tester, answer);
+      expect(first.left, closeTo(listWidth, 0.5));
+      expect(first.right, closeTo(area.right, 0.5));
+      expect(helpPane, findsNothing);
+      expect(helpKept, findsOneWidget);
+      expectBackIn(tester, first);
 
       final notSolved = find.byKey(const Key("need_help_not_solved_button"));
       await tester.ensureVisible(notSolved);
@@ -640,16 +998,24 @@ void main() {
       await tester.pumpAndSettle();
       final yivi = find.byKey(const Key("need_help_yivi"));
       expect(yivi, findsOneWidget);
-      // The answer moved to the left, who helps on the right; Hulp nodig?
-      // is out of sight.
-      expect(columnOf(tester, answer).left, closeTo(area.left, 0.5));
-      expect(columnOf(tester, yivi).right, closeTo(area.right, 0.5));
+      // Who helps in the answer's place; the answer and Hulp nodig? out
+      // of sight, the More list still there.
+      final second = columnOf(tester, yivi);
+      expect(second.left, closeTo(listWidth, 0.5));
+      expect(second.right, closeTo(area.right, 0.5));
+      expect(answer, findsNothing);
       expect(pin.hitTestable(), findsNothing);
+      expect(
+        find.byKey(const Key("open_need_help_button")).hitTestable(),
+        findsOneWidget,
+      );
+      expectBackIn(tester, second);
 
       await tester.tap(back);
       await tester.pumpAndSettle();
       expect(yivi, findsNothing);
-      expect(columnOf(tester, answer).right, closeTo(area.right, 0.5));
+      expect(columnOf(tester, answer), first);
+      expectBackIn(tester, first);
 
       final solved = find.byKey(const Key("need_help_solved_button"));
       await tester.ensureVisible(solved);
@@ -658,6 +1024,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(answer, findsNothing);
       expect(helpPane, findsOneWidget);
+      expect(columnOf(tester, helpPane).left, closeTo(listWidth, 0.5));
       expect(back, findsNothing);
     });
 
@@ -727,8 +1094,8 @@ void main() {
       expect(back, findsOneWidget);
     });
 
-    iosTest("a help step opened on its route beside the rail lands in the "
-        "More tab's columns", (tester) async {
+    iosTest("tablet: a help step opened on its route lands in the More "
+        "tab's columns, over Hulp nodig?", (tester) async {
       final router = await pump(
         tester,
         view: ipadAir,
@@ -743,13 +1110,25 @@ void main() {
       await tester.pumpAndSettle();
       expect(router.state.uri.toString(), "/home");
       expect(container(tester).read(homeTabProvider), HomeTab.more);
-      expect(helpPane, findsOneWidget);
-      expect(find.byKey(const Key("need_help_answer")), findsOneWidget);
+      // The answer over the right side, Hulp nodig? kept under it.
+      final answer = find.byKey(const Key("need_help_answer"));
+      expect(answer, findsOneWidget);
+      final area = besideRail(tester);
+      final column = columnOf(tester, answer);
+      expect(column.left, closeTo(listWidthIn(tester, area), 0.5));
+      expect(column.right, closeTo(area.right, 0.5));
+      expect(helpPane, findsNothing);
+      expect(helpKept, findsOneWidget);
+      expectBackIn(tester, column);
       // The pin row tinted.
       final row = tester.widget<ListRow>(
         find.descendant(
-          of: find.byKey(Key("need_help_problem_${HelpProblems.pin.id}")),
-          matching: find.byType(ListRow),
+          of: find.byKey(
+            Key("need_help_problem_${HelpProblems.pin.id}"),
+            skipOffstage: false,
+          ),
+          matching: find.byType(ListRow, skipOffstage: false),
+          skipOffstage: false,
         ),
       );
       expect(row.selected, isTrue);

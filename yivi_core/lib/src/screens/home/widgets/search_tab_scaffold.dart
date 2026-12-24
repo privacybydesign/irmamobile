@@ -88,7 +88,15 @@ class SearchTabScaffold extends StatelessWidget {
 
   /// Where the narrow bar over the list ends, with [extras] high under it.
   static double edge(BuildContext context, {double extras = 0}) =>
-      MediaQuery.paddingOf(context).top + ColumnTitleBar.bottom + extras;
+      MediaQuery.paddingOf(context).top +
+      ColumnTitleBar.bottom +
+      (isTabletWindow(context) ? tabletFieldRow : 0) +
+      extras;
+
+  /// A tablet's list column has the search field itself under its bar's
+  /// buttons, always: the field ([HomeTabSearchField.height]) and 12 under
+  /// it.
+  static const double tabletFieldRow = HomeTabSearchField.height + 12;
 
   @override
   Widget build(BuildContext context) {
@@ -120,6 +128,47 @@ class SearchTabScaffold extends StatelessWidget {
       body = ColumnBarEdge(
         bar: ColumnTitleBar(title: title, actions: [?trailing]),
         child: list,
+      );
+    } else if (isTabletWindow(context)) {
+      // A tablet: the buttons at the bar's right (the tab's name is in the
+      // capsule), and under them the field itself, to type in at once;
+      // Cancel beside it while searching.
+      body = TwoPane(
+        list: ColumnBarEdge(
+          extra: tabletFieldRow + rowExtrasHeight,
+          bar: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // While searching the action beside the field takes over.
+              ColumnTitleBar(
+                title: title,
+                actions: [?leading, if (!searching) ?trailing],
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      height: HomeTabSearchField.height,
+                      child: Row(
+                        spacing: YiviSpace.x4,
+                        children: [
+                          Expanded(child: field(HomeTabSearchField.height)),
+                          if (searching) barAction,
+                        ],
+                      ),
+                    ),
+                    ...rowExtras,
+                  ],
+                ),
+              ),
+            ],
+          ),
+          child: list,
+        ),
+        detail: detail,
+        placeholder: placeholder,
       );
     } else {
       final bar = searching

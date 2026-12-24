@@ -2,6 +2,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
+import "../../util/adaptive_layout.dart";
 import "../sheet/sheet_metrics.dart";
 import "icon_square.dart";
 import "row_highlight.dart";
@@ -192,7 +193,7 @@ class ListRow extends StatelessWidget {
             selected &&
                 trailingWidget == null &&
                 trailing == RowTrailing.chevron
-            ? palette.tint
+            ? pickedRowFill(context)
             : Colors.transparent,
         child: IgnorePointer(
           ignoring: !enabled,

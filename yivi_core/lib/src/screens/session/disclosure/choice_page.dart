@@ -126,6 +126,10 @@ class _ChoicePageFrameState extends State<ChoicePageFrame>
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
+    // A tablet's one column: the title in the middle, as who asks is on
+    // the overview, and the page in the middle of the height.
+    final centred = useSessionColumn(context);
+    final align = centred ? TextAlign.center : TextAlign.start;
     final lead = widget.lead;
     final note = widget.note;
     final titleBlock = <Widget>[
@@ -136,6 +140,7 @@ class _ChoicePageFrameState extends State<ChoicePageFrame>
           child: Text(
             context.tr(widget.titleKey),
             key: headerKey,
+            textAlign: align,
             style: palette.titleStep,
           ),
         ),
@@ -150,6 +155,7 @@ class _ChoicePageFrameState extends State<ChoicePageFrame>
           ),
           child: Text(
             lead,
+            textAlign: align,
             style: palette.paragraph.copyWith(
               height: 21 / 15,
               color: palette.text,
@@ -164,7 +170,7 @@ class _ChoicePageFrameState extends State<ChoicePageFrame>
             YiviSpace.x4,
             0,
           ),
-          child: note,
+          child: centred ? Center(child: note) : note,
         ),
     ];
     final b = widget.button;
@@ -174,7 +180,7 @@ class _ChoicePageFrameState extends State<ChoicePageFrame>
     );
     final back = YiviBackButton(key: widget.backKey, onTap: widget.onBack);
 
-    if (useSessionSplit(context) && !FlowBar.held(context)) {
+    if (useRequestSplit(context) && !FlowBar.held(context)) {
       return SessionScaffold(
         wide: true,
         scrollsUnderBars: true,
@@ -218,6 +224,9 @@ class _ChoicePageFrameState extends State<ChoicePageFrame>
                 YiviSpace.pageSide + insets.bottom,
               ),
               child: Column(
+                mainAxisAlignment: centred
+                    ? MainAxisAlignment.center
+                    : MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ...titleBlock,

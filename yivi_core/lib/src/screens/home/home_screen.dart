@@ -107,7 +107,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: Scaffold(
               backgroundColor: palette.background,
               resizeToAvoidBottomInset: false,
-              body: useHomePanes(context)
+              body: useHomeCapsule(context)
+                  ? _withCapsule(context, tabState)
+                  : useHomePanes(context)
                   ? _withRail(context, tabState)
                   : _withTabBar(context, tabState),
             ),
@@ -196,7 +198,50 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     },
   );
 
-  /// Every wide screen (a phone held sideways, a tablet either way up): a
+  /// A tablet, either way up, on iOS: the tabs by name in a capsule of
+  /// glass at the top, in the middle, always there; under it the tab (its
+  /// list held at the left, the picked item's details and the pages opened
+  /// from them at the right). The Scan button loose in the bottom right
+  /// corner. The tab lays itself out as if the status bar ended under the
+  /// capsule, and keeps clear of the Scan button at its bottom.
+  Widget _withCapsule(BuildContext context, HomeTab tab) {
+    final palette = YiviPalette.of(context);
+    final media = MediaQuery.of(context);
+    final padding = media.padding;
+    final top = padding.top + HomeCapsule.zone;
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: MediaQuery(
+            data: media.copyWith(
+              padding: padding.copyWith(top: top),
+              viewPadding: media.viewPadding.copyWith(top: top),
+            ),
+            child: _tab(tab),
+          ),
+        ),
+        Positioned(
+          top: padding.top + HomeCapsule.gap,
+          left: 0,
+          right: 0,
+          child: Center(
+            child: HomeCapsule(selectedTab: tab, onChangeTab: _changeTab),
+          ),
+        ),
+        Positioned(
+          right: padding.right + HomeScanButton.cornerGap,
+          bottom: HomeScanButton.cornerGap,
+          child: HomeScanButton(
+            size: HomeScanButton.cornerSize,
+            pressScale: HomeScanButton.barPressScale,
+            shadows: [YiviEdges.floatingShadow(palette)],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// A phone held sideways (and a tablet on Android): a
   /// rail on the left instead of the tab bar, with the tab (a list and the
   /// picked item's details) beside it. On iOS the rail is glass, centred
   /// top to bottom, the Scan button loose in the corner below it and a line

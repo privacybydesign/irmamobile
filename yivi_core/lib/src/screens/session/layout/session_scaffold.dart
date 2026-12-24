@@ -2,8 +2,10 @@ import "package:flutter/foundation.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../theme/yivi_palette.dart";
+import "../../../theme/yivi_space.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/buttons/close_button.dart";
+import "session_layout.dart";
 
 class SessionScaffold extends StatelessWidget {
   final Widget? body, bottomNavigationBar;
@@ -103,11 +105,16 @@ class SessionScaffold extends StatelessWidget {
   Widget _keepClear(Widget body) =>
       scrollsUnderBars ? body : SafeArea(child: body);
 
-  /// Keeps the session content in a readable column on tablets.
+  /// Keeps the session content in a readable column on tablets: a
+  /// request's one column there ([useSessionColumn]), with the page's own
+  /// side padding around it.
   static Widget _centred(Widget child) => LayoutBuilder(
     builder: (context, constraints) {
+      final most = useSessionColumn(context)
+          ? sessionColumnWidth + 2 * YiviSpace.pageSide
+          : _maxContentWidth;
       final side = constraints.maxWidth.isFinite
-          ? ((constraints.maxWidth - _maxContentWidth) / 2).clamp(0.0, 1e9)
+          ? ((constraints.maxWidth - most) / 2).clamp(0.0, 1e9)
           : 0.0;
       return Padding(
         padding: EdgeInsets.symmetric(horizontal: side),

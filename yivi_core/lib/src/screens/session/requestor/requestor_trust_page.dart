@@ -13,6 +13,7 @@ import "../../../util/string.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/layout/column_page.dart";
 import "../../../widgets/layout/column_stack.dart";
+import "../../../widgets/layout/fill_scroll_view.dart";
 import "../../../widgets/sheet/sheet.dart";
 import "../../../widgets/sheet/sheet_layout.dart";
 import "../../../widgets/surfaces/about_row.dart";
@@ -170,9 +171,7 @@ class RequestorTrustPage extends StatelessWidget {
       requestor: requestor,
       issuer: issuer,
       past: past,
-      split: inSheet
-          ? useSheetColumns(context)
-          : column || useSessionSplit(context),
+      split: inSheet ? useSheetColumns(context) : column || _split(context),
       onDontShare: onDontShare,
       logoHeroTag: logoHeroTag,
       onTechnicalDetails: inSheet || groups == null
@@ -197,7 +196,7 @@ class RequestorTrustPage extends StatelessWidget {
 
   Widget _pushed(BuildContext context, List<Widget> who, List<Widget> facts) {
     const back = YiviBackButton(key: Key("trust_page_back"));
-    return useSessionSplit(context)
+    return _split(context)
         ? SessionScaffold(
             wide: true,
             scrollsUnderBars: true,
@@ -220,7 +219,7 @@ class RequestorTrustPage extends StatelessWidget {
             body: Builder(
               builder: (context) {
                 final insets = MediaQuery.paddingOf(context);
-                return SingleChildScrollView(
+                return FillScrollView(
                   padding: EdgeInsets.fromLTRB(
                     YiviSpace.x16 + insets.left,
                     YiviSpace.x4 + insets.top,
@@ -228,6 +227,10 @@ class RequestorTrustPage extends StatelessWidget {
                     YiviSpace.x24 + insets.bottom,
                   ),
                   child: Column(
+                    // A tablet's one column: in the middle of the height.
+                    mainAxisAlignment: useSessionColumn(context)
+                        ? MainAxisAlignment.center
+                        : MainAxisAlignment.start,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [...who, ...facts],
                   ),
@@ -236,6 +239,11 @@ class RequestorTrustPage extends StatelessWidget {
             ),
           );
   }
+
+  /// Whether the pushed page is two columns: who it is at the left, the
+  /// facts at the right. Not on a tablet, where a request is one column.
+  bool _split(BuildContext context) =>
+      useSessionSplit(context) && !useSessionColumn(context);
 
   /// A column of a home tab ([homeColumn]).
   Widget _inColumn(BuildContext context, List<TechGroup>? groups) {

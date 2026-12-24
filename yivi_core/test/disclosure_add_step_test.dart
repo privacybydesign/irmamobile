@@ -1,5 +1,6 @@
 import "dart:async";
 
+import "package:flutter/rendering.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/models/credential.dart";
@@ -12,6 +13,7 @@ import "package:yivi_core/src/screens/session/disclosure/disclosure_flow.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
 import "package:yivi_core/src/screens/session/models/disclosure_plan_view.dart";
 import "package:yivi_core/src/screens/session/requestor/party_hero.dart";
+import "package:yivi_core/src/widgets/bars/app_bar.dart";
 import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
 import "package:yivi_core/src/widgets/credential_card/credential_type_thumbnail.dart";
@@ -75,6 +77,25 @@ Future<_Run> _pump(
   );
   await tester.pumpAndSettle();
   return run;
+}
+
+/// The content of the page's column: from its first child's top to its
+/// last child's bottom (the column itself fills the room between the bars).
+Rect _contentOf(WidgetTester tester) {
+  final box = find
+      .descendant(
+        of: find.byKey(DisclosureKeys.scrollView),
+        matching: find.byType(ConstrainedBox),
+      )
+      .first;
+  final column = find.descendant(of: box, matching: find.byType(Column)).first;
+  Rect? all;
+  tester.renderObject<RenderFlex>(column).visitChildren((child) {
+    final c = child as RenderBox;
+    final r = c.localToGlobal(Offset.zero) & c.size;
+    all = all == null ? r : all!.expandToInclude(r);
+  });
+  return all!;
 }
 
 Finder _row(int i) => find.byKey(Key("add_step_row_$i"));
@@ -756,40 +777,82 @@ void main() {
     });
   });
 
-  for (final (name, size, tablet) in [
-    ("held sideways", iphone16ProSideways, false),
-    ("on a tablet upright", ipadAir, true),
-    ("on a tablet sideways", ipadAirSideways, true),
-    ("on a large tablet", ipadPro12, true),
+  testWidgets("held sideways: who asks and the button in the panel, the rows "
+      "beside", (tester) async {
+    await _pump(
+      tester,
+      disclosureSession(gemeente(), id: _id),
+      size: iphone16ProSideways,
+    );
+    final panel = find.byKey(DisclosureKeys.panel);
+    expect(panel, findsOneWidget);
+    // In the held left column: the flow's button, which stays there
+    // while pages change.
+    final p = tester.getRect(panel);
+    final b = tester.getRect(find.byKey(DisclosureKeys.next));
+    expect(b.left, greaterThanOrEqualTo(p.left - 1));
+    expect(b.right, lessThanOrEqualTo(p.right + 1));
+    final hero = find.descendant(of: panel, matching: find.byType(PartyHero));
+    expect(hero, findsOneWidget);
+    // At the foot of the column: above its bottom inset (16 here).
+    expect(b.bottom, closeTo(p.bottom - 16, 1));
+    expect(
+      find.descendant(of: panel, matching: find.text(_heading)),
+      findsOneWidget,
+    );
+    expect(
+      tester.getTopLeft(_row(0)).dx,
+      greaterThan(tester.getTopRight(panel).dx),
+    );
+  });
+
+  for (final (name, size) in [
+    ("on a tablet upright", ipadAir),
+    ("on a tablet sideways", ipadAirSideways),
+    ("on a large tablet", ipadPro12),
   ]) {
-    testWidgets("$name: who asks and the button in the panel, the rows "
-        "beside", (tester) async {
+    testWidgets("$name: who asks, the rows and the button in one column in "
+        "the middle", (tester) async {
       await _pump(tester, disclosureSession(gemeente(), id: _id), size: size);
-      final panel = find.byKey(DisclosureKeys.panel);
-      expect(panel, findsOneWidget);
-      // In the held left column: the flow's button, which stays there
-      // while pages change.
-      final p = tester.getRect(panel);
+      expect(find.byKey(DisclosureKeys.panel), findsNothing);
+      expect(find.byType(PartyHero), findsOneWidget);
+      expect(find.text(_heading), findsOneWidget);
+
+      // Who asks at the top of the content, the rows under it: 520 wide in
+      // the middle of the window.
+      final content = _contentOf(tester);
+      expect(content.width, closeTo(520, 0.5));
+      expect(content.center.dx, closeTo(size.width / 2, 0.5));
+      final hero = tester.getRect(find.byType(PartyHero));
+      expect(hero.top, closeTo(content.top, 0.5));
+      final row = tester.getRect(_row(0));
+      expect(row.top, greaterThan(hero.bottom));
+      expect(row.left, closeTo(content.left, 0.5));
+      expect(row.width, closeTo(520, 0.5));
+
+      // Close in the window's top right corner.
+      final close = tester.getRect(find.byKey(const Key("session_close")));
+      expect(close.right, closeTo(size.width - 16, 1));
+      expect(close.top, lessThan(16));
+
+      // The flow's button at the bottom of the window, at most 360 wide,
+      // in the middle.
+      final bar = tester.getRect(find.byKey(const Key("flow_bar")));
+      expect(bar.bottom, size.height);
       final b = tester.getRect(find.byKey(DisclosureKeys.next));
-      expect(b.left, greaterThanOrEqualTo(p.left - 1));
-      expect(b.right, lessThanOrEqualTo(p.right + 1));
-      final hero = find.descendant(of: panel, matching: find.byType(PartyHero));
-      expect(hero, findsOneWidget);
-      if (tablet) {
-        // Right under who asks.
-        expect(b.top - tester.getRect(hero).bottom, closeTo(32, 1));
-      } else {
-        // At the foot of the column: above its bottom inset (16 here).
-        expect(b.bottom, closeTo(p.bottom - 16, 1));
-      }
-      expect(
-        find.descendant(of: panel, matching: find.text(_heading)),
-        findsOneWidget,
+      expect(b.width, lessThanOrEqualTo(360.5));
+      expect(b.width, greaterThan(300));
+      expect(b.center.dx, closeTo(size.width / 2, 0.5));
+      expect(b.bottom, closeTo(size.height - 16, 1));
+
+      // In the middle of the height, between the bars.
+      final top = tester.getRect(
+        find.ancestor(
+          of: find.byKey(const Key("session_close")),
+          matching: find.byType(YiviAppBar),
+        ),
       );
-      expect(
-        tester.getTopLeft(_row(0)).dx,
-        greaterThan(tester.getTopRight(panel).dx),
-      );
+      expect(content.top - top.bottom, closeTo(bar.top - content.bottom, 4));
     });
   }
 }

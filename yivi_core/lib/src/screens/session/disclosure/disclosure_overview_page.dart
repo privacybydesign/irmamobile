@@ -138,7 +138,7 @@ class _DisclosureOverviewPageState extends ConsumerState<DisclosureOverviewPage>
     // The warning before sharing is about data: sharing nothing needs none
     // (the wash still says who this is).
     final risky = unknown && cards.isNotEmpty;
-    final split = useSessionSplit(context);
+    final split = useRequestSplit(context);
     if (!split) afterFrame(checkHeader);
 
     void openTrust() => openPartyPage(

@@ -45,6 +45,10 @@ class ColumnStack extends ConsumerStatefulWidget {
   final double listWidth;
   final Widget detail;
 
+  /// A tablet: the list stays where it is, and a further page opens in the
+  /// detail's place, over the whole right side, with the back arrow there.
+  final bool holdList;
+
   /// The detail and every page in their column: [insets] the system's
   /// insets over it, [width] its width.
   final Widget Function(
@@ -62,6 +66,7 @@ class ColumnStack extends ConsumerStatefulWidget {
     required this.list,
     required this.listWidth,
     required this.detail,
+    this.holdList = false,
     required this.frame,
   });
 
@@ -85,16 +90,28 @@ class StackColumn {
   /// What opened the page to this column's right, if one is open.
   final Object? openSource;
 
+  /// Whether the list is held ([ColumnStack.holdList]): this column then
+  /// fills the right side alone, and has the back arrow when it is a page.
+  final bool heldList;
+
   const StackColumn._(
     this._stacks,
     this._stack,
     this._owner,
     this.level,
     this.openSource,
+    this.heldList,
   );
 
   /// Whether a page is open to this column's right: it has the back arrow.
   bool get hasPageRight => openSource != null;
+
+  /// Whether this column has the back arrow: the left of two with a page
+  /// open to its right, or, beside a held list, any page.
+  bool get hasBack => heldList ? level > 0 : hasPageRight;
+
+  /// One page back from this column's arrow.
+  void goBack() => heldList ? _stacks.popTo(_stack, level - 1) : back();
 
   /// Whether the page [source] opened is the one to this column's right:
   /// its row stays tinted.
@@ -122,10 +139,11 @@ class StackColumn {
       other._stack == _stack &&
       other._owner == _owner &&
       other.level == level &&
-      other.openSource == openSource;
+      other.openSource == openSource &&
+      other.heldList == heldList;
 
   @override
-  int get hashCode => Object.hash(_stack, _owner, level, openSource);
+  int get hashCode => Object.hash(_stack, _owner, level, openSource, heldList);
 }
 
 class _ColumnPlace extends InheritedWidget {
@@ -141,10 +159,10 @@ class _ColumnPlace extends InheritedWidget {
 /// to its right; null elsewhere. [ColumnPage] puts it in its bar.
 Widget? columnStackBack(BuildContext context) {
   final column = ColumnStack.maybeOf(context);
-  if (column == null || !column.hasPageRight) return null;
+  if (column == null || !column.hasBack) return null;
   return KeyedSubtree(
     key: const Key("column_stack_back"),
-    child: YiviBackButton(onTap: column.back),
+    child: YiviBackButton(onTap: column.goBack),
   );
 }
 
@@ -329,6 +347,12 @@ class _ColumnStackState extends ConsumerState<ColumnStack>
   (double, double) _place(int c, int depth, double width) {
     final half = width / 2;
     final list = widget.listWidth;
+    if (widget.holdList) {
+      // The list stays; the right side shows one column, the last.
+      final right = width - list;
+      if (c == 0) return (0, list);
+      return (list + (c - 1 - depth) * right, right);
+    }
     if (depth == 0) {
       return switch (c) {
         0 => (0, list),
@@ -351,6 +375,7 @@ class _ColumnStackState extends ConsumerState<ColumnStack>
       widget.owner,
       level,
       level < open.length ? open[level].source : null,
+      widget.holdList,
     );
     // Built once per change, not per frame of a move.
     final pages = [
@@ -368,7 +393,7 @@ class _ColumnStackState extends ConsumerState<ColumnStack>
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        _half = width / 2;
+        _half = widget.holdList ? width - widget.listWidth : width / 2;
         final stack = AnimatedBuilder(
           animation: _controller,
           builder: (context, _) {
@@ -386,7 +411,9 @@ class _ColumnStackState extends ConsumerState<ColumnStack>
 
             Widget positioned(int c, Key key, Widget child) {
               final (left, w) = place(c);
-              final inSight = left < width - 0.5 && left + w > 0.5;
+              // Beside a held list a column is out of sight left of it.
+              final from = widget.holdList && c > 0 ? widget.listWidth : 0.0;
+              final inSight = left < width - 0.5 && left + w > from + 0.5;
               return Positioned(
                 key: key,
                 left: left,
@@ -419,13 +446,26 @@ class _ColumnStackState extends ConsumerState<ColumnStack>
               );
             }
 
+            final columns = [
+              framed(1, const ValueKey("detail"), detail),
+              for (final (i, page) in pages.indexed)
+                framed(i + 2, page.key!, page),
+            ];
             return Stack(
               clipBehavior: Clip.hardEdge,
               children: [
                 positioned(0, const ValueKey("list"), widget.list),
-                framed(1, const ValueKey("detail"), detail),
-                for (final (i, page) in pages.indexed)
-                  framed(i + 2, page.key!, page),
+                if (widget.holdList)
+                  // The columns slide in the right side only, never over
+                  // the list.
+                  Positioned.fill(
+                    child: ClipRect(
+                      clipper: _RightOf(widget.listWidth),
+                      child: Stack(children: columns),
+                    ),
+                  )
+                else
+                  ...columns,
               ],
             );
           },
@@ -448,4 +488,17 @@ class _ColumnStackState extends ConsumerState<ColumnStack>
       },
     );
   }
+}
+
+/// What is right of [left].
+class _RightOf extends CustomClipper<Rect> {
+  final double left;
+
+  const _RightOf(this.left);
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(left, 0, size.width, size.height);
+
+  @override
+  bool shouldReclip(_RightOf old) => old.left != left;
 }

@@ -1,5 +1,7 @@
 import "package:material_ui/material_ui.dart";
 
+import "../theme/yivi_palette.dart";
+
 /// Maximum width of the content column on phones in landscape and on
 /// tablets in portrait or split view.
 const double mediumContentMaxWidth = 640;
@@ -107,3 +109,19 @@ bool useSheetColumns(BuildContext context) {
 /// The home tabs as a list with the picked item's details beside it: on a
 /// tablet either way up, and on a phone held sideways.
 bool useHomePanes(BuildContext context) => isWideWindow(context);
+
+/// The fill of the row picked in a list beside its details: on a tablet,
+/// where the list stays while pages open at the right, the rose of a
+/// picked activity; elsewhere the tint.
+Color pickedRowFill(BuildContext context) {
+  final palette = YiviPalette.of(context);
+  return isTabletWindow(context)
+      ? palette.primary.withValues(alpha: palette.isDark ? 0.22 : 0.12)
+      : palette.tint;
+}
+
+/// The home tabs under a capsule of glass at the top of the window, the
+/// list held at the left: a tablet on iOS. On Android a tablet keeps the
+/// docked rail.
+bool useHomeCapsule(BuildContext context) =>
+    isTabletWindow(context) && isIOSTheme(context);

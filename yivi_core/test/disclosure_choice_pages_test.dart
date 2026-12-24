@@ -1,5 +1,6 @@
 import "dart:async";
 
+import "package:flutter/rendering.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/models/session_state.dart";
@@ -13,6 +14,7 @@ import "package:yivi_core/src/screens/session/disclosure/which_card_page.dart";
 import "package:yivi_core/src/screens/session/issue_flow/issue_sheet.dart";
 import "package:yivi_core/src/screens/session/models/disclosure_plan_view.dart";
 import "package:yivi_core/src/screens/session/requestor/party_hero.dart";
+import "package:yivi_core/src/widgets/bars/app_bar.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
 import "package:yivi_core/src/widgets/credential_card/card_tile.dart";
 import "package:yivi_core/src/widgets/flight/flight.dart";
@@ -70,6 +72,28 @@ Future<StreamController<SessionState>> _open(
   await tester.tap(find.byKey(Key(link)));
   if (settle) await tester.pumpAndSettle();
   return states;
+}
+
+/// The content of the choice page's column: from its first child's top to
+/// its last child's bottom (the column itself fills the room).
+Rect _contentOf(WidgetTester tester) {
+  final view = find
+      .descendant(
+        of: find.byKey(const Key("choice_page")),
+        matching: find.byType(SingleChildScrollView),
+      )
+      .first;
+  final box = find
+      .descendant(of: view, matching: find.byType(ConstrainedBox))
+      .first;
+  final column = find.descendant(of: box, matching: find.byType(Column)).first;
+  Rect? all;
+  tester.renderObject<RenderFlex>(column).visitChildren((child) {
+    final c = child as RenderBox;
+    final r = c.localToGlobal(Offset.zero) & c.size;
+    all = all == null ? r : all!.expandToInclude(r);
+  });
+  return all!;
 }
 
 Finder _row(String hash) => find.byKey(Key("which_card_row_$hash"));
@@ -495,46 +519,128 @@ void main() {
     });
   });
 
-  for (final (name, size, tablet) in [
-    ("held sideways", iphone16ProSideways, false),
-    ("on a tablet upright", ipadAir, true),
-    ("on a tablet sideways", ipadAirSideways, true),
+  testWidgets("held sideways: the page in the right column, its button the "
+      "held column's", (tester) async {
+    await _open(tester, drie(), "change_pick_0", size: iphone16ProSideways);
+    final panel = find.byKey(DisclosureKeys.panel);
+    expect(panel, findsOneWidget);
+    // The held column keeps who asks; the button there is the page's.
+    final p = tester.getRect(panel);
+    final b = tester.getRect(_choose);
+    expect(b.left, greaterThanOrEqualTo(p.left - 1));
+    expect(b.right, lessThanOrEqualTo(p.right + 1));
+    final hero = find.descendant(of: panel, matching: find.byType(PartyHero));
+    expect(hero, findsOneWidget);
+    expect(b.bottom, closeTo(p.bottom - 16, 1));
+    // The back arrow above the right column, the title under it.
+    final back = tester.getRect(_back);
+    expect(back.left, greaterThan(p.right));
+    final title = tester.getRect(
+      find
+          .descendant(
+            of: find.byKey(const Key("choice_page")),
+            matching: find.byType(Text),
+          )
+          .first,
+    );
+    expect(title.top, greaterThanOrEqualTo(back.bottom));
+    expect(title.left, closeTo(back.left, 8));
+    expect(tester.getTopLeft(_row("pp-1")).dx, greaterThan(p.right));
+    await _tap(tester, _row("dr-1"));
+    await _tap(tester, _choose);
+    expect(_sheet, findsNothing);
+    expect(find.text("5012345678"), findsOneWidget);
+  });
+
+  for (final (name, size) in [
+    ("on a tablet upright", ipadAir),
+    ("on a tablet sideways", ipadAirSideways),
   ]) {
-    testWidgets("$name: the page in the right column, its button the held "
-        "column's", (tester) async {
-      await _open(tester, drie(), "change_pick_0", size: size);
-      final panel = find.byKey(DisclosureKeys.panel);
-      expect(panel, findsOneWidget);
-      // The held column keeps who asks; the button there is the page's.
-      final p = tester.getRect(panel);
-      final b = tester.getRect(_choose);
-      expect(b.left, greaterThanOrEqualTo(p.left - 1));
-      expect(b.right, lessThanOrEqualTo(p.right + 1));
-      final hero = find.descendant(of: panel, matching: find.byType(PartyHero));
-      expect(hero, findsOneWidget);
-      if (tablet) {
-        expect(b.top - tester.getRect(hero).bottom, closeTo(32, 1));
-      } else {
-        expect(b.bottom, closeTo(p.bottom - 16, 1));
-      }
-      // The back arrow above the right column, the title under it.
+    Finder bar() => find.byKey(const Key("flow_bar"));
+    Rect barOf(WidgetTester tester) => tester.getRect(
+      find.ancestor(of: _back, matching: find.byType(YiviAppBar)),
+    );
+
+    /// The page as on an upright phone: no held column, the back arrow in
+    /// the window's corner, the content 520 wide in the middle with its
+    /// title centred, and the flow's button at the bottom, at most 360
+    /// wide in the middle.
+    void expectOneColumn(WidgetTester tester, String title) {
+      expect(find.byKey(DisclosureKeys.panel), findsNothing);
+      expect(find.byType(PartyHero), findsNothing);
       final back = tester.getRect(_back);
-      expect(back.left, greaterThan(p.right));
-      final title = tester.getRect(
-        find
-            .descendant(
-              of: find.byKey(const Key("choice_page")),
-              matching: find.byType(Text),
-            )
-            .first,
+      expect(back.left, closeTo(16, 1));
+      expect(back.top, lessThan(16));
+      expect(find.byKey(const Key("session_close")), findsNothing);
+
+      final content = _contentOf(tester);
+      expect(content.width, closeTo(520, 0.5));
+      expect(content.center.dx, closeTo(size.width / 2, 0.5));
+      final t = find.descendant(
+        of: find.byKey(const Key("choice_page")),
+        matching: find.text(title),
       );
-      expect(title.top, greaterThanOrEqualTo(back.bottom));
-      expect(title.left, closeTo(back.left, 8));
-      expect(tester.getTopLeft(_row("pp-1")).dx, greaterThan(p.right));
+      expect(tester.widget<Text>(t).textAlign, TextAlign.center);
+      expect(tester.getRect(t).center.dx, closeTo(size.width / 2, 0.5));
+
+      final b = tester.getRect(_choose);
+      expect(find.descendant(of: bar(), matching: _choose), findsOneWidget);
+      expect(b.width, lessThanOrEqualTo(360.5));
+      expect(b.width, greaterThan(300));
+      expect(b.center.dx, closeTo(size.width / 2, 0.5));
+      expect(b.bottom, closeTo(size.height - 16, 1));
+    }
+
+    testWidgets("$name: a page of its own in the middle, the title centred, "
+        "its button the flow's at the bottom", (tester) async {
+      await _open(tester, keuze(), "change_pick_1", size: size);
+      expectOneColumn(tester, "Welk kaartje deel je?");
+      // Short: in the middle of the height, between the bars.
+      final content = _contentOf(tester);
+      expect(
+        content.top - barOf(tester).bottom,
+        closeTo(tester.getRect(bar()).top - content.bottom, 2),
+      );
+      final row = tester.getRect(_row("e-2"));
+      expect(row.left, closeTo(content.left, 0.5));
+      expect(row.width, closeTo(520, 0.5));
+    });
+
+    testWidgets("$name: higher than the room, it starts at the top and "
+        "scrolls; Kies applies", (tester) async {
+      await _open(tester, drie(), "change_pick_0", size: size);
+      expectOneColumn(tester, "Welk kaartje deel je?");
+      final content = _contentOf(tester);
+      final top = barOf(tester);
+      expect(
+        content.height,
+        greaterThan(tester.getRect(bar()).top - top.bottom),
+      );
+      expect(content.top, closeTo(top.bottom + 16, 1));
+      expect(
+        tester
+            .state<ScrollableState>(
+              find.descendant(
+                of: find.byKey(const Key("choice_page")),
+                matching: find.byType(Scrollable),
+              ),
+            )
+            .position
+            .maxScrollExtent,
+        greaterThan(0),
+      );
+      expect(_row("pp-1"), findsOneWidget);
       await _tap(tester, _row("dr-1"));
       await _tap(tester, _choose);
       expect(_sheet, findsNothing);
       expect(find.text("5012345678"), findsOneWidget);
+      // Back on Kies wat je deelt: the button in the same place, its label
+      // the page's.
+      expect(_change, findsOneWidget);
+      expect(
+        find.descendant(of: bar(), matching: find.text("Ga verder")),
+        findsOneWidget,
+      );
     });
   }
 

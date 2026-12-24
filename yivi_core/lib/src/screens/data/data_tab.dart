@@ -452,7 +452,7 @@ class _CardList extends ConsumerWidget {
   Widget _build(BuildContext context, WidgetRef ref, List<Credential> cards) {
     final palette = YiviPalette.of(context);
     final hints = ref.watch(instanceHintsProvider);
-    final view = ref.watch(walletViewProvider) ?? WalletView.stack;
+    final view = shownWalletView(context, ref.watch(walletViewProvider));
     final hintTexts = instanceHintTexts(context, cards, hints);
 
     // While searching the results are always list rows, whatever view was

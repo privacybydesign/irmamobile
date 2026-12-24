@@ -18,13 +18,19 @@ import "package:yivi_core/src/screens/home/pane_handoffs.dart";
 import "package:yivi_core/src/screens/home/widgets/empty_tab.dart";
 import "package:yivi_core/src/screens/home/widgets/home_navigation.dart";
 import "package:yivi_core/src/screens/home/widgets/home_tab.dart";
+import "package:yivi_core/src/screens/home/widgets/home_tab_top.dart";
+import "package:yivi_core/src/screens/home/widgets/search_tab_scaffold.dart";
 import "package:yivi_core/src/screens/need_help/need_help_screen.dart";
 import "package:yivi_core/src/screens/session/issuance/sheet_card_title.dart";
 import "package:yivi_core/src/screens/settings/settings_screen.dart";
+import "package:yivi_core/src/theme/yivi_palette.dart";
+import "package:yivi_core/src/util/adaptive_layout.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
 import "package:yivi_core/src/widgets/credential_card/card_attribute_list.dart";
 import "package:yivi_core/src/widgets/input/search_input.dart";
 import "package:yivi_core/src/widgets/layout/column_page.dart";
+import "package:yivi_core/src/widgets/layout/column_stack.dart";
+import "package:yivi_core/src/widgets/layout/two_pane.dart";
 
 import "helpers/credential_factory.dart";
 import "support/devices.dart";
@@ -180,6 +186,16 @@ void main() {
   // The top route, pushed ones included.
   String location(GoRouter router) => router.state.uri.toString();
 
+  /// The list's column in the open tab.
+  Rect listColumn(WidgetTester tester) => tester.getRect(
+    find
+        .descendant(
+          of: find.byType(ColumnStack),
+          matching: find.byKey(const ValueKey("list")),
+        )
+        .first,
+  );
+
   group("the frame", () {
     iosTest("sideways: the glass rail on the left, Scan loose in the "
         "corner, a line beside them", (tester) async {
@@ -223,38 +239,127 @@ void main() {
       );
     });
 
-    for (final (name, view, listWidth) in [
-      ("upright", ipadAir, 320.0),
-      ("sideways", ipadAirSideways, 400.0),
-      ("13-inch sideways", const Size(1376, 1032), 400.0),
+    for (final (name, view, top, listWidth) in [
+      ("small upright", ipadMini, 24.0, 360.0),
+      ("upright", ipadAir, 24.0, 360.0),
+      ("upright, no status bar", ipadAir, 0.0, 360.0),
+      ("sideways", ipadAirSideways, 24.0, 400.0),
+      ("13-inch sideways", const Size(1376, 1032), 24.0, 400.0),
     ]) {
-      iosTest("a tablet $name: the glass rail centred, 16 from the edge, "
-          "the list $listWidth beside the details", (tester) async {
-        await pump(tester, view: view, insets: FakeViewPadding.zero);
+      iosTest("a tablet $name: the capsule at the top in the middle, Scan "
+          "in the bottom right corner, no rail, the list $listWidth at the "
+          "window's left", (tester) async {
+        await pump(
+          tester,
+          view: view,
+          insets: FakeViewPadding(top: top),
+        );
         expect(find.byType(HomeTabBar), findsNothing);
-        final rail = tester.getRect(find.byType(HomeRail));
-        expect(rail, Rect.fromLTWH(16, (view.height - 236) / 2, 75, 236));
+        expect(find.byType(HomeRail), findsNothing);
+        expect(find.byKey(const Key("nav_rail_glass")), findsNothing);
+        expect(find.byKey(const Key("home_rail_line")), findsNothing);
+        // The capsule of glass 8 under the status bar, 44 high, in the
+        // middle and all in the window; the tabs in it.
+        expect(find.byKey(const Key("nav_capsule_glass")), findsOneWidget);
+        final capsule = tester.getRect(find.byKey(const Key("home_capsule")));
+        expect(capsule.top, top + HomeCapsule.gap);
+        expect(capsule.height, HomeCapsule.height);
+        expect(capsule.center.dx, closeTo(view.width / 2, 0.5));
+        expect(capsule.left, greaterThanOrEqualTo(0));
+        expect(capsule.right, lessThanOrEqualTo(view.width));
+        for (final tab in ["data", "activity", "notifications", "more"]) {
+          expect(
+            capsule.contains(
+              tester.getCenter(find.byKey(Key("nav_button_$tab"))),
+            ),
+            isTrue,
+            reason: tab,
+          );
+        }
+        // Scan loose in the bottom right corner, 68, 16 from the edges.
         final scan = tester.getRect(
           find.byKey(const Key("nav_button_scanner")),
         );
-        expect(scan, Rect.fromLTWH(16, view.height - 16 - 75, 75, 75));
-        final line = tester.getRect(find.byKey(const Key("home_rail_line")));
-        expect(line.left, 102);
-        // The details beside the list.
+        expect(
+          scan,
+          Rect.fromLTWH(
+            view.width - 16 - 68,
+            view.height - 16 - 68,
+            HomeScanButton.cornerSize,
+            HomeScanButton.cornerSize,
+          ),
+        );
+        // The tab lays itself out as if the status bar ended under the
+        // capsule.
+        expect(
+          MediaQuery.paddingOf(
+            tester.element(find.byType(SearchTabScaffold)),
+          ).top,
+          top + HomeCapsule.zone,
+        );
+        // The list from the window's left edge, the details beside it.
+        final list = listColumn(tester);
+        expect(list.left, 0);
+        expect(list.width, closeTo(listWidth, 0.5));
         final pane = tester.getRect(
           find.byKey(const Key("credential_detail_pane_personal")),
         );
-        expect(pane.left, closeTo(103 + listWidth, 1));
+        expect(pane.left, closeTo(listWidth, 1));
         expect(pane.right, view.width);
-        // Its content at most 480 wide, in the middle.
+        // Its content at most 480 wide, in the middle, and clear of Scan
+        // at the bottom (92).
         final content = tester.widget<ListView>(
           find.byKey(const Key("credential_detail_pane_personal")),
         );
         final padding = content.padding! as EdgeInsets;
         expect(pane.width - padding.horizontal, lessThanOrEqualTo(480));
         expect(padding.left, padding.right);
+        expect(padding.bottom, 92);
+
+        // The grey platter under the open tab, sliding to the one picked.
+        final platter = find.byKey(const Key("nav_tab_platter"));
+        expect(
+          tester.getCenter(platter).dx,
+          closeTo(
+            tester.getCenter(find.byKey(const Key("nav_button_data"))).dx,
+            1,
+          ),
+        );
+        await tester.tap(find.byKey(const Key("nav_button_more")));
+        await tester.pumpAndSettle();
+        expect(container(tester).read(homeTabProvider), HomeTab.more);
+        expect(
+          tester.getCenter(platter).dx,
+          closeTo(
+            tester.getCenter(find.byKey(const Key("nav_button_more"))).dx,
+            1,
+          ),
+        );
       });
     }
+
+    androidTest("a tablet on Android: the docked rail as before, no capsule, "
+        "the title in the list's bar", (tester) async {
+      await pump(tester, view: ipadAir, insets: FakeViewPadding.zero);
+      expect(find.byKey(const Key("home_capsule")), findsNothing);
+      final rail = tester.getRect(find.byType(HomeRail));
+      expect(rail.left, 0);
+      expect(rail.width, HomeRail.dockedWidth);
+      expect(find.byKey(const Key("nav_rail_glass")), findsNothing);
+      final scan = tester.getRect(find.byKey(const Key("nav_button_scanner")));
+      expect(rail.contains(scan.center), isTrue);
+      expect(find.byKey(const Key("column_bar_title")), findsOneWidget);
+      // The list beside the rail, the details beside it.
+      final list = listColumn(tester);
+      expect(list.left, closeTo(rail.right, 0.5));
+      expect(list.width, closeTo(360, 0.5));
+      expect(
+        tester
+            .getRect(find.byKey(const Key("credential_detail_pane_personal")))
+            .left,
+        closeTo(list.right, 1),
+      );
+    });
 
     androidTest("sideways on Android: the rail docked to the edge, Scan at "
         "its bottom, no line", (tester) async {
@@ -879,13 +984,39 @@ void main() {
       expect(identical(tester.widget(list), before), isTrue);
     });
 
-    iosTest("on a tablet the open card slides out of the stack too", (
-      tester,
-    ) async {
+    iosTest("on a tablet: the list by default, no stack in the view menu; "
+        "the picked row rose", (tester) async {
       await pump(tester, view: ipadAirSideways, insets: FakeViewPadding.zero);
-      // By the centre: the open card also tilts a little.
+      // Nothing picked, yet a list: the rows straight under each other.
+      expect(container(tester).read(walletViewProvider), isNull);
       double left(String hash) => tester.getCenter(tile(hash)).dx;
-      expect(left("personal") - left("address"), closeTo(16, 0.5));
+      expect(left("personal"), left("address"));
+      expect(
+        tester.getTopLeft(tile("address")).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(tile("personal")).dy),
+      );
+      Color? fill(String hash) => tester
+          .widget<Material>(
+            find
+                .ancestor(of: tile(hash), matching: find.byType(Material))
+                .first,
+          )
+          .color;
+      final context = tester.element(tile("personal"));
+      final rose = pickedRowFill(context);
+      expect(rose, isNot(YiviPalette.of(context).tint));
+      expect(fill("personal"), rose);
+      expect(fill("address"), isNot(rose));
+      await tapCard(tester, "address");
+      expect(fill("address"), rose);
+      expect(fill("personal"), isNot(rose));
+
+      // The view menu: list and grid, no stack.
+      await tester.tap(find.byKey(const Key("wallet_arrange")));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key("wallet_view_stack")), findsNothing);
+      expect(find.byKey(const Key("wallet_view_list")), findsOneWidget);
+      expect(find.byKey(const Key("wallet_view_grid")), findsOneWidget);
     });
   });
 
@@ -895,10 +1026,54 @@ void main() {
           w is Text && w.key == const Key("column_bar_title") && w.data == text,
     );
 
+    for (final (name, view) in [
+      ("tablet upright", ipadAir),
+      ("tablet sideways", ipadAirSideways),
+    ]) {
+      iosTest("$name, Data: under the capsule a bar without a title, … and "
+          "+ at its right, no search button; the field always under it; "
+          "focused it searches, Cancel beside it, + gone", (tester) async {
+        await pump(tester, view: view, insets: FakeViewPadding.zero);
+        final list = listColumn(tester);
+        expect(find.byKey(const Key("column_bar_title")), findsNothing);
+        expect(find.byKey(const Key("data_search_button")), findsNothing);
+        final menu = tester.getRect(find.byKey(const Key("wallet_arrange")));
+        final add = tester.getRect(find.byKey(const Key("data_tab_add_data")));
+        // Both at the bar's right, + last, under the capsule.
+        expect(menu.left, greaterThan(list.center.dx));
+        expect(add.left, greaterThan(menu.right - 1));
+        expect(add.right, closeTo(list.right - 4, 1));
+        expect(menu.top, greaterThanOrEqualTo(HomeCapsule.zone));
+        expect(find.text("3 cards"), findsNothing);
+        // The field under the buttons, 16 from the column's sides, 48 high.
+        final input = find.byType(SearchInput);
+        expect(input, findsOneWidget);
+        final field = tester.getRect(input);
+        expect(field.left, closeTo(list.left + 16, 0.5));
+        expect(field.right, closeTo(list.right - 16, 0.5));
+        expect(field.height, HomeTabSearchField.height);
+        expect(field.top, greaterThanOrEqualTo(add.bottom));
+
+        // Focused: the search starts, Cancel beside the field, + hides.
+        await tester.tap(find.byKey(const Key("search_field")));
+        await tester.pumpAndSettle();
+        final cancel = find.byKey(const Key("data_search_cancel"));
+        expect(cancel, findsOneWidget);
+        final searching = tester.getRect(input);
+        expect(tester.getRect(cancel).left, greaterThan(searching.right - 1));
+        expect(tester.getRect(cancel).right, lessThanOrEqualTo(list.right));
+        expect(find.byKey(const Key("data_tab_add_data")), findsNothing);
+        expect(find.byKey(const Key("wallet_arrange")), findsOneWidget);
+        await tester.tap(cancel);
+        await tester.pumpAndSettle();
+        expect(cancel, findsNothing);
+        expect(find.byKey(const Key("data_tab_add_data")), findsOneWidget);
+        expect(input, findsOneWidget);
+      });
+    }
+
     for (final (name, view, insets) in [
       ("phone sideways", iphone16ProSideways, iphoneSidewaysInsets),
-      ("tablet upright", ipadAir, FakeViewPadding.zero),
-      ("tablet sideways", ipadAirSideways, FakeViewPadding.zero),
     ]) {
       iosTest("$name, Data: a narrow bar with the title, … at its "
           "left, search and + at its right; no count line", (tester) async {
@@ -951,10 +1126,52 @@ void main() {
       expect(byName.right, lessThanOrEqualTo(874 - 16));
     });
 
+    for (final (name, view) in [
+      ("tablet upright", ipadAir),
+      ("tablet sideways", ipadAirSideways),
+    ]) {
+      iosTest("$name, Activity, Notifications, More: under the capsule no "
+          "title in the list's bar; Activity's field there from the start", (
+        tester,
+      ) async {
+        await pump(tester, view: view, insets: FakeViewPadding.zero);
+        expect(find.byKey(const Key("column_bar_title")), findsNothing);
+        // Activity (its log still loading here) has its field from the
+        // start; Notifications and More have none.
+        for (final (tab, field) in [
+          ("activity", true),
+          ("notifications", false),
+          ("more", false),
+        ]) {
+          await tester.tap(find.byKey(Key("nav_button_$tab")));
+          await frames(tester, 600);
+          expect(find.byKey(const Key("column_bar_title")), findsNothing);
+          expect(
+            find.byKey(const Key("activity_search_field")).hitTestable(),
+            field ? findsOneWidget : findsNothing,
+            reason: tab,
+          );
+          if (!field) {
+            expect(
+              find.byType(SearchInput).hitTestable(),
+              findsNothing,
+              reason: tab,
+            );
+          }
+        }
+        // More: the list under the bar, under the capsule, beside its pane.
+        expect(find.byKey(const Key("more_pane_settings")), findsOneWidget);
+        expect(
+          tester
+              .getTopLeft(find.byKey(const Key("open_settings_screen_button")))
+              .dy,
+          greaterThan(HomeCapsule.zone + 44),
+        );
+      });
+    }
+
     for (final (name, view, insets) in [
       ("phone sideways", iphone16ProSideways, iphoneSidewaysInsets),
-      ("tablet upright", ipadAir, FakeViewPadding.zero),
-      ("tablet sideways", ipadAirSideways, FakeViewPadding.zero),
     ]) {
       iosTest("$name, Activity, Notifications, More: the title in "
           "the narrow bar", (tester) async {
@@ -982,10 +1199,37 @@ void main() {
       });
     }
 
+    for (final (name, view) in [
+      ("tablet upright", ipadAir),
+      ("tablet sideways", ipadAirSideways),
+    ]) {
+      iosTest("$name, no cards: no panes, no title, + in the bar, the "
+          "picture and its words in the middle of the window", (tester) async {
+        await pump(
+          tester,
+          view: view,
+          insets: FakeViewPadding.zero,
+          wallet: const [],
+          // The picture moves on and on.
+          settles: false,
+        );
+        expect(find.byKey(const Key("column_bar_title")), findsNothing);
+        expect(find.byKey(const Key("data_tab_add_data")), findsOneWidget);
+        expect(find.byKey(const Key("data_search_button")), findsNothing);
+        expect(find.byType(SearchInput), findsNothing);
+        expect(find.byType(TwoPane), findsNothing);
+        final words = tester.getRect(find.byType(EmptyTabWords));
+        // In the middle of the window, clear of the capsule and the bar.
+        expect(words.center.dx, closeTo(view.width / 2, 2));
+        expect(words.top, greaterThan(HomeCapsule.zone + 44));
+        final picture = tester.getRect(find.byType(EmptyDataPicture));
+        final title = tester.getRect(find.text("No data yet"));
+        expect(title.top, greaterThan(picture.bottom));
+      });
+    }
+
     for (final (name, view, insets) in [
       ("phone sideways", iphone16ProSideways, iphoneSidewaysInsets),
-      ("tablet upright", ipadAir, FakeViewPadding.zero),
-      ("tablet sideways", ipadAirSideways, FakeViewPadding.zero),
     ]) {
       iosTest("$name, no cards: no panes, the picture and its words in the "
           "middle beside the rail", (tester) async {
@@ -1028,8 +1272,9 @@ void main() {
       ("tablet upright", ipadAir, FakeViewPadding.zero),
       ("tablet sideways", ipadAirSideways, FakeViewPadding.zero),
     ]) {
-      iosTest("$name, card details: scrolled, the bar gets its edge, then "
-          "the small card and its name", (tester) async {
+      iosTest("$name, card details: the bar 8 under the top (on a tablet "
+          "under the capsule); scrolled, the bar gets its edge, then the "
+          "small card and its name", (tester) async {
         // Fields enough to scroll on a tablet too.
         await pump(
           tester,
@@ -1068,7 +1313,9 @@ void main() {
         );
         final column = tester.getRect(pane);
         expect(bar.left, column.left);
-        expect(bar.top, column.top + 8);
+        // On a tablet under the capsule.
+        final tablet = view != iphone16ProSideways;
+        expect(bar.top, column.top + (tablet ? HomeCapsule.zone : 0) + 8);
         expect(bar.height, 44);
 
         await tester.drag(
@@ -1089,12 +1336,15 @@ void main() {
       });
     }
 
-    iosTest("tablet: the card's name 28, the card 14 lower", (tester) async {
+    iosTest("tablet: under the capsule the card's name 28, the card 14 "
+        "lower; 92 free at the bottom for Scan", (tester) async {
       await pump(tester, view: ipadAirSideways, insets: FakeViewPadding.zero);
       final content = tester.widget<ListView>(
         find.byKey(const Key("credential_detail_pane_personal")),
       );
-      expect((content.padding! as EdgeInsets).top, 24 + 14);
+      final padding = content.padding! as EdgeInsets;
+      expect(padding.top, HomeCapsule.zone + 24 + 14);
+      expect(padding.bottom, 92);
     });
 
     iosTest("More: Settings in the pane gets its title in the bar once its "

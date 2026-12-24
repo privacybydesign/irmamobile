@@ -1,3 +1,4 @@
+import "package:flutter/rendering.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/models/credential.dart";
@@ -10,6 +11,7 @@ import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
 import "package:yivi_core/src/screens/session/models/disclosure_plan_view.dart";
 import "package:yivi_core/src/screens/session/requestor/party_hero.dart";
 import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
+import "package:yivi_core/src/widgets/bars/app_bar.dart";
 import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
 import "package:yivi_core/src/widgets/credential_card/attribute_photo.dart";
 
@@ -53,6 +55,29 @@ Future<void> _pump(
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(via));
   await tester.pumpAndSettle();
+}
+
+/// The content of the page's column under [page]: from its first child's
+/// top to its last child's bottom (the column itself fills the room).
+Rect _contentOf(WidgetTester tester, Finder page) {
+  final view = find
+      .descendant(
+        of: page,
+        matching: find.byType(SingleChildScrollView),
+        matchRoot: true,
+      )
+      .first;
+  final box = find
+      .descendant(of: view, matching: find.byType(ConstrainedBox))
+      .first;
+  final column = find.descendant(of: box, matching: find.byType(Column)).first;
+  Rect? all;
+  tester.renderObject<RenderFlex>(column).visitChildren((child) {
+    final c = child as RenderBox;
+    final r = c.localToGlobal(Offset.zero) & c.size;
+    all = all == null ? r : all!.expandToInclude(r);
+  });
+  return all!;
 }
 
 Finder _page = find.byKey(const Key("change_page"));
@@ -413,13 +438,9 @@ void main() {
     );
   });
 
-  for (final (name, size, tablet) in [
-    ("held sideways", iphone16ProSideways, false),
-    ("on a tablet upright", ipadAir, true),
-    ("on a tablet sideways", ipadAirSideways, true),
-    ("on a large tablet", ipadPro12, true),
-  ]) {
-    group(name, () {
+  group("held sideways", () {
+    const size = iphone16ProSideways;
+    {
       Finder panel() => find.byKey(DisclosureKeys.panel);
 
       /// The held column's own state: one scroll view, kept while the
@@ -465,16 +486,8 @@ void main() {
         final b = tester.getRect(find.byKey(const Key("change_done")));
         expect(b.left, greaterThanOrEqualTo(rect.left - 1));
         expect(b.right, lessThanOrEqualTo(rect.right + 1));
-        if (tablet) {
-          // Right under who asks.
-          final h = tester.getRect(
-            find.descendant(of: panel(), matching: find.byType(PartyHero)),
-          );
-          expect(b.top - h.bottom, closeTo(32, 1));
-        } else {
-          // At the foot of the column, above its bottom inset (16 here).
-          expect(b.bottom, closeTo(rect.bottom - 16, 1));
-        }
+        // At the foot of the column, above its bottom inset (16 here).
+        expect(b.bottom, closeTo(rect.bottom - 16, 1));
 
         // The back arrow above the right column, the title under it (not
         // under the arrow), the cards beside the held column.
@@ -535,6 +548,159 @@ void main() {
         await tester.pumpAndSettle();
         expect(title, findsNothing);
         expect(held(tester), same(before));
+      });
+    }
+  });
+
+  for (final (name, size) in [
+    ("on a tablet upright", ipadAir),
+    ("on a tablet sideways", ipadAirSideways),
+    ("on a large tablet", ipadPro12),
+  ]) {
+    group(name, () {
+      Finder bar() => find.byKey(const Key("flow_bar"));
+      Finder pill() =>
+          find.descendant(of: bar(), matching: find.byType(PrimaryPillButton));
+      Finder label(String text) =>
+          find.descendant(of: bar(), matching: find.text(text));
+
+      testWidgets("Kies wat je deelt: a page of its own in the middle, back "
+          "at the top left, the button kept at the bottom", (tester) async {
+        await _pump(
+          tester,
+          disclosureSession(drie(), id: _id),
+          size: size,
+          open: false,
+        );
+        expect(find.byKey(DisclosureKeys.panel), findsNothing);
+        expect(label("Deel gegevens"), findsOne);
+        final rest = tester.getRect(pill());
+        // At most 360 wide, in the middle, at the bottom of the window.
+        expect(rest.width, lessThanOrEqualTo(360.5));
+        expect(rest.width, greaterThan(300));
+        expect(rest.center.dx, closeTo(size.width / 2, 0.5));
+        expect(rest.bottom, closeTo(size.height - 16, 1));
+
+        await tester.ensureVisible(find.byKey(DisclosureKeys.pile));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(DisclosureKeys.pile));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 150));
+        // Mid-slide: the one button where it was, already the page's.
+        expect(pill(), findsOne);
+        expect(tester.getRect(pill()), rest);
+        expect(label("Ga verder"), findsOne);
+        await tester.pumpAndSettle();
+        expect(_page, findsOneWidget);
+        expect(tester.getRect(pill()), rest);
+        expect(label("Ga verder"), findsOne);
+        expect(find.byKey(DisclosureKeys.panel), findsNothing);
+
+        // A full page: the back arrow in the window's top left corner, no
+        // close button.
+        final back = tester.getRect(find.byKey(const Key("change_back")));
+        expect(back.left, closeTo(16, 1));
+        expect(back.top, lessThan(16));
+        expect(find.byKey(const Key("session_close")), findsNothing);
+
+        // The content 520 wide in the middle, the title and lead centred.
+        final content = _contentOf(tester, _page);
+        expect(content.width, closeTo(520, 0.5));
+        expect(content.center.dx, closeTo(size.width / 2, 0.5));
+        final card = tester.getRect(find.byKey(const Key("change_card_0")));
+        expect(card.left, closeTo(content.left, 0.5));
+        expect(card.width, closeTo(520, 0.5));
+        for (final text in [
+          "Kies wat je deelt",
+          "Uit deze kaartjes komen je gegevens.",
+        ]) {
+          final t = find.descendant(of: _page, matching: find.text(text));
+          expect(tester.widget<Text>(t).textAlign, TextAlign.center);
+          expect(tester.getRect(t).center.dx, closeTo(size.width / 2, 0.5));
+        }
+
+        final top = tester.getRect(
+          find.ancestor(
+            of: find.byKey(const Key("change_back")),
+            matching: find.byType(YiviAppBar),
+          ),
+        );
+        final b = tester.getRect(bar());
+        // In the middle of the height, between the bars.
+        expect(content.top - top.bottom, closeTo(b.top - content.bottom, 2));
+
+        // Back: the overview, its button in the same place.
+        await tester.tap(find.byKey(const Key("change_back")));
+        await tester.pumpAndSettle();
+        expect(_page, findsNothing);
+        expect(find.byKey(DisclosureKeys.overview), findsOneWidget);
+        expect(label("Deel gegevens"), findsOne);
+        expect(tester.getRect(pill()), rest);
+      });
+
+      testWidgets("the system back pops the page", (tester) async {
+        await _pump(tester, disclosureSession(drie(), id: _id), size: size);
+        expect(_page, findsOneWidget);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(_page, findsNothing);
+        expect(find.byKey(DisclosureKeys.overview), findsOneWidget);
+        expect(label("Deel gegevens"), findsOne);
+      });
+
+      testWidgets("the party's page: a page of its own in the middle, back "
+          "at the top left", (tester) async {
+        await _pump(
+          tester,
+          disclosureSession(drie(), id: _id),
+          size: size,
+          open: false,
+        );
+        final rest = tester.getRect(pill());
+        await tester.tap(find.byKey(DisclosureKeys.partyLine));
+        await tester.pumpAndSettle();
+        // The upright page, not two columns: who it is at its top.
+        final page = find.byKey(const Key("requestor_trust_page"));
+        expect(page, findsOneWidget);
+        expect(find.byKey(const Key("trust_sheet_head")), findsOneWidget);
+        expect(find.byKey(const Key("trust_page_title")), findsNothing);
+        expect(find.byKey(DisclosureKeys.panel), findsNothing);
+        final back = tester.getRect(find.byKey(const Key("trust_page_back")));
+        expect(back.left, closeTo(16, 1));
+        expect(back.top, lessThan(16));
+
+        // 520 wide in the middle.
+        final content = _contentOf(tester, page);
+        expect(content.width, closeTo(520, 0.5));
+        expect(content.center.dx, closeTo(size.width / 2, 0.5));
+        final top = tester.getRect(
+          find.ancestor(
+            of: find.byKey(const Key("trust_page_back")),
+            matching: find.byType(YiviAppBar),
+          ),
+        );
+        if (content.height < size.height - top.bottom - 28) {
+          // In the middle of the room under the bar (4 under it, 24 above
+          // the bottom: the page's own margins).
+          expect(
+            content.top - (top.bottom + 4),
+            closeTo(size.height - 24 - content.bottom, 2),
+          );
+        } else {
+          // Higher than the room: 4 under the bar, and it scrolls.
+          expect(content.top, closeTo(top.bottom + 4, 1));
+          final scroll = tester.state<ScrollableState>(
+            find.descendant(of: page, matching: find.byType(Scrollable)),
+          );
+          expect(scroll.position.maxScrollExtent, greaterThan(0));
+        }
+
+        await tester.tap(find.byKey(const Key("trust_page_back")));
+        await tester.pumpAndSettle();
+        expect(page, findsNothing);
+        // The overview's button where it was.
+        expect(tester.getRect(pill()), rest);
+        expect(label("Deel gegevens"), findsOne);
       });
     });
   }

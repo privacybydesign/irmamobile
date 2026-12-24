@@ -38,7 +38,11 @@ class _ViewMenu extends ConsumerWidget {
     final picked = await showYiviMenu<Object>(
       context,
       items: [
-        for (final (i, v) in WalletView.values.indexed)
+        // A tablet has no stack: its list column is for picking a card.
+        for (final (i, v) in [
+          for (final v in WalletView.values)
+            if (v != WalletView.stack || !isTabletWindow(context)) v,
+        ].indexed)
           MenuItem(
             key: Key("wallet_view_${v.name}"),
             value: v,
@@ -146,7 +150,7 @@ class _ViewMenuButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final count = ref.watch(walletCardsProvider).length;
     if (count == 0) return const SizedBox.shrink();
-    final view = ref.watch(walletViewProvider) ?? WalletView.stack;
+    final view = shownWalletView(context, ref.watch(walletViewProvider));
     return YiviIconButton(
       key: const Key("wallet_arrange"),
       icon: CupertinoIcons.ellipsis,
@@ -156,4 +160,13 @@ class _ViewMenuButton extends ConsumerWidget {
       look: IconButtonLook.bar,
     );
   }
+}
+
+/// The view the Data tab shows for the one [picked]: the stack until the
+/// user picks another; on a tablet, which has no stack, the list.
+WalletView shownWalletView(BuildContext context, WalletView? picked) {
+  if (isTabletWindow(context)) {
+    return picked == WalletView.grid ? WalletView.grid : WalletView.list;
+  }
+  return picked ?? WalletView.stack;
 }

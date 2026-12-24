@@ -108,7 +108,7 @@ class _AddFirstPageState extends ConsumerState<AddFirstPage>
     final picture = addStepPictureRow(plan, fixed, wallet: wallet);
     final blocked = header.title == AddStepTitle.blocked;
     final unknown = requestorTrustOf(session.requestor).risky;
-    final split = useSessionSplit(context);
+    final split = useRequestSplit(context);
     if (!split) afterFrame(checkHeader);
 
     final params = {"requestor": requestor};

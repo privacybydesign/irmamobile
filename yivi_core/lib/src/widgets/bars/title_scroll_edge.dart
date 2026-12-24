@@ -224,25 +224,27 @@ class ColumnTitleBar extends StatelessWidget {
       height: height,
       child: Stack(
         children: [
-          // Clear of two buttons on either side.
-          Positioned.fill(
-            left: 92,
-            right: 92,
-            child: Center(
-              child: Semantics(
-                header: true,
-                child: Text(
-                  title,
-                  key: const Key("column_bar_title"),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: palette
-                      .display(16, weight: FontWeight.w600)
-                      .copyWith(color: palette.text),
+          // Under a tablet's capsule the tab's name is in the capsule.
+          if (!useHomeCapsule(context))
+            // Clear of two buttons on either side.
+            Positioned.fill(
+              left: 92,
+              right: 92,
+              child: Center(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    key: const Key("column_bar_title"),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: palette
+                        .display(16, weight: FontWeight.w600)
+                        .copyWith(color: palette.text),
+                  ),
                 ),
               ),
             ),
-          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Row(children: [?leading, const Spacer(), ...actions]),

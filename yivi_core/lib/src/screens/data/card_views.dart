@@ -413,7 +413,7 @@ class _ListRow extends StatelessWidget {
       matchText: match?.plainText(context),
       found: result?.hits.firstOrNull?.field.claimKey,
       pressDepth: 0,
-      rowFill: selected ? palette.tint : palette.surface,
+      rowFill: selected ? pickedRowFill(context) : palette.surface,
       moves: moves,
       child: Stack(
         fit: StackFit.expand,
