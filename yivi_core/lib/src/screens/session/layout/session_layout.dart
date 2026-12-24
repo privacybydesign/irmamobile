@@ -90,6 +90,18 @@ bool useRequestSplit(BuildContext context) =>
 const double sessionColumnWidth = 520;
 const double sessionColumnButtonWidth = 360;
 
+/// A tablet's one column ([useSessionColumn]): the button
+/// [sessionColumnButtonWidth] wide in the middle, not as wide as the bar.
+Widget sessionColumnButton(BuildContext context, Widget button) =>
+    useSessionColumn(context)
+    ? Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: sessionColumnButtonWidth),
+          child: button,
+        ),
+      )
+    : button;
+
 /// The side padding of a request's page content: [YiviSpace.pageSide]
 /// inside the safe area; on a tablet as much as leaves the content
 /// [sessionColumnWidth] wide in the middle.

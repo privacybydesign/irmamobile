@@ -8,6 +8,8 @@ import "../../../util/i18n.dart";
 import "../../../widgets/bars/action_bar.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
+import "../../../widgets/layout/centred_max_width.dart";
+import "../../../widgets/layout/fill_scroll_view.dart";
 import "../../../widgets/sheet/sheet.dart";
 import "../../../widgets/sheet/sheet_actions.dart";
 import "../../../widgets/sheet/sheet_layout.dart";
@@ -176,10 +178,11 @@ class _IssueWebsiteScreenState extends State<IssueWebsiteScreen>
 
   @override
   Widget build(BuildContext context) {
-    // Held sideways, and on a tablet: the words at the left with the button
+    // A phone held sideways: the words at the left with the button
     // at their foot; the picture and the steps at the right, as the
     // permission screen.
-    final columns = useSessionSplit(context);
+    final columns = useRequestSplit(context);
+    final column = useSessionColumn(context);
     final parts = _WebsiteParts(
       context,
       host: widget.host,
@@ -224,24 +227,46 @@ class _IssueWebsiteScreenState extends State<IssueWebsiteScreen>
     return SessionScaffold(
       appBarTitle: widget.titleKey,
       onDismiss: widget.onDismiss,
-      bottomNavigationBar: ActionBar.single(
-        label: parts.openLabel,
-        onTap: onOpen,
+      bottomNavigationBar: ActionBar(
+        actions: [
+          sessionColumnButton(
+            context,
+            ActionBar.primary(label: parts.openLabel, onTap: onOpen),
+          ),
+        ],
       ),
       scrollsUnderBars: true,
       body: BarInsetsBuilder(
-        builder: (context, insets) => ListView(
-          key: const Key("website_screen"),
-          padding:
+        builder: (context, insets) {
+          final padding =
               insets +
               const EdgeInsets.fromLTRB(
                 YiviSpace.x16,
                 0,
                 YiviSpace.x16,
                 YiviSpace.x32,
+              );
+          // A tablet: one column in the middle, in the middle of the height.
+          if (column) {
+            return FillScrollView(
+              scrollKey: const Key("website_screen"),
+              padding: padding,
+              child: CentredMaxWidth(
+                maxWidth: sessionColumnWidth,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [parts.column()],
+                ),
               ),
-          children: [parts.column()],
-        ),
+            );
+          }
+          return ListView(
+            key: const Key("website_screen"),
+            padding: padding,
+            children: [parts.column()],
+          );
+        },
       ),
     );
   }

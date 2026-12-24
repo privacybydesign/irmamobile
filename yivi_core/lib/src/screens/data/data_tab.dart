@@ -12,6 +12,7 @@ import "../../providers/irma_repository_provider.dart";
 import "../../providers/pane_selection_provider.dart";
 import "../../providers/search_query_provider.dart";
 import "../../providers/wallet_cards_provider.dart";
+import "../../providers/wallet_hold_provider.dart";
 import "../../search/credential_field_search.dart";
 import "../../theme/yivi_corners.dart";
 import "../../theme/yivi_motion.dart";
@@ -376,7 +377,11 @@ class _Content extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final palette = YiviPalette.of(context);
     final snapshot = ref.watch(credentialsProvider);
-    final ordered = ref.watch(credentialOrderControllerProvider);
+    // A card being added in a sheet joins the list as it flies in.
+    final held = ref.watch(walletHoldProvider);
+    final ordered = ref
+        .watch(credentialOrderControllerProvider)
+        .whenData((cards) => withoutHeldCards(cards, held));
 
     return switch ((snapshot, ordered)) {
       (AsyncError(), _) || (_, AsyncError()) => Center(

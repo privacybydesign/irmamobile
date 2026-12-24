@@ -5,6 +5,7 @@ import "package:material_ui/material_ui.dart";
 import "../../../models/credential.dart";
 import "../../../providers/pane_selection_provider.dart";
 import "../../../providers/wallet_cards_provider.dart";
+import "../../../providers/wallet_hold_provider.dart";
 import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../util/adaptive_layout.dart";
@@ -104,6 +105,8 @@ class IssuanceFlight {
       hash: card.hash,
       inserted: cards.length == 1,
     );
+    // From here the flight keeps the card out of the list until it lands.
+    container.read(walletHoldProvider.notifier).release();
     container.read(homeTabProvider.notifier).select(HomeTab.data);
 
     final palette = YiviPalette.of(context);

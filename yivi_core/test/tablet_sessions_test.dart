@@ -14,8 +14,7 @@ import "helpers/credential_factory.dart";
 import "support/devices.dart";
 import "support/onboarding_v2_harness.dart";
 
-// A 13" iPad held upright: the tablet columns. Held sideways a tablet uses
-// the layout of a phone held sideways.
+// A 13" iPad held upright: a session page is one column in the middle.
 
 void main() {
   late IrmaRepository repo;
@@ -61,21 +60,24 @@ void main() {
       onGivePermission: () {},
     );
 
-    testWidgets("tablet: the card, the title and the button left, the "
-        "values right", (tester) async {
+    testWidgets("tablet: one column in the middle, the values under the "
+        "title, the button at the bottom", (tester) async {
       await pump(tester, ipadPro13, screen());
 
-      expect(find.byType(SidewaysLayout), findsOneWidget);
+      expect(find.byType(SidewaysLayout), findsNothing);
       final question = tester.getRect(find.byKey(const Key("issuance_title")));
       final values = tester.getRect(find.byKey(const Key("issuance_card_0")));
       final add = tester.getRect(find.byKey(const Key("bottom_bar_primary")));
-      final panel = tester.getRect(find.byKey(const Key("issuance_panel")));
-      expect(values.left, greaterThan(question.right));
-      expect(values.left, greaterThan(add.right));
-      // The way on at the foot of the left column, under the title; no
-      // Cancel (the close button declines).
-      expect(add.top, greaterThan(question.bottom));
-      expect(add.bottom, closeTo(panel.bottom, 80));
+      final middle = ipadPro13.width / 2;
+      expect(values.top, greaterThan(question.bottom));
+      expect(values.width, lessThanOrEqualTo(sessionColumnWidth));
+      expect(values.center.dx, closeTo(middle, 1));
+      // The way on pinned at the bottom, in the middle; no Cancel (the
+      // close button declines).
+      expect(add.width, sessionColumnButtonWidth);
+      expect(add.center.dx, closeTo(middle, 1));
+      expect(add.bottom, greaterThan(ipadPro13.height - 120));
+      expect(add.top, greaterThan(values.bottom));
       expect(find.byKey(const Key("bottom_bar_secondary")), findsNothing);
     });
 
@@ -103,15 +105,16 @@ void main() {
       find.byKey(const Key("ok_button")),
     ),
   ]) {
-    testWidgets("$name, tablet: the picture and the button at the left, "
-        "the words at the right", (tester) async {
+    testWidgets("$name, tablet: one column in the middle, the words under "
+        "the picture, the button at the bottom", (tester) async {
       await pump(tester, ipadPro13, screen);
 
-      expect(find.byType(SidewaysLayout), findsOneWidget);
-      final panel = tester.getRect(find.byKey(const Key("result_panel")));
+      expect(find.byType(SidewaysLayout), findsNothing);
+      expect(find.byKey(const Key("result_panel")), findsNothing);
+      final middle = ipadPro13.width / 2;
       final rect = tester.getRect(button);
-      expect(panel.contains(rect.center), isTrue);
-      expect(rect.width, lessThan(400));
+      expect(rect.width, lessThanOrEqualTo(sessionColumnButtonWidth));
+      expect(rect.center.dx, closeTo(middle, 1));
       expect(rect.bottom, greaterThan(ipadPro13.height - 120));
     });
   }

@@ -12,6 +12,7 @@ import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/bars/compact_bar.dart";
 import "../../../widgets/credential_card/card_art/card_art_support.dart";
 import "../../../widgets/layout/centred_max_width.dart";
+import "../../../widgets/layout/fill_scroll_view.dart";
 import "../../add_data/add_data_details_content.dart";
 import "../layout/more_cue.dart";
 import "../layout/session_layout.dart";
@@ -129,10 +130,12 @@ class _IssuancePermissionState extends State<IssuancePermission>
     );
     final button = _button(risky: risky);
 
-    // Held sideways, and on a tablet: the card, the title and where it
-    // comes from at the left with the button at its foot; the values at
-    // the right.
-    if (useSessionSplit(context)) {
+    // A phone held sideways (and a sheet's columns): the card, the title and
+    // where it comes from at the left with the button at its foot; the
+    // values at the right. A tablet has the upright page in one column in
+    // the middle ([useSessionColumn]).
+    final column = useSessionColumn(context);
+    if (useRequestSplit(context)) {
       return SessionScaffold(
         wide: true,
         scrollsUnderBars: true,
@@ -165,7 +168,7 @@ class _IssuancePermissionState extends State<IssuancePermission>
 
     final bar = ActionBar(
       above: risky ? const IssuanceUnknownIssuer() : null,
-      actions: [button],
+      actions: [sessionColumnButton(context, button)],
     );
 
     return SessionScaffold(
@@ -183,8 +186,8 @@ class _IssuancePermissionState extends State<IssuancePermission>
             controller: _scroll,
             // The top of the bar's band: the pill sits just above it.
             bottom: insets.bottom,
-            child: SingleChildScrollView(
-              key: const Key("issuance_scroll_view"),
+            child: FillScrollView(
+              scrollKey: const Key("issuance_scroll_view"),
               controller: _scroll,
               padding:
                   insets +
@@ -194,9 +197,16 @@ class _IssuancePermissionState extends State<IssuancePermission>
                     YiviSpace.x16,
                     YiviSpace.x24,
                   ),
-              child: CentredMaxWidth(
-                maxWidth: readableColumnWidth,
-                child: part(AddDataDetailsPart.all),
+              child: Column(
+                mainAxisAlignment: column
+                    ? MainAxisAlignment.center
+                    : MainAxisAlignment.start,
+                children: [
+                  CentredMaxWidth(
+                    maxWidth: column ? sessionColumnWidth : readableColumnWidth,
+                    child: part(AddDataDetailsPart.all),
+                  ),
+                ],
               ),
             ),
           ),

@@ -22,13 +22,14 @@ import "package:yivi_core/src/providers/email_linking_provider.dart";
 import "package:yivi_core/src/providers/irma_repository_provider.dart";
 import "package:yivi_core/src/providers/nested_issuance_host_provider.dart";
 import "package:yivi_core/src/providers/nfc_availability_provider.dart";
-import "package:yivi_core/src/providers/pane_selection_provider.dart";
 import "package:yivi_core/src/providers/resend_wait.dart";
 import "package:yivi_core/src/providers/session_launcher.dart";
 import "package:yivi_core/src/providers/session_state_provider.dart";
 import "package:yivi_core/src/providers/wallet_cards_provider.dart";
+import "package:yivi_core/src/providers/wallet_hold_provider.dart";
 import "package:yivi_core/src/screens/add_data/add_data_row.dart";
 import "package:yivi_core/src/screens/add_data/add_data_sheet.dart";
+import "package:yivi_core/src/screens/data/wallet/issuance_flight.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document_scan_host.dart";
 import "package:yivi_core/src/screens/error/session_error_screen.dart";
 import "package:yivi_core/src/screens/error/tx_code_lockout_screen.dart";
@@ -1350,19 +1351,21 @@ void main() {
       expect(_sheet, findsNothing);
     });
 
-    testWidgets("tablet: Done opens the new card in the detail pane", (
-      tester,
-    ) async {
+    testWidgets("tablet: Done flies the new card, as on a phone, and holds "
+        "it back no longer", (tester) async {
       await toSuccess(tester, wallet: [personalCard], size: ipadAirSideways);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byKey(const Key("open_add_data"))),
+      );
       await tester.tap(find.byKey(const Key("sheet_done")));
+      await tester.pump();
+      // The card flies from "Success" (it opens in the details once it has
+      // landed in the Data tab's list).
+      expect(find.byKey(const Key("issuance_flight_card")), findsOneWidget);
+      expect(container.read(walletHoldProvider), isNull);
       await tester.pumpAndSettle();
       expect(_sheet, findsNothing);
-      expect(
-        ProviderScope.containerOf(
-          tester.element(find.byKey(const Key("open_add_data"))),
-        ).read(selectedCardProvider),
-        personalCard.hash,
-      );
+      expect(IssuanceFlight.state.value, isNull);
     });
 
     testWidgets("on a phone held upright the close button is at the top "

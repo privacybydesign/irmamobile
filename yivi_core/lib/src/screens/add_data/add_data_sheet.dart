@@ -260,13 +260,14 @@ class _AddDataSheetState extends ConsumerState<AddDataSheet> {
   }
 
   /// "Done": the sheet closes on the Data tab while the new card flies from
-  /// "Success" into the first slot. Where the data tab has a detail pane
-  /// (tablet, landscape), the card opens in the pane instead.
+  /// "Success" into the first slot (on a tablet into the held list, and
+  /// then opens in the details). A phone held sideways: the card opens in
+  /// the pane instead.
   void _done() {
     final cards = _added;
     if (!widget.flyToDataTab) {
       // Opened over another page: the card is in the app, nothing flies.
-    } else if (useHomePanes(context)) {
+    } else if (useHomePanes(context) && !isTabletWindow(context)) {
       final first = ref.read(walletCardsProvider).firstOrNull;
       if (first != null &&
           cards.any((c) => c.credentialId == first.credentialId)) {

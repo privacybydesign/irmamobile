@@ -4,6 +4,8 @@ import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../widgets/bars/action_bar.dart";
 import "../../../widgets/bars/app_bar.dart";
+import "../../../widgets/layout/centred_max_width.dart";
+import "../../../widgets/layout/fill_scroll_view.dart";
 import "../layout/session_layout.dart";
 import "../layout/session_scaffold.dart";
 
@@ -13,7 +15,9 @@ import "../layout/session_scaffold.dart";
 /// shared, signed, e-mail linked, call now.
 ///
 /// Upright: the hero, the words under it, the button in the bar at the
-/// bottom. Held sideways, and on a tablet: the hero at the top of the
+/// bottom. On a tablet the same in one column in the middle
+/// ([useSessionColumn]), in the middle of the height. A phone held
+/// sideways: the hero at the top of the
 /// panel at the left with the button at its foot ([SessionPanel], as on the
 /// share and permission screens); the words at the right, scrolling.
 class SessionResult extends StatelessWidget {
@@ -64,7 +68,8 @@ class SessionResult extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final columns = useSessionSplit(context);
+    final columns = useRequestSplit(context);
+    final column = useSessionColumn(context);
     final below = this.below;
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -125,24 +130,38 @@ class SessionResult extends StatelessWidget {
         appBarTitle: appBarTitle,
         scrollsUnderBars: true,
         body: BarInsetsBuilder(
-          builder: (context, insets) => ListView(
-            padding:
+          builder: (context, insets) {
+            final padding =
                 insets +
                 const EdgeInsets.fromLTRB(
                   YiviSpace.x16,
                   0,
                   YiviSpace.x16,
                   YiviSpace.x24,
-                ),
-            children: [
+                );
+            final parts = [
               Center(child: hero),
               SizedBox(height: heroGap),
               shown,
-            ],
-          ),
+            ];
+            if (!column) return ListView(padding: padding, children: parts);
+            return FillScrollView(
+              padding: padding,
+              child: CentredMaxWidth(
+                maxWidth: sessionColumnWidth,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: parts,
+                ),
+              ),
+            );
+          },
         ),
         bottomNavigationBar: switch (action) {
-          final action? => ActionBar(actions: [action]),
+          final action? => ActionBar(
+            actions: [sessionColumnButton(context, action)],
+          ),
           null => null,
         },
       );

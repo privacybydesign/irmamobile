@@ -3,6 +3,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../models/log_entry.dart";
 import "activity_providers.dart";
 import "wallet_cards_provider.dart";
+import "wallet_hold_provider.dart";
 
 /// What the detail pane of a tablet layout shows. Null means nothing was
 /// picked yet; each tab then picks its own default.
@@ -59,7 +60,11 @@ final selectedMorePageProvider =
 /// The card the Data tab's detail pane shows: the picked one while it is
 /// in the app, else the first.
 final dataPaneCardProvider = Provider<String?>((ref) {
-  final cards = ref.watch(walletCardsProvider);
+  // Not a card that is still being added in a sheet ([WalletHold]).
+  final cards = withoutHeldCards(
+    ref.watch(walletCardsProvider),
+    ref.watch(walletHoldProvider),
+  );
   final selected = ref.watch(selectedCardProvider);
   return cards.any((c) => c.hash == selected)
       ? selected

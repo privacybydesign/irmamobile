@@ -132,7 +132,7 @@ class _FlowBarHostState extends State<FlowBarHost> {
   Widget _content(BuildContext context, _FlowBarSlotState current) =>
       KeyedSubtree(
         key: ObjectKey(current),
-        child: _columnButton(context, current.widget.content),
+        child: sessionColumnButton(context, current.widget.content),
       );
 
   /// [bar] built again when the bar should change; nothing without a page
@@ -259,18 +259,6 @@ class _FlowBarHostState extends State<FlowBarHost> {
   static const double _reach = YiviSpace.pageSide;
 }
 
-/// A tablet's one column ([useSessionColumn]): the button
-/// [sessionColumnButtonWidth] wide in the middle, not as wide as the bar.
-Widget _columnButton(BuildContext context, Widget content) =>
-    useSessionColumn(context)
-    ? Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: sessionColumnButtonWidth),
-          child: content,
-        ),
-      )
-    : content;
-
 /// Keeps the flow's list of pages as its navigator changes it.
 class _Observer extends NavigatorObserver {
   final void Function(void Function(List<Route<dynamic>>)) changed;
@@ -349,7 +337,7 @@ abstract final class FlowBar {
     if (scope == null) {
       return panel
           ? content
-          : ActionBar(actions: [_columnButton(context, content)]);
+          : ActionBar(actions: [sessionColumnButton(context, content)]);
     }
     return _FlowBarSlot(host: scope.host, content: content);
   }

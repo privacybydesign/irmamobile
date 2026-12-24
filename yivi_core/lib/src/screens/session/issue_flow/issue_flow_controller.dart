@@ -12,6 +12,7 @@ import "../../../providers/irma_repository_provider.dart";
 import "../../../providers/issuance_launcher.dart";
 import "../../../providers/nested_issuance_host_provider.dart";
 import "../../../providers/session_flow_provider.dart";
+import "../../../providers/wallet_hold_provider.dart";
 import "../../add_data/details_info.dart";
 import "../../embedded_issuance_flows/documents/document_flow.dart";
 import "../models/session_view.dart";
@@ -309,6 +310,10 @@ class IssueFlowController extends Notifier<IssueFlowState>
 
   IssueFlowHost? _host;
 
+  /// The hold on the Data tab's new cards, once this flow began one
+  /// ([grant]).
+  WalletHold? _hold;
+
   /// The sheet, while it is there ([bind] until [detach]).
   IssueFlowHost? get _sheet => _detached ? null : _host;
 
@@ -347,8 +352,10 @@ class IssueFlowController extends Notifier<IssueFlowState>
     final launcher = _launcherRead;
     final closing = _closing;
     final hosts = _hosts;
+    final hold = _hold;
     Future.microtask(() {
       hosts.unregister(this);
+      hold?.release();
       if (s.added != null) return;
       if (s.sessionId case final id?) repo?.sessions.dismissSession(id);
       if (!closing) return;
@@ -584,6 +591,8 @@ class IssueFlowController extends Notifier<IssueFlowState>
   /// After a finished issuance, on to the sheet's root page (Add more),
   /// also when the sheet opened straight on the card.
   void showRoot() {
+    // The card just added is in the list by the time the sheet goes.
+    _hold?.release();
     reset();
     _set(state.copyWith(direct: false));
   }
@@ -593,6 +602,10 @@ class IssueFlowController extends Notifier<IssueFlowState>
   /// so it may be called while the sheet builds.
   void startClosing() {
     _closing = true;
+    // A card that did not fly shows as the sheet goes. After this build:
+    // it may be called while the sheet builds.
+    final hold = _hold;
+    Future.microtask(() => hold?.release());
     // Read now what the end needs: ref can't be used there.
     if (state.sessionId != null) {
       _repoRead ??= ref.read(irmaRepositoryProvider);
@@ -661,6 +674,11 @@ class IssueFlowController extends Notifier<IssueFlowState>
     final id = state.sessionId;
     if (state.granted || id == null) return;
     _set(state.copyWith(granted: true));
+    // The card stays out of the Data tab behind the sheet until it flies
+    // there from "Success".
+    final hold = ref.read(walletHoldProvider.notifier);
+    _hold = hold;
+    hold.hold();
     _repo.sessions.grantSession(id);
   }
 

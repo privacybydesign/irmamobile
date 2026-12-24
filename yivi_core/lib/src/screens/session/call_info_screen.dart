@@ -52,7 +52,7 @@ class CallInfoScreen extends StatelessWidget {
           ? null
           : Align(
               // Under the words: centred upright, at their start in columns.
-              alignment: useSessionSplit(context)
+              alignment: useRequestSplit(context)
                   ? AlignmentDirectional.centerStart
                   : Alignment.center,
               child: Surface(
