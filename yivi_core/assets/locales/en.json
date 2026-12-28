@@ -320,29 +320,6 @@
     "confirm_pin": {
       "instruction": "Enter your PIN again"
     },
-    "email": {
-      "provide": {
-        "title": "Add e-mail address",
-        "header": "Link your e-mail address to your Yivi app",
-        "explanation": "An e-mail address allows you to remotely disable your Yivi app, in case your mobile has been lost or stolen",
-        "input": {
-          "label": "E-mail address",
-          "hint": "Fill in",
-          "invalid": "Invalid e-mail address"
-        },
-        "confirm_skip_dialog": {
-          "title": "Are you sure?",
-          "explanation": "Adding an e-mail address increases safety",
-          "decline": "Enter an e-mail address"
-        }
-      },
-      "confirm": {
-        "title": "Confirm your e-mail address",
-        "header": "Our e-mail has been sent to:",
-        "explanation": "It can take a few minutes until the e-mail arrives. Didn't receive our e-mail? Please check your spam folder.",
-        "explanation_extra_markdown": "You have received an e-mail from **noreply@mail.yivi.app**. Open the link in this message to link your e-mail address to your Yivi app."
-      }
-    },
     "terms_and_conditions": {
       "title": "Our values",
       "explanation": "With Yivi, you're taking back control over your online data and protecting your online privacy.",
@@ -944,7 +921,6 @@
     "cancel": "Cancel",
     "confirm": "Confirm",
     "delete": "Delete",
-    "skip": "Skip",
     "continue": "Continue",
     "retry": "Try again",
     "error": "Something went wrong",

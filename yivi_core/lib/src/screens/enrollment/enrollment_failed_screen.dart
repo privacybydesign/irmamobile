@@ -16,7 +16,7 @@ class EnrollmentFailedScreen extends StatelessWidget {
   final SessionError error;
   final VoidCallback onPrevious;
 
-  /// Registers again with the PIN and e-mail address that were entered.
+  /// Registers again with the PIN that was entered.
   final VoidCallback onRetryEnrollment;
 
   const EnrollmentFailedScreen({

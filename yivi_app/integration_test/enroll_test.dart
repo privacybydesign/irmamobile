@@ -1,6 +1,3 @@
-import "dart:math";
-
-import "package:flutter/foundation.dart";
 import "package:flutter/gestures.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:integration_test/integration_test.dart";
@@ -22,7 +19,6 @@ import "irma_binding.dart";
 import "util.dart";
 
 void main() {
-  final random = Random();
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   final irmaBinding = IntegrationTestIrmaBinding.ensureInitialized();
   WidgetController.hitTestWarningShouldBeFatal = true;
@@ -85,13 +81,6 @@ void main() {
       await tester.scrollUntilVisible(checkBoxFinder.hitTestable(), 50);
       await tester.tapAndSettle(checkBoxFinder);
       await tester.tapAndSettle(nextButtonFinder);
-    }
-
-    Future<void> goToEmailScreen(WidgetTester tester) async {
-      await initEnrollment(tester);
-      await goThroughIntroduction(tester);
-      await goThroughTerms(tester);
-      await goThroughChoosePin(tester);
     }
 
     testWidgets("introduction", (tester) async {
@@ -286,93 +275,14 @@ void main() {
       expect(find.byType(AcceptTermsScreen), findsNothing);
     });
 
-    testWidgets("skip-email", (tester) async {
-      await goToEmailScreen(tester);
+    testWidgets("enroll", (tester) async {
+      await initEnrollment(tester);
+      await goThroughIntroduction(tester);
+      await goThroughTerms(tester);
+      await goThroughChoosePin(tester);
 
-      // Press skip on the enrollment nav bar
-      await tester.tapAndSettle(find.text("Skip"));
-
-      // Expect confirm skip email dialog
-      var dialogFinder = find.byType(IrmaDialog);
-      expect(dialogFinder, findsOneWidget);
-      const expectedDialogText = [
-        "Are you sure?",
-        "Adding an e-mail address increases safety",
-        "Enter an e-mail address",
-        "Skip",
-      ];
-
-      final actualDialogText = tester.getAllText(dialogFinder);
-      expect(actualDialogText, expectedDialogText);
-
-      // Confirm skip
-      await tester.tapAndSettle(find.byKey(const Key("dialog_confirm_button")));
-
-      // Wait for home screen
+      // Confirming the PIN registers the app, without any step in between.
       await tester.waitFor(find.byType(HomeScreen));
     });
-
-    testWidgets(
-      "provide-email",
-      (tester) async {
-        await goToEmailScreen(tester);
-
-        var emailInputFinder = find.byKey(const Key("email_input_field"));
-        var emailInvalidMessageFinder = find.descendant(
-          of: emailInputFinder,
-          matching: find.text("Invalid e-mail address"),
-        );
-        expect(emailInvalidMessageFinder, findsNothing);
-
-        // Button should be disabled
-        final bottomBarPrimaryButtonFinder = find.byKey(
-          const Key("bottom_bar_primary"),
-        );
-        expect(
-          tester
-              .widget<YiviThemedButton>(bottomBarPrimaryButtonFinder)
-              .onPressed,
-          isNull,
-        );
-
-        // Enter first part of the email
-        await tester.enterText(emailInputFinder, "notAnEmail");
-
-        // Invalid email message should appear
-        expect(emailInvalidMessageFinder, findsNothing);
-
-        // Enter the rest of the email.
-        final seed = random.nextInt(1000000).toString();
-        await tester.enterText(emailInputFinder, "yivitest+$seed@gmail.com");
-        await tester.testTextInput.receiveAction(TextInputAction.done);
-        await tester.pumpAndSettle(const Duration(seconds: 1));
-
-        // Button should be enabled
-        expect(
-          tester
-              .widget<YiviThemedButton>(bottomBarPrimaryButtonFinder)
-              .onPressed,
-          isNotNull,
-        );
-
-        // Error message should be gone
-        expect(emailInvalidMessageFinder, findsNothing);
-
-        await tester.tapAndSettle(bottomBarPrimaryButtonFinder);
-
-        // Wait for email sent screen
-        await tester.waitFor(find.byKey(const Key("email_sent_screen")));
-        await tester.tapAndSettle(bottomBarPrimaryButtonFinder);
-
-        // Wait for home screen
-        await tester.waitFor(find.byType(HomeScreen));
-      },
-      // On physical iOS devices we run the integration test in release mode, as instructed.
-      // https://github.com/flutter/flutter/tree/main/packages/integration_test#ios-device-testing
-      // Flutter has a bug causing enterText to not work in release mode.
-      // https://github.com/flutter/flutter/issues/89749
-      // For now, we only run this test in debug mode as a work-around.
-      skip: !kDebugMode,
-    );
   });
 }

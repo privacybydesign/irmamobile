@@ -30,7 +30,6 @@ void main() {
     const Key("pin_biometric_button"),
   );
   final biometricToggle = find.byKey(const Key("biometric_toggle"));
-  final emailScreen = find.byKey(const Key("email_input_field"));
   final homeTab = find.byType(DataTab).hitTestable();
 
   Future<bool> enabledPref() =>
@@ -83,7 +82,7 @@ void main() {
       await enterPin(tester, "12345");
     }
 
-    testWidgets("enable persists the preference and advances to email", (
+    testWidgets("enable persists the preference and advances to home", (
       tester,
     ) async {
       await walkToBiometricDialog(tester, authSucceeds: true);
@@ -93,17 +92,17 @@ void main() {
 
       // Wait for the flow to advance (dialog closed, prefs committed) before
       // asserting.
-      await tester.waitFor(emailScreen);
+      await tester.waitFor(homeTab);
       expect(await enabledPref(), true);
     });
 
-    testWidgets("skip records a decline and advances to email", (tester) async {
+    testWidgets("skip records a decline and advances to home", (tester) async {
       await walkToBiometricDialog(tester, authSucceeds: true);
 
       await tester.waitFor(notNowButton);
       await tester.tapAndSettle(notNowButton);
 
-      await tester.waitFor(emailScreen);
+      await tester.waitFor(homeTab);
       expect(await enabledPref(), false);
       expect(await dismissedPref(), true);
     });
@@ -116,7 +115,7 @@ void main() {
       await tester.waitFor(enableButton);
       await tester.tapAndSettle(enableButton);
 
-      await tester.waitFor(emailScreen);
+      await tester.waitFor(homeTab);
       // Not enabled, and not dismissed — so the post-unlock prompt can re-ask.
       expect(await enabledPref(), false);
       expect(await dismissedPref(), false);
