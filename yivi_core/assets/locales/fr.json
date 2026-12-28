@@ -320,29 +320,6 @@
     "confirm_pin": {
       "instruction": "Saisissez à nouveau votre code PIN"
     },
-    "email": {
-      "provide": {
-        "title": "Ajouter une adresse e-mail",
-        "header": "Associez votre adresse e-mail à votre appli Yivi",
-        "explanation": "Une adresse e-mail vous permet de désactiver votre appli Yivi à distance si votre mobile est perdu ou volé",
-        "input": {
-          "label": "Adresse e-mail",
-          "hint": "Saisissez-la",
-          "invalid": "Adresse e-mail non valide"
-        },
-        "confirm_skip_dialog": {
-          "title": "Êtes-vous sûr ?",
-          "explanation": "Ajouter une adresse e-mail renforce la sécurité",
-          "decline": "Saisir une adresse e-mail"
-        }
-      },
-      "confirm": {
-        "title": "Confirmez votre adresse e-mail",
-        "header": "Notre e-mail a été envoyé à :",
-        "explanation": "L'arrivée de l'e-mail peut prendre quelques minutes. Vous n'avez pas reçu notre e-mail ? Vérifiez votre dossier de courrier indésirable.",
-        "explanation_extra_markdown": "Vous avez reçu un e-mail de **noreply@mail.yivi.app**. Ouvrez le lien de ce message pour associer votre adresse e-mail à votre appli Yivi."
-      }
-    },
     "terms_and_conditions": {
       "title": "Nos valeurs",
       "explanation": "Avec Yivi, vous reprenez le contrôle de vos données en ligne et vous protégez votre vie privée en ligne.",
@@ -944,7 +921,6 @@
     "cancel": "Annuler",
     "confirm": "Confirmer",
     "delete": "Supprimer",
-    "skip": "Passer",
     "continue": "Continuer",
     "retry": "Réessayer",
     "error": "Une erreur s'est produite",

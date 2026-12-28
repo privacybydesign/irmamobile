@@ -12,22 +12,15 @@ class EnrollmentBloc extends Bloc<EnrollmentBlocEvent, EnrollmentState> {
   final String language;
   final IrmaRepository repo;
 
-  String? _email;
   String? _pin;
 
   EnrollmentBloc({required this.language, required this.repo})
     : super(EnrollmentIntroduction());
 
   Future<EnrollmentState> _enroll() async {
-    var enrollment = await repo.enroll(
-      email: _email?.trim() ?? "",
-      pin: _pin!,
-      language: language,
-    );
+    var enrollment = await repo.enroll(pin: _pin!, language: language);
     if (enrollment is EnrollmentFailureEvent) {
       return EnrollmentFailed(error: enrollment.error);
-    } else if (_email != null) {
-      return EnrollmentEmailSent(email: _email!);
     }
     return EnrollmentCompleted();
   }
@@ -93,7 +86,8 @@ class EnrollmentBloc extends Bloc<EnrollmentBlocEvent, EnrollmentState> {
       }
       if (event is EnrollmentPinConfirmed) {
         if (_pin == event.pin) {
-          yield EnrollmentProvideEmail();
+          yield Enrolling();
+          yield await _enroll();
         } else {
           yield EnrollmentConfirmPin(confirmationFailed: true);
         }
@@ -101,23 +95,9 @@ class EnrollmentBloc extends Bloc<EnrollmentBlocEvent, EnrollmentState> {
         yield EnrollmentChoosePin();
       }
     }
-    // Provide email
-    else if (state is EnrollmentProvideEmail) {
-      if (event is EnrollmentEmailProvided || event is EnrollmentEmailSkipped) {
-        _email = event is EnrollmentEmailProvided ? event.email : null;
-        yield Enrolling();
-        yield await _enroll();
-      }
-      if (event is EnrollmentPreviousPressed) {
-        yield EnrollmentChoosePin();
-      }
-    } else if (state is EnrollmentEmailSent) {
-      if (event is EnrollmentNextPressed) {
-        yield EnrollmentCompleted();
-      }
-    } else if (state is EnrollmentFailed &&
-        event is EnrollmentPreviousPressed) {
-      yield EnrollmentProvideEmail(email: _email);
+    // Enrollment failed
+    else if (state is EnrollmentFailed && event is EnrollmentPreviousPressed) {
+      yield EnrollmentChoosePin();
     }
   }
 }

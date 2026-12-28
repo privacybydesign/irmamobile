@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Changed
+- Setting up the app no longer asks for an e-mail address. The app registers as soon as the PIN is confirmed, and going back after a failed registration leads to choosing a PIN
 
 ## [8.6.1] - 2026-12-23
 ### Changed

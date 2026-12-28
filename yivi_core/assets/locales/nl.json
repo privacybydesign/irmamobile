@@ -320,29 +320,6 @@
     "confirm_pin": {
       "instruction": "Vul je pincode nog een keer in"
     },
-    "email": {
-      "provide": {
-        "title": "E-mailadres toevoegen",
-        "header": "Koppel je e-mailadres aan je Yivi-app",
-        "explanation": "Met je e-mailadres kun je de Yivi-app op afstand blokkeren. Bijvoorbeeld bij verlies of diefstal van je mobiel.",
-        "input": {
-          "label": "E-mailadres",
-          "hint": "Vul in",
-          "invalid": "Incorrect e-mailadres"
-        },
-        "confirm_skip_dialog": {
-          "title": "Weet je het zeker?",
-          "explanation": "Een e-mailadres koppelen is veiliger.",
-          "decline": "Voer e-mailadres in"
-        }
-      },
-      "confirm": {
-        "title": "Bevestig onze e-mail",
-        "header": "Onze e-mail is gestuurd naar:",
-        "explanation": "Het kan even duren voordat onze e-mail verschijnt. Geen e-mail ontvangen? Controleer of hij in je spamfolder zit.",
-        "explanation_extra_markdown": "Je hebt een e-mail ontvangen van **noreply@mail.yivi.app**. Open de link in dat bericht om je e-mailadres aan de Yivi-app te koppelen."
-      }
-    },
     "terms_and_conditions": {
       "title": "Onze waarden",
       "explanation": "Met Yivi pak jij de controle over jouw online gegevens. Zo bescherm je jouw online privacy.",
@@ -944,7 +921,6 @@
     "cancel": "Annuleren",
     "confirm": "Bevestigen",
     "delete": "Verwijderen",
-    "skip": "Overslaan",
     "continue": "Doorgaan",
     "retry": "Opnieuw proberen",
     "error": "Er is iets misgegaan",

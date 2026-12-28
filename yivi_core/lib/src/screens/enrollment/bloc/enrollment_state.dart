@@ -16,18 +16,6 @@ class EnrollmentConfirmPin extends EnrollmentState {
   EnrollmentConfirmPin({this.confirmationFailed = false});
 }
 
-class EnrollmentProvideEmail extends EnrollmentState {
-  final String? email;
-
-  EnrollmentProvideEmail({this.email});
-}
-
-class EnrollmentEmailSent extends EnrollmentState {
-  final String email;
-
-  EnrollmentEmailSent({required this.email});
-}
-
 class EnrollmentAcceptTerms extends EnrollmentState {
   final bool isAccepted;
 
