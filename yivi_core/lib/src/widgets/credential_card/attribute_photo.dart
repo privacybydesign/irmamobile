@@ -418,6 +418,7 @@ class _PhotoViewerState extends State<_PhotoViewer>
                                 Expanded(
                                   child: Semantics(
                                     header: true,
+                                    container: true,
                                     child: Text(
                                       widget.title,
                                       maxLines: 1,

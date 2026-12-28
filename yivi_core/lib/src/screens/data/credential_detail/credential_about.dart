@@ -195,6 +195,7 @@ class _ShareSheet extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x8),
             child: Semantics(
               header: true,
+              container: true,
               child: Text(
                 title,
                 key: const Key("credential_share_sheet_heading"),

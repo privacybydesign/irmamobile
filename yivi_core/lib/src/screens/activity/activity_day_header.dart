@@ -72,6 +72,7 @@ class _DayHeader extends SliverPersistentHeaderDelegate {
         ),
         child: Semantics(
           header: true,
+          container: true,
           child: Text(
             title,
             maxLines: 1,

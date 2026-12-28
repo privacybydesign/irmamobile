@@ -1772,6 +1772,7 @@ class _Words extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       header: true,
+      container: true,
       child: AnimatedSwitcher(
         duration: still ? Duration.zero : _ScanTimes.words,
         // One after the other: the old words fade and drop away in the

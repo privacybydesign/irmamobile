@@ -171,6 +171,7 @@ class _NotificationsTabState extends ConsumerState<NotificationsTab> {
             ),
             child: Semantics(
               header: true,
+              container: true,
               child: TranslatedText(
                 titleKey,
                 maxLines: 1,

@@ -184,6 +184,7 @@ class _SecureAppSheetState extends State<_SecureAppSheet> {
           const SizedBox(height: YiviSpace.x8),
           Semantics(
             header: true,
+            container: true,
             child: Text(
               context.tr(many ? "secure.sheet.many" : "secure.sheet.one"),
               style: palette.titleStep.copyWith(color: palette.text),

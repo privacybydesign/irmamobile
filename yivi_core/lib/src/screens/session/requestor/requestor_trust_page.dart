@@ -315,6 +315,7 @@ class RequestorTrustPage extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x4),
                   child: Semantics(
                     header: true,
+                    container: true,
                     child: Text(
                       context.tr("share.trust.sheet.name"),
                       key: const Key("trust_page_title"),
@@ -536,6 +537,7 @@ class _TrustSemantics extends StatelessWidget {
     const SizedBox(height: YiviSpace.x16),
     Semantics(
       header: true,
+      container: true,
       child: Text(
         name,
         key: const Key("trust_sheet_head"),

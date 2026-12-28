@@ -109,6 +109,7 @@ class EmptyTabWords extends StatelessWidget {
     final words = [
       Semantics(
         header: true,
+        container: true,
         child: Text(
           title,
           textAlign: align,

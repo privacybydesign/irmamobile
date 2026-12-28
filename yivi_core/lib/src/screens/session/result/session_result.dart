@@ -69,32 +69,38 @@ class SessionResult extends StatelessWidget {
     final columns = useRequestSplit(context);
     final column = useSessionColumn(context);
     final below = this.below;
-    final content = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(
-            title,
-            key: titleKey,
-            textAlign: columns ? TextAlign.start : TextAlign.center,
-            style: palette.titleResult,
+    // The title and the text each a stop of their own for a screen reader,
+    // title first: in a list they are otherwise read as one block.
+    final content = Semantics(
+      explicitChildNodes: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            container: true,
+            child: Text(
+              title,
+              key: titleKey,
+              textAlign: columns ? TextAlign.start : TextAlign.center,
+              style: palette.titleResult,
+            ),
           ),
-        ),
-        SizedBox(height: columns ? YiviSpace.x12 : YiviSpace.x16),
-        Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: columns ? 0 : YiviSpace.x24,
+          SizedBox(height: columns ? YiviSpace.x12 : YiviSpace.x16),
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: columns ? 0 : YiviSpace.x24,
+            ),
+            child: Text(
+              text,
+              key: textKey,
+              textAlign: columns ? TextAlign.start : TextAlign.center,
+              style: palette.lead.copyWith(color: palette.text),
+            ),
           ),
-          child: Text(
-            text,
-            key: textKey,
-            textAlign: columns ? TextAlign.start : TextAlign.center,
-            style: palette.lead.copyWith(color: palette.text),
-          ),
-        ),
-        if (below != null) ...[const SizedBox(height: YiviSpace.x16), below],
-      ],
+          if (below != null) ...[const SizedBox(height: YiviSpace.x16), below],
+        ],
+      ),
     );
     final shown = words?.call(content) ?? content;
     final back = onBack;

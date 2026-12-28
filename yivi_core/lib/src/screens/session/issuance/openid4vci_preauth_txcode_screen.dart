@@ -176,6 +176,7 @@ class _OpenID4VCIPreAuthTxCodeScreenState
           padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x4),
           child: Semantics(
             header: true,
+            container: true,
             child: Text(header, style: palette.titleCompact),
           ),
         ),

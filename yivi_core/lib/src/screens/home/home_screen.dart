@@ -151,7 +151,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
     return Stack(
       children: [
-        Positioned.fill(child: _tab(tab)),
+        Positioned.fill(child: BehindOpenCard(child: _tab(tab))),
         // A card opened from the stack, over the tab.
         const Positioned.fill(child: OpenCardLayer()),
         // The tab bar over that: it goes down off the screen as a card
@@ -163,7 +163,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             left: 0,
             right: 0,
             bottom: 0,
-            child: CardTransitionDrop(child: bar),
+            child: BehindOpenCard(child: CardTransitionDrop(child: bar)),
           )
         else ...[
           // Clear of a side panel (an unfolded phone); 21 from the sides, as
@@ -172,10 +172,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             left: 21 + padding.left,
             right: 21 + padding.right,
             bottom: FloatingBarPlacement.tabBarBottom(context),
-            child: CardTransitionDrop(
-              child: CentredMaxWidth(
-                maxWidth: mediumContentMaxWidth,
-                child: bar,
+            child: BehindOpenCard(
+              child: CardTransitionDrop(
+                child: CentredMaxWidth(
+                  maxWidth: mediumContentMaxWidth,
+                  child: bar,
+                ),
               ),
             ),
           ),

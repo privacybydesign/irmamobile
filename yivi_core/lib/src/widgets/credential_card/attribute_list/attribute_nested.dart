@@ -457,7 +457,9 @@ class _NameRow extends StatelessWidget {
         ),
       ),
     );
-    if (onTap == null) return Semantics(header: true, child: row);
+    if (onTap == null) {
+      return Semantics(container: true, header: true, child: row);
+    }
     return Semantics(
       button: true,
       expanded: open,
@@ -530,7 +532,9 @@ class _PlaceRow extends StatelessWidget {
         ],
       ),
     );
-    if (onTap == null) return Semantics(header: true, child: row);
+    if (onTap == null) {
+      return Semantics(container: true, header: true, child: row);
+    }
     return Semantics(
       button: true,
       expanded: open,

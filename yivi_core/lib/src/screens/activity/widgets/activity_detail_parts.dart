@@ -839,8 +839,13 @@ class ActivityDetailBody extends StatelessWidget {
     this.maxWidth = detailsColumnWidth,
   });
 
+  // Each part its own stop for a screen reader: in a list, an item's loose
+  // texts are otherwise read as one block.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      Semantics(explicitChildNodes: true, child: _body(context));
+
+  Widget _body(BuildContext context) {
     final sections = entry.sections;
     final kind = entry.kind;
     final flat = kind == ActivityKind.shared || kind == ActivityKind.signed;

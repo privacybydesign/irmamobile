@@ -213,6 +213,7 @@ class StatusBody extends StatelessWidget {
   }) => [
     Semantics(
       header: true,
+      container: true,
       child: Text(
         title,
         textAlign: align,

@@ -33,6 +33,7 @@ class SectionHeader extends StatelessWidget {
     final palette = YiviPalette.of(context);
     final title = Semantics(
       header: true,
+      container: true,
       child: Text(text, style: palette.sectionHeader),
     );
     final hint = this.hint;

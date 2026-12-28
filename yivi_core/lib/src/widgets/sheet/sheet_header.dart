@@ -104,6 +104,7 @@ class SheetHeader extends StatelessWidget {
     // below the bar) fades in over the old one.
     final text = Semantics(
       header: true,
+      container: true,
       namesRoute: true,
       child: AnimatedSwitcher(
         duration: _switch(context),
@@ -335,6 +336,7 @@ class SheetHeader extends StatelessWidget {
     final titleWidget = this.titleWidget!;
     final text = Semantics(
       header: true,
+      container: true,
       namesRoute: true,
       child: Text(
         title,

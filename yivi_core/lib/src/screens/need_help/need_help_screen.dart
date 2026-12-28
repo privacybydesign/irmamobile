@@ -324,6 +324,7 @@ class NeedHelpAnswerScreen extends StatelessWidget {
               const SizedBox(height: 14),
               Semantics(
                 header: true,
+                container: true,
                 child: Text(
                   tr(problem.titleKey),
                   key: titleKey,
@@ -844,6 +845,7 @@ class _ContactYivi extends StatelessWidget {
             children: [
               Semantics(
                 header: true,
+                container: true,
                 child: Text(
                   context.tr("need_help.yivi.included"),
                   style: palette.sectionHeader,
@@ -944,6 +946,7 @@ class _NeedHelpPageState extends State<_NeedHelpPage> with HeaderUnderBarState {
                   padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x4),
                   child: Semantics(
                     header: true,
+                    container: true,
                     child: Text(
                       title,
                       key: _titleKey,

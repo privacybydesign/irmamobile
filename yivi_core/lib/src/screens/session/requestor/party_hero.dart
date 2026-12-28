@@ -242,6 +242,7 @@ class PartyHeroHeading extends StatelessWidget {
     final palette = YiviPalette.of(context);
     return Semantics(
       header: true,
+      container: true,
       label: label ?? "$sentence $name",
       excludeSemantics: true,
       child: Column(

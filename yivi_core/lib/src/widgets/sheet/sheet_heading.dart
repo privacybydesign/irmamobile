@@ -30,6 +30,7 @@ class SheetHeading extends StatelessWidget {
           const SizedBox(height: YiviSpace.x12),
           Semantics(
             header: true,
+            container: true,
             child: Text(
               title,
               key: titleKey,

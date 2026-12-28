@@ -317,6 +317,7 @@ class _WebsiteParts {
       heading: Semantics(
         key: headingKey,
         header: true,
+        container: true,
         child: Text(
           context.tr(
             opened ? "data.add.website.not_done" : "data.add.website.heading",

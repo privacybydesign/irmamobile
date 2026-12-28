@@ -141,6 +141,7 @@ class TabLargeTitle extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       child: Semantics(
         header: true,
+        container: true,
         child: TranslatedText(
           titleKey,
           maxLines: 1,
@@ -233,6 +234,7 @@ class ColumnTitleBar extends StatelessWidget {
               child: Center(
                 child: Semantics(
                   header: true,
+                  container: true,
                   child: Text(
                     title,
                     key: const Key("column_bar_title"),

@@ -353,8 +353,15 @@ class _ScrollEdgeState extends State<ScrollEdge> {
   @override
   Widget build(BuildContext context) => Stack(
     children: [
+      // A screen reader reads the bar first, then what is under it: the
+      // content starts at the top of the screen, behind the bar, and would
+      // otherwise come first.
       Positioned.fill(
-        child: ScrollEdgeListener(notifier: _under, child: widget.child),
+        child: Semantics(
+          container: true,
+          sortKey: const OrdinalSortKey(1),
+          child: ScrollEdgeListener(notifier: _under, child: widget.child),
+        ),
       ),
       Positioned(
         left: 0,
@@ -364,7 +371,25 @@ class _ScrollEdgeState extends State<ScrollEdge> {
         child:
             widget.band?.call(context, _under) ?? ScrollEdgeBand(under: _under),
       ),
-      ...widget.bar,
+      for (final part in widget.bar) _first(part),
     ],
   );
+
+  /// [part] of the bar, read before the content.
+  static Widget _first(Widget part) => part is Positioned
+      ? Positioned(
+          key: part.key,
+          left: part.left,
+          top: part.top,
+          right: part.right,
+          bottom: part.bottom,
+          width: part.width,
+          height: part.height,
+          child: Semantics(
+            container: true,
+            sortKey: const OrdinalSortKey(0),
+            child: part.child,
+          ),
+        )
+      : part;
 }

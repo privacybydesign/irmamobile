@@ -217,6 +217,7 @@ class _ContactSheetStepState extends ConsumerState<ContactSheetStep> {
             ),
       child: Semantics(
         header: true,
+        container: true,
         child: KeyedSubtree(
           key: _headingKey,
           child: Text(

@@ -125,6 +125,7 @@ class _NoCamera extends StatelessWidget {
         children: [
           Semantics(
             header: true,
+            container: true,
             child: Text(
               context.tr("qr_scanner.no_camera.title"),
               textAlign: textAlign,

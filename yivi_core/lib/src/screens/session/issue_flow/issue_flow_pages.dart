@@ -545,6 +545,7 @@ class _IssueDetailsInfoPage extends StatelessWidget {
             ),
             child: Semantics(
               header: true,
+              container: true,
               child: Text(title, key: heading, style: palette.titleStep),
             ),
           ),
@@ -961,6 +962,7 @@ class _IssueSuccessPage extends StatelessWidget {
     final headingKey = keys.title("done_${cards.map((c) => c.hash).join("+")}");
     final heading = Semantics(
       header: true,
+      container: true,
       child: Text(
         context.tr("issuance.success_feedback.header"),
         key: headingKey,
@@ -1141,6 +1143,7 @@ class _SuccessOfferPage extends StatelessWidget {
           const SizedBox(height: YiviSpace.x16),
           Semantics(
             header: true,
+            container: true,
             child: Text(
               offer.title,
               key: const Key("sheet_success_offer_title"),

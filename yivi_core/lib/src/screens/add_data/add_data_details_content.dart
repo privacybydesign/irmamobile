@@ -115,6 +115,7 @@ class AddDataDetailsContent extends StatelessWidget {
       ),
       child: Semantics(
         header: true,
+        container: true,
         child: Text(
           context.tr("data.add.details.title_add", {"name": credential.name}),
           key: titleKey ?? const Key("add_data_details_name"),

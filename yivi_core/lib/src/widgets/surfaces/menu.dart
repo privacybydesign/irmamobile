@@ -233,6 +233,7 @@ class _Menu<T> extends StatelessWidget {
           ),
           child: Semantics(
             header: true,
+            container: true,
             child: Text(
               section,
               style: palette

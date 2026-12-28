@@ -363,6 +363,7 @@ class _Title extends StatelessWidget {
       children: [
         Semantics(
           header: true,
+          container: true,
           child: Text(
             credential.name,
             textAlign: align,
@@ -437,8 +438,13 @@ class _Details extends ConsumerWidget {
     required this.onDeleted,
   });
 
+  // Each part its own stop for a screen reader: in a list, an item's loose
+  // texts are otherwise read as one block.
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) =>
+      Semantics(explicitChildNodes: true, child: _body(context, ref));
+
+  Widget _body(BuildContext context, WidgetRef ref) {
     final palette = YiviPalette.of(context);
     final lang = context.lang;
     final status = CredentialCardStatus(

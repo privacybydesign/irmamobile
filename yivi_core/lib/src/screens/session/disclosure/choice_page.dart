@@ -137,6 +137,7 @@ class _ChoicePageFrameState extends State<ChoicePageFrame>
         padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x4),
         child: Semantics(
           header: true,
+          container: true,
           child: Text(
             context.tr(widget.titleKey),
             key: headerKey,

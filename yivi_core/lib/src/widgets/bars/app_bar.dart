@@ -171,6 +171,7 @@ class YiviAppBar extends StatelessWidget implements PreferredSizeWidget {
 
     final Widget plainTitle = Semantics(
       header: true,
+      container: true,
       namesRoute: true,
       child: DefaultTextStyle.merge(
         textAlign: TextAlign.center,

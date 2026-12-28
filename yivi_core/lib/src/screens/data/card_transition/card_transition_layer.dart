@@ -38,6 +38,26 @@ class OpenCardLayer extends StatelessWidget {
   }
 }
 
+/// What is behind an open card ([OpenCardLayer]): the tab and its bars.
+/// Not there for a screen reader while a card is open, as under any page.
+class BehindOpenCard extends StatelessWidget {
+  final Widget child;
+
+  const BehindOpenCard({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = CardTransitionScope.maybeOf(context);
+    if (scope == null) return child;
+    return ValueListenableBuilder<CardTransition?>(
+      valueListenable: scope.current,
+      child: child,
+      builder: (context, t, child) =>
+          ExcludeSemantics(excluding: t != null, child: child),
+    );
+  }
+}
+
 class _OpenCard extends StatefulWidget {
   final CardTransition transition;
 
@@ -77,28 +97,33 @@ class _OpenCardState extends State<_OpenCard> {
     return ValueListenableBuilder<TransitionPhase>(
       valueListenable: t.phaseListenable,
       child: card,
-      builder: (context, phase, card) => Stack(
-        fit: StackFit.expand,
-        children: [
-          card!,
-          // Without a + in the bar below to turn into it (Notifications, a
-          // search), the details' ✕ turns in where it will be, while the
-          // card moves.
-          if (phase != TransitionPhase.open && !t.origin.plusTurnsIntoClose)
-            _TurningClose(transition: t),
-          // Kept while a drag that took over scrolls the details.
-          if (phase != TransitionPhase.open || _scroll != null)
-            _TouchGate(
-              transition: t,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onVerticalDragDown: (_) => t.grab(),
-                onVerticalDragUpdate: _update,
-                onVerticalDragEnd: _end,
-                onVerticalDragCancel: _cancel,
+      // A screen of its own for a screen reader.
+      builder: (context, phase, card) => Semantics(
+        scopesRoute: true,
+        explicitChildNodes: true,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            card!,
+            // Without a + in the bar below to turn into it (Notifications, a
+            // search), the details' ✕ turns in where it will be, while the
+            // card moves.
+            if (phase != TransitionPhase.open && !t.origin.plusTurnsIntoClose)
+              _TurningClose(transition: t),
+            // Kept while a drag that took over scrolls the details.
+            if (phase != TransitionPhase.open || _scroll != null)
+              _TouchGate(
+                transition: t,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onVerticalDragDown: (_) => t.grab(),
+                  onVerticalDragUpdate: _update,
+                  onVerticalDragEnd: _end,
+                  onVerticalDragCancel: _cancel,
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

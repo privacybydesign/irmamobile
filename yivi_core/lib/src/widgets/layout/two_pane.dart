@@ -203,6 +203,7 @@ class PaneTitle extends StatelessWidget {
       ),
       child: Semantics(
         header: true,
+        container: true,
         child: Text(
           text ?? context.tr(translationKey!),
           style: palette.titleCompact,

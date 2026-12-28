@@ -138,7 +138,12 @@ class _LeafContent extends StatelessWidget {
         _buildValue(context),
       ],
     );
-    return found == null ? column : _FoundRow(key: found.key, child: column);
+    final row = found == null
+        ? column
+        : _FoundRow(key: found.key, child: column);
+    // One stop for a screen reader: the name with its value. A picture that
+    // opens stays a button of its own.
+    return isImageAttribute(attribute) ? row : MergeSemantics(child: row);
   }
 
   Color _valueColor(BuildContext context, AttributeValue? val) {

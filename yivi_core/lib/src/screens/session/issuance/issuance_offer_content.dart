@@ -147,6 +147,7 @@ class IssuanceOfferContent extends StatelessWidget {
       ),
       child: Semantics(
         header: true,
+        container: true,
         child: KeyedSubtree(
           key: const Key("issuance_title"),
           child: Text(
@@ -281,6 +282,7 @@ class _CardHead extends StatelessWidget {
               children: [
                 Semantics(
                   header: true,
+                  container: true,
                   child: Text(
                     card.name,
                     style: palette

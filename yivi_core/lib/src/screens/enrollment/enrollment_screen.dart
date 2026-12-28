@@ -1,3 +1,4 @@
+import "package:flutter/semantics.dart";
 import "package:flutter/services.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
@@ -318,17 +319,22 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
             child: Stack(
               children: [
                 // The system back button goes back a step, as the bar's does.
-                NavigatorPopHandler(
-                  enabled: _hasBack(state),
-                  onPopWithResult: (_) => _navigator.currentState?.maybePop(),
-                  child: HeroControllerScope(
-                    controller: _heroes,
-                    // A sheet goes over the bar and the buttons too.
-                    child: SheetsOverEverything(
-                      child: Navigator(
-                        key: _navigator,
-                        pages: _pages(context, state),
-                        onDidRemovePage: _removed,
+                // A screen reader reads the bar first, then the step.
+                Semantics(
+                  container: true,
+                  sortKey: const OrdinalSortKey(1),
+                  child: NavigatorPopHandler(
+                    enabled: _hasBack(state),
+                    onPopWithResult: (_) => _navigator.currentState?.maybePop(),
+                    child: HeroControllerScope(
+                      controller: _heroes,
+                      // A sheet goes over the bar and the buttons too.
+                      child: SheetsOverEverything(
+                        child: Navigator(
+                          key: _navigator,
+                          pages: _pages(context, state),
+                          onDidRemovePage: _removed,
+                        ),
                       ),
                     ),
                   ),
@@ -338,9 +344,13 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
                   left: 0,
                   right: 0,
                   top: 0,
-                  child: EnrollmentBar(
-                    visible: onStep,
-                    onBack: _hasBack(state) ? enrollment.back : null,
+                  child: Semantics(
+                    container: true,
+                    sortKey: const OrdinalSortKey(0),
+                    child: EnrollmentBar(
+                      visible: onStep,
+                      onBack: _hasBack(state) ? enrollment.back : null,
+                    ),
                   ),
                 ),
                 // The buttons too, on a phone held upright.

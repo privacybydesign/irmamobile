@@ -164,6 +164,7 @@ class _EmptyDataGuideState extends State<_EmptyDataGuide> {
           const SizedBox(height: YiviSpace.x16),
           Semantics(
             header: true,
+            container: true,
             child: Text(
               t("title"),
               textAlign: TextAlign.center,
