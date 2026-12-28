@@ -34,7 +34,9 @@ class _StubbedAssetBundle extends CachingAssetBundle {
 Widget _wrap(AssetBundle bundle, {required Widget child}) {
   return DefaultAssetBundle(
     bundle: bundle,
-    child: MaterialApp(home: IntroductionAnimationWrapper(child: child)),
+    child: MaterialApp(
+      home: IntroductionAnimationWrapper(pictureKey: GlobalKey(), child: child),
+    ),
   );
 }
 

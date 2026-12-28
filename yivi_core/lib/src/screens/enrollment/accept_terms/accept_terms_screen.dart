@@ -30,6 +30,7 @@ class _AcceptTermsScreenState extends State<AcceptTermsScreen> {
   // Someone who opens this screen with the terms accepted comes back from a
   // later step, and has seen the animation.
   late final bool _skipAnimation = widget.isAccepted;
+  final _pictureKey = GlobalKey();
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +40,7 @@ class _AcceptTermsScreenState extends State<AcceptTermsScreen> {
 
     final picture = SvgPicture.asset(
       yiviAsset("enrollment/introduction_1.svg"),
+      key: _pictureKey,
     );
 
     final terms = Padding(
@@ -130,7 +132,10 @@ class _AcceptTermsScreenState extends State<AcceptTermsScreen> {
         bottom: isLandscape,
         child: _skipAnimation
             ? content
-            : IntroductionAnimationWrapper(child: content),
+            : IntroductionAnimationWrapper(
+                pictureKey: _pictureKey,
+                child: content,
+              ),
       ),
     );
   }

@@ -1,6 +1,10 @@
+import "dart:math" as math;
+
 import "package:flutter_i18n/flutter_i18n_delegate.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
+import "package:flutter_svg/svg.dart";
 import "package:flutter_test/flutter_test.dart";
+import "package:lottie/lottie.dart";
 import "package:material_ui/material_ui.dart";
 import "package:shared_preferences/shared_preferences.dart";
 import "package:yivi_core/src/data/irma_bridge.dart";
@@ -137,4 +141,42 @@ void main() {
 
     expect(find.byType(IntroductionAnimationWrapper), findsNothing);
   });
+
+  for (final (name, size, topInset) in [
+    ("a tall phone", const Size(412, 923), 58.0),
+    ("a small phone", const Size(360, 640), 24.0),
+    ("landscape", const Size(740, 360), 0.0),
+  ]) {
+    testWidgets("the ball lands on the circle of the picture on $name", (
+      tester,
+    ) async {
+      tester.view.padding = FakeViewPadding(top: topInset);
+      // Loaded with real IO, which the fake clock of the tester does not drive.
+      await tester.runAsync(
+        () => AssetLottie(
+          "packages/yivi_core/assets/non-free/onboarding.json",
+        ).load(),
+      );
+      await pumpScreen(tester, isAccepted: false, size: size);
+
+      // The six seconds of the animation, and the landing.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 6100));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1000));
+      final ball = tester.getRect(find.byType(LottieBuilder));
+
+      // Compared with the picture where it is after the handover.
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      final box = tester.getRect(find.byType(SvgPicture).first);
+      final scale = math.min(box.width / 520, box.height / 500);
+      final circle = box.center + Offset(0, 50 * scale);
+      expect(ball.width, moreOrLessEquals(520 * scale, epsilon: 0.5));
+      expect(ball.center.dx, moreOrLessEquals(circle.dx, epsilon: 0.5));
+      expect(ball.center.dy, moreOrLessEquals(circle.dy, epsilon: 0.5));
+
+      await tester.pump(const Duration(seconds: 1));
+    });
+  }
 }
