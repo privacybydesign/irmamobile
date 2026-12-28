@@ -56,7 +56,7 @@ class ScannedIdCardMrz extends ScannedMrz {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is ScannedPassportMrz &&
+      other is ScannedIdCardMrz &&
           dateOfBirth == other.dateOfBirth &&
           dateOfExpiry == other.dateOfExpiry &&
           documentNumber == other.documentNumber &&

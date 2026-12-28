@@ -746,8 +746,8 @@ packages:
     dependency: transitive
     description:
       path: "."
-      ref: "v3.0.0"
-      resolved-ref: "60707b97560fef5015a4e53c0a07354971a01b18"
+      ref: "v4.0.0"
+      resolved-ref: "dd274c592817c54da8c63e3eec3f213216883a23"
       url: "https://github.com/privacybydesign/mrz_parser"
     source: git
     version: "2.0.1"
@@ -1394,8 +1394,8 @@ packages:
     dependency: transitive
     description:
       path: vcmrtd
-      ref: "v5.3.0"
-      resolved-ref: "0a07d49902a5652675d10b41f6e4964c232aaeb7"
+      ref: "v5.4.0"
+      resolved-ref: "8e48ed03fcab4a8f05e92e844273da44f18d4b9c"
       url: "https://github.com/privacybydesign/vcmrtd.git"
     source: git
     version: "2.0.0"

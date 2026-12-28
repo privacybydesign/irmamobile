@@ -14,6 +14,13 @@ const _td3 = [
   "L898902C36UTO7408122F1204159ZE184226B<<<<<10",
 ];
 
+// The specimen passport without a personal number: 15 fillers before the check digit
+// that ends its second line.
+const _td3WithoutPersonalNumber = [
+  "P<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<<<<<<<<<",
+  "L898902C36UTO7408122F1204159<<<<<<<<<<<<<<<8",
+];
+
 // Card text that is 30, 36 and 44 characters long once ML Kit's spaces are removed:
 // the lengths of MRZ lines.
 const _cardText30 = "De houder is verplicht het document";
@@ -22,6 +29,19 @@ const _cardText44 = "ongeldig en is strafbaar. Een nieuw document wordt.";
 
 List<String>? _read(List<String> lines) =>
     GoogleMLKitOcrProcessor.mrzLinesFromText(lines.join("\n"));
+
+/// Text as ML Kit returns it with the corners of the box around it: [text] at
+/// character [column] of row [row], in the pitch of an MRZ.
+(String, List<Offset>) _piece(String text, {required int row, int column = 0}) {
+  const pitch = 17.0;
+  final box = Rect.fromLTWH(
+    160 + column * pitch,
+    1000 + row * 2.5 * pitch,
+    text.length * pitch,
+    30,
+  );
+  return (text, [box.topLeft, box.topRight, box.bottomRight, box.bottomLeft]);
+}
 
 void main() {
   test("ignores card text that has the length of an MRZ line", () {
@@ -51,6 +71,69 @@ void main() {
 
   test("keeps the bottom lines when more upper case lines match", () {
     expect(_read(["IDENTITEITSKAARTNEDERLANDABCDE", ..._td1]), _td1);
+  });
+
+  group("a passport of which ML Kit broke the lines off in the fillers", () {
+    final [names, data] = _td3WithoutPersonalNumber;
+    final pieces = [
+      _piece("UTOPIA", row: -6),
+      _piece("Eriksson", row: -4),
+      // The first fillers of each run, and then nothing.
+      _piece(names.substring(0, 30), row: 0),
+      _piece(data.substring(0, 31), row: 1),
+      // The end of the second line, as text of its own.
+      _piece(data.substring(41), row: 1, column: 41),
+    ];
+    final text = [for (final (text, _) in pieces) text].join("\n");
+
+    test("is no MRZ as text alone", () {
+      // Two lines of 30 characters: the length of an ID card's lines, which has
+      // three.
+      expect(GoogleMLKitOcrProcessor.mrzLinesFromText(text), [
+        names.substring(0, 30),
+        data.substring(0, 30),
+      ]);
+    });
+
+    test("is put back together from its pieces", () {
+      expect(
+        GoogleMLKitOcrProcessor.mrzLinesFromPieces(pieces),
+        _td3WithoutPersonalNumber,
+      );
+    });
+
+    test("is read", () {
+      expect(
+        GoogleMLKitOcrProcessor.mrzLines(text, pieces),
+        _td3WithoutPersonalNumber,
+      );
+    });
+  });
+
+  test("takes the lines as ML Kit read them when they are a whole MRZ", () {
+    // Pieces that would give another answer, to see that they are not looked at.
+    final pieces = [
+      for (final (row, line) in _td3.indexed) _piece(line, row: row),
+    ];
+    expect(GoogleMLKitOcrProcessor.mrzLines(_td1.join("\n"), pieces), _td1);
+  });
+
+  test("reads lines that ML Kit read whole from their pieces as well", () {
+    expect(
+      GoogleMLKitOcrProcessor.mrzLinesFromPieces([
+        _piece("UTOPIA", row: -6),
+        for (final (row, line) in _td1.indexed) _piece(line, row: row),
+      ]),
+      _td1,
+    );
+  });
+
+  test("reads a driving licence, which has one line", () {
+    const licence = "D1NLD15094962111659VW87Z78NB84";
+    expect(GoogleMLKitOcrProcessor.mrzLines(licence, []), [licence]);
+    expect(GoogleMLKitOcrProcessor.mrzLines("", [_piece(licence, row: 0)]), [
+      licence,
+    ]);
   });
 
   test("measures glare on the bottom MRZ lines only", () {

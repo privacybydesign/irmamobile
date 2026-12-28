@@ -162,6 +162,7 @@ class _ProvidedEnrollmentScreen extends StatelessWidget {
           }
           if (state is EnrollmentFailed) {
             return EnrollmentFailedScreen(
+              error: state.error,
               onPrevious: addOnPreviousPressed,
               onRetryEnrollment: () => addEvent(EnrollmentRetried()),
             );
