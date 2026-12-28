@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- The e-mail with the verification code has a link that opens the app. On the phone that asked for the code, the app fills in the code and goes on with adding the e-mail address, also when it was closed in between. The code is only used for the address that was entered in the app. The app remembers that address until the code is used, for 24 hours at most. Typing in the code still works
 
 ## [8.6.1] - 2026-12-23
 ### Changed

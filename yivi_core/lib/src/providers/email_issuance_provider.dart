@@ -5,6 +5,7 @@ import "package:http/http.dart" as http;
 
 import "../models/session.dart";
 import "./provider_helpers.dart" as helpers;
+import "preferences_provider.dart";
 
 final emailIssuerUrlProvider = NotifierProvider(
   () => helpers.ValueNotifier("https://email-issuer.staging.yivi.app"),
@@ -12,6 +13,12 @@ final emailIssuerUrlProvider = NotifierProvider(
 
 final emailIssuerApiProvider = Provider<EmailIssuerApi>(
   (ref) => DefaultEmailIssuerApi(host: ref.watch(emailIssuerUrlProvider)),
+);
+
+/// The code from an opened e-mail link and the address the user asked it for,
+/// until the verify screen takes it.
+final emailLinkProvider = NotifierProvider(
+  () => helpers.ValueNotifier<({String email, String code})?>(null),
 );
 
 final emailIssuanceProvider = NotifierProvider.autoDispose(EmailIssuer.new);
@@ -41,7 +48,12 @@ class DefaultEmailIssuerApi implements EmailIssuerApi {
     required String emailAddress,
     required String language,
   }) async {
-    final payload = jsonEncode({"email": emailAddress, "language": language});
+    final payload = jsonEncode({
+      "email": emailAddress,
+      "language": language,
+      // Asks for an e-mail with a link that opens the app.
+      "app_link": true,
+    });
     final url = "$host/api/embedded/send";
     final response = await http.post(
       Uri.parse(url),
@@ -138,10 +150,13 @@ class EmailIssuanceState {
 class EmailIssuer extends Notifier<EmailIssuanceState> {
   @override
   EmailIssuanceState build() {
+    // An opened e-mail link starts at the code. Not watched: the verify screen
+    // clears the link once it has taken the code.
+    final link = ref.read(emailLinkProvider);
     return EmailIssuanceState(
-      stage: .enteringEmail,
+      stage: link == null ? .enteringEmail : .enteringVerificationCode,
       enteredCode: "",
-      email: "",
+      email: link?.email ?? "",
       error: EmailIssuanceNoError(),
     );
   }
@@ -156,10 +171,14 @@ class EmailIssuer extends Notifier<EmailIssuanceState> {
       email: email,
       error: EmailIssuanceNoError(),
     );
+    // Read up front: the user may have left the flow once the e-mail is sent.
+    final preferences = ref.read(preferencesProvider);
+    final issuerUrl = ref.read(emailIssuerUrlProvider);
     await ref
         .read(emailIssuerApiProvider)
         .sendEmail(emailAddress: email, language: language)
-        .then((_) {
+        .then((_) async {
+          await preferences.setEmailRequest(email: email, issuerUrl: issuerUrl);
           state = state.copyWith(stage: .enteringVerificationCode);
         })
         .catchError((e) {
@@ -177,9 +196,12 @@ class EmailIssuer extends Notifier<EmailIssuanceState> {
   Future<SessionPointer?> verifyCode({required String code}) async {
     try {
       state = state.copyWith(enteredCode: code);
-      return await ref
+      final preferences = ref.read(preferencesProvider);
+      final session = await ref
           .read(emailIssuerApiProvider)
           .verifyCode(email: state.email, verificationCode: code);
+      await preferences.clearEmailRequest();
+      return session;
     } catch (e) {
       final err = switch (e) {
         EmailIssuanceError() => e,

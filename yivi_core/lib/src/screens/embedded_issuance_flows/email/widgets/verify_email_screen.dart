@@ -37,7 +37,20 @@ class _VerifyCodeScreenState extends ConsumerState<VerifyEmailScreen>
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _focusNode.addListener(_handleFocusChange);
+      _applyLink();
     });
+  }
+
+  /// Fills in the code from an opened e-mail link, which submits it.
+  void _applyLink() {
+    if (!mounted) return;
+    final link = ref.read(emailLinkProvider);
+    if (link == null) return;
+
+    ref.read(emailLinkProvider.notifier).set(null);
+    // Pinput only reports a change, and the same code may still be filled in.
+    _textController.clear();
+    _textController.text = link.code;
   }
 
   @override
@@ -100,6 +113,13 @@ class _VerifyCodeScreenState extends ConsumerState<VerifyEmailScreen>
           (prev?.error != next.error)) {
         _textController.text = "";
         _focusNode.requestFocus();
+      }
+    });
+
+    // A link that is opened while this screen is already showing
+    ref.listen(emailLinkProvider, (_, link) {
+      if (link != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _applyLink());
       }
     });
 

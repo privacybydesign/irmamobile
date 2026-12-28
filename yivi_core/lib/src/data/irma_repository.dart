@@ -279,6 +279,7 @@ class IrmaRepository {
       _walletDeleted = true;
       preferences.clearAll();
     } else if (event is AppLifecycleChangedEvent) {
+      preferences.clearExpiredEmailRequest();
       if (event.state == AppLifecycleState.paused) {
         _resumedWithURLSubject.add(false);
       }
