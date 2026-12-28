@@ -110,6 +110,8 @@ class HomeCapsule extends StatelessWidget {
             top: 0,
             bottom: 0,
             child: Row(
+              // A tab is as high as the capsule, for a screen reader too.
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final (i, (tab, _, _, icon)) in homeTabs.indexed)
                   SizedBox(

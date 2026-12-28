@@ -1,3 +1,4 @@
+import "package:flutter/semantics.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
@@ -219,7 +220,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               padding: padding.copyWith(top: top),
               viewPadding: media.viewPadding.copyWith(top: top),
             ),
-            child: _tab(tab),
+            // Read after the tabs, before the Scan button.
+            child: Semantics(
+              container: true,
+              sortKey: const OrdinalSortKey(1),
+              child: _tab(tab),
+            ),
           ),
         ),
         Positioned(
@@ -227,16 +233,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           left: 0,
           right: 0,
           child: Center(
-            child: HomeCapsule(selectedTab: tab, onChangeTab: _changeTab),
+            child: Semantics(
+              container: true,
+              sortKey: const OrdinalSortKey(0),
+              child: HomeCapsule(selectedTab: tab, onChangeTab: _changeTab),
+            ),
           ),
         ),
         Positioned(
           right: padding.right + HomeScanButton.cornerGap,
           bottom: HomeScanButton.cornerGap,
-          child: HomeScanButton(
-            size: HomeScanButton.cornerSize,
-            pressScale: HomeScanButton.barPressScale,
-            shadows: [YiviEdges.floatingShadow(palette)],
+          child: Semantics(
+            container: true,
+            sortKey: const OrdinalSortKey(2),
+            child: HomeScanButton(
+              size: HomeScanButton.cornerSize,
+              pressScale: HomeScanButton.barPressScale,
+              shadows: [YiviEdges.floatingShadow(palette)],
+            ),
           ),
         ),
       ],

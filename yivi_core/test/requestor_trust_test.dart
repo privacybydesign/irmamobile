@@ -605,7 +605,7 @@ void main() {
       final logo = find.byKey(const Key("party_hero_logo"));
       expect(
         tester.getSemantics(logo),
-        isSemantics(isButton: true, label: "About this party"),
+        isSemantics(isButton: true, label: "About Webshop Noord"),
       );
       await tester.tap(logo);
       await tester.pumpAndSettle();

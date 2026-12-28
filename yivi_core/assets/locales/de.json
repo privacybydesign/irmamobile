@@ -73,7 +73,7 @@
       "filter": "Filter",
       "filter_active": "Filter, {count} aktiv",
       "remove_filter": "{filter} entfernen",
-      "add_filter": "{filter} hinzufügen",
+      "add_filter": "Nach {filter} filtern",
       "or": "oder",
       "group_all": "{group} (alle)",
       "suggest": {
@@ -810,7 +810,7 @@
   "pin_accessibility": {
     "show_pin": "PIN anzeigen",
     "hide_pin": "PIN verbergen",
-    "backspace": "Rücktaste",
+    "backspace": "Letzte Ziffer löschen",
     "empty_pin_input": "Kein PIN-Code eingegeben",
     "digits_entered-1": "{digits} Ziffer eingegeben",
     "digits_entered-2": "{digits} Ziffern eingegeben"
@@ -1768,7 +1768,8 @@
       "button": "{requestor} mailen"
     },
     "party_line": {
-      "unevaluated": "Über diese Partei"
+      "unevaluated": "Über diese Partei",
+      "about": "Über {party}"
     },
     "hero": {
       "share": "Daten teilen mit",

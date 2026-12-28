@@ -244,7 +244,7 @@ void main() {
     );
     expect(t.transform.getColumn(0)[0], closeTo(1.0, 0.001));
     await gesture.up();
-    await tester.tap(find.bySemanticsLabel("Backspace"), warnIfMissed: false);
+    await tester.tap(find.bySemanticsLabel("Delete last digit"), warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(pressed, isEmpty);
     expect(backspaces, 0);

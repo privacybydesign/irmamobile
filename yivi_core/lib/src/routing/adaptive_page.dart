@@ -1,3 +1,4 @@
+import "package:flutter/semantics.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../theme/back_swipe_transitions.dart";
@@ -184,12 +185,17 @@ class _AdaptiveRoute<T> extends PageRoute<T>
       children: [
         if (!_stacked)
           Positioned.fill(
+            // Read after the sheet, as the way out of it.
             child: Semantics(
+              container: true,
+              sortKey: const OrdinalSortKey(1),
               label: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-              button: true,
+              onTap: () => Navigator.of(context).maybePop(),
+              onDismiss: () => Navigator.of(context).maybePop(),
               child: GestureDetector(
                 onTap: () => Navigator.of(context).maybePop(),
                 behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
                 child: const SizedBox.expand(),
               ),
             ),
@@ -197,52 +203,56 @@ class _AdaptiveRoute<T> extends PageRoute<T>
         FormSheetFrame(
           builder: (context, place) => SizedBox.fromSize(
             size: place.size,
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.all(
+            child: Semantics(
+              container: true,
+              sortKey: const OrdinalSortKey(0),
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.all(
+                      Radius.circular(YiviCorners.sheet),
+                    ),
+                  ),
+                  shadows: _stacked
+                      ? null
+                      : const [
+                          BoxShadow(
+                            color: Color(0x4D000000),
+                            blurRadius: 80,
+                            offset: Offset(0, 30),
+                          ),
+                        ],
+                ),
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.all(
                     Radius.circular(YiviCorners.sheet),
                   ),
-                ),
-                shadows: _stacked
-                    ? null
-                    : const [
-                        BoxShadow(
-                          color: Color(0x4D000000),
-                          blurRadius: 80,
-                          offset: Offset(0, 30),
-                        ),
-                      ],
-              ),
-              child: ClipRRect(
-                borderRadius: const BorderRadius.all(
-                  Radius.circular(YiviCorners.sheet),
-                ),
-                // The screen inside thinks it has the whole window: give it
-                // the sheet's size and no system insets.
-                child: MediaQuery(
-                  data: MediaQuery.of(context).copyWith(
-                    size: place.size,
-                    padding: EdgeInsets.zero,
-                    viewPadding: EdgeInsets.zero,
-                  ),
-                  // A step over another one in the same sheet comes in and
-                  // goes back inside the sheet's frame, and is swiped back
-                  // as the pages of a sheet are.
-                  child: _stacked
-                      ? _StackedStep(
-                          route: this,
-                          curved: _curved,
-                          child: BackDragDetector(
+                  // The screen inside thinks it has the whole window: give it
+                  // the sheet's size and no system insets.
+                  child: MediaQuery(
+                    data: MediaQuery.of(context).copyWith(
+                      size: place.size,
+                      padding: EdgeInsets.zero,
+                      viewPadding: EdgeInsets.zero,
+                    ),
+                    // A step over another one in the same sheet comes in and
+                    // goes back inside the sheet's frame, and is swiped back
+                    // as the pages of a sheet are.
+                    child: _stacked
+                        ? _StackedStep(
                             route: this,
-                            enabled: () =>
-                                isCurrent &&
-                                !isFirst &&
-                                popDisposition == RoutePopDisposition.pop,
-                            child: child,
-                          ),
-                        )
-                      : child,
+                            curved: _curved,
+                            child: BackDragDetector(
+                              route: this,
+                              enabled: () =>
+                                  isCurrent &&
+                                  !isFirst &&
+                                  popDisposition == RoutePopDisposition.pop,
+                              child: child,
+                            ),
+                          )
+                        : child,
+                  ),
                 ),
               ),
             ),

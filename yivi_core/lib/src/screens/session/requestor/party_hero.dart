@@ -118,7 +118,9 @@ class PartyHero extends StatelessWidget {
             child: Semantics(
               key: const Key("party_hero_logo"),
               button: true,
-              label: context.tr("share.party_line.unevaluated"),
+              label: context.tr("share.party_line.about", {
+                "party": requestor.name,
+              }),
               excludeSemantics: true,
               container: true,
               onTap: onInfo,

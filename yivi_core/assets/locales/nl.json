@@ -73,7 +73,7 @@
       "filter": "Filter",
       "filter_active": "Filter, {count} actief",
       "remove_filter": "Haal {filter} weg",
-      "add_filter": "Voeg {filter} toe",
+      "add_filter": "Filter op {filter}",
       "or": "of",
       "group_all": "{group} (alles)",
       "suggest": {
@@ -373,7 +373,7 @@
       "terms_row_text": "Je pincode, een kwijtgeraakte telefoon, en waar je mee instemt",
       "privacy_row_title": "Privacyverklaring",
       "privacy_row_text": "Wat Yivi met je gegevens doet, en wat Yivi niet kan zien",
-      "agree": "Door op Accepteren en doorgaan te tikken, ga je akkoord met de gebruiksvoorwaarden.",
+      "agree": "Door op Accepteer en ga verder te tikken, ga je akkoord met de gebruiksvoorwaarden.",
       "accept": "Accepteer en ga verder",
       "in_short": "In het kort",
       "read_terms": "Lees de volledige voorwaarden op yivi.app",
@@ -810,7 +810,7 @@
   "pin_accessibility": {
     "show_pin": "Toon pincode",
     "hide_pin": "Verberg pincode",
-    "backspace": "Maak ongedaan",
+    "backspace": "Wis laatste cijfer",
     "empty_pin_input": "Geen pincode ingevoerd",
     "digits_entered-1": "{digits} cijfer ingevoerd",
     "digits_entered-2": "{digits} cijfers ingevoerd"
@@ -960,7 +960,7 @@
   "name_changed": {
     "title": "Ken je ons nog?",
     "header": "IRMA heeft een nieuwe naam en een nieuw uiterlijk gekregen: Yivi",
-    "explanation": "Onder de motorkap is alles hetzelfde gebleven, je kunt gewoon inloggen met je oude PIN-code."
+    "explanation": "Onder de motorkap is alles hetzelfde gebleven, je kunt gewoon inloggen met je oude pincode."
   },
   "notifications": {
     "card_gone": "Deze gegevens staan niet meer in je app en ook niet in Yivi.",
@@ -1768,7 +1768,8 @@
       "button": "Mail {requestor}"
     },
     "party_line": {
-      "unevaluated": "Over deze partij"
+      "unevaluated": "Over deze partij",
+      "about": "Over {party}"
     },
     "hero": {
       "share": "Gegevens delen met",

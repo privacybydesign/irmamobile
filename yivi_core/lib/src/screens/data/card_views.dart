@@ -75,6 +75,7 @@ class _StackView extends ConsumerWidget {
               child: _CardButton(
                 credential: c,
                 origin: CardOrigin.stack,
+                selected: c.hash == openHash,
                 hintText: hintTexts[c.hash],
                 pressDepth: 6,
                 moves: arrangeable
@@ -414,6 +415,7 @@ class _ListRow extends StatelessWidget {
       found: result?.hits.firstOrNull?.field.claimKey,
       pressDepth: 0,
       rowFill: selected ? pickedRowFill(context) : palette.surface,
+      selected: selected,
       moves: moves,
       child: Stack(
         fit: StackFit.expand,
@@ -537,6 +539,7 @@ class _GridView extends ConsumerWidget {
             child: _CardButton(
               credential: c,
               origin: CardOrigin.gridCell,
+              selected: c.hash == openHash,
               hintText: hintTexts[c.hash],
               pressDepth: 4,
               moves: arrangeable
@@ -626,6 +629,9 @@ class _CardButton extends StatefulWidget {
   /// The screen reader's ways to move it to another place ([moveActions]).
   final Map<CustomSemanticsAction, VoidCallback>? moves;
 
+  /// The card open in the detail pane beside the list: read as selected.
+  final bool selected;
+
   /// Why a search found it, read after the rest ([_MatchLine]).
   final String? matchText;
 
@@ -645,6 +651,7 @@ class _CardButton extends StatefulWidget {
     this.found,
     required this.pressDepth,
     this.moves,
+    this.selected = false,
     this.rowFill,
   });
 
@@ -685,6 +692,7 @@ class _CardButtonState extends State<_CardButton> {
       // to it give way while it is lit.
       return Semantics(
         button: true,
+        selected: widget.selected ? true : null,
         label: label,
         customSemanticsActions: widget.moves,
         excludeSemantics: true,
@@ -704,6 +712,7 @@ class _CardButtonState extends State<_CardButton> {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return Semantics(
       button: true,
+      selected: widget.selected ? true : null,
       label: label,
       customSemanticsActions: widget.moves,
       excludeSemantics: true,

@@ -1124,7 +1124,8 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
       return SvgPicture.asset(
         YiviPalette.of(context).logoAsset,
         height: 44,
-        semanticsLabel: context.tr("accessibility.irma_logo"),
+        // Decoration: the title says what the screen is for.
+        excludeFromSemantics: true,
       );
     }
     final palette = YiviPalette.of(context);

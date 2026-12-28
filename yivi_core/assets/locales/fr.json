@@ -73,7 +73,7 @@
       "filter": "Filtrer",
       "filter_active": "Filtrer, {count} actif(s)",
       "remove_filter": "Retirer {filter}",
-      "add_filter": "Ajouter {filter}",
+      "add_filter": "Filtrer sur {filter}",
       "or": "ou",
       "group_all": "{group} (tout)",
       "suggest": {
@@ -810,7 +810,7 @@
   "pin_accessibility": {
     "show_pin": "Afficher le code PIN",
     "hide_pin": "Masquer le code PIN",
-    "backspace": "Effacer",
+    "backspace": "Effacer le dernier chiffre",
     "empty_pin_input": "Aucun code PIN saisi",
     "digits_entered-1": "{digits} chiffre saisi",
     "digits_entered-2": "{digits} chiffres saisis"
@@ -1768,7 +1768,8 @@
       "button": "Écrire à {requestor}"
     },
     "party_line": {
-      "unevaluated": "À propos de cette partie"
+      "unevaluated": "À propos de cette partie",
+      "about": "À propos de {party}"
     },
     "hero": {
       "share": "Partager des données avec",

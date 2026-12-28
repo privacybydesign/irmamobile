@@ -225,8 +225,17 @@ class ColumnTitleBar extends StatelessWidget {
       height: height,
       child: Stack(
         children: [
-          // Under a tablet's capsule the tab's name is in the capsule.
-          if (!useHomeCapsule(context))
+          // Under a tablet's capsule the tab's name is in the capsule; a
+          // screen reader still gets the page's heading.
+          if (useHomeCapsule(context))
+            Positioned(
+              left: 0,
+              top: 0,
+              width: 1,
+              height: 1,
+              child: Semantics(header: true, container: true, label: title),
+            )
+          else
             // Clear of two buttons on either side.
             Positioned.fill(
               left: 92,

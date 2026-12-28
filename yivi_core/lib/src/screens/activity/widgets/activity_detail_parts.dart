@@ -359,7 +359,7 @@ class ActivityHeroHeader extends StatelessWidget {
         else
           Semantics(
             button: true,
-            label: context.tr("share.party_line.unevaluated"),
+            label: context.tr("share.party_line.about", {"party": party.name}),
             excludeSemantics: true,
             container: true,
             onTap: onParty,

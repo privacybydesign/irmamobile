@@ -179,7 +179,10 @@ class _CredentialDetailScreenState
                     Center(
                       child: Semantics(
                         button: true,
-                        label: context.tr("wallet.detail.back_to_cards"),
+                        // Which card it is, then what a tap does.
+                        label:
+                            "${credential.name}, "
+                            "${context.tr("wallet.detail.back_to_cards")}",
                         child: GestureDetector(
                           onTap: _close,
                           // Just drawn: the transition moves it.

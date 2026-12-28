@@ -73,7 +73,7 @@
       "filter": "Filter",
       "filter_active": "Filter, {count} on",
       "remove_filter": "Remove {filter}",
-      "add_filter": "Add {filter}",
+      "add_filter": "Filter on {filter}",
       "or": "or",
       "group_all": "{group} (all)",
       "suggest": {
@@ -810,7 +810,7 @@
   "pin_accessibility": {
     "show_pin": "Show PIN",
     "hide_pin": "Hide PIN",
-    "backspace": "Backspace",
+    "backspace": "Delete last digit",
     "empty_pin_input": "No pin code entered",
     "digits_entered-1": "{digits} digit entered",
     "digits_entered-2": "{digits} digits entered"
@@ -1768,7 +1768,8 @@
       "button": "Mail {requestor}"
     },
     "party_line": {
-      "unevaluated": "About this party"
+      "unevaluated": "About this party",
+      "about": "About {party}"
     },
     "hero": {
       "share": "Share data with",
