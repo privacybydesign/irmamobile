@@ -5,6 +5,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Changed
+- Reading the chip of a document takes about a second less: the app no longer waits before it starts to authenticate to the chip. This comes with the upgrade of vcmrtd to v5.4.1
+
+### Fixed
+- When a document is taken away during the NFC read on Android and the read fails, the app asks to put the phone back on the document. In some cases it showed only a general error, because the reader did not recognise what Android reports as a lost document
 
 ## [8.6.1] - 2026-12-23
 ### Changed
