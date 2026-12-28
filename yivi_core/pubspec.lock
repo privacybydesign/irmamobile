@@ -420,8 +420,8 @@ packages:
     dependency: transitive
     description:
       path: "."
-      ref: "yivi-3.7.0-1"
-      resolved-ref: b00aa8d36758f2fa2d3bbf0088eb0a67186b68b9
+      ref: "yivi-3.7.0-2"
+      resolved-ref: "900f41ff53584cc8bd216a6a4a4046cdb8ca6a5e"
       url: "https://github.com/privacybydesign/flutter_nfc_kit.git"
     source: git
     version: "3.7.0"
@@ -1473,8 +1473,8 @@ packages:
     dependency: "direct main"
     description:
       path: vcmrtd
-      ref: "v5.4.0"
-      resolved-ref: "8e48ed03fcab4a8f05e92e844273da44f18d4b9c"
+      ref: "v5.4.1"
+      resolved-ref: "1e7b8344904e93fc10a0a320ace3b7bf204fb77f"
       url: "https://github.com/privacybydesign/vcmrtd.git"
     source: git
     version: "2.0.0"
