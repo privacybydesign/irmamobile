@@ -150,7 +150,22 @@ class _CardFanState extends State<CardFan> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final n = _n;
-    final box = CardFan.sizeFor(n);
+    // One card stands alone: all of it, as wide as a card of the fan but
+    // never taller than wide. The box grows with it.
+    final alone = n == 1
+        ? CredentialCardArt.wholeSizeIn(
+            context,
+            widget.cards.first,
+            const Size.square(CardFan.cardWidth),
+          )
+        : null;
+    final card = alone ?? const Size(CardFan.cardWidth, CardFan.cardHeight);
+    final box = alone == null
+        ? CardFan.sizeFor(n)
+        : Size(
+            CardFan.sizeFor(1).width,
+            math.max(CardFan.sizeFor(1).height, alone.height + 8),
+          );
     final keys = widget.cardKeys;
     // Painted once: the card's picture does not change while it moves.
     final pictures = [
@@ -162,7 +177,9 @@ class _CardFanState extends State<CardFan> with SingleTickerProviderStateMixin {
             keys?[n - 1 - i],
             CredentialCardArt(
               credential: widget.cards[n - 1 - i],
-              width: CardFan.cardWidth,
+              width: card.width,
+              // Cards that overlap show the top of a taller one.
+              tall: alone == null ? TallCard.top : TallCard.whole,
               hintText: widget.values
                   ? ownCardHint(widget.cards[n - 1 - i])
                   : null,
@@ -200,8 +217,8 @@ class _CardFanState extends State<CardFan> with SingleTickerProviderStateMixin {
       // The stack the cards start as: in the middle, 24 low, a little
       // smaller, straight.
       final start = Offset(
-        (box.width - CardFan.cardWidth) / 2,
-        (box.height - CardFan.cardHeight) / 2 + 24,
+        (box.width - card.width) / 2,
+        (box.height - card.height) / 2 + 24,
       );
       return SizedBox.fromSize(
         size: box,
@@ -210,7 +227,17 @@ class _CardFanState extends State<CardFan> with SingleTickerProviderStateMixin {
           children: [
             for (var i = 0; i < n; i++)
               () {
-                final to = CardFan.placementOf(i, n);
+                final placement = CardFan.placementOf(i, n);
+                // The card alone: in the middle of the box.
+                final to = alone == null
+                    ? placement
+                    : (
+                        offset: Offset(
+                          (box.width - card.width) / 2,
+                          placement.offset.dy,
+                        ),
+                        turn: placement.turn,
+                      );
                 final t = YiviMotion.overshoot.transform(
                   _progress(value, _wait + stagger * i, _move),
                 );

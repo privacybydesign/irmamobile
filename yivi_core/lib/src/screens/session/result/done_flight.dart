@@ -68,7 +68,13 @@ class DoneFlight {
   static Set<GlobalKey> land(
     BuildContext context, {
     required List<
-      ({GlobalKey key, String hash, int z, double turn, Widget picture})
+      ({
+        GlobalKey key,
+        String hash,
+        int z,
+        double turn,
+        Widget Function(Size size) picture,
+      })
     >
     cards,
     GlobalKey? paper,
@@ -85,7 +91,13 @@ class DoneFlight {
         <
           (
             (Rect, double),
-            ({GlobalKey key, String hash, int z, double turn, Widget picture}),
+            ({
+              GlobalKey key,
+              String hash,
+              int z,
+              double turn,
+              Widget Function(Size size) picture,
+            }),
           )
         >[];
     for (final c in cards) {
@@ -116,7 +128,8 @@ class DoneFlight {
         delay: _wait + _stagger * n,
         hide: [c.key],
         z: 8 + c.z,
-        copy: Flight.filled(c.picture),
+        // At the frame's size: a card of another shape is not stretched.
+        copy: (context, frame) => c.picture(frame.size),
       );
     }
     final message = captured.message;

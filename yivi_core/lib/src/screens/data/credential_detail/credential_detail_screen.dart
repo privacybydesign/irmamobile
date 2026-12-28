@@ -193,6 +193,8 @@ class _CredentialDetailScreenState
                             hintText: hintText,
                             // As on its card on the Data tab: what is wrong with it.
                             problem: cardProblemOf(context, credential),
+                            // All of it, as tall as its template.
+                            tall: TallCard.whole,
                           ),
                         ),
                       ),
@@ -302,6 +304,7 @@ class CredentialDetailPane extends ConsumerWidget {
                     hintText: hintText,
                     // As on its card on the Data tab: what is wrong with it.
                     problem: cardProblemOf(context, credential),
+                    tall: TallCard.whole,
                   ),
                 ),
               CentredMaxWidth(maxWidth: _maxWidth, child: details),

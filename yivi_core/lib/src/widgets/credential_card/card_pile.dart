@@ -82,6 +82,8 @@ class CardPile extends StatelessWidget {
                     credential: credential,
                     width: cardWidth,
                     greyedOut: greyedOut,
+                    // Cards that overlap: the top of a taller one.
+                    tall: TallCard.top,
                   ),
                 ),
               ),

@@ -96,6 +96,47 @@ Color? svgTopColour(String svg) => _topColours.putIfAbsent(svg, () {
 
 final _topColours = <String, Color?>{};
 
+/// The shape of the template [svg] as width / height: from its `viewBox`,
+/// or else its `width` and `height`. Null when it gives neither (or only
+/// percentages). Remembered per template.
+double? svgAspectRatio(String svg) => _aspectRatios.putIfAbsent(svg, () {
+  final root = RegExp(r"<svg\b[^>]*>").firstMatch(svg)?.group(0);
+  if (root == null) return null;
+  String? attribute(String name) => RegExp(
+    """\\s$name\\s*=\\s*["']([^"']*)["']""",
+  ).firstMatch(root)?.group(1);
+  double? ratio(double? width, double? height) =>
+      width != null && height != null && width > 0 && height > 0
+      ? width / height
+      : null;
+  final box = attribute(
+    "viewBox",
+  )?.trim().split(RegExp(r"[\s,]+")).map(double.tryParse).toList();
+  if (box != null && box.length == 4) {
+    final fromBox = ratio(box[2], box[3]);
+    if (fromBox != null) return fromBox;
+  }
+  double? length(String? value) => value == null
+      ? null
+      : double.tryParse(value.trim().replaceFirst(RegExp(r"px$"), ""));
+  return ratio(length(attribute("width")), length(attribute("height")));
+});
+
+final _aspectRatios = <String, double?>{};
+
+/// The shape of a bank card (ID-1) as the app draws it: 358 by 226.
+const double bankCardRatio = 358 / 226;
+
+/// The shape (width / height) of the card drawn from the issuer template
+/// [svg]: its own, between a bank card on its side and three times as wide
+/// as tall. A template about as wide as a bank card (within a twentieth
+/// cut off each side) or of an unknown shape is a bank card.
+double svgCardRatio(String svg) {
+  final ratio = svgAspectRatio(svg);
+  if (ratio == null || (ratio >= 1.45 && ratio <= 1.75)) return bankCardRatio;
+  return ratio.clamp(1 / bankCardRatio, 3.0);
+}
+
 /// The colours of the Yivi card ([yiviCardColors]): its gradient from [top]
 /// to [bottom], and its [text] and [accent].
 typedef YiviCardColours = ({Color top, Color bottom, Color text, Color accent});

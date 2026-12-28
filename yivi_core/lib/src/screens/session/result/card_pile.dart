@@ -1,13 +1,16 @@
+import "dart:math" as math;
+
 import "package:material_ui/material_ui.dart";
 
 import "../../../models/credential.dart";
 import "../../../util/angle.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
-import "../../../widgets/credential_card/credential_type_thumbnail.dart";
 import "../../../widgets/flight/flight.dart";
 
 /// Several cards as a small, loose pile: each one slightly tilted and
-/// nudged left or right, tucked under the one before. Used when an issuer
+/// nudged left or right, tucked under the one before. The last one, in
+/// front, is as tall as its template; the ones under it have the shape of a
+/// bank card, as in the stack of the Data tab. Used when an issuer
 /// offers more than one card, so it is clear at a glance that these are
 /// separate cards, while the values below stay the focus.
 ///
@@ -47,18 +50,35 @@ class CardPile extends StatelessWidget {
     degrees: _degrees[index % _degrees.length],
   );
 
-  double get cardHeight => CredentialTypeThumbnail.heightOf(cardWidth);
+  /// How card [i] shows when it is taller than a bank card.
+  TallCard _tall(int i) =>
+      i == cards.length - 1 ? TallCard.whole : TallCard.top;
 
-  /// The height of a pile of [count] cards.
-  double heightFor(int count) =>
-      cardHeight + (count - 1).clamp(0, 1 << 20) * stepFor(count) + 2 * margin;
+  /// The height of the pile: down to its lowest card.
+  double _height(BuildContext context) {
+    final step = stepFor(cards.length);
+    var lowest = 0.0;
+    for (final (i, card) in cards.indexed) {
+      lowest = math.max(
+        lowest,
+        i * step +
+            CredentialCardArt.heightOf(
+              context,
+              card,
+              cardWidth,
+              tall: _tall(i),
+            ),
+      );
+    }
+    return lowest + 2 * margin;
+  }
 
   @override
   Widget build(BuildContext context) {
     return ExcludeSemantics(
       child: SizedBox(
         key: const Key("card_pile"),
-        height: heightFor(cards.length),
+        height: _height(context),
         child: LayoutBuilder(
           builder: (context, constraints) {
             final centre = (constraints.maxWidth - cardWidth) / 2;
@@ -74,7 +94,11 @@ class CardPile extends StatelessWidget {
                       // A card a flight starts from hides while it flies.
                       child: FlightSpot.maybe(
                         i < cardKeys.length ? cardKeys[i] : null,
-                        CredentialCardArt(credential: card, width: cardWidth),
+                        CredentialCardArt(
+                          credential: card,
+                          width: cardWidth,
+                          tall: _tall(i),
+                        ),
                       ),
                     ),
                   ),

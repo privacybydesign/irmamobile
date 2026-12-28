@@ -1,7 +1,8 @@
 part of "data_tab.dart";
 
 /// The cards overlap, each showing a strip of [_stripHeight]; the last one is
-/// shown in full. Hold a card to drag it to another place.
+/// shown in full, as tall as its template ([TallCard.whole]). The ones behind
+/// it have the shape of a bank card. Hold a card to drag it to another place.
 class _StackView extends ConsumerWidget {
   static const double _stripHeight = 64;
 
@@ -33,11 +34,21 @@ class _StackView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cardHeight = CredentialCardArt.heightFor(width);
+    // The card in front is as tall as its template.
+    final last = cards.length - 1;
+    final frontHeight = cards.isEmpty
+        ? cardHeight
+        : CredentialCardArt.heightOf(
+            context,
+            cards.last,
+            width,
+            tall: TallCard.whole,
+          );
     final onMove = _reorder(ref);
     final flight = IssuanceFlight.state.value;
     return DragToArrange(
       keys: [for (final c in cards) c.hash],
-      size: Size(width, (cards.length - 1) * _stripHeight + cardHeight),
+      size: Size(width, last * _stripHeight + frontHeight),
       slotWidth: width,
       slot: (i) => Offset(0, i * _stripHeight),
       indexAt: (at) => (at.dy / _stripHeight).round(),
@@ -64,7 +75,7 @@ class _StackView extends ConsumerWidget {
           view: CardSlotView.stack,
           index: i,
           // Under the next card only its strip shows.
-          revealHeight: i == cards.length - 1 ? null : _stripHeight,
+          revealHeight: i == last ? null : _stripHeight,
           flightTarget: i == 0,
           child: IssuanceFlightHidden(
             hash: c.hash,
@@ -91,11 +102,22 @@ class _StackView extends ConsumerWidget {
                 child: StackCardFollow(
                   index: i,
                   width: width,
-                  child: CredentialCardArt(
-                    credential: c,
-                    width: width,
-                    hintText: hintTexts[c.hash],
-                    problem: cardProblemOf(context, c),
+                  child: _BehindFront(
+                    // A front card less tall than a bank card: the ones
+                    // behind it end above its bottom corners, so none shows
+                    // under it.
+                    height: i < last && frontHeight < cardHeight
+                        ? (last - i) * _stripHeight +
+                              frontHeight -
+                              CredentialCardArt.radiusFor(width).topLeft.y
+                        : null,
+                    child: CredentialCardArt(
+                      credential: c,
+                      width: width,
+                      hintText: hintTexts[c.hash],
+                      problem: cardProblemOf(context, c),
+                      tall: i == last ? TallCard.whole : TallCard.top,
+                    ),
                   ),
                 ),
               ),
@@ -105,6 +127,35 @@ class _StackView extends ConsumerWidget {
       },
     );
   }
+}
+
+/// A card of the stack behind a front card that is less tall than it: shown
+/// down to [height] only, but whole in the hand. Null: all of it.
+class _BehindFront extends StatelessWidget {
+  final double? height;
+  final Widget child;
+
+  const _BehindFront({required this.height, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final height = this.height;
+    if (height == null || DragToArrange.isLifted(context)) return child;
+    return ClipRect(clipper: _TopClipper(height), child: child);
+  }
+}
+
+class _TopClipper extends CustomClipper<Rect> {
+  final double height;
+
+  const _TopClipper(this.height);
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTWH(0, 0, size.width, min(size.height, height));
+
+  @override
+  bool shouldReclip(_TopClipper old) => old.height != height;
 }
 
 /// How fast cards slide to their places by themselves: when a flight
@@ -435,6 +486,7 @@ class _ListRow extends StatelessWidget {
                     credential: credential,
                     width: picture,
                     hintText: hintText,
+                    tall: TallCard.fade,
                   ),
                 ),
                 Expanded(
@@ -575,6 +627,7 @@ class _GridView extends ConsumerWidget {
                         width: cardWidth,
                         hintText: hintTexts[c.hash],
                         problem: cardProblemOf(context, c),
+                        tall: TallCard.fade,
                       ),
                     ),
                   ),

@@ -53,7 +53,8 @@ class IssuedFlight {
   /// (they show as they land); the others are up to the caller.
   static Set<GlobalKey> land(
     BuildContext context, {
-    required List<({GlobalKey key, int z, Widget picture})> places,
+    required List<({GlobalKey key, int z, Widget Function(Size size) picture})>
+    places,
   }) {
     final captured = _captured;
     _captured = null;
@@ -82,7 +83,8 @@ class IssuedFlight {
         delay: _wait + stagger * n,
         hide: [pair.to.key, pair.from.key],
         z: 8 + pair.to.z,
-        copy: Flight.filled(pair.to.picture),
+        // At the frame's size: a card of another shape is not stretched.
+        copy: (context, frame) => pair.to.picture(frame.size),
       );
       if (flies) flying.add(pair.to.key);
     }

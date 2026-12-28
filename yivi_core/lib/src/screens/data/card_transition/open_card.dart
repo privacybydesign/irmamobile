@@ -1,11 +1,13 @@
 import "dart:math";
 
+import "package:collection/collection.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../models/credential.dart";
 import "../../../providers/pane_selection_provider.dart";
 import "../../../providers/search_query_provider.dart";
+import "../../../providers/wallet_cards_provider.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/adaptive_layout.dart";
 import "../../../util/card_movement.dart";
@@ -81,14 +83,18 @@ TransitionSnapshot? cardSnapshot(
     hash: hash,
     picked: picked,
     cards: cards,
-    target: _target(context),
+    target: _target(context, hash),
     screenHeight: MediaQuery.sizeOf(context).height,
   );
 }
 
 /// Where the card rests on the details: under the bar, at most
-/// [detailsColumnWidth] wide, in the middle.
-Rect _target(BuildContext context) {
+/// [detailsColumnWidth] wide, in the middle, and as tall as its template.
+Rect _target(BuildContext context, String hash) {
+  final card = ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(walletCardsProvider).firstWhereOrNull((c) => c.hash == hash);
   final screen = MediaQuery.sizeOf(context);
   final width = min(
     screen.width - 2 * YiviSpace.pageSide,
@@ -98,7 +104,14 @@ Rect _target(BuildContext context) {
     (screen.width - width) / 2,
     MediaQuery.paddingOf(context).top + YiviAppBar.contentTop,
     width,
-    CredentialCardArt.heightFor(width),
+    card == null
+        ? CredentialCardArt.heightFor(width)
+        : CredentialCardArt.heightOf(
+            context,
+            card,
+            width,
+            tall: TallCard.whole,
+          ),
   );
 }
 
@@ -113,7 +126,7 @@ void _openWithTransition(
   final measured = cardSnapshot(from, origin: origin, hash: credential.hash);
   // Not measurable (not laid out, or another card than the one shown):
   // the details fade in where they are, as with Reduce Motion.
-  final target = _target(from);
+  final target = _target(from, credential.hash);
   final snapshot =
       measured ??
       TransitionSnapshot(

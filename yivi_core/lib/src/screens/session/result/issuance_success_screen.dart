@@ -196,9 +196,9 @@ class _IssuanceReceivedState extends State<IssuanceReceived> {
           (
             key: keys[i],
             z: n - 1 - i,
-            picture: CredentialCardArt(
+            picture: (size) => CardArtFrame(
               credential: c,
-              width: 200,
+              size: size,
               hintText: ownCardHint(c),
             ),
           ),
@@ -310,7 +310,14 @@ class _ReceivedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final width = (constraints.maxWidth - 48).clamp(0.0, 360.0);
+        final room = (constraints.maxWidth - 48).clamp(0.0, 360.0);
+        // All of the card, as wide as the room but never taller than wide:
+        // the title and the button stay on the page.
+        final width = CredentialCardArt.wholeSizeIn(
+          context,
+          credential,
+          Size.square(room),
+        ).width;
         return Center(
           child: _Arrive(
             still: checkAfter != null,
@@ -328,6 +335,7 @@ class _ReceivedCard extends StatelessWidget {
                         credential: credential,
                         width: width,
                         hintText: ownCardHint(credential),
+                        tall: TallCard.whole,
                       ),
                     ),
                     Positioned(

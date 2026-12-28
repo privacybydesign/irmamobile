@@ -198,7 +198,7 @@ class CardSpots {
           z: zOf(to),
           copyKey: Key("spot_flight_$hash"),
           copy: (context, frame) =>
-              CredentialCardArt(credential: c, width: frame.size.width),
+              CardArtFrame(credential: c, size: frame.size),
         );
       }
     });

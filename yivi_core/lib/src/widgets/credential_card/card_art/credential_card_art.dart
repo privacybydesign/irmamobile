@@ -14,9 +14,26 @@ import "builtin_card_templates.dart";
 import "card_art_support.dart";
 import "logo_pictogram.dart";
 
-/// The picture of a credential as a card, at any width (the height follows
-/// the ID-1 card ratio). It is decorative: screen readers get the same
-/// information from the text next to it.
+/// How a card is shown whose template is taller than a bank card. A
+/// template that is less tall is always shown whole, at its own height.
+enum TallCard {
+  /// In the shape of a bank card: the top of the template. For cards that
+  /// overlap (a fan, a pile, the stack behind its front card).
+  top,
+
+  /// As [top], and fading into the page toward its bottom: there is more of
+  /// it. For a card alone in a place of a fixed height (a row, a grid cell);
+  /// what a card does unless told otherwise.
+  fade,
+
+  /// All of it: the card is as tall as its template.
+  whole,
+}
+
+/// The picture of a credential as a card, at any width. Its height follows
+/// the ID-1 card ratio, or the shape of the issuer's template ([TallCard],
+/// [heightOf]). It is decorative: screen readers get the same information
+/// from the text next to it.
 ///
 /// Where the art comes from, in order:
 /// 1. the issuer's SVG template (SD-JWT VC `svg_templates`), filled with the
@@ -58,12 +75,16 @@ class CredentialCardArt extends StatelessWidget {
   /// tag in its top right corner; see [cardProblemOf].
   final String? problem;
 
+  /// How it is shown when its template is taller than a bank card.
+  final TallCard tall;
+
   const CredentialCardArt({
     super.key,
     required this.credential,
     required this.width,
     this.hintText,
     this.problem,
+    this.tall = TallCard.fade,
     this.greyedOut = false,
     this.obscured = const {},
     this.placeholders = false,
@@ -74,8 +95,65 @@ class CredentialCardArt extends StatelessWidget {
   static ShapeBorder _shapeFor(double width) =>
       RoundedRectangleBorder(borderRadius: radiusFor(width));
 
-  /// The height of a card [width] wide.
+  /// The height of a bank card [width] wide: every card that has no issuer
+  /// template of another shape.
   static double heightFor(double width) => width / aspectRatio;
+
+  /// The shape (width / height) [credential]'s card is drawn in: a bank
+  /// card's, or that of its issuer template ([svgCardRatio]); a taller one
+  /// only when it is shown [TallCard.whole].
+  static double ratioOf(
+    BuildContext context,
+    Credential credential, {
+    TallCard tall = TallCard.fade,
+  }) => _ratio(_templateOf(context, credential), tall);
+
+  /// The height of [credential]'s card at [width] ([ratioOf]).
+  static double heightOf(
+    BuildContext context,
+    Credential credential,
+    double width, {
+    TallCard tall = TallCard.fade,
+  }) => width / ratioOf(context, credential, tall: tall);
+
+  /// The size of [credential]'s whole card as large as fits in [room], for
+  /// a card that stands alone: as wide as the room unless it would be
+  /// taller than it.
+  static Size wholeSizeIn(
+    BuildContext context,
+    Credential credential,
+    Size room,
+  ) {
+    final ratio = ratioOf(context, credential, tall: TallCard.whole);
+    final width = min(room.width, room.height * ratio);
+    return Size(width, width / ratio);
+  }
+
+  static double _ratio((SvgCardTemplate?, bool) template, TallCard tall) {
+    final (issuer, builtin) = template;
+    final own = issuer == null || builtin
+        ? aspectRatio
+        : svgCardRatio(issuer.svg);
+    return tall == TallCard.whole ? own : max(own, aspectRatio);
+  }
+
+  /// At its bottom a taller card fades into the page ([TallCard.fade]):
+  /// softly, from halfway down.
+  static const _fade = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [
+      Color(0xFF000000),
+      Color(0xFF000000),
+      Color(0xF0000000),
+      Color(0xC7000000),
+      Color(0x80000000),
+      Color(0x38000000),
+      Color(0x0F000000),
+      Color(0x00000000),
+    ],
+    stops: [0, 0.48, 0.56, 0.65, 0.75, 0.85, 0.93, 1],
+  );
 
   /// The corner radius of a card of [width], for shapes that follow it.
   static BorderRadius radiusFor(double width) =>
@@ -83,9 +161,13 @@ class CredentialCardArt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final height = heightFor(width);
+    final (template, builtin) = _templateOf(context, credential);
+    final ratio = _ratio((template, builtin), tall);
+    final height = width / ratio;
+    final designHeight = ratio == aspectRatio
+        ? CredentialCardArt.designHeight
+        : designWidth / ratio;
     final shape = _shapeFor(width);
-    final (template, builtin) = _template(context);
 
     Widget art = ClipPath(
       clipper: ShapeBorderClipper(shape: shape),
@@ -102,11 +184,11 @@ class CredentialCardArt extends StatelessWidget {
                   width: designWidth,
                   height: designHeight,
                   child: problem == null
-                      ? _art(context, template, builtin)
+                      ? _art(context, template, builtin, designHeight)
                       : Stack(
                           fit: StackFit.expand,
                           children: [
-                            _art(context, template, builtin),
+                            _art(context, template, builtin, designHeight),
                             Positioned(
                               top: 14,
                               right: 14,
@@ -135,6 +217,16 @@ class CredentialCardArt extends StatelessWidget {
       ),
     );
 
+    // More of it than shows: it fades into the page.
+    if (tall == TallCard.fade &&
+        _ratio((template, builtin), TallCard.whole) < ratio) {
+      art = ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: _fade.createShader,
+        child: art,
+      );
+    }
+
     if (greyedOut) {
       art = Opacity(
         opacity: 0.6,
@@ -148,6 +240,12 @@ class CredentialCardArt extends StatelessWidget {
           child: art,
         ),
       );
+    }
+
+    // In a place made for a bank card, a card of another shape keeps its
+    // own, in the middle of it, instead of being stretched to fit.
+    if (ratio != aspectRatio) {
+      art = Center(widthFactor: 1, heightFactor: 1, child: art);
     }
 
     // No shadow: like a printed card, only its hairline sets it off.
@@ -176,7 +274,10 @@ class CredentialCardArt extends StatelessWidget {
 
   /// The SVG template the card is drawn from, and whether it is one of
   /// Yivi's own; null when it is the Yivi card.
-  (SvgCardTemplate?, bool) _template(BuildContext context) {
+  static (SvgCardTemplate?, bool) _templateOf(
+    BuildContext context,
+    Credential credential,
+  ) {
     final issuerTemplate = pickSvgTemplate(
       credential.display?.svgTemplates ?? const [],
       brightness: Theme.of(context).brightness,
@@ -187,7 +288,12 @@ class CredentialCardArt extends StatelessWidget {
     return (builtin, builtin != null);
   }
 
-  Widget _art(BuildContext context, SvgCardTemplate? template, bool builtin) {
+  Widget _art(
+    BuildContext context,
+    SvgCardTemplate? template,
+    bool builtin,
+    double designHeight,
+  ) {
     final yiviCard = _YiviCard(
       credential: credential,
       hintText: hintText,
@@ -230,7 +336,69 @@ class CredentialCardArt extends StatelessWidget {
       width: designWidth,
       height: designHeight,
       fit: BoxFit.cover,
-      errorBuilder: (_, _, _) => yiviCard,
+      // A template of another shape shows from its top; one about the shape
+      // of a bank card loses a little on each side.
+      alignment: svgCardRatio(template.svg) == aspectRatio
+          ? Alignment.center
+          : Alignment.topCenter,
+      // The Yivi card is a bank card: in another shape, its top.
+      errorBuilder: (_, _, _) => FittedBox(
+        fit: BoxFit.cover,
+        alignment: Alignment.topCenter,
+        clipBehavior: Clip.hardEdge,
+        child: SizedBox(
+          width: designWidth,
+          height: CredentialCardArt.designHeight,
+          child: yiviCard,
+        ),
+      ),
+    );
+  }
+}
+
+/// A credential's card on its way between two places where it has another
+/// shape (whole on one page, the top of it in a pile on the next): as wide
+/// as [size] and cut off at its height, so it is never squeezed.
+class CardArtFrame extends StatelessWidget {
+  final Credential credential;
+  final Size size;
+
+  /// See [CredentialCardArt.hintText].
+  final String? hintText;
+
+  const CardArtFrame({
+    super.key,
+    required this.credential,
+    required this.size,
+    this.hintText,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final art = CredentialCardArt(
+      credential: credential,
+      width: size.width,
+      hintText: hintText,
+      tall: TallCard.whole,
+    );
+    // A bank card has the one shape everywhere.
+    if (CredentialCardArt.ratioOf(context, credential, tall: TallCard.whole) ==
+        CredentialCardArt.aspectRatio) {
+      return art;
+    }
+    return ClipRRect(
+      borderRadius: CredentialCardArt.radiusFor(size.width),
+      child: SizedBox.fromSize(
+        size: size,
+        child: OverflowBox(
+          alignment: Alignment.topCenter,
+          minWidth: size.width,
+          maxWidth: size.width,
+          minHeight: 0,
+          maxHeight: double.infinity,
+          child: art,
+        ),
+      ),
     );
   }
 }

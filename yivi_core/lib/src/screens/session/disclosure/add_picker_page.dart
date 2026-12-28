@@ -252,7 +252,7 @@ class _AddSheetState extends ConsumerState<AddSheet> {
         },
         copyKey: const Key("sheet_flight_card"),
         copy: (context, frame) =>
-            CredentialCardArt(credential: card, width: frame.size.width),
+            CardArtFrame(credential: card, size: frame.size),
       );
       if (flew && mounted) {
         Sheet.of(context).delayClose(_sheetStays);

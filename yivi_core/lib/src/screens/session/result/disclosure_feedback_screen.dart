@@ -136,7 +136,7 @@ class DisclosureFeedbackScreenState
             hash: c.hash,
             z: cards.length - i,
             turn: _turnOf(i),
-            picture: CredentialCardArt(credential: c, width: 260),
+            picture: (size) => CardArtFrame(credential: c, size: size),
           ),
       ],
       paper: _message == null ? null : _paperKey,
@@ -775,6 +775,8 @@ class _HandoverState extends State<_Handover>
                 child: CredentialCardArt(
                   credential: widget.cards[i],
                   width: 260,
+                  // Cards that overlap: the top of a taller one.
+                  tall: TallCard.top,
                 ),
               ),
             ),
@@ -832,6 +834,7 @@ class _HandoverState extends State<_Handover>
                     child: CredentialCardArt(
                       credential: widget.cards[i],
                       width: 58,
+                      tall: TallCard.top,
                     ),
                   ),
                 ),
@@ -990,6 +993,7 @@ class _Paper extends StatelessWidget {
                               child: CredentialCardArt(
                                 credential: cards[i],
                                 width: 92,
+                                tall: TallCard.top,
                               ),
                             ),
                           ),
