@@ -7,7 +7,6 @@ import "package:yivi_core/src/models/enrollment_events.dart";
 import "package:yivi_core/src/models/event.dart";
 import "package:yivi_core/src/models/session.dart";
 import "package:yivi_core/src/screens/enrollment/bloc/enrollment_bloc.dart";
-import "package:yivi_core/src/screens/enrollment/introduction/introduction_screen.dart";
 
 /// Answers every registration, with a failure as long as [fails] is set.
 class _EnrollBridge extends IrmaBridge {
@@ -52,9 +51,6 @@ void main() {
     bloc = EnrollmentBloc(language: "en", repo: repo);
     addTearDown(bloc.close);
 
-    for (var i = 0; i < IntroductionScreen.introductionSteps.length; i++) {
-      await send(EnrollmentNextPressed());
-    }
     await send(EnrollmentTermsUpdated(isAccepted: true));
     await send(EnrollmentNextPressed());
     await send(EnrollmentPinChosen("12345"));

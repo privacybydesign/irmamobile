@@ -124,7 +124,9 @@ class _IntroductionAnimationWrapperState
       secondChild: SizedBox(
         width: screenSize.width,
         height: screenSize.height,
-        child: widget.child,
+        // Already laid out under the animation: no tap may reach a checkbox
+        // that is not on the screen yet.
+        child: IgnorePointer(ignoring: !alignIsCompleted, child: widget.child),
       ),
     );
   }

@@ -17,7 +17,6 @@ import "choose_pin/choose_pin_screen.dart";
 import "confirm_pin/confirm_pin_screen.dart";
 import "confirm_pin/widgets/pin_confirmation_failed_dialog.dart";
 import "enrollment_failed_screen.dart";
-import "introduction/introduction_screen.dart";
 import "widgets/wallet_deleted_confirmation.dart";
 
 class EnrollmentScreen extends StatelessWidget {
@@ -78,13 +77,6 @@ class _ProvidedEnrollmentScreen extends StatelessWidget {
         },
         builder: (context, blocState) {
           var state = blocState;
-          if (state is EnrollmentIntroduction) {
-            return IntroductionScreen(
-              currentStepIndex: state.currentStepIndex,
-              onContinue: addOnNextPressed,
-              onPrevious: addOnPreviousPressed,
-            );
-          }
           if (state is EnrollmentChoosePin) {
             return ChoosePinScreen(
               onPrevious: addOnPreviousPressed,
@@ -135,7 +127,6 @@ class _ProvidedEnrollmentScreen extends StatelessWidget {
           if (state is EnrollmentAcceptTerms) {
             return AcceptTermsScreen(
               isAccepted: state.isAccepted,
-              onPrevious: addOnPreviousPressed,
               onContinue: addOnNextPressed,
               onToggleAccepted: (isAccepted) {
                 repo.preferences.markLatestTermsAsAccepted(isAccepted);

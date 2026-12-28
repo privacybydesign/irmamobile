@@ -6,6 +6,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Changed
+- Setting up the app starts with one screen in place of four: after the opening animation it shows the picture, one line about Yivi and the terms to accept. The pages about control and security, and the texts above the terms that said the same, are gone
 - Setting up the app no longer asks for an e-mail address. The app registers as soon as the PIN is confirmed, and going back after a failed registration leads to choosing a PIN
 - Reading the chip of a document takes about a second less: the app no longer waits before it starts to authenticate to the chip. This comes with the upgrade of vcmrtd to v5.4.1
 

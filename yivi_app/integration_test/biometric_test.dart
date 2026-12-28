@@ -48,8 +48,8 @@ void main() {
 
     final nextButton = find.byKey(const Key("enrollment_next_button"));
 
-    // Walks introduction -> terms -> choose pin -> confirm pin, after which the
-    // biometric dialog appears (a biometric is "available" via the fake).
+    // Walks terms -> choose pin -> confirm pin, after which the biometric
+    // dialog appears (a biometric is "available" via the fake).
     Future<void> walkToBiometricDialog(
       WidgetTester tester, {
       required bool authSucceeds,
@@ -64,15 +64,10 @@ void main() {
       );
       expect(find.byType(EnrollmentScreen), findsOneWidget);
 
-      // Introduction (3 steps)
-      for (var i = 0; i < 3; i++) {
-        await tester.tap(nextButton);
-        await tester.pump(const Duration(milliseconds: 500));
-      }
-
       // Terms
       final checkbox = find.byKey(const Key("accept_terms_checkbox"));
-      await tester.scrollUntilVisible(checkbox.hitTestable(), 50);
+      // The opening animation hands over to the first screen.
+      await tester.waitFor(checkbox.hitTestable());
       await tester.tapAndSettle(checkbox);
       await tester.tapAndSettle(nextButton);
 
