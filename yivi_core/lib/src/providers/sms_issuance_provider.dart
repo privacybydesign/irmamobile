@@ -56,7 +56,11 @@ class DefaultSmsIssuerApi implements SmsIssuerApi {
     // here, in which case we send without a solution.
     //
     // The app attestation runs next to it: both take around a second.
-    final attesting = _attest(phoneNumber);
+    // The limit covers both the challenge and the device, which on iOS has to
+    // reach Apple: a slow connection must not hold back the SMS.
+    final attesting = _attest(
+      phoneNumber,
+    ).timeout(const Duration(seconds: 10), onTimeout: () => null);
     final altcha = await _solveChallenge();
     final attestation = await attesting;
 
@@ -88,8 +92,7 @@ class DefaultSmsIssuerApi implements SmsIssuerApi {
   /// app on a real device.
   ///
   /// Returns null when the issuer hands out no challenge or the device cannot
-  /// attest. Sending never waits on this: the issuer decides what a request
-  /// without attestation may do.
+  /// attest: the issuer decides what a request without attestation may do.
   Future<Map<String, Object?>?> _attest(String phoneNumber) async {
     try {
       final response = await _client.get(

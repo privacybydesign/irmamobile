@@ -1,3 +1,4 @@
+import "dart:async";
 import "dart:convert";
 
 import "package:altcha_lib/altcha_lib.dart";
@@ -32,6 +33,12 @@ class _FakeAttester implements AppAttester {
     attested.add(data);
     return proof;
   }
+}
+
+class _HangingAttester implements AppAttester {
+  @override
+  Future<Map<String, Object?>?> attest(String data) =>
+      Completer<Map<String, Object?>?>().future;
 }
 
 /// Sends an SMS request to an issuer that answers the attestation challenge
@@ -105,6 +112,45 @@ void main() {
         expect(body.containsKey("attestation"), isFalse);
       }
     });
+
+    // testWidgets for its fake clock.
+    for (final (what, challengeHangs) in [
+      ("the challenge", true),
+      ("the device", false),
+    ]) {
+      testWidgets("sends without attestation when $what takes too long", (
+        tester,
+      ) async {
+        String? sentBody;
+        final client = MockClient((request) async {
+          switch (request.url.path) {
+            case "/api/embedded/attestation-challenge":
+              if (challengeHangs) await Completer<void>().future;
+              return http.Response(jsonEncode({"challenge": "one-time"}), 200);
+            case "/api/embedded/send":
+              sentBody = request.body;
+              return http.Response("", 200);
+            default:
+              return http.Response("not found", 404);
+          }
+        });
+
+        final sending = DefaultSmsIssuerApi(
+          host: _host,
+          client: client,
+          attester: _HangingAttester(),
+        ).sendSms(phoneNumber: "+31612345678", language: "en");
+        await tester.pump(const Duration(seconds: 9));
+        expect(sentBody, isNull);
+        await tester.pump(const Duration(seconds: 1));
+        await sending;
+
+        expect(jsonDecode(sentBody!), {
+          "phone": "+31612345678",
+          "language": "en",
+        });
+      });
+    }
   });
 
   group("DefaultSmsIssuerApi.sendSms", () {
