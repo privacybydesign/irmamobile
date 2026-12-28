@@ -8,6 +8,7 @@ import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
+import "../../../widgets/credential_card/card_attribute_list.dart";
 import "../../../widgets/flight/flight.dart";
 import "../../../widgets/surfaces/surface_card.dart";
 import "../models/disclosure_plan_view.dart";
@@ -392,7 +393,7 @@ class PickRow extends StatelessWidget {
           Expanded(
             child: Opacity(
               opacity: muted ? CardHead.mutedOpacity : 1,
-              child: child,
+              child: AttributeRowsInOneStop(child: child),
             ),
           ),
           if (radio)
@@ -403,14 +404,26 @@ class PickRow extends StatelessWidget {
         ],
       ),
     );
-    if (onTap == null) return row;
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: row,
+    // An option that cannot be picked says so.
+    if (onTap == null) {
+      return radio
+          ? MergeSemantics(child: Semantics(enabled: false, child: row))
+          : row;
+    }
+    // One of several (a radio button) or any number (a checkbox); without a
+    // mark, a button.
+    // One stop, with the card and its values.
+    return MergeSemantics(
+      child: Semantics(
+        button: !radio,
+        selected: radio ? null : selected,
+        checked: radio ? selected : null,
+        inMutuallyExclusiveGroup: radio && !multiple,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: row,
+        ),
       ),
     );
   }

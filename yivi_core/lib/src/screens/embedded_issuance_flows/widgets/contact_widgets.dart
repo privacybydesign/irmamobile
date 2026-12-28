@@ -133,39 +133,48 @@ class ContactCodeField extends StatelessWidget {
               onKeyEvent: (_, event) => _onKey(event),
               child: _PasteOnTap(
                 focusNode: focusNode,
-                child: Pinput(
-                  key: fieldKey,
-                  controller: controller,
-                  focusNode: focusNode,
-                  smsRetriever: smsRetriever,
-                  keyboardType: keyboardType,
-                  inputFormatters: inputFormatters ?? const [],
-                  textCapitalization: .characters,
-                  autofocus: true,
-                  length: length,
-                  mainAxisAlignment: spread || start ? .start : .center,
-                  separatorBuilder: (_) => SizedBox(width: gap),
-                  defaultPinTheme: box(
-                    invalid ? palette.danger : palette.outline,
-                    width,
+                child: Semantics(
+                  label: context.tr("accessibility.code_field", {
+                    "count": "$length",
+                  }),
+                  child: Pinput(
+                    key: fieldKey,
+                    controller: controller,
+                    focusNode: focusNode,
+                    smsRetriever: smsRetriever,
+                    keyboardType: keyboardType,
+                    inputFormatters: inputFormatters ?? const [],
+                    textCapitalization: .characters,
+                    autofocus: true,
+                    length: length,
+                    mainAxisAlignment: spread || start ? .start : .center,
+                    separatorBuilder: (_) => SizedBox(width: gap),
+                    defaultPinTheme: box(
+                      invalid ? palette.danger : palette.outline,
+                      width,
+                    ),
+                    focusedPinTheme: box(
+                      invalid ? palette.danger : palette.link,
+                      width,
+                    ),
+                    errorPinTheme: box(palette.danger, width),
+                    forceErrorState: invalid,
+                    cursor: Container(
+                      width: 2,
+                      height: 26,
+                      color: palette.link,
+                    ),
+                    onChanged: onChanged,
+                    onCompleted: onCompleted,
+                    onSubmitted: onSubmitted,
+                    // A digit shows the moment it is typed, as in the system's
+                    // code fields: no growing in, no fading outline.
+                    pinAnimationType: .none,
+                    animationDuration: Duration.zero,
+                    // The keyboard already gives feedback on every key; Pinput's
+                    // own on top of it made each digit buzz twice.
+                    hapticFeedbackType: .disabled,
                   ),
-                  focusedPinTheme: box(
-                    invalid ? palette.danger : palette.link,
-                    width,
-                  ),
-                  errorPinTheme: box(palette.danger, width),
-                  forceErrorState: invalid,
-                  cursor: Container(width: 2, height: 26, color: palette.link),
-                  onChanged: onChanged,
-                  onCompleted: onCompleted,
-                  onSubmitted: onSubmitted,
-                  // A digit shows the moment it is typed, as in the system's
-                  // code fields: no growing in, no fading outline.
-                  pinAnimationType: .none,
-                  animationDuration: Duration.zero,
-                  // The keyboard already gives feedback on every key; Pinput's
-                  // own on top of it made each digit buzz twice.
-                  hapticFeedbackType: .disabled,
                 ),
               ),
             );

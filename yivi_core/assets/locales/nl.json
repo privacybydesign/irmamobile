@@ -3,7 +3,10 @@
     "irma_logo": "Yivi Logo",
     "close": "Sluit",
     "alert": "Melding",
-    "remove": "Verwijder"
+    "remove": "Verwijder",
+    "code_field": "Code, {count} tekens",
+    "pick_date": "{field}: kies een datum",
+    "date_format": "JJJJ-MM-DD"
   },
   "new_terms_and_conditions": {
     "title": "Nieuwe voorwaarden",
@@ -760,7 +763,7 @@
       "country_common": "Veelgebruikt",
       "country_all": "Alle landen",
       "country_none": "Geen land gevonden",
-      "country_button": "Land: {country}, {code}. Tik om te wijzigen.",
+      "country_button": "Land: {country}, {code}",
       "label": "Telefoonnummer"
     }
   },
@@ -986,12 +989,6 @@
       "expires_in-2": "Verloopt over {count} dagen"
     },
     "swipe_hint": "Veeg een melding naar links om hem te verwijderen."
-  },
-  "switch": {
-    "describe_state_on": "Schakelaar die aanstaat",
-    "describe_state_off": "Schakelaar die uitstaat",
-    "hint_state_on": "Tik dubbel om uit te zetten",
-    "hint_state_off": "Tik dubbel om aan te zetten"
   },
   "mrz_camera_permissions": {
     "title": "Geen cameratoegang",

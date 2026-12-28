@@ -3,7 +3,10 @@
     "irma_logo": "Yivi Logo",
     "close": "Close",
     "alert": "Alert",
-    "remove": "Remove"
+    "remove": "Remove",
+    "code_field": "Code, {count} characters",
+    "pick_date": "{field}: pick a date",
+    "date_format": "YYYY-MM-DD"
   },
   "new_terms_and_conditions": {
     "title": "New terms and conditions",
@@ -760,7 +763,7 @@
       "country_common": "Common",
       "country_all": "All countries",
       "country_none": "No country found",
-      "country_button": "Country: {country}, {code}. Tap to change.",
+      "country_button": "Country: {country}, {code}",
       "label": "Phone number"
     }
   },
@@ -986,12 +989,6 @@
       "expires_in-2": "Expires in {count} days"
     },
     "swipe_hint": "Swipe a notification to the left to delete it."
-  },
-  "switch": {
-    "describe_state_on": "Switch in on state",
-    "describe_state_off": "Switch in off state",
-    "hint_state_on": "Double tap to turn off",
-    "hint_state_off": "Double tap to turn on"
   },
   "mrz_camera_permissions": {
     "title": "No camera permissions",

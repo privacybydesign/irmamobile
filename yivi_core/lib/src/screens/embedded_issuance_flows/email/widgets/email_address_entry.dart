@@ -71,44 +71,47 @@ class EmailAddressEntryState extends State<EmailAddressEntry> {
   Widget build(BuildContext context) {
     return Form(
       key: _formKey,
-      child: TextFormField(
-        decoration: pillInputDecoration(
-          context,
-          hint: context.tr("email_issuance.enter_email.email_hint"),
+      child: Semantics(
+        label: context.tr("email_issuance.enter_email.label"),
+        child: TextFormField(
+          decoration: pillInputDecoration(
+            context,
+            hint: context.tr("email_issuance.enter_email.email_hint"),
+          ),
+          controller: _textController,
+          focusNode: widget.focusNode,
+          key: const Key("email_input_field"),
+          keyboardType: .emailAddress,
+          textInputAction: .next,
+          onFieldSubmitted: (_) => widget.onSubmitted(),
+          autofillHints: const [AutofillHints.email],
+          autocorrect: false,
+          enableSuggestions: false,
+          textCapitalization: .none,
+          autovalidateMode: _showErrors ? .onUserInteraction : .disabled,
+          onChanged: (v) {
+            final lower = v.toLowerCase();
+            if (v != lower) {
+              _textController.value = _textController.value.copyWith(
+                text: lower,
+                selection: TextSelection.collapsed(
+                  offset: _textController.selection.baseOffset,
+                ),
+              );
+            }
+            _setValid(isValidEmail(lower));
+          },
+          validator: (v) {
+            final value = (v ?? "").trim();
+            if (value.isEmpty) {
+              return context.tr("email_issuance.enter_email.required");
+            }
+            if (!isValidEmail(value)) {
+              return context.tr("email_issuance.enter_email.invalid");
+            }
+            return null;
+          },
         ),
-        controller: _textController,
-        focusNode: widget.focusNode,
-        key: const Key("email_input_field"),
-        keyboardType: .emailAddress,
-        textInputAction: .next,
-        onFieldSubmitted: (_) => widget.onSubmitted(),
-        autofillHints: const [AutofillHints.email],
-        autocorrect: false,
-        enableSuggestions: false,
-        textCapitalization: .none,
-        autovalidateMode: _showErrors ? .onUserInteraction : .disabled,
-        onChanged: (v) {
-          final lower = v.toLowerCase();
-          if (v != lower) {
-            _textController.value = _textController.value.copyWith(
-              text: lower,
-              selection: TextSelection.collapsed(
-                offset: _textController.selection.baseOffset,
-              ),
-            );
-          }
-          _setValid(isValidEmail(lower));
-        },
-        validator: (v) {
-          final value = (v ?? "").trim();
-          if (value.isEmpty) {
-            return context.tr("email_issuance.enter_email.required");
-          }
-          if (!isValidEmail(value)) {
-            return context.tr("email_issuance.enter_email.invalid");
-          }
-          return null;
-        },
       ),
     );
   }

@@ -152,13 +152,18 @@ class ToggleTile extends StatelessWidget {
       onChanged(newValue);
     }
 
+    final subtitle = subtitleTranslationKey;
+    // One stop: the setting, what it does, and a switch that is on or off.
     return Semantics(
-      value: context.tr(
-        value ? "switch.describe_state_on" : "switch.describe_state_off",
-      ),
-      hint: context.tr(
-        value ? "switch.hint_state_on" : "switch.hint_state_off",
-      ),
+      container: true,
+      label: [
+        context.tr(labelTranslationKey),
+        if (subtitle != null) context.tr(subtitle),
+      ].join("\n"),
+      toggled: value,
+      enabled: enabled,
+      onTap: enabled ? () => toggle(!value) : null,
+      excludeSemantics: true,
       child: Tile(
         isLink: false,
         iconData: iconData,

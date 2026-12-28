@@ -150,22 +150,26 @@ class _SearchInputState extends State<SearchInput> {
                 SearchInput.icon(palette),
                 const SizedBox(width: YiviSpace.x8),
                 Expanded(
-                  child: TextField(
-                    key: widget.fieldKey,
-                    controller: _controller,
-                    focusNode: _focus,
-                    onChanged: widget.onChanged,
-                    onSubmitted: widget.onSubmitted,
-                    textInputAction: TextInputAction.search,
-                    style: palette.rowTitle,
-                    cursorColor: palette.primary,
-                    decoration: InputDecoration(
-                      isCollapsed: true,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      hintText: hint,
-                      hintStyle: SearchInput.hintStyle(palette),
+                  // Empty, the hint names the field; with text in it, this.
+                  child: Semantics(
+                    label: _hasText ? hint : null,
+                    child: TextField(
+                      key: widget.fieldKey,
+                      controller: _controller,
+                      focusNode: _focus,
+                      onChanged: widget.onChanged,
+                      onSubmitted: widget.onSubmitted,
+                      textInputAction: TextInputAction.search,
+                      style: palette.rowTitle,
+                      cursorColor: palette.primary,
+                      decoration: InputDecoration(
+                        isCollapsed: true,
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        hintText: hint,
+                        hintStyle: SearchInput.hintStyle(palette),
+                      ),
                     ),
                   ),
                 ),

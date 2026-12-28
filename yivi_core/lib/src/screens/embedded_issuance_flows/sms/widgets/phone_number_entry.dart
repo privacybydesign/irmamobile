@@ -226,40 +226,49 @@ class PhoneNumberEntryState extends State<PhoneNumberEntry> {
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     final language = context.lang;
-    return TextField(
-      key: const Key("phone_number_input_field"),
-      controller: _controller,
-      focusNode: widget.focusNode,
-      keyboardType: TextInputType.phone,
-      textInputAction: .next,
-      onSubmitted: (_) => widget.onSubmitted(),
-      autofillHints: const [AutofillHints.telephoneNumberNational],
-      textDirection: TextDirection.ltr,
-      style: palette
-          .body(16, weight: FontWeight.w600)
-          .copyWith(color: palette.text, letterSpacing: 0.4),
-      cursorColor: palette.link,
-      inputFormatters: [
-        FilteringTextInputFormatter.allow(RegExp(r"[\d+ ]")),
-        LengthLimitingTextInputFormatter(20),
-      ],
-      onChanged: (_) => _changed(),
-      decoration:
-          pillInputDecoration(
-            context,
-            hint: context.tr("sms_issuance.enter_phone.phone_hint"),
-          ).copyWith(
-            contentPadding: const EdgeInsets.fromLTRB(YiviSpace.x4, 17, 20, 17),
-            prefixIcon: _CountryButton(
-              country: _country,
-              label: context.tr("sms_issuance.enter_phone.country_button", {
-                "country": countryName(_country, language),
-                "code": _country.dialCode ?? "",
-              }),
-              onTap: _pickCountry,
+    // The field's name for a screen reader, also once a number is in it.
+    return Semantics(
+      label: context.tr("sms_issuance.enter_phone.label"),
+      child: TextField(
+        key: const Key("phone_number_input_field"),
+        controller: _controller,
+        focusNode: widget.focusNode,
+        keyboardType: TextInputType.phone,
+        textInputAction: .next,
+        onSubmitted: (_) => widget.onSubmitted(),
+        autofillHints: const [AutofillHints.telephoneNumberNational],
+        textDirection: TextDirection.ltr,
+        style: palette
+            .body(16, weight: FontWeight.w600)
+            .copyWith(color: palette.text, letterSpacing: 0.4),
+        cursorColor: palette.link,
+        inputFormatters: [
+          FilteringTextInputFormatter.allow(RegExp(r"[\d+ ]")),
+          LengthLimitingTextInputFormatter(20),
+        ],
+        onChanged: (_) => _changed(),
+        decoration:
+            pillInputDecoration(
+              context,
+              hint: context.tr("sms_issuance.enter_phone.phone_hint"),
+            ).copyWith(
+              contentPadding: const EdgeInsets.fromLTRB(
+                YiviSpace.x4,
+                17,
+                20,
+                17,
+              ),
+              prefixIcon: _CountryButton(
+                country: _country,
+                label: context.tr("sms_issuance.enter_phone.country_button", {
+                  "country": countryName(_country, language),
+                  "code": _country.dialCode ?? "",
+                }),
+                onTap: _pickCountry,
+              ),
+              prefixIconConstraints: const BoxConstraints(minHeight: 56),
             ),
-            prefixIconConstraints: const BoxConstraints(minHeight: 56),
-          ),
+      ),
     );
   }
 
@@ -353,6 +362,7 @@ class _CountryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     return Semantics(
+      container: true,
       button: true,
       excludeSemantics: true,
       label: label,

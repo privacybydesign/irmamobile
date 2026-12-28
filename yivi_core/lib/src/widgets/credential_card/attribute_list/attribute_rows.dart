@@ -94,6 +94,18 @@ class _RowContent extends StatelessWidget {
 // handles those).
 // ─────────────────────────────────────────────────────────────────────────────
 
+/// The attribute rows under it are part of one stop for a screen reader
+/// (an option to pick, read with its card and values), not a stop each.
+class AttributeRowsInOneStop extends InheritedWidget {
+  const AttributeRowsInOneStop({super.key, required super.child});
+
+  static bool of(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<AttributeRowsInOneStop>() != null;
+
+  @override
+  bool updateShouldNotify(AttributeRowsInOneStop old) => false;
+}
+
 class _LeafContent extends StatelessWidget {
   final RowNode node;
   final _Ctx ctx;
@@ -143,7 +155,10 @@ class _LeafContent extends StatelessWidget {
         : _FoundRow(key: found.key, child: column);
     // One stop for a screen reader: the name with its value. A picture that
     // opens stays a button of its own.
-    return isImageAttribute(attribute) ? row : MergeSemantics(child: row);
+    // Inside one stop already (an option to pick): its values join that.
+    return isImageAttribute(attribute) || AttributeRowsInOneStop.of(context)
+        ? row
+        : MergeSemantics(child: row);
   }
 
   Color _valueColor(BuildContext context, AttributeValue? val) {

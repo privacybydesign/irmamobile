@@ -226,9 +226,12 @@ class DocumentField extends StatelessWidget {
             YiviSpace.x4,
             YiviSpace.x8,
           ),
-          child: Text(label, style: fieldLabelStyle(context)),
+          // The field itself carries the name for a screen reader.
+          child: ExcludeSemantics(
+            child: Text(label, style: fieldLabelStyle(context)),
+          ),
         ),
-        field,
+        Semantics(label: label, child: field),
       ],
     );
   }

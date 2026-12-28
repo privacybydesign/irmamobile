@@ -3,7 +3,10 @@
     "irma_logo": "Logo Yivi",
     "close": "Fermer",
     "alert": "Alerte",
-    "remove": "Supprimer"
+    "remove": "Supprimer",
+    "code_field": "Code, {count} caractères",
+    "pick_date": "{field} : choisir une date",
+    "date_format": "AAAA-MM-JJ"
   },
   "new_terms_and_conditions": {
     "title": "Nouvelles conditions générales",
@@ -760,7 +763,7 @@
       "country_common": "Fréquents",
       "country_all": "Tous les pays",
       "country_none": "Aucun pays trouvé",
-      "country_button": "Pays : {country}, {code}. Appuyez pour modifier.",
+      "country_button": "Pays : {country}, {code}",
       "label": "Numéro de téléphone"
     }
   },
@@ -986,12 +989,6 @@
       "expires_in-2": "Expirent dans {count} jours"
     },
     "swipe_hint": "Balayez une notification vers la gauche pour la supprimer."
-  },
-  "switch": {
-    "describe_state_on": "Interrupteur activé",
-    "describe_state_off": "Interrupteur désactivé",
-    "hint_state_on": "Appuyez deux fois pour désactiver",
-    "hint_state_off": "Appuyez deux fois pour activer"
   },
   "mrz_camera_permissions": {
     "title": "Pas d'autorisation pour l'appareil photo",

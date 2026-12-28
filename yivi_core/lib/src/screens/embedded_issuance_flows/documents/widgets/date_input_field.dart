@@ -3,6 +3,7 @@ import "package:mask_text_input_formatter/mask_text_input_formatter.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../../theme/yivi_palette.dart";
+import "../../../../util/i18n.dart";
 import "../../../../widgets/buttons/pill_buttons.dart";
 import "manual_entry_layout.dart";
 
@@ -61,11 +62,13 @@ class _DateInputFieldState extends State<DateInputField> {
         inputFormatters: [_dateMask],
         decoration: documentFieldDecoration(
           context,
-          hint: "YYYY-MM-DD",
+          hint: context.tr("accessibility.date_format"),
           suffixIcon: YiviIconButton(
             icon: Icons.calendar_today_rounded,
             iconSize: 20,
-            label: MaterialLocalizations.of(context).datePickerHelpText,
+            label: context.tr("accessibility.pick_date", {
+              "field": widget.labelText,
+            }),
             onTap: () async {
               final now = DateTime.now();
               final pickedDate = await showDatePicker(

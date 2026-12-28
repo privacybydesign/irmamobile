@@ -399,10 +399,13 @@ class _ContactSheetStepState extends ConsumerState<ContactSheetStep> {
           ),
         ],
         [
-          ContactFieldLabel(
-            _email
-                ? "email_issuance.enter_email.label"
-                : "sms_issuance.enter_phone.label",
+          // The field itself carries the name for a screen reader.
+          ExcludeSemantics(
+            child: ContactFieldLabel(
+              _email
+                  ? "email_issuance.enter_email.label"
+                  : "sms_issuance.enter_phone.label",
+            ),
           ),
           if (_email)
             EmailAddressEntry(

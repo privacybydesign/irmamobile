@@ -51,9 +51,15 @@ class _RadioTilesCardState extends State<RadioTilesCard> {
       header: widget.header,
       children: widget.options
           .mapIndexed(
+            // One stop that says which option it is and whether it is the
+            // chosen one: a radio button.
             (i, option) => Semantics(
-              selected: i == _selectedIndex,
+              container: true,
+              label: option,
+              checked: i == _selectedIndex,
               inMutuallyExclusiveGroup: true,
+              onTap: () => _onChangeOptions(i),
+              excludeSemantics: true,
               child: Tile(
                 isLink: false,
                 label: option,
