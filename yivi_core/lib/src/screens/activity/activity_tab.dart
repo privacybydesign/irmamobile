@@ -23,6 +23,7 @@ import "../../widgets/bars/scroll_edge.dart";
 import "../../widgets/bars/title_scroll_edge.dart";
 import "../../widgets/buttons/pill_buttons.dart";
 import "../../widgets/credential_card/card_art/credential_card_art.dart";
+import "../../widgets/feedback/announced.dart";
 import "../../widgets/feedback/spinner.dart";
 import "../../widgets/input/search_input.dart";
 import "../../widgets/layout/tab_layout.dart";
@@ -500,6 +501,17 @@ class _ActivityTabState extends ConsumerState<ActivityTab> {
         SliverPersistentHeader(
           pinned: true,
           delegate: _TopSpace(top: top, pinned: min(pinTop, top)),
+        ),
+        // Said to a screen reader as the results settle.
+        SliverToBoxAdapter(
+          key: const ValueKey("announced_results"),
+          child: Announced(
+            text: query.isEmpty
+                ? null
+                : logEntries.isEmpty
+                ? context.tr("activity.query.none")
+                : activityResults(context, count),
+          ),
         ),
         if (header.isNotEmpty)
           padded(

@@ -1356,7 +1356,8 @@
       "done_issuer": "Arranged by issuer",
       "undo": "Undo",
       "move_up": "Move earlier",
-      "move_down": "Move later"
+      "move_down": "Move later",
+      "moved": "Place {position} of {count}"
     },
     "no_results": {
       "title": "No data found",

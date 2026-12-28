@@ -7,10 +7,12 @@ import "../../../../theme/yivi_palette.dart";
 import "../../../../theme/yivi_space.dart";
 import "../../../../util/adaptive_layout.dart";
 import "../../../../util/i18n.dart";
+import "../../../../widgets/feedback/announced.dart";
 import "../../../../widgets/input/search_input.dart";
 import "../../../../widgets/sheet/sheet.dart";
 import "../../../../widgets/surfaces/inset_group.dart";
 import "../../../../widgets/surfaces/list_row.dart";
+import "../../../activity/activity_query_labels.dart";
 
 /// The name of [country] in [languageCode], else its English name.
 String countryName(Country country, String? languageCode) =>
@@ -207,6 +209,17 @@ class _CountryPickerState extends State<_CountryPicker> {
       typing: true,
       slivers: [
         if (!landscape) SliverToBoxAdapter(child: search),
+        // Said to a screen reader as the results settle.
+        SliverToBoxAdapter(
+          key: const ValueKey("announced_results"),
+          child: Announced(
+            text: query.isEmpty
+                ? null
+                : found.isEmpty
+                ? _t("country_none")
+                : activityResults(context, found.length),
+          ),
+        ),
         if (query.isEmpty) ...[
           if (landscape)
             const SliverToBoxAdapter(child: SizedBox(height: YiviSpace.x8)),

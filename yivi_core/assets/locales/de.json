@@ -1356,7 +1356,8 @@
       "done_issuer": "Nach Aussteller geordnet",
       "undo": "Rückgängig",
       "move_up": "Nach vorne",
-      "move_down": "Nach hinten"
+      "move_down": "Nach hinten",
+      "moved": "Platz {position} von {count}"
     },
     "no_results": {
       "title": "Keine Daten gefunden",

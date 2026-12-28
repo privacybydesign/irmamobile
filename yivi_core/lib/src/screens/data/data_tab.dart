@@ -31,6 +31,7 @@ import "../../widgets/buttons/press_scale.dart";
 import "../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../widgets/credential_card/delete_credential_confirmation_dialog.dart";
 import "../../widgets/credential_card/instance_hint.dart";
+import "../../widgets/feedback/announced.dart";
 import "../../widgets/feedback/app_toast.dart";
 import "../../widgets/feedback/spinner.dart";
 import "../../widgets/input/search_input.dart";
@@ -559,6 +560,17 @@ class _CardList extends ConsumerWidget {
                     ),
                   ),
                 ),
+              // Said to a screen reader as the results settle.
+              SliverToBoxAdapter(
+                key: const ValueKey("announced_results"),
+                child: Announced(
+                  text: !typed
+                      ? null
+                      : visible.isEmpty
+                      ? context.tr("wallet.no_results.title")
+                      : context.plural("wallet.count", visible.length),
+                ),
+              ),
               // How many cards the search found, above them.
               if (typed && visible.isNotEmpty)
                 box(

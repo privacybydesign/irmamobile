@@ -16,6 +16,7 @@ import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../../theme/yivi_tone.dart";
 import "../../util/adaptive_layout.dart";
+import "../../util/announce.dart";
 import "../../util/haptics.dart";
 import "../../util/i18n.dart";
 import "../../widgets/bars/app_bar.dart";
@@ -316,13 +317,49 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
   bool _applyNumber(int event) {
     if (event >= 0 && event < 10 && _state.pin.length < widget.maxPinSize) {
       _setPin(Pin.from(_state.pin)..add(event));
+      _sayEntered();
       return true;
     }
     if (event.isNegative && _state.pin.isNotEmpty) {
       _removeDigitAt(_state.pin.length - 1);
+      _sayEntered();
       return true;
     }
     return false;
+  }
+
+  /// Tells a screen reader how many digits are in now: the dots are not
+  /// where it is, on the key that was pressed. Never the digits themselves.
+  void _sayEntered() {
+    final entered = _state.pin.length;
+    announce(
+      context,
+      entered == 0
+          ? context.tr("pin_accessibility.empty_pin_input")
+          : context.plural("pin_accessibility.digits_entered", entered),
+    );
+  }
+
+  /// The line under the title or the field that was last said.
+  String? _said;
+
+  /// Says the line under the title (a wrong PIN and the tries left, a weak
+  /// PIN, checking) or the mismatch under the field when it comes or
+  /// changes. A countdown is said once, not every second.
+  void _sayLine(BuildContext context) {
+    final again = widget.againError;
+    final text = again ?? _detailLine(context)?.$1;
+    final key = text == null
+        ? null
+        : again == null && widget.detailClock
+        ? "clock"
+        : text;
+    if (key == _said) return;
+    _said = key;
+    if (text == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) announce(context, text);
+    });
   }
 
   void _removeDigitAt(int index) {
@@ -393,6 +430,7 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
 
   @override
   Widget build(BuildContext context) {
+    _sayLine(context);
     return PinHardwareKeyboardListener(
       onEnterNumber: widget.enabled ? _enterNumber : (_) {},
       onSubmit: _submit,
@@ -557,8 +595,9 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
                   ? null
                   : Padding(
                       padding: const EdgeInsets.only(top: YiviSpace.x8),
+                      // Said as it comes ([_sayLine]).
                       child: Semantics(
-                        liveRegion: true,
+                        container: true,
                         child: Text(
                           widget.againError!,
                           key: const Key("pin_again_error"),
@@ -832,8 +871,9 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
     return Padding(
       key: const Key("pin_screen_detail"),
       padding: const EdgeInsets.only(top: _lineGap),
+      // Said as it comes or changes ([_sayLine]); a node of its own.
       child: Semantics(
-        liveRegion: true,
+        container: true,
         child: Text.rich(
           TextSpan(
             children: [

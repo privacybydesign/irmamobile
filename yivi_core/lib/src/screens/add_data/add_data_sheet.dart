@@ -19,11 +19,13 @@ import "../../theme/yivi_tone.dart";
 import "../../util/adaptive_layout.dart";
 import "../../util/after_frame.dart";
 import "../../util/i18n.dart";
+import "../../widgets/feedback/announced.dart";
 import "../../widgets/feedback/dialog.dart";
 import "../../widgets/feedback/spinner.dart";
 import "../../widgets/input/search_input.dart";
 import "../../widgets/sheet/sheet.dart";
 import "../../widgets/surfaces/inset_group.dart";
+import "../activity/activity_query_labels.dart";
 import "../data/wallet/issuance_flight.dart";
 import "../home/widgets/home_tab_top.dart";
 import "../session/issue_flow/issue_flow_controller.dart";
@@ -453,6 +455,22 @@ class _AddDataListPageState extends ConsumerState<_AddDataListPage> {
             (group, group.items.where((i) => _matches(i, query)).toList()),
         ].where((g) => g.$2.isNotEmpty).toList();
         return [
+          // Said to a screen reader as the results settle.
+          SliverToBoxAdapter(
+            key: const ValueKey("announced_results"),
+            child: Announced(
+              text: query.isEmpty
+                  ? null
+                  : groups.isEmpty
+                  ? context.tr("data.add.no_results", {
+                      "query": _search.text.trim(),
+                    })
+                  : activityResults(
+                      context,
+                      groups.fold(0, (n, g) => n + g.$2.length),
+                    ),
+            ),
+          ),
           if (groups.isEmpty)
             _inset(
               SliverToBoxAdapter(

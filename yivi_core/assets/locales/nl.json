@@ -1356,7 +1356,8 @@
       "done_issuer": "Geordend op uitgever",
       "undo": "Maak ongedaan",
       "move_up": "Zet naar voren",
-      "move_down": "Zet naar achteren"
+      "move_down": "Zet naar achteren",
+      "moved": "Plek {position} van {count}"
     },
     "no_results": {
       "title": "Geen gegevens gevonden",

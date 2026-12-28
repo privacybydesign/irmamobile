@@ -1,4 +1,5 @@
 import "package:flutter/semantics.dart";
+import "package:flutter/services.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/data/pref.dart";
@@ -19,7 +20,7 @@ void main() {
   const instruction = "Enter your PIN";
   const emptyPin = "No pin code entered";
 
-  Future<void> pumpPinScreen(WidgetTester tester) async {
+  Future<void> pumpPinScreen(WidgetTester tester, {String? detail}) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -33,6 +34,7 @@ void main() {
           instruction: "Enter your PIN",
           maxPinSize: 5,
           submitLabel: "Unlock",
+          detail: detail,
           onSubmit: (_) {},
         ),
       ),
@@ -108,5 +110,40 @@ void main() {
     );
 
     handle.dispose();
+  });
+
+  testWidgets("a digit and a wrong PIN are said to a screen reader", (
+    tester,
+  ) async {
+    final said = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockDecodedMessageHandler<dynamic>(
+      SystemChannels.accessibility,
+      (message) async {
+        final m = message as Map;
+        if (m["type"] == "announce") {
+          said.add((m["data"] as Map)["message"] as String);
+        }
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger
+          .setMockDecodedMessageHandler<dynamic>(
+            SystemChannels.accessibility,
+            null,
+          ),
+    );
+    await pumpPinScreen(tester);
+    expect(said, isEmpty);
+
+    // How many digits, never which.
+    await tester.tap(find.byKey(const Key("number_pad_key_7")));
+    await tester.pumpAndSettle();
+    expect(said, ["1 digit entered"]);
+
+    // The line under the title, as it comes.
+    said.clear();
+    await pumpPinScreen(tester, detail: "Wrong PIN, 2 tries left");
+    await tester.pumpAndSettle();
+    expect(said, ["Wrong PIN, 2 tries left"]);
   });
 }

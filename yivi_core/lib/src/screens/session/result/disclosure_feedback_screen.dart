@@ -350,6 +350,9 @@ class _FadeUp extends StatelessWidget {
         );
         return Opacity(
           opacity: local,
+          // There for a screen reader from the start: it lands on this
+          // screen before the words have come up.
+          alwaysIncludeSemantics: true,
           child: Transform.translate(
             offset: Offset(0, 8 * (1 - local)),
             child: child,

@@ -7,6 +7,7 @@ import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../../theme/yivi_tone.dart";
 import "../../util/adaptive_layout.dart";
+import "../../util/announce.dart";
 import "../../util/haptics.dart";
 import "../../util/i18n.dart";
 import "../buttons/pill_buttons.dart";
@@ -131,6 +132,7 @@ class _ErrorDetailsSheetState extends State<_ErrorDetailsSheet> {
     Clipboard.setData(ClipboardData(text: widget.details));
     Haptics.select();
     setState(() => _copied = true);
+    announce(context, context.tr("error.copied"));
   }
 
   @override

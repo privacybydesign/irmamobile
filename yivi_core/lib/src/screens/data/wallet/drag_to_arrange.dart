@@ -5,6 +5,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_motion.dart";
+import "../../../util/announce.dart";
 import "../../../util/haptics.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/flight/flight.dart";
@@ -459,11 +460,27 @@ Map<CustomSemanticsAction, VoidCallback> moveActions(
   required int index,
   required int count,
   required void Function(int from, int to) onMove,
-}) => {
-  if (index > 0)
-    CustomSemanticsAction(label: context.tr("wallet.arrange.move_up")): () =>
-        onMove(index, index - 1),
-  if (index < count - 1)
-    CustomSemanticsAction(label: context.tr("wallet.arrange.move_down")): () =>
-        onMove(index, index + 1),
-};
+}) {
+  // The card's new place is said: nothing else tells that it moved.
+  void move(int to) {
+    onMove(index, to);
+    announce(
+      context,
+      context.tr("wallet.arrange.moved", {
+        "position": "${to + 1}",
+        "count": "$count",
+      }),
+    );
+  }
+
+  return {
+    if (index > 0)
+      CustomSemanticsAction(label: context.tr("wallet.arrange.move_up")): () =>
+          move(index - 1),
+    if (index < count - 1)
+      CustomSemanticsAction(
+        label: context.tr("wallet.arrange.move_down"),
+      ): () =>
+          move(index + 1),
+  };
+}

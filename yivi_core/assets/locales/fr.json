@@ -1356,7 +1356,8 @@
       "done_issuer": "Triées par émetteur",
       "undo": "Annuler",
       "move_up": "Déplacer plus haut",
-      "move_down": "Déplacer plus bas"
+      "move_down": "Déplacer plus bas",
+      "moved": "Place {position} sur {count}"
     },
     "no_results": {
       "title": "Aucune donnée trouvée",

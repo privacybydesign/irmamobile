@@ -7,6 +7,7 @@ import "../../providers/preferences_provider.dart";
 import "../../sentry/sentry.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
+import "../../util/announce.dart";
 import "../../util/haptics.dart";
 import "../../util/i18n.dart";
 import "../../widgets/bars/action_bar.dart";
@@ -111,6 +112,7 @@ class _ErrorScreenState extends ConsumerState<ErrorScreen> {
     setState(() {
       _hasReported = true;
     });
+    announce(context, context.tr("error.report_sent"));
   }
 
   Future<void> _openHelp() async {
