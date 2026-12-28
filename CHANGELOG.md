@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - When a document is taken away during the NFC read on Android and the read fails, the app asks to put the phone back on the document. In some cases it showed only a general error, because the reader did not recognise what Android reports as a lost document
 
+### Internal
+- A weekly workflow rebuilds the APK that F-Droid offers, with F-Droid's own build tools, and checks that it is the same one apart from the signature
+
 ## [8.6.1] - 2026-12-23
 ### Changed
 - When setting up the app fails because the phone has no internet, the app says so and asks to turn on Wi-Fi or mobile data. It used to say only that something went wrong. "Try again" goes on with the PIN and e-mail address that were entered, and the question "Why do I need internet?" opens an explanation.

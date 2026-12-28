@@ -64,6 +64,12 @@ Actions context, because the runs of Dependabot build the iOS app without signin
 - `GCLOUD_PROJECT_NAME`: Google Firebase project name (for Device Test Lab access).
 - `GCLOUD_SERVICE_KEY`: Google Firebase service account JSON key (for Device Test Lab access).
 
+## F-Droid reproducible build
+Rebuilds the version that F-Droid currently offers, with F-Droid's recipe, build tool and build server image, and checks
+that the result is the same APK apart from the signature. It runs every Tuesday and on demand. The work is in
+[`fdroid_reproduce.sh`](../../yivi_fdroid/fdroid_reproduce.sh). When it fails on a difference, the end of the log lists
+the files that differ.
+
 ## Delivery
 This workflow generates distribution app builds. It generates iOS builds (IPA) and Android builds (APK and App Bundle).
 
