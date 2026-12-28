@@ -1,10 +1,27 @@
 import "dart:async";
+import "dart:ui";
 
+import "package:flutter/scheduler.dart";
 import "package:lottie/lottie.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../../../package_name.dart";
 import "../../../../sentry/sentry.dart";
+
+const _smooth = FrameRate(60);
+
+/// The frame rate for the opening animation on a phone that needs [cost] for
+/// one frame, or null if the phone is too slow to play it at all.
+@visibleForTesting
+FrameRate? openingFrameRate(Duration cost, FrameRate current) {
+  // More than a frame lasts at the composition's own 25 fps.
+  if (cost > const Duration(milliseconds: 40)) return null;
+  // Half of what a frame lasts at 60 fps, so there is room to spare.
+  if (cost <= const Duration(milliseconds: 8)) return _smooth;
+  // At 60 fps already, and just fast enough: no switching back and forth.
+  if (cost <= const Duration(milliseconds: 16)) return current;
+  return FrameRate.composition;
+}
 
 class IntroductionAnimationWrapper extends StatefulWidget {
   final Widget child;
@@ -27,6 +44,11 @@ class _IntroductionAnimationWrapperState
   late final AnimationController _lottieController;
   Timer? _timeoutTimer;
   bool _reportedLoadError = false;
+
+  // Older phones have trouble with this animation, so it starts at its own
+  // frame rate and only gets smoother once the phone has shown that it can.
+  FrameRate _frameRate = FrameRate.composition;
+  final List<FrameTiming> _timings = [];
   bool lottieIsCompleted = false;
   bool alignIsCompleted = false;
   bool animationFullyCompleted = false;
@@ -41,6 +63,38 @@ class _IntroductionAnimationWrapperState
       }
     });
     _timeoutTimer = Timer(_maxWaitDuration, _skipToContent);
+    SchedulerBinding.instance.addTimingsCallback(_onTimings);
+  }
+
+  void _onTimings(List<FrameTiming> timings) {
+    if (!mounted || !_lottieController.isAnimating) return;
+
+    _timings.addAll(timings);
+    int start(FrameTiming t) =>
+        t.timestampInMicroseconds(FramePhase.buildStart);
+    final measured = start(_timings.last) - start(_timings.first);
+    if (measured < Duration.microsecondsPerSecond ~/ 2) return;
+
+    // The UI and the raster thread work side by side: the slowest one counts.
+    final costs = [
+      for (final t in _timings)
+        t.buildDuration > t.rasterDuration ? t.buildDuration : t.rasterDuration,
+    ]..sort();
+    _timings.clear();
+
+    // Not the median: on a 120 Hz screen only one in five frames draws the
+    // animation anew, and the others cost next to nothing. Not the maximum
+    // either, so that one hiccup does not count.
+    final frameRate = openingFrameRate(
+      costs[(costs.length * 0.9).floor()],
+      _frameRate,
+    );
+    if (frameRate == null) {
+      // The end of the animation leads to the content.
+      _lottieController.value = 1;
+    } else if (frameRate != _frameRate) {
+      setState(() => _frameRate = frameRate);
+    }
   }
 
   void _skipToContent() {
@@ -52,6 +106,7 @@ class _IntroductionAnimationWrapperState
 
   @override
   void dispose() {
+    SchedulerBinding.instance.removeTimingsCallback(_onTimings);
     _timeoutTimer?.cancel();
     _lottieController.dispose();
     super.dispose();
@@ -66,9 +121,7 @@ class _IntroductionAnimationWrapperState
 
     final lottieWidget = Lottie.asset(
       yiviAsset("non-free/onboarding.json"),
-      // Render at the composition's own frame rate instead of forcing 60fps,
-      // which forces unnecessary interpolation work on slower devices.
-      frameRate: FrameRate.composition,
+      frameRate: _frameRate,
       repeat: false,
       controller: _lottieController,
       onLoaded: (composition) {

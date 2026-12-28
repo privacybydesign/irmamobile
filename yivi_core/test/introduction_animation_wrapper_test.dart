@@ -52,7 +52,7 @@ void main() {
     Lottie.cache.clear();
   });
 
-  testWidgets("renders the animation at the composition's own frame rate", (
+  testWidgets("starts the animation at the composition's own frame rate", (
     tester,
   ) async {
     await tester.pumpWidget(
