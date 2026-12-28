@@ -309,51 +309,12 @@
   },
   "enrollment": {
     "introduction": {
-      "step_1": {
-        "title": "Yivi is an app for your digital identity",
-        "explanation": "Your official name, birthdate, address, social security number and more. Safely stored in your Yivi-app"
-      },
-      "step_2": {
-        "title": "With Yivi you're in control over your data",
-        "explanation": "Easy, secure and swift. You're in control of what you're sharing and with whom."
-      },
-      "step_3": {
-        "title": "Securely on your phone",
-        "explanation": "Only you can access the data on your phone. Nobody has access to your transactions, not even Yivi."
-      }
+      "title": "The most privacy-friendly identity wallet"
     },
     "confirm_pin": {
       "instruction": "Enter your PIN again"
     },
-    "email": {
-      "provide": {
-        "title": "Add e-mail address",
-        "header": "Link your e-mail address to your Yivi app",
-        "explanation": "An e-mail address allows you to remotely disable your Yivi app, in case your mobile has been lost or stolen",
-        "input": {
-          "label": "E-mail address",
-          "hint": "Fill in",
-          "invalid": "Invalid e-mail address"
-        },
-        "confirm_skip_dialog": {
-          "title": "Are you sure?",
-          "explanation": "Adding an e-mail address increases safety",
-          "decline": "Enter an e-mail address"
-        }
-      },
-      "confirm": {
-        "title": "Confirm your e-mail address",
-        "header": "Our e-mail has been sent to:",
-        "explanation": "It can take a few minutes until the e-mail arrives. Didn't receive our e-mail? Please check your spam folder.",
-        "explanation_extra_markdown": "You have received an e-mail from **noreply@mail.yivi.app**. Open the link in this message to link your e-mail address to your Yivi app."
-      }
-    },
     "terms_and_conditions": {
-      "title": "Our values",
-      "explanation": "With Yivi, you're taking back control over your online data and protecting your online privacy.",
-      "point_1": "You decide what data you store, and what you share.",
-      "point_2": "Your data only resides on your phone, safe and secure. Nowhere else.",
-      "point_3": "Nobody can see your data or your transactions, not even Yivi!",
       "accept_markdown": "Yes, I accept the [terms and conditions]({terms_url})",
       "privacy_policy_markdown": "Read in our [privacy policy]({privacy_url}) how Yivi handles your data."
     },
@@ -945,11 +906,9 @@
     "step": "Step",
     "done": "Done",
     "next": "Next",
-    "previous": "Previous",
     "cancel": "Cancel",
     "confirm": "Confirm",
     "delete": "Delete",
-    "skip": "Skip",
     "continue": "Continue",
     "retry": "Try again",
     "error": "Something went wrong",

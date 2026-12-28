@@ -309,51 +309,12 @@
   },
   "enrollment": {
     "introduction": {
-      "step_1": {
-        "title": "Yivi est une appli pour votre identité numérique",
-        "explanation": "Votre nom officiel, votre date de naissance, votre adresse, votre numéro de sécurité sociale et plus encore. En toute sécurité dans votre appli Yivi"
-      },
-      "step_2": {
-        "title": "Avec Yivi, vous gardez le contrôle de vos données",
-        "explanation": "Simple, sûr et rapide. Vous contrôlez ce que vous partagez et avec qui."
-      },
-      "step_3": {
-        "title": "En sécurité sur votre téléphone",
-        "explanation": "Vous seul pouvez accéder aux données de votre téléphone. Personne n'a accès à vos transactions, pas même Yivi."
-      }
+      "title": "Le portefeuille d'identité le plus respectueux de la vie privée"
     },
     "confirm_pin": {
       "instruction": "Saisissez à nouveau votre code PIN"
     },
-    "email": {
-      "provide": {
-        "title": "Ajouter une adresse e-mail",
-        "header": "Associez votre adresse e-mail à votre appli Yivi",
-        "explanation": "Une adresse e-mail vous permet de désactiver votre appli Yivi à distance si votre mobile est perdu ou volé",
-        "input": {
-          "label": "Adresse e-mail",
-          "hint": "Saisissez-la",
-          "invalid": "Adresse e-mail non valide"
-        },
-        "confirm_skip_dialog": {
-          "title": "Êtes-vous sûr ?",
-          "explanation": "Ajouter une adresse e-mail renforce la sécurité",
-          "decline": "Saisir une adresse e-mail"
-        }
-      },
-      "confirm": {
-        "title": "Confirmez votre adresse e-mail",
-        "header": "Notre e-mail a été envoyé à :",
-        "explanation": "L'arrivée de l'e-mail peut prendre quelques minutes. Vous n'avez pas reçu notre e-mail ? Vérifiez votre dossier de courrier indésirable.",
-        "explanation_extra_markdown": "Vous avez reçu un e-mail de **noreply@mail.yivi.app**. Ouvrez le lien de ce message pour associer votre adresse e-mail à votre appli Yivi."
-      }
-    },
     "terms_and_conditions": {
-      "title": "Nos valeurs",
-      "explanation": "Avec Yivi, vous reprenez le contrôle de vos données en ligne et vous protégez votre vie privée en ligne.",
-      "point_1": "Vous décidez des données que vous conservez et de celles que vous partagez.",
-      "point_2": "Vos données restent uniquement sur votre téléphone, en sécurité. Nulle part ailleurs.",
-      "point_3": "Personne ne peut voir vos données ni vos transactions, pas même Yivi !",
       "accept_markdown": "Oui, j'accepte les [conditions générales]({terms_url})",
       "privacy_policy_markdown": "Lisez dans notre [politique de confidentialité]({privacy_url}) comment Yivi traite vos données."
     },
@@ -945,11 +906,9 @@
     "step": "Étape",
     "done": "Terminé",
     "next": "Suivant",
-    "previous": "Précédent",
     "cancel": "Annuler",
     "confirm": "Confirmer",
     "delete": "Supprimer",
-    "skip": "Passer",
     "continue": "Continuer",
     "retry": "Réessayer",
     "error": "Une erreur s'est produite",
