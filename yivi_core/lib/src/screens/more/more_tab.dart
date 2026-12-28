@@ -214,6 +214,8 @@ class _FinishSetupRow extends StatelessWidget {
       button: true,
       label: "$title, ${context.tr("secure.finish.todo")}. $text",
       excludeSemantics: true,
+      container: true,
+      onTap: () => secureApp(context),
       child: SurfaceCard(
         key: const Key("more_finish_setup"),
         onTap: () => secureApp(context),

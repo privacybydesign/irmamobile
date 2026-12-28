@@ -477,6 +477,8 @@ class _SheetPageHostState extends State<_SheetPageHost> {
     final swipes = !route.isFirst || state._inner.containsKey(route.page.key);
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
+      // Not a thing to land on for a screen reader: the bar has a button.
+      excludeFromSemantics: true,
       onHorizontalDragStart: !swipes ? null : (_) => _dragStart(pages),
       onHorizontalDragUpdate: !swipes
           ? null

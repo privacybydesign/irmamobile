@@ -743,10 +743,23 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
     final shown = value == null
         ? _t("sheet.pick_date")
         : MaterialLocalizations.of(context).formatMediumDate(value);
+    Future<void> pick() async {
+      final today = DateTime.now();
+      final picked = await showDatePicker(
+        context: context,
+        initialDate: value ?? today,
+        firstDate: DateTime(2018),
+        lastDate: today,
+      );
+      if (picked != null && mounted) onPicked(picked);
+    }
+
     return Semantics(
       button: true,
       label: "$label, $shown",
       excludeSemantics: true,
+      container: true,
+      onTap: pick,
       child: Material(
         color: palette.surface,
         shape: RoundedRectangleBorder(
@@ -756,16 +769,7 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
         clipBehavior: Clip.antiAlias,
         child: RowPress(
           key: key,
-          onTap: () async {
-            final today = DateTime.now();
-            final picked = await showDatePicker(
-              context: context,
-              initialDate: value ?? today,
-              firstDate: DateTime(2018),
-              lastDate: today,
-            );
-            if (picked != null && mounted) onPicked(picked);
-          },
+          onTap: pick,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
               YiviSpace.x12,

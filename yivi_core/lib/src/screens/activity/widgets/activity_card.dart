@@ -147,6 +147,8 @@ class ActivityCard extends ConsumerWidget {
       button: true,
       selected: selected,
       excludeSemantics: true,
+      container: true,
+      onTap: onTap,
       child: Material(
         color: selected
             ? palette.primary.withValues(alpha: palette.isDark ? 0.22 : 0.12)

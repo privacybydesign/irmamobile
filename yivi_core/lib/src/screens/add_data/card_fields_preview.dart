@@ -68,6 +68,8 @@ class _CardFieldNamesState extends State<CardFieldNames> {
       button: true,
       expanded: _open,
       excludeSemantics: true,
+      container: true,
+      onTap: () => setState(() => _open = !_open),
       label: label,
       child: GestureDetector(
         key: const Key("add_data_more_fields"),

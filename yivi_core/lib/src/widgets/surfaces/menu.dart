@@ -352,6 +352,7 @@ class _Row<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     // The theme's grey lights the row up while it is pressed, as on iOS.
     return Semantics(
+      button: true,
       selected: item.checked ?? false,
       child: RowPress(
         key: item.key,

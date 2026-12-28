@@ -349,6 +349,8 @@ class _Strip extends StatelessWidget {
         context.tr("credential.nested.back_to_start", {"name": path.first}),
       ].join(". "),
       excludeSemantics: true,
+      container: true,
+      onTap: onTap,
       child: GestureDetector(
         key: PinnedPathFrame.stripKey,
         behavior: HitTestBehavior.opaque,

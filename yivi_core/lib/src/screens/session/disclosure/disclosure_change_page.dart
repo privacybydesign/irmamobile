@@ -615,6 +615,8 @@ class ChangeLinkRow extends StatelessWidget {
       button: true,
       label: label,
       excludeSemantics: true,
+      container: true,
+      onTap: onTap,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,

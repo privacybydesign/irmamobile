@@ -361,6 +361,8 @@ class ActivityHeroHeader extends StatelessWidget {
             button: true,
             label: context.tr("share.party_line.unevaluated"),
             excludeSemantics: true,
+            container: true,
+            onTap: onParty,
             child: PressScale(
               child: GestureDetector(
                 key: const Key("activity_hero_party"),

@@ -463,6 +463,8 @@ class _NameRow extends StatelessWidget {
       expanded: open,
       label: [title, if (count != null) "$count", ?summary].join(", "),
       excludeSemantics: true,
+      container: true,
+      onTap: onTap,
       child: RowInk(onTap: onTap!, bleed: bleed, child: row),
     );
   }
@@ -534,6 +536,8 @@ class _PlaceRow extends StatelessWidget {
       expanded: open,
       label: [place, ?summary].join(", "),
       excludeSemantics: true,
+      container: true,
+      onTap: onTap,
       child: RowInk(onTap: onTap!, bleed: bleed, child: row),
     );
   }

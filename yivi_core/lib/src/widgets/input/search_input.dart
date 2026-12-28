@@ -139,6 +139,8 @@ class _SearchInputState extends State<SearchInput> {
         decoration: SearchInput.decoration(palette),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
+          // The field itself is what a screen reader lands on.
+          excludeFromSemantics: true,
           onTap: _focusField,
           child: SizedBox(
             height: widget.height,
@@ -176,6 +178,8 @@ class _SearchInputState extends State<SearchInput> {
                       button: true,
                       label: context.tr("wallet.clear_search"),
                       excludeSemantics: true,
+                      container: true,
+                      onTap: _clear,
                       child: InkResponse(
                         highlightColor: Colors.transparent,
                         onTap: _clear,

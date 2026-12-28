@@ -189,9 +189,9 @@ class ListRow extends StatelessWidget {
     );
     return Semantics(
       link: link,
-      button: !link && onTap != null && semanticsLabel != null,
-      enabled: enabled,
-      selected: selected,
+      button: !link && onTap != null,
+      enabled: onTap == null ? null : enabled,
+      selected: selected ? true : null,
       label: semanticsLabel,
       excludeSemantics: semanticsLabel != null,
       onTap: semanticsLabel == null ? null : onTap,

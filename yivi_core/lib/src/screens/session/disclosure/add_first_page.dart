@@ -723,6 +723,8 @@ class _AddPicture extends StatelessWidget {
       button: true,
       label: words.title,
       excludeSemantics: true,
+      container: true,
+      onTap: onTap,
       // Pressed, the card turns grey as a row does; it does not move.
       child: SurfaceCard(
         onTap: onTap,

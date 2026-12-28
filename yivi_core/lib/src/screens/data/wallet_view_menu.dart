@@ -95,6 +95,8 @@ class _ViewMenu extends ConsumerWidget {
       button: true,
       label: _semanticsLabel(context, view),
       excludeSemantics: true,
+      container: true,
+      onTap: () => open(context, ref, view: view, arrangeable: arrangeable),
       child: GestureDetector(
         key: const Key("wallet_arrange"),
         behavior: HitTestBehavior.opaque,

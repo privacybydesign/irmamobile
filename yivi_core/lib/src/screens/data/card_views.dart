@@ -688,6 +688,7 @@ class _CardButtonState extends State<_CardButton> {
         label: label,
         customSemanticsActions: widget.moves,
         excludeSemantics: true,
+        onTap: open,
         child: Material(
           color: rowFill,
           child: RowPress(
@@ -706,6 +707,7 @@ class _CardButtonState extends State<_CardButton> {
       label: label,
       customSemanticsActions: widget.moves,
       excludeSemantics: true,
+      onTap: open,
       child: GestureDetector(
         key: Key("${credential.credentialId}_tile"),
         behavior: HitTestBehavior.opaque,

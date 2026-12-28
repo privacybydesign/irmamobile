@@ -794,14 +794,9 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
       maintainSize: true,
       maintainAnimation: true,
       maintainState: true,
-      child: Semantics(
-        link: true,
-        child: TextLink(
-          label: context.tr(
-            isToggle ? _pinSizeToggleKey() : "pin.button_forgot",
-          ),
-          onPressed: widget.onTogglePinSize ?? widget.onForgotPin ?? () {},
-        ),
+      child: TextLink(
+        label: context.tr(isToggle ? _pinSizeToggleKey() : "pin.button_forgot"),
+        onPressed: widget.onTogglePinSize ?? widget.onForgotPin ?? () {},
       ),
     );
   }

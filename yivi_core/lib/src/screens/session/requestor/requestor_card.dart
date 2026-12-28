@@ -315,6 +315,8 @@ class RequestorCard extends StatelessWidget {
         "status": status,
       }),
       excludeSemantics: true,
+      container: true,
+      onTap: tap,
       child: card,
     );
   }

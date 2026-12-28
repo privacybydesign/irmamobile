@@ -314,6 +314,8 @@ class _WalletDetailScaffoldState extends State<WalletDetailScaffold>
               // The page follows the finger down or to the side, shrinking
               // a little.
               child: GestureDetector(
+                // Not a thing to land on for a screen reader: the bar has a button.
+                excludeFromSemantics: true,
                 onHorizontalDragStart: _onSwipeStart,
                 onHorizontalDragUpdate: _onSwipeUpdate,
                 onHorizontalDragEnd: _onSwipeEnd,

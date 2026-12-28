@@ -506,6 +506,8 @@ class _HintRow extends StatelessWidget {
       button: onTap != null,
       label: text,
       excludeSemantics: true,
+      container: true,
+      onTap: onTap,
       child: GestureDetector(
         key: DisclosureKeys.optionalHint,
         behavior: HitTestBehavior.opaque,

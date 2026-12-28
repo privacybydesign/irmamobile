@@ -108,21 +108,24 @@ class NotificationCard extends ConsumerWidget {
         ? (pictureWidth - PartyRow.logoSize) / 2 - 6
         : -6.0;
 
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: [
-        notification.credentialName,
-        line,
-        time,
-      ].where((s) => s.isNotEmpty).join(", "),
-      excludeSemantics: true,
-      child: Material(
-        color: selected
-            ? palette.primary.withValues(alpha: palette.isDark ? 0.22 : 0.12)
-            : palette.surface,
-        child: Builder(
-          builder: (pictureContext) => RowPress(
+    final spoken = [
+      notification.credentialName,
+      line,
+      time,
+    ].where((s) => s.isNotEmpty).join(", ");
+    return Material(
+      color: selected
+          ? palette.primary.withValues(alpha: palette.isDark ? 0.22 : 0.12)
+          : palette.surface,
+      child: Builder(
+        builder: (pictureContext) => Semantics(
+          container: true,
+          button: true,
+          selected: selected,
+          label: spoken,
+          excludeSemantics: true,
+          onTap: () => onTap(pictureContext),
+          child: RowPress(
             onTap: () => onTap(pictureContext),
             // The lines next to the row give way while it is lit.
             onHighlightChanged: RowHighlight.of(context),

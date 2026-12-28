@@ -711,16 +711,21 @@ class _Tap extends StatelessWidget {
       enabled: enabled,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
+        // The press is on the node below: a screen reader, a switch or a
+        // keyboard presses that, not a place on the screen.
+        excludeFromSemantics: true,
         onTap: onTap,
         child: child,
       ),
     );
     if (dimWhenDisabled && !enabled) tap = Opacity(opacity: 0.5, child: tap);
     return Semantics(
+      container: true,
       button: true,
       enabled: enabled,
       label: label,
       excludeSemantics: label != null,
+      onTap: onTap,
       child: tap,
     );
   }

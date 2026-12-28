@@ -477,6 +477,8 @@ class _ColumnStackState extends ConsumerState<ColumnStack>
           // Also on a column's empty parts; what is in a column takes a
           // sideways drag first (a row of cards that scrolls).
           behavior: HitTestBehavior.translucent,
+          // Not a thing to land on for a screen reader: the bar has a button.
+          excludeFromSemantics: true,
           onHorizontalDragStart: swipe ? _onDragStart : null,
           onHorizontalDragUpdate: swipe ? _onDragUpdate : null,
           onHorizontalDragEnd: swipe ? _onDragEnd : null,

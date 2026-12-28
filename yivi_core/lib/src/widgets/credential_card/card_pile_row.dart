@@ -83,6 +83,8 @@ class CardPileRow extends StatelessWidget {
       button: onTap != null,
       label: onTap == null ? text : "$text, $action",
       excludeSemantics: true,
+      container: true,
+      onTap: onTap,
       child: GestureDetector(
         key: tapKey,
         behavior: HitTestBehavior.opaque,

@@ -517,6 +517,8 @@ class _Details extends ConsumerWidget {
                     selected: selected,
                     label: "${s.name}, ${hintTexts[s.hash] ?? ""}",
                     excludeSemantics: true,
+                    container: true,
+                    onTap: () => onSwitch(s.hash),
                     child: GestureDetector(
                       onTap: () => onSwitch(s.hash),
                       child: Column(

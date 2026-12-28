@@ -128,6 +128,8 @@ class _TagPill extends StatelessWidget {
       button: true,
       label: context.tr(semanticsKey, {"filter": label}),
       excludeSemantics: true,
+      container: true,
+      onTap: onTap,
       child: GestureDetector(
         onTap: onTap,
         child: PressScale(

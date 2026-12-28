@@ -256,6 +256,9 @@ class _BackDragDetectorState extends State<BackDragDetector> {
       : GestureDetector(
           // Also on the page's empty parts.
           behavior: HitTestBehavior.translucent,
+          // Not a thing to land on for a screen reader, which goes back with
+          // the back button.
+          excludeFromSemantics: true,
           onHorizontalDragStart: _onStart,
           onHorizontalDragUpdate: _onUpdate,
           onHorizontalDragEnd: _onEnd,

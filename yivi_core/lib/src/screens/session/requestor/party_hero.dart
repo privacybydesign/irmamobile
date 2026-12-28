@@ -120,6 +120,8 @@ class PartyHero extends StatelessWidget {
               button: true,
               label: context.tr("share.party_line.unevaluated"),
               excludeSemantics: true,
+              container: true,
+              onTap: onInfo,
               child: PressScale(
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
@@ -312,6 +314,8 @@ class PartyLine extends StatelessWidget {
       button: onTap != null,
       label: text,
       excludeSemantics: true,
+      container: true,
+      onTap: onTap,
       child: PressScale(
         enabled: onTap != null,
         child: GestureDetector(

@@ -258,6 +258,8 @@ class _EmailTile extends StatelessWidget {
       button: true,
       label: address,
       excludeSemantics: true,
+      container: true,
+      onTap: onTap,
       child: DecoratedBox(
         // The outline sits outside the tile, 3 pt off it.
         decoration: ShapeDecoration(

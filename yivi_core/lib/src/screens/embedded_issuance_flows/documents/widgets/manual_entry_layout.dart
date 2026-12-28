@@ -47,6 +47,7 @@ class ManualEntryScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final split = useSheetColumns(context);
     return GestureDetector(
+      excludeFromSemantics: true,
       onTap: () => FocusScope.of(context).unfocus(),
       child: DocumentStepScaffold(
         body: SizedBox(

@@ -1798,7 +1798,8 @@ class _Tab extends StatelessWidget {
       selected: selected,
       label: label,
       excludeSemantics: true,
-      onTap: handlesTaps ? null : onTap,
+      container: true,
+      onTap: onTap,
       child: handlesTaps
           ? PressScale(
               child: GestureDetector(

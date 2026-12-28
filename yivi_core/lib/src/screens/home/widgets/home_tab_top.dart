@@ -491,10 +491,11 @@ class HomeTabSearchField extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     return Semantics(
-      button: true,
       textField: true,
       label: hint,
       excludeSemantics: true,
+      container: true,
+      onTap: onTap,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,

@@ -243,6 +243,8 @@ class _Pill extends StatelessWidget {
         params,
       ),
       excludeSemantics: true,
+      container: true,
+      onTap: onTap,
       child: PressScale(
         child: GestureDetector(
           key: DisclosureKeys.more,
