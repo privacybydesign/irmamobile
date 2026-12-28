@@ -381,7 +381,6 @@ class IrmaRepository {
 
   // -- Enrollment
   Future<EnrollmentEvent> enroll({
-    required String email,
     required String pin,
     required String language,
   }) {
@@ -390,7 +389,7 @@ class IrmaRepository {
 
     bridgedDispatch(
       EnrollEvent(
-        email: email,
+        email: "",
         pin: pin,
         language: language,
         schemeId: defaultKeyshareScheme,
