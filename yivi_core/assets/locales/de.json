@@ -304,28 +304,12 @@
   },
   "enrollment": {
     "introduction": {
-      "step_1": {
-        "title": "Yivi ist eine App für Ihre digitale Identität",
-        "explanation": "Ihr offizieller Name, Geburtsdatum, Adresse, Sozialversicherungsnummer und mehr. Sicher gespeichert in Ihrer Yivi-App"
-      },
-      "step_2": {
-        "title": "Mit Yivi haben Sie die Kontrolle über Ihre Daten",
-        "explanation": "Einfach, sicher und schnell. Sie entscheiden, was Sie teilen und mit wem."
-      },
-      "step_3": {
-        "title": "Sicher auf Ihrem Telefon",
-        "explanation": "Nur Sie können auf die Daten auf Ihrem Telefon zugreifen. Niemand kann zuschauen, nicht einmal Yivi."
-      }
+      "title": "Die datenschutz\u00adfreundlichste Identity-Wallet"
     },
     "confirm_pin": {
       "instruction": "Geben Sie Ihre PIN erneut ein"
     },
     "terms_and_conditions": {
-      "title": "Unsere Werte",
-      "explanation": "Mit Yivi übernehmen Sie die Kontrolle über Ihre Online-Daten und schützen Ihre Online-Privatsphäre.",
-      "point_1": "Sie entscheiden, welche Daten Sie speichern und was Sie teilen.",
-      "point_2": "Ihre Daten befinden sich nur auf Ihrem Telefon, sicher und geschützt. Nirgendwo sonst.",
-      "point_3": "Niemand schaut zu, auch Yivi nicht!",
       "accept_markdown": "Ja, ich akzeptiere die [Nutzungsbedingungen]({terms_url})",
       "privacy_policy_markdown": "Lesen Sie in unserer [Datenschutzerklärung]({privacy_url}), wie Yivi mit Ihren Daten umgeht."
     },
@@ -917,7 +901,6 @@
     "step": "Schritt",
     "done": "Fertig",
     "next": "Weiter",
-    "previous": "Zurück",
     "cancel": "Abbrechen",
     "confirm": "Bestätigen",
     "delete": "Löschen",

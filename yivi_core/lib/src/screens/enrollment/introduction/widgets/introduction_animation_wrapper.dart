@@ -7,9 +7,16 @@ import "../../../../../package_name.dart";
 import "../../../../sentry/sentry.dart";
 
 class IntroductionAnimationWrapper extends StatefulWidget {
+  /// The box in [child] that shows introduction_1.svg. The ball at the end of
+  /// the animation lands exactly on the light blue circle in that picture.
+  final GlobalKey pictureKey;
   final Widget child;
 
-  const IntroductionAnimationWrapper({super.key, required this.child});
+  const IntroductionAnimationWrapper({
+    super.key,
+    required this.pictureKey,
+    required this.child,
+  });
 
   @override
   State<IntroductionAnimationWrapper> createState() =>
@@ -28,6 +35,7 @@ class _IntroductionAnimationWrapperState
   Timer? _timeoutTimer;
   bool _reportedLoadError = false;
   bool lottieIsCompleted = false;
+  Rect? _landingRect;
   bool alignIsCompleted = false;
   bool animationFullyCompleted = false;
 
@@ -46,8 +54,45 @@ class _IntroductionAnimationWrapperState
   void _skipToContent() {
     _timeoutTimer?.cancel();
     if (mounted && !lottieIsCompleted) {
-      setState(() => lottieIsCompleted = true);
+      setState(() {
+        lottieIsCompleted = true;
+        _landingRect = _findLandingRect();
+        // Nowhere to land: no landing to wait for.
+        if (_landingRect == null) alignIsCompleted = true;
+      });
     }
+  }
+
+  /// Where the animation has to be for its ball to cover the circle in the
+  /// picture. Measured, because the size of the picture depends on the phone
+  /// and on the length of the text below it.
+  Rect? _findLandingRect() {
+    final picture = widget.pictureKey.currentContext?.findRenderObject();
+    if (picture is! RenderBox || !picture.hasSize || picture.size.isEmpty) {
+      return null;
+    }
+
+    // introduction_1.svg: 520 by 500, with a circle of radius 200 around
+    // (260, 300). onboarding.json: 520 by 520, and its ball ends with that
+    // same radius, in the middle.
+    const pictureSize = Size(520, 500);
+    const circleCenter = Offset(260, 300);
+    const animationSize = 520.0;
+
+    final fitted = applyBoxFit(BoxFit.contain, pictureSize, picture.size);
+    final shown = Alignment.center.inscribe(
+      fitted.destination,
+      Offset.zero & picture.size,
+    );
+    final scale = shown.width / pictureSize.width;
+    return Rect.fromCenter(
+      center: picture.localToGlobal(
+        shown.topLeft + circleCenter * scale,
+        ancestor: context.findRenderObject(),
+      ),
+      width: animationSize * scale,
+      height: animationSize * scale,
+    );
   }
 
   @override
@@ -59,8 +104,6 @@ class _IntroductionAnimationWrapperState
 
   @override
   Widget build(BuildContext context) {
-    final screenSize = MediaQuery.of(context).size;
-
     const crossFadeDuration = Duration(seconds: 1);
     const alignDuration = Duration(seconds: 1);
 
@@ -70,6 +113,8 @@ class _IntroductionAnimationWrapperState
       // which forces unnecessary interpolation work on slower devices.
       frameRate: FrameRate.composition,
       repeat: false,
+      // By default it only scales down, and the circle on a tablet is bigger.
+      fit: BoxFit.contain,
       controller: _lottieController,
       onLoaded: (composition) {
         _lottieController.duration = composition.duration;
@@ -89,15 +134,21 @@ class _IntroductionAnimationWrapperState
       },
     );
 
-    final aligningLottieWidget = AnimatedAlign(
+    Widget landingLottieWidget(Size size) => AnimatedPositioned.fromRect(
       duration: alignDuration,
       curve: Curves.fastOutSlowIn,
-      alignment: lottieIsCompleted ? Alignment.topCenter : Alignment.center,
-      child: Padding(
-        padding: EdgeInsets.only(top: screenSize.height * 0.05),
-        child: lottieWidget,
-      ),
+      rect:
+          _landingRect ??
+          Rect.fromCenter(
+            center: size.center(Offset.zero),
+            // The size of the composition: no bigger until it lands.
+            width: size.shortestSide.clamp(0, 520),
+            height: size.shortestSide.clamp(0, 520),
+          ),
+      child: lottieWidget,
       onEnd: () {
+        // A turn of the phone moves the animation as well.
+        if (!lottieIsCompleted) return;
         setState(() => alignIsCompleted = true);
 
         // By adding a callback for the duration of the
@@ -108,23 +159,38 @@ class _IntroductionAnimationWrapperState
       },
     );
 
-    return AnimatedCrossFade(
-      duration:
-          // When the animation is fully done we shorten the duration
-          // so that rebuilding (e.g changing device orientation) doesn't
-          // animate in a weird way
-          animationFullyCompleted
-          ? const Duration(milliseconds: 50)
-          : crossFadeDuration,
-      reverseDuration: const Duration(seconds: 10),
-      crossFadeState: alignIsCompleted
-          ? CrossFadeState.showSecond
-          : CrossFadeState.showFirst,
-      firstChild: aligningLottieWidget,
-      secondChild: SizedBox(
-        width: screenSize.width,
-        height: screenSize.height,
-        child: widget.child,
+    // The size of this widget and not of the screen: with the status bar
+    // counted in, the picture would move at the handover.
+    return LayoutBuilder(
+      builder: (context, constraints) => AnimatedCrossFade(
+        duration:
+            // When the animation is fully done we shorten the duration
+            // so that rebuilding (e.g changing device orientation) doesn't
+            // animate in a weird way
+            animationFullyCompleted
+            ? const Duration(milliseconds: 50)
+            : crossFadeDuration,
+        reverseDuration: const Duration(seconds: 10),
+        // The ball stays until the picture covers it, so that the circle does not
+        // turn pale halfway.
+        firstCurve: const Interval(0.9, 1),
+        crossFadeState: alignIsCompleted
+            ? CrossFadeState.showSecond
+            : CrossFadeState.showFirst,
+        firstChild: SizedBox.fromSize(
+          size: constraints.biggest,
+          child: Stack(children: [landingLottieWidget(constraints.biggest)]),
+        ),
+        secondChild: SizedBox(
+          width: constraints.maxWidth,
+          height: constraints.maxHeight,
+          // Already laid out under the animation: no tap may reach a checkbox
+          // that is not on the screen yet.
+          child: IgnorePointer(
+            ignoring: !alignIsCompleted,
+            child: widget.child,
+          ),
+        ),
       ),
     );
   }
