@@ -25,6 +25,25 @@ class _SilentBridge extends IrmaBridge {
   void dispatch(Event event) {}
 }
 
+/// What is on the screen now, as a function from a place to its color.
+Future<Color Function(Offset)> _pixels(WidgetTester tester) async {
+  final bytes = await tester.runAsync(() async {
+    final image = await captureImage(tester.element(find.byType(MaterialApp)));
+    final data = await image.toByteData();
+    return (data!, image.width);
+  });
+  final (data, width) = bytes!;
+  return (place) {
+    final i = (place.dy.round() * width + place.dx.round()) * 4;
+    return Color.fromARGB(
+      255,
+      data.getUint8(i),
+      data.getUint8(i + 1),
+      data.getUint8(i + 2),
+    );
+  };
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(loadOpenSans);
@@ -146,6 +165,7 @@ void main() {
     ("a tall phone", const Size(412, 923), 58.0),
     ("a small phone", const Size(360, 640), 24.0),
     ("landscape", const Size(740, 360), 0.0),
+    ("a tablet", const Size(800, 1180), 24.0),
   ]) {
     testWidgets("the ball lands on the circle of the picture on $name", (
       tester,
@@ -165,6 +185,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 1000));
       final ball = tester.getRect(find.byType(LottieBuilder));
+      final painted = await _pixels(tester);
 
       // Compared with the picture where it is after the handover.
       await tester.pump(const Duration(seconds: 2));
@@ -175,6 +196,16 @@ void main() {
       expect(ball.width, moreOrLessEquals(520 * scale, epsilon: 0.5));
       expect(ball.center.dx, moreOrLessEquals(circle.dx, epsilon: 0.5));
       expect(ball.center.dy, moreOrLessEquals(circle.dy, epsilon: 0.5));
+
+      // And the ball that is painted fills that box: blue just inside the
+      // circle, and not just outside.
+      final radius = 200 * scale;
+      for (final direction in const [Offset(0, 1), Offset(-1, 0)]) {
+        final inside = painted(circle + direction * (radius - 3));
+        final outside = painted(circle + direction * (radius + 3));
+        expect(inside, const Color(0xFFCCE1EC));
+        expect(outside, isNot(inside));
+      }
 
       await tester.pump(const Duration(seconds: 1));
     });
