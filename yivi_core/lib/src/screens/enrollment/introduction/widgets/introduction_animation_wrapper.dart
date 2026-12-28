@@ -171,6 +171,8 @@ class _IntroductionAnimationWrapperState
       yiviAsset("non-free/onboarding.json"),
       frameRate: _frameRate,
       repeat: false,
+      // By default it only scales down, and the circle on a tablet is bigger.
+      fit: BoxFit.contain,
       controller: _lottieController,
       onLoaded: (composition) {
         _lottieController.duration = composition.duration;
@@ -197,8 +199,9 @@ class _IntroductionAnimationWrapperState
           _landingRect ??
           Rect.fromCenter(
             center: size.center(Offset.zero),
-            width: size.shortestSide,
-            height: size.shortestSide,
+            // The size of the composition: no bigger until it lands.
+            width: size.shortestSide.clamp(0, 520),
+            height: size.shortestSide.clamp(0, 520),
           ),
       child: lottieWidget,
       onEnd: () {
