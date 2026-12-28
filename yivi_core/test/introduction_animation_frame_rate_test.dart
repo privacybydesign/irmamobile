@@ -55,8 +55,11 @@ void main() {
       ).load(),
     );
     await tester.pumpWidget(
-      const MaterialApp(
-        home: IntroductionAnimationWrapper(child: Text("Content")),
+      MaterialApp(
+        home: IntroductionAnimationWrapper(
+          pictureKey: GlobalKey(),
+          child: const Text("Content"),
+        ),
       ),
     );
     await tester.pump();
