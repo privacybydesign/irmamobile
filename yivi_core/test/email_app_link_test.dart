@@ -29,7 +29,9 @@ import "package:yivi_core/src/screens/embedded_issuance_flows/email/widgets/ente
 import "package:yivi_core/src/screens/embedded_issuance_flows/email/widgets/verify_email_screen.dart";
 import "package:yivi_core/src/screens/home/widgets/pending_pointer_listener.dart";
 import "package:yivi_core/src/theme/theme.dart";
+import "package:yivi_core/src/util/navigation.dart";
 import "package:yivi_core/src/util/test_detection.dart";
+import "package:yivi_core/src/widgets/irma_app_bar.dart";
 import "package:yivi_core/src/widgets/legacy_material_bridge.dart";
 
 import "helpers/document_flow_test_app.dart";
@@ -234,6 +236,15 @@ void main() {
             builder: (_, _) => const EmailIssuanceScreen(),
           ),
           GoRoute(
+            path: "/issue_email/verify",
+            builder: (_, state) {
+              final args = VerifyEmailRouteParams.fromQueryParams(
+                state.uri.queryParameters,
+              );
+              return VerifyEmailScreen(email: args.email, code: args.code);
+            },
+          ),
+          GoRoute(
             path: "/session",
             builder: (_, _) => const Scaffold(body: Text("session")),
           ),
@@ -341,6 +352,48 @@ void main() {
       await openLink(tester);
       await openLink(tester);
       expect(sessions(), 1);
+    });
+
+    testWidgets("does not cover its session when opened again", (tester) async {
+      await pumpApp(tester);
+      await unlock(tester);
+      await prefs.setEmailRequest(email: _email, issuerUrl: _issuer);
+
+      await openLink(tester);
+      await openLink(tester);
+
+      expect(find.text("session"), findsOneWidget);
+      expect(sessions(), 1);
+
+      // Leaving the session gives a fresh start: the code has been used.
+      tester.element(find.text("session")).pop();
+      await _settle(tester);
+      expect(find.byType(EnterEmailScreen), findsOneWidget);
+    });
+
+    testWidgets("can be left to correct the address or get a new code", (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await unlock(tester);
+      await prefs.setEmailRequest(email: _email, issuerUrl: _issuer);
+      await openLink(tester, "https://open.yivi.app/-/email#code=EVIL99");
+
+      await tester.tap(find.text("No email received?"));
+      await _settle(tester);
+      await tester.tap(find.text("Send email"));
+      await _settle(tester);
+      expect(api.sent, [_email]);
+      expect(find.byType(VerifyEmailScreen), findsOneWidget);
+      // The code of the link is not submitted again.
+      expect(api.verified, hasLength(1));
+
+      await tester.tap(find.byType(YiviBackButton));
+      await _settle(tester);
+      await tester.tap(find.byKey(const Key("dialog_confirm_button")));
+      await _settle(tester);
+      expect(find.byType(EnterEmailScreen), findsOneWidget);
+      expect(find.text(_email), findsOneWidget);
     });
 
     testWidgets("asks for the address when none is known", (tester) async {

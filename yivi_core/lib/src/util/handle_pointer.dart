@@ -1,4 +1,5 @@
 import "package:flutter_riverpod/flutter_riverpod.dart";
+import "package:go_router/go_router.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../models/email_code_pointer.dart";
@@ -48,42 +49,42 @@ Future<void> _openEmailLink(
   EmailCodePointer pointer,
 ) async {
   final repo = IrmaRepositoryProvider.of(context);
-  final container = ProviderScope.containerOf(context, listen: false);
+  final issuerUrl = ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(emailIssuerUrlProvider.notifier);
+  final currentPath = GoRouter.of(context).state.uri.path;
+  final inEmailFlow = currentPath.startsWith("/issue_email");
 
   // A pointer that stays queued is handled again after every unlock.
   repo.setPendingPointer(null);
 
-  final flowOpen = container.exists(emailIssuanceProvider);
   final request = repo.preferences.emailRequest;
-
-  if (request == null) {
-    // Used or expired. An open flow already shows what to do next.
-    if (flowOpen) return;
-
-    final store = await repo.getCredentialStoreItems().first;
-    final issueUrl = store
-        .map((item) => item.credential)
-        .firstWhere((cred) => cred.credentialId == pointer.credentialId)
-        .issueURL!;
-    if (!context.mounted) return;
-    container
-        .read(emailIssuerUrlProvider.notifier)
-        .set(Uri.parse(issueUrl).origin);
-    context.pushEmailIssuanceScreen();
+  if (request != null) {
+    issuerUrl.set(request.issuerUrl);
+    final params = VerifyEmailRouteParams(
+      email: request.email,
+      code: pointer.code,
+    );
+    if (inEmailFlow) {
+      context.pushReplacementVerifyEmailScreen(params);
+    } else {
+      context.pushVerifyEmailScreen(params);
+    }
     return;
   }
 
-  container.read(emailIssuerUrlProvider.notifier).set(request.issuerUrl);
-  container.read(emailLinkProvider.notifier).set((
-    email: request.email,
-    code: pointer.code,
-  ));
-  if (flowOpen) {
-    // Restarts the open flow at the code, see EmailIssuer.build.
-    container.invalidate(emailIssuanceProvider);
-  } else {
-    context.pushEmailIssuanceScreen();
-  }
+  // A used link that is opened again must not cover the session it started.
+  if (inEmailFlow || currentPath == "/session") return;
+
+  final store = await repo.getCredentialStoreItems().first;
+  final issueUrl = store
+      .map((item) => item.credential)
+      .firstWhere((cred) => cred.credentialId == pointer.credentialId)
+      .issueURL!;
+  if (!context.mounted) return;
+  issuerUrl.set(Uri.parse(issueUrl).origin);
+  context.pushEmailIssuanceScreen();
 }
 
 /// Dispatches a NewSessionEvent to Go and pushes [SessionScreen] synchronously.

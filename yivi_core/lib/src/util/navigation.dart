@@ -40,6 +40,18 @@ extension RoutingHelpers on BuildContext {
     push("/issue_email");
   }
 
+  void pushReplacementEmailIssuanceScreen() {
+    pushReplacement("/issue_email");
+  }
+
+  void pushVerifyEmailScreen(VerifyEmailRouteParams params) {
+    push(params.toLocation());
+  }
+
+  void pushReplacementVerifyEmailScreen(VerifyEmailRouteParams params) {
+    pushReplacement(params.toLocation());
+  }
+
   void popToWizardScreen() {
     Navigator.of(this).popUntil(ModalRoute.withName("/issue_wizard"));
   }
@@ -454,6 +466,33 @@ class PassportNfcReadingRouteParams {
       dateOfBirth: DateTime.parse(params["date_of_birth"]!),
       dateOfExpiry: DateTime.parse(params["date_of_expiry"]!),
       countryCode: params["country_code"],
+    );
+  }
+}
+
+// =============================================================================================
+
+class VerifyEmailRouteParams {
+  final String email;
+
+  /// Filled in and submitted when the screen opens.
+  final String? code;
+
+  VerifyEmailRouteParams({required this.email, this.code});
+
+  String toLocation() => Uri(
+    path: "/issue_email/verify",
+    queryParameters: toQueryParams(),
+  ).toString();
+
+  Map<String, String> toQueryParams() {
+    return {"email": email, "code": ?code};
+  }
+
+  static VerifyEmailRouteParams fromQueryParams(Map<String, String> params) {
+    return VerifyEmailRouteParams(
+      email: params["email"]!,
+      code: params["code"],
     );
   }
 }

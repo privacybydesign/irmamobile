@@ -15,12 +15,6 @@ final emailIssuerApiProvider = Provider<EmailIssuerApi>(
   (ref) => DefaultEmailIssuerApi(host: ref.watch(emailIssuerUrlProvider)),
 );
 
-/// The code from an opened e-mail link and the address the user asked it for,
-/// until the verify screen takes it.
-final emailLinkProvider = NotifierProvider(
-  () => helpers.ValueNotifier<({String email, String code})?>(null),
-);
-
 final emailIssuanceProvider = NotifierProvider.autoDispose(EmailIssuer.new);
 
 abstract class EmailIssuerApi {
@@ -150,13 +144,10 @@ class EmailIssuanceState {
 class EmailIssuer extends Notifier<EmailIssuanceState> {
   @override
   EmailIssuanceState build() {
-    // An opened e-mail link starts at the code. Not watched: the verify screen
-    // clears the link once it has taken the code.
-    final link = ref.read(emailLinkProvider);
     return EmailIssuanceState(
-      stage: link == null ? .enteringEmail : .enteringVerificationCode,
+      stage: .enteringEmail,
       enteredCode: "",
-      email: link?.email ?? "",
+      email: "",
       error: EmailIssuanceNoError(),
     );
   }
@@ -193,13 +184,21 @@ class EmailIssuer extends Notifier<EmailIssuanceState> {
         });
   }
 
-  Future<SessionPointer?> verifyCode({required String code}) async {
+  Future<SessionPointer?> verifyCode({
+    required String email,
+    required String code,
+  }) async {
     try {
-      state = state.copyWith(enteredCode: code);
+      state = EmailIssuanceState(
+        stage: .enteringVerificationCode,
+        enteredCode: code,
+        email: email,
+        error: EmailIssuanceNoError(),
+      );
       final preferences = ref.read(preferencesProvider);
       final session = await ref
           .read(emailIssuerApiProvider)
-          .verifyCode(email: state.email, verificationCode: code);
+          .verifyCode(email: email, verificationCode: code);
       await preferences.clearEmailRequest();
       return session;
     } catch (e) {
@@ -229,9 +228,9 @@ class EmailIssuer extends Notifier<EmailIssuanceState> {
     );
   }
 
-  void goBackToEnteringEmail() {
+  void goBackToEnteringEmail(String email) {
     state = EmailIssuanceState(
-      email: state.email,
+      email: email,
       enteredCode: "",
       stage: .enteringEmail,
       error: EmailIssuanceNoError(),

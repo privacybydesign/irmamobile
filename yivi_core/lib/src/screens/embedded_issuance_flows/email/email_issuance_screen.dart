@@ -4,10 +4,10 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../providers/email_issuance_provider.dart";
 import "../../../theme/theme.dart";
+import "../../../util/navigation.dart";
 import "../../../widgets/irma_app_bar.dart";
 import "../../../widgets/irma_bottom_bar.dart";
 import "widgets/enter_email_screen.dart";
-import "widgets/verify_email_screen.dart";
 
 // ==========================================================
 
@@ -16,18 +16,23 @@ class EmailIssuanceScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(emailIssuanceProvider);
+    ref.listen(emailIssuanceProvider, (prev, next) {
+      if (prev?.stage == .waiting && next.stage == .enteringVerificationCode) {
+        context.pushReplacementVerifyEmailScreen(
+          VerifyEmailRouteParams(email: next.email),
+        );
+      }
+    });
 
-    return switch (state.stage) {
+    return switch (ref.watch(emailIssuanceProvider).stage) {
       .enteringEmail => EnterEmailScreen(),
-      .enteringVerificationCode => VerifyEmailScreen(),
-      .waiting => _WaitingScreen(),
+      .waiting || .enteringVerificationCode => EmailWaitingScreen(),
     };
   }
 }
 
-class _WaitingScreen extends StatelessWidget {
-  const _WaitingScreen();
+class EmailWaitingScreen extends StatelessWidget {
+  const EmailWaitingScreen();
 
   @override
   Widget build(BuildContext context) {
