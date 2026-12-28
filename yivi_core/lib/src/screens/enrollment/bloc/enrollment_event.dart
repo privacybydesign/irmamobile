@@ -20,14 +20,6 @@ class EnrollmentTermsUpdated implements EnrollmentBlocEvent {
   EnrollmentTermsUpdated({required this.isAccepted});
 }
 
-class EnrollmentEmailProvided implements EnrollmentBlocEvent {
-  final String email;
-
-  EnrollmentEmailProvided(this.email);
-}
-
-class EnrollmentEmailSkipped implements EnrollmentBlocEvent {}
-
 class EnrollmentNextPressed implements EnrollmentBlocEvent {}
 
 class EnrollmentPreviousPressed implements EnrollmentBlocEvent {}
