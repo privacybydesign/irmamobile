@@ -15,9 +15,15 @@ CrossFadeState _crossFadeState(WidgetTester tester) => tester
 FrameRate? _frameRate(WidgetTester tester) =>
     tester.widget<LottieBuilder>(find.byType(LottieBuilder)).frameRate;
 
-/// Reports a second of frames, as the engine does, on a 120 Hz screen: one in
-/// five draws the animation and costs [cost], the others cost nothing.
-void _reportSecond(WidgetTester tester, Duration cost, {Duration? hiccup}) {
+/// Reports a second of [count] frames, as the engine does. On a 120 Hz screen
+/// one in five draws the animation and costs [cost], the others cost nothing.
+void _reportSecond(
+  WidgetTester tester,
+  Duration cost, {
+  Duration? hiccup,
+  int count = 120,
+  int drawsOneIn = 5,
+}) {
   FrameTiming frame(int start, Duration raster) => FrameTiming(
     vsyncStart: start,
     buildStart: start,
@@ -28,12 +34,12 @@ void _reportSecond(WidgetTester tester, Duration cost, {Duration? hiccup}) {
   );
 
   tester.platformDispatcher.onReportTimings!([
-    for (var i = 0; i < 120; i++)
+    for (var i = 0; i < count; i++)
       frame(
-        i * 8333,
-        i == 7 && hiccup != null
+        i * Duration.microsecondsPerSecond ~/ count,
+        i == count ~/ 2 && hiccup != null
             ? hiccup
-            : i % 5 == 0
+            : i % drawsOneIn == 0
             ? cost
             : Duration.zero,
       ),
@@ -92,12 +98,39 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
+  testWidgets("keeps playing when the app stutters while it starts", (
+    tester,
+  ) async {
+    await play(tester);
+
+    for (final count in [6, 12]) {
+      _reportSecond(
+        tester,
+        const Duration(milliseconds: 2),
+        hiccup: const Duration(milliseconds: 290),
+        count: count,
+      );
+      await tester.pump(const Duration(milliseconds: 1100));
+      await tester.pump(const Duration(milliseconds: 1100));
+      expect(_crossFadeState(tester), CrossFadeState.showFirst);
+    }
+
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   testWidgets("skips to the content on a phone that is too slow", (
     tester,
   ) async {
     await play(tester);
 
-    _reportSecond(tester, const Duration(milliseconds: 60));
+    // Late with every frame, so every frame draws the animation.
+    _reportSecond(
+      tester,
+      const Duration(milliseconds: 60),
+      count: 16,
+      drawsOneIn: 1,
+    );
     // Only the handover is left, not the six seconds of the animation.
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 1100));

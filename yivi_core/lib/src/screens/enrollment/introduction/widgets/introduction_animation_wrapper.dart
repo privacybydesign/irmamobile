@@ -10,12 +10,20 @@ import "../../../../sentry/sentry.dart";
 
 const _smooth = FrameRate(60);
 
-/// The frame rate for the opening animation on a phone that needs [cost] for
-/// one frame, or null if the phone is too slow to play it at all.
-@visibleForTesting
-FrameRate? openingFrameRate(Duration cost, FrameRate current) {
-  // More than a frame lasts at the composition's own 25 fps.
-  if (cost > const Duration(milliseconds: 40)) return null;
+/// The frame rate for the opening animation on a phone where frames cost
+/// [sortedCosts], or null if the phone is too slow to play it at all.
+FrameRate? _openingFrameRate(List<Duration> sortedCosts, FrameRate current) {
+  // More than a frame lasts at the composition's own 25 fps. The median,
+  // because a phone that slow draws the animation anew in every frame, and a
+  // phone that only stutters while the app starts must not skip it.
+  if (sortedCosts[sortedCosts.length ~/ 2] > const Duration(milliseconds: 40)) {
+    return null;
+  }
+
+  // Not the median here: on a 120 Hz screen only one in five frames draws the
+  // animation anew, and the others cost next to nothing. Not the maximum
+  // either, so that one hiccup does not count.
+  final cost = sortedCosts[(sortedCosts.length * 0.9).floor()];
   // Half of what a frame lasts at 60 fps, so there is room to spare.
   if (cost <= const Duration(milliseconds: 8)) return _smooth;
   // At 60 fps already, and just fast enough: no switching back and forth.
@@ -73,7 +81,10 @@ class _IntroductionAnimationWrapperState
     int start(FrameTiming t) =>
         t.timestampInMicroseconds(FramePhase.buildStart);
     final measured = start(_timings.last) - start(_timings.first);
-    if (measured < Duration.microsecondsPerSecond ~/ 2) return;
+    if (_timings.length < 10 ||
+        measured < Duration.microsecondsPerSecond ~/ 2) {
+      return;
+    }
 
     // The UI and the raster thread work side by side: the slowest one counts.
     final costs = [
@@ -82,13 +93,7 @@ class _IntroductionAnimationWrapperState
     ]..sort();
     _timings.clear();
 
-    // Not the median: on a 120 Hz screen only one in five frames draws the
-    // animation anew, and the others cost next to nothing. Not the maximum
-    // either, so that one hiccup does not count.
-    final frameRate = openingFrameRate(
-      costs[(costs.length * 0.9).floor()],
-      _frameRate,
-    );
+    final frameRate = _openingFrameRate(costs, _frameRate);
     if (frameRate == null) {
       // The end of the animation leads to the content.
       _lottieController.value = 1;
