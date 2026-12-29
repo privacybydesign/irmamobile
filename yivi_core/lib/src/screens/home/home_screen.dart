@@ -1,3 +1,5 @@
+import "dart:math" as math;
+
 import "package:flutter/semantics.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
@@ -272,11 +274,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final padding = MediaQuery.paddingOf(context);
     final size = MediaQuery.sizeOf(context);
     final docked = HomeNavigation.docked(context);
-    final rail = HomeRail(
-      selectedTab: tab,
-      onChangeTab: _changeTab,
-      docked: docked,
-    );
     if (docked) {
       final railWidth = padding.left + HomeRail.dockedWidth;
       return Stack(
@@ -289,7 +286,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: _tab(tab),
             ),
           ),
-          Positioned(left: 0, top: 0, bottom: 0, width: railWidth, child: rail),
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: railWidth,
+            child: HomeRail(
+              selectedTab: tab,
+              onChangeTab: _changeTab,
+              docked: true,
+            ),
+          ),
         ],
       );
     }
@@ -314,10 +321,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // come any nearer.
     final scanTop =
         size.height - HomeScanButton.cornerGap - HomeScanButton.railFreeSize;
-    final centred = (size.height - HomeRail.height) / 2;
-    final railTop = centred + HomeRail.height <= scanTop - 12
-        ? centred
-        : padding.top + (scanTop - 12 - padding.top - HomeRail.height) / 2;
+    // The rail takes the height above Scan (12 apart), from as far under
+    // the top edge as it is from the side.
+    final railTop = math.max(padding.top, 16.0);
+    final railHeight = HomeRail.heightIn(scanTop - 12 - railTop);
+    final rail = HomeRail(
+      selectedTab: tab,
+      onChangeTab: _changeTab,
+      docked: docked,
+      railHeight: railHeight,
+    );
     return Stack(
       children: [
         Positioned.fill(

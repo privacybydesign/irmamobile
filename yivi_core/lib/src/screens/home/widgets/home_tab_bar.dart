@@ -175,10 +175,14 @@ class _FloatingTabBar extends StatefulWidget {
   final ValueChanged<HomeTab> onChangeTab;
   final Axis axis;
 
+  /// Upright ([Axis.vertical]): the rail's height.
+  final double railHeight;
+
   const _FloatingTabBar({
     required this.selectedTab,
     required this.onChangeTab,
     this.axis = Axis.horizontal,
+    this.railHeight = HomeRail.height,
   });
 
   @override
@@ -746,11 +750,11 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
     if (_vertical) {
       // The rail's column, laid out as the rail has it.
       final labels = [for (final tab in homeTabs) context.tr(tab.$2)];
-      final layout = _layout = HomeRail._glassLayout;
+      final layout = _layout = HomeRail._glassLayout(widget.railHeight);
       _placeAtRest();
       return SizedBox(
         width: HomeRail.width,
-        height: HomeRail.height,
+        height: widget.railHeight,
         child: AnimatedBuilder(
           animation: _frame,
           builder: (context, _) => _bar(
@@ -758,7 +762,7 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
             palette: palette,
             layout: layout,
             labels: labels,
-            capsuleLength: HomeRail.height,
+            capsuleLength: widget.railHeight,
           ),
         ),
       );

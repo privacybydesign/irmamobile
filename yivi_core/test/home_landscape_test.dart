@@ -206,7 +206,8 @@ void main() {
       // In the safe area on the notch side; centred in the room above
       // Scan, 12 apart.
       final rail = tester.getRect(find.byType(HomeRail));
-      expect(rail, const Rect.fromLTWH(62, 31.5, 75, 236));
+      // As high as the room: 16 under the top edge down to 12 above Scan.
+      expect(rail, const Rect.fromLTWH(62, 16, 75, 283));
       // Scan loose in the bottom-left corner, 16 from the bottom, as wide
       // as the rail.
       final scan = tester.getRect(find.byKey(const Key("nav_button_scanner")));
@@ -219,22 +220,44 @@ void main() {
       expect(menu.left, line.right + 4);
       // The grey platter under the open tab, sliding to the one picked.
       final platter = find.byKey(const Key("nav_tab_platter"));
+      // Round the tab's icon and name: these sit in the platter's middle,
+      // not in the middle of the tab's room (the end tabs' rooms run on to
+      // the capsule's ends).
       expect(
         tester.getCenter(platter).dy,
         closeTo(
-          tester.getCenter(find.byKey(const Key("nav_button_data"))).dy,
-          1,
+          tester
+                  .getCenter(
+                    find.descendant(
+                      of: find.byKey(const Key("nav_button_data")),
+                      matching: find.byType(Icon),
+                    ),
+                  )
+                  .dy +
+              8.5,
+          2,
         ),
       );
 
       await tester.tap(find.byKey(const Key("nav_button_more")));
       await tester.pumpAndSettle();
       expect(container(tester).read(homeTabProvider), HomeTab.more);
+      // Round the tab's icon and name: these sit in the platter's middle,
+      // not in the middle of the tab's room (the end tabs' rooms run on to
+      // the capsule's ends).
       expect(
         tester.getCenter(platter).dy,
         closeTo(
-          tester.getCenter(find.byKey(const Key("nav_button_more"))).dy,
-          1,
+          tester
+                  .getCenter(
+                    find.descendant(
+                      of: find.byKey(const Key("nav_button_more")),
+                      matching: find.byType(Icon),
+                    ),
+                  )
+                  .dy +
+              8.5,
+          2,
         ),
       );
     });
@@ -249,7 +272,9 @@ void main() {
       double swell() =>
           tester.widget<Transform>(capsule).transform.getMaxScaleOnAxis();
       final rest = tester.getRect(platter);
-      expect(rest.size, const Size(63, 54));
+      // Well over a tab's share of the rail's height (283).
+      expect(rest.size.width, 63);
+      expect(rest.size.height, closeTo(HomeRail.platterHeight(283), 0.01));
 
       final finger = await tester.startGesture(at("data"));
       await tester.pump();
@@ -274,7 +299,9 @@ void main() {
       expect(find.byKey(const Key("nav_tab_drop")), findsNothing);
       expect(swell(), 1);
       final settled = tester.getRect(platter);
-      expect(settled.size, const Size(63, 54));
+      // Well over a tab's share of the rail's height (283).
+      expect(settled.size.width, 63);
+      expect(settled.size.height, closeTo(HomeRail.platterHeight(283), 0.01));
       expect(settled.center.dx, rest.center.dx);
       expect(settled.center.dy, closeTo(at("notifications").dy, 1));
       // To a screen reader each tab is still a button to tap.

@@ -13,20 +13,33 @@ class HomeRail extends StatelessWidget {
   final ValueChanged<HomeTab> onChangeTab;
   final bool docked;
 
+  /// The glass rail's height ([heightIn]).
+  final double railHeight;
+
   const HomeRail({
     super.key,
     required this.selectedTab,
     required this.onChangeTab,
     required this.docked,
+    this.railHeight = height,
   });
 
-  /// The glass rail's width and height; the docked one is [dockedWidth]
+  /// The glass rail's height with [room] for it: all of it, so the tabs
+  /// stand apart and a platter is high enough to hold a long name between
+  /// its round ends; at least [height], at most [maxHeight].
+  static double heightIn(double room) => room.clamp(height, maxHeight);
+
+  /// The highest glass rail: platters 72 high.
+  static const double maxHeight = height + 4 * (72 - tabHeight);
+
+  /// The glass rail's width and least height; the docked one is [dockedWidth]
   /// wide, plus the screen's inset on that side, and full height.
   static const double width = 75;
   static const double height = 236;
   static const double dockedWidth = 80;
 
-  /// A tab's height: on the glass rail its platter's, 63 wide; docked.
+  /// A tab's height: on the lowest glass rail its platter's, 63 wide;
+  /// docked.
   static const double tabHeight = 54;
   static const double dockedTabHeight = 52;
 
@@ -48,33 +61,45 @@ class HomeRail extends StatelessWidget {
     selectedTab: selectedTab,
     onChangeTab: onChangeTab,
     axis: Axis.vertical,
+    railHeight: railHeight,
   );
 
   /// The glass rail's column of tabs, [_rowInset] from the capsule's ends:
   /// so its platters are 7 in, as the row's are 5 in on the floating tab
   /// bar.
-  static const _rowInset =
-      (height - 4 * tabHeight - 3 * _tabGap) / 2 - tabPlatterInset;
+  static const _rowInset = _endGap - tabPlatterInset;
 
-  /// The glass rail's tabs, top to bottom in its column: platters 54 high
-  /// and 2 apart, each tab's room halfway to the next.
-  static final _glassLayout = () {
+  /// The platter's height on a glass rail [railHeight] high: well over a
+  /// tab's share of it, so a long name fits between its round ends; the
+  /// first and last platters still end 7 from the capsule's ends.
+  static double platterHeight(double railHeight) =>
+      ((railHeight - 2 * _endGap) * 0.31).clamp(tabHeight, 84);
+
+  /// Between the capsule's ends and the first and last platters.
+  static const double _endGap = (height - 4 * tabHeight - 3 * _tabGap) / 2;
+
+  /// The tabs of a glass rail [railHeight] high, top to bottom in its
+  /// column: the first and last platters at its ends, the tabs evenly
+  /// between them (a platter reaches into its neighbours' room; there is
+  /// only ever one), each tab's room halfway to the next.
+  static TabBarLayout _glassLayout(double railHeight) {
     const count = 4;
+    final platter = platterHeight(railHeight);
+    final apart = (railHeight - 2 * _endGap - platter) / (count - 1);
     final centres = [
-      for (var i = 0; i < count; i++)
-        tabPlatterInset + tabHeight / 2 + i * (tabHeight + _tabGap),
+      for (var i = 0; i < count; i++) tabPlatterInset + platter / 2 + i * apart,
     ];
     return TabBarLayout(
-      widths: List.filled(count, tabHeight),
+      widths: List.filled(count, platter),
       centres: centres,
       bounds: [
         0,
         for (var i = 1; i < count; i++) (centres[i - 1] + centres[i]) / 2,
-        height - 2 * _rowInset,
+        railHeight - 2 * _rowInset,
       ],
       labelWidths: List.filled(count, _platterWidth),
     );
-  }();
+  }
 
   static TextStyle _labelStyle(YiviPalette palette) =>
       palette.body(10, weight: FontWeight.w600).copyWith(height: 14 / 10);
