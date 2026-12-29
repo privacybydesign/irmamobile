@@ -52,6 +52,8 @@ fdroid() {
     GRADLE_USER_HOME="$home_vagrant/.gradle" fdroid "$@"
 }
 
+# With --on-server the build does not fetch these itself.
+fdroid fetchsrclibs --verbose "$APP_ID:$version_code"
 fdroid build --verbose --on-server --no-tarball "$APP_ID:$version_code"
 
 # Downloads the APK from f-droid.org, copies its signature to ours and verifies that.
