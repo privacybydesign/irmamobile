@@ -852,6 +852,9 @@ class StageScene {
       Pose.pvx: -(f.px - _hover.px) * s * 0.8,
       Pose.pvy: -(f.pz - _hover.pz) * s * 0.8,
       Pose.framed: framed * (1 - leave),
+      // The sight lines are gone by the time the device starts to leave:
+      // they do not travel along with it.
+      Pose.ray: seg(t, 0, 0.2) - seg(t, 0.8, 0.86),
       Pose.okc: ok,
       Pose.chk: ok * (1 - leave),
       Pose.dx: floorX,
