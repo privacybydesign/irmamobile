@@ -1044,6 +1044,23 @@ void main() {
       expect(right.left, closeTo(left.right, 0.5));
       expect(right.width, closeTo(left.width, 0.5));
       expect(back, findsOneWidget);
+      // The page at the right edge keeps clear of the camera's side: its
+      // content ends where the screen's inset starts.
+      final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+      final inset = tester.view.padding.right / tester.view.devicePixelRatio;
+      expect(inset, greaterThan(0));
+      for (final field
+          in find
+              .descendant(
+                of: find.byType(SessionHelperScreen),
+                matching: find.byType(TextField),
+              )
+              .evaluate()) {
+        expect(
+          tester.getRect(find.byWidget(field.widget)).right,
+          lessThanOrEqualTo(screen.width - inset),
+        );
+      }
 
       await tester.tap(back);
       await tester.pumpAndSettle();

@@ -121,6 +121,27 @@ class _PaneInsets extends InheritedWidget {
 /// pane itself has none in its MediaQuery).
 EdgeInsets paneInsetsOf(BuildContext context) => _PaneInsets.of(context);
 
+/// A page with a scaffold and bars of its own, shown in a detail pane: the
+/// pane's MediaQuery has no system insets, so its [SafeArea]s and bars
+/// would run under the status bar, the home indicator and the Dynamic
+/// Island. This gives them back, as they are over the pane
+/// ([paneInsetsOf]).
+class PaneSystemInsets extends StatelessWidget {
+  final Widget child;
+
+  const PaneSystemInsets({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final insets = paneInsetsOf(context);
+    final media = MediaQuery.of(context);
+    return MediaQuery(
+      data: media.copyWith(padding: insets, viewPadding: insets),
+      child: child,
+    );
+  }
+}
+
 /// The list column's width beside the rail, in [available]: on a phone held
 /// sideways its content (the tabs keep 16 on either side) is 300 on an
 /// iPhone 17 Pro, between 260 and 320 on others; on a tablet 360 upright

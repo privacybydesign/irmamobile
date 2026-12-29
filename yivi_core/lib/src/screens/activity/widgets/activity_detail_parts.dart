@@ -727,10 +727,11 @@ class _ActivityCardsPage extends StatelessWidget {
       ),
       body: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
+        // Clear of the camera's side on a phone held sideways.
         padding: EdgeInsets.fromLTRB(
-          YiviSpace.x16,
+          YiviSpace.x16 + padding.left,
           padding.top + YiviAppBar.contentTop,
-          YiviSpace.x16,
+          YiviSpace.x16 + padding.right,
           padding.bottom + YiviSpace.sectionGap,
         ),
         children: [

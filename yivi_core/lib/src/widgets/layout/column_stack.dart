@@ -5,6 +5,7 @@ import "../../providers/column_stack_provider.dart";
 import "../../theme/yivi_motion.dart";
 import "../../util/after_frame.dart";
 import "../bars/app_bar.dart";
+import "two_pane.dart";
 
 /// How long the columns take to move one place.
 const columnStackSlide = Duration(milliseconds: 340);
@@ -171,7 +172,14 @@ void openColumnOrPush(
   required WidgetBuilder builder,
 }) {
   final column = ColumnStack.maybeOf(context);
-  if (column != null) return column.open(source: source, builder: builder);
+  if (column != null) {
+    // A page made for a route of its own: it keeps clear of the system's
+    // insets through its MediaQuery, which a column has none in.
+    return column.open(
+      source: source,
+      builder: (context) => PaneSystemInsets(child: Builder(builder: builder)),
+    );
+  }
   Navigator.of(context).push(MaterialPageRoute<void>(builder: builder));
 }
 

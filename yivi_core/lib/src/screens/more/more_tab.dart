@@ -194,7 +194,9 @@ class _MoreTabState extends ConsumerState<MoreTab> {
                   key: morePaneKey(MorePage.needHelp),
                   embedded: true,
                 ),
-                MorePage.debug => DebugScreen(key: morePaneKey(MorePage.debug)),
+                MorePage.debug => PaneSystemInsets(
+                  child: DebugScreen(key: morePaneKey(MorePage.debug)),
+                ),
               },
             )
           : list,

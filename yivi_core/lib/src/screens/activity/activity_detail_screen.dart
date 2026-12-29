@@ -13,6 +13,7 @@ import "../../widgets/bars/app_bar.dart";
 import "../../widgets/bars/compact_bar.dart";
 import "../../widgets/credential_card/card_attribute_list.dart";
 import "../../widgets/layout/column_page.dart";
+import "../../widgets/layout/two_pane.dart";
 import "activity_entry.dart";
 import "widgets/activity_detail_parts.dart";
 
@@ -144,11 +145,16 @@ class ActivityDetailPane extends ConsumerWidget {
         key: Key("activity_detail_pane_${entry.key}"),
         physics: const AlwaysScrollableScrollPhysics(),
         // Its sections keep 16 at their sides themselves; on a tablet the
-        // column's content is at most 480 wide in the middle.
+        // column's content is at most 480 wide in the middle. On a phone
+        // held sideways they end clear of the camera's side.
         padding: EdgeInsets.fromLTRB(
           tablet ? max(0.0, padding.left - YiviSpace.x16) : 0,
           0,
-          tablet ? max(0.0, padding.right - YiviSpace.x16) : 0,
+          max(
+            0.0,
+            (tablet ? padding.right : paneInsetsOf(context).right) -
+                YiviSpace.x16,
+          ),
           padding.bottom,
         ),
         children: [
