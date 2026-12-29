@@ -3,7 +3,6 @@ import "package:flutter_bloc/flutter_bloc.dart";
 import "../../../data/irma_repository.dart";
 import "../../../models/enrollment_events.dart";
 import "../../../models/session.dart";
-import "../introduction/introduction_screen.dart";
 
 part "enrollment_event.dart";
 part "enrollment_state.dart";
@@ -12,22 +11,15 @@ class EnrollmentBloc extends Bloc<EnrollmentBlocEvent, EnrollmentState> {
   final String language;
   final IrmaRepository repo;
 
-  String? _email;
   String? _pin;
 
   EnrollmentBloc({required this.language, required this.repo})
-    : super(EnrollmentIntroduction());
+    : super(EnrollmentAcceptTerms());
 
   Future<EnrollmentState> _enroll() async {
-    var enrollment = await repo.enroll(
-      email: _email?.trim() ?? "",
-      pin: _pin!,
-      language: language,
-    );
+    var enrollment = await repo.enroll(pin: _pin!, language: language);
     if (enrollment is EnrollmentFailureEvent) {
       return EnrollmentFailed(error: enrollment.error);
-    } else if (_email != null) {
-      return EnrollmentEmailSent(email: _email!);
     }
     return EnrollmentCompleted();
   }
@@ -41,25 +33,6 @@ class EnrollmentBloc extends Bloc<EnrollmentBlocEvent, EnrollmentState> {
       yield Enrolling();
       yield await _enroll();
     }
-    // Introduction
-    else if (state is EnrollmentIntroduction) {
-      if (event is EnrollmentNextPressed) {
-        if (state.currentStepIndex <
-            IntroductionScreen.introductionSteps.length - 1) {
-          yield EnrollmentIntroduction(
-            currentStepIndex: state.currentStepIndex + 1,
-          );
-        } else {
-          yield EnrollmentAcceptTerms();
-        }
-      } else if (event is EnrollmentPreviousPressed) {
-        yield EnrollmentIntroduction(
-          currentStepIndex: state.currentStepIndex > 0
-              ? state.currentStepIndex - 1
-              : 0,
-        );
-      }
-    }
     // Accept terms
     else if (state is EnrollmentAcceptTerms) {
       if (event is EnrollmentNextPressed) {
@@ -67,10 +40,6 @@ class EnrollmentBloc extends Bloc<EnrollmentBlocEvent, EnrollmentState> {
           throw ("Continuing without accepting the terms is not possible");
         }
         yield EnrollmentChoosePin();
-      } else if (event is EnrollmentPreviousPressed) {
-        yield EnrollmentIntroduction(
-          currentStepIndex: IntroductionScreen.introductionSteps.length - 1,
-        );
       }
       // Terms are toggled
       else if (event is EnrollmentTermsUpdated) {
@@ -93,7 +62,8 @@ class EnrollmentBloc extends Bloc<EnrollmentBlocEvent, EnrollmentState> {
       }
       if (event is EnrollmentPinConfirmed) {
         if (_pin == event.pin) {
-          yield EnrollmentProvideEmail();
+          yield Enrolling();
+          yield await _enroll();
         } else {
           yield EnrollmentConfirmPin(confirmationFailed: true);
         }
@@ -101,23 +71,9 @@ class EnrollmentBloc extends Bloc<EnrollmentBlocEvent, EnrollmentState> {
         yield EnrollmentChoosePin();
       }
     }
-    // Provide email
-    else if (state is EnrollmentProvideEmail) {
-      if (event is EnrollmentEmailProvided || event is EnrollmentEmailSkipped) {
-        _email = event is EnrollmentEmailProvided ? event.email : null;
-        yield Enrolling();
-        yield await _enroll();
-      }
-      if (event is EnrollmentPreviousPressed) {
-        yield EnrollmentChoosePin();
-      }
-    } else if (state is EnrollmentEmailSent) {
-      if (event is EnrollmentNextPressed) {
-        yield EnrollmentCompleted();
-      }
-    } else if (state is EnrollmentFailed &&
-        event is EnrollmentPreviousPressed) {
-      yield EnrollmentProvideEmail(email: _email);
+    // Enrollment failed
+    else if (state is EnrollmentFailed && event is EnrollmentPreviousPressed) {
+      yield EnrollmentChoosePin();
     }
   }
 }

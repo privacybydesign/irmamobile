@@ -304,51 +304,12 @@
   },
   "enrollment": {
     "introduction": {
-      "step_1": {
-        "title": "Yivi is een app voor jouw digitale identiteit",
-        "explanation": "Jouw officiële naam, geboortedatum, adres, BSN en meer. Veilig opgeslagen in jouw Yivi-app."
-      },
-      "step_2": {
-        "title": "Met Yivi heb je controle over jouw gegevens",
-        "explanation": "Makkelijk, veilig en snel. Jij kiest wat je deelt en met wie."
-      },
-      "step_3": {
-        "title": "Veilig op jouw mobiel",
-        "explanation": "Alleen jij hebt toegang tot de gegevens op jouw mobiel. Niemand kan meekijken, zelfs Yivi niet."
-      }
+      "title": "De meest privacyvriendelijke identity wallet"
     },
     "confirm_pin": {
       "instruction": "Vul je pincode nog een keer in"
     },
-    "email": {
-      "provide": {
-        "title": "E-mailadres toevoegen",
-        "header": "Koppel je e-mailadres aan je Yivi-app",
-        "explanation": "Met je e-mailadres kun je de Yivi-app op afstand blokkeren. Bijvoorbeeld bij verlies of diefstal van je mobiel.",
-        "input": {
-          "label": "E-mailadres",
-          "hint": "Vul in",
-          "invalid": "Incorrect e-mailadres"
-        },
-        "confirm_skip_dialog": {
-          "title": "Weet je het zeker?",
-          "explanation": "Een e-mailadres koppelen is veiliger.",
-          "decline": "Voer e-mailadres in"
-        }
-      },
-      "confirm": {
-        "title": "Bevestig onze e-mail",
-        "header": "Onze e-mail is gestuurd naar:",
-        "explanation": "Het kan even duren voordat onze e-mail verschijnt. Geen e-mail ontvangen? Controleer of hij in je spamfolder zit.",
-        "explanation_extra_markdown": "Je hebt een e-mail ontvangen van **noreply@mail.yivi.app**. Open de link in dat bericht om je e-mailadres aan de Yivi-app te koppelen."
-      }
-    },
     "terms_and_conditions": {
-      "title": "Onze waarden",
-      "explanation": "Met Yivi pak jij de controle over jouw online gegevens. Zo bescherm je jouw online privacy.",
-      "point_1": "Jij bepaalt wat je opslaat, wat je deelt en met wie.",
-      "point_2": "Jouw gegevens staan alleen op je mobiel, wel zo veilig.",
-      "point_3": "Niemand kijkt mee, ook Yivi niet!",
       "accept_markdown": "Ja, ik ga akkoord met de [algemene voorwaarden]({terms_url})",
       "privacy_policy_markdown": "Lees in onze [privacyverklaring]({privacy_url}) hoe Yivi met je gegevens omgaat."
     },
@@ -940,11 +901,9 @@
     "step": "Stap",
     "done": "Gereed",
     "next": "Volgende",
-    "previous": "Vorige",
     "cancel": "Annuleren",
     "confirm": "Bevestigen",
     "delete": "Verwijderen",
-    "skip": "Overslaan",
     "continue": "Doorgaan",
     "retry": "Opnieuw proberen",
     "error": "Er is iets misgegaan",

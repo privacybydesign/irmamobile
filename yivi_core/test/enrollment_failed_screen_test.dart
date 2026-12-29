@@ -1,7 +1,6 @@
 import "dart:convert";
 import "dart:io";
 
-import "package:flutter/services.dart";
 import "package:flutter_i18n/flutter_i18n_delegate.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
@@ -9,6 +8,7 @@ import "package:yivi_core/src/models/session.dart";
 import "package:yivi_core/src/screens/enrollment/enrollment_failed_screen.dart";
 import "package:yivi_core/src/theme/theme.dart";
 
+import "helpers/open_sans.dart";
 import "helpers/test_translation_loader.dart";
 
 // Registering the app needs the Yivi server. Without internet it failed with
@@ -18,20 +18,7 @@ import "helpers/test_translation_loader.dart";
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  // The font of the app, in place of the test font whose letters are all one
-  // square wide: the tests below measure whether the text fits.
-  setUpAll(() async {
-    for (final family in ["Open Sans", "packages/yivi_core/Open Sans"]) {
-      final loader = FontLoader(family);
-      for (final weight in ["Regular", "SemiBold", "Bold"]) {
-        final file = File("fonts/open-sans/OpenSans-$weight.ttf");
-        loader.addFont(
-          Future.value(ByteData.view(file.readAsBytesSync().buffer)),
-        );
-      }
-      await loader.load();
-    }
-  });
+  setUpAll(loadOpenSans);
 
   // What irmago reports when a request got no answer.
   final noConnection = SessionError(errorType: "transport", info: "");

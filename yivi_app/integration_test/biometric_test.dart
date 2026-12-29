@@ -30,7 +30,6 @@ void main() {
     const Key("pin_biometric_button"),
   );
   final biometricToggle = find.byKey(const Key("biometric_toggle"));
-  final emailScreen = find.byKey(const Key("email_input_field"));
   final homeTab = find.byType(DataTab).hitTestable();
 
   Future<bool> enabledPref() =>
@@ -49,8 +48,8 @@ void main() {
 
     final nextButton = find.byKey(const Key("enrollment_next_button"));
 
-    // Walks introduction -> terms -> choose pin -> confirm pin, after which the
-    // biometric dialog appears (a biometric is "available" via the fake).
+    // Walks terms -> choose pin -> confirm pin, after which the biometric
+    // dialog appears (a biometric is "available" via the fake).
     Future<void> walkToBiometricDialog(
       WidgetTester tester, {
       required bool authSucceeds,
@@ -65,15 +64,10 @@ void main() {
       );
       expect(find.byType(EnrollmentScreen), findsOneWidget);
 
-      // Introduction (3 steps)
-      for (var i = 0; i < 3; i++) {
-        await tester.tap(nextButton);
-        await tester.pump(const Duration(milliseconds: 500));
-      }
-
       // Terms
       final checkbox = find.byKey(const Key("accept_terms_checkbox"));
-      await tester.scrollUntilVisible(checkbox.hitTestable(), 50);
+      // The opening animation hands over to the first screen.
+      await tester.waitFor(checkbox.hitTestable());
       await tester.tapAndSettle(checkbox);
       await tester.tapAndSettle(nextButton);
 
@@ -83,7 +77,7 @@ void main() {
       await enterPin(tester, "12345");
     }
 
-    testWidgets("enable persists the preference and advances to email", (
+    testWidgets("enable persists the preference and advances to home", (
       tester,
     ) async {
       await walkToBiometricDialog(tester, authSucceeds: true);
@@ -93,17 +87,17 @@ void main() {
 
       // Wait for the flow to advance (dialog closed, prefs committed) before
       // asserting.
-      await tester.waitFor(emailScreen);
+      await tester.waitFor(homeTab);
       expect(await enabledPref(), true);
     });
 
-    testWidgets("skip records a decline and advances to email", (tester) async {
+    testWidgets("skip records a decline and advances to home", (tester) async {
       await walkToBiometricDialog(tester, authSucceeds: true);
 
       await tester.waitFor(notNowButton);
       await tester.tapAndSettle(notNowButton);
 
-      await tester.waitFor(emailScreen);
+      await tester.waitFor(homeTab);
       expect(await enabledPref(), false);
       expect(await dismissedPref(), true);
     });
@@ -116,7 +110,7 @@ void main() {
       await tester.waitFor(enableButton);
       await tester.tapAndSettle(enableButton);
 
-      await tester.waitFor(emailScreen);
+      await tester.waitFor(homeTab);
       // Not enabled, and not dismissed — so the post-unlock prompt can re-ask.
       expect(await enabledPref(), false);
       expect(await dismissedPref(), false);
