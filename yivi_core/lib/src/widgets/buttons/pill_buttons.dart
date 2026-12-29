@@ -519,6 +519,9 @@ class TextLink extends StatelessWidget {
     this.color,
   });
 
+  /// The room at either side of its words, part of what takes the tap.
+  static const double sideRoom = YiviSpace.x8;
+
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
@@ -532,7 +535,7 @@ class TextLink extends StatelessWidget {
           minWidth: YiviSpace.minTap,
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x8),
+          padding: const EdgeInsets.symmetric(horizontal: sideRoom),
           child: Center(
             widthFactor: 1,
             heightFactor: 1,

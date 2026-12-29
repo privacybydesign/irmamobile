@@ -693,6 +693,11 @@ void main() {
         );
         final use = tester.getRect(find.byKey(const Key("use")));
         if (sideways(name)) expect(use.left, greaterThan(centre(tester)));
+        // On a phone held sideways at the bottom, as on every step.
+        if (sideways(name) && !tablet(name)) {
+          final (size, padding) = _sizes[name]!;
+          expect(use.bottom, size.height - padding.bottom);
+        }
       });
 
       testWidgets("$name: done", (tester) async {
@@ -705,7 +710,14 @@ void main() {
             builder: (context, setState) {
               set = setState;
               return shown
-                  ? const EnrollmentDonePage(ready: true)
+                  ? EnrollmentDonePage(
+                      ready: true,
+                      actions: EnrollmentStepActions(
+                        primary: "Continue",
+                        primaryKey: const Key("go"),
+                        onPrimary: () {},
+                      ),
+                    )
                   : const SizedBox();
             },
           ),
@@ -723,6 +735,13 @@ void main() {
           find.text("Your app is ready, and protected with your PIN."),
         );
         if (sideways(name)) expect(lead.left, greaterThan(centre(tester)));
+        // On a phone held sideways the button at the bottom, as on every
+        // step.
+        if (sideways(name) && !tablet(name)) {
+          final (size, padding) = _sizes[name]!;
+          final go = tester.getRect(find.byKey(const Key("go")));
+          expect(go.bottom, size.height - padding.bottom);
+        }
       });
     }
   });

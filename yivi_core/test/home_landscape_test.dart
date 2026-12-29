@@ -1344,9 +1344,15 @@ void main() {
         final title = tester.getRect(find.text("No data yet"));
         if (view == iphone16ProSideways) {
           expect(title.left, greaterThan(picture.right));
+          // The link's words start where the title does.
+          final unsure = tester.getRect(find.text("Not sure what to do next?"));
+          expect(unsure.left, moreOrLessEquals(title.left, epsilon: 0.5));
         } else {
           expect(title.top, greaterThan(picture.bottom));
         }
+        // + clear of the camera cut-out and the corner at the side.
+        final add = tester.getRect(find.byKey(const Key("data_tab_add_data")));
+        expect(add.right, lessThanOrEqualTo(view.width - insets.right));
       });
     }
   });

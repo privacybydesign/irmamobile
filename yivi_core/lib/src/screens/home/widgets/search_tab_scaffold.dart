@@ -125,8 +125,14 @@ class SearchTabScaffold extends StatelessWidget {
         child: list,
       );
     } else if (empty) {
+      // Over the whole width, so clear of the camera cut-out and the
+      // rounded corner at the side, as the empty tab under it.
+      final insets = MediaQuery.paddingOf(context);
       body = ColumnBarEdge(
-        bar: ColumnTitleBar(title: title, actions: [?trailing]),
+        bar: Padding(
+          padding: EdgeInsets.only(left: insets.left, right: insets.right),
+          child: ColumnTitleBar(title: title, actions: [?trailing]),
+        ),
         child: list,
       );
     } else if (isTabletWindow(context)) {

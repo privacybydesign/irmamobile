@@ -267,11 +267,13 @@ class _EnrollmentDonePageState extends State<EnrollmentDonePage>
           mainAxisSize: MainAxisSize.min,
           children: [lock, const SizedBox(height: 80), title],
         );
-        action = text(CrossAxisAlignment.stretch, [
-          lead,
-          const SizedBox(height: YiviSpace.x24),
-          buttons,
-        ]);
+        // The button where every step has it, the lead in the middle of
+        // the room above.
+        action = EnrollmentSidewaysAction(
+          content: lead,
+          buttons: buttons,
+          gap: YiviSpace.x24,
+        );
       case EnrollmentLayout.tabletSideways:
         about = lock;
         action = text(CrossAxisAlignment.stretch, [
@@ -286,7 +288,11 @@ class _EnrollmentDonePageState extends State<EnrollmentDonePage>
     }
     return ColoredBox(
       color: palette.background,
-      child: EnrollmentPage(about: about, action: action),
+      child: EnrollmentPage(
+        about: about,
+        action: action,
+        fillAction: layout == EnrollmentLayout.phoneSideways,
+      ),
     );
   }
 }

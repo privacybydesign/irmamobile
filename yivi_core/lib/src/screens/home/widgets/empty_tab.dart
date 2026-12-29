@@ -6,6 +6,7 @@ import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/adaptive_layout.dart";
 import "../../../widgets/bars/title_scroll_edge.dart";
+import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/layout/tab_layout.dart";
 import "../../data/empty_data_pictures.dart";
 
@@ -132,7 +133,20 @@ class EmptyTabWords extends StatelessWidget {
       ),
       if (below case final below?) ...[
         const SizedBox(height: YiviSpace.x4),
-        below,
+        // Beside the picture its words start where the others do: out by
+        // the room a link keeps around its words.
+        if (beside)
+          Transform.translate(
+            offset: Offset(
+              Directionality.of(context) == TextDirection.rtl
+                  ? TextLink.sideRoom
+                  : -TextLink.sideRoom,
+              0,
+            ),
+            child: below,
+          )
+        else
+          below,
       ],
     ];
     if (beside) {
