@@ -776,6 +776,51 @@ void main() {
     expect(find.byKey(const Key("activity_detail_pane_e1")), findsOneWidget);
   });
 
+  iosTest("phone sideways: Bekijk on an entry opens its cards as the next "
+      "column, not over the screen; back to the entry", (tester) async {
+    await pump(tester);
+    await pumpRealAsync(tester, rounds: 6);
+    await tester.pumpAndSettle();
+    final router = GoRouter.of(tester.element(find.byType(HomeScreen)));
+    List<StackPage> pages() => container(
+      tester,
+    ).read(columnStacksProvider.notifier).of(HomeTab.data).pages;
+    final row = find.byKey(const Key("card_activity_e1"));
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    final entry = find.byKey(const Key("activity_detail_pane_e1"));
+    expect(entry, findsOneWidget);
+    expect(pages(), hasLength(1));
+
+    final view = find.byKey(const Key("activity_view_cards"));
+    await Scrollable.ensureVisible(tester.element(view), alignment: 0.5);
+    await tester.pumpAndSettle();
+    await tester.tap(view);
+    await tester.pumpAndSettle();
+    final cards = find.byKey(const Key("activity_cards_page"));
+    expect(cards, findsOneWidget);
+    expect(router.state.uri.toString(), "/home");
+    expect(pages(), hasLength(2));
+    // Beside the entry, which is still there, and no bar of its own.
+    expect(entry, findsOneWidget);
+    expect(
+      tester.getRect(cards).left,
+      greaterThanOrEqualTo(tester.getRect(entry).right - 0.5),
+    );
+    expect(
+      find.descendant(of: cards, matching: find.byType(Scaffold)),
+      findsNothing,
+    );
+
+    await tester.tap(back);
+    await tester.pumpAndSettle();
+    expect(cards, findsNothing);
+    expect(entry, findsOneWidget);
+    expect(pages(), hasLength(1));
+  });
+
   iosTest("Activity on a tablet: the entry's party over the right side, "
       "the log held at the left with the entry's row tinted", (tester) async {
     await pump(tester, view: ipadAir, insets: FakeViewPadding.zero);

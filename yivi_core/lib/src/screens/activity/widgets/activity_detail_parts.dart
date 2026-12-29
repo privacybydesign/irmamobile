@@ -19,6 +19,8 @@ import "../../../widgets/credential_card/card_pile_row.dart";
 import "../../../widgets/credential_card/card_tile.dart";
 import "../../../widgets/flight/flight.dart";
 import "../../../widgets/layout/centred_max_width.dart";
+import "../../../widgets/layout/column_page.dart";
+import "../../../widgets/layout/column_stack.dart";
 import "../../../widgets/surfaces/corner_badge.dart";
 import "../../../widgets/surfaces/list_row.dart";
 import "../../../widgets/surfaces/party_avatar.dart";
@@ -610,6 +612,16 @@ class _ActivityValuesState extends State<_ActivityValues> {
   /// "Bekijk": the cards' page slides in, the cards flying from the pile to
   /// their places on it.
   void _open() {
+    // Beside the rail: the next column, as every page there. The pile
+    // stays in sight beside it, so no cards fly.
+    if (ColumnStack.maybeOf(context) case final column?) {
+      final entry = widget.entry;
+      column.open(
+        source: ("activity_cards", entry.key),
+        builder: (_) => _ActivityCardsPage(entry: entry, column: true),
+      );
+      return;
+    }
     if (_cardsRoute?.isActive ?? false) return;
     final boxes = _spots.boxes(context, "overview");
     final route = MaterialPageRoute<void>(
@@ -705,7 +717,16 @@ class _ActivityCardsPage extends StatelessWidget {
   final CardSpots? spots;
   final VoidCallback? onBack;
 
-  const _ActivityCardsPage({required this.entry, this.spots, this.onBack});
+  /// A column beside the rail ([TitledColumnPage]) instead of a page of
+  /// its own.
+  final bool column;
+
+  const _ActivityCardsPage({
+    required this.entry,
+    this.spots,
+    this.onBack,
+    this.column = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -713,16 +734,52 @@ class _ActivityCardsPage extends StatelessWidget {
     final padding = MediaQuery.paddingOf(context);
     final cards = entry.cards;
     final drawn = <String>{};
+    final title = context.tr(
+      cards.length == 1
+          ? "activity.cards.title_one"
+          : "activity.cards.title_many",
+    );
+    final content = <Widget>[
+      Padding(
+        padding: const EdgeInsets.all(YiviSpace.x8),
+        child: Text(
+          context.tr(
+            entry.kind == ActivityKind.signed
+                ? "activity.cards.lead_signed"
+                : "activity.cards.lead_shared",
+            {"party": entry.party.name},
+          ),
+          style: palette.paragraphSmall.copyWith(
+            height: 20 / 14,
+            color: palette.secondaryText,
+          ),
+        ),
+      ),
+      for (final card in cards)
+        ActivityCredentialTile(
+          card: card,
+          artKey: spots?.firstOf("change", card.art.hash, drawn),
+        ),
+    ];
+    if (column) {
+      return TitledColumnPage(
+        key: const Key("activity_cards_page"),
+        title: title,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: YiviSpace.x8,
+            children: content,
+          ),
+        ],
+      );
+    }
     return Scaffold(
       key: const Key("activity_cards_page"),
       extendBodyBehindAppBar: true,
       backgroundColor: palette.background,
       appBar: YiviAppBar(
-        titleString: context.tr(
-          cards.length == 1
-              ? "activity.cards.title_one"
-              : "activity.cards.title_many",
-        ),
+        titleString: title,
         leading: YiviBackButton(onTap: onBack),
       ),
       body: ListView(
@@ -740,28 +797,7 @@ class _ActivityCardsPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: YiviSpace.x8,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(YiviSpace.x8),
-                  child: Text(
-                    context.tr(
-                      entry.kind == ActivityKind.signed
-                          ? "activity.cards.lead_signed"
-                          : "activity.cards.lead_shared",
-                      {"party": entry.party.name},
-                    ),
-                    style: palette.paragraphSmall.copyWith(
-                      height: 20 / 14,
-                      color: palette.secondaryText,
-                    ),
-                  ),
-                ),
-                for (final card in cards)
-                  ActivityCredentialTile(
-                    card: card,
-                    artKey: spots?.firstOf("change", card.art.hash, drawn),
-                  ),
-              ],
+              children: content,
             ),
           ),
         ],
