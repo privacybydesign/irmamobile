@@ -42,8 +42,38 @@ const needHelpLocation = "/home/need_help";
 
 /// Opens "Hulp nodig?" on top of what is open. With [helpContext], what the
 /// app already knows is the first option.
-Future<void> openNeedHelp(BuildContext context, {HelpContext? helpContext}) =>
-    context.push<void>(needHelpLocation, extra: helpContext);
+///
+/// From a column beside the rail (an activity's details) it is the next
+/// column, and its steps the ones after.
+Future<void> openNeedHelp(BuildContext context, {HelpContext? helpContext}) {
+  final stack = ColumnStack.maybeOf(context);
+  if (stack == null) {
+    return context.push<void>(needHelpLocation, extra: helpContext);
+  }
+  final level = stack.level + 1;
+  stack.open(
+    source: ("need_help", helpContext?.organisation?.name),
+    builder: (_) => _HelpFlow(
+      level: level,
+      child: NeedHelpScreen(helpContext: helpContext, embedded: true),
+    ),
+  );
+  return Future.value();
+}
+
+/// A help flow opened as a column beside something else: the column of
+/// its first page ([level]), so closing the flow closes from there on.
+class _HelpFlow extends InheritedWidget {
+  final int level;
+
+  const _HelpFlow({required this.level, required super.child});
+
+  static _HelpFlow? of(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_HelpFlow>();
+
+  @override
+  bool updateShouldNotify(_HelpFlow old) => old.level != level;
+}
 
 /// What a step after the first knows: the problem, and what came with it.
 class NeedHelpStep {
@@ -97,9 +127,12 @@ void _push(BuildContext context, String step, NeedHelpStep extra) {
     context.push<void>("$needHelpLocation/$step", extra: extra);
     return;
   }
+  final flow = _HelpFlow.of(context);
   stack.open(
     source: needHelpStepSource(step, extra),
-    builder: (_) => needHelpStepPage(step, extra),
+    builder: (_) => flow == null
+        ? needHelpStepPage(step, extra)
+        : _HelpFlow(level: flow.level, child: needHelpStepPage(step, extra)),
   );
 }
 
@@ -133,7 +166,11 @@ void _openContact(BuildContext context, NeedHelpStep step) =>
 /// and its first page unless that sits in the More tab's pane.
 void _closeNeedHelp(BuildContext context) {
   // Beside the rail: back to the first step, in the More tab's pane.
-  if (ColumnStack.maybeOf(context) case final stack?) return stack.closeAll();
+  if (ColumnStack.maybeOf(context) case final stack?) {
+    // Opened beside something else: back to that.
+    final flow = _HelpFlow.of(context);
+    return flow == null ? stack.closeAll() : stack.closeFrom(flow.level);
+  }
   final router = GoRouter.of(context);
   // The top match: a pushed step is a match of its own on top of the
   // location it was pushed from.

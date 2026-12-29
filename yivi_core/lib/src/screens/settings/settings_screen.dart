@@ -55,7 +55,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           .getDeveloperMode()
           .first;
 
-      if (inDeveloperMode) {
+      // Another page took its place in the pane meanwhile.
+      if (inDeveloperMode && mounted) {
         setState(() {
           showDeveloperModeToggle = true;
         });

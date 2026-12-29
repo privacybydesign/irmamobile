@@ -127,6 +127,13 @@ class StackColumn {
         owner: _owner,
       );
 
+  /// This column's page closes, with the pages to its right (a page that
+  /// is done: what it showed was deleted).
+  void close() => _stacks.popTo(_stack, level - 1);
+
+  /// The pages from the one at [level] on close.
+  void closeFrom(int level) => _stacks.popTo(_stack, level - 1);
+
   /// Back to this column on the right: the pages to its right close.
   void back() => _stacks.popTo(_stack, level);
 
@@ -153,6 +160,26 @@ class _ColumnPlace extends InheritedWidget {
 
   @override
   bool updateShouldNotify(_ColumnPlace old) => old.column != column;
+}
+
+/// Opens [builder]'s page from [context]: as the next column beside the
+/// rail ([ColumnStack]; [source] is the row that opens it), else pushed on
+/// a route of its own.
+void openColumnOrPush(
+  BuildContext context, {
+  required Object source,
+  required WidgetBuilder builder,
+}) {
+  final column = ColumnStack.maybeOf(context);
+  if (column != null) return column.open(source: source, builder: builder);
+  Navigator.of(context).push(MaterialPageRoute<void>(builder: builder));
+}
+
+/// Closes the page [context] is in: its column, else its route.
+void closeColumnOrPop(BuildContext context) {
+  final column = ColumnStack.maybeOf(context);
+  if (column != null && column.level > 0) return column.close();
+  Navigator.of(context).pop();
 }
 
 /// The back arrow at the top left of the left column, while a page is open

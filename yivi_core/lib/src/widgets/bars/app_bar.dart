@@ -7,6 +7,7 @@ import "../../theme/yivi_space.dart";
 import "../../util/i18n.dart";
 import "../buttons/close_button.dart";
 import "../buttons/pill_buttons.dart";
+import "../layout/column_stack.dart";
 import "../text/translated_text.dart";
 import "route_fixed_bar.dart";
 import "scroll_edge.dart";
@@ -148,11 +149,13 @@ class YiviAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// red wash's top when nobody vouches for a requestor.
   final Color? edgeColor;
 
+  static const Widget _back = YiviBackButton();
+
   YiviAppBar({
     this.titleTranslationKey,
     this.titleString,
     this.title,
-    this.leading = const YiviBackButton(),
+    this.leading = _back,
     this.actions = const [],
     this.titleVisibility,
     this.startBar,
@@ -207,7 +210,12 @@ class YiviAppBar extends StatelessWidget implements PreferredSizeWidget {
     // others fade in or out where they are. The title stays in the bar and
     // hands over to the other page's, as on iOS 18; the same plain title on
     // both pages stays as it is, as a shared button does.
-    final leading = this.leading;
+    // In a column beside the rail the way back is the column's: an arrow
+    // only while it has one ([columnStackBack]).
+    final leading =
+        identical(this.leading, _back) && ColumnStack.maybeOf(context) != null
+        ? columnStackBack(context)
+        : this.leading;
     final trailing = actions.reversed.toList();
     final plain =
         title == null && visibility == null && startBar == null && !edgeActions;

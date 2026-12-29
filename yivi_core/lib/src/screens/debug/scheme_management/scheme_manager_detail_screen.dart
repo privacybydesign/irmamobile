@@ -15,6 +15,7 @@ import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/feedback/app_toast.dart";
 import "../../../widgets/feedback/spinner.dart";
+import "../../../widgets/layout/column_stack.dart";
 import "../../../widgets/surfaces/inset_group.dart";
 import "../../error/error_screen.dart";
 import "../../pin/yivi_pin_screen.dart";
@@ -147,7 +148,7 @@ class SchemeManagerDetailScreen extends ConsumerWidget {
     repositoryOf(
       context,
     ).bridgedDispatch(RemoveSchemeEvent(schemeId: schemeManagerId));
-    Navigator.of(context).pop();
+    closeColumnOrPop(context);
 
     if (!context.mounted) return;
     showAppToast(

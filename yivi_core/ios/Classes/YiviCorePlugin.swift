@@ -8,6 +8,7 @@ public class YiviCorePlugin: NSObject, FlutterPlugin {
     RootDetectionPlugin.register(with: registrar)
     DeviceSecurityPlugin.register(with: registrar)
     AppIntegrityPlugin.register(with: registrar)
+    CameraSidePlugin.register(with: registrar)
   }
 
   public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {}

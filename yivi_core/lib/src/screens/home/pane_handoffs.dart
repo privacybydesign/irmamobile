@@ -34,6 +34,7 @@ Widget activityHandoff(LogInfo log, Widget child) {
 Key morePaneKey(MorePage page) => switch (page) {
   MorePage.settings => const Key("more_pane_settings"),
   MorePage.needHelp => const Key("more_pane_need_help"),
+  MorePage.debug => const Key("more_pane_debug"),
 };
 
 /// A page under Instellingen or Hulp nodig? ([page]) on its own screen

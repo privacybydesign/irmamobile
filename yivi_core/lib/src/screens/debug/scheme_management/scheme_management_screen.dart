@@ -21,6 +21,7 @@ import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/feedback/app_toast.dart";
 import "../../../widgets/feedback/dialog.dart";
 import "../../../widgets/feedback/spinner.dart";
+import "../../../widgets/layout/column_stack.dart";
 import "../../../widgets/surfaces/inset_group.dart";
 import "../widgets/shows_error_events.dart";
 import "requestor_scheme_detail_screen.dart";
@@ -129,12 +130,11 @@ class _SchemeManagementScreenState extends ConsumerState<SchemeManagementScreen>
     }
   }
 
-  void _onSchemeManagerTileTap(String schemeManagerId) =>
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (context) => SchemeManagerDetailScreen(schemeManagerId),
-        ),
-      );
+  void _onSchemeManagerTileTap(String schemeManagerId) => openColumnOrPush(
+    context,
+    source: ("debug_scheme", schemeManagerId),
+    builder: (context) => SchemeManagerDetailScreen(schemeManagerId),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -195,11 +195,14 @@ class _SchemeManagementScreenState extends ConsumerState<SchemeManagementScreen>
                       ListTile(
                         title: Text(requestorScheme.id),
                         trailing: const Icon(Icons.chevron_right),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => RequestorSchemeDetailScreen(
-                              requestorScheme: requestorScheme,
-                            ),
+                        onTap: () => openColumnOrPush(
+                          context,
+                          source: (
+                            "debug_requestor_scheme",
+                            requestorScheme.id,
+                          ),
+                          builder: (context) => RequestorSchemeDetailScreen(
+                            requestorScheme: requestorScheme,
                           ),
                         ),
                       ),

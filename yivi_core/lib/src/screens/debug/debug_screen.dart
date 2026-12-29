@@ -11,6 +11,7 @@ import "../../util/i18n.dart";
 import "../../widgets/bars/app_bar.dart";
 import "../../widgets/feedback/app_toast.dart";
 import "../../widgets/feedback/dialog.dart";
+import "../../widgets/layout/column_stack.dart";
 import "../../widgets/surfaces/inset_group.dart";
 import "../../widgets/surfaces/list_row.dart";
 import "../more/widgets/tiles.dart";
@@ -69,9 +70,11 @@ class _DebugScreenState extends ConsumerState<DebugScreen> {
     );
 
     if (confirmed && mounted) {
-      Navigator.of(
+      openColumnOrPush(
         context,
-      ).push(MaterialPageRoute(builder: (context) => SchemeManagementScreen()));
+        source: "debug_schemes",
+        builder: (context) => SchemeManagementScreen(),
+      );
     }
   }
 
@@ -83,8 +86,10 @@ class _DebugScreenState extends ConsumerState<DebugScreen> {
     );
 
     if (confirmed && mounted) {
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (context) => CertificateManagementScreen()),
+      openColumnOrPush(
+        context,
+        source: "debug_certs",
+        builder: (context) => CertificateManagementScreen(),
       );
     }
   }
@@ -162,11 +167,11 @@ class _DebugScreenState extends ConsumerState<DebugScreen> {
                   iconData: Icons.share,
                   iconFill: palette.squareRose,
                   labelTranslationKey: "debug.start_session",
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => SessionHelperScreen(
-                        initialRequest: DebugHelper.disclosureSessionRequest(),
-                      ),
+                  onTap: () => openColumnOrPush(
+                    context,
+                    source: "debug_session",
+                    builder: (context) => SessionHelperScreen(
+                      initialRequest: DebugHelper.disclosureSessionRequest(),
                     ),
                   ),
                 ),

@@ -3,6 +3,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../models/native_events.dart";
+import "../../platform/camera_side.dart";
 import "../../providers/column_stack_provider.dart";
 import "../../providers/irma_repository_provider.dart";
 import "../../providers/pane_selection_provider.dart";
@@ -263,6 +264,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   /// top to bottom, the Scan button loose in the corner below it and a line
   /// between rail and tab; on Android the rail is docked to the edge, the
   /// Scan button at its bottom.
+  /// The window size the camera's side was last asked for.
+  Size? _askedFor;
+
   Widget _withRail(BuildContext context, HomeTab tab) {
     final palette = YiviPalette.of(context);
     final padding = MediaQuery.paddingOf(context);
@@ -290,7 +294,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       );
     }
     // In the safe area on the notch side; 16 from the edge without a notch.
-    final railLeft = padding.left > 0 ? padding.left : 16.0;
+    // iOS keeps the same inset on both sides, also on the side the camera
+    // is not: there the rail is 16 from the edge too.
+    final cameraRight =
+        isIOSTheme(context) &&
+        ref.watch(cameraSideProvider) == CameraSide.right;
+    // Turned (the window has another size): asked again.
+    if (size != _askedFor) {
+      _askedFor = size;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.read(cameraSideProvider.notifier).ask();
+      });
+    }
+    final railLeft = padding.left > 0 && !cameraRight ? padding.left : 16.0;
     // The tab starts 12 to the rail's right, after the line.
     final contentLeft = railLeft + HomeRail.width + 12;
     // Scan in the corner, 16 from the bottom edge; the rail in the middle

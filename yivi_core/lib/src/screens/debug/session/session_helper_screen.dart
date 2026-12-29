@@ -40,7 +40,8 @@ class _SessionHelperScreenState extends State<SessionHelperScreen> {
       ],
     ),
     body: SafeArea(
-      child: Padding(
+      // Scrolls where the field is higher than the screen (held sideways).
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
           YiviSpace.x16,
           YiviSpace.x8,

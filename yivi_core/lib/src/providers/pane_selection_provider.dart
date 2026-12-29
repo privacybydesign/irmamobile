@@ -49,7 +49,7 @@ final selectedNotificationProvider =
 
 /// The pages of the More tab that open in its detail pane (a phone held
 /// sideways).
-enum MorePage { settings, needHelp }
+enum MorePage { settings, needHelp, debug }
 
 /// The page open in the More tab's detail pane; null: Instellingen.
 final selectedMorePageProvider =

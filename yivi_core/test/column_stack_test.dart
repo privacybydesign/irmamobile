@@ -3,6 +3,8 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:go_router/go_router.dart";
 import "package:material_ui/material_ui.dart";
+import "package:yivi_core/src/screens/debug/debug_screen.dart";
+import "package:yivi_core/src/screens/debug/session/session_helper_screen.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/models/client_preferences.dart";
 import "package:yivi_core/src/models/credential.dart";
@@ -104,6 +106,7 @@ const _tablets = [
 
 void main() {
   late IrmaRepository repo;
+  late _Bridge bridge;
 
   setUp(() async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -112,7 +115,7 @@ void main() {
           (_) async => null,
         );
     // The card's activity: one request it went along with.
-    final bridge = _Bridge()
+    bridge = _Bridge()
       ..respond = (event) => switch (event) {
         QueryLogsEvent() => LogPageEvent(
           requestId: event.requestId,
@@ -729,6 +732,50 @@ void main() {
     expect(listColumn(tester), list);
   });
 
+  iosTest("tablet: Hulp nodig? from an entry of the card's activity opens "
+      "over the right side too, and an answer after it; Opgelost goes back "
+      "to the entry", (tester) async {
+    await pump(tester, view: ipadAirSideways, insets: FakeViewPadding.zero);
+    await pumpRealAsync(tester, rounds: 6);
+    await tester.pumpAndSettle();
+    final router = GoRouter.of(tester.element(find.byType(HomeScreen)));
+    List<StackPage> pages() => container(
+      tester,
+    ).read(columnStacksProvider.notifier).of(HomeTab.data).pages;
+    final row = find.byKey(const Key("card_activity_e1"));
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(pages(), hasLength(1));
+
+    final help = find.byKey(const Key("activity_need_help_button"));
+    await Scrollable.ensureVisible(tester.element(help), alignment: 0.5);
+    await tester.pumpAndSettle();
+    await tester.tap(help);
+    await tester.pumpAndSettle();
+    // A column, not a page of its own.
+    expect(router.state.uri.toString(), "/home");
+    expect(find.byType(NeedHelpScreen), findsOneWidget);
+    expect(pages(), hasLength(2));
+
+    final pin = find.byKey(Key("need_help_problem_${HelpProblems.pin.id}"));
+    await Scrollable.ensureVisible(tester.element(pin), alignment: 0.5);
+    await tester.pumpAndSettle();
+    await tester.tap(pin);
+    await tester.pumpAndSettle();
+    expect(pages(), hasLength(3));
+
+    // Solved: the help closes, the entry is back.
+    final solved = find.byKey(const Key("need_help_solved_button"));
+    await Scrollable.ensureVisible(tester.element(solved), alignment: 0.5);
+    await tester.pumpAndSettle();
+    await tester.tap(solved);
+    await tester.pumpAndSettle();
+    expect(pages(), hasLength(1));
+    expect(find.byKey(const Key("activity_detail_pane_e1")), findsOneWidget);
+  });
+
   iosTest("Activity on a tablet: the entry's party over the right side, "
       "the log held at the left with the entry's row tinted", (tester) async {
     await pump(tester, view: ipadAir, insets: FakeViewPadding.zero);
@@ -965,6 +1012,44 @@ void main() {
         );
       });
     }
+
+    iosTest("phone sideways, developer mode: Debugging in the pane, a page "
+        "of it beside it; back to the list", (tester) async {
+      bridge.send(
+        ClientPreferencesEvent(
+          clientPreferences: ClientPreferences(developerMode: true),
+        ),
+      );
+      final router = await pump(tester);
+      await openMore(tester);
+      final row = find.byKey(const Key("open_debug_button"));
+      // Clear of the bar.
+      await Scrollable.ensureVisible(tester.element(row), alignment: 0.5);
+      await tester.pumpAndSettle();
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      // In the pane, not on a page of its own; no arrow yet.
+      expect(router.state.uri.toString(), "/home");
+      expect(find.byType(DebugScreen), findsOneWidget);
+      expect(back, findsNothing);
+
+      final session = find.text("Start session");
+      await Scrollable.ensureVisible(tester.element(session), alignment: 0.5);
+      await tester.pumpAndSettle();
+      await tester.tap(session);
+      await tester.pumpAndSettle();
+      expect(find.byType(SessionHelperScreen), findsOneWidget);
+      final left = tester.getRect(find.byType(DebugScreen));
+      final right = tester.getRect(find.byType(SessionHelperScreen));
+      expect(right.left, closeTo(left.right, 0.5));
+      expect(right.width, closeTo(left.width, 0.5));
+      expect(back, findsOneWidget);
+
+      await tester.tap(back);
+      await tester.pumpAndSettle();
+      expect(find.byType(SessionHelperScreen), findsNothing);
+      expect(find.byType(DebugScreen), findsOneWidget);
+    });
 
     iosTest("tablet, Hulp nodig?: an answer, then who helps further, each "
         "over the right side; the arrow goes back one page, Opgelost to "

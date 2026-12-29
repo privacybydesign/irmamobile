@@ -21,6 +21,7 @@ import "../../widgets/surfaces/list_row.dart";
 import "../../widgets/surfaces/surface_card.dart";
 import "../../widgets/text/section_header.dart";
 import "../add_data/secure_app.dart";
+import "../debug/debug_screen.dart";
 import "../home/pane_handoffs.dart";
 import "../home/widgets/home_tab.dart";
 import "../need_help/need_help_screen.dart";
@@ -87,10 +88,12 @@ class _MoreTabState extends ConsumerState<MoreTab> {
           ),
           if (showDebugging)
             InternalLinkTile(
+              key: const Key("open_debug_button"),
               labelTranslationKey: "more_tab.debugging",
               iconData: Icons.code_rounded,
               iconFill: palette.squareGrey,
-              onTap: context.goDebugScreen,
+              selected: withPane && page == MorePage.debug,
+              onTap: () => open(MorePage.debug, context.goDebugScreen),
             ),
         ],
       ),
@@ -191,6 +194,7 @@ class _MoreTabState extends ConsumerState<MoreTab> {
                   key: morePaneKey(MorePage.needHelp),
                   embedded: true,
                 ),
+                MorePage.debug => DebugScreen(key: morePaneKey(MorePage.debug)),
               },
             )
           : list,

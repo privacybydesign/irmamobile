@@ -771,6 +771,8 @@ class _ActivityTabState extends ConsumerState<ActivityTab> {
         state,
         paneListTop + 4,
         pinTop: paneListTop,
+        // The day stuck under the column's bar continues it, as upright.
+        joinBar: true,
         header: [
           if (chipsScroll && chips.isNotEmpty)
             Padding(

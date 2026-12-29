@@ -9,6 +9,7 @@ import "../../../util/i18n.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/feedback/app_toast.dart";
+import "../../../widgets/layout/column_stack.dart";
 import "../../../widgets/surfaces/inset_group.dart";
 
 class RequestorSchemeDetailScreen extends StatelessWidget {
@@ -20,7 +21,7 @@ class RequestorSchemeDetailScreen extends StatelessWidget {
     repositoryOf(
       context,
     ).bridgedDispatch(RemoveRequestorSchemeEvent(schemeId: requestorScheme.id));
-    Navigator.of(context).pop();
+    closeColumnOrPop(context);
 
     if (!context.mounted) return;
     showAppToast(

@@ -653,6 +653,30 @@ void main() {
     );
   });
 
+  testWidgets("sideways too, a day's header stuck under the bar takes on "
+      "its band", (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = iphone16ProSideways;
+    tester.view.padding = const FakeViewPadding(left: 62, right: 62);
+    addTearDown(tester.view.reset);
+    await pumpHome(tester, repo: repo, home: ActivityTab());
+    await _settle(tester);
+    await tester.drag(
+      find.byType(CustomScrollView).first,
+      const Offset(0, -300),
+    );
+    await _settle(tester);
+    final header = find.ancestor(
+      of: find.textContaining("17 October"),
+      matching: find.byType(ColoredBox),
+    );
+    final palette = YiviPalette.of(tester.element(header.first));
+    expect(
+      tester.widget<ColoredBox>(header.first).color,
+      ScrollEdgeBand.fill(palette),
+    );
+  });
+
   testWidgets("a day's header takes on the band as soon as its first row "
       "goes under it", (tester) async {
     await pump(tester);
