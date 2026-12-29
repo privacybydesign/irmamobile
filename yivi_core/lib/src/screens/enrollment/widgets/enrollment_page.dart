@@ -195,6 +195,9 @@ class _PhoneSideways extends StatelessWidget {
       top: top,
       bottom: _sidewaysBottom(context, 16),
     );
+    // The bar over the steps is only the back arrow, at the left: the right
+    // column has the whole height.
+    final actionPadding = padding.copyWith(top: min(top, YiviSpace.x16));
     final columns = Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: YiviSpace.x24,
@@ -205,8 +208,8 @@ class _PhoneSideways extends StatelessWidget {
           ),
         Expanded(
           child: fillAction
-              ? Padding(padding: padding, child: action)
-              : _Centred(padding: padding, child: action),
+              ? Padding(padding: actionPadding, child: action)
+              : _Centred(padding: actionPadding, child: action),
         ),
       ],
     );
@@ -215,6 +218,43 @@ class _PhoneSideways extends StatelessWidget {
       child: CentredMaxWidth(maxWidth: wideColumnsMaxWidth, child: columns),
     );
   }
+}
+
+/// The right column of a step on a phone held sideways
+/// ([EnrollmentPage.fillAction]): [content] in the middle of the room above
+/// [buttons], scrolling where it is too high for it; [buttons] stay at the
+/// bottom.
+class EnrollmentSidewaysAction extends StatelessWidget {
+  final Widget content;
+  final Widget buttons;
+
+  /// The least room between [content] and [buttons].
+  final double gap;
+
+  const EnrollmentSidewaysAction({
+    super.key,
+    required this.content,
+    required this.buttons,
+    required this.gap,
+  });
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Expanded(
+        child: FillScrollView(
+          padding: EdgeInsets.only(bottom: gap),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [content],
+          ),
+        ),
+      ),
+      buttons,
+    ],
+  );
 }
 
 /// A tablet held sideways: the picture centred in the left half, the title,

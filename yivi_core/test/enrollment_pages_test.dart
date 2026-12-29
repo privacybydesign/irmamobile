@@ -8,6 +8,7 @@ import "package:yivi_core/src/screens/enrollment/pin/enrollment_pin_page.dart";
 import "package:yivi_core/src/screens/enrollment/terms/enrollment_terms_screen.dart";
 import "package:yivi_core/src/screens/enrollment/welcome/welcome_screen.dart";
 import "package:yivi_core/src/screens/enrollment/widgets/enrollment_actions.dart";
+import "package:yivi_core/src/screens/enrollment/widgets/enrollment_bar.dart";
 import "package:yivi_core/src/screens/pin/providers/biometric_provider.dart";
 import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
@@ -29,6 +30,9 @@ const _sizes = {
   "tablet upright": (ipadAir, EdgeInsets.fromLTRB(0, 24, 0, 20)),
   "tablet sideways": (ipadAirSideways, EdgeInsets.fromLTRB(0, 24, 0, 20)),
 };
+
+/// The room the enrollment keeps for its bar over a step.
+const double _barSpace = enrollmentBarHeight + 8;
 
 void _device(WidgetTester tester, Size size, EdgeInsets padding) {
   tester.view.devicePixelRatio = 1;
@@ -186,6 +190,14 @@ void main() {
         expect(find.text("Help improve Yivi?"), findsOneWidget);
         final share = find.byKey(const Key("error_reports_share"));
         final dontShare = find.byKey(const Key("error_reports_dont_share"));
+        // In sight without scrolling, above the home indicator: on a phone
+        // held sideways only what is sent scrolls.
+        if (name.startsWith("phone") && name.contains("sideways")) {
+          expect(
+            tester.getRect(share).bottom,
+            lessThanOrEqualTo(size.height - padding.bottom),
+          );
+        }
         await tester.ensureVisible(share);
         await tester.pump();
         expect(
@@ -234,12 +246,16 @@ void main() {
       await pumpHome(
         tester,
         repo: repo,
-        home: StatefulBuilder(
-          builder: (context, setState) => EnrollmentPinPage(
-            chosen: chosen,
-            onChosen: (pin) => setState(() => chosen = pin),
-            onConfirmed: confirmed.add,
-            onMismatch: () => setState(() => chosen = null),
+        // As in the enrollment: under its bar.
+        home: EnrollmentBarSpace(
+          height: _barSpace,
+          child: StatefulBuilder(
+            builder: (context, setState) => EnrollmentPinPage(
+              chosen: chosen,
+              onChosen: (pin) => setState(() => chosen = pin),
+              onConfirmed: confirmed.add,
+              onMismatch: () => setState(() => chosen = null),
+            ),
           ),
         ),
       );
@@ -360,6 +376,12 @@ void main() {
         final key = tester.getRect(find.text("1"));
         if (size.width > size.height) {
           expect(key.left, greaterThan(title.right));
+          // Whole, under the bar and above the home indicator.
+          final bar = padding.top + enrollmentBarHeight;
+          expect(
+            tester.getRect(find.byKey(const Key("number_pad_key_1"))).top,
+            greaterThanOrEqualTo(bar),
+          );
         } else {
           expect(key.top, greaterThan(title.bottom));
         }
@@ -534,6 +556,53 @@ void main() {
           tablet(name) ? 46 : 24,
         );
       });
+
+      if (sideways(name) && !tablet(name)) {
+        // Under the enrollment's bar, which is only the back arrow at the
+        // left here: the right column has the whole height, its buttons at
+        // the bottom and the rest in the middle of the room above them.
+        for (final step in ["terms", "error reports"]) {
+          testWidgets("$name: $step, the rows in the middle above the "
+              "buttons", (tester) async {
+            final actions = EnrollmentStepActions(
+              primary: "Go",
+              primaryKey: const Key("go"),
+              onPrimary: () {},
+            );
+            await pumpStep(
+              tester,
+              name,
+              EnrollmentBarSpace(
+                height: _barSpace,
+                child: step == "terms"
+                    ? EnrollmentTermsScreen(actions: actions)
+                    : EnrollmentErrorReportsScreen(actions: actions),
+              ),
+            );
+            final (size, padding) = _sizes[name]!;
+            final go = tester.getRect(find.byKey(const Key("go")));
+            expect(go.bottom, size.height - padding.bottom);
+
+            // What the buttons start with: on the terms the line above.
+            final agree = find.byKey(const Key("enrollment_terms_agree"));
+            final low = step == "terms" ? tester.getRect(agree).top : go.top;
+            final rows = tester.getRect(find.byType(InsetGroup));
+            final later = find.text("You can change this later in Settings.");
+            final content = step == "terms"
+                ? rows
+                : rows.expandToInclude(tester.getRect(later));
+            // 16 from the top of the screen, 16 clear of the buttons.
+            if (content.height <= low - 16 - 16) {
+              expect(
+                content.center.dy,
+                moreOrLessEquals((16 + low - 16) / 2, epsilon: 0.5),
+              );
+            } else {
+              expect(content.top, 16);
+            }
+          });
+        }
+      }
 
       testWidgets("$name: terms", (tester) async {
         await pumpStep(

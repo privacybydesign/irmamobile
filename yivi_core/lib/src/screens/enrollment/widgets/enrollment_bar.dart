@@ -2,6 +2,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
+import "../../../util/adaptive_layout.dart";
 import "../../../widgets/bars/app_bar.dart";
 
 /// The height of the enrollment's bar under the status bar: the app bar's
@@ -48,9 +49,12 @@ class EnrollmentBar extends StatelessWidget {
     final palette = YiviPalette.of(context);
     final padding = MediaQuery.paddingOf(context);
 
-    final bar = ColoredBox(
+    // On a phone held sideways only the arrow, over the left column: the
+    // right one runs to the top of the screen.
+    final onlyArrow = isWiderThanHigh(context) && !isTabletWindow(context);
+    final bar = _Band(
       key: const Key("enrollment_bar"),
-      color: palette.background,
+      color: onlyArrow ? null : palette.background,
       child: Padding(
         padding: EdgeInsets.only(top: padding.top),
         child: SizedBox(
@@ -82,4 +86,18 @@ class EnrollmentBar extends StatelessWidget {
       child: IgnorePointer(ignoring: !visible, child: bar),
     );
   }
+}
+
+/// The bar's band in [color]; without one only what is in it takes touches.
+class _Band extends StatelessWidget {
+  final Color? color;
+  final Widget child;
+
+  const _Band({super.key, required this.color, required this.child});
+
+  @override
+  Widget build(BuildContext context) => switch (color) {
+    final color? => ColoredBox(color: color, child: child),
+    null => child,
+  };
 }

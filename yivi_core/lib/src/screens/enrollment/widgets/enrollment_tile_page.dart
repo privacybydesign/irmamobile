@@ -31,7 +31,7 @@ class EnrollmentTilePage extends StatelessWidget {
   final double bodyGap;
 
   /// How the tile, the title and [body] line up upright, and the title,
-  /// [body] and [buttons] sideways.
+  /// [body] and [buttons] on a tablet held sideways.
   final CrossAxisAlignment uprightAlignment;
   final CrossAxisAlignment sidewaysAlignment;
 
@@ -109,14 +109,11 @@ class EnrollmentTilePage extends StatelessWidget {
               EnrollmentTitle(titleKey, textAlign: TextAlign.center),
             ],
           ),
-          action: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: sidewaysAlignment,
-            children: [
-              body,
-              SizedBox(height: sidewaysGap),
-              buttons,
-            ],
+          fillAction: true,
+          action: EnrollmentSidewaysAction(
+            content: body,
+            buttons: buttons,
+            gap: sidewaysGap,
           ),
         );
       case EnrollmentLayout.tabletSideways:

@@ -118,16 +118,18 @@ class EnrollmentTermsScreen extends ConsumerWidget {
             lead,
           ],
         );
-        action = Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            rows,
-            const SizedBox(height: YiviSpace.x16),
-            agree,
-            const SizedBox(height: YiviSpace.x12),
-            buttons,
-          ],
+        action = EnrollmentSidewaysAction(
+          content: rows,
+          gap: YiviSpace.x16,
+          buttons: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              agree,
+              const SizedBox(height: YiviSpace.x12),
+              buttons,
+            ],
+          ),
         );
       case EnrollmentLayout.tabletSideways:
         about = picture;
@@ -148,7 +150,11 @@ class EnrollmentTermsScreen extends ConsumerWidget {
         );
     }
 
-    return EnrollmentPage(about: about, action: action);
+    return EnrollmentPage(
+      about: about,
+      action: action,
+      fillAction: layout == EnrollmentLayout.phoneSideways,
+    );
   }
 }
 

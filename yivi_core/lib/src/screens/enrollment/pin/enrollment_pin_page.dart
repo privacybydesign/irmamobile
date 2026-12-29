@@ -33,7 +33,8 @@ class EnrollmentPinPage extends StatelessWidget {
       // The bar over the steps has the back button: only its room here.
       appBar: PreferredSize(
         preferredSize: Size.fromHeight(EnrollmentBarSpace.of(context)),
-        child: const SizedBox.shrink(),
+        // As high as its room: a bar takes the height of what is in it.
+        child: const SizedBox.expand(),
       ),
       body: PinEntry.newPin(
         chosen: chosen,
