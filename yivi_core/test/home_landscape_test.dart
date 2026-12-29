@@ -239,6 +239,59 @@ void main() {
       );
     });
 
+    iosTest("sideways: sliding a finger down the glass rail lifts the lens, "
+        "swells the rail and picks the tab it lets go on", (tester) async {
+      await pump(tester);
+      final platter = find.byKey(const Key("nav_tab_platter"));
+      final capsule = find.byKey(const Key("nav_rail_capsule"));
+      Offset at(String tab) =>
+          tester.getCenter(find.byKey(Key("nav_button_$tab")));
+      double swell() =>
+          tester.widget<Transform>(capsule).transform.getMaxScaleOnAxis();
+      final rest = tester.getRect(platter);
+      expect(rest.size, const Size(63, 54));
+
+      final finger = await tester.startGesture(at("data"));
+      await tester.pump();
+      await frames(tester, 200);
+      // Lifted into the lens, taller and wider; the rail swollen.
+      expect(find.byKey(const Key("nav_tab_drop")), findsOneWidget);
+      expect(tester.getSize(platter).height, greaterThan(rest.height + 4));
+      expect(swell(), greaterThan(1.03));
+      for (final tab in ["activity", "notifications"]) {
+        await finger.moveTo(at(tab));
+        await tester.pump();
+        await frames(tester, 100);
+      }
+      // Dragged down after the finger, nothing picked yet.
+      expect(tester.getCenter(platter).dy, greaterThan(at("activity").dy));
+      expect(container(tester).read(homeTabProvider), HomeTab.data);
+      await finger.up();
+      await tester.pump();
+      expect(container(tester).read(homeTabProvider), HomeTab.notifications);
+      // (Notifications keeps a spinner going: no pumpAndSettle.)
+      await frames(tester, 1500);
+      expect(find.byKey(const Key("nav_tab_drop")), findsNothing);
+      expect(swell(), 1);
+      final settled = tester.getRect(platter);
+      expect(settled.size, const Size(63, 54));
+      expect(settled.center.dx, rest.center.dx);
+      expect(settled.center.dy, closeTo(at("notifications").dy, 1));
+      // To a screen reader each tab is still a button to tap.
+      final semantics = tester.ensureSemantics();
+      expect(
+        tester.getSemantics(find.byKey(const Key("nav_button_notifications"))),
+        isSemantics(
+          label: "Notifications",
+          isButton: true,
+          isSelected: true,
+          hasSelectedState: true,
+          hasTapAction: true,
+        ),
+      );
+      semantics.dispose();
+    });
+
     for (final (name, view, top, listWidth) in [
       ("small upright", ipadMini, 24.0, 360.0),
       ("upright", ipadAir, 24.0, 360.0),

@@ -164,11 +164,22 @@ class _TabRow extends StatelessWidget {
 ///
 /// With Reduce motion no lens: the platter goes to the tab under the finger
 /// at once.
+///
+/// [Axis.vertical] is the glass rail of a phone held sideways ([HomeRail]):
+/// the same capsule upright, its tabs top to bottom as the rail lays them
+/// out, no Scan beside it; the lens moves, grows and stretches along the
+/// column as it does along the row. "Along" below is the row's way, or the
+/// column's; "across" the other.
 class _FloatingTabBar extends StatefulWidget {
   final HomeTab selectedTab;
   final ValueChanged<HomeTab> onChangeTab;
+  final Axis axis;
 
-  const _FloatingTabBar({required this.selectedTab, required this.onChangeTab});
+  const _FloatingTabBar({
+    required this.selectedTab,
+    required this.onChangeTab,
+    this.axis = Axis.horizontal,
+  });
 
   @override
   State<_FloatingTabBar> createState() => _FloatingTabBarState();
@@ -187,8 +198,8 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
   /// The platter at rest: 5 from the capsule's edge all round.
   static const _platterHeight = _height - 2 * (_inset + tabPlatterInset);
 
-  /// How far the lifted lens grows past the platter at either end, and above
-  /// and below.
+  /// How far the lifted lens grows past the platter at either end, and
+  /// across.
   static const _growX = 12.0;
   static const _growY = 8.0;
 
@@ -289,14 +300,14 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
   double _clock = 0;
   Duration? _last;
 
-  /// The lens: its middle in the row, from the left; how far it has lifted
+  /// The lens: its middle along the row, from its start; how far it has lifted
   /// (0, the platter, to 1); the capsule's scale.
   final _x = _Spring(0);
   final _lift = _Spring(0);
   final _press = _Spring(1);
 
   /// Its jelly: the back end's place, the pull at its front (a part of its
-  /// width; + to the right) and its flattening as it sets off, and its shape
+  /// length; + onwards) and its flattening as it sets off, and its shape
   /// while dragged.
   final _trail = _Spring(0);
   final _stretch = _Spring(0);
@@ -306,7 +317,7 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
   double? _flattenRelaxAt;
   double _lastX = 0;
 
-  /// Which way it last set off (+1 right), and a turn not yet taken: it is
+  /// Which way it last set off (+1 onwards), and a turn not yet taken: it is
   /// once the front has passed the back end.
   double _direction = 1;
   double? _turn;
@@ -323,7 +334,7 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
   /// The finger has slid along the tabs: the lens follows it.
   var _dragging = false;
 
-  /// The place (0 at the left) under the finger, and whether it has been on
+  /// The place (0 at the start) under the finger, and whether it has been on
   /// another tab than where it went down.
   var _hover = 0;
   var _moved = false;
@@ -374,11 +385,53 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
 
   int get _count => homeTabs.length;
 
-  bool get _rtl => Directionality.of(context) == TextDirection.rtl;
+  bool get _vertical => widget.axis == Axis.vertical;
+
+  /// Right to left, the row's places run from the right; the rail's column
+  /// always from the top.
+  bool get _rtl =>
+      !_vertical && Directionality.of(context) == TextDirection.rtl;
+
+  /// The capsule across, the row's inset from its ends, and the platter
+  /// across.
+  double get _thickness => _vertical ? HomeRail.width : _height;
+  double get _rowInset => _vertical ? HomeRail._rowInset : _inset;
+  double get _platterThickness =>
+      _vertical ? HomeRail._platterWidth : _platterHeight;
+
+  /// A rect from its start and end along and across.
+  Rect _rect(double start, double top, double end, double bottom) => _vertical
+      ? Rect.fromLTRB(top, start, bottom, end)
+      : Rect.fromLTRB(start, top, end, bottom);
+
+  /// [along] the row and [across] it, as an offset.
+  Offset _offset(double along, double across) =>
+      _vertical ? Offset(across, along) : Offset(along, across);
+
+  /// The tab at [place]'s room, along the row and all of it across.
+  Widget _room(TabBarLayout layout, int place, Widget child) {
+    final start = layout.bounds[place];
+    final length = layout.bounds[place + 1] - start;
+    return _vertical
+        ? Positioned(
+            top: start,
+            height: length,
+            left: 0,
+            right: 0,
+            child: child,
+          )
+        : Positioned(
+            left: start,
+            width: length,
+            top: 0,
+            bottom: 0,
+            child: child,
+          );
+  }
 
   bool get _reduceMotion => MediaQuery.disableAnimationsOf(context);
 
-  /// The tab at [place], counted from the left; the other way round, the
+  /// The tab at [place], counted from the start; the other way round, the
   /// place of a tab (it is the same mapping).
   int _tabAt(int place) => _rtl ? _count - 1 - place : place;
 
@@ -459,8 +512,9 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
   /// How near its tab the lens settles back into the platter.
   double get _near => 0.025 * (_restX(_count - 1) - _restX(0));
 
-  /// Where the lens heads for a finger at [dx]: right under it, and past the
-  /// first or last tab a part of the way, as far as the row's end.
+  /// Where the lens heads for a finger at [dx] along the row: right under
+  /// it, and past the first or last tab a part of the way, as far as the
+  /// row's end.
   double _fingerX(double dx) {
     final x = dx.clamp(0.0, _layout!.bounds.last).toDouble();
     final first = _restX(0);
@@ -599,8 +653,10 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
   /// the finger is on it.
   double _local(PointerEvent event) {
     final box = _row.currentContext?.findRenderObject() as RenderBox?;
-    if (box == null || !box.attached) return event.localPosition.dx;
-    return box.globalToLocal(event.position).dx;
+    final at = box == null || !box.attached
+        ? event.localPosition
+        : box.globalToLocal(event.position);
+    return _vertical ? at.dy : at.dx;
   }
 
   void _down(PointerDownEvent event) {
@@ -675,9 +731,38 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
     }
   }
 
+  /// At rest the platter is on the open tab (also after the layout changed:
+  /// turned, or the text size).
+  void _placeAtRest() {
+    if (!_placed || (_pointer == null && !_ticker.isActive)) {
+      _placed = true;
+      _rest(_selectedPlace);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
+    if (_vertical) {
+      // The rail's column, laid out as the rail has it.
+      final labels = [for (final tab in homeTabs) context.tr(tab.$2)];
+      final layout = _layout = HomeRail._glassLayout;
+      _placeAtRest();
+      return SizedBox(
+        width: HomeRail.width,
+        height: HomeRail.height,
+        child: AnimatedBuilder(
+          animation: _frame,
+          builder: (context, _) => _bar(
+            context,
+            palette: palette,
+            layout: layout,
+            labels: labels,
+            capsuleLength: HomeRail.height,
+          ),
+        ),
+      );
+    }
     final scan = HomeScanButton(
       size: HomeScanButton.barSize,
       pressScale: HomeScanButton.barPressScale,
@@ -696,12 +781,7 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
               context.tr(homeTabs[_tabAt(place)].$2),
           ];
           final layout = _measure(context, labels, rowWidth);
-          // At rest the platter is on the open tab (also after the layout
-          // changed: turned, or the text size).
-          if (!_placed || (_pointer == null && !_ticker.isActive)) {
-            _placed = true;
-            _rest(_selectedPlace);
-          }
+          _placeAtRest();
           return AnimatedBuilder(
             animation: _frame,
             builder: (context, _) => _bar(
@@ -709,7 +789,7 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
               palette: palette,
               layout: layout,
               labels: labels,
-              capsuleWidth: capsuleWidth,
+              capsuleLength: capsuleWidth,
               scan: scan,
             ),
           );
@@ -718,8 +798,8 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
     );
   }
 
-  /// The lens' shape now, from its springs: a scale about its middle (x, y)
-  /// and a shift of that middle (a part of its width). Adapted from
+  /// The lens' shape now, from its springs: a scale about its middle (along,
+  /// across) and a shift of that middle along (a part of its length). Adapted from
   /// liquid_glass_widgets (MIT), `IndicatorJelly.resolve`.
   (double, double, double) _jelly() {
     final stretch = _stretch.value;
@@ -784,12 +864,13 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
     required YiviPalette palette,
     required TabBarLayout layout,
     required List<String> labels,
-    required double capsuleWidth,
-    required Widget scan,
+    required double capsuleLength,
+    Widget? scan,
   }) {
     final centres = layout.centres;
     final widths = layout.widths;
-    final rowWidth = layout.bounds.last;
+    final rowLength = layout.bounds.last;
+    final thickness = _thickness;
     final lift = _lift.value.clamp(-0.2, 1.2).toDouble();
     final shown = _lift.value.clamp(0.0, 1.0).toDouble();
 
@@ -808,63 +889,79 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
         .clamp(0.0, 1.0)
         .toDouble();
     final fitWidth = widths[lo] + (widths[lo + 1] - widths[lo]) * f;
-    final platter = Rect.fromLTRB(
-      x - fitWidth / 2 + min(over, 0.0),
-      (_height - _platterHeight) / 2,
-      x + fitWidth / 2 + max(over, 0.0),
-      (_height + _platterHeight) / 2,
+    final growAlong = _growX * lift;
+    final growAcross = _growY * lift;
+    final lens = _rect(
+      x - fitWidth / 2 + min(over, 0.0) - growAlong,
+      (thickness - _platterThickness) / 2 - growAcross,
+      x + fitWidth / 2 + max(over, 0.0) + growAlong,
+      (thickness + _platterThickness) / 2 + growAcross,
     );
-    final lens = Rect.fromLTRB(
-      platter.left - _growX * lift,
-      platter.top - _growY * lift,
-      platter.right + _growX * lift,
-      platter.bottom + _growY * lift,
-    );
-    final (scaleX, scaleY, shift) = _reduceMotion ? (1.0, 1.0, 0.0) : _jelly();
+    final lensAlong = _vertical ? lens.height : lens.width;
+    final lensAcross = _vertical ? lens.width : lens.height;
+    final (scaleAlong, scaleAcross, shift) = _reduceMotion
+        ? (1.0, 1.0, 0.0)
+        : _jelly();
+    final dropAlong = lensAlong * scaleAlong;
+    final dropAcross = max(1.0, lensAcross * scaleAcross);
     final drop = Rect.fromCenter(
-      center: lens.center.translate(shift * lens.width, 0),
-      width: lens.width * scaleX,
-      height: max(1.0, lens.height * scaleY),
+      center: lens.center + _offset(shift * lensAlong, 0),
+      width: _vertical ? dropAcross : dropAlong,
+      height: _vertical ? dropAlong : dropAcross,
     );
 
     final style = _labelStyle(palette);
     const scaler = _scaler;
 
-    Widget face(int place, Color color) => _GlassFace(
+    Widget face(int place, Color color) {
+      final (tab, _, filled, outline) = homeTabs[_tabAt(place)];
       // Filled icons, as iOS draws them, but Activity's outline clock.
-      icon: homeTabs[_tabAt(place)].$1 == HomeTab.activity
-          ? homeTabs[_tabAt(place)].$4
-          : homeTabs[_tabAt(place)].$3,
-      dot: tabDotOf(homeTabs[_tabAt(place)].$1),
-      label: labels[place],
-      labelWidth: layout.labelWidths[place],
-      color: color,
-      style: style,
-      scaler: scaler,
-    );
+      final icon = tab == HomeTab.activity ? outline : filled;
+      if (_vertical) {
+        return _RailFace(
+          icon: icon,
+          dot: tabDotOf(tab),
+          label: labels[place],
+          color: color,
+          style: HomeRail._labelStyle(palette),
+        );
+      }
+      return _GlassFace(
+        icon: icon,
+        dot: tabDotOf(tab),
+        label: labels[place],
+        labelWidth: layout.labelWidths[place],
+        color: color,
+        style: style,
+        scaler: scaler,
+      );
+    }
 
     // A tab's room runs halfway to the next icons; its face sits in the
-    // middle of its platter.
-    Widget centred(int place, Widget child) => OverflowBox(
-      minWidth: 0,
-      maxWidth: double.infinity,
-      minHeight: 0,
-      child: Transform.translate(
-        offset: Offset(
-          centres[place] -
-              (layout.bounds[place] + layout.bounds[place + 1]) / 2,
-          0,
-        ),
-        child: child,
-      ),
-    );
-    Widget placed(int place, Widget child) => Positioned(
-      left: layout.bounds[place],
-      width: layout.bounds[place + 1] - layout.bounds[place],
-      top: 0,
-      bottom: 0,
-      child: centred(place, child),
-    );
+    // middle of its platter (on the rail, as wide as it).
+    Widget centred(int place, Widget child) {
+      final offset = _offset(
+        centres[place] - (layout.bounds[place] + layout.bounds[place + 1]) / 2,
+        0,
+      );
+      if (_vertical) {
+        return Transform.translate(
+          offset: offset,
+          child: Center(
+            child: SizedBox(width: _platterThickness, child: child),
+          ),
+        );
+      }
+      return OverflowBox(
+        minWidth: 0,
+        maxWidth: double.infinity,
+        minHeight: 0,
+        child: Transform.translate(offset: offset, child: child),
+      );
+    }
+
+    Widget placed(int place, Widget child) =>
+        _room(layout, place, centred(place, child));
 
     // The tabs as the lens shows them: in the selected colour, larger as it
     // lifts.
@@ -920,25 +1017,19 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
                 clipBehavior: Clip.none,
                 children: [
                   for (var place = 0; place < _count; place++)
-                    Positioned(
-                      left: layout.bounds[place],
-                      width: layout.bounds[place + 1] - layout.bounds[place],
-                      top: 0,
-                      bottom: 0,
-                      child: () {
-                        final (tab, _, icon, _) = homeTabs[_tabAt(place)];
-                        return _Tab(
-                          key: Key("nav_button_${tab.name}"),
-                          label: labels[place],
-                          icon: icon,
-                          selected: tab == widget.selectedTab,
-                          dot: tabDotOf(tab),
-                          handlesTaps: false,
-                          onTap: () => widget.onChangeTab(tab),
-                          face: centred(place, face(place, palette.tabInk)),
-                        );
-                      }(),
-                    ),
+                    _room(layout, place, () {
+                      final (tab, _, icon, _) = homeTabs[_tabAt(place)];
+                      return _Tab(
+                        key: Key("nav_button_${tab.name}"),
+                        label: labels[place],
+                        icon: icon,
+                        selected: tab == widget.selectedTab,
+                        dot: tabDotOf(tab),
+                        handlesTaps: false,
+                        onTap: () => widget.onChangeTab(tab),
+                        face: centred(place, face(place, palette.tabInk)),
+                      );
+                    }()),
                 ],
               ),
             ),
@@ -996,9 +1087,9 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
         ),
         Positioned.fill(
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(_height / 2),
+            borderRadius: BorderRadius.circular(thickness / 2),
             child: BackdropFilter(
-              key: const Key("nav_tab_glass"),
+              key: Key(_vertical ? "nav_rail_glass" : "nav_tab_glass"),
               filter: _glassFilter,
               child: CustomPaint(
                 painter: _CapsulePainter(
@@ -1010,16 +1101,21 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
             ),
           ),
         ),
-        Positioned(
-          left: _inset,
-          top: 0,
-          width: rowWidth,
-          height: _height,
+        Positioned.fromRect(
+          rect: _rect(_rowInset, 0, _rowInset + rowLength, thickness),
           child: row,
         ),
       ],
     );
 
+    // It swells a little while the finger is on it; past the first or last
+    // tab only the lens stretches.
+    final swelling = Transform.scale(
+      key: Key(_vertical ? "nav_rail_capsule" : "nav_tab_capsule"),
+      scale: _press.value,
+      child: capsule,
+    );
+    if (scan == null) return swelling;
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -1028,15 +1124,9 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
         Positioned(
           left: _rtl ? HomeScanButton.barSize + _gap : 0.0,
           top: 0,
-          width: capsuleWidth,
+          width: capsuleLength,
           height: _height,
-          // It swells a little while the finger is on it; past the first
-          // or last tab only the lens stretches.
-          child: Transform.scale(
-            key: const Key("nav_tab_capsule"),
-            scale: _press.value,
-            child: capsule,
-          ),
+          child: swelling,
         ),
       ],
     );

@@ -79,4 +79,66 @@ void main() {
     expect(width, 572);
     expect(columns, isFalse);
   });
+
+  /// A sheet with something that remembers (the step a flow is at), in a
+  /// window of [size] that is then turned.
+  Future<void> turnKeepsState(WidgetTester tester, Size size) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = size;
+    addTearDown(tester.view.reset);
+    late BuildContext page;
+    await pumpTranslated(
+      tester,
+      testApp(
+        Builder(
+          builder: (context) {
+            page = context;
+            return const Scaffold(body: SizedBox.shrink());
+          },
+        ),
+      ),
+    );
+    var made = 0;
+    showSheet<void>(
+      context: page,
+      builder: (_) => _Remembers(onInit: () => made++),
+    );
+    await tester.pumpAndSettle();
+    expect(made, 1);
+
+    tester.view.physicalSize = size.flipped;
+    await tester.pumpAndSettle();
+    tester.view.physicalSize = size;
+    await tester.pumpAndSettle();
+    expect(made, 1, reason: "the sheet's content was built anew");
+  }
+
+  testWidgets("turning the phone keeps what is in the sheet", (tester) async {
+    await turnKeepsState(tester, iphone16Pro);
+  });
+
+  testWidgets("turning the tablet keeps what is in the sheet", (tester) async {
+    await turnKeepsState(tester, const Size(820, 1180));
+  });
+}
+
+class _Remembers extends StatefulWidget {
+  final VoidCallback onInit;
+
+  const _Remembers({required this.onInit});
+
+  @override
+  State<_Remembers> createState() => _RemembersState();
+}
+
+class _RemembersState extends State<_Remembers> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onInit();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.expand();
 }

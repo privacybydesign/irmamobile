@@ -826,12 +826,13 @@ class _SheetRoute<T> extends PageRoute<T> {
     required double left,
     required double? width,
     required Widget child,
-  }) => width == null
-      ? child
-      : Padding(
-          padding: EdgeInsets.only(left: left),
-          child: SizedBox(width: width, child: child),
-        );
+  }) =>
+      // The same widgets upright and sideways: turning the phone keeps the
+      // sheet's state (the step a flow is at).
+      Padding(
+        padding: EdgeInsets.only(left: width == null ? 0 : left),
+        child: SizedBox(width: width, child: child),
+      );
 
   @override
   Widget buildTransitions(

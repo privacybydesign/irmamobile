@@ -1,10 +1,11 @@
 part of "home_navigation.dart";
 
 /// The navigation of every wide screen (a phone held sideways, a tablet
-/// either way up): a rail with the tabs. On iOS a capsule of glass, as the
-/// floating tab bar of a phone held upright: the same glass, the same grey
-/// platter under the open tab, the icons over their labels; the Scan QR
-/// button stands loose in the corner below it ([HomeScanButton.railFreeSize]).
+/// either way up): a rail with the tabs. On iOS the floating tab bar of a
+/// phone held upright, stood on its end: the same glass, the same grey
+/// platter under the open tab lifting into the same lens, top to bottom,
+/// the icons over their labels; the Scan QR button stands loose in the
+/// corner below it ([HomeScanButton.railFreeSize]).
 /// On Android it is docked to the left edge, full height, the tabs at its
 /// top and the Scan QR button at its bottom.
 class HomeRail extends StatelessWidget {
@@ -41,102 +42,42 @@ class HomeRail extends StatelessWidget {
   Widget build(BuildContext context) =>
       docked ? _dockedRail(context) : _glass(context);
 
-  Widget _glass(BuildContext context) {
-    final palette = YiviPalette.of(context);
-    final index = homeTabs.indexWhere((t) => t.$1 == selectedTab);
+  /// The floating tab bar upright ([_FloatingTabBar], [Axis.vertical]): the
+  /// same glass, lens and springs, along the column of tabs.
+  Widget _glass(BuildContext context) => _FloatingTabBar(
+    selectedTab: selectedTab,
+    onChangeTab: onChangeTab,
+    axis: Axis.vertical,
+  );
+
+  /// The glass rail's column of tabs, [_rowInset] from the capsule's ends:
+  /// so its platters are 7 in, as the row's are 5 in on the floating tab
+  /// bar.
+  static const _rowInset =
+      (height - 4 * tabHeight - 3 * _tabGap) / 2 - tabPlatterInset;
+
+  /// The glass rail's tabs, top to bottom in its column: platters 54 high
+  /// and 2 apart, each tab's room halfway to the next.
+  static final _glassLayout = () {
     const count = 4;
-    const tabsHeight = count * tabHeight + (count - 1) * _tabGap;
-    const top = (height - tabsHeight) / 2;
-    const side = (width - _platterWidth) / 2;
-    final labelStyle = palette
-        .body(10, weight: FontWeight.w600)
-        .copyWith(height: 14 / 10);
-    return SizedBox(
-      width: width,
-      height: height,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          // The capsule of the floating tab bar, upright: glass, its shadow
-          // only round it.
-          Positioned.fill(
-            child: CustomPaint(
-              painter: _CapsuleShadowPainter(YiviEdges.floatingShadow(palette)),
-            ),
-          ),
-          Positioned.fill(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(width / 2),
-              child: BackdropFilter(
-                key: const Key("nav_rail_glass"),
-                filter: _glassFilter,
-                child: CustomPaint(
-                  painter: _CapsulePainter(
-                    palette,
-                    // Increase Contrast: no see-through.
-                    solid: MediaQuery.highContrastOf(context),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          // The platter under the open tab, sliding to the one picked.
-          AnimatedPositioned(
-            duration: HomeNavigation._slide(context),
-            curve: YiviMotion.ease,
-            left: side,
-            top: top + index * (tabHeight + _tabGap),
-            width: _platterWidth,
-            height: tabHeight,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                key: const Key("nav_tab_platter"),
-                decoration: ShapeDecoration(
-                  color: palette.tabPlatter,
-                  shape: StadiumBorder(
-                    side: BorderSide(color: palette.tabPlatterEdge),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            left: side,
-            top: top,
-            width: _platterWidth,
-            child: Column(
-              spacing: _tabGap,
-              children: [
-                for (final (tab, labelKey, activeIcon, icon) in homeTabs)
-                  SizedBox(
-                    height: tabHeight,
-                    child: _Tab(
-                      key: Key("nav_button_${tab.name}"),
-                      label: context.tr(labelKey),
-                      icon: icon,
-                      selected: tab == selectedTab,
-                      dot: tabDotOf(tab),
-                      onTap: () => onChangeTab(tab),
-                      // As the floating tab bar draws its tabs: filled
-                      // icons but Activity's, ink, the open one rose.
-                      face: _RailFace(
-                        icon: tab == HomeTab.activity ? icon : activeIcon,
-                        dot: tabDotOf(tab),
-                        label: context.tr(labelKey),
-                        color: tab == selectedTab
-                            ? palette.selectedTab
-                            : palette.tabInk,
-                        style: labelStyle,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    final centres = [
+      for (var i = 0; i < count; i++)
+        tabPlatterInset + tabHeight / 2 + i * (tabHeight + _tabGap),
+    ];
+    return TabBarLayout(
+      widths: List.filled(count, tabHeight),
+      centres: centres,
+      bounds: [
+        0,
+        for (var i = 1; i < count; i++) (centres[i - 1] + centres[i]) / 2,
+        height - 2 * _rowInset,
+      ],
+      labelWidths: List.filled(count, _platterWidth),
     );
-  }
+  }();
+
+  static TextStyle _labelStyle(YiviPalette palette) =>
+      palette.body(10, weight: FontWeight.w600).copyWith(height: 14 / 10);
 
   Widget _dockedRail(BuildContext context) {
     final palette = YiviPalette.of(context);

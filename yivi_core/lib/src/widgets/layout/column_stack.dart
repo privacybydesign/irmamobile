@@ -398,7 +398,7 @@ class _ColumnStackState extends ConsumerState<ColumnStack>
           animation: _controller,
           builder: (context, _) {
             final weights = _weights();
-            (double, double) place(int c) {
+            (double, double) sliding(int c) {
               var left = 0.0, w = 0.0;
               for (final MapEntry(key: depth, value: weight)
                   in weights.entries) {
@@ -407,6 +407,16 @@ class _ColumnStackState extends ConsumerState<ColumnStack>
                 w += cw * weight;
               }
               return (left, w);
+            }
+
+            // A column is as wide as where it is going from the start of
+            // a move: its content is laid out once, not again for every
+            // frame while it slides (lines breaking anew as it narrows).
+            // What then sticks out is under the next column or out of
+            // sight.
+            (double, double) place(int c) {
+              final (left, _) = sliding(c);
+              return (left, _place(c, _to, width).$2);
             }
 
             Widget positioned(int c, Key key, Widget child) {

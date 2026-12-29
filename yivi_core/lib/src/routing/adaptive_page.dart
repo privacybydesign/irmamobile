@@ -152,25 +152,35 @@ class _AdaptiveRoute<T> extends PageRoute<T>
     final safeWidth = size.width - insets.left - insets.right;
 
     if (_page.mode == PresentationMode.full) {
-      // Wider than high the screen has the room to lay itself out sideways.
-      if (isWiderThanHigh(context)) return child;
-      final width = readableColumnWidth.clamp(0.0, safeWidth);
+      // Wider than high the screen has the room to lay itself out
+      // sideways: the whole window, insets and all. The same widgets either
+      // way up, so turning the tablet keeps the screen's state.
+      final whole = isWiderThanHigh(context);
+      final width = whole
+          ? size.width
+          : readableColumnWidth.clamp(0.0, safeWidth);
+      final media = MediaQuery.of(context);
       return ColoredBox(
         color: palette.background,
         child: Padding(
-          padding: EdgeInsets.only(left: insets.left, right: insets.right),
+          padding: whole
+              ? EdgeInsets.zero
+              : EdgeInsets.only(left: insets.left, right: insets.right),
           child: Center(
             child: SizedBox(
               width: width,
               // The screen inside lays out for the column, not the window.
               child: MediaQuery(
-                data: MediaQuery.of(context).copyWith(
-                  size: Size(width, size.height),
-                  padding: insets.copyWith(left: 0, right: 0),
-                  viewPadding: MediaQuery.viewPaddingOf(
-                    context,
-                  ).copyWith(left: 0, right: 0),
-                ),
+                data: whole
+                    ? media
+                    : media.copyWith(
+                        size: Size(width, size.height),
+                        padding: insets.copyWith(left: 0, right: 0),
+                        viewPadding: media.viewPadding.copyWith(
+                          left: 0,
+                          right: 0,
+                        ),
+                      ),
                 child: child,
               ),
             ),
