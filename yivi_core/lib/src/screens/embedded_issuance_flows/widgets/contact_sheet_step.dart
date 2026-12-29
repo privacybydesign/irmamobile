@@ -43,10 +43,19 @@ class ContactSheetStep extends ConsumerStatefulWidget {
   /// address, filled in.)
   final VoidCallback onBack;
 
+  /// Where the card stands in a way of several ("Kaartje 1 van 2"): the
+  /// bar shows it, always, in the title's place. Null on its own.
+  final String? setLine;
+
+  /// The sheet's first page: no back, its close button is the way out.
+  final bool first;
+
   const ContactSheetStep({
     super.key,
     required this.flow,
     this.code = false,
+    this.setLine,
+    this.first = false,
     required this.onBack,
   });
 
@@ -435,18 +444,23 @@ class _ContactSheetStepState extends ConsumerState<ContactSheetStep> {
     }
 
     // Two steps of their own: the address, then the code.
-    final title = SheetTitle(
-      context.tr(
-        _linking
-            ? "email_linking.enter_email.title"
-            : _email
-            ? "email_issuance.enter_email.title"
-            : "sms_issuance.enter_phone.title",
-      ),
-      reveal: SheetTitleReveal.under(_headingKey),
-    );
-    // Left by dragging its header down: no close button.
-    final exits = SheetExits(onBack: _back, close: SheetClose.none);
+    final title = widget.setLine != null
+        ? SheetTitle(widget.setLine!)
+        : SheetTitle(
+            context.tr(
+              _linking
+                  ? "email_linking.enter_email.title"
+                  : _email
+                  ? "email_issuance.enter_email.title"
+                  : "sms_issuance.enter_phone.title",
+            ),
+            reveal: SheetTitleReveal.under(_headingKey),
+          );
+    // Left by dragging its header down: no close button. The sheet's first
+    // page (the address, not the code after it) has no back instead.
+    final exits = widget.first && !widget.code
+        ? const SheetExits(close: SheetClose.start)
+        : SheetExits(onBack: _back, close: SheetClose.none);
     // Both pages are typed on: on a tablet the way on stays in the bar.
     return sideways
         ? SheetPage.split(

@@ -1934,26 +1934,28 @@ void main() {
     });
   });
 
-  testWidgets("Get again opens the sheet on the type's details", (
-    tester,
-  ) async {
+  testWidgets("Get again opens the sheet on the step that gets the card, "
+      "without its details", (tester) async {
     await _pump(tester, open: false);
     await tester.tap(find.byKey(const Key("obtain_again")));
     await tester.pumpAndSettle();
     expect(_sheet, findsOneWidget);
-    expect(find.byKey(const Key("add_data_details_hero")), findsOneWidget);
-    // The card's name is the bar's title.
-    expect(find.text("Personal data"), findsWidgets);
-    // The details are the sheet's first page: no back button, and a swipe
-    // does not go back to the list.
+    expect(find.byKey(const Key("add_data_details_hero")), findsNothing);
+    expect(find.byKey(const Key("sheet_go_button")), findsNothing);
+    // A card from the issuer's website: the page that leads there.
+    final open = find.byKey(const Key("sheet_open_website"));
+    expect(open, findsOneWidget);
+    // It is the sheet's first page: no back button, and a swipe does not
+    // go back to the list.
     expect(find.bySemanticsLabel("Go back"), findsNothing);
-    await tester.drag(
-      find.byKey(const Key("add_data_details_hero")),
-      const Offset(300, 0),
-    );
+    await tester.drag(open, const Offset(300, 0));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key("add_data_details_hero")), findsOneWidget);
+    expect(open, findsOneWidget);
     expect(_row("pbdf.pbdf.passport"), findsNothing);
+    // Nothing has happened yet: closing does not ask.
+    await tester.tap(find.bySemanticsLabel("Close").last);
+    await tester.pumpAndSettle();
+    expect(_sheet, findsNothing);
   });
 
   testWidgets("an e-mail address: the address step in the sheet", (

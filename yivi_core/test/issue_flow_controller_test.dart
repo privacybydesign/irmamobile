@@ -50,6 +50,11 @@ class _Host implements IssueFlowHost {
   @override
   void onSessionEnded() => ended++;
 
+  var closed = 0;
+
+  @override
+  void close() => closed++;
+
   @override
   Future<void> showOverSheet(SessionView view) {
     over.add(view);

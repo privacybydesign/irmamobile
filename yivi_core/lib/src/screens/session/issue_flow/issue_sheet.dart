@@ -11,6 +11,8 @@ import "../../../util/i18n.dart";
 import "../../../widgets/feedback/dialog.dart";
 import "../../../widgets/sheet/sheet.dart";
 import "../../../widgets/sheet/sheet_actions.dart";
+import "../../embedded_issuance_flows/documents/document_flow.dart";
+import "../../embedded_issuance_flows/widgets/contact_sheet_step.dart";
 import "../../error/session_error_screen.dart";
 import "../../error/tx_code_lockout_screen.dart";
 import "../../need_help/support_party.dart";
@@ -295,9 +297,14 @@ class IssueSheetFlow extends ConsumerState<IssueFlowScope>
     super.initState();
     _sub = ref.listenManual(issueFlowProvider(config), (_, _) {});
     controller = ref.read(issueFlowProvider(config).notifier)..bind(this);
-    // On step 2 at once, as if "Add" had been tapped on the details.
+    // On step 2 at once, without the details: its page is there already,
+    // what it needs follows.
     if (config.start case final d? when config.prove) {
-      afterFrame(() => add(d));
+      afterFrame(() {
+        if (!mounted) return;
+        host.beforeAdd?.call(d);
+        if (!controller.prepare(d)) close();
+      });
     }
   }
 
@@ -414,14 +421,33 @@ class IssueSheetFlow extends ConsumerState<IssueFlowScope>
 
   /// Closes the sheet on the page it is on; what is left running ends once
   /// it has gone.
+  @override
   void close() => closeIssueSheet(context, ref, config);
+
+  /// Adding has started ([IssueFlowState.started]): closing asks first.
+  /// Without the details the sheet opens on the step that proves the card,
+  /// and nothing has happened on it yet: not until a code was sent, the
+  /// document's instruction was left, or the website was opened.
+  bool _started({required bool watch}) {
+    final s = now;
+    if (!s.started || !s.bare || s.hasSession || s.pinShown) return s.started;
+    if (s.contact case final contact?) {
+      return ContactSheetStep.atCode(ref, contact, watch: watch);
+    }
+    if (s.document case final type?) {
+      final provider = documentFlowProvider(type);
+      return (watch ? ref.watch(provider) : ref.read(provider)).stack.length >
+          1;
+    }
+    return s.opened;
+  }
 
   /// "Stop adding {name}?" before a started adding is left. When the sheet
   /// is [closing] it stays on its page while it goes, and the adding ends
   /// once it has gone.
   Future<bool> confirmStop({bool closing = true}) async {
     final d = now.adding;
-    if (!now.started) return true;
+    if (!_started(watch: false)) return true;
     final stop = await showConfirmDialog(
       context,
       cardKey: const Key("sheet_stop_dialog"),
@@ -477,7 +503,7 @@ class IssueSheetFlow extends ConsumerState<IssueFlowScope>
     final closing = controller.closing;
     final s = now;
     return SheetConfirmDismiss(
-      ask: s.started,
+      ask: _started(watch: true),
       confirm: confirmStop,
       // On a phone held upright the close button stays at the top right on
       // every page of adding. Sideways the way on is in the bar, in the

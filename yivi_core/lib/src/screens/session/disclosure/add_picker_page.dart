@@ -99,6 +99,8 @@ class _AddSheetState extends ConsumerState<AddSheet> {
   late final _config = IssueFlowConfig(
     requestId: widget.sessionId,
     start: widget.way == null ? null : _descriptors(widget.way!).firstOrNull,
+    // What is asked for is known: straight to the step that proves it.
+    prove: true,
   );
   final _keys = IssueSheetKeys();
   final _title = GlobalKey(debugLabel: "add_picker_title");
@@ -124,12 +126,18 @@ class _AddSheetState extends ConsumerState<AddSheet> {
     for (final s in way.todo) ?addableFor(s),
   ];
 
-  /// A way picked: its first card's details slide in, as any next page;
-  /// no picture flies there from the row.
+  /// A way picked: the step that proves its first card slides in, as any
+  /// next page; no picture flies there from the row.
   void _pick(AddWay way) {
     setState(() => _queue = _descriptors(way));
     if (_queue.isEmpty) return;
-    _flow.open(_queue.first);
+    _open(_queue.first);
+  }
+
+  /// Starts adding [d], without its details: the request says what it is.
+  void _open(CredentialDescriptor d) {
+    _beforeAdd(d);
+    _flow.open(d, bare: true);
   }
 
   /// How long the sheet stays when a card is carried out of it: about as
@@ -171,9 +179,8 @@ class _AddSheetState extends ConsumerState<AddSheet> {
           "next": inSentenceOf(context, next.name),
         }),
         onTap: () => setState(() {
-          _flow
-            ..reset()
-            ..open(next);
+          _flow.reset();
+          _open(next);
         }),
       );
     }

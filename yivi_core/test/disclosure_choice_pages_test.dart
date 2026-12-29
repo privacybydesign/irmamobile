@@ -261,8 +261,8 @@ void main() {
       expect(find.text("5012345678"), findsOneWidget);
     });
 
-    testWidgets("one kind to add: the sheet opens on its details, over the "
-        "page", (tester) async {
+    testWidgets("one kind to add: the sheet opens on the step that gets it, "
+        "over the page", (tester) async {
       await _open(tester, eenvoudig(), "change_pick_0");
       await _tap(tester, find.byKey(const Key("which_card_add")));
       expect(find.byType(AddSheet), findsOneWidget);
@@ -707,7 +707,7 @@ void main() {
         },
       ),
     ];
-    testWidgets("picking a way: its details slide in, no card flies there", (
+    testWidgets("picking a way: its step slides in, no card flies there", (
       tester,
     ) async {
       await pumpAddStep(tester, afmaken());

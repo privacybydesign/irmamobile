@@ -100,6 +100,12 @@ final class IssueFlowState {
   /// sheet's first page, with nothing to go back to.
   final bool direct;
 
+  /// The details of the card being added are left out: it is known what is
+  /// added and why (a card obtained again, a card a request asks for), so
+  /// the flow starts on the step that proves it. The [DetailsStep] stays
+  /// at the bottom of [stack] to say which card, without a page.
+  final bool bare;
+
   /// The sheet takes the next session that starts, without a type picked
   /// first ([IssueFlowController.takeSession]).
   final bool standalone;
@@ -127,6 +133,7 @@ final class IssueFlowState {
   const IssueFlowState({
     this.stack = const [],
     this.direct = false,
+    this.bare = false,
     this.standalone = false,
     this.granted = false,
     this.lastOffer,
@@ -193,6 +200,7 @@ final class IssueFlowState {
   IssueFlowState copyWith({
     List<IssueStep>? stack,
     bool? direct,
+    bool? bare,
     bool? standalone,
     bool? granted,
     SessionState? Function()? lastOffer,
@@ -202,6 +210,7 @@ final class IssueFlowState {
   }) => IssueFlowState(
     stack: stack ?? this.stack,
     direct: direct ?? this.direct,
+    bare: bare ?? this.bare,
     standalone: standalone ?? this.standalone,
     granted: granted ?? this.granted,
     lastOffer: lastOffer == null ? this.lastOffer : lastOffer(),
@@ -221,6 +230,10 @@ abstract interface class IssueFlowHost {
   /// A session taken without a type picked first ended without being
   /// added: declined, dismissed, handed over, or an error was closed.
   void onSessionEnded();
+
+  /// Nothing is left to show (back from the first step of a sheet opened
+  /// on it): the sheet closes on the page it is on.
+  void close();
 
   /// Shows [view] (an error, or the transaction-code lockout) over the
   /// sheet; completes once it is closed.
@@ -243,8 +256,8 @@ final class IssueFlowConfig {
   /// The sheet opens straight on this type's details.
   final CredentialDescriptor? start;
 
-  /// The sheet opens on step 2 for [start] at once, as if "Add" had been
-  /// tapped on its details.
+  /// The sheet opens on step 2 for [start] at once, without its details
+  /// ([IssueFlowState.bare]).
   final bool prove;
 
   IssueFlowConfig({
@@ -332,9 +345,13 @@ class IssueFlowController extends Notifier<IssueFlowState>
     final container = ref.container;
     ref.onDispose(() => _end(container));
     final start = config.start;
+    final bare = start != null && config.prove;
+    // The step's page is there from the first frame; what it needs is set
+    // up right after ([prepare]): no provider may change while this builds.
     return _now = IssueFlowState(
-      stack: [if (start != null) DetailsStep(start)],
+      stack: [if (start != null) DetailsStep(start), if (bare) _stepOf(start)],
       direct: start != null,
+      bare: bare,
     );
   }
 
@@ -413,13 +430,41 @@ class IssueFlowController extends Notifier<IssueFlowState>
 
   // ---------- the steps ----------
 
-  /// Opens the details of [d] (step 1).
-  void open(CredentialDescriptor d) =>
-      _set(state.copyWith(stack: [DetailsStep(d)], direct: false));
+  /// Opens the details of [d] (step 1); [bare]: the step that proves it at
+  /// once, without the details ([IssueFlowState.bare]).
+  void open(CredentialDescriptor d, {bool bare = false}) {
+    if (bare && !prepare(d)) return;
+    _set(
+      state.copyWith(
+        stack: [DetailsStep(d), if (bare) _stepOf(d)],
+        direct: false,
+        bare: bare,
+      ),
+    );
+  }
 
   /// "Add" on the details of [d]: Yivi's own e-mail, phone or document
   /// steps, or the page that sends the user to the issuer's website.
   void add(CredentialDescriptor d) {
+    if (!prepare(d)) return;
+    _set(state.copyWith(stack: [...state.stack, _stepOf(d)]));
+  }
+
+  /// Sets up what the step that proves [d] needs ([_stepOf]): Yivi's own
+  /// flow pointed at the issuer, and the issuance it starts taken into this
+  /// sheet. False when the card can't be added that way (no issue URL).
+  bool prepare(CredentialDescriptor d) {
+    if (_stepOf(d) is WebsiteStep) return true;
+    if (!_launcher.prepareEmbeddedFlow(d.credentialId, d.issueURL)) {
+      return false;
+    }
+    _hosts.register(this);
+    return true;
+  }
+
+  /// The step that proves [d]: Yivi's own e-mail, phone or document steps,
+  /// or the page that sends the user to the issuer's website.
+  IssueStep _stepOf(CredentialDescriptor d) {
     final flow = embeddedFlowOf(d.credentialId);
     final contact = switch (flow) {
       EmbeddedFlow.phone => ContactFlow.phone,
@@ -430,21 +475,25 @@ class IssueFlowController extends Notifier<IssueFlowState>
     final document = flow == EmbeddedFlow.document
         ? documentTypeOf(d.credentialId)
         : null;
-    final IssueStep step;
-    if (contact != null || document != null) {
-      if (!_launcher.prepareEmbeddedFlow(d.credentialId, d.issueURL)) {
-        return;
-      }
-      _hosts.register(this);
-      step = contact != null
-          ? ContactStep(contact)
-          : DocumentStepPage(document!);
+    if (contact != null) return ContactStep(contact);
+    if (document != null) return DocumentStepPage(document);
+    // The issuer's website (every document Yivi issues itself has a
+    // DocumentType): first the page that says so.
+    return const WebsiteStep();
+  }
+
+  /// Back to the details ([next]: only they are left). Without details
+  /// ([IssueFlowState.bare]) there is nothing to go back to: the root page,
+  /// or the sheet closes when it opened on the card.
+  void _toDetails(IssueFlowState next) {
+    if (!next.bare) {
+      _set(next);
+    } else if (next.direct) {
+      _sheet?.close();
     } else {
-      // The issuer's website (every document Yivi issues itself has a
-      // DocumentType): first the page that says so.
-      step = const WebsiteStep();
+      _set(next);
+      leave();
     }
-    _set(state.copyWith(stack: [...state.stack, step]));
   }
 
   /// "Open website" on the website page: the sheet waits for what comes
@@ -496,11 +545,11 @@ class IssueFlowController extends Notifier<IssueFlowState>
 
   /// Back from the e-mail or phone step to the details.
   void leaveContact() =>
-      _set(state.copyWith(stack: _below<ContactStep>(state.stack)));
+      _toDetails(state.copyWith(stack: _below<ContactStep>(state.stack)));
 
   /// Back from the document screens to the details.
   void leaveDocument() =>
-      _set(state.copyWith(stack: _below<DocumentStepPage>(state.stack)));
+      _toDetails(state.copyWith(stack: _below<DocumentStepPage>(state.stack)));
 
   /// Back in the sheet: the page on top goes, and what it started ends.
   ///
@@ -514,6 +563,8 @@ class IssueFlowController extends Notifier<IssueFlowState>
   /// - The website: the details; once it was opened, no longer waits.
   /// - The e-mail or phone step: from the code to the address, from the
   ///   address to the details.
+  /// Without the details ([IssueFlowState.bare]), "the details" below is
+  /// the root page, or the sheet closing when it opened on the card.
   /// - The details: the root page, ending what adding left running. Not
   ///   when the sheet opened on them ([IssueFlowState.direct]): the sheet
   ///   closes then, which is the host's.
@@ -543,7 +594,7 @@ class IssueFlowController extends Notifier<IssueFlowState>
           _launcher.clearInAppLaunches();
           _hosts.unregister(this);
         }
-        _set(s.copyWith(stack: _below<WebsiteStep>(s.stack)));
+        _toDetails(s.copyWith(stack: _below<WebsiteStep>(s.stack)));
       case ContactStep(:final flow):
         final notifier = ref.read(contactIssuanceProvider(flow).notifier);
         if (ref.read(contactIssuanceProvider(flow)).stage ==
@@ -558,14 +609,14 @@ class IssueFlowController extends Notifier<IssueFlowState>
   }
 
   /// From the details to the root page, ending what adding left running.
-  void leave() {
-    stopAdding();
-    _set(state.copyWith(stack: const []));
-  }
+  void leave() => _set(_stopped().copyWith(stack: const []));
 
   /// Ends what adding left running (the issuance, the wait for it, the
   /// launch record, the e-mail or phone step): only the details are left.
-  void stopAdding() {
+  void stopAdding() => _toDetails(_stopped());
+
+  /// The flow with what adding left running ended ([stopAdding]).
+  IssueFlowState _stopped() {
     final s = state;
     final id = s.sessionId;
     if (id != null && s.added == null) _repo.sessions.dismissSession(id);
@@ -574,15 +625,13 @@ class IssueFlowController extends Notifier<IssueFlowState>
     if (s.contact != null) {
       _forgetContacts(ref.invalidate);
     }
-    _set(_clearSteps(_forget(s)));
+    return _clearSteps(_forget(s));
   }
 
   /// "Choose something else" on the website step: adding stops and the
   /// sheet's root page shows.
-  void chooseOther() {
-    stopAdding();
-    _set(state.copyWith(stack: const [], direct: false));
-  }
+  void chooseOther() =>
+      _set(_stopped().copyWith(stack: const [], direct: false, bare: false));
 
   /// Done with a finished issuance: the flow starts over on the root page.
   /// A sheet that opened straight on the card keeps that while it closes.
@@ -594,7 +643,7 @@ class IssueFlowController extends Notifier<IssueFlowState>
     // The card just added is in the list by the time the sheet goes.
     _hold?.release();
     reset();
-    _set(state.copyWith(direct: false));
+    _set(state.copyWith(direct: false, bare: false));
   }
 
   /// The sheet is closing: it stays on its page while it goes, and what was

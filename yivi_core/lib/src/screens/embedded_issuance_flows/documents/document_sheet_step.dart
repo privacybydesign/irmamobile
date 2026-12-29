@@ -30,9 +30,18 @@ class DocumentSheetStep extends ConsumerStatefulWidget {
   /// Back from the instruction, to the details.
   final VoidCallback onBack;
 
+  /// Where the card stands in a way of several ("Kaartje 1 van 2"): the
+  /// bar shows it, always, in the title's place. Null on its own.
+  final String? setLine;
+
+  /// The sheet's first page: no back, its close button is the way out.
+  final bool first;
+
   const DocumentSheetStep({
     super.key,
     required this.type,
+    this.setLine,
+    this.first = false,
     required this.onBack,
   });
 
@@ -175,12 +184,17 @@ class _DocumentSheetStepState extends ConsumerState<DocumentSheetStep>
     return SheetPage.fill(
       // Each screen has its heading in the page; the bar names it once
       // that has scrolled away.
-      title: SheetTitle(
-        context.tr(flow.titleKey),
-        reveal: SheetTitleReveal.afterScroll(60),
-      ),
-      // Left by dragging its header down: no close button.
-      exits: SheetExits(onBack: _back, close: SheetClose.none),
+      title: widget.setLine != null
+          ? SheetTitle(widget.setLine!)
+          : SheetTitle(
+              context.tr(flow.titleKey),
+              reveal: SheetTitleReveal.afterScroll(60),
+            ),
+      // Left by dragging its header down: no close button. The sheet's
+      // first page (the instruction) has no back instead.
+      exits: widget.first && flow.stack.length == 1
+          ? const SheetExits(close: SheetClose.start)
+          : SheetExits(onBack: _back, close: SheetClose.none),
       // No step progress anywhere in a document's flow.
       bottomInBar: true,
       slotBottom: true,

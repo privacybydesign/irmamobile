@@ -10,6 +10,7 @@ import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 import "package:yivi_core/src/screens/session/disclosure/add_picker_page.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_flow.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
+import "package:yivi_core/src/screens/session/issuance/issue_website_step.dart";
 import "package:yivi_core/src/screens/session/models/disclosure_plan_view.dart";
 import "package:yivi_core/src/screens/session/requestor/party_hero.dart";
 import "package:yivi_core/src/widgets/bars/app_bar.dart";
@@ -746,7 +747,23 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(DisclosureKeys.addPickerRow(1)));
       await tester.pumpAndSettle();
-      expect(find.text("Identiteitskaart toevoegen"), findsWidgets);
+      // The step that gets the card, without its details; back leads to
+      // the ways again.
+      expect(find.byKey(DisclosureKeys.addPicker), findsNothing);
+      expect(find.byKey(const Key("sheet_go_button")), findsNothing);
+      expect(find.byKey(const Key("add_data_details_hero")), findsNothing);
+      expect(find.byType(IssueWebsiteStep), findsOneWidget);
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byKey(const Key("glass_sheet")),
+              matching: find.byKey(const Key("irma_app_bar_leading")),
+            )
+            .hitTestable()
+            .last,
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(DisclosureKeys.addPicker), findsOneWidget);
     });
 
     testWidgets("one way: the sheet opens on the card", (tester) async {

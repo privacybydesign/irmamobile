@@ -131,7 +131,9 @@ class _AddDataSheetState extends ConsumerState<AddDataSheet> {
   late final _config = IssueFlowConfig(
     linking: widget.linking,
     start: widget.addNew,
-    prove: widget.linking,
+    // Opened on a card (obtained again, or the e-mail address to link):
+    // it is known what is added, so straight to the step that proves it.
+    prove: widget.addNew != null,
   );
   final _keys = IssueSheetKeys();
 

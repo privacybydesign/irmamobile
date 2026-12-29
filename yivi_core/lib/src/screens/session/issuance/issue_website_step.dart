@@ -50,9 +50,18 @@ class IssueWebsiteStep extends StatefulWidget {
   /// is nothing else.
   final VoidCallback? onOther;
 
+  /// Where the card stands in a way of several ("Kaartje 1 van 2"): the
+  /// bar shows it, always, in the title's place. Null on its own.
+  final String? setLine;
+
+  /// The sheet's first page: no back, its close button is the way out.
+  final bool first;
+
   const IssueWebsiteStep({
     super.key,
     required this.title,
+    this.setLine,
+    this.first = false,
     required this.host,
     required this.issuer,
     required this.opened,
@@ -85,12 +94,16 @@ class _IssueWebsiteStepState extends State<IssueWebsiteStep>
       headingKey: _headingKey,
       onOther: widget.onOther,
     );
-    final title = SheetTitle(
-      widget.title,
-      centred: true,
-      reveal: SheetTitleReveal.under(_headingKey),
-    );
-    final exits = SheetExits(onBack: widget.onBack);
+    final title = widget.setLine != null
+        ? SheetTitle(widget.setLine!)
+        : SheetTitle(
+            widget.title,
+            centred: true,
+            reveal: SheetTitleReveal.under(_headingKey),
+          );
+    final exits = widget.first
+        ? const SheetExits(close: SheetClose.start)
+        : SheetExits(onBack: widget.onBack);
     final action = SheetAction(
       key: const Key("sheet_open_website"),
       label: parts.openLabel,

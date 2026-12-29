@@ -69,7 +69,24 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
       ? null
       : offered.first.issuer;
 
+  // Where the card stands in a way of several ("Kaartje 1 van 2"), for the
+  // bar of the step that proves it when the details are left out.
+  final set = !s.bare || adding == null
+      ? null
+      : flow.host.cardOfSet?.call(adding);
+  final setLine = set == null
+      ? null
+      : flow.context.tr("share.sheet.card_of_set", {
+          "n": "${set.n}",
+          "total": "${set.total}",
+        });
+
+  // The step that proves the card is the sheet's first page.
+  final first = s.bare && s.direct;
+
   List<Widget> pagesOf(IssueStep step) => switch (step) {
+    // Left out: the step that proves the card is the first page.
+    DetailsStep() when s.bare => const [],
     DetailsStep(:final d) => [
       KeyedSubtree(
         key: ValueKey(("add", d.credentialId)),
@@ -116,6 +133,8 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
           host: hostOf(adding.issueURL) ?? adding.issuer.name,
           issuer: adding.issuer.name,
           opened: opened,
+          setLine: setLine,
+          first: first,
           onOpen: () => flow.openWebsite(adding),
           onBack: flow.leaveWebsite,
           onOther: flow.host.hasOtherChoices ? flow.chooseOther : null,
@@ -127,6 +146,8 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
         key: ValueKey(("prove", contact)),
         child: ContactSheetStep(
           flow: contact,
+          setLine: setLine,
+          first: first,
           onBack: flow.controller.leaveContact,
         ),
       ),
@@ -148,6 +169,8 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
         // change below it.
         child: DocumentSheetStep(
           type: type,
+          setLine: setLine,
+          first: first,
           onBack: flow.controller.leaveDocument,
         ),
       ),
