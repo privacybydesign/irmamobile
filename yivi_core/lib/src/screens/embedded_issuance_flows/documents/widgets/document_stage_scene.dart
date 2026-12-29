@@ -357,7 +357,10 @@ class ChipTimes {
   }
 
   final bool tap;
-  static const double a = 1100;
+
+  /// At rest before anything moves; short, so the explanation is seen to
+  /// start.
+  static const double a = 600;
   static const double rise = 2500;
   static const double held = 1700;
   static const double back = 1600;
@@ -887,7 +890,9 @@ class StageScene {
   double get _t0 =>
       document.opens ? StageTimes.rest + StageTimes.passportTurn - 350 : 0;
   double get _span => document.opens ? _scanEnd + 700 - _t0 : _scanLoop;
-  static const double _standStill = 1200;
+  // Short: with nothing moving it is not clear that an explanation is
+  // coming.
+  static const double _standStill = 700;
   double get _lieDown => document.opens ? 1500 : 1300;
   double get _standUp => document.opens ? 1300 : 1100;
   double get _pre => document.lead > 0 ? 0 : 500;

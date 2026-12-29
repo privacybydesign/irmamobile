@@ -48,7 +48,7 @@ void main() {
       final passport = phone(DocumentType.passport, ChipStart.onTap);
       expect(passport.introLoop, inInclusiveRange(9000, 13000));
       // 1.2 s standing, then 1.5 s lying down (the passport).
-      expect(passport.introBeats.take(2), [1200, 2700]);
+      expect(passport.introBeats.take(2), [700, 2200]);
     });
 
     test("the camera introduction opens and ends on the document alone, "
