@@ -57,6 +57,38 @@ void main() {
     });
   });
 
+  group("searchCredentials — a query of several words", () {
+    test("words of the name with the space between them", () {
+      final results = searchCredentials([
+        _entry("demo adres"),
+        _entry("demo paspoort"),
+      ], "demo adres");
+      expect(_hashes(results), ["demo adres"]);
+    });
+
+    test("every word has to be found", () {
+      final results = searchCredentials([
+        _entry("demo adres"),
+      ], "demo paspoort");
+      expect(results, isEmpty);
+    });
+
+    test("one word of the name, one of the issuer", () {
+      final results = searchCredentials([
+        _entry("emailadres", "sidn"),
+        _entry("emailadres", "gemeente"),
+      ], "email sidn");
+      expect(results.map((e) => e.issuerName), ["sidn"]);
+    });
+
+    test("a typo in one of the words", () {
+      final results = searchCredentials([
+        _entry("demo paspoort"),
+      ], "demo pasport");
+      expect(_hashes(results), ["demo paspoort"]);
+    });
+  });
+
   group("searchCredentials — contains matching (returns 0.9)", () {
     test("substring inside a token matches", () {
       // "rivin" is in "driving" but not a prefix.

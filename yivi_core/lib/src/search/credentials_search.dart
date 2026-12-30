@@ -69,10 +69,18 @@ bool matchesCredentialSearch(SearchEntry candidate, String query) =>
     _scoreSearchEntry(candidate, normaliseForSearch(query)) >= _relevanceFloor;
 
 /// Score [entry] against [query] (already normalised). Combines the card's
-/// name and the issuer's name ([_nameWeight], [_issuerWeight]).
+/// name and the issuer's name ([_nameWeight], [_issuerWeight]). Of a query
+/// of several words every word has to be found: the score is that of the
+/// word found least well.
 double _scoreSearchEntry(SearchEntry entry, String query) {
-  final nameScore = maxTokenScore(query, entry.name);
-  final issuerScore = maxTokenScore(query, entry.issuerName);
+  final words = query.split(" ").where((w) => w.isNotEmpty);
+  if (words.length < 2) return _scoreWord(entry, query);
+  return words.map((w) => _scoreWord(entry, w)).reduce(min);
+}
+
+double _scoreWord(SearchEntry entry, String word) {
+  final nameScore = maxTokenScore(word, entry.name);
+  final issuerScore = maxTokenScore(word, entry.issuerName);
   return nameScore * _nameWeight + issuerScore * _issuerWeight;
 }
 
