@@ -41,6 +41,13 @@ Future<void> handlePointer(
   }
 }
 
+/// The credentials that the e-mail screens can add. A link that names another
+/// one must not point these screens at the issuer of that credential.
+const _emailCredentialIds = {
+  "pbdf.sidn-pbdf.email",
+  "pbdf-staging.sidn-pbdf.email",
+};
+
 /// Continues adding the e-mail address the user asked a code for. When no
 /// address is known the code is dropped and the user starts by entering one:
 /// a link that someone else sent must not add an address by itself.
@@ -80,13 +87,16 @@ Future<void> _openEmailLink(
 
   // A used link that is opened again must not cover the session it started.
   if (inEmailFlow || currentPath == "/session") return;
+  if (!_emailCredentialIds.contains(pointer.credentialId)) return;
 
   final store = await repo.getCredentialStoreItems().first;
   final issueUrl = store
       .map((item) => item.credential)
-      .firstWhere((cred) => cred.credentialId == pointer.credentialId)
-      .issueURL!;
-  if (!context.mounted) return;
+      .where((cred) => cred.credentialId == pointer.credentialId)
+      .firstOrNull
+      ?.issueURL;
+  // Not in the store: for example a staging link without the staging scheme.
+  if (issueUrl == null || !context.mounted) return;
   issuerUrl.set(Uri.parse(issueUrl).origin);
   context.pushEmailIssuanceScreen();
 }

@@ -304,7 +304,8 @@ Future<void> _goToVerifyCodeScreen(
 
 const _correctPin = "123456";
 const _incorrectPin = "654321";
-const _emailLink = "https://open.staging.yivi.app/-/email#code=$_correctPin";
+const _emailLink =
+    "https://open.staging.yivi.app/-/email#code=$_correctPin&credential=pbdf-staging.sidn-pbdf.email";
 
 class FakeEmailIssuerApi implements EmailIssuerApi {
   String enteredEmail = "";

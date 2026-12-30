@@ -37,7 +37,9 @@ import "package:yivi_core/src/widgets/legacy_material_bridge.dart";
 
 import "helpers/document_flow_test_app.dart";
 
-const _link = "https://open.yivi.app/-/email#code=ABC123";
+const _credential = "pbdf.sidn-pbdf.email";
+const _link =
+    "https://open.yivi.app/-/email#code=ABC123&credential=$_credential";
 const _email = "jan@example.com";
 const _issuer = "https://email-issuer.example";
 
@@ -108,25 +110,23 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group("link", () {
-    test("reads the code, in upper case", () {
+    test("reads the code, in upper case, and the credential", () {
       for (final path in ["email", "email/"]) {
         final pointer = Pointer.fromString(
-          "https://open.yivi.app/-/$path#code=abc123",
+          "https://open.yivi.app/-/$path#code=abc123&credential=$_credential",
         );
         expect(pointer, isA<EmailCodePointer>());
         expect((pointer as EmailCodePointer).code, "ABC123");
-        expect(pointer.credentialId, "pbdf.sidn-pbdf.email");
+        expect(pointer.credentialId, _credential);
       }
     });
 
-    test("on the staging host belongs to the staging issuer", () {
+    test("without a credential still has its code", () {
       final pointer = Pointer.fromString(
         "https://open.staging.yivi.app/-/email#code=ABC123",
       );
-      expect(
-        (pointer as EmailCodePointer).credentialId,
-        "pbdf-staging.sidn-pbdf.email",
-      );
+      expect((pointer as EmailCodePointer).code, "ABC123");
+      expect(pointer.credentialId, isNull);
     });
 
     test("without a valid code is rejected", () {
@@ -295,6 +295,31 @@ void main() {
       repo.dispatch(HandleURLEvent(url: url));
       await _settle(tester);
     }
+
+    void fillStore(List<String> credentialIds) => repo.dispatch(
+      SchemalessCredentialStoreEvent(
+        credentials: [
+          for (final id in credentialIds)
+            CredentialStoreItem(
+              credential: CredentialDescriptor(
+                credentialId: id,
+                name: id,
+                issuer: TrustedParty(
+                  id: "issuer",
+                  name: "Issuer",
+                  url: null,
+                  parent: null,
+                  verified: true,
+                ),
+                category: null,
+                attributes: [],
+                issueURL: "$_issuer/nl/",
+              ),
+              faq: Faq(intro: "", purpose: "", content: "", howTo: ""),
+            ),
+        ],
+      ),
+    );
 
     int sessions() => bridge.dispatched.whereType<NewSessionEvent>().length;
 
@@ -476,29 +501,7 @@ void main() {
     testWidgets("asks for the address when none is known", (tester) async {
       await pumpApp(tester);
       await unlock(tester);
-      repo.dispatch(
-        SchemalessCredentialStoreEvent(
-          credentials: [
-            CredentialStoreItem(
-              credential: CredentialDescriptor(
-                credentialId: "pbdf.sidn-pbdf.email",
-                name: "E-mail",
-                issuer: TrustedParty(
-                  id: "issuer",
-                  name: "Issuer",
-                  url: null,
-                  parent: null,
-                  verified: true,
-                ),
-                category: null,
-                attributes: [],
-                issueURL: "$_issuer/nl/",
-              ),
-              faq: Faq(intro: "", purpose: "", content: "", howTo: ""),
-            ),
-          ],
-        ),
-      );
+      fillStore([_credential]);
 
       await openLink(tester);
       // Stream.first completes outside the fake clock of the test.
@@ -519,6 +522,32 @@ void main() {
       await tester.tap(find.text("Send email"));
       await _settle(tester);
       expect(api.sent, [_email]);
+      expect(api.verified, isEmpty);
+    });
+
+    testWidgets("does nothing without a known address or e-mail credential", (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await unlock(tester);
+      fillStore([_credential, "pbdf.sidn-pbdf.mobilenumber"]);
+
+      for (final credential in [
+        "",
+        // Not in the store.
+        "&credential=pbdf-staging.sidn-pbdf.email",
+        // In the store, but its issuer must not get an e-mail address.
+        "&credential=pbdf.sidn-pbdf.mobilenumber",
+      ]) {
+        await openLink(
+          tester,
+          "https://open.yivi.app/-/email#code=ABC123$credential",
+        );
+        await tester.runAsync(pumpEventQueue);
+        await _settle(tester);
+        expect(find.text("home"), findsOneWidget, reason: credential);
+        expect(repo.pendingPointer, isNull);
+      }
       expect(api.verified, isEmpty);
     });
   });
