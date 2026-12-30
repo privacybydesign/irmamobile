@@ -4,7 +4,6 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../models/credential.dart";
 import "../../../routing/navigation.dart";
-import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../theme/yivi_tone.dart";
 import "../../../util/after_frame.dart";
@@ -275,29 +274,11 @@ class _Check extends StatelessWidget {
 
   const _Check({required this.size, required this.after});
 
-  static const _pop = Duration(milliseconds: 320);
-
   @override
-  Widget build(BuildContext context) {
-    final check = ReceivedCheck(key: const Key("received_check"), size: size);
-    final after = this.after;
-    if (after == null || MediaQuery.disableAnimationsOf(context)) return check;
-    final total = after + _pop;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: total,
-      builder: (context, t, child) {
-        final at =
-            (t * total.inMicroseconds - after.inMicroseconds) /
-            _pop.inMicroseconds;
-        return Transform.scale(
-          scale: YiviMotion.overshoot.transform(at.clamp(0.0, 1.0)),
-          child: child,
-        );
-      },
-      child: check,
-    );
-  }
+  Widget build(BuildContext context) => ReceivedCheckPop(
+    after: after,
+    child: ReceivedCheck(key: const Key("received_check"), size: size),
+  );
 }
 
 /// The received card, settling into place with a green check badge.

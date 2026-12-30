@@ -90,13 +90,12 @@ class _Paper extends StatelessWidget {
             Positioned(
               right: -12,
               top: -16,
-              child: _CheckPop(
+              child: ReceivedCheckPop(
                 // Once the signature is drawn.
-                at:
-                    _Paper.signAt(arriving) +
-                    SignatureStroke.draw.inMilliseconds +
-                    50,
-                on: arriving,
+                after: arriving
+                    ? Duration(milliseconds: _Paper.signAt(arriving) + 50) +
+                          SignatureStroke.draw
+                    : null,
                 child: const ReceivedCheck(key: Key("share_done_check")),
               ),
             ),
@@ -152,37 +151,6 @@ class _Paper extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// The green check popping on: from nothing past its size and back,
-/// [_Handover._check] ms from [at] (after the cards have landed).
-class _CheckPop extends StatelessWidget {
-  final bool on;
-  final Widget child;
-
-  /// When the check pops on, in ms.
-  final int at;
-
-  const _CheckPop({required this.on, required this.child, required this.at});
-
-  @override
-  Widget build(BuildContext context) {
-    if (!on || MediaQuery.disableAnimationsOf(context)) return child;
-    final total = at + _Handover._check;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: total),
-      child: child,
-      builder: (context, t, child) {
-        final local = ((t * total - at) / _Handover._check).clamp(0.0, 1.0);
-        final eased = Curves.easeOut.transform(local);
-        final scale = eased < 0.7
-            ? 1.12 * eased / 0.7
-            : 1.12 - 0.12 * (eased - 0.7) / 0.3;
-        return Transform.scale(scale: scale, child: child);
-      },
     );
   }
 }

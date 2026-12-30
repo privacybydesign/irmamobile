@@ -376,12 +376,20 @@ class _AddDataListPageState extends ConsumerState<_AddDataListPage> {
     }
   }
 
-  /// Whether [item] matches [query], already [normaliseForSearch]ed.
+  /// Whether [item] matches [query], already [normaliseForSearch]ed: as the
+  /// Data tab finds a card, typos included, or with the query anywhere in
+  /// its name or issuer (also across words).
   static bool _matches(CredentialStoreItem item, String query) {
     if (query.isEmpty) return true;
     final credential = item.credential;
-    return normaliseForSearch(credential.name).contains(query) ||
-        normaliseForSearch(credential.issuer.name).contains(query);
+    final entry = SearchEntry(
+      hash: credential.credentialId,
+      name: normaliseForSearch(credential.name),
+      issuerName: normaliseForSearch(credential.issuer.name),
+    );
+    return entry.name.contains(query) ||
+        entry.issuerName.contains(query) ||
+        matchesCredentialSearch(entry, query);
   }
 
   @override

@@ -24,6 +24,7 @@ import "../../../widgets/credential_card/card_attribute_list.dart";
 import "../../../widgets/credential_card/card_pile_row.dart";
 import "../../../widgets/feedback/dialog.dart";
 import "../../../widgets/flight/flight.dart";
+import "../../../widgets/surfaces/status_chip.dart";
 import "../../../widgets/text/section_header.dart";
 import "../layout/more_cue.dart";
 import "../layout/session_layout.dart";
@@ -35,6 +36,7 @@ import "disclosure_keys.dart";
 import "disclosure_value_list.dart";
 import "disclosure_words.dart";
 import "flow_bar.dart";
+import "link_text.dart";
 import "party_page_frame.dart";
 import "received_card_tile.dart";
 import "signed_message.dart";
@@ -451,18 +453,9 @@ class _ValueBlock extends StatelessWidget {
             Container(
               alignment: AlignmentDirectional.centerStart,
               padding: EdgeInsets.symmetric(horizontal: side),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
-                decoration: BoxDecoration(
-                  color: palette.tint,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  context.tr("share.optional.chip"),
-                  style: palette
-                      .body(11.5, weight: FontWeight.w600)
-                      .copyWith(height: 17 / 11.5, color: palette.text),
-                ),
+              child: StatusChip(
+                label: context.tr("share.optional.chip"),
+                tone: YiviTone.info,
               ),
             ),
           for (final (i, card) in cards.indexed) ...[
@@ -493,10 +486,6 @@ class _HintRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
-    final style = palette
-        .body(14.5, weight: FontWeight.w600)
-        .copyWith(height: 20 / 14.5, color: palette.link);
     return Semantics(
       button: onTap != null,
       label: text,
@@ -516,17 +505,7 @@ class _HintRow extends StatelessWidget {
               6,
               YiviSpace.x8,
             ),
-            child: Row(
-              spacing: 10,
-              children: [
-                Expanded(child: Text(text, style: style)),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 18,
-                  color: palette.link,
-                ),
-              ],
-            ),
+            child: Row(children: [Flexible(child: LinkText(text))]),
           ),
         ),
       ),

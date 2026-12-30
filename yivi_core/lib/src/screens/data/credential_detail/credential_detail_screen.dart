@@ -29,6 +29,7 @@ import "../../../widgets/layout/centred_max_width.dart";
 import "../../../widgets/layout/column_page.dart";
 import "../../../widgets/layout/column_stack.dart";
 import "../../../widgets/surfaces/card_notice.dart";
+import "../../../widgets/surfaces/picked_ring.dart";
 import "../../../widgets/surfaces/surface_card.dart";
 import "../../../widgets/text/section_header.dart";
 import "../../add_data/add_data_sheet.dart";
@@ -520,40 +521,33 @@ class _Details extends ConsumerWidget {
                     container: true,
                     onTap: () => onSwitch(s.hash),
                     child: GestureDetector(
+                      // Also on the room for the ring.
+                      behavior: HitTestBehavior.opaque,
                       onTap: () => onSwitch(s.hash),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.all(_siblingRingGap),
-                            decoration: ShapeDecoration(
-                              // Follows the card's corners, the gap and
-                              // the ring further out.
-                              shape: RoundedRectangleBorder(
-                                borderRadius:
-                                    CredentialCardArt.radiusFor(_siblingWidth) +
-                                    const BorderRadius.all(
-                                      Radius.circular(_siblingRing),
-                                    ),
-                                side: BorderSide(
-                                  width: _siblingRingWidth,
-                                  color: selected
-                                      ? palette.primary
-                                      : Colors.transparent,
-                                ),
+                          Padding(
+                            padding: const EdgeInsets.all(PickedRing.reach),
+                            child: PickedRing(
+                              selected: selected,
+                              radius: CredentialCardArt.radiusFor(
+                                _siblingWidth,
                               ),
-                            ),
-                            child: CredentialCardArt(
-                              credential: s,
-                              width: _siblingWidth,
-                              hintText: hintTexts[s.hash],
+                              child: CredentialCardArt(
+                                credential: s,
+                                width: _siblingWidth,
+                                hintText: hintTexts[s.hash],
+                              ),
                             ),
                           ),
                           const SizedBox(height: YiviSpace.x4),
                           // Under the card itself, not its ring.
                           Container(
                             width: _siblingHintWidth,
-                            padding: const EdgeInsets.only(left: _siblingRing),
+                            padding: const EdgeInsets.only(
+                              left: PickedRing.reach,
+                            ),
                             child: Text(
                               hintTexts[s.hash] ?? "",
                               maxLines: 1,
@@ -861,21 +855,17 @@ class _FoundFieldState extends State<_FoundField> {
   Widget build(BuildContext context) => widget.builder(_key);
 }
 
-/// The row of the cards of a type: how wide a card is, the ring around it
-/// (the gap to the card, its line, and the two together), and the gap to
-/// the next card.
+/// The row of the cards of a type: how wide a card is, and the gap from the
+/// room of its ring to that of the next card.
 const _siblingWidth = 128.0;
-const _siblingRingGap = 3.0;
-const _siblingRingWidth = 2.0;
-const _siblingRing = _siblingRingGap + _siblingRingWidth;
 const _siblingGap = YiviSpace.x8;
 
-/// The width of the hint under a card, with its indent of [_siblingRing].
+/// The width of the hint under a card, with its indent of [PickedRing.reach].
 const _siblingHintWidth = 136.0;
 
 /// The row's height: the card (81 at its width), its ring above and below,
 /// the gap to the hint, the hint's line (16) and 6 to spare.
-const _siblingRowHeight = 81 + 2 * _siblingRing + YiviSpace.x4 + 16 + 6;
+const _siblingRowHeight = 81 + 2 * PickedRing.reach + YiviSpace.x4 + 16 + 6;
 
 /// The horizontal row of the cards of a type, opening with the one at
 /// [index] in view: scrolled so it is in the middle when the row is wider
@@ -915,7 +905,7 @@ class _SiblingScrollState extends State<_SiblingScroll> {
   );
 
   double _offset(double width) {
-    const item = _siblingWidth + 2 * _siblingRing, gap = _siblingGap;
+    const item = _siblingWidth + 2 * PickedRing.reach, gap = _siblingGap;
     final total = widget.count * item + (widget.count - 1) * gap;
     final i = widget.index;
     if (i < 0 || total <= width) return 0;

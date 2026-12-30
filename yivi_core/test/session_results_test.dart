@@ -21,6 +21,7 @@ import "package:yivi_core/src/screens/session/result/issuance_success_screen.dar
 import "package:yivi_core/src/screens/session/result/received_card_pile.dart";
 import "package:yivi_core/src/screens/session/session_screen.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
+import "package:yivi_core/src/widgets/credential_card/received_check.dart";
 import "package:yivi_core/src/widgets/flight/flight.dart";
 
 import "helpers/credential_factory.dart";
@@ -102,7 +103,41 @@ Future<void> _pump(
   }
 }
 
+/// The scale the check [key] is drawn at.
+double _checkScale(WidgetTester tester, Key key) => tester
+    .widget<Transform>(
+      find
+          .ancestor(of: find.byKey(key), matching: find.byType(Transform))
+          .first,
+    )
+    .transform
+    .storage[0];
+
 void main() {
+  testWidgets("the check pops on past its size and back, after its wait", (
+    tester,
+  ) async {
+    const key = Key("check");
+    await tester.pumpWidget(
+      testApp(
+        const ReceivedCheckPop(
+          after: Duration(milliseconds: 600),
+          child: ReceivedCheck(key: key),
+        ),
+      ),
+    );
+    // The app loads its words first: the wait counts from the check's frame.
+    while (find.byKey(key).evaluate().isEmpty) {
+      await tester.pump();
+    }
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(_checkScale(tester, key), moreOrLessEquals(0, epsilon: 0.001));
+    await tester.pump(const Duration(milliseconds: 177));
+    expect(_checkScale(tester, key), moreOrLessEquals(1.053, epsilon: 0.002));
+    await tester.pump(const Duration(milliseconds: 143));
+    expect(_checkScale(tester, key), 1);
+  });
+
   group("cards added", () {
     testWidgets("one card on its own: its name, and OK", (tester) async {
       await _pump(
@@ -572,6 +607,57 @@ void main() {
       expect(_smallCards(), findsNWidgets(2));
       expect(minis.right, lessThan(check.left));
       expect(minis.bottom, closeTo(check.bottom, 12));
+    });
+
+    testWidgets("the check on the logo pops on as every check", (tester) async {
+      const key = Key("share_done_check");
+      await pump(tester, shared: [email], settle: false);
+      while (find.byKey(key).evaluate().isEmpty) {
+        await tester.pump(const Duration(milliseconds: 1));
+      }
+      await tester.pump(const Duration(milliseconds: 176));
+      expect(_checkScale(tester, key), moreOrLessEquals(1.053, epsilon: 0.002));
+      await tester.pump(const Duration(milliseconds: 144));
+      expect(_checkScale(tester, key), 1);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets("on a signed message the check pops on once the signature is "
+        "drawn", (tester) async {
+      addTearDown(DoneFlight.reset);
+      addTearDown(Flight.reset);
+      await _pump(
+        tester,
+        Builder(
+          builder: (context) => TextButton(
+            key: const Key("share"),
+            onPressed: () {
+              DoneFlight.capture(context);
+              Navigator.of(context).push(
+                PageRouteBuilder<void>(
+                  transitionDuration: Duration.zero,
+                  pageBuilder: (_, _, _) => DisclosureFeedbackScreen(
+                    requestor: testParty("Webshop"),
+                    isSignatureSession: true,
+                    message: "I agree",
+                    shared: [email],
+                    onDismiss: () {},
+                  ),
+                ),
+              );
+            },
+            child: const Text("Share"),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const Key("share")));
+      await tester.pump();
+      await tester.pump();
+      expect(
+        tester.widget<ReceivedCheckPop>(find.byType(ReceivedCheckPop)).after,
+        const Duration(milliseconds: 2700),
+      );
+      await tester.pumpAndSettle();
     });
 
     testWidgets("more cards: how many", (tester) async {

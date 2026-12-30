@@ -176,6 +176,11 @@ void main() {
           tester.widget<Scaffold>(find.byType(Scaffold).first).backgroundColor,
           YiviPalette.dark.background,
         );
+        // The eye in the text colour, as the keys.
+        expect(
+          tester.widget<Icon>(find.byIcon(Icons.visibility_outlined)).color,
+          YiviPalette.dark.text,
+        );
       });
     }
   });

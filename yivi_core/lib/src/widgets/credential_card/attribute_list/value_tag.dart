@@ -7,7 +7,8 @@ import "../../../theme/yivi_palette.dart";
 enum ValueTagTone { match, asked }
 
 /// A tag next to a value: "Exactly what they ask", "Asked: {value}",
-/// "Asked". 24 high, round.
+/// "Asked". 24 high, round, one line: a text too long for the room ends
+/// in "…".
 class ValueTag extends StatelessWidget {
   final String text;
   final ValueTagTone tone;
@@ -31,11 +32,15 @@ class ValueTag extends StatelessWidget {
         children: [
           if (tone == ValueTagTone.match)
             Icon(Icons.check_rounded, size: 13, color: ink),
-          Text(
-            text,
-            style: palette
-                .body(12, weight: FontWeight.w600)
-                .copyWith(color: ink),
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: palette
+                  .body(12, weight: FontWeight.w600)
+                  .copyWith(color: ink),
+            ),
           ),
         ],
       ),

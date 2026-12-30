@@ -12,6 +12,8 @@ import "../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../widgets/sheet/sheet.dart";
 import "../../widgets/sheet/sheet_actions.dart";
 import "../../widgets/surfaces/inset_group.dart";
+import "../../widgets/surfaces/pick_mark.dart";
+import "../../widgets/surfaces/picked_ring.dart";
 import "../../widgets/surfaces/row_highlight.dart";
 import "../../widgets/text/page_heading.dart";
 import "../../widgets/text/section_header.dart";
@@ -132,11 +134,11 @@ class _SecureAppSheetState extends State<_SecureAppSheet> {
           const SizedBox(height: YiviSpace.x8),
           Text(context.tr("secure.sheet.text"), style: palette.lead),
           // Under the title and its text: their 24 kept. In line with the
-          // tiles' pictures (the outline's 3 and the tile's 12).
+          // tiles' pictures (the tile's own inset and its 12).
           SectionHeader(
             context.tr("secure.sheet.in_app"),
             top: YiviSpace.x24,
-            inset: 3 + YiviSpace.x12,
+            inset: _EmailTile._inset + YiviSpace.x12,
           ),
           for (final card in widget.emails) ...[
             _EmailTile(
@@ -175,12 +177,16 @@ class _SecureAppSheetState extends State<_SecureAppSheet> {
   }
 }
 
-/// An e-mail card to pick: its card, the address, and a round check. The
-/// picked one has the Change sheet's outline.
+/// An e-mail card to pick: its card, the address, and a radio. The
+/// picked one has a ring around it.
 class _EmailTile extends StatelessWidget {
   final Credential card;
   final bool selected;
   final VoidCallback onTap;
+
+  /// How far the tile sits in from the group below it; its ring comes out
+  /// a little further than that.
+  static const _inset = 3.0;
 
   const _EmailTile({
     required this.card,
@@ -200,19 +206,11 @@ class _EmailTile extends StatelessWidget {
       excludeSemantics: true,
       container: true,
       onTap: onTap,
-      child: DecoratedBox(
-        // The outline sits outside the tile, 3 pt off it.
-        decoration: ShapeDecoration(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(YiviCorners.card + 3),
-            side: BorderSide(
-              color: selected ? palette.primary : Colors.transparent,
-              width: 2,
-            ),
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(3),
+      child: Padding(
+        padding: const EdgeInsets.all(_inset),
+        child: PickedRing(
+          selected: selected,
+          radius: YiviCorners.cardRadius,
           child: Material(
             color: palette.surface,
             shape: shape,
@@ -253,7 +251,7 @@ class _EmailTile extends StatelessWidget {
                         ],
                       ),
                     ),
-                    _Check(selected: selected),
+                    PickMark(selected: selected),
                   ],
                 ),
               ),
@@ -261,30 +259,6 @@ class _EmailTile extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _Check extends StatelessWidget {
-  final bool selected;
-
-  const _Check({required this.selected});
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 150),
-      width: 24,
-      height: 24,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: selected ? palette.primary : palette.surface,
-        border: selected ? null : Border.all(color: palette.outline, width: 2),
-      ),
-      child: selected
-          ? const Icon(Icons.check_rounded, size: 16, color: Colors.white)
-          : null,
     );
   }
 }

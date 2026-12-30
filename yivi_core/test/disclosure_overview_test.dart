@@ -18,11 +18,13 @@ import "package:yivi_core/src/screens/session/models/disclosure_plan_view.dart";
 import "package:yivi_core/src/screens/session/requestor/party_hero.dart";
 import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
 import "package:yivi_core/src/theme/yivi_palette.dart";
+import "package:yivi_core/src/theme/yivi_tone.dart";
 import "package:yivi_core/src/widgets/bars/action_bar.dart";
 import "package:yivi_core/src/widgets/bars/app_bar.dart";
 import "package:yivi_core/src/widgets/bars/bottom_bar_base.dart";
 import "package:yivi_core/src/widgets/credential_card/attribute_photo.dart";
 import "package:yivi_core/src/widgets/credential_card/card_attribute_list.dart";
+import "package:yivi_core/src/widgets/surfaces/status_chip.dart";
 
 import "disclosure_fixtures.dart";
 import "support/devices.dart";
@@ -214,6 +216,31 @@ void main() {
       expect(spy.changes, [2]);
     });
 
+    testWidgets("the hint: the chevron right behind the text, the whole row "
+        "tappable", (tester) async {
+      // The test font is wide: small enough to stay on one line.
+      tester.platformDispatcher.textScaleFactorTestValue = 0.5;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final spy = await _pump(tester, disclosureSession(hotel(), id: _id));
+      final hint = find.byKey(DisclosureKeys.optionalHint);
+      final text = tester.getRect(
+        find.descendant(of: hint, matching: find.byType(Text)),
+      );
+      final chevron = tester.getRect(
+        find.descendant(
+          of: hint,
+          matching: find.byIcon(Icons.chevron_right_rounded),
+        ),
+      );
+      final row = tester.getRect(hint);
+      expect(text.left - row.left, 10);
+      expect(chevron.left - text.right, closeTo(8, 0.1));
+      expect(row.height, 44);
+      expect(row.right, greaterThan(chevron.right + 20));
+      await tester.tapAt(row.centerRight - const Offset(4, 0));
+      expect(spy.changes, [2]);
+    });
+
     testWidgets("nothing to change (back from the PIN): no hint, and the "
         "pile without Wijzig", (tester) async {
       await _pump(
@@ -241,6 +268,14 @@ void main() {
           matching: find.text("Niet verplicht"),
         ),
         findsOneWidget,
+      );
+      // The app's chip, 12 from the top of the card and 16 from its side.
+      final chip = find.widgetWithText(StatusChip, "Niet verplicht");
+      expect(tester.widget<StatusChip>(chip).tone, YiviTone.info);
+      expect(
+        tester.getTopLeft(chip) -
+            tester.getTopLeft(find.byKey(DisclosureKeys.optionalCard(1))),
+        const Offset(16, 12),
       );
       expect(find.text("Uit twee kaartjes in je app"), findsOneWidget);
       expect(find.byKey(DisclosureKeys.optionalHint), findsNothing);

@@ -19,6 +19,7 @@ import "../../../widgets/sheet/sheet.dart";
 import "../../../widgets/sheet/sheet_layout.dart";
 import "../../../widgets/surfaces/about_row.dart";
 import "../../../widgets/surfaces/icon_square.dart";
+import "../../../widgets/surfaces/inset_group.dart";
 import "../../../widgets/surfaces/list_row.dart";
 import "../../../widgets/surfaces/surface_card.dart";
 import "../../../widgets/text/page_heading.dart";
@@ -556,13 +557,15 @@ class _TrustSemantics extends StatelessWidget {
     _FactCard(facts: facts, warning: risky),
     if (dos.isNotEmpty) ...[
       SectionHeader(doLabel),
-      _Group(children: [for (final d in dos) _DoRow(item: d)]),
+      InsetGroup(
+        dividerIndent: ListRow.iconRowIndent,
+        children: [for (final d in dos) _DoRow(item: d)],
+      ),
     ],
     if (about.isNotEmpty || links.isNotEmpty) ...[
       const SizedBox(height: YiviSpace.x24),
-      _Group(
+      InsetGroup(
         key: const Key("trust_sheet_about"),
-        indent: ListRow.side,
         children: [...about, ...links],
       ),
     ],
@@ -595,46 +598,6 @@ class _Do {
     required this.subtitle,
     this.onTap,
   });
-}
-
-/// A rounded group of rows on a surface card, with lines between them,
-/// [indent] in from the start (where the rows' text starts).
-class _Group extends StatelessWidget {
-  final List<Widget> children;
-  final double indent;
-
-  const _Group({super.key, required this.children, this.indent = 66});
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
-    return DecoratedBox(
-      decoration: SurfaceCard.decoration(context),
-      // A row's press highlight paints here, over the card and within its
-      // corners.
-      child: Material(
-        type: MaterialType.transparency,
-        shape: const RoundedRectangleBorder(
-          borderRadius: YiviCorners.cardRadius,
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          children: [
-            for (final (i, child) in children.indexed) ...[
-              if (i > 0)
-                Divider(
-                  height: 1,
-                  thickness: 1,
-                  indent: indent,
-                  color: palette.divider,
-                ),
-              child,
-            ],
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 /// The two facts in a card: a small check, cross or "i" in the fact's

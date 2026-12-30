@@ -1,3 +1,4 @@
+import "package:flutter/gestures.dart" show kPressTimeout;
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/models/credential.dart";
@@ -13,10 +14,12 @@ import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
 import "package:yivi_core/src/screens/session/requestor/requestor_trust_page.dart";
 import "package:yivi_core/src/theme/yivi_palette.dart";
 import "package:yivi_core/src/widgets/surfaces/corner_badge.dart";
+import "package:yivi_core/src/widgets/surfaces/inset_group.dart";
 import "package:yivi_core/src/widgets/surfaces/party_avatar.dart";
 
 import "support/devices.dart";
 import "support/pump_translated.dart";
+import "support/row_lines.dart";
 import "support/test_app.dart";
 
 TrustedParty _party({
@@ -217,6 +220,13 @@ void main() {
       await tester.tap(row);
       await tester.pumpAndSettle();
       expect(find.byKey(const Key("technical_details_page")), findsOneWidget);
+      // The copy icon in its label's colour.
+      expect(
+        IconTheme.of(
+          tester.element(find.byIcon(Icons.copy_rounded, skipOffstage: false)),
+        ).color,
+        YiviPalette.light.buttonInk,
+      );
 
       await tester.tap(find.byKey(const Key("technical_details_back")));
       await tester.pumpAndSettle();
@@ -408,6 +418,37 @@ void main() {
       expect(find.byKey(const Key("trust_sheet_register")), findsOneWidget);
       expect(find.text("Nobody"), findsOneWidget);
       expect(find.byKey(const Key("trust_sheet_portal")), findsNothing);
+    });
+
+    testWidgets("the lines start at the rows' text and give way beside a "
+        "pressed row", (tester) async {
+      await open(tester, _party(level: "low"));
+      final row = find.byKey(const Key("trust_sheet_dont_share"));
+      final group = find.ancestor(of: row, matching: find.byType(InsetGroup));
+      expect(tester.widget<InsetGroup>(group).dividerIndent, 68);
+      expect(
+        tester.getTopLeft(find.text("Don't share")).dx -
+            tester.getTopLeft(group).dx,
+        68,
+      );
+      expect(lineOpacities(tester, of: group), [1, 1]);
+
+      Future<void> press(Finder row, List<double> lines) async {
+        final gesture = await tester.startGesture(tester.getCenter(row));
+        await tester.pump(kPressTimeout);
+        expect(lineOpacities(tester, of: group), lines);
+        await gesture.cancel();
+        await tester.pumpAndSettle();
+        expect(lineOpacities(tester, of: group), [1, 1]);
+      }
+
+      await press(row, [0, 1]);
+      // Contact only says something: it cannot be pressed.
+      await press(find.byKey(const Key("trust_sheet_contact")), [1, 1]);
+      await press(find.byKey(const Key("trust_sheet_register")), [1, 0]);
+
+      final about = find.byKey(const Key("trust_sheet_about"));
+      expect(tester.widget<InsetGroup>(about).dividerIndent, 16);
     });
 
     testWidgets("from the activity (past): no decide and no Don't share", (

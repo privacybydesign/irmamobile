@@ -158,7 +158,7 @@ class _TechnicalDetails extends StatelessWidget {
             style: PillStyle.outlined,
             expand: false,
             size: PillSize.regular,
-            leading: Icon(Icons.copy_rounded, size: 18, color: palette.text),
+            leading: const Icon(Icons.copy_rounded, size: 18),
             onPressed: () {
               Clipboard.setData(
                 ClipboardData(text: technicalDetailsText(groups)),

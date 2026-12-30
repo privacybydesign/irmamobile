@@ -8,6 +8,7 @@ import "../../../util/i18n.dart";
 import "../../../widgets/flight/flight.dart";
 import "../../../widgets/sheet/sheet.dart";
 import "../../../widgets/sheet/sheet_heading.dart";
+import "link_text.dart";
 import "signature_message_text.dart";
 
 /// The message to sign as a quote: a white card, the text in Georgia 17/27
@@ -162,7 +163,6 @@ class _ReadAll extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
     return Semantics(
       button: true,
       child: GestureDetector(
@@ -171,19 +171,7 @@ class _ReadAll extends StatelessWidget {
         onTap: onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: YiviSpace.minTap),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: YiviSpace.x2,
-            children: [
-              Text(
-                context.tr("signature.read_all"),
-                style: palette
-                    .body(15, weight: FontWeight.w600)
-                    .copyWith(color: palette.link),
-              ),
-              Icon(Icons.chevron_right_rounded, size: 16, color: palette.link),
-            ],
-          ),
+          child: LinkText(context.tr("signature.read_all")),
         ),
       ),
     );

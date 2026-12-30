@@ -404,6 +404,19 @@ void main() {
     });
   });
 
+  test("matchesCredentialSearch finds what searchCredentials finds", () {
+    final entry = _entry("paspoort", "gemeente");
+    for (final query in ["pasport", "PASP", "poort", "gemente", "rijbewijs"]) {
+      expect(
+        matchesCredentialSearch(entry, query),
+        searchCredentials([entry], query).isNotEmpty,
+        reason: query,
+      );
+    }
+    expect(matchesCredentialSearch(entry, "pasport"), isTrue);
+    expect(matchesCredentialSearch(entry, "rijbewijs"), isFalse);
+  });
+
   group("searchCredentials — more edge cases", () {
     test("single-character query matches via token prefix", () {
       final results = searchCredentials([

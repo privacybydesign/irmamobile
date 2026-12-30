@@ -155,8 +155,8 @@ class _WalletDetailScaffoldState extends State<WalletDetailScaffold>
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final velocity = (rtl ? -1 : 1) * d.velocity.pixelsPerSecond.dx;
     final width = MediaQuery.sizeOf(context).width;
-    // As a page's back swipe: past a third of the way, or flicked.
-    if (BackSwipe.goesBack(velocity, farEnough: _swipe.value > width / 3)) {
+    // As a page's back swipe: past half way, or flung.
+    if (BackSwipe.goesBack(velocity / width, gone: _swipe.value / width)) {
       // The card goes back from where the page was swiped to.
       _close();
     } else {

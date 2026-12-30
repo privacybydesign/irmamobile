@@ -9,6 +9,7 @@ import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/credential_card/card_attribute_list.dart";
+import "../../../widgets/surfaces/pick_mark.dart";
 import "../../../widgets/surfaces/surface_card.dart";
 import "../layout/session_layout.dart";
 import "../models/disclosure_plan_view.dart";
@@ -380,7 +381,7 @@ class PickRow extends StatelessWidget {
           if (radio)
             Padding(
               padding: EdgeInsets.only(top: centred ? 0 : 2),
-              child: _Radio(selected: selected, tick: multiple),
+              child: PickMark(selected: selected, tick: multiple),
             ),
         ],
       ),
@@ -404,44 +405,6 @@ class PickRow extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: row,
-        ),
-      ),
-    );
-  }
-}
-
-class _Radio extends StatelessWidget {
-  final bool selected;
-  final bool tick;
-  const _Radio({required this.selected, required this.tick});
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
-    if (tick) {
-      return Container(
-        width: 22,
-        height: 22,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: selected ? palette.link : null,
-          border: selected
-              ? null
-              : Border.all(color: palette.faint, width: 1.5),
-        ),
-        child: selected
-            ? Icon(Icons.check_rounded, size: 15, color: palette.onLink)
-            : null,
-      );
-    }
-    return Container(
-      width: 22,
-      height: 22,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: selected ? palette.link : palette.faint,
-          width: selected ? 6.5 : 1.5,
         ),
       ),
     );

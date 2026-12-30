@@ -208,7 +208,7 @@ class ManualEntryLayout extends StatelessWidget {
   }
 }
 
-/// A manual entry field: the label above a 52 pt rounded input.
+/// A manual entry field: the label above a rounded input.
 class DocumentField extends StatelessWidget {
   const DocumentField({required this.label, required this.field, super.key});
 
@@ -228,30 +228,29 @@ class DocumentField extends StatelessWidget {
   }
 }
 
-/// The input look of the manual entry boards: 52 pt high, radius 16, a
-/// 1.5 pt outline that turns link blue on focus and red with an error.
+/// The input look of the manual entry boards: that of every text field
+/// ([pillInputDecoration]), tighter in a sheet held sideways.
 InputDecoration documentFieldDecoration(
   BuildContext context, {
   required String hint,
   Widget? suffixIcon,
 }) {
   final palette = YiviPalette.of(context);
-  return pillInputDecoration(context, hint: hint, radius: 16).copyWith(
+  final split = useSheetColumns(context);
+  final decoration = pillInputDecoration(context, hint: hint).copyWith(
     isDense: true,
-    hintStyle: palette
-        .body(useSheetColumns(context) ? 14 : 16)
-        .copyWith(color: palette.secondaryText),
-    // In a sheet held sideways two fields share a row: a little tighter, so
-    // "YYYY-MM-DD" fits.
-    contentPadding: EdgeInsets.symmetric(
-      horizontal: useSheetColumns(context) ? 12 : 16,
-      vertical: 15,
-    ),
     suffixIcon: suffixIcon,
     suffixIconConstraints: BoxConstraints(
       minHeight: 48,
-      minWidth: useSheetColumns(context) ? 40 : 48,
+      minWidth: split ? 40 : 48,
     ),
+  );
+  if (!split) return decoration;
+  // In a sheet held sideways two fields share a row: a little tighter, so
+  // "YYYY-MM-DD" fits.
+  return decoration.copyWith(
+    hintStyle: palette.body(14).copyWith(color: palette.secondaryText),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 15),
   );
 }
 

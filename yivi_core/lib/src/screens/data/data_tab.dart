@@ -39,6 +39,7 @@ import "../../widgets/input/search_input.dart";
 import "../../widgets/layout/tab_layout.dart";
 import "../../widgets/surfaces/band.dart";
 import "../../widgets/surfaces/menu.dart";
+import "../../widgets/surfaces/picked_ring.dart";
 import "../../widgets/surfaces/row_highlight.dart";
 import "../../widgets/surfaces/status_chip.dart";
 import "../../widgets/text/search_mark.dart";

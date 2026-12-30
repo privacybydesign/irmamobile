@@ -153,7 +153,6 @@ class _ErrorDetailsSheetState extends State<_ErrorDetailsSheet> {
           leading: Icon(
             _copied ? Icons.check_rounded : Icons.copy_rounded,
             size: 18,
-            color: palette.isDark ? palette.text : palette.buttonInk,
           ),
           label: context.tr(_copied ? "error.copied" : "error.copy"),
           onPressed: _copy,

@@ -11,9 +11,8 @@ import "../../../util/adaptive_layout.dart";
 import "../../../util/date_formatter.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
-import "../../../widgets/surfaces/avatar.dart";
-import "../../../widgets/surfaces/base64_image.dart";
 import "../../../widgets/surfaces/corner_badge.dart";
+import "../../../widgets/surfaces/party_avatar.dart";
 import "../../../widgets/surfaces/party_list_row.dart";
 import "../../../widgets/surfaces/party_row.dart";
 import "../../activity/widgets/activity_card.dart" show activityRowTimestamp;
@@ -79,20 +78,16 @@ class NotificationCard extends ConsumerWidget {
         ),
       );
     } else {
-      // The card is gone: its issuer's logo stands where it would.
+      // The card is gone: its issuer's logo stands where it would, as a
+      // party's in the Activity tab.
       picture = SizedBox(
         width: pictureWidth,
         child: Center(
-          child: Avatar(
+          child: PartyAvatar(
+            name: notification.issuerName,
+            image: notification.logoImage,
             size: PartyRow.logoSize,
-            initials: "i",
-            logoImage: notification.logoImage == null
-                ? null
-                : Base64Image(
-                    base64: notification.logoImage!.base64,
-                    mimeType: notification.logoImage!.mimeType,
-                    fit: BoxFit.cover,
-                  ),
+            pale: true,
           ),
         ),
       );

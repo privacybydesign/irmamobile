@@ -27,13 +27,11 @@ class FieldLabel extends StatelessWidget {
   );
 }
 
-/// The outline of a pill text field in [color]: 1.5 wide, corners of
-/// [radius].
-OutlineInputBorder pillFieldBorder(Color color, {double radius = 18}) =>
-    OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(radius)),
-      borderSide: BorderSide(color: color, width: 1.5),
-    );
+/// The outline of a pill text field in [color]: 1.5 wide, corners of 18.
+OutlineInputBorder pillFieldBorder(Color color) => OutlineInputBorder(
+  borderRadius: const BorderRadius.all(Radius.circular(18)),
+  borderSide: BorderSide(color: color, width: 1.5),
+);
 
 /// A text field: a label above it, a rounded field on the surface colour,
 /// and an outline that turns link blue on focus.
@@ -143,12 +141,8 @@ class FieldError extends StatelessWidget {
 
 /// The look of [PillTextField] for a [TextFormField] that keeps its own
 /// validator: a rounded field on the surface colour, link blue on focus,
-/// red with an error, corners of [radius].
-InputDecoration pillInputDecoration(
-  BuildContext context, {
-  String? hint,
-  double radius = 18,
-}) {
+/// red with an error.
+InputDecoration pillInputDecoration(BuildContext context, {String? hint}) {
   final palette = YiviPalette.of(context);
   return InputDecoration(
     filled: true,
@@ -156,10 +150,10 @@ InputDecoration pillInputDecoration(
     hintText: hint,
     hintStyle: palette.rowTitle.copyWith(color: palette.secondaryText),
     contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 17),
-    enabledBorder: pillFieldBorder(palette.outline, radius: radius),
-    focusedBorder: pillFieldBorder(palette.link, radius: radius),
-    errorBorder: pillFieldBorder(palette.danger, radius: radius),
-    focusedErrorBorder: pillFieldBorder(palette.danger, radius: radius),
+    enabledBorder: pillFieldBorder(palette.outline),
+    focusedBorder: pillFieldBorder(palette.link),
+    errorBorder: pillFieldBorder(palette.danger),
+    focusedErrorBorder: pillFieldBorder(palette.danger),
     errorStyle: palette
         .body(14, weight: FontWeight.w600)
         .copyWith(color: palette.danger),

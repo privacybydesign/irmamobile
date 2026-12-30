@@ -77,78 +77,61 @@ class CredentialAboutCard extends StatelessWidget {
     final issued = credential.issuedAt;
     final shares = sharesLeft;
     final (validityLabel, validity) = _validity(context);
-    final rows = <Widget>[
-      AboutRow(
-        key: const Key("credential_detail_validity"),
-        valueKey: const Key("credential_detail_validity_value"),
-        label: validityLabel,
-        value: validity,
-      ),
-      if (issued != null)
+    return InsetGroup(
+      children: [
         AboutRow(
-          key: const Key("credential_detail_added"),
-          label: context.tr("wallet.detail.rows.added_on"),
-          value: _shortDate(context, issued),
+          key: const Key("credential_detail_validity"),
+          valueKey: const Key("credential_detail_validity_value"),
+          label: validityLabel,
+          value: validity,
         ),
-      if (shares != null)
-        AboutRow(
-          valueKey: const Key("credential_detail_shares"),
-          label: context.tr("wallet.detail.rows.to_share"),
-          value: context.plural("wallet.detail.rows.left", shares),
-          info: IconButton(
-            key: const Key("credential_detail_share_info"),
-            tooltip: context.tr("wallet.detail.share_info"),
-            constraints: const BoxConstraints.tightFor(
-              width: YiviSpace.minTap,
-              height: YiviSpace.minTap,
-            ),
-            icon: Icon(
-              Icons.info_outline_rounded,
-              size: 22,
-              color: palette.link,
-            ),
-            onPressed: () => _showShareSheet(context, credential),
+        if (issued != null)
+          AboutRow(
+            key: const Key("credential_detail_added"),
+            label: context.tr("wallet.detail.rows.added_on"),
+            value: _shortDate(context, issued),
           ),
-        ),
-      ListRow(
-        key: const Key("credential_detail_technical"),
-        dense: true,
-        title: context.tr("wallet.detail.technical_details"),
-        // Open beside the card's details.
-        selected:
-            ColumnStack.maybeOf(context)?.isOpen(_technicalSource) ?? false,
-        onTap: () => openSubpage(
-          context,
-          source: _technicalSource,
-          column: (_) =>
-              _TechnicalDetailsPage(credential: credential, inColumn: true),
-          push: (handoff) => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) =>
-                  handoff(_TechnicalDetailsPage(credential: credential)),
-            ),
-          ),
-        ),
-      ),
-    ];
-    return SurfaceCard(
-      clipBehavior: Clip.antiAlias,
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, row) in rows.indexed) ...[
-            if (i > 0)
-              Divider(
-                height: 1,
-                thickness: 1,
-                indent: YiviSpace.x16,
-                color: palette.divider,
+        if (shares != null)
+          AboutRow(
+            valueKey: const Key("credential_detail_shares"),
+            label: context.tr("wallet.detail.rows.to_share"),
+            value: context.plural("wallet.detail.rows.left", shares),
+            info: IconButton(
+              key: const Key("credential_detail_share_info"),
+              tooltip: context.tr("wallet.detail.share_info"),
+              constraints: const BoxConstraints.tightFor(
+                width: YiviSpace.minTap,
+                height: YiviSpace.minTap,
               ),
-            row,
-          ],
-        ],
-      ),
+              icon: Icon(
+                Icons.info_outline_rounded,
+                size: 22,
+                color: palette.link,
+              ),
+              onPressed: () => _showShareSheet(context, credential),
+            ),
+          ),
+        ListRow(
+          key: const Key("credential_detail_technical"),
+          dense: true,
+          title: context.tr("wallet.detail.technical_details"),
+          // Open beside the card's details.
+          selected:
+              ColumnStack.maybeOf(context)?.isOpen(_technicalSource) ?? false,
+          onTap: () => openSubpage(
+            context,
+            source: _technicalSource,
+            column: (_) =>
+                _TechnicalDetailsPage(credential: credential, inColumn: true),
+            push: (handoff) => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    handoff(_TechnicalDetailsPage(credential: credential)),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

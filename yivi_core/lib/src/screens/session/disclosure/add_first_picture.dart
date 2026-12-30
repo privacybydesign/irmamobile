@@ -122,7 +122,7 @@ class _AddPicture extends StatelessWidget {
             SizedBox(height: fanned ? 26 : 14),
             _Caption(words.title),
             if (sub != null && sub.isNotEmpty) _PictureSub(sub, words.tone),
-            for (final a in words.asked) Center(child: _AskedTagChip(text: a)),
+            for (final a in words.asked) Center(child: _askedTag(a)),
           ],
         ),
       ),

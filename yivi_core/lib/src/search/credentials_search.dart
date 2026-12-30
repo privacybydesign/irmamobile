@@ -63,6 +63,11 @@ List<SearchEntry> searchCredentials(
       .toList(growable: false);
 }
 
+/// Whether [query] finds [candidate], by the same rule as
+/// [searchCredentials], typos included: for a list that keeps its own order.
+bool matchesCredentialSearch(SearchEntry candidate, String query) =>
+    _scoreSearchEntry(candidate, normaliseForSearch(query)) >= _relevanceFloor;
+
 /// Score [entry] against [query] (already normalised). Combines the card's
 /// name and the issuer's name ([_nameWeight], [_issuerWeight]).
 double _scoreSearchEntry(SearchEntry entry, String query) {

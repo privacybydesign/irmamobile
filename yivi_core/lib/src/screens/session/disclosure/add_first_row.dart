@@ -119,7 +119,7 @@ class _AddRow extends StatelessWidget {
                         13,
                       ).copyWith(height: 18 / 13),
                     ),
-                  for (final a in words.asked) _AskedTagChip(text: a),
+                  for (final a in words.asked) _askedTag(a),
                 ],
               ),
             ),

@@ -4,7 +4,6 @@ import "package:vcmrtd/vcmrtd.dart";
 
 import "../../../providers/ocr_processor_provider.dart";
 import "../../../theme/back_swipe_transitions.dart";
-import "../../../theme/yivi_palette.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/sheet/sheet.dart";
 import "../../../widgets/sheet/sheet_actions.dart";
@@ -130,7 +129,7 @@ class _DocumentSheetStepState extends ConsumerState<DocumentSheetStep>
     _stageSwipe = null;
     if (stage != null) {
       // As the pages: back when flung right, or let go past half.
-      if (BackSwipe.goesBack(velocity, farEnough: stage > 0.5)) _back();
+      if (BackSwipe.goesBack(velocity, gone: stage)) _back();
       return;
     }
     _swiping?.dragEnd(velocity);
@@ -256,36 +255,30 @@ class _ScreenPage extends Page<void> {
 }
 
 /// A document screen in the sheet: it slides in from the right over the
-/// one before, which moves a third of the way left, as the sheet's own pages
-/// do. While it moves it has the sheet's colour behind it; once in, the
-/// sheet's glass shows through.
+/// one before, exactly as the sheet's own pages do ([SheetInnerSlide]).
 class _SheetScreenRoute<T> extends PageRoute<T> {
   _SheetScreenRoute(_ScreenPage page) : super(settings: page);
 
   _ScreenPage get _page => settings as _ScreenPage;
 
+  BackSwipe? _swipe;
+
   /// A back swipe takes this screen away, following the finger
-  /// ([SheetInnerSwipe]).
-  void dragStart() => navigator?.didStartUserGesture();
+  /// ([SheetInnerSwipe]), and lands as the sheet's own pages.
+  void dragStart() => _swipe = BackSwipe.start(this);
 
-  void dragUpdate(double delta) =>
-      controller?.value = (controller!.value - delta).clamp(0, 1);
+  void dragUpdate(double delta) => _swipe?.drag(delta);
 
-  /// As the sheet's own pages: back when flung right, or let go past half.
   void dragEnd(double velocity) {
-    final controller = this.controller!;
-    final back = BackSwipe.goesBack(
-      velocity,
-      farEnough: controller.value < 0.5,
-    );
-    if (back) {
-      navigator?.pop();
-    } else {
-      controller.forward();
-    }
-    if (navigator case final navigator?) {
-      BackSwipe.release(navigator, controller);
-    }
+    _swipe?.end(velocity);
+    _swipe = null;
+  }
+
+  @override
+  void dispose() {
+    _swipe?.abandon();
+    _swipe = null;
+    super.dispose();
   }
 
   @override
@@ -298,7 +291,7 @@ class _SheetScreenRoute<T> extends PageRoute<T> {
   bool get maintainState => true;
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 340);
+  Duration get transitionDuration => SheetPages.slideDuration;
 
   @override
   Widget buildPage(
@@ -313,59 +306,12 @@ class _SheetScreenRoute<T> extends PageRoute<T> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) {
-    // Under a finger the screens follow it, without a curve.
-    final swiped = BackSwipe.linear(navigator);
-    final Animation<double> curve = swiped
-        ? animation
-        : CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-            reverseCurve: Curves.easeInOutCubic,
-          );
-    if (MediaQuery.disableAnimationsOf(context)) {
-      return FadeTransition(opacity: curve, child: child);
-    }
-    final Animation<double> behind = swiped
-        ? secondaryAnimation
-        : CurvedAnimation(
-            parent: secondaryAnimation,
-            curve: Curves.easeOutCubic,
-            reverseCurve: Curves.easeInOutCubic,
-          );
-    return SlideTransition(
-      position: Tween(
-        begin: Offset.zero,
-        end: const Offset(-0.3, 0),
-      ).animate(behind),
-      child: SlideTransition(
-        position: Tween(
-          begin: const Offset(1, 0),
-          end: Offset.zero,
-        ).animate(curve),
-        child: AnimatedBuilder(
-          animation: animation,
-          child: child,
-          builder: (context, child) {
-            final moving = animation.value < 1;
-            return DecoratedBox(
-              decoration: BoxDecoration(
-                color: moving
-                    ? YiviPalette.of(context).sheet
-                    : const Color(0x00000000),
-                boxShadow: moving
-                    ? const [
-                        BoxShadow(color: Color(0x1F000000), blurRadius: 16),
-                      ]
-                    : null,
-              ),
-              child: child,
-            );
-          },
-        ),
-      ),
-    );
-  }
+  ) => SheetInnerSlide(
+    route: this,
+    animation: animation,
+    secondary: secondaryAnimation,
+    child: child,
+  );
 }
 
 /// Calls [onPush] when a screen comes over another one (not the first,

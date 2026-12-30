@@ -562,22 +562,11 @@ class _GridView extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   CardSlotPicture(
-                    // The card open in the detail pane: a red border
-                    // around the card.
-                    child: DecoratedBox(
-                      position: DecorationPosition.foreground,
-                      decoration: ShapeDecoration(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: CredentialCardArt.radiusFor(cardWidth),
-                          side: BorderSide(
-                            width: 2,
-                            strokeAlign: BorderSide.strokeAlignOutside,
-                            color: c.hash == openHash
-                                ? palette.primary
-                                : Colors.transparent,
-                          ),
-                        ),
-                      ),
+                    // The card open in the detail pane has a ring, in the
+                    // gap between the cards.
+                    child: PickedRing(
+                      selected: c.hash == openHash,
+                      radius: CredentialCardArt.radiusFor(cardWidth),
                       child: CredentialCardArt(
                         credential: c,
                         width: cardWidth,

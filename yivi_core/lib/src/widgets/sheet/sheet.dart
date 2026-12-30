@@ -261,8 +261,8 @@ abstract interface class SheetInnerSwipe {
   /// [delta]: the part of the page's width the finger moved, to the right.
   void update(double delta);
 
-  /// [velocity]: the finger's speed when let go, in points per second, to
-  /// the right.
+  /// [velocity]: the finger's speed when let go, in page widths per second,
+  /// to the right.
   void end(double velocity);
 }
 

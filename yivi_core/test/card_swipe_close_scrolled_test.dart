@@ -53,9 +53,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(transition.cardKey.currentContext, isNull);
 
-    // Swiped to the right past a third, and let go.
+    // Swiped to the right past half, and let go.
     final swipe = await tester.startGesture(const Offset(100, 400));
-    for (var i = 0; i < 10; i++) {
+    for (var i = 0; i < 13; i++) {
       await swipe.moveBy(const Offset(20, 0));
       await tester.pump(const Duration(milliseconds: 16));
     }
@@ -63,12 +63,51 @@ void main() {
     await tester.pump();
     expect(transition.phase, TransitionPhase.closing);
 
-    // Aside with the page (swiped ~200 to the right), and smaller.
+    // Aside with the page (swiped ~240 to the right), and smaller.
     final drawn = transition.detailsCard;
     expect(drawn.left - target.left, greaterThan(150));
     expect(drawn.width, lessThan(target.width));
 
     await tester.pumpAndSettle();
     expect(host.current, isNull);
+  });
+
+  testWidgets("let go before half way the card stays open, past it or flung a "
+      "screen width a second it closes", (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(400, 800);
+    addTearDown(tester.view.reset);
+    final host = CardDetailsHost();
+    await tester.pumpWidget(testApp(host.build()));
+    await tester.pumpAndSettle();
+
+    /// Whether the card is still open after a swipe of [dx] at [speed]
+    /// points a second.
+    Future<bool> staysOpen(double dx, double speed) async {
+      if (host.current == null) {
+        host.open(
+          "detail",
+          details: (context, transition) => WalletDetailScaffold(
+            transition: transition,
+            closeKey: const Key("detail_close"),
+            builder: (context, physics) =>
+                ListView(physics: physics, children: const [Text("row")]),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+      await tester.timedDragFrom(
+        const Offset(50, 400),
+        Offset(dx, 0),
+        Duration(milliseconds: (dx / speed * 1000).round()),
+      );
+      await tester.pumpAndSettle();
+      return host.current != null;
+    }
+
+    expect(await staysOpen(180, 200), isTrue);
+    expect(await staysOpen(260, 200), isFalse);
+    expect(await staysOpen(100, 350), isTrue);
+    expect(await staysOpen(100, 450), isFalse);
   });
 }

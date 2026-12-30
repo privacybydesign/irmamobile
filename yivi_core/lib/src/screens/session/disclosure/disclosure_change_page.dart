@@ -14,7 +14,6 @@ import "../../../theme/yivi_space.dart";
 import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
 import "../../../util/string.dart";
-import "../../../util/text_fit.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/credential_card/card_tile.dart";
 import "../../../widgets/credential_card/credential_type_thumbnail.dart";
@@ -28,6 +27,7 @@ import "choice_page.dart";
 import "disclosure_keys.dart";
 import "disclosure_value_list.dart";
 import "disclosure_words.dart";
+import "link_text.dart";
 
 /// What the change page asks of the flow: the choice pages it opens and
 /// adding.
@@ -611,9 +611,6 @@ class ChangeLinkRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final style = palette
-        .body(15, weight: FontWeight.w600)
-        .copyWith(color: palette.link);
     return Semantics(
       button: true,
       label: label,
@@ -639,27 +636,12 @@ class ChangeLinkRow extends StatelessWidget {
                   child: Icon(icon, size: 14, color: palette.link),
                 ),
               Flexible(
-                child: shortLabel == null
-                    ? Text(label, style: style)
-                    : LayoutBuilder(
-                        builder: (context, constraints) => Text(
-                          labelThatFits(
-                            context,
-                            full: label,
-                            short: shortLabel,
-                            style: style,
-                            width: constraints.maxWidth,
-                          ),
-                          style: style,
-                        ),
-                      ),
-              ),
-              if (chevron)
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 18,
-                  color: palette.link,
+                child: LinkText(
+                  label,
+                  shortLabel: shortLabel,
+                  chevron: chevron,
                 ),
+              ),
             ],
           ),
         ),

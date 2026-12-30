@@ -8,6 +8,8 @@ import "package:yivi_core/src/screens/notifications/widgets/no_notifications.dar
 import "package:yivi_core/src/screens/notifications/widgets/notification_card.dart";
 import "package:yivi_core/src/widgets/bars/title_scroll_edge.dart";
 import "package:yivi_core/src/widgets/feedback/spinner.dart";
+import "package:yivi_core/src/widgets/surfaces/party_avatar.dart";
+import "package:yivi_core/src/widgets/surfaces/party_row.dart";
 
 import "helpers/credential_factory.dart";
 import "support/onboarding_v2_harness.dart";
@@ -131,6 +133,38 @@ void main() {
     final edge = tester.getRect(find.byType(TitleScrollEdge));
     // The list column: 400 wide sideways.
     expect(edge.width, 400);
+  });
+
+  testWidgets("a card that is gone: its issuer's pale avatar, with the "
+      "issuer's initial", (tester) async {
+    final gone = _revoked("gone");
+    bridge.deliver(CredentialsEvent(credentials: const []));
+    bridge.deliver(
+      NotificationsEvent(
+        notifications: [testNotification(gone, kind: NotificationKind.revoked)],
+      ),
+    );
+    await pumpHome(tester, repo: repo, home: NotificationsTab());
+    for (var i = 0; i < 20; i++) {
+      await settle(tester);
+      if (find.byType(NotificationCard).evaluate().isNotEmpty) break;
+    }
+    final finder = find.descendant(
+      of: find.byType(NotificationCard),
+      matching: find.byType(PartyAvatar),
+    );
+    final avatar = tester.widget<PartyAvatar>(finder);
+    expect(avatar.name, gone.issuer.name);
+    expect(avatar.image, gone.image);
+    expect(avatar.pale, isTrue);
+    expect(tester.getSize(finder), const Size.square(PartyRow.logoSize));
+    expect(
+      find.descendant(
+        of: finder,
+        matching: find.text(gone.issuer.name[0].toUpperCase()),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets("without notifications the tab has no title", (tester) async {

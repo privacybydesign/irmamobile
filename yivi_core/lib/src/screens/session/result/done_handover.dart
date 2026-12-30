@@ -102,7 +102,6 @@ class _Handover extends StatefulWidget {
   /// small cards.
   static const _settles = 520;
   static const _ring = 650;
-  static const _check = 360;
   static const _miniAt = 420;
   static const _miniGap = 80;
   static const _mini = 420;
@@ -221,7 +220,7 @@ class _HandoverState extends State<_Handover>
           final check = _through(
             ms,
             _lastIn + _Handover._checkAt,
-            _Handover._check,
+            ReceivedCheckPop.duration.inMilliseconds,
           );
           return Stack(
             clipBehavior: Clip.none,
@@ -297,7 +296,7 @@ class _HandoverState extends State<_Handover>
                         right: -6,
                         bottom: -6,
                         child: Transform.scale(
-                          scale: _pop(check),
+                          scale: ReceivedCheckPop.scaleAt(check),
                           child: const ReceivedCheck(
                             key: Key("share_done_check"),
                             size: 44,
@@ -448,11 +447,5 @@ class _HandoverState extends State<_Handover>
         ),
       ),
     );
-  }
-
-  /// The check's pop: past its size and back.
-  static double _pop(double t) {
-    final eased = Curves.easeOut.transform(t);
-    return eased < 0.7 ? 1.1 * eased / 0.7 : 1.1 - 0.1 * (eased - 0.7) / 0.3;
   }
 }

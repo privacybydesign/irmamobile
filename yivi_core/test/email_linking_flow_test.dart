@@ -36,6 +36,8 @@ import "package:yivi_core/src/screens/add_data/secure_app.dart";
 import "package:yivi_core/src/screens/session/session_screen.dart";
 import "package:yivi_core/src/theme/theme.dart";
 import "package:yivi_core/src/widgets/layout/legacy_material_bridge.dart";
+import "package:yivi_core/src/widgets/surfaces/pick_mark.dart";
+import "package:yivi_core/src/widgets/surfaces/picked_ring.dart";
 
 import "support/ids.dart";
 import "support/onboarding_v2_harness.dart";
@@ -761,10 +763,30 @@ void main() {
       Matcher picked(bool selected) => isSemantics(isSelected: selected);
       SemanticsNode card(String hash) =>
           tester.getSemantics(find.byKey(Key("secure_app_card_$hash")));
+      // The picked one has the ring and its radio is on; nothing moves.
+      bool marked(String hash) {
+        final tile = find.byKey(Key("secure_app_card_$hash"));
+        final ring = tester.widget<PickedRing>(
+          find.ancestor(of: tile, matching: find.byType(PickedRing)),
+        );
+        final mark = tester.widget<PickMark>(
+          find.descendant(of: tile, matching: find.byType(PickMark)),
+        );
+        expect(mark.tick, isFalse);
+        expect(mark.selected, ring.selected);
+        return ring.selected;
+      }
+
+      Rect place(String hash) =>
+          tester.getRect(find.byKey(Key("secure_app_card_$hash")));
+      expect((marked("h1"), marked("h2")), (true, false));
+      final before = (place("h1"), place("h2"));
       await tester.tap(find.byKey(const Key("secure_app_card_h2")));
       await tester.pump();
       expect(card("h2"), picked(true));
       expect(card("h1"), picked(false));
+      expect((marked("h1"), marked("h2")), (false, true));
+      expect((place("h1"), place("h2")), before);
 
       await tester.tap(find.byKey(const Key("secure_app_another")));
       await settle(tester);

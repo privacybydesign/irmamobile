@@ -122,28 +122,12 @@ TextStyle _subStyle(YiviPalette palette, _Tone tone, double size) => palette
 
 enum _Tone { plain, ok, bad }
 
-/// The blue tag of what is asked of a value.
-class _AskedTagChip extends StatelessWidget {
-  final String text;
-  const _AskedTagChip({required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
-    return Container(
-      key: const Key("add_step_asked"),
-      margin: const EdgeInsets.only(top: YiviSpace.x4),
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-      decoration: BoxDecoration(
-        color: palette.infoSurface,
-        borderRadius: YiviCorners.chipRadius,
-      ),
-      child: Text(
-        text,
-        style: palette
-            .body(12.5, weight: FontWeight.w600)
-            .copyWith(height: 18 / 12.5, color: palette.link),
-      ),
-    );
-  }
-}
+/// The blue tag of what is asked of a value, a little under the line above.
+Widget _askedTag(String text) => Padding(
+  padding: const EdgeInsets.only(top: YiviSpace.x4),
+  child: ValueTag(
+    key: const Key("add_step_asked"),
+    text: text,
+    tone: ValueTagTone.asked,
+  ),
+);

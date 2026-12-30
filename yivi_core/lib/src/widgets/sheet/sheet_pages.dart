@@ -400,7 +400,7 @@ class _SheetPageHostState extends State<_SheetPageHost> {
   void _dragEnd(double velocity, double width) {
     if (_innerDrag case final inner?) {
       _innerDrag = null;
-      return inner.end(velocity);
+      return inner.end(velocity / width);
     }
     _swipe?.end(velocity / width);
     _swipe = null;
@@ -582,27 +582,13 @@ class _SheetPageRole extends InheritedWidget {
   /// [child] where this page is: the content slides over, the top page in
   /// from the right as the one under it goes out to the left, side by side
   /// (or, with reduced motion, the one fades into the other).
-  Widget slide(Widget child) {
-    if (reduce) {
-      return FadeTransition(
-        opacity: top ? animation : ReverseAnimation(animation),
-        child: child,
-      );
-    }
-    // Always the same widgets, whatever the page is doing: only their
-    // colour changes. A wrapper that came and went (the sheet's colour while
-    // sliding in) would rebuild the page from scratch at the end of every
-    // slide, restarting what it animates (the card on "Success" dropping in
-    // twice) and losing its scroll.
-    return _Slide(
-      animation: animation,
-      from: top ? 1 : 0,
-      to: top ? 0 : -SheetPages.underShift,
-      // The top page covers the one under it, which only moves part of
-      // the way: it has the sheet's own colour.
-      child: _SheetColoured(coloured: top && moving, child: child),
-    );
-  }
+  Widget slide(Widget child) => _slidePage(
+    animation: animation,
+    top: top,
+    moving: moving,
+    reduce: reduce,
+    child: child,
+  );
 
   /// How far [slide] has moved this page, as a fraction of [width].
   double get slidOffset {
@@ -626,6 +612,76 @@ class _SheetPageRole extends InheritedWidget {
       reduce != old.reduce ||
       width != old.width ||
       otherKey != old.otherKey;
+}
+
+/// [child] in the slide of two pages: on [top] it comes in from the right,
+/// under it goes part of the way left. With [reduce] it fades instead.
+Widget _slidePage({
+  required Animation<double> animation,
+  required bool top,
+  required bool moving,
+  required bool reduce,
+  required Widget child,
+}) {
+  if (reduce) {
+    return FadeTransition(
+      opacity: top ? animation : ReverseAnimation(animation),
+      child: child,
+    );
+  }
+  // Always the same widgets, whatever the page is doing: only their
+  // colour changes. A wrapper that came and went (the sheet's colour while
+  // sliding in) would rebuild the page from scratch at the end of every
+  // slide, restarting what it animates (the card on "Success" dropping in
+  // twice) and losing its scroll.
+  return _Slide(
+    animation: animation,
+    from: top ? 1 : 0,
+    to: top ? 0 : -SheetPages.underShift,
+    // The top page covers the one under it, which only moves part of
+    // the way: it has the sheet's own colour.
+    child: _SheetColoured(coloured: top && moving, child: child),
+  );
+}
+
+/// The slide of [SheetPages] for a screen of a page with a navigator of its
+/// own (adding a document): the transition of that screen's [route].
+class SheetInnerSlide extends StatelessWidget {
+  final PageRoute<dynamic> route;
+
+  /// The screen coming in or going out, and one coming in over it or going
+  /// out.
+  final Animation<double> animation;
+  final Animation<double> secondary;
+  final Widget child;
+
+  const SheetInnerSlide({
+    super.key,
+    required this.route,
+    required this.animation,
+    required this.secondary,
+    required this.child,
+  });
+
+  bool _linear() => BackSwipe.linear(route.navigator);
+
+  @override
+  Widget build(BuildContext context) {
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    return _slidePage(
+      animation: _SheetCurve(secondary, under: true, linear: _linear),
+      top: false,
+      moving: secondary.value > 0,
+      reduce: reduce,
+      child: _slidePage(
+        animation: _SheetCurve(animation, under: false, linear: _linear),
+        top: true,
+        moving: animation.value < 1,
+        reduce: reduce,
+        child: child,
+      ),
+    );
+  }
 }
 
 /// What a [SheetPage] has in its bar: its buttons by spot (see

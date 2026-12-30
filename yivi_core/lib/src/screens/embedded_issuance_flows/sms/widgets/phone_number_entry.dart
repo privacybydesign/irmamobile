@@ -238,9 +238,7 @@ class PhoneNumberEntryState extends State<PhoneNumberEntry> {
         onSubmitted: (_) => widget.onSubmitted(),
         autofillHints: const [AutofillHints.telephoneNumberNational],
         textDirection: TextDirection.ltr,
-        style: palette
-            .body(16, weight: FontWeight.w600)
-            .copyWith(color: palette.text, letterSpacing: 0.4),
+        style: contactFieldText(context),
         cursorColor: palette.link,
         inputFormatters: [
           FilteringTextInputFormatter.allow(RegExp(r"[\d+ ]")),

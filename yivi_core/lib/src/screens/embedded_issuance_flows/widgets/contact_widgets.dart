@@ -43,6 +43,12 @@ class ContactFieldLabel extends StatelessWidget {
   }
 }
 
+/// What is typed in the field of the contact step: an e-mail address or a
+/// phone number.
+TextStyle contactFieldText(BuildContext context) => YiviPalette.of(
+  context,
+).body(16, weight: FontWeight.w600).copyWith(letterSpacing: 0.4);
+
 /// Where the code went, folded into one row, with "Change".
 class ContactSentTo extends StatelessWidget {
   final String label;

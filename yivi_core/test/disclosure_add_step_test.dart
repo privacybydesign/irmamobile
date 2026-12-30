@@ -15,6 +15,7 @@ import "package:yivi_core/src/screens/session/models/disclosure_plan_view.dart";
 import "package:yivi_core/src/screens/session/requestor/party_hero.dart";
 import "package:yivi_core/src/widgets/bars/app_bar.dart";
 import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
+import "package:yivi_core/src/widgets/credential_card/attribute_list/value_tag.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
 import "package:yivi_core/src/widgets/credential_card/credential_type_thumbnail.dart";
 import "package:yivi_core/src/widgets/flight/flight.dart";
@@ -340,7 +341,13 @@ void main() {
 
     testWidgets("a value is asked: the blue tag", (tester) async {
       await _pump(tester, disclosureSession(speelhal(), id: _id));
-      expect(find.text("Gevraagd: Ouder dan 18 Ja"), findsOneWidget);
+      final tag = find.widgetWithText(ValueTag, "Gevraagd: Ouder dan 18 Ja");
+      expect(tester.widget<ValueTag>(tag).tone, ValueTagTone.asked);
+      // Centred under the drawn card.
+      expect(
+        tester.getCenter(tag).dx,
+        closeTo(tester.getCenter(find.byKey(DisclosureKeys.addPicture)).dx, 1),
+      );
     });
 
     testWidgets("several allowed values", (tester) async {
@@ -357,6 +364,9 @@ void main() {
         ),
         findsOneWidget,
       );
+      // One line, cut where the room ends.
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byType(ValueTag)).height, 24);
     });
 
     testWidgets("another value in the app: its heading and sentence, a row", (
@@ -375,6 +385,17 @@ void main() {
       expect(find.byKey(DisclosureKeys.addPicture), findsNothing);
       expect(_inRow(0, "In je app: Woonplaats Utrecht"), findsOneWidget);
       expect(_inRow(0, "Gevraagd: Woonplaats Rijnstad"), findsOneWidget);
+      final tag = find.widgetWithText(
+        ValueTag,
+        "Gevraagd: Woonplaats Rijnstad",
+      );
+      expect(tester.widget<ValueTag>(tag).tone, ValueTagTone.asked);
+      // Under the line above it: the column's 2 and 4 more.
+      expect(
+        tester.getTopLeft(tag) -
+            tester.getBottomLeft(find.text("In je app: Woonplaats Utrecht")),
+        const Offset(0, 6),
+      );
       expect(find.byKey(DisclosureKeys.addStepHelp), findsOneWidget);
       expect(find.bySemanticsLabel("Haal Adres opnieuw op"), findsOneWidget);
       expect(find.textContaining("telt niet mee"), findsNothing);

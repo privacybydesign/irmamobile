@@ -31,6 +31,7 @@ import "package:yivi_core/src/widgets/input/search_input.dart";
 import "package:yivi_core/src/widgets/layout/column_page.dart";
 import "package:yivi_core/src/widgets/layout/column_stack.dart";
 import "package:yivi_core/src/widgets/layout/two_pane.dart";
+import "package:yivi_core/src/widgets/surfaces/picked_ring.dart";
 
 import "helpers/credential_factory.dart";
 import "support/devices.dart";
@@ -949,6 +950,23 @@ void main() {
       container(tester).read(selectedCardProvider.notifier).select("personal");
       await tester.pumpAndSettle();
       expect(fill("personal"), isNot(fill("address")));
+    });
+
+    iosTest("in the grid, the card in the pane has the ring", (tester) async {
+      await pump(tester, view: ipadAirSideways, insets: FakeViewPadding.zero);
+      container(tester).read(walletViewProvider.notifier).set(WalletView.grid);
+      container(tester).read(selectedCardProvider.notifier).select("address");
+      await tester.pumpAndSettle();
+      Finder ring(String hash) =>
+          find.descendant(of: tile(hash), matching: find.byType(PickedRing));
+      expect(tester.widget<PickedRing>(ring("address")).selected, isTrue);
+      expect(tester.widget<PickedRing>(ring("personal")).selected, isFalse);
+      // Painted in the 16 between the cards.
+      expect(
+        tester.getRect(ring("address")).left -
+            tester.getRect(ring("personal")).right,
+        closeTo(16, 0.5),
+      );
     });
 
     iosTest("the open card tilts a little to the right", (tester) async {

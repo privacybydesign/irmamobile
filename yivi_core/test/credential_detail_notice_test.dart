@@ -1,3 +1,4 @@
+import "package:flutter/gestures.dart" show kPressTimeout;
 import "package:flutter_riverpod/misc.dart" show Override;
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
@@ -10,10 +11,12 @@ import "package:yivi_core/src/theme/yivi_palette.dart";
 import "package:yivi_core/src/theme/yivi_tone.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
 import "package:yivi_core/src/widgets/surfaces/card_notice.dart";
+import "package:yivi_core/src/widgets/surfaces/inset_group.dart";
 
 import "helpers/credential_factory.dart";
 import "support/ids.dart";
 import "support/onboarding_v2_harness.dart";
+import "support/row_lines.dart";
 import "support/waits.dart";
 import "support/wallet.dart";
 
@@ -356,6 +359,29 @@ void main() {
         expect(value.style?.fontWeight, FontWeight.w400);
       });
     }
+  });
+
+  testWidgets("About this card: the line above the technical details gives "
+      "way while they are pressed", (tester) async {
+    await pump(tester, card(expiryDate: _inDays(300)));
+    final row = find.byKey(const Key("credential_detail_technical"));
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    final group = find.ancestor(of: row, matching: find.byType(InsetGroup));
+    expect(tester.widget<InsetGroup>(group).dividerIndent, 16);
+    final lines = lineOpacities(tester, of: group);
+    expect(lines, isNotEmpty);
+    expect(lines, everyElement(1));
+
+    final press = await tester.startGesture(tester.getCenter(row));
+    await tester.pump(kPressTimeout);
+    expect(lineOpacities(tester, of: group), [
+      for (final _ in lines.skip(1)) 1,
+      0,
+    ]);
+    await press.cancel();
+    await tester.pumpAndSettle();
+    expect(lineOpacities(tester, of: group), lines);
   });
 
   testWidgets("the technical details are a page of their own: the format "

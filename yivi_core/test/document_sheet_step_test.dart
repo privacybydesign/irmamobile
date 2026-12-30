@@ -11,7 +11,9 @@ import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document_scan_host.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document_sheet_step.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/nfc_reading_screen.dart";
+import "package:yivi_core/src/theme/back_swipe_transitions.dart";
 import "package:yivi_core/src/util/test_detection.dart";
+import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
 import "package:yivi_core/src/widgets/sheet/sheet.dart";
 
 import "support/devices.dart";
@@ -161,6 +163,29 @@ void main() {
     await pump(tester);
     await manualEntry(tester);
     expect(find.byKey(const Key("document_nr_input_field")), findsOneWidget);
+
+    // The fields look as the e-mail and phone fields do.
+    final date = find.byKey(const Key("passport_dob_field"));
+    final look = tester
+        .widget<InputDecorator>(
+          find.descendant(of: date, matching: find.byType(InputDecorator)),
+        )
+        .decoration;
+    expect(
+      look.contentPadding,
+      const EdgeInsets.symmetric(horizontal: 20, vertical: 17),
+    );
+    expect(
+      (look.enabledBorder! as OutlineInputBorder).borderRadius,
+      BorderRadius.circular(18),
+    );
+    // The calendar button in the middle of the field's height.
+    final button = tester.getRect(
+      find.descendant(of: date, matching: find.byType(YiviIconButton)),
+    );
+    final field = tester.getRect(date);
+    expect(button.center.dy, closeTo(field.center.dy, 0.5));
+    expect(button.right, lessThanOrEqualTo(field.right));
   });
 
   testWidgets("the details read and Start: the chip on the stage, named for "
@@ -234,6 +259,124 @@ void main() {
       ),
       isFalse,
     );
+  });
+
+  /// How far the typed-in page is to the right of its place, as a part of
+  /// the width; 1 once it is gone.
+  final field = find.byKey(const Key("document_nr_input_field"));
+  double away(WidgetTester tester, double rest) => field.evaluate().isEmpty
+      ? 1
+      : (tester.getTopLeft(field).dx - rest) / iphone14.width;
+
+  testWidgets("typing it in slides as the sheet's own pages: as long, on "
+      "their curve, without a shadow", (tester) async {
+    await pump(tester);
+    await tester.tap(find.byKey(const Key("bottom_bar_primary")).last);
+    await tester.pump();
+    await tester.pump(SheetPages.slideDuration * 0.2);
+    expect(find.byType(SheetInnerSlide), findsWidgets);
+    expect(
+      find.byWidgetPredicate(
+        (w) =>
+            w is DecoratedBox &&
+            w.decoration is BoxDecoration &&
+            ((w.decoration as BoxDecoration).boxShadow ?? const []).any(
+              (s) => s.blurRadius == 16,
+            ),
+      ),
+      findsNothing,
+    );
+    final early = tester.getTopLeft(field).dx;
+    await tester.pump(SheetPages.slideDuration * 0.75);
+    await tester.pump(SheetPages.slideDuration * 0.05);
+    final rest = tester.getTopLeft(field).dx;
+    expect(
+      (early - rest) / iphone14.width,
+      moreOrLessEquals(
+        1 - PushCurves.top(reverse: false).transform(0.2),
+        epsilon: 0.01,
+      ),
+    );
+    await frames(tester);
+    expect(tester.getTopLeft(field).dx, rest);
+  });
+
+  testWidgets("the typed-in page swiped back lands on the pages' spring; "
+      "before half way it stays, flung a width a second it goes", (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(find.byKey(const Key("bottom_bar_primary")).last);
+    await frames(tester);
+    final rest = tester.getTopLeft(field).dx;
+    // On the label: a field keeps a drag for selecting its text.
+    final from = tester.getTopLeft(field) + const Offset(40, -14);
+    Future<void> swipe(double dx, double speed) async {
+      await tester.timedDragFrom(
+        from,
+        Offset(dx, 0),
+        Duration(milliseconds: (dx / speed * 1000).round()),
+      );
+      await frames(tester);
+    }
+
+    await swipe(150, 200);
+    expect(away(tester, rest), 0);
+
+    // Held still past half, then let go: from there on the spring, not at
+    // one speed.
+    final gesture = await tester.startGesture(from);
+    await gesture.moveBy(const Offset(20, 0));
+    await gesture.moveBy(const Offset(230, 0));
+    await tester.pump();
+    final held = away(tester, rest);
+    expect(held, moreOrLessEquals(230 / iphone14.width, epsilon: 0.06));
+    await gesture.up();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    // Critically damped, stiffness 220: 56% of the way is left after 100 ms.
+    expect(
+      1 - away(tester, rest),
+      moreOrLessEquals((1 - held) * 0.564, epsilon: 0.01),
+    );
+    await frames(tester);
+    expect(field, findsNothing);
+    expect(backs, 0);
+
+    await tester.tap(find.byKey(const Key("bottom_bar_primary")).last);
+    await frames(tester);
+    await swipe(100, 350);
+    expect(away(tester, rest), 0);
+    await swipe(100, 450);
+    expect(field, findsNothing);
+    expect(backs, 0);
+  });
+
+  testWidgets("a swipe on the stage steps back on the pages' rule", (
+    tester,
+  ) async {
+    await pump(tester);
+    await manualEntry(tester);
+    await tester.tap(find.byKey(const Key("bottom_bar_primary")).last);
+    await frames(tester);
+    final chip = find.text("Passport behind your phone");
+    Future<void> swipe(double dx, double speed) async {
+      await tester.timedDragFrom(
+        const Offset(60, 500),
+        Offset(dx, 0),
+        Duration(milliseconds: (dx / speed * 1000).round()),
+      );
+      await frames(tester);
+    }
+
+    await swipe(150, 200);
+    expect(chip, findsOneWidget);
+    await swipe(100, 350);
+    expect(chip, findsOneWidget);
+    await swipe(100, 450);
+    expect(chip, findsNothing);
+    expect(find.text("Scan your passport"), findsOneWidget);
+    expect(backs, 0);
   });
 
   testWidgets("system back steps back a screen, not out of the step", (

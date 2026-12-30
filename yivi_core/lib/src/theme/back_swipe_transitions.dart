@@ -331,11 +331,12 @@ class BackSwipe {
   /// the page is more than half gone.
   static const double _flingVelocity = 1;
 
-  /// For a page or card that follows the finger without this: whether it
-  /// goes back, let go at [velocity] (points a second, positive towards
-  /// closing). Flung it does; slower only when dragged [farEnough].
-  static bool goesBack(double velocity, {required bool farEnough}) =>
-      velocity > 500 || (velocity >= -100 && farEnough);
+  /// Whether a page or card goes back when it is let go at [velocity]
+  /// (screen widths a second, positive towards closing) with [gone] of its
+  /// width dragged away. Also for what goes back another way than [finish]:
+  /// an open card, the document stage.
+  static bool goesBack(double velocity, {required double gone}) =>
+      velocity.abs() >= _flingVelocity ? velocity > 0 : gone > 0.5;
 
   /// The spring the page finishes on: about as quick as iOS, and damped
   /// enough that it never runs past its end.
@@ -347,15 +348,10 @@ class BackSwipe {
 
   /// The finger let go at [velocity] (screen widths a second, positive
   /// towards closing).
-  void end(double velocity) {
-    final bool close;
-    if (velocity.abs() >= _flingVelocity) {
-      close = velocity > 0;
-    } else {
-      close = controller.value < 0.5;
-    }
-    finish(close: close, velocity: velocity);
-  }
+  void end(double velocity) => finish(
+    close: goesBack(velocity, gone: 1 - controller.value),
+    velocity: velocity,
+  );
 
   /// Closes the page, or takes it back to open, from where it is.
   void finish({required bool close, double velocity = 0}) {

@@ -9,6 +9,7 @@ import "package:yivi_core/src/screens/error/blocked_screen.dart";
 import "package:yivi_core/src/screens/error/error_screen.dart";
 import "package:yivi_core/src/screens/session/pairing_required.dart";
 import "package:yivi_core/src/screens/settings/settings_screen.dart";
+import "package:yivi_core/src/theme/yivi_palette.dart";
 import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
 import "package:yivi_core/src/widgets/feedback/error_status_screen.dart";
 import "package:yivi_core/src/widgets/layout/legacy_material_bridge.dart";
@@ -140,6 +141,10 @@ void main() {
         ),
       );
       expect(find.text("Copy"), findsOneWidget);
+      expect(
+        IconTheme.of(tester.element(find.byIcon(Icons.copy_rounded))).color,
+        YiviPalette.light.buttonInk,
+      );
       await tester.tap(find.byKey(const Key("error_details_copy")));
       await tester.pumpAndSettle();
       expect(copied, "SessionError: transport (status 502)");

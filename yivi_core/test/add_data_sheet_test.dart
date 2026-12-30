@@ -37,6 +37,7 @@ import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
 import "package:yivi_core/src/screens/session/issue_flow/issue_sheet.dart";
 import "package:yivi_core/src/screens/session/result/issued_flight.dart";
 import "package:yivi_core/src/screens/session/result/received_card_pile.dart";
+import "package:yivi_core/src/theme/yivi_palette.dart";
 import "package:yivi_core/src/widgets/buttons/close_button.dart";
 import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
@@ -306,6 +307,47 @@ void main() {
 
       await tester.enterText(field, "nothing like it");
       await tester.pumpAndSettle();
+      expect(find.byKey(const Key("add_data_no_results")), findsOneWidget);
+    });
+
+    testWidgets("the search takes typos, as the Data tab's, and keeps the "
+        "list's order", (tester) async {
+      await _pump(
+        tester,
+        store: [
+          CredentialStoreCategory(
+            category: "Personal",
+            items: [
+              _item("a.a.paspoort", "Paspoort", issuer: "Gemeente"),
+              _item("a.a.pasport", "Pasport card", issuer: "Gemeente"),
+              _item("a.a.email", "E-mail", issuer: "Yivi"),
+            ],
+          ),
+        ],
+      );
+      await tester.tap(find.byKey(const Key("add_data_search")));
+      await tester.pumpAndSettle();
+      final field = find.descendant(
+        of: find.byKey(const Key("add_data_search_bar")),
+        matching: find.byType(EditableText),
+      );
+      Future<List<String>> found(String query) async {
+        await tester.enterText(field, query);
+        await tester.pumpAndSettle();
+        return [
+          for (final row in tester.widgetList<AddDataRow>(
+            find.byType(AddDataRow),
+          ))
+            row.item.credential.credentialId,
+        ];
+      }
+
+      // The typo match first: where it is in the list, not by how well it
+      // matches.
+      expect(await found("pasport"), ["a.a.paspoort", "a.a.pasport"]);
+      // Across words, in the middle of the name.
+      expect(await found("port car"), ["a.a.pasport"]);
+      expect(await found("rijbewijs"), isEmpty);
       expect(find.byKey(const Key("add_data_no_results")), findsOneWidget);
     });
 
@@ -2105,6 +2147,20 @@ void main() {
         email ? "jan@example.com" : "612345678",
       );
       await _pumpFor(tester);
+
+      // Typed text looks the same in both.
+      final typed = tester.widget<EditableText>(
+        find.descendant(
+          of: find.byKey(
+            Key(email ? "email_input_field" : "phone_number_input_field"),
+          ),
+          matching: find.byType(EditableText),
+        ),
+      );
+      expect(typed.style.fontSize, 16);
+      expect(typed.style.fontWeight, FontWeight.w600);
+      expect(typed.style.letterSpacing, 0.4);
+      expect(typed.cursorColor, YiviPalette.light.link);
 
       tester.testTextInput.log.clear();
       await tester.tap(find.byKey(const Key("contact_sheet_send")));

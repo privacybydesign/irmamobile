@@ -1,5 +1,6 @@
 import "package:material_ui/material_ui.dart";
 
+import "../../../../theme/yivi_palette.dart";
 import "../../../../util/after_frame.dart";
 import "../../../../util/i18n.dart";
 import "../../../../widgets/input/pill_text_field.dart";
@@ -74,6 +75,8 @@ class EmailAddressEntryState extends State<EmailAddressEntry> {
       child: Semantics(
         label: context.tr("email_issuance.enter_email.label"),
         child: TextFormField(
+          style: contactFieldText(context),
+          cursorColor: YiviPalette.of(context).link,
           decoration: pillInputDecoration(
             context,
             hint: context.tr("email_issuance.enter_email.email_hint"),

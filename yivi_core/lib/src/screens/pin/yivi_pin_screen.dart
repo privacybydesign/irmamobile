@@ -1058,7 +1058,7 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
   }
 
   /// The eye that shows or hides the PIN: 44 across, as every icon button,
-  /// a 20 icon, black in light mode, in the secondary colour in dark.
+  /// a 20 icon in the text colour, as the other keys.
   Widget _eyeButton() {
     return ValueListenableBuilder<bool>(
       valueListenable: pinVisibilityValue,
@@ -1080,7 +1080,7 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
               _jumpController.forward(from: 0);
             },
             iconSize: 20,
-            iconColor: palette.isDark ? palette.secondaryText : palette.text,
+            iconColor: palette.text,
           ),
         );
       },

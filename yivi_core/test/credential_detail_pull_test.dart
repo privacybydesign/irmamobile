@@ -80,9 +80,11 @@ void main() {
   testWidgets("swiping to the right dismisses the page", (tester) async {
     await openDetail(tester);
 
+    // Past half of the width: far enough to go back.
+    final width = tester.getSize(find.byType(CredentialDetailScreen)).width;
     await tester.drag(
       find.byType(ListView),
-      const Offset(200, 0),
+      Offset(width * 0.6, 0),
       warnIfMissed: false,
     );
     await tester.pumpAndSettle();
