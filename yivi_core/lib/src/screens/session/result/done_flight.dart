@@ -2,6 +2,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../util/laid_out_box.dart";
 import "../../../widgets/flight/flight.dart";
+import "card_landing.dart";
 
 /// A card of the done screen's pile a card can land on: the key of its
 /// unturned box, its hash, how high it lies in the pile, its turn, and how it
@@ -75,7 +76,8 @@ class DoneFlight {
   /// lie in the pile: the bottom one flies first, and their turn), [paper]
   /// the message, [logo] the requestor's logo ([logoCopy], drawn at any
   /// size). 560 ms each, 70 ms apart. Returns the places that fly (they show
-  /// as they land); the others are up to the caller.
+  /// as they land); the others, such as all of them with less motion, are
+  /// up to the caller.
   static Set<GlobalKey> land(
     BuildContext context, {
     required List<DoneFlightCard> cards,
@@ -89,7 +91,7 @@ class DoneFlight {
     final flying = <GlobalKey>{};
     if (captured == null) return flying;
     final used = <int>{};
-    final pairs = <((Rect, double), DoneFlightCard)>[];
+    final landing = <LandingCard>[];
     for (final c in cards) {
       final i = captured.cards.indexed
           .where((e) => !used.contains(e.$1) && e.$2.$1 == c.hash)
@@ -98,34 +100,30 @@ class DoneFlight {
       if (i == null) continue;
       used.add(i);
       final (_, rect, turn) = captured.cards[i];
-      pairs.add(((rect, turn), c));
-    }
-    // The bottom card first: each lands on top of the one before.
-    pairs.sort((a, b) => a.$2.z.compareTo(b.$2.z));
-    for (final (n, ((from, fromTurn), c)) in pairs.indexed) {
-      flying.add(c.key);
-      Flight.start(
-        context,
-        fromRect: from,
+      landing.add((
+        key: c.key,
+        from: rect,
+        fromTurn: turn,
+        // The key is on its unturned box: the turn is the place's own.
         to: Flight.boxOf(c.key),
-        // From the turn it had to the place's own; the key is on its
-        // unturned box.
-        keys: [
-          FlightKey(0, FlightKey.start, turn: fromTurn),
-          FlightKey(1, FlightKey.end, turn: c.turn),
-        ],
-        duration: duration,
-        delay: _wait + _stagger * n,
+        toTurn: c.turn,
+        z: c.z,
         hide: [c.key],
-        z: 8 + c.z,
-        // At the frame's size: a card of another shape is not stretched.
-        copy: (context, frame) => c.picture(frame.size),
-      );
+        picture: c.picture,
+      ));
     }
+    flying.addAll(
+      landCards(
+        context,
+        landing,
+        duration: duration,
+        wait: _wait,
+        stagger: _stagger,
+      ),
+    );
     final message = captured.message;
     if (message != null && paper != null && paperCopy != null) {
-      flying.add(paper);
-      Flight.start(
+      final flies = Flight.start(
         context,
         card: false,
         fromRect: message,
@@ -152,11 +150,11 @@ class DoneFlight {
           ),
         ),
       );
+      if (flies) flying.add(paper);
     }
     final from = captured.logo;
     if (from != null && logo != null && logoCopy != null) {
-      flying.add(logo);
-      Flight.start(
+      final flies = Flight.start(
         context,
         card: false,
         fromRect: from,
@@ -171,6 +169,7 @@ class DoneFlight {
         copyKey: const Key("done_logo_flight"),
         copy: Flight.filled(logoCopy),
       );
+      if (flies) flying.add(logo);
     }
     return flying;
   }

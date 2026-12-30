@@ -4,6 +4,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../util/laid_out_box.dart";
 import "../../../widgets/flight/flight.dart";
+import "card_landing.dart";
 
 /// The flight of the offered cards into "Success": when the user adds the
 /// cards, [capture] notes where each card of the fan is and how it lies; on
@@ -61,34 +62,27 @@ class IssuedFlight {
     if (captured == null || captured.length != places.length) return const {};
     final overlay = Flight.overlayBox(context);
     if (overlay == null) return const {};
-    final flying = <GlobalKey>{};
-    final stagger = staggerFor(places.length);
-    final order = [
-      for (final (i, p) in places.indexed) (from: captured[i], to: p),
-    ]..sort((a, b) => a.to.z.compareTo(b.to.z));
-    for (final (n, pair) in order.indexed) {
-      // How the card lies in the pile, now that it is laid out.
-      final end = pair.to.key.currentContext.placeIn(overlay);
-      if (end == null) continue;
-      final flies = Flight.start(
-        context,
-        fromRect: pair.from.rect,
-        // Its box unturned around its middle: the copy takes the turn.
-        to: (overlay) => pair.to.key.currentContext.placeIn(overlay)?.rect,
-        keys: [
-          FlightKey(0, FlightKey.start, turn: pair.from.turn),
-          FlightKey(1, FlightKey.end, turn: end.turn),
-        ],
-        duration: duration,
-        delay: _wait + stagger * n,
-        hide: [pair.to.key, pair.from.key],
-        z: 8 + pair.to.z,
-        // At the frame's size: a card of another shape is not stretched.
-        copy: (context, frame) => pair.to.picture(frame.size),
-      );
-      if (flies) flying.add(pair.to.key);
-    }
-    return flying;
+    return landCards(
+      context,
+      [
+        for (final (i, p) in places.indexed)
+          (
+            key: p.key,
+            from: captured[i].rect,
+            fromTurn: captured[i].turn,
+            // Its box unturned around its middle: the copy takes the turn.
+            to: (overlay) => p.key.currentContext.placeIn(overlay)?.rect,
+            // How the card lies in the pile, now that it is laid out.
+            toTurn: p.key.currentContext.placeIn(overlay)?.turn,
+            z: p.z,
+            hide: [p.key, captured[i].key],
+            picture: p.picture,
+          ),
+      ],
+      duration: duration,
+      wait: _wait,
+      stagger: staggerFor(places.length),
+    );
   }
 
   /// Whether something was captured to land.

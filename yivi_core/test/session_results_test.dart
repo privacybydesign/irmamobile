@@ -21,6 +21,7 @@ import "package:yivi_core/src/screens/session/result/issuance_success_screen.dar
 import "package:yivi_core/src/screens/session/result/received_card_pile.dart";
 import "package:yivi_core/src/screens/session/session_screen.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
+import "package:yivi_core/src/widgets/flight/flight.dart";
 
 import "helpers/credential_factory.dart";
 import "missing_data_fixtures.dart";
@@ -443,6 +444,58 @@ void main() {
         findsNWidgets(5),
       );
       expect(find.textContaining("You signed this message."), findsOneWidget);
+    });
+
+    testWidgets("with less motion nothing flies in from the share screen, "
+        "and the logo and the cards are there at once", (tester) async {
+      addTearDown(DoneFlight.reset);
+      addTearDown(Flight.reset);
+      final was = GlobalKey();
+      await _pump(
+        tester,
+        Builder(
+          builder: (context) => Stack(
+            children: [
+              Positioned(
+                left: 30,
+                top: 300,
+                child: SizedBox(key: was, width: 52, height: 52),
+              ),
+              Positioned(
+                left: 0,
+                top: 0,
+                child: TextButton(
+                  key: const Key("share"),
+                  onPressed: () {
+                    DoneFlight.capture(context, logoKey: was);
+                    Navigator.of(context).push(
+                      PageRouteBuilder<void>(
+                        transitionDuration: Duration.zero,
+                        pageBuilder: (context, _, _) => MediaQuery(
+                          data: MediaQuery.of(
+                            context,
+                          ).copyWith(disableAnimations: true),
+                          child: DisclosureFeedbackScreen(
+                            requestor: testParty("Webshop"),
+                            shared: [email],
+                            onDismiss: () {},
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Text("Share"),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const Key("share")));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(const Key("done_logo_flight")), findsNothing);
+      expect(Flight.hidden.value, isEmpty);
     });
 
     testWidgets("from the share screen the logo flies in from where it was, "
