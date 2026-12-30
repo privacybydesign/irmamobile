@@ -146,7 +146,6 @@ class CardSpots {
     String? fromPage,
     bool settled = false,
     required Credential? Function(String hash) art,
-    Duration duration = Flight.carryShort,
   }) {
     if (from.isEmpty || CardMovement.stillIn(context)) return false;
     final keys = {for (final h in from.keys) h: of(page, h)};
@@ -188,7 +187,7 @@ class CardSpots {
             startTurn: fromPage == null ? 0 : _turns[(fromPage, hash)] ?? 0,
             endTurn: landing?.turn ?? 0,
           ),
-          duration: duration,
+          duration: Flight.carryShort,
           lift: Flight.liftCarried,
           shadow: Flight.shadowCarried,
           radius: Flight.carriedRadius,

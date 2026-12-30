@@ -87,8 +87,6 @@ enum _MoveKind {
   faceBack,
 }
 
-/// A move between two pages of the stage: [mix] gives the pose [u] ms into
-/// it, which takes [duration].
 /// The host's own beats, in milliseconds (the scene's are [StageTimes]).
 abstract final class _ScanTimes {
   /// The face check's cover is held a moment while the face service puts
@@ -125,6 +123,8 @@ abstract final class _ScanTimes {
   static const ringLow = Duration(milliseconds: 460);
 }
 
+/// A move between two pages of the stage: [mix] gives the pose [u] ms into
+/// it, which takes [duration].
 class _Move {
   _Move(this.kind, this.to, this.duration, this.mix);
 

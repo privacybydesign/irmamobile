@@ -46,11 +46,10 @@ class FlightKey {
   static List<FlightKey> carry({
     double lift = 0.22,
     double hold = 0.82,
-    double startOpacity = 1,
     double startTurn = 0,
     double endTurn = 0,
   }) => [
-    FlightKey(0, start, opacity: startOpacity, turn: startTurn),
+    FlightKey(0, start, turn: startTurn),
     FlightKey(lift, start, lifted: true, turn: startTurn),
     FlightKey(hold, end, lifted: true, turn: endTurn),
     FlightKey(1, end, turn: endTurn),
@@ -200,7 +199,6 @@ class Flight {
     late final OverlayEntry entry;
     entry = OverlayEntry(
       builder: (_) => _Flying(
-        z: z,
         from: start,
         to: to,
         copy: copy,
@@ -309,7 +307,6 @@ class FlightSpot extends StatelessWidget {
 }
 
 class _Flying extends StatefulWidget {
-  final int z;
   final Rect from;
   final FlightTarget to;
   final Widget Function(BuildContext context, FlightFrame frame) copy;
@@ -335,7 +332,6 @@ class _Flying extends StatefulWidget {
   final FlightTarget? clip;
 
   const _Flying({
-    required this.z,
     required this.from,
     required this.to,
     required this.copy,

@@ -51,24 +51,16 @@ class EnrollmentTilePage extends StatelessWidget {
   });
 
   /// The tile's square: the surface colour in the tile corner, outlined
-  /// with Increase Contrast, [enrollmentTileSize] across; an [icon] in it
-  /// or a [child].
-  static Widget square(
-    BuildContext context, {
-    IconData? icon,
-    Color? ink,
-    double? iconSize,
-    Widget? child,
-  }) => IconSquare(
-    icon: icon,
-    fill: YiviPalette.of(context).surface,
-    ink: ink,
-    size: enrollmentTileSize(context),
-    iconSize: iconSize,
-    radius: YiviCorners.iconTile,
-    side: YiviEdges.block(context),
-    child: child,
-  );
+  /// with Increase Contrast, [enrollmentTileSize] across, with [child]
+  /// in it.
+  static Widget square(BuildContext context, {required Widget child}) =>
+      IconSquare(
+        fill: YiviPalette.of(context).surface,
+        size: enrollmentTileSize(context),
+        radius: YiviCorners.iconTile,
+        side: YiviEdges.block(context),
+        child: child,
+      );
 
   @override
   Widget build(BuildContext context) {

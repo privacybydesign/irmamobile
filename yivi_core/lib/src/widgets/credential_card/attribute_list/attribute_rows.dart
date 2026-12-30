@@ -76,7 +76,7 @@ class _RowContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return switch (node) {
       RowNode n => _LeafContent(node: n, ctx: ctx, labelGap: labelGap),
-      AgeNode n => _AgeContent(node: n, layout: ctx.layout, bleed: bleed),
+      AgeNode n => _AgeContent(node: n, bleed: bleed),
       PrimArrayNode n => _PrimArrayContent(node: n),
       // Only a header without values gets here.
       GroupNode n => Text(n.label ?? "", style: attributeLabelStyle(context)),
@@ -119,8 +119,6 @@ class _LeafContent extends StatelessWidget {
     this.labelGap = 0,
   });
 
-  CredentialCardLayout get layout => ctx.layout;
-
   @override
   Widget build(BuildContext context) {
     final attribute = node.attribute;
@@ -132,7 +130,7 @@ class _LeafContent extends StatelessWidget {
       crossAxisAlignment: .start,
       children: [
         if (found == null)
-          Text(label, style: attributeLabelStyle(context, layout: layout))
+          Text(label, style: attributeLabelStyle(context))
         else
           Text.rich(
             searchMarkSpan(
@@ -144,7 +142,7 @@ class _LeafContent extends StatelessWidget {
               ),
               YiviPalette.of(context),
             ),
-            style: attributeLabelStyle(context, layout: layout),
+            style: attributeLabelStyle(context),
           ),
         if (labelGap > 0) SizedBox(height: labelGap),
         _buildValue(context),
@@ -179,11 +177,7 @@ class _LeafContent extends StatelessWidget {
     if (val == null) return const SizedBox.shrink();
     if (isImageAttribute(node.attribute)) return _tappableImage();
     final text = formatAttributeValue(context, val);
-    final style = attributeValueStyle(
-      context,
-      _valueColor(context, val),
-      layout: layout,
-    );
+    final style = attributeValueStyle(context, _valueColor(context, val));
     final found = node.found;
     final tag = node.match
         ? ctx.matchedTag
@@ -307,13 +301,8 @@ class _FoundRow extends StatelessWidget {
 
 class _AgeContent extends StatefulWidget {
   final AgeNode node;
-  final CredentialCardLayout layout;
   final EdgeInsets bleed;
-  const _AgeContent({
-    required this.node,
-    required this.layout,
-    required this.bleed,
-  });
+  const _AgeContent({required this.node, required this.bleed});
 
   @override
   State<_AgeContent> createState() => _AgeContentState();
@@ -344,7 +333,6 @@ class _AgeContentState extends State<_AgeContent> {
 
   @override
   Widget build(BuildContext context) {
-    final layout = widget.layout;
     // Nothing to expand into when there is only one age.
     final canExpand = widget.node.ages.length > 1;
 
@@ -354,7 +342,7 @@ class _AgeContentState extends State<_AgeContent> {
       children: [
         TranslatedText(
           "credential.age.label",
-          style: attributeLabelStyle(context, layout: layout),
+          style: attributeLabelStyle(context),
         ),
         Text(
           _summary(context),
@@ -362,7 +350,6 @@ class _AgeContentState extends State<_AgeContent> {
           style: attributeValueStyle(
             context,
             AttributeColors.of(context).value,
-            layout: layout,
           ),
         ),
         if (_expanded) ...[
@@ -370,7 +357,7 @@ class _AgeContentState extends State<_AgeContent> {
             padding: const .only(top: _AgeChip.gap),
             child: TranslatedText(
               "credential.age.over_label",
-              style: attributeLabelStyle(context, layout: layout),
+              style: attributeLabelStyle(context),
             ),
           ),
           Padding(

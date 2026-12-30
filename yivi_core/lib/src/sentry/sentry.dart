@@ -141,18 +141,10 @@ Future<void> sendUserInitiated(
 Future<void> sendFeedback(String message) =>
     Sentry.captureFeedback(SentryFeedback(message: message));
 
-/// Sends what the user wrote to User Feedback in Sentry if the user gave permission
-Future<void> reportFeedback(
-  String message, {
-  bool userInitiated = false,
-}) async {
-  if (dsn != "") {
-    if (userInitiated) {
-      await sendUserInitiated(() => sendFeedback(message));
-    } else if (_reportErrorsPreferenceValue) {
-      sendFeedback(message);
-    }
-  }
+/// Sends what the user wrote to User Feedback in Sentry, also when error
+/// reporting is off: the user chose to send it.
+Future<void> reportFeedback(String message) async {
+  if (dsn != "") await sendUserInitiated(() => sendFeedback(message));
   if (kDebugMode) {
     debugPrint("report feedback: $message");
   }

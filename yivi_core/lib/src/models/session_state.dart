@@ -119,18 +119,11 @@ class DisclosurePlan {
   @JsonKey(defaultValue: <DisclosureChoice>[])
   final List<DisclosureChoice> choices;
 
-  /// The types issued since the request was first shown.
-  final Map<String, dynamic>? issuedCredentialIds;
-
   /// A card added for the request that does not satisfy it, with only the
   /// attributes that do not match.
   final Credential? wrongCredentialIssued;
 
-  DisclosurePlan({
-    required this.choices,
-    this.issuedCredentialIds,
-    this.wrongCredentialIssued,
-  });
+  DisclosurePlan({required this.choices, this.wrongCredentialIssued});
 
   factory DisclosurePlan.fromJson(Map<String, dynamic> json) =>
       _$DisclosurePlanFromJson(json);

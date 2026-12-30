@@ -44,7 +44,7 @@ class _StoreReviewFeedbackDialogState
   void _send() {
     final text = _controller.text.trim();
     if (text.isNotEmpty) {
-      reportFeedback(text, userInitiated: true);
+      reportFeedback(text);
     }
     setState(() => _sent = true);
   }

@@ -6,7 +6,6 @@ import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/adaptive_layout.dart";
 import "../../../widgets/bars/floating_bar_placement.dart";
-import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/layout/centred_max_width.dart";
 import "../../../widgets/layout/fill_scroll_view.dart";
 import "../../../widgets/text/translated_text.dart";
@@ -49,9 +48,6 @@ enum EnrollmentLayout {
 /// buttons: more air than on a phone.
 const double enrollmentTabletGap = 36;
 
-/// The height of the bar with the back and Skip buttons.
-const double _topBarHeight = YiviIconButton.size;
-
 /// One page of the enrollment, in every size, by one rule:
 /// - wider than high (a phone or tablet held sideways): two columns, what
 ///   the page is about ([about]) on the left, what to do ([action]) on the
@@ -61,22 +57,16 @@ const double _topBarHeight = YiviIconButton.size;
 /// - a tablet held upright: one centred column of at most
 ///   [readableColumnWidth].
 ///
-/// [trailing] (close) floats in a bar at the top. On the steps the
-/// page leaves room for the [EnrollmentBar] over it ([EnrollmentBarSpace]).
-/// Either part scrolls when it does not fit (a small phone, large text, the
-/// keyboard up).
+/// On the steps the page leaves room for the [EnrollmentBar] over it
+/// ([EnrollmentBarSpace]). Either part scrolls when it does not fit (a
+/// small phone, large text, the keyboard up).
 class EnrollmentPage extends StatelessWidget {
   final Widget? about;
   final Widget action;
-  final Widget? trailing;
 
-  /// A bar of its own at the top instead of [trailing] (the failed step's,
-  /// with the back arrow and its title).
+  /// A bar of its own at the top (the failed step's, with the back arrow
+  /// and its title).
   final PreferredSizeWidget? appBar;
-
-  /// On a phone held upright, [about] starts at the top instead of in the
-  /// middle of the room above [action] (a page that reads from the top).
-  final bool aboutAtTop;
 
   /// Gives [action] the full height of its column on a phone held
   /// sideways, so it can keep its buttons at the bottom and scroll the rest.
@@ -86,10 +76,8 @@ class EnrollmentPage extends StatelessWidget {
     super.key,
     this.about,
     required this.action,
-    this.trailing,
     this.appBar,
     this.fillAction = false,
-    this.aboutAtTop = false,
   });
 
   @override
@@ -97,11 +85,7 @@ class EnrollmentPage extends StatelessWidget {
     final palette = YiviPalette.of(context);
     final sideways = enrollmentSideways(context);
     final tablet = isTabletWindow(context);
-    final hasBar = trailing != null;
-    final barSpace = max(
-      hasBar ? _topBarHeight + YiviSpace.x8 : 0.0,
-      EnrollmentBarSpace.of(context),
-    );
+    final barSpace = EnrollmentBarSpace.of(context);
 
     final Widget body;
     if (sideways && tablet) {
@@ -120,7 +104,6 @@ class EnrollmentPage extends StatelessWidget {
         about: about,
         action: action,
         top: barSpace,
-        aboutAtTop: aboutAtTop,
         // Read here: inside the Scaffold the keyboard is taken off already.
         keyboard: MediaQuery.viewInsetsOf(context).bottom > 0,
       );
@@ -129,24 +112,7 @@ class EnrollmentPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: palette.background,
       appBar: appBar,
-      body: SafeArea(
-        bottom: false,
-        child: Stack(
-          children: [
-            Positioned.fill(child: body),
-            if (hasBar)
-              Positioned(
-                left: YiviSpace.pageSide,
-                right: YiviSpace.pageSide,
-                top: FloatingBarPlacement.topGap(context),
-                child: SizedBox(
-                  height: _topBarHeight,
-                  child: Row(children: [const Spacer(), ?trailing]),
-                ),
-              ),
-          ],
-        ),
-      ),
+      body: SafeArea(bottom: false, child: SizedBox.expand(child: body)),
     );
   }
 }
@@ -333,14 +299,12 @@ class _UprightPhone extends StatelessWidget {
   final Widget? about;
   final Widget action;
   final double top;
-  final bool aboutAtTop;
   final bool keyboard;
 
   const _UprightPhone({
     required this.about,
     required this.action,
     required this.top,
-    required this.aboutAtTop,
     required this.keyboard,
   });
 
@@ -360,11 +324,11 @@ class _UprightPhone extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!aboutAtTop) const SizedBox.shrink(),
+          const SizedBox.shrink(),
           if (about != null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: YiviSpace.x16),
-              child: aboutAtTop ? about : Center(child: about),
+              child: Center(child: about),
             ),
           action,
         ],

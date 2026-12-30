@@ -32,7 +32,7 @@ class RecentSessionParties {
   /// link that started it. An IRMA session learns who the requestor is only
   /// after pairing; when the user gives up at the pairing code, the server
   /// is all the app knows. It stands in until [record] gets the requestor.
-  void start(int sessionId, String pointerUrl, {DateTime? time}) {
+  void start(int sessionId, String pointerUrl) {
     final host = serverHost(pointerUrl);
     if (host == null) return;
     record(
@@ -45,18 +45,12 @@ class RecentSessionParties {
         verified: false,
       ),
       completed: false,
-      time: time,
     );
   }
 
   /// Records the latest state of session [sessionId] with [party]. A state
   /// without a requestor keeps the party known so far.
-  void record(
-    int sessionId,
-    TrustedParty party, {
-    required bool completed,
-    DateTime? time,
-  }) {
+  void record(int sessionId, TrustedParty party, {required bool completed}) {
     final known = party.name.trim().isNotEmpty
         ? party
         : _sessions[sessionId]?.party;
@@ -64,7 +58,7 @@ class RecentSessionParties {
     _sessions.remove(sessionId);
     _sessions[sessionId] = RecentSessionParty(
       party: known,
-      time: time ?? DateTime.now(),
+      time: DateTime.now(),
       completed: completed,
     );
     while (_sessions.length > _maxSessions) {

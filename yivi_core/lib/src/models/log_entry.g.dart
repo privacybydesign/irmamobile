@@ -97,11 +97,6 @@ LogCredential _$LogCredentialFromJson(Map<String, dynamic> json) =>
           ? null
           : LogoImage.fromJson(json['image'] as Map<String, dynamic>),
       hash: json['hash'] as String? ?? "",
-      hashConfidence: $enumDecodeNullable(
-        _$HashConfidenceEnumMap,
-        json['hash_confidence'],
-        unknownValue: JsonKey.nullForUndefinedEnumValue,
-      ),
     );
 
 const _$CredentialFormatEnumMap = {
@@ -111,36 +106,17 @@ const _$CredentialFormatEnumMap = {
   CredentialFormat.msoMdoc: 'mso_mdoc',
 };
 
-const _$HashConfidenceEnumMap = {
-  HashConfidence.exact: 'exact',
-  HashConfidence.inferred: 'inferred',
-};
-
 Map<String, dynamic> _$LogFilterToJson(LogFilter instance) => <String, dynamic>{
   'types': ?instance.types?.map((e) => _$LogTypeEnumMap[e]!).toList(),
-  'protocols': ?_protocols(instance.protocols),
-  'formats': ?instance.formats
-      ?.map((e) => _$CredentialFormatEnumMap[e]!)
-      .toList(),
   'credential_hash': ?instance.credentialHash,
   'credential_id': ?instance.credentialId,
   'claim_paths': ?instance.claimPaths,
-  'roles': ?instance.roles?.map((e) => _$LogRoleEnumMap[e]!).toList(),
   'party_key': ?instance.partyKey,
   'text': ?instance.text,
-  'text_or_types': ?instance.textOrTypes
-      ?.map((e) => _$LogTypeEnumMap[e]!)
-      .toList(),
   'value': ?instance.value,
   'from': ?_utc(instance.from),
   'to': ?_utc(instance.to),
   'include_hidden': ?instance.includeHidden,
-};
-
-const _$LogRoleEnumMap = {
-  LogRole.issued: 'issued',
-  LogRole.disclosed: 'disclosed',
-  LogRole.removed: 'removed',
 };
 
 Map<String, dynamic> _$LogQueryToJson(LogQuery instance) => <String, dynamic>{

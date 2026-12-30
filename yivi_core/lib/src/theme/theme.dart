@@ -23,17 +23,13 @@ class YiviThemeData {
 
   // Background / contrast colors
   final Color backgroundPrimary; // Used on scaffolds
-  final Color backgroundSecondary;
-  final Color backgroundTertiary;
 
   Color get surfacePrimary =>
       light; // Used on cards etc, to contrast with the background
-  final Color surfaceSecondary; // Used on cards that are active etc.
 
   // Grey swatch, from the text colour ([dark]) to the surface ([light]).
   final Color dark;
   final Color neutralExtraDark;
-  final Color neutralDark;
   final Color neutral;
   final Color light;
 
@@ -45,9 +41,6 @@ class YiviThemeData {
   // Fonts
   final String primaryFontFamily = "Open Sans";
   final String secondaryFontFamily = "Open Sans";
-
-  // Borders
-  final BorderRadius borderRadius = BorderRadius.circular(8);
 
   // Set in the constructor body, as they depend on each other.
 
@@ -66,12 +59,8 @@ class YiviThemeData {
 
   YiviThemeData._(this.brightness)
     : backgroundPrimary = _pick(brightness, 0xFFFFFFFF, 0xFF000000),
-      backgroundSecondary = _pick(brightness, 0xFFFAFAFA, 0xFF000000),
-      backgroundTertiary = _pick(brightness, 0xFFEAF3F9, 0xFF000000),
-      surfaceSecondary = _pick(brightness, 0xFFEAF3F9, 0xFF2C2C2E),
       dark = _pick(brightness, 0xFF000000, 0xFFF2F2F4),
       neutralExtraDark = _pick(brightness, 0xFF484747, 0xFFD9D6D4),
-      neutralDark = _pick(brightness, 0xFF757375, 0xFFA3A0A2),
       neutral = _pick(brightness, 0xFF9F9A9A, 0xFF6F6C6E),
       light = _pick(brightness, 0xFFFFFFFF, 0xFF1C1C1E),
       error = _pick(brightness, 0xFFBD1919, 0xFFFF7A7A),

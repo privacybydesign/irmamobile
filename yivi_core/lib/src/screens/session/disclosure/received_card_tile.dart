@@ -6,7 +6,7 @@ import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/credential_card/card_attribute_list.dart";
 import "../../../widgets/credential_card/card_tile.dart";
 
-/// A card that comes into the app: its picture, name and [subtitle], and
+/// A card that comes into the app: its picture, name and issuer, and
 /// every value it holds under it. No chip:
 /// what a request asks for is not marked on it. The card a requestor gives
 /// in return on the share screen.
@@ -16,20 +16,15 @@ import "../../../widgets/credential_card/card_tile.dart";
 /// A card without values has no values row.
 class ReceivedCardTile extends StatelessWidget {
   final Credential card;
-  final String subtitle;
 
-  const ReceivedCardTile({
-    super.key,
-    required this.card,
-    required this.subtitle,
-  });
+  const ReceivedCardTile({super.key, required this.card});
 
   @override
   Widget build(BuildContext context) {
     return CardTile(
       art: CredentialCardArt(credential: card, width: CardTile.miniWidth),
       title: card.name,
-      subtitle: subtitle,
+      subtitle: card.issuer.name,
       bottomPadding: card.attributes.isEmpty ? YiviSpace.x12 : 0,
       body: [
         if (card.attributes.isNotEmpty)

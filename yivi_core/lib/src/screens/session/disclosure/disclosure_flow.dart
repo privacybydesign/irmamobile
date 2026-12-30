@@ -352,7 +352,6 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
       choice: choice,
       ways: addWays(plan.choices[choice]),
       way: way,
-      landing: _landingKey(choice),
       // Onto the card itself in its row, not the row's picture: that is a
       // little bigger, and the card would shrink into place once landed.
       // Until the row draws the card, its picture.

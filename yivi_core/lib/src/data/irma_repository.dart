@@ -93,7 +93,6 @@ class IrmaRepository {
     send: (event) => _bridge.dispatch(event),
   );
 
-  // Try to pipe events from the _eventSubject, otherwise you have to explicitly close the subject in close().
   final _schemeRulesSubject = BehaviorSubject<SchemeRulesEvent>();
   final _eudiConfigurationSubject = BehaviorSubject<EudiConfiguration>();
   final _credentialsSubject = BehaviorSubject<WalletCredentials>();
@@ -248,8 +247,6 @@ class IrmaRepository {
       bridgedDispatch(DeleteCredentialEvent(hashByFormat: hashByFormat));
 
   // -- Cert manager
-  EudiConfiguration get eudiConfiguration => _eudiConfigurationSubject.value;
-
   Stream<EudiConfiguration> getEudiConfiguration() {
     return _eudiConfigurationSubject.stream;
   }

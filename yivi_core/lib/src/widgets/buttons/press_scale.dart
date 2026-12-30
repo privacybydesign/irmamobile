@@ -40,17 +40,13 @@ class _PressScaleState extends State<_PressScale> {
 }
 
 /// How a button answers a press: a round or pill-shaped control grows
-/// ([grow]), a button gives way ([button]), a card a little less ([card]).
+/// ([grow]), a button gives way ([button]).
 class PressScale extends StatelessWidget {
   /// Round buttons, pills and tags that grow under the finger, as on iOS.
   static const grow = 1.08;
 
   /// Pills, links, plain icons, tabs.
   static const button = 0.97;
-
-  /// Pictures of a card or a thing you pick up. Not a card that is a row
-  /// (a logo, a name, a chevron): that turns grey ([RowPress]).
-  static const card = 0.98;
 
   final Widget child;
   final double scale;

@@ -1,17 +1,13 @@
 import "package:material_ui/material_ui.dart";
 
 /// The room in a sheet: how far its content and buttons keep from its
-/// sides, the gaps between blocks, how much taller its rows are, and where
-/// its bar and bottom button sit. A tablet's sheet has more air
-/// ([tablet]); every other sheet the phone's ([phone]). Text sizes are the
-/// same in both.
+/// sides, how much taller its rows are, and where its bar and bottom
+/// button sit. A tablet's sheet has more air ([tablet]); every other
+/// sheet the phone's ([phone]). Text sizes are the same in both.
 @immutable
 class SheetMetrics {
   /// From the sheet's sides to its content and its buttons at the bottom.
   final double side;
-
-  /// Between the blocks of a page.
-  final double gap;
 
   /// Added to the least height of a row ([ListRow]).
   final double rowExtra;
@@ -25,7 +21,6 @@ class SheetMetrics {
 
   const SheetMetrics._({
     required this.side,
-    required this.gap,
     required this.rowExtra,
     required this.bar,
     this.buttonBottom,
@@ -34,17 +29,15 @@ class SheetMetrics {
   /// Every sheet on a phone, and the QR scanner's on a tablet.
   static const phone = SheetMetrics._(
     side: 16,
-    gap: 16,
     rowExtra: 0,
     bar: EdgeInsets.fromLTRB(16, 16, 16, 4),
   );
 
-  /// A tablet's sheet: 32 from the sides, wider gaps, rows 16 taller, the
-  /// buttons in the 64 high bar 14 from its edges and centred in it, and
-  /// the button at the bottom 28 above the sheet's edge.
+  /// A tablet's sheet: 32 from the sides, rows 16 taller, the buttons
+  /// in the 64 high bar 14 from its edges and centred in it, and the button
+  /// at the bottom 28 above the sheet's edge.
   static const tablet = SheetMetrics._(
     side: 32,
-    gap: 32,
     rowExtra: 16,
     bar: EdgeInsets.fromLTRB(14, 10, 14, 10),
     buttonBottom: 28,

@@ -156,7 +156,7 @@ class _AddFirstPageState extends ConsumerState<AddFirstPage>
     };
     // Above the button, only when it cannot share: that nothing is shared.
     final blockedLine = blocked ? t("share.blocked.line$sign") : null;
-    final names = next.names(plan).join(" + ");
+    final names = next.names().join(" + ");
     final label = switch (next.kind) {
       NextKind.add => t("share.addstep.add", {"name": names}),
       NextKind.addAgain => t("share.addstep.add_again", {"name": names}),

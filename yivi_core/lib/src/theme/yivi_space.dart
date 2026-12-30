@@ -31,15 +31,6 @@ abstract final class YiviSpace {
   /// The side gutter of a page or sheet.
   static const double pageSide = x16;
 
-  /// Padding inside a card.
-  static const double cardInside = x16;
-
-  /// Between rows and cards in a list.
-  static const double rowGap = x12;
-
-  /// Between groups on a page.
-  static const double groupGap = x24;
-
   /// Between sections on a page.
   static const double sectionGap = x32;
 

@@ -31,11 +31,6 @@ class RegulaWebFaceService implements RegulaFaceService {
   final Uri captureUrl;
   final Future<FaceCaptureMessage?> Function(Uri url) _present;
 
-  /// The page self-initialises the web component, so there is nothing to do
-  /// here; kept for parity with the native SDK's lifecycle.
-  @override
-  Future<void> initialize() async {}
-
   @override
   Future<RegulaLivenessResult> captureLiveness({String? languageCode}) async {
     final url = captureUrl.replace(

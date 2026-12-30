@@ -66,13 +66,11 @@ Credential missingDataCredential(String id) => Credential(
 );
 
 /// A disclosure session of "Test Verifier" waiting for permission, with the
-/// [missing] choices that cannot be answered yet; [issued] are the types
-/// issued for it. With [withChoices] the first option of each of them has its
-/// cards, as once nothing is missing, and [wrongCredential] is the credential
-/// irmago reports as not matching.
+/// [missing] choices that cannot be answered yet. With [withChoices] the first
+/// option of each of them has its cards, as once nothing is missing, and
+/// [wrongCredential] is the credential irmago reports as not matching.
 SessionState testSession({
   required List<DisclosureChoice> missing,
-  Set<String> issued = const {},
   Credential? wrongCredential,
   bool withChoices = false,
   SessionType type = SessionType.disclosure,
@@ -107,7 +105,6 @@ SessionState testSession({
               )
             : choice,
     ],
-    issuedCredentialIds: {for (final id in issued) id: null},
     wrongCredentialIssued: wrongCredential,
   ),
 );

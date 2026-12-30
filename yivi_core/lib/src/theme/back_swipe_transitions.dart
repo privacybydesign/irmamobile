@@ -314,14 +314,11 @@ class BackSwipe {
     if (navigator.mounted) navigator.didStopUserGesture();
   });
 
-  /// Under the finger: the page follows it exactly.
-  void update(double delta) => controller.value -= delta;
-
   /// A finger's drag of [delta] (a fraction of the page's width, towards
   /// closing): the page follows it, but a drag back past where it started
   /// leaves the page fully open.
   void drag(double delta) {
-    update(delta);
+    controller.value -= delta;
     if (controller.value > 1) controller.value = 1;
   }
 

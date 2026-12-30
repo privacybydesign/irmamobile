@@ -311,9 +311,6 @@ class FakeRegulaFaceService implements RegulaFaceService {
   String? lastLanguageCode;
 
   @override
-  Future<void> initialize() async {}
-
-  @override
   Future<RegulaLivenessResult> captureLiveness({String? languageCode}) async {
     captureCount += 1;
     lastLanguageCode = languageCode;

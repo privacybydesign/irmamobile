@@ -215,26 +215,17 @@ class GoogleMLKitOcrProcessor implements OcrProcessor {
 
     // Check for driver's license (starts with D1, D2, or DL)
     String firstLine = ableToScanTextList.first;
-    if (firstLine.length >= 2) {
-      String firstTwoChars = firstLine.substring(0, 2);
-      List<String> driverLicenseTypes = ["D1", "D2", "DL"];
-      if (driverLicenseTypes.contains(firstTwoChars)) {
-        debugPrint("Driver's License MRZ detected");
-        return [...ableToScanTextList];
-      }
+    String firstTwoChars = firstLine.substring(0, 2);
+    List<String> driverLicenseTypes = ["D1", "D2", "DL"];
+    if (driverLicenseTypes.contains(firstTwoChars)) {
+      debugPrint("Driver's License MRZ detected");
+      return [...ableToScanTextList];
     }
 
     // Check for passport/visa (requires at least 2 lines)
     if (ableToScanTextList.length < 2) {
       // minimum length of passport MRZ format is 2 lines
       return null;
-    }
-    int lineLength = ableToScanTextList.first.length;
-    for (var e in ableToScanTextList) {
-      if (e.length != lineLength) {
-        return null;
-      }
-      // to make sure that all lines are the same in length
     }
     List<String> firstLineChars = ableToScanTextList.first.split("");
     List<String> supportedDocTypes = [

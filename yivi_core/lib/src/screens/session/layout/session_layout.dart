@@ -105,18 +105,6 @@ Widget sessionColumnButton(BuildContext context, Widget button) =>
       )
     : button;
 
-/// The side padding of a request's page content: [YiviSpace.pageSide]
-/// inside the safe area; on a tablet as much as leaves the content
-/// [sessionColumnWidth] wide in the middle.
-double requestPageSide(BuildContext context, double inset) {
-  final side = YiviSpace.pageSide + inset;
-  if (!useSessionColumn(context)) return side;
-  return math.max(
-    side,
-    (MediaQuery.sizeOf(context).width - sessionColumnWidth) / 2,
-  );
-}
-
 /// The left column of a split session screen ([SidewaysLayout.panel]): [top]
 /// (the title, who asks, the result's picture) scrolls if it doesn't fit;
 /// [action] (the button, with [above] it a reason) stays at the bottom, as

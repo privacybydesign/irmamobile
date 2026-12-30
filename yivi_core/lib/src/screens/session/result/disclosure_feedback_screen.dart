@@ -543,14 +543,11 @@ class _HandoverState extends State<_Handover>
   late final int _lastIn =
       _start + (_count == 0 ? 0 : (_count - 1) * _gap + _Handover._cardGoes);
 
-  /// How many come back small: all of them.
-  late final int _small = _count;
-
   /// Between two small cards coming back: as drawn for up to three; more
   /// share the time two gaps take.
-  late final int _miniGap = _small <= 3
+  late final int _miniGap = _count <= 3
       ? _Handover._miniGap
-      : 2 * _Handover._miniGap ~/ (_small - 1);
+      : 2 * _Handover._miniGap ~/ (_count - 1);
 
   late final int _total =
       _lastIn +
@@ -558,7 +555,7 @@ class _HandoverState extends State<_Handover>
         _Handover._settles,
         _Handover._ringAt + _Handover._ring,
         _Handover._miniAt +
-            math.max(0, _small - 1) * _miniGap +
+            math.max(0, _count - 1) * _miniGap +
             _Handover._mini,
       ].reduce(math.max);
 
@@ -675,7 +672,7 @@ class _HandoverState extends State<_Handover>
                         ),
                       ),
                     ),
-                    if (_small > 0)
+                    if (_count > 0)
                       Positioned(
                         key: const Key("share_done_minis"),
                         left: -30,
@@ -686,7 +683,7 @@ class _HandoverState extends State<_Handover>
                           clipBehavior: Clip.none,
                           children: [
                             // Back to front.
-                            for (var i = _small - 1; i >= 0; i--) ?_mini(i, ms),
+                            for (var i = _count - 1; i >= 0; i--) ?_mini(i, ms),
                           ],
                         ),
                       ),
@@ -789,7 +786,7 @@ class _HandoverState extends State<_Handover>
   /// Small card [i] (0 the front one) at [ms]: out of the logo onto its
   /// corner, the back one first; null before it comes.
   Widget? _mini(int i, double ms) {
-    final order = _small - 1 - i;
+    final order = _count - 1 - i;
     final t = _through(
       ms,
       _lastIn + _Handover._miniAt + order * _miniGap,
@@ -797,7 +794,7 @@ class _HandoverState extends State<_Handover>
     );
     if (t <= 0) return null;
     final e = YiviMotion.ease.transform(t);
-    final (:dx, :dy, :turn) = miniPlace(_Handover._minis, i, _small);
+    final (:dx, :dy, :turn) = miniPlace(_Handover._minis, i, _count);
     final palette = YiviPalette.of(context);
     return Positioned(
       left: 0,

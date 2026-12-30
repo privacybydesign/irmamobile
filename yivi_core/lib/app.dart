@@ -29,8 +29,6 @@ class App extends ConsumerStatefulWidget {
 }
 
 class AppState extends ConsumerState<App> {
-  AppState();
-
   static List<LocalizationsDelegate> defaultLocalizationsDelegates([
     Locale? forcedLocale,
   ]) {
@@ -82,7 +80,6 @@ class AppState extends ConsumerState<App> {
             widget.forcedLocale,
           ),
           supportedLocales: defaultSupportedLocales(),
-          showSemanticsDebugger: false,
           routerConfig: router,
           // Beside a panel down the side of an upright screen; a tap
           // outside a text field puts the keyboard away.

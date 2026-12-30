@@ -71,7 +71,6 @@ SessionState _request() => SessionState(
         ),
       ),
     ],
-    issuedCredentialIds: const {},
   ),
 );
 

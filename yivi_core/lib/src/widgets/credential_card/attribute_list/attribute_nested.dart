@@ -20,7 +20,6 @@ class _Ctx {
   // Folding is offered.
   final bool foldable;
   final bool disclosure;
-  final CredentialCardLayout layout;
   final String? matchedTag;
   final String? mismatchedTag;
 
@@ -31,7 +30,6 @@ class _Ctx {
   const _Ctx({
     required this.foldable,
     required this.disclosure,
-    required this.layout,
     this.matchedTag,
     this.mismatchedTag,
     this.keptLabel,
@@ -193,7 +191,6 @@ class _NestedState extends State<_Nested> {
             title: label,
             count: list ? items.length : null,
             summary: open ? null : _summary(context, [g]),
-            layout: ctx.layout,
             open: open,
             onTap: ctx.foldable ? () => setState(() => _open = !_open) : null,
             bleed: _bleed(context, depth),
@@ -288,7 +285,6 @@ class _ItemState extends State<_Item> {
                 "count": "${widget.count}",
               }),
               summary: open ? null : _summary(context, body),
-              layout: ctx.layout,
               open: open,
               // As high as the first item's room above it and its place.
               minHeight: widget.index == 0 ? 28 - _Item.firstGap : 0,
@@ -384,7 +380,6 @@ class _NameRow extends StatelessWidget {
   final String title;
   final int? count;
   final String? summary;
-  final CredentialCardLayout layout;
   final bool open;
   final VoidCallback? onTap;
   final EdgeInsets bleed;
@@ -393,7 +388,6 @@ class _NameRow extends StatelessWidget {
     required this.title,
     required this.count,
     required this.summary,
-    required this.layout,
     required this.open,
     required this.onTap,
     required this.bleed,
@@ -406,7 +400,7 @@ class _NameRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final style = attributeLabelStyle(context, layout: layout);
+    final style = attributeLabelStyle(context);
     final name = Text.rich(
       TextSpan(
         text: title,
@@ -446,7 +440,6 @@ class _NameRow extends StatelessWidget {
                       style: attributeValueStyle(
                         context,
                         AttributeColors.of(context).value,
-                        layout: layout,
                       ),
                     ),
                 ],
@@ -477,7 +470,6 @@ class _NameRow extends StatelessWidget {
 class _PlaceRow extends StatelessWidget {
   final String place;
   final String? summary;
-  final CredentialCardLayout layout;
   final bool open;
   final double minHeight;
   final VoidCallback? onTap;
@@ -486,7 +478,6 @@ class _PlaceRow extends StatelessWidget {
   const _PlaceRow({
     required this.place,
     required this.summary,
-    required this.layout,
     required this.open,
     required this.minHeight,
     required this.onTap,
@@ -522,7 +513,6 @@ class _PlaceRow extends StatelessWidget {
                     style: attributeValueStyle(
                       context,
                       AttributeColors.of(context).value,
-                      layout: layout,
                     ),
                   ),
               ],

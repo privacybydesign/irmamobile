@@ -621,21 +621,15 @@ class YiviIconButton extends StatelessWidget {
     final palette = YiviPalette.of(context);
     final on = count > 0;
     final a = opacity.clamp(0.0, 1.0);
-    final (Color fill, Color ink, BorderSide edge) = switch (look) {
+    final (Color fill, Color ink) = switch (look) {
       _ when on => (
         palette.primary.withValues(alpha: palette.isDark ? 0.22 : 0.12),
         palette.selectedTab,
-        BorderSide.none,
       ),
-      IconButtonLook.bar => (
-        Colors.transparent,
-        iconColor ?? palette.text,
-        BorderSide.none,
-      ),
+      IconButtonLook.bar => (Colors.transparent, iconColor ?? palette.text),
       IconButtonLook.content => (
         Colors.transparent,
         iconColor ?? (danger ? palette.danger : palette.buttonInk),
-        BorderSide.none,
       ),
     };
     final button = Stack(
@@ -644,10 +638,7 @@ class YiviIconButton extends StatelessWidget {
         Container(
           width: size,
           height: size,
-          decoration: ShapeDecoration(
-            color: fill,
-            shape: CircleBorder(side: edge),
-          ),
+          decoration: ShapeDecoration(color: fill, shape: const CircleBorder()),
           child: Icon(
             icon,
             size:
@@ -689,19 +680,19 @@ class YiviIconButton extends StatelessWidget {
 }
 
 /// What every button here does with a tap: a button for screen readers
-/// (named [label] when given), a press scale, a plain tap without ink, and
+/// (named [label]), a press scale, a plain tap without ink, and
 /// at half strength when it cannot be pressed ([dimWhenDisabled]).
 class _Tap extends StatelessWidget {
   final Widget child;
   final VoidCallback? onTap;
-  final String? label;
+  final String label;
   final double scale;
   final bool dimWhenDisabled;
 
   const _Tap({
     required this.child,
     required this.onTap,
-    this.label,
+    required this.label,
     this.scale = PressScale.button,
     this.dimWhenDisabled = true,
   });
@@ -727,7 +718,7 @@ class _Tap extends StatelessWidget {
       button: true,
       enabled: enabled,
       label: label,
-      excludeSemantics: label != null,
+      excludeSemantics: true,
       onTap: onTap,
       child: tap,
     );

@@ -113,7 +113,9 @@ void main() {
           qrScannerFactoryProvider.overrideWithValue(camera),
           cameraPermissionProvider.overrideWithValue(permission),
         ],
-        home: LegacyMaterialBridge(child: ScannerScreen(onScanned: onScanned)),
+        home: LegacyMaterialBridge(
+          child: ScannerScreen(onScanned: onScanned ?? (_) {}),
+        ),
         locale: locale,
       );
       await settle(tester);

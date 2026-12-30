@@ -25,13 +25,7 @@ void main() {
 
     group("YiviThemeData $name", () {
       test("body text on scaffolds, cards and sheets", () {
-        for (final bg in [
-          theme.backgroundPrimary,
-          theme.backgroundSecondary,
-          theme.backgroundTertiary,
-          theme.surfacePrimary,
-          theme.surfaceSecondary,
-        ]) {
+        for (final bg in [theme.backgroundPrimary, theme.surfacePrimary]) {
           expect(contrast(theme.dark, bg), greaterThanOrEqualTo(aa));
           expect(
             contrast(theme.neutralExtraDark, bg),
@@ -40,11 +34,7 @@ void main() {
         }
       });
 
-      test("secondary text and links on cards", () {
-        expect(
-          contrast(theme.neutralDark, theme.surfacePrimary),
-          greaterThanOrEqualTo(aa),
-        );
+      test("links on cards and the page", () {
         expect(
           contrast(theme.link, theme.surfacePrimary),
           greaterThanOrEqualTo(aa),

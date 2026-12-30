@@ -18,7 +18,6 @@ import "attribute_list/pinned_path.dart";
 import "attribute_list/show_more_link.dart";
 import "attribute_list/value_tag.dart";
 import "attribute_photo.dart";
-import "models/credential_card_layout.dart";
 
 part "attribute_list/attribute_nested.dart";
 part "attribute_list/attribute_rows.dart";
@@ -82,7 +81,6 @@ class CardAttributeList extends StatelessWidget {
   /// marker, with this as what a screen reader says of it. Null: no markers.
   final String? keptLabel;
   final AgeDisplay ageDisplay;
-  final CredentialCardLayout layout;
 
   /// Claim paths (see [claimPathKey]) whose value does not match what is
   /// needed: they are shown in the error colour.
@@ -116,7 +114,6 @@ class CardAttributeList extends StatelessWidget {
     this.foldable,
     this.keptLabel,
     this.ageDisplay = AgeDisplay.collapsed,
-    this.layout = CredentialCardLayout.standard,
     this.mismatched = const {},
     this.matched = const {},
     this.matchedTag,
@@ -145,7 +142,6 @@ class CardAttributeList extends StatelessWidget {
     final ctx = _Ctx(
       foldable: foldable ?? (!disclosure && compareTo == null),
       disclosure: disclosure,
-      layout: layout,
       matchedTag: matchedTag,
       mismatchedTag: mismatchedTag,
       keptLabel: keptLabel,

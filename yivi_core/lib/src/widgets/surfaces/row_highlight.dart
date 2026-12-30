@@ -86,17 +86,12 @@ abstract final class RowHighlight {
   static const fade = Duration(milliseconds: 200);
 
   /// For the `onHighlightChanged` of the InkWell of the row in the nearest
-  /// [RowHighlightSlot]; null outside one. [top] and [bottom] say which of
-  /// the row's lines the highlight touches (both for a whole row; only
-  /// [bottom] for a part at the end of one).
-  static ValueChanged<bool>? of(
-    BuildContext context, {
-    bool top = true,
-    bool bottom = true,
-  }) {
+  /// [RowHighlightSlot]; null outside one. It touches the lines above and
+  /// below the row.
+  static ValueChanged<bool>? of(BuildContext context) {
     final slot = context.dependOnInheritedWidgetOfExactType<_SlotScope>();
     if (slot == null) return null;
-    return (lit) => slot.rows.set(slot.index, lit, top: top, bottom: bottom);
+    return (lit) => slot.rows.set(slot.index, lit, top: true, bottom: true);
   }
 }
 

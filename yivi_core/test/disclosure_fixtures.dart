@@ -810,11 +810,7 @@ SessionState disclosureSession(
   ),
   disclosurePlan: wrong == null
       ? plan
-      : DisclosurePlan(
-          choices: plan.choices,
-          issuedCredentialIds: plan.issuedCredentialIds,
-          wrongCredentialIssued: wrong,
-        ),
+      : DisclosurePlan(choices: plan.choices, wrongCredentialIssued: wrong),
   messageToSign: message,
   offeredCredentials: offered,
 );

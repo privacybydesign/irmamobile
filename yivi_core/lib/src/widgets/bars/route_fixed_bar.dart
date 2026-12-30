@@ -274,9 +274,6 @@ class BarRole {
        _overlay = overlay,
        _tick = tick;
 
-  /// A bar at rest, outside a route or where pages do not slide.
-  static final still = BarRole._({});
-
   /// How the button at [spot] shows now: asked when it is painted, once
   /// every bar of the frame has said what it has.
   BarButtonMotion motionAt(BarSpot spot) =>

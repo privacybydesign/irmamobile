@@ -81,12 +81,6 @@ class StagePanel {
     ..multiply(
       Matrix4(ex.dx, ex.dy, 0, 0, ey.dx, ey.dy, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1),
     );
-
-  /// The panel at rest, where the real camera's picture shows.
-  Rect get rect =>
-      Rect.fromCenter(center: middle, width: size.width, height: size.height);
-
-  bool get atRest => ex == const Offset(1, 0) && ey == const Offset(0, 1);
 }
 
 /// Paints a [StagePanel]: [front] the parts that lie over the real

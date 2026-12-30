@@ -78,6 +78,7 @@ class MRZHelper {
   }
 
   /// Validates and returns the MRZ lines following ICAO 9303 structure.
+  /// [lines] all have one MRZ line length, as [fixMrzLineLengths] gives them.
   ///
   /// Supported formats:
   /// - TD1 (ID-kaart):     3 lines × 30 chars, type I/A/C
@@ -93,16 +94,12 @@ class MRZHelper {
     final len = first.length;
 
     // Rijbewijs: not ICAO, own format
-    if (len >= 2) {
-      final pfx = first.substring(0, 2);
-      if (["D1", "D2", "DL"].contains(pfx)) {
-        return [...lines];
-      }
+    final pfx = first.substring(0, 2);
+    if (["D1", "D2", "DL"].contains(pfx)) {
+      return [...lines];
     }
 
-    // ICAO documents: all lines must have same length
     if (lines.length < 2) return null;
-    if (!lines.every((e) => e.length == len)) return null;
 
     final typeChar = first[0];
 
@@ -170,11 +167,7 @@ class MRZHelper {
   static bool _isLetters(String s) => RegExp(r"^[A-Z]+$").hasMatch(s);
   static bool _isLettersOrFiller(String s) => RegExp(r"^[A-Z<]+$").hasMatch(s);
 
-  static String _fixSexChar(String c) {
-    if (c == "M" || c == "F" || c == "X" || c == "<") return c;
-    if (c == "P") return "F";
-    return c;
-  }
+  static String _fixSexChar(String c) => c == "P" ? "F" : c;
 
   // Attempt to fix OCR errors in MRZ lines based on known field types.
   static List<String>? _fixTd3(List<String> lines) {

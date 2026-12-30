@@ -575,9 +575,6 @@ class _SheetRoute<T> extends PageRoute<T> {
   @override
   bool get barrierDismissible => true;
 
-  /// The dim over the page under a sheet.
-  static const barrier = sheetDim;
-
   /// This sheet is fully open: the page under it is covered (SheetCover).
   bool _covering = false;
 
@@ -647,7 +644,7 @@ class _SheetRoute<T> extends PageRoute<T> {
   }
 
   @override
-  Color get barrierColor => barrier;
+  Color get barrierColor => sheetDim;
 
   // The page under it stays where it is (under the dim): a sheet coming up
   // is no page change, so the page's bar keeps its title and buttons.
@@ -874,7 +871,7 @@ class _SheetRoute<T> extends PageRoute<T> {
                   onTap: _close,
                   child: ColoredBox(
                     color: Color.alphaBlend(
-                      barrier,
+                      sheetDim,
                       YiviPalette.of(context).background,
                     ),
                   ),

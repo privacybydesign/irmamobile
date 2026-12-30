@@ -8,7 +8,6 @@ import "../../../theme/theme.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../util/i18n.dart";
 import "../../surfaces/base64_image.dart";
-import "../models/credential_card_layout.dart";
 
 // Text styles and value formatting shared by the attribute list and by
 // attribute group renderers, so a group can match the look of ordinary rows.
@@ -61,26 +60,17 @@ class AttributeColors {
   }
 }
 
-TextStyle attributeLabelStyle(
-  BuildContext context, {
-  CredentialCardLayout layout = CredentialCardLayout.standard,
-}) => TextStyle(
+TextStyle attributeLabelStyle(BuildContext context) => TextStyle(
   fontFamily: YiviTheme.of(context).secondaryFontFamily,
   fontSize: 14,
-  height: layout == .document ? CredentialCardLayout.smallLineHeight : null,
   fontWeight: FontWeight.w400,
   color: AttributeColors.of(context).label,
 );
 
-TextStyle attributeValueStyle(
-  BuildContext context,
-  Color color, {
-  CredentialCardLayout layout = CredentialCardLayout.standard,
-}) => TextStyle(
+TextStyle attributeValueStyle(BuildContext context, Color color) => TextStyle(
   fontFamily: YiviTheme.of(context).primaryFontFamily,
   fontSize: 16,
-  height: layout == .document ? CredentialCardLayout.bodyLineHeight : null,
-  fontWeight: layout == .document ? FontWeight.w700 : FontWeight.w600,
+  fontWeight: FontWeight.w600,
   color: color,
 );
 

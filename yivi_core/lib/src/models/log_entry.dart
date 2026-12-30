@@ -154,7 +154,6 @@ class LogCredential {
     this.issueUrl,
     this.image,
     this.hash = "",
-    this.hashConfidence,
   });
 
   final String credentialId;
@@ -182,35 +181,8 @@ class LogCredential {
   /// The [Credential.hash] of the card this was; empty when not known.
   final String hash;
 
-  /// How [hash] was found. An inferred one was matched afterwards from type
-  /// and values, and may name the wrong card when two share those values.
-  @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
-  final HashConfidence? hashConfidence;
-
   factory LogCredential.fromJson(Map<String, dynamic> json) =>
       _$LogCredentialFromJson(json);
-}
-
-@JsonEnum(alwaysCreate: true)
-enum HashConfidence {
-  @JsonValue("exact")
-  exact,
-
-  @JsonValue("inferred")
-  inferred,
-}
-
-/// What happened to a credential in a log entry.
-@JsonEnum(alwaysCreate: true)
-enum LogRole {
-  @JsonValue("issued")
-  issued,
-
-  @JsonValue("disclosed")
-  disclosed,
-
-  @JsonValue("removed")
-  removed,
 }
 
 String? _utc(DateTime? time) => time?.toUtc().toIso8601String();
@@ -225,15 +197,11 @@ String? _utc(DateTime? time) => time?.toUtc().toIso8601String();
 class LogFilter {
   const LogFilter({
     this.types,
-    this.protocols,
-    this.formats,
     this.credentialHash,
     this.credentialId,
     this.claimPaths,
-    this.roles,
     this.partyKey,
     this.text,
-    this.textOrTypes,
     this.value,
     this.from,
     this.to,
@@ -241,11 +209,6 @@ class LogFilter {
   });
 
   final List<LogType>? types;
-
-  @JsonKey(toJson: _protocols)
-  final List<Protocol>? protocols;
-
-  final List<CredentialFormat>? formats;
 
   /// One card's entries ([Credential.hash]).
   final String? credentialHash;
@@ -259,18 +222,12 @@ class LogFilter {
   /// do not matter (["degrees", null, "name"] is the name of any degree).
   final List<List<Object?>>? claimPaths;
 
-  final List<LogRole>? roles;
-
   /// Entries with one party ([PartySummary.key]).
   final String? partyKey;
 
   /// Every word must occur in names, values or the signed message; case and
   /// accents do not matter.
   final String? text;
-
-  /// Types whose label matched [text] in the app's own language, so they
-  /// match too.
-  final List<LogType>? textOrTypes;
 
   /// Every word must occur in the attribute values: only the data, not
   /// names or messages.
@@ -289,9 +246,6 @@ class LogFilter {
 
   Map<String, dynamic> toJson() => _$LogFilterToJson(this);
 }
-
-List<String>? _protocols(List<Protocol>? protocols) =>
-    protocols?.map(protocolToString).toList();
 
 /// A page of log entries, newest first.
 @JsonSerializable(

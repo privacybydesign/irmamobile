@@ -31,20 +31,16 @@ bool _isWhitespace(int rune) =>
 /// Inserts zero-width-space break opportunities into long unbroken runs of
 /// [text] so that the layout engine never blocks the UI thread on a single
 /// huge "word". Whitespace already provides break opportunities, so only runs
-/// of non-whitespace longer than [maxRunLength] are split. The visible text is
-/// unchanged because [zeroWidthSpace] renders as nothing.
-String insertSoftBreaks(
-  String text, {
-  int maxRunLength = maxUnbrokenRunLength,
-}) {
-  if (maxRunLength <= 0) return text;
+/// of non-whitespace longer than [maxUnbrokenRunLength] are split. The visible
+/// text is unchanged because [zeroWidthSpace] renders as nothing.
+String insertSoftBreaks(String text) {
   final buffer = StringBuffer();
   var run = 0;
   for (final rune in text.runes) {
     if (_isWhitespace(rune)) {
       run = 0;
     } else {
-      if (run >= maxRunLength) {
+      if (run >= maxUnbrokenRunLength) {
         buffer.write(zeroWidthSpace);
         run = 0;
       }

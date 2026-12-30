@@ -74,19 +74,14 @@ class AddDataRow extends StatelessWidget {
 
 /// "Also secures your app": a small green tag with a shield.
 class SecuresAppChip extends StatelessWidget {
-  /// Centred in its row, under centred words; else at the start.
-  final bool center;
-
-  const SecuresAppChip({super.key, this.center = false});
+  const SecuresAppChip({super.key});
 
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     return ExcludeSemantics(
       child: Align(
-        alignment: center
-            ? AlignmentDirectional.center
-            : AlignmentDirectional.centerStart,
+        alignment: AlignmentDirectional.centerStart,
         child: DecoratedBox(
           key: const Key("secures_app_chip"),
           decoration: BoxDecoration(

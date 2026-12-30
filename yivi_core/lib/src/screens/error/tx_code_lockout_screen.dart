@@ -8,8 +8,7 @@ import "../../widgets/feedback/status_body.dart";
 import "../../widgets/feedback/status_screen.dart";
 
 /// Shown when the user has used all transaction-code attempts on the
-/// pre-authorized OpenID4VCI flow. Reuses the generic error scaffold but
-/// substitutes the title/body with copy that explains the specific cause.
+/// pre-authorized OpenID4VCI flow: a [StatusScreen] that says so.
 class TxCodeLockoutScreen extends StatelessWidget {
   final VoidCallback onTapClose;
 

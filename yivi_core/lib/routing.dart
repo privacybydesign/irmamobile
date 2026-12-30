@@ -31,8 +31,6 @@ import "src/screens/rooted_warning/rooted_warning_screen.dart";
 import "src/screens/session/session_screen.dart";
 import "src/screens/settings/settings_screen.dart";
 
-final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
-
 /// A route whose screen is presented by [mode] on tablets and comes in with
 /// [phone] on phones (see [AdaptivePage]).
 GoRoute _adaptive({
@@ -73,7 +71,6 @@ final routerProvider = Provider<GoRouter>((ref) {
 GoRouter _createRouter(Ref ref, ValueListenable<RedirectState> redirectState) {
   return GoRouter(
     navigatorKey: rootNavigatorKey,
-    observers: [routeObserver],
     initialLocation: RoutePaths.loading,
     refreshListenable: redirectState,
     errorBuilder: (context, state) => RouteNotFoundScreen(),

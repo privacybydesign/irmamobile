@@ -158,9 +158,6 @@ class _IssueWebsiteStepState extends State<IssueWebsiteStep>
 /// the top declines. Back in the app before the issuer sent anything, it
 /// says so ("Not done on the website yet?").
 class IssueWebsiteScreen extends StatefulWidget {
-  /// The bar's title (a translation key).
-  final String titleKey;
-
   /// The website's address, under the browser.
   final String host;
 
@@ -172,7 +169,6 @@ class IssueWebsiteScreen extends StatefulWidget {
 
   const IssueWebsiteScreen({
     super.key,
-    required this.titleKey,
     required this.host,
     required this.issuer,
     required this.onOpen,
@@ -238,7 +234,7 @@ class _IssueWebsiteScreenState extends State<IssueWebsiteScreen>
       );
     }
     return SessionScaffold(
-      appBarTitle: widget.titleKey,
+      appBarTitle: "issuance.authorization_code.pending.title",
       onDismiss: widget.onDismiss,
       bottomNavigationBar: ActionBar(
         actions: [
@@ -285,7 +281,6 @@ class _IssueWebsiteScreenState extends State<IssueWebsiteScreen>
   }
 }
 
-/// What the website step says and shows, for a sheet page and full screen.
 /// Opens the issuer's website once at a time: [opening] while it does.
 mixin _OpensWebsite<T extends StatefulWidget> on State<T> {
   var opening = false;
@@ -309,6 +304,7 @@ mixin _OpensWebsite<T extends StatefulWidget> on State<T> {
   }
 }
 
+/// What the website step says and shows, for a sheet page and full screen.
 class _WebsiteParts {
   final Widget heading, lead, picture;
   final Widget? steps, other;

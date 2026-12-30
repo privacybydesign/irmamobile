@@ -86,9 +86,6 @@ class WaitingIssuanceIssuer extends AnnouncingPassportIssuer {
 /// the liveness step and on to issuance.
 class PassingFaceService implements RegulaFaceService {
   @override
-  Future<void> initialize() async {}
-
-  @override
   Future<RegulaLivenessResult> captureLiveness({String? languageCode}) async =>
       const RegulaLivenessResult(isLive: true, transactionId: "txn-1");
 }
@@ -99,9 +96,6 @@ class GatedFaceService implements RegulaFaceService {
   GatedFaceService(this.gate);
 
   final Completer<RegulaLivenessResult> gate;
-
-  @override
-  Future<void> initialize() async {}
 
   @override
   Future<RegulaLivenessResult> captureLiveness({String? languageCode}) =>

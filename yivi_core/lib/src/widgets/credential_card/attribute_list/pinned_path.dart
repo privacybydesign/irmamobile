@@ -31,12 +31,11 @@ import "../../sheet/sheet.dart";
 
 /// A white block (a card, the share screen's block of values) whose lists
 /// of values pin their path under the page's bar while it scrolls (see
-/// above). [color] is its fill.
+/// above).
 class PinnedPathFrame extends StatefulWidget {
-  final Color? color;
   final Widget child;
 
-  const PinnedPathFrame({super.key, this.color, required this.child});
+  const PinnedPathFrame({super.key, required this.child});
 
   /// The strip's height. It lies against the bar, at the top of what
   /// scrolls: no room between them ([gap] is 0), where values would show
@@ -298,7 +297,7 @@ class _PinnedPathFrameState extends State<PinnedPathFrame> {
                     Container(height: pin.top - pin.gapTop, color: behind),
                     _Strip(
                       path: pin.path,
-                      color: widget.color ?? palette.surface,
+                      color: palette.surface,
                       onTap: _jump,
                     ),
                   ],

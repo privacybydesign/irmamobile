@@ -16,19 +16,13 @@ class EudiConfigurationEvent extends Event {
 
 @JsonSerializable(createToJson: false, fieldRename: FieldRename.snake)
 class EudiConfiguration {
-  EudiConfiguration({
-    this.issuerCertificates,
-    this.verifierCertificates,
-    this.path,
-  });
+  EudiConfiguration({this.issuerCertificates, this.verifierCertificates});
 
   @JsonKey(name: "issuers")
   final List<Cert>? issuerCertificates;
 
   @JsonKey(name: "verifiers")
   final List<Cert>? verifierCertificates;
-
-  final String? path;
 
   factory EudiConfiguration.fromJson(Map<String, dynamic> json) =>
       _$EudiConfigurationFromJson(json);
@@ -39,15 +33,12 @@ class Cert {
   Cert({
     required this.thumbprint,
     required this.subject,
-    this.childCert,
     this.deleteable = false,
   });
 
   final String thumbprint;
 
   final String subject;
-
-  final Cert? childCert;
 
   @JsonKey(defaultValue: false)
   final bool deleteable;

@@ -27,7 +27,6 @@ class ErrorScreen extends ConsumerStatefulWidget {
 
   final ErrorType type;
   final String? details;
-  final bool reportable;
 
   /// When set, "Hulp nodig?" is a button next to OK: the user first gets an
   /// answer, and the error report goes along if they end up at Yivi. Sending
@@ -54,7 +53,6 @@ class ErrorScreen extends ConsumerStatefulWidget {
     onTapClose: onTapClose,
     type: type,
     details: details,
-    reportable: reportable,
     onReportError: reportable
         // One report per error, also when the user mails Yivi support next.
         ? helpContext?.errorReport?.send ??
@@ -76,7 +74,6 @@ class ErrorScreen extends ConsumerStatefulWidget {
     onTapClose: error.fatal ? null : onTapClose,
     type: ErrorType.general,
     details: error.toString(),
-    reportable: reportable,
     onReportError: reportable
         ? () => reportError(error.exception, error.stack, userInitiated: true)
         : null,
@@ -87,7 +84,6 @@ class ErrorScreen extends ConsumerStatefulWidget {
     this.onReportError,
     required this.type,
     this.details,
-    required this.reportable,
     this.helpContext,
     this.titleTranslationKey,
     this.bodyTranslationKey,

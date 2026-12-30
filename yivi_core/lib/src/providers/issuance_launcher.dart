@@ -102,7 +102,7 @@ class IssuanceLauncher {
     }
 
     if (_hasEmbeddedFlow(credentialId)) {
-      if (!prepareEmbeddedFlow(credentialId, url)) return;
+      prepareEmbeddedFlow(credentialId, url);
       // E-mail addresses, phone numbers and documents are added in the
       // sheet (IssueSheet), which never comes here.
       assert(false, "${embeddedFlowOf(credentialId)} is added in the sheet");

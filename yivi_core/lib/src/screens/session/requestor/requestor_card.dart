@@ -141,9 +141,9 @@ class LogoHero extends StatelessWidget {
 
 /// A requestor's logo with its trust badge on the corner, at [size]. It is
 /// drawn at one size and scaled, so the badge keeps its place at any size
-/// and the logo can fly between the card (52 pt) and the party's page (84 pt)
-/// as one hero ([heroTag]), or into the done screen ([flightKey], see
-/// [Flight]).
+/// and the logo can fly between a card (44 pt) or the header (96 pt) and
+/// the party's page (88 pt) as one hero ([heroTag]), or into the done screen
+/// ([flightKey], see [Flight]).
 class RequestorLogo extends StatelessWidget {
   final TrustedParty requestor;
   final RequestorTrustStyle style;

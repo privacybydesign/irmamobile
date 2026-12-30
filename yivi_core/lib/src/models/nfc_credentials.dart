@@ -5,8 +5,8 @@
 /// These can only be obtained on devices that actually have NFC hardware. On
 /// devices without NFC (e.g. iPads) they are not hidden from the credential
 /// store, but shown greyed out: tapping one explains that the device cannot
-/// load the credential without NFC. The matching embedded issuance flows live
-/// in `IssuanceLauncher.open`.
+/// load the credential without NFC. The documents are read in the issue sheet
+/// (`IssueSheet`).
 const Set<String> nfcRequiringCredentialIds = {
   // production
   "pbdf.pbdf.passport",

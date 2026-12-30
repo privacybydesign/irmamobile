@@ -4,27 +4,20 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../data/keyshare_email_link_api.dart";
 import "../models/session.dart";
-import "../util/value_holder.dart";
 import "contact_issuance_provider.dart";
-import "credentials_provider.dart";
 import "local_backends_provider.dart";
 import "preferences_provider.dart";
 
 /// Endpoint of the keyshare server that starts the disclosure linking the
-/// e-mail address, from privacybydesign/irmago#744. Empty until that endpoint
-/// ships and the app is told where it lives; until then only a local backend
-/// set in the debug menu has it.
-final _keyshareEmailLinkUrlProvider = NotifierProvider(() => ValueHolder(""));
-
+/// e-mail address. Empty unless a local backend set in the debug menu has it.
+// TODO Fill in the real endpoint once privacybydesign/irmago#744 ships
 final _keyshareEmailLinkProvider = Provider<String>(
-  (ref) =>
-      ref.watch(localBackendsProvider)?.keyshareEmailLink ??
-      ref.watch(_keyshareEmailLinkUrlProvider),
+  (ref) => ref.watch(localBackendsProvider)?.keyshareEmailLink ?? "",
 );
 
 /// Whether an e-mail address can be linked: the keyshare server's link
-/// endpoint is known. The enrollment's e-mail step, the banner and the
-/// settings entry only show when it is.
+/// endpoint is known. What offers it on screen follows
+/// [emailLinkAvailableProvider].
 final emailLinkingOfferedProvider = Provider<bool>(
   (ref) => ref.watch(_keyshareEmailLinkProvider).isNotEmpty,
 );

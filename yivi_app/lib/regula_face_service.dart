@@ -13,7 +13,7 @@ import "package:yivi_core/yivi_core.dart";
 class _Yivi {
   static final primary = YiviPalette.light.primary; // buttons/accents
   static const textDark = Color(0xFF484747); // neutralExtraDark (titles)
-  static const textMuted = Color(0xFF757375); // neutralDark (subtitles/hints)
+  static const textMuted = Color(0xFF757375); // subtitles/hints
   static final stroke = YiviPalette.light.outline; // inactive stroke
   static final background = YiviPalette.light.surface;
   static const onPrimary = Color(0xFFFFFFFF); // text/icon on magenta
@@ -28,15 +28,10 @@ class _Yivi {
 /// which does the 1:1 match against the document chip portrait.
 ///
 /// The liveness UI is themed to match Yivi (see [_applyYiviTheme]) and its
-/// behaviour is tuned via the constructor flags below.
+/// behaviour is set in [_livenessConfig].
 class RegulaFaceServiceImpl implements RegulaFaceService {
-  RegulaFaceServiceImpl({
-    required this.serviceUrl,
-    this.skipOnboarding = true,
-    this.showCloseButton = false,
-    this.livenessType = LivenessType.PASSIVE,
-    FaceSDK? sdk,
-  }) : _sdk = sdk ?? FaceSDK.instance;
+  RegulaFaceServiceImpl({required this.serviceUrl, FaceSDK? sdk})
+    : _sdk = sdk ?? FaceSDK.instance;
 
   /// URL of the Regula Face API, announced by the passport issuer at the start
   /// of each document session (`faceVerificationConfigProvider`). It must be
@@ -46,26 +41,12 @@ class RegulaFaceServiceImpl implements RegulaFaceService {
   /// production session the production one.
   final String serviceUrl;
 
-  /// When true, Regula's built-in "Time for a selfie" onboarding screen is
-  /// skipped. Defaults to true: the app shows its own face check
-  /// introduction (on the document stage) before this runs.
-  final bool skipOnboarding;
-
-  /// When true, the liveness UI shows a close (X) button so the user can abort
-  /// the session. Defaults to false: the user has already confirmed on the Yivi
-  /// intro screen, so the camera screen has no close button.
-  final bool showCloseButton;
-
-  /// Liveness processing type. Defaults to [LivenessType.PASSIVE] (the user
-  /// just looks at the camera; no active head-turn/blink challenges).
-  final LivenessType livenessType;
-
   final FaceSDK _sdk;
 
   bool _initialized = false;
 
-  @override
-  Future<void> initialize() async {
+  /// Points the SDK at the Face API backend and starts it, once.
+  Future<void> _initialize() async {
     if (_initialized) return;
     // Route liveness processing to the licensed Face API backend. No local
     // license needed with the web-service model. Assigned before the
@@ -89,7 +70,7 @@ class RegulaFaceServiceImpl implements RegulaFaceService {
 
   @override
   Future<RegulaLivenessResult> captureLiveness({String? languageCode}) async {
-    await initialize();
+    await _initialize();
     _applyLocalisation(languageCode);
     final liveness = await _sdk.startLiveness(config: _livenessConfig());
     if (liveness.error != null) {
@@ -162,11 +143,13 @@ class RegulaFaceServiceImpl implements RegulaFaceService {
   LivenessConfig _livenessConfig() => LivenessConfig(
     // Hide Regula's logo/watermark: this is a Yivi flow.
     copyright: false,
-    closeButtonEnabled: showCloseButton,
+    // The user has already confirmed on the Yivi intro screen.
+    closeButtonEnabled: false,
     // Hide the camera toolbar's torch/light toggle: it isn't needed for the
     // passive selfie and clutters the otherwise minimal Yivi camera screen.
     torchButtonEnabled: false,
-    livenessType: livenessType,
+    // The user just looks at the camera: no head turns or blinks.
+    livenessType: LivenessType.PASSIVE,
     // Landscape as well as portrait, so that people who can only hold their
     // phone sideways can do the face check too.
     screenOrientation: const [
@@ -178,9 +161,9 @@ class RegulaFaceServiceImpl implements RegulaFaceService {
     // actual match happens server-side during issuance, so a client-side
     // success screen would be misleading. Onboarding is skipped in favour of
     // the Yivi intro screen.
-    skipStep: [
+    skipStep: const [
       LivenessSkipStep.SUCCESS_STEP,
-      if (skipOnboarding) LivenessSkipStep.ONBOARDING_STEP,
+      LivenessSkipStep.ONBOARDING_STEP,
     ],
   );
 

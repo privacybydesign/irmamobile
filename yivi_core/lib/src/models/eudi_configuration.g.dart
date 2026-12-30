@@ -22,14 +22,10 @@ EudiConfiguration _$EudiConfigurationFromJson(Map<String, dynamic> json) =>
       verifierCertificates: (json['verifiers'] as List<dynamic>?)
           ?.map((e) => Cert.fromJson(e as Map<String, dynamic>))
           .toList(),
-      path: json['path'] as String?,
     );
 
 Cert _$CertFromJson(Map<String, dynamic> json) => Cert(
   thumbprint: json['thumbprint'] as String,
   subject: json['subject'] as String,
-  childCert: json['child_cert'] == null
-      ? null
-      : Cert.fromJson(json['child_cert'] as Map<String, dynamic>),
   deleteable: json['deleteable'] as bool? ?? false,
 );

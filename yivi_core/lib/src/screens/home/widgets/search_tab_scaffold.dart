@@ -57,9 +57,8 @@ class SearchTabScaffold extends StatelessWidget {
   /// ([rowTop], [edge]).
   final Widget list;
 
-  /// Beside the list in the pane layout; [placeholder] while there is none.
+  /// Beside the list in the pane layout; nothing there while it is null.
   final Widget? detail;
-  final Widget? placeholder;
 
   /// Nothing in the tab yet: [list] is the empty tab.
   final bool empty;
@@ -82,7 +81,6 @@ class SearchTabScaffold extends StatelessWidget {
     this.rowExtrasHeight = 0,
     required this.list,
     this.detail,
-    this.placeholder,
     this.empty = false,
   });
 
@@ -174,7 +172,6 @@ class SearchTabScaffold extends StatelessWidget {
           child: list,
         ),
         detail: detail,
-        placeholder: placeholder,
       );
     } else {
       final bar = searching
@@ -225,7 +222,6 @@ class SearchTabScaffold extends StatelessWidget {
           child: list,
         ),
         detail: detail,
-        placeholder: placeholder,
       );
     }
     return Scaffold(

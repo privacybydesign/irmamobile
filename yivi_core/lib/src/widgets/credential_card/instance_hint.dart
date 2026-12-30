@@ -128,7 +128,7 @@ String _instanceHintText(BuildContext context, InstanceHint hint) {
   return switch (hint) {
     ValueHint(:final text) => text,
     AddedHint(:final date) => context.tr("credential_card.added_on", {
-      "date": _date(context, date),
+      "date": printableDate(date, context.lang),
     }),
     NoHint() => "",
   };
@@ -143,6 +143,3 @@ Map<String, String> instanceHintTexts(
   for (final c in cards)
     c.hash: _instanceHintText(context, hints[c.hash] ?? const NoHint()),
 };
-
-String _date(BuildContext context, DateTime date) =>
-    printableDate(date, context.lang);

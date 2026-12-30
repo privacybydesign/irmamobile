@@ -856,7 +856,7 @@ class NextAction {
   const NextAction(this.kind, {this.choice, this.way});
 
   /// The names of what [way] still needs, joined by the screen with " + ".
-  List<String> names(DisclosurePlan plan) => [
+  List<String> names() => [
     for (final slot in way?.todo ?? const <DisclosureSlot>[]) addName(slot),
   ];
 }

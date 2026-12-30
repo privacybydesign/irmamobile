@@ -317,7 +317,6 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
       // card in a sheet. The user opens it from here: shown on first entry
       // and whenever the user returns to the app without finishing there.
       SessionAuthCode(:final state, :final url) => IssueWebsiteScreen(
-        titleKey: "issuance.authorization_code.pending.title",
         host: hostOf(url) ?? state.requestor.name,
         issuer: state.requestor.name,
         onOpen: _flow.openAuthorization,
@@ -360,7 +359,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     forRequest: _underlying,
     session: state,
     onDismiss: _showStopAddingDialog,
-    onGivePermission: () => _grantPermission(const []),
+    onGivePermission: () => _flow.grant(const []),
   );
 
   void _dismissSession() => _flow.dismiss();
@@ -396,8 +395,6 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
       appBarTitle: sessionTitleKey(session?.type),
     );
   }
-
-  void _grantPermission(List<ChoiceSelection> choices) => _flow.grant(choices);
 
   /// Starts the follow-up request; what was picked for this one is
   /// forgotten, so the next one starts fresh.

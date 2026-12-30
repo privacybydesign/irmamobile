@@ -122,11 +122,6 @@ class YiviAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// under the bar. Null keeps the title always visible.
   final ValueListenable<bool>? titleVisibility;
 
-  /// In place of the centred title: a bar from the leading edge up to the
-  /// actions, as the compact bar on a detail page that says what it is about
-  /// once its header has scrolled away. The title is then not shown.
-  final Widget? startBar;
-
   /// In landscape the close button sits in the corner, beside the content:
   /// the bar then shows no title (the content starts at the top). On a phone
   /// held sideways the corner is 16 from the screen's edge, in the strip of
@@ -158,7 +153,6 @@ class YiviAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.leading = _back,
     this.actions = const [],
     this.titleVisibility,
-    this.startBar,
     this.edgeActions = false,
     this.edge = true,
     this.edgeShown,
@@ -217,8 +211,7 @@ class YiviAppBar extends StatelessWidget implements PreferredSizeWidget {
         ? columnStackBack(context)
         : this.leading;
     final trailing = actions.reversed.toList();
-    final plain =
-        title == null && visibility == null && startBar == null && !edgeActions;
+    final plain = title == null && visibility == null && !edgeActions;
     return RouteFixedBar(
       buttons: {
         if (leading != null) BarSpot.start: barButtonLook(context, leading),
@@ -231,7 +224,6 @@ class YiviAppBar extends StatelessWidget implements PreferredSizeWidget {
           context,
           corner: corner,
           titleWidget: role.title(titleWidget),
-          startBar: startBar == null ? null : role.title(startBar!),
           leading: leading == null ? null : role.button(BarSpot.start, leading),
           actions: [
             for (final (i, a) in actions.indexed)
@@ -246,7 +238,6 @@ class YiviAppBar extends StatelessWidget implements PreferredSizeWidget {
     BuildContext context, {
     required bool corner,
     required Widget titleWidget,
-    required Widget? startBar,
     required Widget? leading,
     required List<Widget> actions,
   }) {
@@ -261,20 +252,8 @@ class YiviAppBar extends StatelessWidget implements PreferredSizeWidget {
           children: [
             // With the actions in the corner (landscape) the content starts
             // at the top beside them: no title in the bar.
-            if (edgeActions && startBar == null)
+            if (edgeActions)
               const SizedBox.shrink()
-            else if (startBar case final bar?)
-              // From the start up to the actions, with the same gap.
-              Padding(
-                padding: EdgeInsetsDirectional.only(
-                  start: leading != null ? 52 : 0,
-                  end: actions.isNotEmpty ? 52 : 0,
-                ),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: bar,
-                ),
-              )
             else
               // The title keeps clear of a 44 pt button on either side.
               Padding(

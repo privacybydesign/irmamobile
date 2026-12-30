@@ -611,9 +611,9 @@ class CardTransitionsState extends State<CardTransitions>
   }
 
   /// Opens a card from where [snapshot] measured it, with its [details];
-  /// false when one is already busy. [measure] finds the card again when it
-  /// closes.
-  bool open({
+  /// does nothing when one is already busy. [measure] finds the card again
+  /// when it closes.
+  void open({
     required TransitionSnapshot snapshot,
     required Widget Function(BuildContext context, CardTransition transition)
     details,
@@ -621,7 +621,7 @@ class CardTransitionsState extends State<CardTransitions>
     Rect? Function(String hash)? measure,
     bool still = false,
   }) {
-    if (busy) return false;
+    if (busy) return;
     late final CardTransition transition;
     transition = CardTransition(
       choreography: Choreography(snapshot, CardMotion.defaults),
@@ -636,7 +636,6 @@ class CardTransitionsState extends State<CardTransitions>
       },
     );
     current.value = transition;
-    return true;
   }
 
   @override

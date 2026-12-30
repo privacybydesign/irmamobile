@@ -2,19 +2,6 @@
 //
 // Run with: `flutter widget-preview start` from `yivi_app/`.
 //
-// Scoping which previews load: the previewer discovers every `@Preview` in the
-// project (here: these PIN previews + `credential_card_previews.dart`) and the
-// CLI has no group/file filter. Within one run you can collapse/filter groups in
-// the previewer UI. To launch with ONLY the PIN previews, hide the other preview
-// file from the scan — the scanner ignores non-`.dart` files — then restore it
-// (these files aren't imported by the app, so this is build-safe):
-//
-//   mv lib/credential_card_previews.dart{,.off}   # hide cards
-//   flutter widget-preview start
-//   mv lib/credential_card_previews.dart{.off,}   # restore when done
-//
-// (Add `*.dart.off` to .gitignore if you toggle often.)
-//
 // There is no seam to pre-fill the digit buffer, so each preview renders the
 // empty state and you reach the interesting states by *typing* (on-screen pad
 // or hardware keyboard):
@@ -56,7 +43,7 @@ import "package:yivi_core/src/widgets/bars/app_bar.dart";
 const pinPreviewSize = Size(390, 844);
 
 /// Loads the real `yivi_core` translations from the asset bundle. Restricting
-/// to JSON avoids three 404 probes per language (see card previews).
+/// to JSON avoids three 404 probes per language.
 FlutterI18nDelegate _buildI18nDelegate() => FlutterI18nDelegate(
   translationLoader: FileTranslationLoader(
     basePath: "packages/yivi_core/assets/locales",
@@ -121,26 +108,7 @@ Widget pinPreviewWrapper(Widget child) => ProviderScope(
 // Builder
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// Stable scaffold keys — one per preview. `YiviPinScreen` force-unwraps
-/// `scaffoldKey` when `checkSecurePin` is on (to host the warning bottom-sheet),
-/// so it must be non-null and stable across rebuilds.
-final _keys = {
-  for (final id in [
-    "chooseShort",
-    "chooseLong",
-    "unlockShort",
-    "unlockLong",
-    "unlockFaceIos",
-    "unlockFaceAndroid",
-    "session",
-    "changeShort",
-    "changeLong",
-  ])
-    id: GlobalKey<ScaffoldState>(debugLabel: id),
-};
-
 Widget _pin({
-  required String keyId,
   required int maxPinSize,
   required String instructionKey,
   bool checkSecurePin = false,
@@ -149,9 +117,7 @@ Widget _pin({
   bool forgot = false,
   bool toggle = false,
 }) {
-  final scaffoldKey = _keys[keyId]!;
   return YiviPinScaffold(
-    key: scaffoldKey,
     appBar: YiviAppBar(titleString: ""),
     body: Builder(
       builder: (context) => YiviPinScreen(
@@ -181,7 +147,6 @@ Widget _pin({
   size: pinPreviewSize,
 )
 Widget previewChooseShort() => _pin(
-  keyId: "chooseShort",
   maxPinSize: shortPinSize,
   instructionKey: "choose_pin.instruction.short",
   checkSecurePin: true,
@@ -195,7 +160,6 @@ Widget previewChooseShort() => _pin(
   size: pinPreviewSize,
 )
 Widget previewChooseLong() => _pin(
-  keyId: "chooseLong",
   maxPinSize: longPinSize,
   instructionKey: "choose_pin.instruction.long",
   checkSecurePin: true,
@@ -213,7 +177,6 @@ Widget previewChooseLong() => _pin(
   size: pinPreviewSize,
 )
 Widget previewUnlockShort() => _pin(
-  keyId: "unlockShort",
   maxPinSize: shortPinSize,
   instructionKey: "pin.subtitle",
   biometric: true,
@@ -227,7 +190,6 @@ Widget previewUnlockShort() => _pin(
   size: pinPreviewSize,
 )
 Widget previewUnlockLong() => _pin(
-  keyId: "unlockLong",
   maxPinSize: longPinSize,
   instructionKey: "pin.subtitle",
   biometric: true,
@@ -259,7 +221,6 @@ Widget _faceMaterialGlyph() => Builder(
   size: pinPreviewSize,
 )
 Widget previewUnlockFaceIos() => _pin(
-  keyId: "unlockFaceIos",
   maxPinSize: shortPinSize,
   instructionKey: "pin.subtitle",
   biometric: true,
@@ -274,7 +235,6 @@ Widget previewUnlockFaceIos() => _pin(
   size: pinPreviewSize,
 )
 Widget previewUnlockFaceAndroid() => _pin(
-  keyId: "unlockFaceAndroid",
   maxPinSize: shortPinSize,
   instructionKey: "pin.subtitle",
   biometric: true,
@@ -292,11 +252,8 @@ Widget previewUnlockFaceAndroid() => _pin(
   wrapper: pinPreviewWrapper,
   size: pinPreviewSize,
 )
-Widget previewSession() => _pin(
-  keyId: "session",
-  maxPinSize: shortPinSize,
-  instructionKey: "pin.subtitle",
-);
+Widget previewSession() =>
+    _pin(maxPinSize: shortPinSize, instructionKey: "pin.subtitle");
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Group: Change / Reset  (verify-old-PIN step — plain entry + forgot link;
@@ -310,7 +267,6 @@ Widget previewSession() => _pin(
   size: pinPreviewSize,
 )
 Widget previewChangeShort() => _pin(
-  keyId: "changeShort",
   maxPinSize: shortPinSize,
   instructionKey: "change_pin.enter_pin.instruction",
   forgot: true,
@@ -323,7 +279,6 @@ Widget previewChangeShort() => _pin(
   size: pinPreviewSize,
 )
 Widget previewChangeLong() => _pin(
-  keyId: "changeLong",
   maxPinSize: longPinSize,
   instructionKey: "change_pin.enter_pin.instruction",
   forgot: true,

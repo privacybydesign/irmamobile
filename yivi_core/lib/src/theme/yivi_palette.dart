@@ -102,19 +102,15 @@ class YiviPalette {
   final Color searchMark;
 
   /// The floating tab bar of a phone held upright (iOS): the capsule, its
-  /// 1 edge, a 1 rim along its top and a soft shade inside its edge (the
-  /// shade unused for now). Glass, as iOS's own: off-white (dark: grey)
-  /// and partly see-through, over the blurred page.
+  /// 1 edge and a 1 rim along its top. Glass, as iOS's own: off-white
+  /// (dark: grey) and partly see-through, over the blurred page.
   final Color tabBar;
   final Color tabBarEdge;
   final Color tabBarRim;
-  final Color tabBarShade;
 
-  /// The platter under the open tab in the floating tab bar, and its 1
-  /// edge: iOS's own grey, without an edge (dark: black, darker than the
-  /// bar).
+  /// The platter under the open tab in the floating tab bar: iOS's own
+  /// grey (dark: black, darker than the bar).
   final Color tabPlatter;
-  final Color tabPlatterEdge;
 
   /// Icons and labels of the other tabs in the floating tab bar.
   final Color tabInk;
@@ -176,9 +172,7 @@ class YiviPalette {
     required this.tabBar,
     required this.tabBarEdge,
     required this.tabBarRim,
-    required this.tabBarShade,
     required this.tabPlatter,
-    required this.tabPlatterEdge,
     required this.tabInk,
     required this.tabLensTint,
     required this.tabLensGloss,
@@ -198,7 +192,7 @@ class YiviPalette {
     text: Color(0xFF000000),
     heading: Color(0xFF000000),
     buttonInk: Color(0xFF484747),
-    // #757375 (neutralDark) is 4.18:1 on the background; this passes AA.
+    // #757375 is 4.18:1 on the background; this passes AA.
     secondaryText: Color(0xFF6B696B),
     faint: Color(0xFF9F9A9A),
     divider: Color(0xFFEAE5E2),
@@ -223,11 +217,9 @@ class YiviPalette {
     tabBar: Color(0xB8F6F6F6),
     tabBarEdge: Color(0x14000000),
     tabBarRim: Color(0xB3FFFFFF),
-    tabBarShade: Color(0x00000000),
     // iOS's own grey (#DDDDDD on its #F4F4F4 bar), as a shade of the
-    // glass it lies in; no edge.
+    // glass it lies in.
     tabPlatter: Color(0x1A000000),
-    tabPlatterEdge: Color(0x00000000),
     tabInk: Color(0xFF000000),
     tabLensTint: Color(0x0AFFFFFF),
     tabLensGloss: Color(0x38FFFFFF),
@@ -274,11 +266,8 @@ class YiviPalette {
     tabBar: Color(0xB82C2C2E),
     tabBarEdge: Color(0x1FFFFFFF),
     tabBarRim: Color(0x2EFFFFFF),
-    tabBarShade: Color(0x00000000),
     // Black, darker than the bar.
     tabPlatter: Color(0xFF000000),
-    // No visible edge round the black platter.
-    tabPlatterEdge: Color(0xFF000000),
     tabInk: Color(0xFFD9D6D4),
     tabLensTint: Color(0x1F242426),
     tabLensGloss: Color(0x1AFFFFFF),
@@ -360,9 +349,7 @@ class YiviPalette {
     tabBar: tabBar,
     tabBarEdge: tabBarEdge,
     tabBarRim: tabBarRim,
-    tabBarShade: tabBarShade,
     tabPlatter: tabPlatter,
-    tabPlatterEdge: tabPlatterEdge,
     tabInk: tabInk,
     tabLensTint: tabLensTint,
     tabLensGloss: tabLensGloss,
@@ -538,12 +525,6 @@ class YiviPaletteScope extends InheritedWidget {
     : card = true;
 
   final bool card;
-
-  static bool onSheetOf(BuildContext context) {
-    final scope = context
-        .dependOnInheritedWidgetOfExactType<YiviPaletteScope>();
-    return scope != null && !scope.card;
-  }
 
   @override
   bool updateShouldNotify(YiviPaletteScope oldWidget) => oldWidget.card != card;

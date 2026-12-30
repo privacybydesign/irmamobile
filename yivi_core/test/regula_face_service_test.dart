@@ -16,14 +16,8 @@ class _FakeRegulaFaceService implements RegulaFaceService {
   /// When set, [captureLiveness] throws this instead of returning.
   final Object? error;
 
-  int initializeCount = 0;
   int captureCount = 0;
   String? lastLanguageCode;
-
-  @override
-  Future<void> initialize() async {
-    initializeCount += 1;
-  }
 
   @override
   Future<RegulaLivenessResult> captureLiveness({String? languageCode}) async {

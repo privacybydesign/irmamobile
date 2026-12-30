@@ -295,7 +295,7 @@ class _TechnicalDetailsPage extends StatelessWidget {
 
     final issued = credential.issuedAt;
     final expiry = credential.expiryDate;
-    final copies = _copiesLabel(context, credential);
+    final copies = _copiesLabel(credential);
     final groups = <(String, List<Widget>)>[
       (
         tr("section_card"),
@@ -432,7 +432,7 @@ const _formatNames = {
 
 /// How many copies are left in each format that counts them ("SD-JWT VC: 6"),
 /// or null when none does.
-String? _copiesLabel(BuildContext context, Credential c) {
+String? _copiesLabel(Credential c) {
   final counted = [
     for (final MapEntry(key: format, value: left)
         in c.batchInstanceCountsRemaining.entries)

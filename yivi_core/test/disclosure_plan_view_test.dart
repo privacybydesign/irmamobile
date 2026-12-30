@@ -245,7 +245,7 @@ void main() {
       expect(rows.single.state, AddRowState.oneWay);
       final next = nextAction(p, [1]);
       expect(next.kind, NextKind.add);
-      expect(next.names(p), ["E-mailadres"]);
+      expect(next.names(), ["E-mailadres"]);
       final header = addStepHeader(p, [1]);
       expect(header.title, AddStepTitle.cards);
       expect(header.count, 1);
@@ -268,7 +268,7 @@ void main() {
       final p = set();
       final row = addStepRows(p, [0]).single;
       expect(row.together, (1, 2));
-      expect(nextAction(p, [0]).names(p), ["Adres"]);
+      expect(nextAction(p, [0]).names(), ["Adres"]);
       final header = addStepHeader(p, [0]);
       expect(header.title, AddStepTitle.things);
     });

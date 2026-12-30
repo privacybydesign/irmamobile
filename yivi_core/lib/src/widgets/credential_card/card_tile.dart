@@ -21,10 +21,6 @@ class CardTile extends StatelessWidget {
   final Widget? chip;
   final List<Widget> body;
 
-  /// On the head (the art, the title and the subtitle), to see when it has
-  /// scrolled away.
-  final Key? headKey;
-
   /// The room under [body]: none for a [CardAttributeList], whose rows keep
   /// their own.
   final double bottomPadding;
@@ -36,7 +32,6 @@ class CardTile extends StatelessWidget {
     required this.subtitle,
     this.chip,
     this.body = const [],
-    this.headKey,
     this.bottomPadding = YiviSpace.x12,
   });
 
@@ -64,7 +59,6 @@ class CardTile extends StatelessWidget {
           spacing: YiviSpace.x12,
           children: [
             Row(
-              key: headKey,
               spacing: YiviSpace.x12,
               children: [
                 ExcludeSemantics(child: art),

@@ -80,9 +80,7 @@ class _FlowBarHostState extends State<FlowBarHost> {
   }
 
   /// After this frame: a page tells while it builds.
-  void _rebuild() => afterFrame(() {
-    if (mounted) _changes.value++;
-  });
+  void _rebuild() => afterFrame(() => _changes.value++);
 
   void _add(_FlowBarSlotState slot) {
     _slots.add(slot);
@@ -129,7 +127,7 @@ class _FlowBarHostState extends State<FlowBarHost> {
   /// The content of the bar: the button of the page on top. When another
   /// page comes on top it switches in one frame, a hard cut: no fade of
   /// the old over the new (two labels on one button).
-  Widget _content(BuildContext context, _FlowBarSlotState current) =>
+  Widget _content(_FlowBarSlotState current) =>
       KeyedSubtree(key: ObjectKey(current), child: current.widget.content);
 
   /// [bar] built again when the bar should change; nothing without a page
@@ -165,7 +163,7 @@ class _FlowBarHostState extends State<FlowBarHost> {
             child: _bar(
               (current) => _Measure(
                 onHeight: (h) => afterFrame(() => _barHeight.value = h),
-                child: ActionBar(actions: [_content(context, current)]),
+                child: ActionBar(actions: [_content(current)]),
               ),
             ),
           ),
@@ -228,7 +226,7 @@ class _FlowBarHostState extends State<FlowBarHost> {
                       key: DisclosureKeys.panel,
                       top: _top?.widget.top,
                       actionUnderTop: tablet,
-                      action: _bar((current) => _content(context, current)),
+                      action: _bar((current) => _content(current)),
                     ),
                   ),
                 ),

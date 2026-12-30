@@ -179,5 +179,4 @@ const Map<int, String> _folded = {
   0x00fe: "th",
   0x00df: "ss",
   0x0153: "oe",
-  0x0152: "oe",
 };

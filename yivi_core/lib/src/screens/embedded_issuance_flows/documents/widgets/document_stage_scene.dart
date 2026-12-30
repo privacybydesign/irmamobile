@@ -345,7 +345,8 @@ abstract final class StageTimes {
 /// rest beside the device, the document round to the back, the rings, the
 /// pretend read, the check held, and back out.
 class ChipTimes {
-  ChipTimes(ChipStart how) : tap = how == ChipStart.onTap {
+  ChipTimes(ChipStart how) {
+    final tap = how == ChipStart.onTap;
     read = tap ? 4600 : 5400;
     ringDuration = tap ? 900 : 1300;
     ringGap = tap ? 350 : 650;
@@ -355,8 +356,6 @@ class ChipTimes {
     leaveAt = readUntil + held;
     loop = leaveAt + back + 300;
   }
-
-  final bool tap;
 
   /// At rest before anything moves; short, so the explanation is seen to
   /// start.

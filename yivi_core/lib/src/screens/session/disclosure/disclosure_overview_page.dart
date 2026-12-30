@@ -42,8 +42,8 @@ import "signed_message.dart";
 /// question with the party's name as heading, the line that opens the
 /// party's page), one list of what is shared, the pile of cards it comes
 /// from with "Wijzig", a hint at optional data that is not shared, and one
-/// button. A list longer than the screen fades out above the button and
-/// says how much is still below ([MoreCue]). It never asks a question:
+/// button. A list longer than the screen says how much is still
+/// below ([MoreCue]). It never asks a question:
 /// changes are made on "Kies wat je deelt" ([onChange]).
 ///
 /// Everything comes from [session] and the user's selection
@@ -252,11 +252,7 @@ class _DisclosureOverviewPageState extends ConsumerState<DisclosureOverviewPage>
         for (final (n, card) in offered.indexed)
           Padding(
             padding: EdgeInsets.only(top: n == 0 ? 0 : YiviSpace.x8),
-            child: ReceivedCardTile(
-              key: DisclosureKeys.offered(n),
-              card: card,
-              subtitle: card.issuer.name,
-            ),
+            child: ReceivedCardTile(key: DisclosureKeys.offered(n), card: card),
           ),
       ]);
     }

@@ -13,33 +13,23 @@ class NumberedStep extends StatelessWidget {
   final int number;
   final Widget child;
 
-  /// A smaller disc and gap, for steps inside a card.
-  final bool compact;
-
-  const NumberedStep({
-    super.key,
-    required this.number,
-    required this.child,
-    this.compact = false,
-  });
+  const NumberedStep({super.key, required this.number, required this.child});
 
   /// The disc's width, and the step text's line height.
   static const double _disc = 26;
-  static const double _discCompact = 22;
   static const double _line = 21;
 
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final disc = compact ? _discCompact : _disc;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: compact ? YiviSpace.x8 : YiviSpace.x12,
+      spacing: YiviSpace.x12,
       children: [
         ExcludeSemantics(
           child: Container(
-            width: disc,
-            height: disc,
+            width: _disc,
+            height: _disc,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: palette.tint,
@@ -48,7 +38,7 @@ class NumberedStep extends StatelessWidget {
             child: Text(
               "$number",
               style: palette
-                  .body(compact ? 12 : 13, weight: FontWeight.w700)
+                  .body(13, weight: FontWeight.w700)
                   .copyWith(color: palette.link, height: 1),
             ),
           ),
@@ -56,7 +46,7 @@ class NumberedStep extends StatelessWidget {
         Expanded(
           child: Padding(
             // The first line's middle level with the disc's.
-            padding: EdgeInsets.only(top: compact ? 0 : (disc - _line) / 2),
+            padding: const EdgeInsets.only(top: (_disc - _line) / 2),
             child: DefaultTextStyle.merge(
               style: palette.paragraph.copyWith(
                 height: _line / 15,

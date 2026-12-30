@@ -50,7 +50,7 @@ void openPartyPage(
 /// ([FlowBar.held]) and this page is the right column only.
 class PartyPageFrame extends StatelessWidget {
   final SessionState session;
-  final VoidCallback? onDismiss;
+  final VoidCallback onDismiss;
   final bool unknown;
   final Widget header;
 

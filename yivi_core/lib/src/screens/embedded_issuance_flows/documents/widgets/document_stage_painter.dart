@@ -1570,21 +1570,14 @@ final Path _badgeTick = Path()
 
 /// The green badge with a white check, [radius] around the origin (the tick
 /// drawn for 13 and scaled).
-void paintCheckBadge(
-  Canvas canvas,
-  double radius,
-  double opacity, {
-  bool shadow = true,
-}) {
-  if (shadow) {
-    _paintSoftCircle(
-      canvas,
-      Offset(0, 2 * radius / 13),
-      radius,
-      const Color(0xFF000000).withValues(alpha: 0.3 * opacity),
-      3 * radius / 13,
-    );
-  }
+void paintCheckBadge(Canvas canvas, double radius, double opacity) {
+  _paintSoftCircle(
+    canvas,
+    Offset(0, 2 * radius / 13),
+    radius,
+    const Color(0xFF000000).withValues(alpha: 0.3 * opacity),
+    3 * radius / 13,
+  );
   canvas.drawCircle(
     Offset.zero,
     radius,
@@ -2035,8 +2028,6 @@ final Path _brow = Path()
   ..moveTo(48, 63.5)
   ..quadraticBezierTo(53, 60.5, 58, 63);
 
-/// The selfie camera's picture of the person from the front, on an 88 by
-/// 190 grid.
 /// The selfie camera's dark screen, from top to bottom.
 const _selfieScreen = [Color(0xFF39424E), Color(0xFF262D36)];
 
@@ -2066,6 +2057,8 @@ void _paintSelfieOval(Canvas canvas, Rect box, Color color) => canvas.drawOval(
     ..color = color,
 );
 
+/// The selfie camera's picture of the person from the front, on an 88 by
+/// 190 grid.
 void _paintSelfiePerson(Canvas canvas) {
   Paint fill(Color c) => Paint()..color = c;
   Paint line(Color c, double w) => Paint()

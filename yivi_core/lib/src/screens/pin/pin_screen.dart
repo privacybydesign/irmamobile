@@ -30,7 +30,7 @@ class PinScreen extends ConsumerStatefulWidget {
   /// `context.pushResetPinScreen()`, which goes via GoRouter. Hosts
   /// that mount `PinScreen` outside the GoRouter scope (e.g. the
   /// `LockGate` overlay's local Navigator) should pass a callback
-  /// that navigates through the GoRouter instance directly.
+  /// that pushes the reset screen on their own navigator.
   final void Function()? onForgotPin;
 
   const PinScreen({

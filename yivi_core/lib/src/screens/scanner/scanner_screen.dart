@@ -2,7 +2,6 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../models/session.dart";
-import "../../providers/irma_repository_provider.dart";
 import "../../theme/yivi_corners.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
@@ -23,18 +22,11 @@ import "widgets/qr_scanner.dart";
 /// asks over it, and when access was refused the sheet says so, with a way
 /// to Settings (it looks again when the app comes back).
 ///
-/// The default behavior on scan is to dismiss the sheet and queue the
-/// scanned pointer on the repo — `PendingPointerListener` (mounted on
-/// `/home`) picks it up and starts the session. The same flow covers
-/// both the locked case (queued pointer waits behind the lock
-/// overlay's PIN) and the unlocked case (fires immediately).
-///
-/// With [onScanned] (the lock screen's scanner sheet) the scan goes there
-/// instead, and the sheet stays.
+/// A scan goes to [onScanned]; the sheet stays.
 class ScannerScreen extends ConsumerStatefulWidget {
-  final void Function(Pointer pointer)? onScanned;
+  final void Function(Pointer pointer) onScanned;
 
-  const ScannerScreen({super.key, this.onScanned});
+  const ScannerScreen({super.key, required this.onScanned});
 
   @override
   ConsumerState<ScannerScreen> createState() => ScannerScreenState();
@@ -51,14 +43,7 @@ class ScannerScreenState extends ConsumerState<ScannerScreen> {
 
     Haptics.scanned();
 
-    if (widget.onScanned case final onScanned?) {
-      onScanned(pointer);
-      return;
-    }
-
-    final pointers = ref.read(pendingPointerQueueProvider);
-    Navigator.of(context).pop();
-    pointers.put(pointer);
+    widget.onScanned(pointer);
   }
 
   @override

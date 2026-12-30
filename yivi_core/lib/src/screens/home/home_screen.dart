@@ -81,45 +81,41 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       afterFrame(ref.read(columnStacksProvider.notifier).clearAll);
     }
     final tabState = ref.watch(homeTabProvider);
-    return Builder(
-      builder: (context) {
-        // We wrap this widget in a PopScope to make sure a back press on Android returns the user to the
-        // home tab first. If the home tab is already selected, then we cannot go back further. The HomeScreen is the
-        // root route in the navigator. In that case, we background the app on Android.
-        // On iOS, there is no back button so we don't have to handle this case.
-        return PopScope(
-          canPop: false,
-          onPopInvokedWithResult: (didPop, popResult) {
-            // A card open from the stack closes first.
-            if (CardTransitionScope.maybeOf(context)?.closeOpen() ?? false) {
-              return;
-            }
-            // Then a page open beside a pane.
-            if (useHomePanes(context) &&
-                ref.read(columnStacksProvider.notifier).pop(tabState)) {
-              return;
-            }
-            if (tabState == .data) {
-              ref
-                  .read(irmaRepositoryProvider)
-                  .bridgedDispatch(AndroidSendToBackgroundEvent());
-            } else {
-              _changeTab(.data);
-            }
-          },
-          child: PendingPointerListener(
-            child: Scaffold(
-              backgroundColor: palette.background,
-              resizeToAvoidBottomInset: false,
-              body: useHomeCapsule(context)
-                  ? _withCapsule(context, tabState)
-                  : useHomePanes(context)
-                  ? _withRail(context, tabState)
-                  : _withTabBar(context, tabState),
-            ),
-          ),
-        );
+    // We wrap this widget in a PopScope to make sure a back press on Android returns the user to the
+    // home tab first. If the home tab is already selected, then we cannot go back further. The HomeScreen is the
+    // root route in the navigator. In that case, we background the app on Android.
+    // On iOS, there is no back button so we don't have to handle this case.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, popResult) {
+        // A card open from the stack closes first.
+        if (CardTransitionScope.maybeOf(context)?.closeOpen() ?? false) {
+          return;
+        }
+        // Then a page open beside a pane.
+        if (useHomePanes(context) &&
+            ref.read(columnStacksProvider.notifier).pop(tabState)) {
+          return;
+        }
+        if (tabState == .data) {
+          ref
+              .read(irmaRepositoryProvider)
+              .bridgedDispatch(AndroidSendToBackgroundEvent());
+        } else {
+          _changeTab(.data);
+        }
       },
+      child: PendingPointerListener(
+        child: Scaffold(
+          backgroundColor: palette.background,
+          resizeToAvoidBottomInset: false,
+          body: useHomeCapsule(context)
+              ? _withCapsule(context, tabState)
+              : useHomePanes(context)
+              ? _withRail(context, tabState)
+              : _withTabBar(context, tabState),
+        ),
+      ),
     );
   }
 
@@ -328,7 +324,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final rail = HomeRail(
       selectedTab: tab,
       onChangeTab: _changeTab,
-      docked: docked,
+      docked: false,
       railHeight: railHeight,
     );
     return Stack(

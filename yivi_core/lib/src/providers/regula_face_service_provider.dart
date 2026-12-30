@@ -32,9 +32,6 @@ class RegulaLivenessResult {
 /// the concrete (non-FOSS) implementation can live in the app flavor rather
 /// than in `yivi_core` (see [regulaFaceServiceProvider]).
 abstract class RegulaFaceService {
-  /// Initializes the SDK and points it at the Face API backend. Idempotent.
-  Future<void> initialize();
-
   /// Presents Regula's liveness UI and returns the resulting transaction id.
   ///
   /// [languageCode] is the app's active language (e.g. "nl", "de", "en"); the

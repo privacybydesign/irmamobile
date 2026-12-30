@@ -152,8 +152,6 @@ void main() {
   }) async {
     router = GoRouter(
       initialLocation: "/home",
-      // The code screen starts over when a page above it closes.
-      observers: [routeObserver],
       routes: [
         GoRoute(
           path: "/home",

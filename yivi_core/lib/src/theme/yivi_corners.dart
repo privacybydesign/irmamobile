@@ -6,9 +6,6 @@ abstract final class YiviCorners {
   /// Cards, grouped blocks, and picture and camera boxes.
   static const card = 12.0;
 
-  /// Panes beside a list: on a tablet, and in phone landscape.
-  static const pane = 18.0;
-
   /// Sheets (and the tablet's form-sheet pages): concentric with the round
   /// 44 close and back buttons 16 in from their edges (22 + 16), as a native
   /// iOS sheet.

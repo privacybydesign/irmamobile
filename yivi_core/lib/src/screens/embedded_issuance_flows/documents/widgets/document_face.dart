@@ -5,8 +5,8 @@ import "package:material_ui/material_ui.dart";
 import "../../../../../package_name.dart";
 import "document_colors.dart";
 
-/// The flat drawings of the documents: one side of a card, or the passport
-/// open or closed.
+/// The flat drawings of the documents: one side of a card, or the open
+/// passport.
 enum DocumentFaceKind {
   /// The front of an ID card or residence permit: a title line, the photo
   /// and text lines. 164 by 104.
@@ -23,11 +23,7 @@ enum DocumentFaceKind {
   /// The passport lying open with its spine across: a nearly empty page
   /// above, the photo page with the two machine readable lines below.
   /// 140 by 200.
-  passportOpen(Size(140, 200)),
-
-  /// The closed passport upright, its spine on the left: a generic cover
-  /// without words or a country's arms. 100 by 140.
-  passportCover(Size(100, 140));
+  passportOpen(Size(140, 200));
 
   const DocumentFaceKind(this.size);
 
@@ -48,9 +44,6 @@ class ScanZoneLook {
 
   /// Outlined in blue, before the camera has read it.
   static const waiting = ScanZoneLook(color: DocumentColors.scanBlue);
-
-  /// Green: read.
-  static const read = ScanZoneLook(color: DocumentColors.scanGreen, tint: 0.28);
 
   final Color color;
 
@@ -85,14 +78,10 @@ class DocumentFaces {
   static const Size passportHalf = Size(140, 100);
 
   /// Paints [kind] at its own size.
-  ///
-  /// [coverWord] is the word on the passport's cover, in the app's language
-  /// (the passport's name in capitals); none without it.
   static void paint(
     Canvas canvas,
     DocumentFaceKind kind, {
     ScanZoneLook zone = ScanZoneLook.waiting,
-    String coverWord = "",
   }) {
     switch (kind) {
       case DocumentFaceKind.idCardFront:
@@ -156,8 +145,6 @@ class DocumentFaces {
         );
         _insidePage(canvas, const Rect.fromLTWH(4, 4, 132, 94.5));
         _dataPage(canvas, const Rect.fromLTWH(4, 101.5, 132, 94.5), zone);
-      case DocumentFaceKind.passportCover:
-        _cover(canvas, coverWord);
     }
   }
 
@@ -189,8 +176,8 @@ class DocumentFaces {
   }
 
   /// The outside of the front cover lying on its side, its spine along the
-  /// top edge, at [passportHalf]: [DocumentFaceKind.passportCover] turned a
-  /// quarter.
+  /// top edge, at [passportHalf]. [word] is the word on it, in the app's
+  /// language (the passport's name in capitals); none without it.
   static void paintPassportCoverHalf(Canvas canvas, {String word = ""}) {
     canvas.save();
     canvas.translate(140, 0);

@@ -13,14 +13,9 @@ class MissingPointer implements Exception {
 
   MissingPointer({required this.details});
 
-  String errorMessage() {
-    return "URI does not contain a session pointer: $details";
-  }
-
   @override
-  String toString() {
-    return "MissingPointer(details: ${errorMessage()})";
-  }
+  String toString() =>
+      "MissingPointer(details: URI does not contain a session pointer: $details)";
 }
 
 /// What a link or QR code points to: a new session ([SessionPointer]) or

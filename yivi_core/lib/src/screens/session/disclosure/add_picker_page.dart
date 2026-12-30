@@ -26,8 +26,8 @@ import "disclosure_words.dart";
 /// Adds cards for choice [choice] of request [sessionId] in one sheet (2.5.3,
 /// 2.5.4): straight on [way] when there is one way, else first "Kies wat je
 /// toevoegt" with [ways]. A way of several cards adds them one after the
-/// other ("kaartje 1 van 2"). The added card flies to [landing] (or where
-/// [landingOf] says) as the sheet goes. [onAdded]: a card was added; the
+/// other ("kaartje 1 van 2"). The added card flies to where [landingOf]
+/// says as the sheet goes. [onAdded]: a card was added; the
 /// sheet closes after it. [onLanding]: the added card is about to fly to its
 /// place, so the page it lands on can come into view now (a page over it
 /// goes), not only once the sheet is gone.
@@ -37,8 +37,7 @@ Future<void> showAddSheet({
   required int choice,
   required List<AddWay> ways,
   AddWay? way,
-  GlobalKey? landing,
-  AddedLanding? Function(Credential card)? landingOf,
+  required AddedLanding Function(Credential card) landingOf,
   VoidCallback? onAdded,
   VoidCallback? onLanding,
 }) => showSheet<void>(
@@ -51,7 +50,6 @@ Future<void> showAddSheet({
     choice: choice,
     ways: ways,
     way: way,
-    landing: landing,
     landingOf: landingOf,
     onAdded: onAdded,
     onLanding: onLanding,
@@ -67,11 +65,10 @@ class AddSheet extends ConsumerStatefulWidget {
   final int choice;
   final List<AddWay> ways;
   final AddWay? way;
-  final GlobalKey? landing;
 
-  /// Instead of [landing]: where the added card lands, found once it is
-  /// added (its place on a page that drew it only then).
-  final AddedLanding? Function(Credential card)? landingOf;
+  /// Where the added card lands, found once it is added (its place on a page
+  /// that drew it only then).
+  final AddedLanding Function(Credential card) landingOf;
 
   /// A card was added (also one with another value than asked).
   final VoidCallback? onAdded;
@@ -85,8 +82,7 @@ class AddSheet extends ConsumerStatefulWidget {
     required this.choice,
     required this.ways,
     this.way,
-    this.landing,
-    this.landingOf,
+    required this.landingOf,
     this.onAdded,
     this.onLanding,
   });
@@ -231,12 +227,8 @@ class _AddSheetState extends ConsumerState<AddSheet> {
     final cards = ref.read(issueFlowProvider(_config)).added ?? const [];
     final card = cards.lastOrNull;
     if (card != null) widget.onLanding?.call();
-    final key = widget.landing;
-    final landing = card == null
-        ? null
-        : widget.landingOf?.call(card) ??
-              (key == null ? null : (keys: [key], to: Flight.boxOf(key)));
-    if (card != null && landing != null) {
+    if (card != null) {
+      final landing = widget.landingOf(card);
       final from = _keys.added(cards)[cards.length - 1];
       final flew = Flight.start(
         context,

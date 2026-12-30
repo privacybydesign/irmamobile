@@ -84,9 +84,6 @@ void main() {
 
   test("spacing roles sit on the scale", () {
     expect(YiviSpace.pageSide, YiviSpace.x16);
-    expect(YiviSpace.cardInside, YiviSpace.x16);
-    expect(YiviSpace.rowGap, YiviSpace.x12);
-    expect(YiviSpace.groupGap, YiviSpace.x24);
     expect(YiviSpace.sectionGap, YiviSpace.x32);
   });
 

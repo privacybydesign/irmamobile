@@ -1005,9 +1005,7 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
                   key: const Key("nav_tab_platter"),
                   decoration: ShapeDecoration(
                     color: palette.tabPlatter,
-                    shape: StadiumBorder(
-                      side: BorderSide(color: palette.tabPlatterEdge),
-                    ),
+                    shape: const StadiumBorder(),
                   ),
                 ),
               ),
@@ -1363,8 +1361,8 @@ class _CapsuleShadowPainter extends CustomPainter {
 }
 
 /// The floating tab bar's capsule: a fill that lets the blurred page
-/// through ([solid]: not), a soft shade inside its edge and a light rim
-/// along its top (where the palette has them), and a hairline round it.
+/// through ([solid]: not), a light rim along its top (where the palette has
+/// one), and a hairline round it.
 class _CapsulePainter extends CustomPainter {
   final YiviPalette palette;
   final bool solid;
@@ -1385,17 +1383,6 @@ class _CapsulePainter extends CustomPainter {
     );
     canvas.save();
     canvas.clipRRect(shape);
-    if (palette.tabBarShade.a > 0) {
-      canvas.drawPath(
-        Path()
-          ..fillType = PathFillType.evenOdd
-          ..addRect(rect.inflate(32))
-          ..addRRect(shape),
-        Paint()
-          ..color = palette.tabBarShade
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
-      );
-    }
     if (palette.tabBarRim.a > 0) {
       canvas.drawPath(
         _crescent(shape, const Offset(0, 1)),

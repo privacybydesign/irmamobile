@@ -98,9 +98,7 @@ class HomeCapsule extends StatelessWidget {
                 key: const Key("nav_tab_platter"),
                 decoration: ShapeDecoration(
                   color: palette.tabPlatter,
-                  shape: StadiumBorder(
-                    side: BorderSide(color: palette.tabPlatterEdge),
-                  ),
+                  shape: const StadiumBorder(),
                 ),
               ),
             ),

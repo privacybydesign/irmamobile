@@ -74,21 +74,12 @@ mixin HeaderUnderBarState<T extends StatefulWidget> on State<T> {
 
 /// The compact bar of a detail page while [shown] (the header has scrolled
 /// under the top bar): it drops in from just above and fades in. [bar] gets
-/// how far it is in, from 0 to 1, for its opacity.
+/// how far it is in, from 0 to 1, for its opacity. It takes no taps.
 class CompactBarDropIn extends StatelessWidget {
   final ValueListenable<bool> shown;
   final Widget Function(double t) bar;
 
-  /// The bar takes taps once it is all the way in (a party's bar, which
-  /// opens the party's page); otherwise it never does.
-  final bool interactive;
-
-  const CompactBarDropIn({
-    super.key,
-    required this.shown,
-    required this.bar,
-    this.interactive = false,
-  });
+  const CompactBarDropIn({super.key, required this.shown, required this.bar});
 
   @override
   Widget build(BuildContext context) => ShownTween(
@@ -96,7 +87,6 @@ class CompactBarDropIn extends StatelessWidget {
     builder: (t) => t == 0
         ? const SizedBox.shrink()
         : IgnorePointer(
-            ignoring: !interactive || t < 1,
             child: Transform.translate(
               offset: Offset(0, (1 - t) * -8),
               child: bar(t),

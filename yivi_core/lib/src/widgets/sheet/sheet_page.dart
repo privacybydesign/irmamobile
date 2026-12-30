@@ -74,11 +74,6 @@ class SheetExits {
   final SheetClose close;
 }
 
-/// A row that sticks under the bar, over the content, on the bar's band,
-/// once the top of [after] has scrolled under the bar (who gives the card,
-/// once their card has gone up). It drops in without moving the content.
-typedef SheetUnderBar = ({Widget row, GlobalKey after});
-
 /// How a page lays out its content.
 enum _PageBody {
   /// Scrolls under the bar.
@@ -130,7 +125,6 @@ class SheetPage extends StatefulWidget {
   /// On a phone held sideways, [bottom] (the progress) goes into the bar,
   /// right after the title's widget, instead of under the content.
   final bool bottomInBar;
-  final SheetUnderBar? underBar;
 
   /// Around what scrolls, above the bottom's band, with the controller of
   /// its scroll view: something that floats over the content there (that
@@ -153,7 +147,6 @@ class SheetPage extends StatefulWidget {
     this.bottom,
     this.action,
     this.fit = false,
-    this.underBar,
     this.overScroll,
     this.typing = false,
   }) : _body = _PageBody.scroll,
@@ -178,7 +171,6 @@ class SheetPage extends StatefulWidget {
   }) : _body = _PageBody.fill,
        slivers = null,
        fit = false,
-       underBar = null,
        overScroll = null;
 
   /// A [child] that lays itself out in a [SheetSplit]: only where the sheet
@@ -197,7 +189,6 @@ class SheetPage extends StatefulWidget {
        padding = EdgeInsets.zero,
        slotBottom = false,
        fit = false,
-       underBar = null,
        overScroll = null;
 
   bool get _scrolls => _body == _PageBody.scroll;
@@ -220,16 +211,12 @@ class _SheetPageState extends State<SheetPage> {
   /// Whether the page has scrolled past [SheetTitleReveal.afterScroll].
   final _past = ValueNotifier(false);
 
-  /// Whether [SheetPage.underBar] shows.
-  final _underBarShown = ValueNotifier(false);
-
   @override
   void dispose() {
     _overScroll?.dispose();
     _under.dispose();
     _slot.dispose();
     _past.dispose();
-    _underBarShown.dispose();
     super.dispose();
   }
 
@@ -243,13 +230,6 @@ class _SheetPageState extends State<SheetPage> {
       _ => null,
     };
     final bar = _barKey.currentContext.laidOutBox;
-    final after = widget.underBar?.after.currentContext.laidOutBox;
-    if (after != null && bar != null) {
-      // The top of the name, 12 into the card, as the share screen's bar.
-      _underBarShown.value =
-          after.localToGlobal(const Offset(0, 12)).dy <
-          bar.localToGlobal(Offset(0, bar.size.height)).dy;
-    }
     if (heading != null && bar != null) {
       // As a page's bar ([headerUnderBar]): the title comes as the last of
       // the heading goes under the bar, not once it has been gone a while.
@@ -414,12 +394,9 @@ class _SheetPageState extends State<SheetPage> {
       ),
     );
     // Taps on the bar stay on the bar, also where content is under it.
-    final underBar = widget.underBar?.row;
     final bar = Listener(
       behavior: HitTestBehavior.opaque,
       child: Stack(
-        // The row under the bar hangs out of it.
-        clipBehavior: Clip.none,
         children: [
           // Clipped to the sheet's top corners itself: it is drawn outside
           // the sheet's rounded clip, and filled the corners square.
@@ -442,20 +419,7 @@ class _SheetPageState extends State<SheetPage> {
             key: _barKey,
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ...head,
-              if (underBar != null)
-                SizedBox(
-                  height: 0,
-                  child: OverflowBox(
-                    alignment: Alignment.topCenter,
-                    maxHeight: double.infinity,
-                    child: role == null
-                        ? _underBar(underBar)
-                        : role.slide(_underBar(underBar)),
-                  ),
-                ),
-            ],
+            children: head,
           ),
           // On top while pages change: the other page's buttons, over both
           // pages, where they are.
@@ -482,35 +446,6 @@ class _SheetPageState extends State<SheetPage> {
     return report != null && fit
         ? _FitPage(report: report, child: typed)
         : typed;
-  }
-
-  /// [SheetPage.underBar] on the bar's band (the band as it is with
-  /// content under it).
-  Widget _underBar(Widget row) {
-    final palette = YiviPalette.of(context);
-    return CompactBarDropIn(
-      shown: _underBarShown,
-      // Who gives the card opens their page.
-      interactive: true,
-      bar: (t) => Opacity(
-        opacity: t,
-        child: DecoratedBox(
-          key: const Key("glass_sheet_under_bar"),
-          decoration: BoxDecoration(
-            color: ScrollEdgeBand.fill(palette, base: palette.sheet),
-          ),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              SheetMetrics.of(context).side,
-              YiviSpace.x4,
-              SheetMetrics.of(context).side,
-              10,
-            ),
-            child: row,
-          ),
-        ),
-      ),
-    );
   }
 
   /// What scrolls, and the buttons under it: [SheetPage.bottom] and

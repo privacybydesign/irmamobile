@@ -76,8 +76,6 @@ DisclosurePlan _$DisclosurePlanFromJson(Map<String, dynamic> json) =>
               ?.map((e) => DisclosureChoice.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
-      issuedCredentialIds:
-          json['issued_credential_ids'] as Map<String, dynamic>?,
       wrongCredentialIssued: json['wrong_credential_issued'] == null
           ? null
           : Credential.fromJson(

@@ -11,7 +11,6 @@ import "../../../../widgets/text/translated_text.dart";
 import "../document_step_in_sheet.dart";
 import "document_flow_footer.dart";
 
-/// A button in the bar below an NFC stage.
 /// The one layout every state of the NFC read uses: a picture area, a title
 /// with one line under it, and the action bar. Each part has a fixed place, so
 /// a state change swaps content without moving anything.
@@ -49,9 +48,6 @@ class NfcStageScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    // The sheet's own width, not the window's: a tablet's sheet held
-    // sideways is the upright single column.
-    final isLandscape = useSheetColumns(context);
 
     final pictureArea = Center(
       key: const Key("nfc_stage_picture"),
@@ -61,10 +57,7 @@ class NfcStageScaffold extends StatelessWidget {
       key: const Key("nfc_stage_text"),
       liveRegion: true,
       child: SingleChildScrollView(
-        padding: .symmetric(
-          horizontal: YiviSpace.sectionGap,
-          vertical: isLandscape ? YiviSpace.x16 : 0,
-        ),
+        padding: const .symmetric(horizontal: YiviSpace.sectionGap),
         child: Column(
           mainAxisSize: .min,
           spacing: YiviSpace.x12,
@@ -88,7 +81,9 @@ class NfcStageScaffold extends StatelessWidget {
     );
 
     // In a sheet held sideways: what is going on and the button at the
-    // left, the picture on a card at the right.
+    // left, the picture on a card at the right. The sheet's own width, not
+    // the window's: a tablet's sheet held sideways is the upright single
+    // column.
     if (useSheetColumns(context)) {
       final palette = YiviPalette.of(context);
       final bar = _ActionBar(actions: actions);
@@ -133,29 +128,21 @@ class NfcStageScaffold extends StatelessWidget {
     // The sheet's bar has the title, back and close.
     return DocumentStepScaffold(
       body: SafeArea(
-        child: isLandscape
-            ? Row(
-                crossAxisAlignment: .stretch,
-                children: [
-                  Expanded(child: textArea),
-                  Expanded(child: pictureArea),
-                ],
-              )
-            : Column(
-                crossAxisAlignment: .stretch,
-                children: [
-                  const SizedBox(height: pictureAreaTop),
-                  SizedBox(
-                    height: math.min(
-                      pictureAreaHeight,
-                      size.height * _pictureAreaShare,
-                    ),
-                    child: pictureArea,
-                  ),
-                  const SizedBox(height: textTop),
-                  Expanded(child: textArea),
-                ],
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            const SizedBox(height: pictureAreaTop),
+            SizedBox(
+              height: math.min(
+                pictureAreaHeight,
+                size.height * _pictureAreaShare,
               ),
+              child: pictureArea,
+            ),
+            const SizedBox(height: textTop),
+            Expanded(child: textArea),
+          ],
+        ),
       ),
       bottomBar: _ActionBar(actions: actions),
     );

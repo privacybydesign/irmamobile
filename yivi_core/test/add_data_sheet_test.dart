@@ -839,9 +839,6 @@ void main() {
       comeBack(tester);
       nested.add(issuance(SessionStatus.requestPermission));
       await tester.pumpAndSettle();
-      final row = find.byKey(const Key("glass_sheet_under_bar"));
-      expect(row, findsNothing);
-
       final heading = find.byKey(const Key("issuance_title"));
       final scrollable = find
           .ancestor(of: heading, matching: find.byType(Scrollable))
@@ -851,7 +848,6 @@ void main() {
       position.jumpTo(position.maxScrollExtent);
       await tester.pumpAndSettle();
       // Where the card comes from is on the page only, under the title.
-      expect(row, findsNothing);
       expect(find.byKey(const Key("requestor_compact_bar")), findsNothing);
     });
 
@@ -1535,8 +1531,6 @@ void main() {
           ),
           findsOneWidget,
         );
-        // No issuer row under the bar any more.
-        expect(find.byKey(const Key("glass_sheet_under_bar")), findsNothing);
       });
     });
 

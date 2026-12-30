@@ -19,7 +19,7 @@ abstract final class DisclosureKeys {
   /// The party header's line, which opens the party's page.
   static const partyLine = Key("share_party_line");
 
-  /// A long list: the pill that scrolls on, and the fade above the bar.
+  /// A long list: the pill that scrolls on.
   static const more = Key("share_more");
   static Key offered(int n) => Key("share_offered_card_$n");
 
