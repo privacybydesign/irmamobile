@@ -1,3 +1,4 @@
+import "package:flutter/foundation.dart";
 import "package:flutter/services.dart";
 
 abstract class AppAttester {
@@ -15,8 +16,9 @@ class RealAppAttester implements AppAttester {
   Future<Map<String, Object?>?> attest(String data) async {
     try {
       return await _channel.invokeMapMethod<String, Object?>("attest", data);
-    } on PlatformException {
+    } on PlatformException catch (e) {
       // No hardware attestation, an emulator, or Apple's service is unreachable.
+      if (kDebugMode) debugPrint("app attestation failed: $e");
       return null;
     } on MissingPluginException {
       return null;
