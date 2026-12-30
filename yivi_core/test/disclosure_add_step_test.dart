@@ -787,6 +787,25 @@ void main() {
       expect(find.byKey(DisclosureKeys.addPicker), findsOneWidget);
     });
 
+    testWidgets("held sideways the app and the browser fit their column", (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        disclosureSession(hotel(), id: _id),
+        size: iphone16ProSideways,
+      );
+      // The camera island at one side, and the same room kept at the other.
+      tester.view.padding = const FakeViewPadding(left: 62, right: 62);
+      await tester.pumpAndSettle();
+      await tester.tap(_row(0));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(DisclosureKeys.addPickerRow(1)));
+      await tester.pumpAndSettle();
+      expect(find.byType(IssueWebsiteStep), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets("one way: the sheet opens on the card", (tester) async {
       await _pump(tester, disclosureSession(ontbreekt(), id: _id));
       await tester.tap(find.bySemanticsLabel("Voeg E-mailadres toe"));

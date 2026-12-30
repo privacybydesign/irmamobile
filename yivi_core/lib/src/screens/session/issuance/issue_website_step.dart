@@ -436,21 +436,25 @@ class _AppAndBrowser extends StatelessWidget {
     final label = palette
         .body(13, weight: FontWeight.w600)
         .copyWith(color: palette.text, height: 18 / 13);
-    Widget item(Widget picture, String text, {Key? key}) => SizedBox(
-      width: 110,
-      child: Column(
-        spacing: YiviSpace.x12,
-        children: [
-          picture,
-          Text(
-            text,
-            key: key,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: label,
-          ),
-        ],
+    // Narrower where the two and their arrows have less room (a sheet held
+    // sideways).
+    Widget item(Widget picture, String text, {Key? key}) => Flexible(
+      child: SizedBox(
+        width: 110,
+        child: Column(
+          spacing: YiviSpace.x12,
+          children: [
+            picture,
+            Text(
+              text,
+              key: key,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: label,
+            ),
+          ],
+        ),
       ),
     );
     Widget arrow({required bool back}) => CustomPaint(

@@ -254,8 +254,10 @@ InputDecoration documentFieldDecoration(
   );
 }
 
-/// The text style inside a manual entry field.
+/// The text style inside a manual entry field: as small as its hint in a
+/// sheet held sideways, where a whole date has to fit beside another.
 TextStyle documentFieldText(BuildContext context, {double spacing = 0}) {
   final palette = YiviPalette.of(context);
-  return palette.rowTitle.copyWith(color: palette.text, letterSpacing: spacing);
+  final style = useSheetColumns(context) ? palette.body(14) : palette.rowTitle;
+  return style.copyWith(color: palette.text, letterSpacing: spacing);
 }

@@ -1,3 +1,5 @@
+import "dart:io";
+
 import "package:flutter/services.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
@@ -438,5 +440,44 @@ void main() {
     );
     expect(title.left, lessThan(80));
     expect(picture.left, greaterThan(title.right));
+  });
+
+  testWidgets("held sideways a whole date fits in its field beside the "
+      "other", (tester) async {
+    // The real font: the test font is a square for every digit.
+    await tester.runAsync(() async {
+      final regular = File("fonts/open-sans/OpenSans-Regular.ttf");
+      await (FontLoader("Open Sans")..addFont(
+            Future.value(ByteData.sublistView(regular.readAsBytesSync())),
+          ))
+          .load();
+    });
+    for (final size in [iphone14Sideways, iphone16ProSideways]) {
+      await pump(tester, size: size);
+      // The camera island at one side, and the same room kept at the other.
+      tester.view.padding = const FakeViewPadding(left: 62, right: 62);
+      await tester.pump();
+      await tester.tap(find.byKey(const Key("bottom_bar_primary")).last);
+      await frames(tester);
+      final date = find.byKey(const Key("passport_dob_field"));
+      await tester.enterText(date, "1990-01-01");
+      await frames(tester);
+      final editable = tester.widget<EditableText>(
+        find.descendant(of: date, matching: find.byType(EditableText)),
+      );
+      final text = TextPainter(
+        text: TextSpan(text: "1990-01-01", style: editable.style),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final room = tester
+          .getSize(
+            find.descendant(of: date, matching: find.byType(EditableText)),
+          )
+          .width;
+      // The cursor has its place after the last digit.
+      expect(text.width + editable.cursorWidth, lessThanOrEqualTo(room));
+      text.dispose();
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 }
