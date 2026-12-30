@@ -10,10 +10,10 @@ import "../../../theme/yivi_space.dart";
 import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/bars/action_bar.dart";
+import "../../../widgets/input/code_field.dart";
 import "../../../widgets/input/pill_text_field.dart";
 import "../../../widgets/sheet/sheet.dart";
 import "../../../widgets/sheet/sheet_actions.dart";
-import "../../embedded_issuance_flows/widgets/contact_widgets.dart";
 import "../layout/session_scaffold.dart";
 
 class OpenID4VCIPreAuthTxCodeScreen extends ConsumerStatefulWidget {
@@ -268,7 +268,7 @@ class _OpenID4VCIPreAuthTxCodeScreenState
     if (length != null) {
       return Semantics(
         label: context.tr(labelKey),
-        child: ContactCodeField(
+        child: CodeField(
           start: true,
           fieldKey: const Key("openid4vci_tx_code_input_field"),
           controller: _textController,

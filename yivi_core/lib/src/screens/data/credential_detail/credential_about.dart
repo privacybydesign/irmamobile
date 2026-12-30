@@ -263,12 +263,12 @@ class _Copies extends StatelessWidget {
   );
 }
 
-/// The card's technical details, pushed over its details: what the card is
-/// to the system (its type, its issuer's identifier, where its design comes
-/// from), its exact validity, and the formats it is kept in.
 /// What opens the technical details beside the card's details: their row.
 const _technicalSource = "technical_details";
 
+/// The card's technical details, pushed over its details: what the card is
+/// to the system (its type, its issuer's identifier, where its design comes
+/// from), its exact validity, and the formats it is kept in.
 class _TechnicalDetailsPage extends StatelessWidget {
   final Credential credential;
 

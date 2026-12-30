@@ -181,7 +181,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.byIcon(Icons.lock_outline_rounded), findsNothing);
-    await tester.tap(find.byKey(const Key("irma_app_bar_leading")));
+    await tester.tap(find.byKey(const Key("app_bar_leading")));
     expect(back, 1);
   });
 

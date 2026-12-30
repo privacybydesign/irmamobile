@@ -3,7 +3,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../models/session_state.dart";
-import "../../../providers/session_user_choices_provider.dart";
+import "../../../providers/disclosure_selection_provider.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
@@ -89,42 +89,36 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
         : choice.options
               .expand((o) => o.slots)
               .firstWhereOrNull((s) => s.id == widget.slot!.id);
-    final sheet = slot == null
-        ? sheetRowsForChoice(widget.choice, plan, selection, sharesOf: sharesOf)
-        : sheetRowsForSlot(
-            widget.choice,
-            slot,
-            plan,
-            selection,
-            sharesOf: sharesOf,
-          );
+    final content = slot == null
+        ? rowsForChoice(widget.choice, plan, selection, sharesOf: sharesOf)
+        : rowsForSlot(widget.choice, slot, plan, selection, sharesOf: sharesOf);
 
     // What is picked: the page's own pick, else what is in use.
-    final inUse = sheet.rows.where((r) => r.selected).toList();
+    final inUse = content.rows.where((r) => r.selected).toList();
     final pick =
         _pick ??
-        (sheet.multiple
+        (content.multiple
             ? _Pick(ticked: {for (final r in inUse) r.group.first.hash})
             : inUse.isEmpty
             ? const _Pick()
             : _Pick(hash: inUse.first.group.first.hash));
-    bool picked(SheetRow r) => sheet.multiple
+    bool picked(SheetRow r) => content.multiple
         ? pick.ticked.contains(r.group.first.hash)
         : pick.hash == r.group.first.hash;
     final nothingPicked =
-        sheet.nothingRow && pick.hash == null && !sheet.multiple;
+        content.nothingRow && pick.hash == null && !content.multiple;
 
     void apply() {
       final n = ref.read(disclosureSelectionProvider(id).notifier);
-      if (sheet.multiple) {
+      if (content.multiple) {
         n.chooseCards(slot!.id, [
-          for (final r in sheet.rows)
+          for (final r in content.rows)
             if (pick.ticked.contains(r.group.first.hash)) r.group.first.hash,
         ]);
       } else if (pick.hash == null) {
         if (choice.optional) n.share(widget.choice, on: false);
       } else {
-        final row = sheet.rows.firstWhere(
+        final row = content.rows.firstWhere(
           (r) => r.group.first.hash == pick.hash,
         );
         n.chooseOption(widget.choice, row.option);
@@ -135,7 +129,7 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
     }
 
     void tap(SheetRow r) => setState(() {
-      if (sheet.multiple) {
+      if (content.multiple) {
         final next = {...pick.ticked};
         if (!next.remove(r.group.first.hash)) next.add(r.group.first.hash);
         // At least one stays picked.
@@ -147,7 +141,7 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
 
     void add() {
       final ways = [
-        for (final s in sheet.addable)
+        for (final s in content.addable)
           AddWay(
             choice.options.indexWhere((o) => o.slots.any((x) => x.id == s.id)),
             [s],
@@ -157,15 +151,15 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
       widget.onAdd(ways);
     }
 
-    final first = sheet.rows.firstOrNull;
+    final first = content.rows.firstOrNull;
     // A choice of single values (one e-mail address of several): each row
     // is one name above one value, and its radio is in the row's middle.
     final single =
-        sheet.rows.isNotEmpty &&
-        sheet.rows.every((r) => r.group.first.attributes.length == 1);
+        content.rows.isNotEmpty &&
+        content.rows.every((r) => r.group.first.attributes.length == 1);
     // The card and its name over rows of one kind; no line under it: the
     // gap to the first row is the separation.
-    final head = sheet.oneKind && first != null
+    final head = content.oneKind && first != null
         ? Padding(
             padding: const EdgeInsets.fromLTRB(
               YiviSpace.x16,
@@ -192,33 +186,33 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
           )
         : null;
     final children = <Widget>[
-      if (sheet.nothingRow)
+      if (content.nothingRow)
         PickRow(
           key: const Key("which_card_nothing"),
-          radio: sheet.radios,
+          radio: content.radios,
           multiple: false,
           selected: nothingPicked,
           onTap: () => setState(() => _pick = const _Pick()),
           child: const NotSharingLabel(),
         ),
       ?head,
-      for (final r in sheet.rows)
+      for (final r in content.rows)
         PickRow(
           key: Key("which_card_row_${r.group.first.hash}"),
           centred: single,
-          radio: sheet.radios && r.problem == null,
-          multiple: sheet.multiple,
+          radio: content.radios && r.problem == null,
+          multiple: content.multiple,
           selected: picked(r),
           muted: r.problem != null,
           // The list's rows keep their own room above and below: 4 less
           // where a row is the first or the last thing.
-          top: sheet.oneKind ? 10 : 14,
+          top: content.oneKind ? 10 : 14,
           bottom: r.group.count > 1 || r.problem != null ? 14 : 10,
-          onTap: r.problem != null || !sheet.radios ? null : () => tap(r),
+          onTap: r.problem != null || !content.radios ? null : () => tap(r),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (!sheet.oneKind) ...[
+              if (!content.oneKind) ...[
                 CardHead(
                   art: FlightSpot(
                     flightKey: widget.spots.of("choice", r.group.first.hash),
@@ -257,27 +251,27 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
             ],
           ),
         ),
-      if (sheet.addable.isNotEmpty)
+      if (content.addable.isNotEmpty)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
           child: KeyedSubtree(
             // For tests: the type(s) it adds.
             key: Key(
-              "sheet_add_${[for (final s in sheet.addable) slotType(s)].join("+")}",
+              "sheet_add_${[for (final s in content.addable) slotType(s)].join("+")}",
             ),
             child: ChangeLinkRow(
               key: const Key("which_card_add"),
-              label: sheet.addable.length == 1
+              label: content.addable.length == 1
                   ? t("share.pick.add_another", {
                       "another": anotherOf(
                         context,
-                        slotName(sheet.addable.single),
+                        slotName(content.addable.single),
                         midSentence: true,
                       ),
-                      "name": slotName(sheet.addable.single),
+                      "name": slotName(content.addable.single),
                     })
                   : t("share.pick.add_card"),
-              shortLabel: sheet.addable.length == 1
+              shortLabel: content.addable.length == 1
                   ? t("share.pick.add_card")
                   : null,
               disc: Icons.add_rounded,
@@ -288,17 +282,17 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
     ];
 
     return ChoicePageFrame(
-      titleKey: sheet.multiple
+      titleKey: content.multiple
           ? (signing ? "share.pick.title_many_sign" : "share.pick.title_many")
           : (signing ? "share.pick.title_sign" : "share.pick.title"),
       // A slot that takes several: not "only needs one".
-      lead: sheet.multiple
+      lead: content.multiple
           ? null
           : t(
               choice.optional ? "share.pick.optional" : "share.pick.one_needed",
               {"requestor": requestor},
             ),
-      note: sheet.linked
+      note: content.linked
           ? Text(
               t("share.pick.linked"),
               key: const Key("which_card_linked"),
@@ -309,7 +303,7 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
       // Always a button (2.1): "Kies" with something to pick, "Klaar" where
       // several are ticked, and "Klaar" that only goes back when there is
       // nothing to pick.
-      button: !sheet.radios
+      button: !content.radios
           ? ChoiceButton(
               key: DisclosureKeys.choiceDone,
               label: t("share.change.done"),
@@ -317,10 +311,10 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
             )
           : ChoiceButton(
               key: Key(
-                sheet.multiple ? "which_card_done" : "which_card_choose",
+                content.multiple ? "which_card_done" : "which_card_choose",
               ),
               label: t(
-                sheet.multiple ? "share.change.done" : "share.pick.choose",
+                content.multiple ? "share.change.done" : "share.pick.choose",
               ),
               onTap: apply,
             ),

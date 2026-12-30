@@ -35,8 +35,8 @@ import "package:yivi_core/src/screens/error/session_error_screen.dart";
 import "package:yivi_core/src/screens/error/tx_code_lockout_screen.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
 import "package:yivi_core/src/screens/session/issue_flow/issue_sheet.dart";
-import "package:yivi_core/src/screens/session/result/card_pile.dart";
 import "package:yivi_core/src/screens/session/result/issued_flight.dart";
+import "package:yivi_core/src/screens/session/result/received_card_pile.dart";
 import "package:yivi_core/src/widgets/buttons/close_button.dart";
 import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
@@ -328,7 +328,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         find.descendant(
-          of: find.byKey(const Key("glass_sheet")),
+          of: find.byKey(const Key("sheet_surface")),
           matching: find.byIcon(CupertinoIcons.search),
         ),
         findsNothing,
@@ -700,7 +700,7 @@ void main() {
           expect(steps.left, greaterThan(size.width / 2));
           expect(steps.bottom, lessThan(size.height));
         } else {
-          final sheet = tester.getRect(find.byKey(const Key("glass_sheet")));
+          final sheet = tester.getRect(find.byKey(const Key("sheet_surface")));
           expect(open.top, greaterThan(sheet.bottom - 120));
           expect(open.left, lessThan(size.width / 2));
           expect(open.width, sheet.width - (size == ipadAir ? 64 : 32));
@@ -894,7 +894,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key("issuer_trust_page")), findsOneWidget);
 
-      final sheet = tester.getRect(find.byKey(const Key("glass_sheet")));
+      final sheet = tester.getRect(find.byKey(const Key("sheet_surface")));
       final swipe = await tester.startGesture(
         Offset(sheet.left + 20, sheet.center.dy),
       );
@@ -1057,7 +1057,7 @@ void main() {
       ]);
       final offer = find.byKey(const Key("sheet_issuance"));
       expect(
-        find.descendant(of: offer, matching: find.byType(CardPile)),
+        find.descendant(of: offer, matching: find.byType(ReceivedCardPile)),
         findsNothing,
       );
       expect(
@@ -1171,9 +1171,7 @@ void main() {
     testWidgets("Success says so in the bar", (tester) async {
       await toSuccess(tester);
       expect(
-        tester
-            .widget<Text>(find.byKey(const Key("glass_sheet_title")).last)
-            .data,
+        tester.widget<Text>(find.byKey(const Key("sheet_title")).last).data,
         "Success",
       );
     });
@@ -1234,7 +1232,7 @@ void main() {
       expect(Flight.hidden.value, isEmpty);
       // The first card of the offer lies in front: the last one drawn.
       final pile = find.descendant(
-        of: find.byType(CardPile),
+        of: find.byType(ReceivedCardPile),
         matching: find.byType(CredentialCardArt),
       );
       expect(pile, findsNWidgets(3));
@@ -1368,9 +1366,7 @@ void main() {
         "right on the list and on every page of adding", (tester) async {
       await _pump(tester);
       final close = tester.getRect(find.byType(YiviCloseButton));
-      final title = tester.getRect(
-        find.byKey(const Key("glass_sheet_title")).last,
-      );
+      final title = tester.getRect(find.byKey(const Key("sheet_title")).last);
       expect(close.left, greaterThan(title.right));
       await tester.tap(
         find.byKey(const Key("pbdf.gemeente.personalData_tile")),
@@ -1383,7 +1379,7 @@ void main() {
       expect(
         tester.getRect(onDetails).left,
         greaterThan(
-          tester.getRect(find.byKey(const Key("glass_sheet_title")).last).right,
+          tester.getRect(find.byKey(const Key("sheet_title")).last).right,
         ),
       );
     });
@@ -1408,7 +1404,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(_sheet, findsOneWidget);
       final g = await tester.startGesture(
-        tester.getCenter(find.byKey(const Key("glass_sheet_title")).last),
+        tester.getCenter(find.byKey(const Key("sheet_title")).last),
       );
       for (var i = 0; i < 10; i++) {
         await g.moveBy(const Offset(0, 50));
@@ -1871,7 +1867,7 @@ void main() {
           find.byWidgetPredicate(
             (w) =>
                 w is Text &&
-                w.key != const Key("glass_sheet_title") &&
+                w.key != const Key("sheet_title") &&
                 (w.data?.startsWith("Add ") ?? false),
           ),
         );
@@ -1908,9 +1904,7 @@ void main() {
           "the card with its check at the right", (tester) async {
         await toSuccess(tester, size: side);
         final done = tester.getRect(find.byKey(const Key("sheet_done")));
-        final title = tester.getRect(
-          find.byKey(const Key("glass_sheet_title")).last,
-        );
+        final title = tester.getRect(find.byKey(const Key("sheet_title")).last);
         expect(done.center.dy, closeTo(title.center.dy, 2));
         expect(done.left, greaterThan(side.width / 2));
         final card = tester.getRect(

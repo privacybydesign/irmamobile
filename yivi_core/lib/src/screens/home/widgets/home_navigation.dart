@@ -9,6 +9,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_svg/flutter_svg.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../../providers/email_linking_provider.dart";
 import "../../../theme/yivi_edges.dart";
 import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
@@ -17,10 +18,9 @@ import "../../../util/adaptive_layout.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/buttons/press_scale.dart";
-import "../../add_data/secure_app.dart";
 import "../../notifications/notifications_provider.dart";
+import "../../scanner/open_qr_scanner.dart";
 import "home_tab.dart";
-import "open_qr_scanner.dart";
 import "tab_bar_layout.dart";
 
 part "home_capsule.dart";

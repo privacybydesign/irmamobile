@@ -218,12 +218,10 @@ void main() {
     },
   );
 
-  group("svgTopColour", () {
+  group("svgTopColor", () {
     test("a plain fill", () {
       expect(
-        svgTopColour(
-          '<svg><rect width="10" height="10" fill="#1E5B46"/></svg>',
-        ),
+        svgTopColor('<svg><rect width="10" height="10" fill="#1E5B46"/></svg>'),
         const Color(0xFF1E5B46),
       );
     });
@@ -236,24 +234,24 @@ void main() {
             '<linearGradient id="g"><stop offset="0" stop-color="#E8F2FB"/>'
             '<stop offset="1" stop-color="#000000"/></linearGradient></defs>'
             '<rect width="10" height="10" fill="url(#g)"/></svg>';
-        expect(svgTopColour(svg), const Color(0xFFE8F2FB));
+        expect(svgTopColor(svg), const Color(0xFFE8F2FB));
       },
     );
 
     test("null when there is no colour to read", () {
-      expect(svgTopColour('<svg><image href="x.png"/></svg>'), isNull);
+      expect(svgTopColor('<svg><image href="x.png"/></svg>'), isNull);
     });
 
     test("every built-in card has one, and the light ones read light", () {
       for (final MapEntry(key: key, value: svg) in builtinCardSvgs.entries) {
-        expect(svgTopColour(svg), isNotNull, reason: key);
+        expect(svgTopColor(svg), isNotNull, reason: key);
       }
       expect(
-        svgTopColour(builtinCardSvgs["ivido"]!)!.computeLuminance(),
+        svgTopColor(builtinCardSvgs["ivido"]!)!.computeLuminance(),
         greaterThan(0.5),
       );
       expect(
-        svgTopColour(builtinCardSvgs["passport"]!)!.computeLuminance(),
+        svgTopColor(builtinCardSvgs["passport"]!)!.computeLuminance(),
         lessThan(0.5),
       );
     });

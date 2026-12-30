@@ -257,16 +257,16 @@ class CredentialCardArt extends StatelessWidget {
   /// overlaps in the stack; on a light card a dark one, where a light line
   /// would vanish.
   Color _hairline(BuildContext context, SvgCardTemplate? template) {
-    final top = _topColour(context, template);
+    final top = _topColor(context, template);
     return top != null && top.computeLuminance() > 0.5
         ? const Color(0x33000000)
         : const Color(0x3DFFFFFF);
   }
 
-  /// The colour at the top of the card (see [svgTopColour]), or null when
+  /// The colour at the top of the card (see [svgTopColor]), or null when
   /// that is not known.
-  Color? _topColour(BuildContext context, SvgCardTemplate? template) {
-    if (template != null) return svgTopColour(template.svg);
+  Color? _topColor(BuildContext context, SvgCardTemplate? template) {
+    if (template != null) return svgTopColor(template.svg);
     final display = credential.display;
     return parseCssColor(display?.backgroundColor) ??
         yiviCardColors(parseCssColor(display?.logoTint)).top;
@@ -467,13 +467,13 @@ class _YiviCardState extends State<_YiviCard> {
     final credential = widget.credential;
     final display = credential.display;
     final background = parseCssColor(display?.backgroundColor);
-    final colours = yiviCardColors(
+    final colors = yiviCardColors(
       parseCssColor(display?.logoTint),
       background: background,
     );
-    final text = parseCssColor(display?.textColor) ?? colours.text;
+    final text = parseCssColor(display?.textColor) ?? colors.text;
     final accent = display?.textColor == null
-        ? colours.accent
+        ? colors.accent
         : text.withValues(alpha: 0.74);
     final image = display?.backgroundImage;
     final hint = widget.hintText ?? "";
@@ -501,7 +501,7 @@ class _YiviCardState extends State<_YiviCard> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        CustomPaint(painter: _GradientPainter([colours.top, colours.bottom])),
+        CustomPaint(painter: _GradientPainter([colors.top, colors.bottom])),
         if (image != null) ...[
           Image(
             // Decoded once, so a rebuilt card finds it in the cache.
@@ -525,7 +525,7 @@ class _YiviCardState extends State<_YiviCard> {
             pictogram: _pictogram,
             // Nothing while the logo is worked out, so no letter flashes by.
             initial: _logo == null || _pictogram != null ? initial : null,
-            colour: text,
+            color: text,
           ),
         ),
         Positioned(
@@ -574,7 +574,7 @@ class _YiviCardState extends State<_YiviCard> {
             edge: (background == null ? Colors.white : text).withValues(
               alpha: 0.35,
             ),
-            ink: background == null ? colours.top : text,
+            ink: background == null ? colors.top : text,
           ),
         ),
         if (issuer.isNotEmpty)
@@ -657,9 +657,9 @@ String? cardProblemOf(BuildContext context, Credential credential) {
 
 /// A gradient from the top of the card to its bottom.
 class _GradientPainter extends CustomPainter {
-  const _GradientPainter(this.colours, {this.stops});
+  const _GradientPainter(this.colors, {this.stops});
 
-  final List<Color> colours;
+  final List<Color> colors;
   final List<double>? stops;
 
   @override
@@ -671,7 +671,7 @@ class _GradientPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: colours,
+          colors: colors,
           stops: stops,
         ).createShader(rect),
     );
@@ -679,7 +679,7 @@ class _GradientPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_GradientPainter old) =>
-      !listEquals(old.colours, colours) || !listEquals(old.stops, stops);
+      !listEquals(old.colors, colors) || !listEquals(old.stops, stops);
 }
 
 /// Where the stage stands and how large it is: as on the phone card.
@@ -694,12 +694,12 @@ const _stageRadius = 24.0;
 class _HeaderTile extends StatelessWidget {
   final LogoPictogram? pictogram;
   final String? initial;
-  final Color colour;
+  final Color color;
 
   const _HeaderTile({
     required this.pictogram,
     required this.initial,
-    required this.colour,
+    required this.color,
   });
 
   @override
@@ -711,10 +711,10 @@ class _HeaderTile extends StatelessWidget {
       height: 31,
       alignment: Alignment.center,
       decoration: ShapeDecoration(
-        color: colour.withValues(alpha: 0.14),
+        color: color.withValues(alpha: 0.14),
         shape: RoundedRectangleBorder(
           borderRadius: const BorderRadius.all(Radius.circular(10)),
-          side: BorderSide(color: colour.withValues(alpha: 0.32)),
+          side: BorderSide(color: color.withValues(alpha: 0.32)),
         ),
       ),
       child: mask != null && !pictogram!.tooSmallToRead
@@ -723,7 +723,7 @@ class _HeaderTile extends StatelessWidget {
               width: 21,
               height: 21,
               fit: BoxFit.contain,
-              color: colour,
+              color: color,
               colorBlendMode: BlendMode.srcIn,
               filterQuality: FilterQuality.medium,
             )
@@ -736,7 +736,7 @@ class _HeaderTile extends StatelessWidget {
                 fontWeight: FontWeight.w700,
                 fontSize: 17,
                 height: 1,
-                color: colour,
+                color: color,
               ),
             ),
     );
@@ -806,9 +806,9 @@ class _Stage extends StatelessWidget {
 /// An empty value slot on the Yivi card, as [drawValueSlots] draws one in a
 /// template: a rounded box with a faint fill and a dashed edge.
 class _SlotPainter extends CustomPainter {
-  _SlotPainter(this.colour);
+  _SlotPainter(this.color);
 
-  final Color colour;
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -816,9 +816,9 @@ class _SlotPainter extends CustomPainter {
       Offset.zero & size,
       Radius.circular(min(size.height / 2, 5)),
     );
-    canvas.drawRRect(box, Paint()..color = colour.withValues(alpha: 0.08));
+    canvas.drawRRect(box, Paint()..color = color.withValues(alpha: 0.08));
     final edge = Paint()
-      ..color = colour.withValues(alpha: 0.6)
+      ..color = color.withValues(alpha: 0.6)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.1;
     for (final metric in (Path()..addRRect(box)).computeMetrics()) {
@@ -829,5 +829,5 @@ class _SlotPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_SlotPainter old) => old.colour != colour;
+  bool shouldRepaint(_SlotPainter old) => old.color != color;
 }

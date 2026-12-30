@@ -10,6 +10,7 @@ import "../../../theme/yivi_space.dart";
 import "../../../util/adaptive_layout.dart";
 import "../../../util/after_frame.dart";
 import "../../../util/i18n.dart";
+import "../../../widgets/input/code_field.dart";
 import "../../../widgets/input/pill_text_field.dart";
 import "../../../widgets/sheet/sheet.dart";
 import "../../../widgets/sheet/sheet_actions.dart";
@@ -330,7 +331,7 @@ class _ContactSheetStepState extends ConsumerState<ContactSheetStep> {
           // The room the label above the boxes had: the heading says what
           // goes in them now.
           if (!sideways) const SizedBox(height: YiviSpace.x24),
-          ContactCodeField(
+          CodeField(
             spread: true,
             boxHeight: sideways ? 56 : 60,
             fieldKey: Key(

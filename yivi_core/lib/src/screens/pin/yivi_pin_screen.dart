@@ -946,7 +946,7 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
                 child: AnimatedOpacity(
                   opacity: widget.sealed ? 0 : 1,
                   duration: YiviMotion.duration(context, YiviMotion.quick),
-                  child: _buildListeningPinVisibilityButton(),
+                  child: _eyeButton(),
                 ),
               ),
             ),
@@ -983,7 +983,7 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
-                  _buildListeningPinVisibilityButton(),
+                  _eyeButton(),
                   _buildSubmitArrow(context),
                 ],
               ),
@@ -1017,7 +1017,7 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
                 mainAxisAlignment: MainAxisAlignment.end,
                 spacing: YiviSpace.x4,
                 children: [
-                  _buildListeningPinVisibilityButton(),
+                  _eyeButton(),
                   if (_shortNeedsArrow) _buildSubmitArrow(context),
                 ],
               ),
@@ -1055,7 +1055,7 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
 
   /// The eye that shows or hides the PIN: 44 across, as every icon button,
   /// a 20 icon, black in light mode, in the secondary colour in dark.
-  Widget _buildListeningPinVisibilityButton() {
+  Widget _eyeButton() {
     return ValueListenableBuilder<bool>(
       valueListenable: pinVisibilityValue,
       builder: (context, visible, _) {

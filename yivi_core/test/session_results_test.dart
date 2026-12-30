@@ -15,10 +15,10 @@ import "package:yivi_core/src/screens/session/models/session_outcome.dart";
 import "package:yivi_core/src/screens/session/pairing_required.dart";
 import "package:yivi_core/src/screens/session/requestor/party_hero.dart";
 import "package:yivi_core/src/screens/session/requestor/requestor_card.dart";
-import "package:yivi_core/src/screens/session/result/card_pile.dart";
 import "package:yivi_core/src/screens/session/result/disclosure_feedback_screen.dart";
 import "package:yivi_core/src/screens/session/result/done_flight.dart";
 import "package:yivi_core/src/screens/session/result/issuance_success_screen.dart";
+import "package:yivi_core/src/screens/session/result/received_card_pile.dart";
 import "package:yivi_core/src/screens/session/session_screen.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
 
@@ -114,7 +114,7 @@ void main() {
 
       expect(find.text("Cred email has been added to Yivi."), findsOneWidget);
       expect(find.byKey(const Key("received_check")), findsOneWidget);
-      expect(find.byType(CardPile), findsNothing);
+      expect(find.byType(ReceivedCardPile), findsNothing);
       expect(find.text("OK"), findsOneWidget);
     });
 
@@ -127,7 +127,7 @@ void main() {
         ),
       );
 
-      expect(find.byType(CardPile), findsOneWidget);
+      expect(find.byType(ReceivedCardPile), findsOneWidget);
       expect(find.byKey(const Key("received_check")), findsOneWidget);
       expect(
         find.text("These 2 cards have been added to Yivi."),
@@ -153,15 +153,18 @@ void main() {
       }
 
       final four = await heightOf(4);
-      expect(await heightOf(3), four - CardPile.step);
+      expect(await heightOf(3), four - ReceivedCardPile.step);
       expect(await heightOf(10), moreOrLessEquals(four, epsilon: 0.01));
-      expect(CardPile.stepFor(10), moreOrLessEquals(78 / 9, epsilon: 0.001));
+      expect(
+        ReceivedCardPile.stepFor(10),
+        moreOrLessEquals(78 / 9, epsilon: 0.001),
+      );
       // The check stays on the front card's corner.
       final check = tester.getRect(find.byKey(const Key("received_check")));
       final front = tester.getRect(
         find
             .descendant(
-              of: find.byType(CardPile),
+              of: find.byType(ReceivedCardPile),
               matching: find.byType(CredentialCardArt),
             )
             .last,
@@ -192,7 +195,7 @@ void main() {
       final front = tester.getRect(
         find
             .descendant(
-              of: find.byType(CardPile),
+              of: find.byType(ReceivedCardPile),
               matching: find.byType(CredentialCardArt),
             )
             .last,

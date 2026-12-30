@@ -9,7 +9,7 @@ import "../../util/i18n.dart";
 import "../buttons/pill_buttons.dart";
 import "../surfaces/surface.dart";
 
-/// The round disc with an icon at the top of a [YiviDialog] or a status
+/// The round disc with an icon at the top of a [YiviDialog] or a result
 /// screen: a soft fill with the icon in the matching strong colour.
 class ToneDisc extends StatelessWidget {
   final IconData icon;

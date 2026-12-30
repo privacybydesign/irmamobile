@@ -6,7 +6,7 @@ import "../../util/i18n.dart";
 import "../../widgets/bars/app_bar.dart";
 import "../../widgets/layout/column_page.dart";
 import "../../widgets/layout/column_stack.dart";
-import "../../widgets/text/preferred_language_builder.dart";
+import "../../widgets/text/preferred_locale_builder.dart";
 import "widgets/change_language_radio.dart";
 import "widgets/system_language_toggle.dart";
 

@@ -8,7 +8,7 @@ import "../../irma_binding.dart";
 import "../../util.dart";
 import "../complex_disclosure_helpers.dart";
 
-final _page = find.byKey(const Key("which_card_sheet"));
+final _page = find.byKey(const Key("which_card_page"));
 final _sheet = find.byKey(const Key("add_sheet"));
 final _change = find.byKey(const Key("change_page"));
 
@@ -47,8 +47,8 @@ Future<void> choicePageCloseAddSheetTest(
   // Its first page: no back arrow, its close button is the way out.
   expect(
     find.descendant(
-      of: find.byKey(const Key("glass_sheet")),
-      matching: find.byKey(const Key("irma_app_bar_leading")),
+      of: find.byKey(const Key("sheet_surface")),
+      matching: find.byKey(const Key("app_bar_leading")),
     ),
     findsNothing,
   );

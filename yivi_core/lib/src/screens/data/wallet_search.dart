@@ -29,7 +29,7 @@ class WalletSearchIndex {
       for (final c in cards)
         SearchEntry(
           hash: c.hash,
-          credentialType: normaliseForSearch("${c.name} ${hintTexts[c.hash]}"),
+          name: normaliseForSearch("${c.name} ${hintTexts[c.hash]}"),
           issuerName: normaliseForSearch(c.issuer.name),
         ),
     ],

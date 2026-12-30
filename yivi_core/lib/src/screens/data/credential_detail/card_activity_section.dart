@@ -213,7 +213,7 @@ class _AddedRow extends StatelessWidget {
 /// switching tabs is enough.
 void _askActivityTab(BuildContext context, WidgetRef ref, ActivityQuery query) {
   // Taken before the tab switches, which ends the card's transition.
-  final transition = _openCard(context);
+  final transition = _runningTransition(context);
   final panes = useHomePanes(context);
   final navigator = Navigator.of(context);
   ref.read(activityLogProvider.notifier).setFilter(query);
@@ -224,7 +224,7 @@ void _askActivityTab(BuildContext context, WidgetRef ref, ActivityQuery query) {
 }
 
 /// The card transition the details are part of, if they are.
-CardTransition? _openCard(BuildContext context) =>
+CardTransition? _runningTransition(BuildContext context) =>
     CardTransitionScope.currentOf(context);
 
 /// What opens [log] beside the card's details: its row.
@@ -267,11 +267,12 @@ class _CardActivityEntryPage extends ConsumerWidget {
         // page comes over the card.
         CardCloseButton(
           closeKey: const Key("card_activity_entry_close"),
-          turnedPlus: _openCard(context)?.origin.plusTurnsIntoClose ?? false,
+          turnedPlus:
+              _runningTransition(context)?.origin.plusTurnsIntoClose ?? false,
           // Closes the card under it too. Next to a pane the card is the
           // pane's pick, not a page: only the entry closes.
           onTap: () {
-            final transition = _openCard(context);
+            final transition = _runningTransition(context);
             final panes = useHomePanes(context);
             navigator.pop();
             if (!panes) closeCardDetails(context, transition);

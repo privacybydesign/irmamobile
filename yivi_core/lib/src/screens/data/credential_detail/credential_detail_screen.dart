@@ -4,8 +4,8 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../models/credential.dart";
 import "../../../models/log_entry.dart";
+import "../../../providers/data_search_provider.dart";
 import "../../../providers/irma_repository_provider.dart";
-import "../../../providers/search_query_provider.dart";
 import "../../../providers/wallet_cards_provider.dart";
 import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
@@ -345,8 +345,8 @@ const _issuerSource = "issuer";
 /// The card's width in [room], at most [_maxWidth].
 double _cardWidth(double room) => room.clamp(0.0, _maxWidth);
 
-/// The card's name and issuer, its name in [size]; [centred] under the
-/// card, at the start beside it.
+/// The card's name in [size]; [centred] under the card, at the start
+/// beside it.
 class _Title extends StatelessWidget {
   final Credential credential;
   final double size;
@@ -419,8 +419,8 @@ class _Details extends ConsumerWidget {
   final ValueChanged<String> onSwitch;
   final VoidCallback onDeleted;
 
-  /// Whether the details start with the card's name and issuer (not when a
-  /// compact header above them shows those).
+  /// Whether the details start with the card's name (not when a compact
+  /// header above them shows it).
   final bool showTitle;
 
   /// The name's size there: 24, on a tablet's pane 28.

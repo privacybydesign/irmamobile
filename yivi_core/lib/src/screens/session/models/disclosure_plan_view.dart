@@ -1195,7 +1195,7 @@ WhichCardSheet _sheet(
 
 /// "Welk kaartje deel je?" for small choice [i]: the cards of all its
 /// options, one selection.
-WhichCardSheet sheetRowsForChoice(
+WhichCardSheet rowsForChoice(
   int i,
   DisclosurePlan plan,
   DisclosureSelection s, {
@@ -1218,7 +1218,7 @@ WhichCardSheet sheetRowsForChoice(
 
 /// "Welk kaartje deel je?" for one slot of the option in use of choice [i]
 /// (a slot inside a big choice, or a multiple slot).
-WhichCardSheet sheetRowsForSlot(
+WhichCardSheet rowsForSlot(
   int i,
   DisclosureSlot slot,
   DisclosurePlan plan,

@@ -10,9 +10,9 @@ import "package:yivi_core/src/platform/nfc_settings.dart";
 import "package:yivi_core/src/providers/document_reader_providers.dart";
 import "package:yivi_core/src/providers/nfc_availability_provider.dart";
 import "package:yivi_core/src/providers/nfc_settings_provider.dart";
-import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document_step_in_sheet.dart";
+import "package:yivi_core/src/screens/embedded_issuance_flows/documents/document_step_scaffold.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/nfc_error_dialog.dart";
-import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/nfc_stage_view.dart";
+import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/nfc_stage_scaffold.dart";
 
 import "support/devices.dart";
 import "support/document_fakes.dart";

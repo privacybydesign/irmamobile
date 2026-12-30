@@ -6,9 +6,9 @@ import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/models/credential.dart";
 import "package:yivi_core/src/models/session_state.dart";
 import "package:yivi_core/src/models/session_user_interaction.dart";
+import "package:yivi_core/src/providers/disclosure_selection_provider.dart";
 import "package:yivi_core/src/providers/last_shared_provider.dart";
 import "package:yivi_core/src/providers/session_state_provider.dart";
-import "package:yivi_core/src/providers/session_user_choices_provider.dart";
 import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_overview_page.dart";
@@ -373,7 +373,7 @@ void main() {
       expect(page, findsOneWidget);
       // A page with a back arrow, no sheet to close.
       expect(find.byKey(const Key("trust_page_back")), findsOneWidget);
-      expect(find.byKey(const Key("glass_sheet")), findsNothing);
+      expect(find.byKey(const Key("sheet_surface")), findsNothing);
       await tester.tap(find.byKey(const Key("trust_page_back")));
       await tester.pumpAndSettle();
       expect(page, findsNothing);
@@ -419,7 +419,7 @@ void main() {
 
   group("the bar title", () {
     double opacity(WidgetTester tester) => tester
-        .widget<AnimatedOpacity>(find.byKey(const Key("irma_app_bar_title")))
+        .widget<AnimatedOpacity>(find.byKey(const Key("app_bar_title")))
         .opacity;
 
     Future<void> scroll(WidgetTester tester) async {
@@ -461,7 +461,7 @@ void main() {
         await scroll(tester);
         expect(opacity(tester), 1);
         final party = find.descendant(
-          of: find.byKey(const Key("irma_app_bar_title")),
+          of: find.byKey(const Key("app_bar_title")),
           matching: find.byType(PartyBarTitle),
         );
         expect(party, findsOneWidget);
@@ -491,7 +491,7 @@ void main() {
       // Where the bar's buttons end (no status bar here).
       const under = 16 + 44;
       bool shown() =>
-          find.byKey(const Key("irma_app_bar_title")).evaluate().isNotEmpty &&
+          find.byKey(const Key("app_bar_title")).evaluate().isNotEmpty &&
           opacity(tester) == 1;
       final position = tester
           .state<ScrollableState>(
@@ -571,7 +571,7 @@ void main() {
         disclosureSession(drie(), id: _id),
         size: iphone14Sideways,
       );
-      expect(find.byKey(const Key("irma_app_bar_title")), findsNothing);
+      expect(find.byKey(const Key("app_bar_title")), findsNothing);
       expect(find.byType(PartyBarTitle), findsNothing);
     });
   });

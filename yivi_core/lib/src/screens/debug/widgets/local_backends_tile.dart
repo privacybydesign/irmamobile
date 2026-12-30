@@ -70,7 +70,7 @@ class LocalBackendsTile extends ConsumerWidget {
       isLink: false,
       iconData: Icons.dns_outlined,
       iconFill: palette.squareTeal,
-      labelTranslationKey: "Local backends",
+      label: "Local backends",
       onTap: () => _edit(context, ref),
       trailing: Text(
         backends == null ? "Off" : "On",

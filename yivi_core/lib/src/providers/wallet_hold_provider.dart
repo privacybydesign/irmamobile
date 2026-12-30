@@ -26,6 +26,11 @@ final walletHoldProvider = NotifierProvider<WalletHold, Set<String>?>(
   WalletHold.new,
 );
 
-/// [cards] without the ones held back ([WalletHold]).
-List<Credential> withoutHeldCards(List<Credential> cards, Set<String>? held) =>
-    held == null ? cards : [...cards.where((c) => held.contains(c.hash))];
+/// [cards] without the ones held back: only those in [shownAtHold], the
+/// state of [WalletHold].
+List<Credential> withoutHeldCards(
+  List<Credential> cards,
+  Set<String>? shownAtHold,
+) => shownAtHold == null
+    ? cards
+    : [...cards.where((c) => shownAtHold.contains(c.hash))];

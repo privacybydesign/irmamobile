@@ -13,7 +13,7 @@ import "../../widgets/surfaces/list_row.dart";
 import "../../widgets/text/section_header.dart";
 import "../session/requestor/requestor_card.dart";
 import "add_data_row.dart";
-import "card_fields_preview.dart";
+import "card_field_names.dart";
 import "details_info.dart";
 
 /// Which part of the details to show: all of it, or (in the two columns of a

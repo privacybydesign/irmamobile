@@ -16,14 +16,14 @@ import "../../../widgets/flight/flight.dart";
 ///
 /// The tilt and offset depend only on a card's place in the pile, so the
 /// pile looks the same every time (and in golden tests).
-class CardPile extends StatelessWidget {
+class ReceivedCardPile extends StatelessWidget {
   final List<Credential> cards;
   final double cardWidth;
 
   /// A key for the card at the same index, so it can fly elsewhere.
   final List<GlobalKey> cardKeys;
 
-  const CardPile({
+  const ReceivedCardPile({
     super.key,
     required this.cards,
     required this.cardWidth,

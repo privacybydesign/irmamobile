@@ -1808,7 +1808,7 @@ class _Tab extends StatelessWidget {
   final bool selected;
   final TabDot? dot;
 
-  /// 12, as in the docked bar; the rail standing free has smaller labels.
+  /// 12, as in the docked bar; the docked rail has smaller labels.
   /// Unused with a [face].
   final double labelSize;
   final Widget? face;

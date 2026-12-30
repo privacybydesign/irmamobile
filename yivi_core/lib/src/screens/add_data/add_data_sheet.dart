@@ -133,7 +133,7 @@ class _AddDataSheetState extends ConsumerState<AddDataSheet> {
     start: widget.addNew,
     // Opened on a card (obtained again, or the e-mail address to link):
     // it is known what is added, so straight to the step that proves it.
-    prove: widget.addNew != null,
+    skipDetails: widget.addNew != null,
   );
   final _keys = IssueSheetKeys();
 
@@ -244,7 +244,7 @@ class _AddDataSheetState extends ConsumerState<AddDataSheet> {
   void _secureWith(Credential card) {
     final root = Navigator.of(context, rootNavigator: true).context;
     closeIssueSheet(context, ref, _config);
-    linkEmailCard(root, card);
+    shareEmailWithKeyshare(root, prefer: card.hash);
   }
 
   IssueSuccessLink _successLink(List<Credential> cards) => (

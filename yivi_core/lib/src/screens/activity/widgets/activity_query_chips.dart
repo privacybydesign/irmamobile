@@ -7,11 +7,11 @@ import "../../../widgets/buttons/press_scale.dart";
 import "../../../widgets/surfaces/corner_badge.dart";
 import "../activity_entry.dart";
 
-/// The height of the rows of tags and suggestions under the activity
-/// search field.
+/// The height of the row of tags under the activity search field, and of a
+/// tag in the filter sheet.
 const double activityChipHeight = 36;
 
-/// The height of a tag or a suggestion in those rows.
+/// The height of a tag or a suggestion under the search field.
 const double _activityTagHeight = 32;
 
 /// A filter that is on, under the activity search field: its name and a

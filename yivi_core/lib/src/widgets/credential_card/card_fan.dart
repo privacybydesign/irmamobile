@@ -35,7 +35,7 @@ class CardFan extends StatefulWidget {
   final bool greyedOut;
 
   /// Each card shows its main value ([ownCardHint]): cards being added.
-  final bool values;
+  final bool showValues;
 
   /// Per card of [cards], the values its picture does not show
   /// ([CredentialCardArt.obscured]); null when every card shows all.
@@ -50,7 +50,7 @@ class CardFan extends StatefulWidget {
     this.arrive = false,
     this.greyedOut = false,
     this.obscured,
-    this.values = false,
+    this.showValues = false,
   }) : assert(cardKeys == null || cardKeys.length == cards.length),
        assert(obscured == null || obscured.length == cards.length);
 
@@ -180,7 +180,7 @@ class _CardFanState extends State<CardFan> with SingleTickerProviderStateMixin {
               width: card.width,
               // Cards that overlap show the top of a taller one.
               tall: alone == null ? TallCard.top : TallCard.whole,
-              hintText: widget.values
+              hintText: widget.showValues
                   ? ownCardHint(widget.cards[n - 1 - i])
                   : null,
               greyedOut: widget.greyedOut,

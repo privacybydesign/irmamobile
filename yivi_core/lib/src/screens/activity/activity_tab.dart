@@ -29,7 +29,7 @@ import "../../widgets/input/search_input.dart";
 import "../../widgets/layout/tab_layout.dart";
 import "../../widgets/surfaces/corner_badge.dart";
 import "../../widgets/surfaces/row_highlight.dart";
-import "../data/empty_data_pictures.dart";
+import "../home/widgets/empty_pictures.dart";
 import "../home/widgets/empty_tab.dart";
 import "../home/widgets/home_tab_top.dart";
 import "../home/widgets/search_tab_controller.dart";

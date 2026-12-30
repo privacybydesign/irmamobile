@@ -14,16 +14,17 @@ import "../../../widgets/text/translated_text.dart";
 
 enum ArrowBackType { issuance, error }
 
-class ArrowBack extends StatefulWidget {
+class ArrowBackScreen extends StatefulWidget {
   final ArrowBackType type;
 
-  const ArrowBack({required this.type});
+  const ArrowBackScreen({required this.type});
 
   @override
-  State<StatefulWidget> createState() => _ArrowBackState();
+  State<StatefulWidget> createState() => _ArrowBackScreenState();
 }
 
-class _ArrowBackState extends State<ArrowBack> with WidgetsBindingObserver {
+class _ArrowBackScreenState extends State<ArrowBackScreen>
+    with WidgetsBindingObserver {
   static const portraitOrientations = [
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,

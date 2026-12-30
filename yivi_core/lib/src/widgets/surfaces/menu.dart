@@ -35,7 +35,7 @@ class MenuItem<T> {
   });
 }
 
-/// An iOS pull-down menu of [items] under the button at [anchor]: glass,
+/// An iOS pull-down menu of [items] under the button at [anchor],
 /// growing out of the button's corner, a row lighting up grey as it is
 /// pressed. [footnote] is a line of help under the choices. Resolves to the
 /// picked item's value, or null when it is closed without a pick. With

@@ -7,7 +7,7 @@ import "package:yivi_core/src/models/session_state.dart";
 import "package:yivi_core/src/providers/last_shared_provider.dart";
 import "package:yivi_core/src/providers/session_state_provider.dart";
 import "package:yivi_core/src/providers/wallet_cards_provider.dart";
-import "package:yivi_core/src/screens/session/disclosure/add_picker_page.dart";
+import "package:yivi_core/src/screens/session/disclosure/add_sheet.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_flow.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
 import "package:yivi_core/src/screens/session/disclosure/which_card_page.dart";
@@ -77,7 +77,7 @@ Future<StreamController<SessionState>> _open(
 }
 
 Finder _row(String hash) => find.byKey(Key("which_card_row_$hash"));
-Finder get _sheet => find.byKey(const Key("which_card_sheet"));
+Finder get _page => find.byKey(const Key("which_card_page"));
 Finder get _choose => find.byKey(const Key("which_card_choose"));
 
 Finder get _back => find.byKey(const Key("choice_back"));
@@ -115,7 +115,7 @@ void main() {
       tester,
     ) async {
       await _open(tester, drie(), "change_pick_0");
-      expect(_sheet, findsOneWidget);
+      expect(_page, findsOneWidget);
       expect(find.text("Welk kaartje deel je?"), findsWidgets);
       expect(find.text("Webshop heeft er maar één nodig."), findsOneWidget);
       expect(_row("pp-1"), findsOneWidget);
@@ -123,9 +123,9 @@ void main() {
       expect(_row("dr-1"), findsOneWidget);
       await _tap(tester, _row("dr-1"));
       // Still open: a tap only selects.
-      expect(_sheet, findsOneWidget);
+      expect(_page, findsOneWidget);
       await _tap(tester, _choose);
-      expect(_sheet, findsNothing);
+      expect(_page, findsNothing);
       expect(find.text("5012345678"), findsOneWidget);
       expect(find.text("NX4R7K2P9"), findsNothing);
     });
@@ -136,8 +136,8 @@ void main() {
       await _open(tester, drie(), "change_pick_0");
       expect(_back, findsOneWidget);
       expect(find.byKey(const Key("session_close")), findsNothing);
-      expect(find.byKey(const Key("glass_sheet")), findsNothing);
-      expect(ModalRoute.of(tester.element(_sheet)), isA<PageRoute<void>>());
+      expect(find.byKey(const Key("sheet_surface")), findsNothing);
+      expect(ModalRoute.of(tester.element(_page)), isA<PageRoute<void>>());
       // "Kies wat je deelt" is under it.
       expect(
         find.byKey(const Key("change_page"), skipOffstage: false),
@@ -149,7 +149,7 @@ void main() {
       await _open(tester, drie(), "change_pick_0");
       await _tap(tester, _row("dr-1"));
       await _tap(tester, _back);
-      expect(_sheet, findsNothing);
+      expect(_page, findsNothing);
       expect(_change, findsOneWidget);
       expect(find.text("NX4R7K2P9"), findsOneWidget);
       expect(find.text("5012345678"), findsNothing);
@@ -160,7 +160,7 @@ void main() {
       await _tap(tester, _row("dr-1"));
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(_sheet, findsNothing);
+      expect(_page, findsNothing);
       expect(_change, findsOneWidget);
       expect(find.text("NX4R7K2P9"), findsOneWidget);
     });
@@ -239,23 +239,23 @@ void main() {
       expect(addRow("driving"), findsOneWidget);
       // A sheet of its own over the page, which stays under it.
       expect(find.byType(AddSheet), findsOneWidget);
-      expect(find.byKey(const Key("glass_sheet")), findsOneWidget);
+      expect(find.byKey(const Key("sheet_surface")), findsOneWidget);
       expect(
-        find.byKey(const Key("which_card_sheet"), skipOffstage: false),
+        find.byKey(const Key("which_card_page"), skipOffstage: false),
         findsOneWidget,
       );
       // Its first page: closed, not back.
       expect(
         find.descendant(
           of: find.byType(AddSheet),
-          matching: find.byKey(const Key("irma_app_bar_leading")),
+          matching: find.byKey(const Key("app_bar_leading")),
         ),
         findsNothing,
       );
       await tester.tap(find.bySemanticsLabel("Sluit").last);
       await tester.pumpAndSettle();
       expect(find.byType(AddSheet), findsNothing);
-      expect(_sheet, findsOneWidget);
+      expect(_page, findsOneWidget);
       // What was picked on the page is still picked.
       await _tap(tester, _choose);
       expect(find.text("5012345678"), findsOneWidget);
@@ -268,7 +268,7 @@ void main() {
       expect(find.byType(AddSheet), findsOneWidget);
       expect(find.text("Kies wat je toevoegt"), findsNothing);
       expect(
-        find.byKey(const Key("which_card_sheet"), skipOffstage: false),
+        find.byKey(const Key("which_card_page"), skipOffstage: false),
         findsOneWidget,
       );
       await tester.tap(find.bySemanticsLabel("Sluit").last);
@@ -301,7 +301,7 @@ void main() {
       await tester.pumpAndSettle();
       await _cardAdded(tester);
       expect(find.byType(AddSheet), findsNothing);
-      expect(_sheet, findsNothing);
+      expect(_page, findsNothing);
       expect(_change, findsOneWidget);
       expect(find.text("s.devries@werk.example"), findsOneWidget);
       expect(find.text("sanne@example.nl"), findsNothing);
@@ -319,7 +319,7 @@ void main() {
         findsOneWidget,
       );
       await _tap(tester, _done);
-      expect(_sheet, findsNothing);
+      expect(_page, findsNothing);
       expect(_change, findsOneWidget);
       expect(find.text("sanne@example.nl"), findsOneWidget);
     });
@@ -381,7 +381,7 @@ void main() {
       expect(find.byKey(const Key("combination_add_2")), findsOneWidget);
       await _tap(tester, find.byKey(const Key("combination_option_1")));
       await _tap(tester, find.byKey(const Key("combination_choose")));
-      expect(find.byKey(const Key("which_combination_sheet")), findsNothing);
+      expect(find.byKey(const Key("which_combination_page")), findsNothing);
       expect(find.byKey(const Key("change_slot_0_personal")), findsOneWidget);
     });
 
@@ -404,7 +404,7 @@ void main() {
       expect(find.byKey(const Key("combination_choose")), findsNothing);
       expect(find.byKey(const Key("combination_add_1")), findsOneWidget);
       await _tap(tester, _done);
-      expect(find.byKey(const Key("which_combination_sheet")), findsNothing);
+      expect(find.byKey(const Key("which_combination_page")), findsNothing);
       expect(_change, findsOneWidget);
     });
 
@@ -412,7 +412,7 @@ void main() {
       await _open(tester, opties(), "change_combination_0");
       await _tap(tester, find.byKey(const Key("combination_option_1")));
       await _tap(tester, _back);
-      expect(find.byKey(const Key("which_combination_sheet")), findsNothing);
+      expect(find.byKey(const Key("which_combination_page")), findsNothing);
       expect(find.byKey(const Key("change_slot_0_personal")), findsNothing);
     });
 
@@ -425,7 +425,7 @@ void main() {
       await tester.tap(find.bySemanticsLabel("Sluit").last);
       await tester.pumpAndSettle();
       expect(find.byType(AddSheet), findsNothing);
-      expect(find.byKey(const Key("which_combination_sheet")), findsOneWidget);
+      expect(find.byKey(const Key("which_combination_page")), findsOneWidget);
     });
 
     testWidgets("optional: Niet delen", (tester) async {
@@ -528,7 +528,7 @@ void main() {
     expect(tester.getTopLeft(_row("pp-1")).dx, greaterThan(p.right));
     await _tap(tester, _row("dr-1"));
     await _tap(tester, _choose);
-    expect(_sheet, findsNothing);
+    expect(_page, findsNothing);
     expect(find.text("5012345678"), findsOneWidget);
   });
 
@@ -624,7 +624,7 @@ void main() {
       expect(_row("pp-1"), findsOneWidget);
       await _tap(tester, _row("dr-1"));
       await _tap(tester, _choose);
-      expect(_sheet, findsNothing);
+      expect(_page, findsNothing);
       expect(find.text("5012345678"), findsOneWidget);
       // Back on Kies wat je deelt: its own card, its own button.
       expect(_change, findsOneWidget);
@@ -639,8 +639,8 @@ void main() {
     /// Whether the sheet on top shows a back arrow.
     bool sheetBack(WidgetTester tester) => find
         .descendant(
-          of: find.byKey(const Key("glass_sheet")),
-          matching: find.byKey(const Key("irma_app_bar_leading")),
+          of: find.byKey(const Key("sheet_surface")),
+          matching: find.byKey(const Key("app_bar_leading")),
         )
         .hitTestable()
         .evaluate()

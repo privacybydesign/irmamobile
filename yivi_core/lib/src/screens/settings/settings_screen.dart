@@ -23,8 +23,8 @@ import "../../widgets/surfaces/list_row.dart";
 import "../add_data/secure_app.dart";
 import "../change_language/change_language_screen.dart";
 import "../more/widgets/more_subpage.dart";
+import "../more/widgets/radio_tiles_card.dart";
 import "../more/widgets/tiles.dart";
-import "../more/widgets/tiles_radio.dart";
 import "../pin/providers/biometric_provider.dart";
 
 class SettingsScreen extends ConsumerStatefulWidget {

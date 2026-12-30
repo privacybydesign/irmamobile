@@ -19,7 +19,7 @@ class IssuanceLauncher {
   // Credential type IDs the user kicked off an in-app launch for (via
   // [open]), pending a session finish. Used at finish time to decide
   // whether to keep the user inside Yivi or hand them off to
-  // clientReturnUrl / ArrowBack / send-to-background.
+  // clientReturnUrl / ArrowBackScreen / send-to-background.
   Set<String> _inAppLaunched = const {};
 
   void markInAppLaunched(Iterable<String> credentialTypeIds) {
@@ -33,7 +33,7 @@ class IssuanceLauncher {
   /// True when [session] is an issuance session that issued at least one
   /// credential the user launched in-app (via [open]). Used to keep in-app
   /// launches inside Yivi on finish instead of chasing `clientReturnUrl` or
-  /// falling through to ArrowBack / send-to-background.
+  /// falling through to ArrowBackScreen / send-to-background.
   bool didIssueInAppLaunchedCredential(SessionState session) {
     if (session.type != SessionType.issuance) return false;
     final launched = _inAppLaunched;
@@ -84,7 +84,7 @@ class IssuanceLauncher {
   ///   comes here (asserted in debug builds).
   /// - Otherwise, mark the credential as launched in-app (so the
   ///   resulting issuance session's finish lands on the success screen
-  ///   instead of `clientReturnUrl` / ArrowBack / send-to-background) and
+  ///   instead of `clientReturnUrl` / ArrowBackScreen / send-to-background) and
   ///   open the URL. Universal-link credential types open outside the app
   ///   so the OS can dispatch the link to a registered native app (UZI
   ///   register, Belastingdienst), as do the types whose website breaks in

@@ -63,7 +63,7 @@ void main() {
     _open();
     await tester.pumpAndSettle();
     expect(_fillOf(tester, "sheet_glass").a, 1);
-    expect(_fillOf(tester, "glass_sheet").a, 1);
+    expect(_fillOf(tester, "sheet_surface").a, 1);
     // The sheet's content under its bar: the bar stays solid.
     await tester.drag(find.text("3"), const Offset(0, -300));
     await tester.pumpAndSettle();

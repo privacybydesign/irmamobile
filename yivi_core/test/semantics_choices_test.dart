@@ -3,7 +3,7 @@ import "dart:ui" show CheckedState;
 import "package:flutter/semantics.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
-import "package:yivi_core/src/screens/more/widgets/tiles_radio.dart";
+import "package:yivi_core/src/screens/more/widgets/radio_tiles_card.dart";
 
 import "support/test_app.dart";
 

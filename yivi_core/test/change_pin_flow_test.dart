@@ -242,7 +242,7 @@ void main() {
   testWidgets("back: from enter and choose to Settings, from confirm to "
       "choose", (tester) async {
     var router = await pump(tester);
-    await tester.tap(find.byKey(const Key("irma_app_bar_leading")).last);
+    await tester.tap(find.byKey(const Key("app_bar_leading")).last);
     await idle(tester);
     expect(currentLocation(router), "/home/settings");
 
@@ -250,10 +250,10 @@ void main() {
     await type(tester, right);
     await type(tester, "58193");
     expect(confirm, findsOneWidget);
-    await tester.tap(find.byKey(const Key("irma_app_bar_leading")).last);
+    await tester.tap(find.byKey(const Key("app_bar_leading")).last);
     await idle(tester);
     expect(chooseShort, findsOneWidget);
-    await tester.tap(find.byKey(const Key("irma_app_bar_leading")).last);
+    await tester.tap(find.byKey(const Key("app_bar_leading")).last);
     await idle(tester);
     expect(currentLocation(router), "/home/settings");
   });

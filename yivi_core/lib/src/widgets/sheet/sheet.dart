@@ -1012,7 +1012,7 @@ class _SheetSurfaceState extends State<_SheetSurface>
     // the raised cards in it ([YiviPaletteScope]).
     final fill = palette.sheet;
     final sheet = Surface(
-      key: const Key("glass_sheet"),
+      key: const Key("sheet_surface"),
       fill: fill,
       shape: shape,
       // Its content lays out by the sheet's width, not the screen's

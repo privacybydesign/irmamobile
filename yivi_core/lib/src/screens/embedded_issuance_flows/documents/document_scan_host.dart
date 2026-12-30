@@ -23,7 +23,7 @@ import "../../scanner/util/camera_access.dart";
 import "document_flow.dart";
 import "document_flow_steps.dart";
 import "document_issuance.dart";
-import "document_step_in_sheet.dart";
+import "document_step_scaffold.dart";
 import "document_translation_keys.dart";
 import "nfc_reading_screen.dart";
 import "widgets/document_flow_footer.dart";

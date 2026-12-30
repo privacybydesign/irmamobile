@@ -6,18 +6,19 @@ import "credential_field_search.dart";
 
 /// A single candidate the search algorithm scores against.
 ///
-/// [credentialType] and [issuerName] are expected to be pre-normalised via
-/// [normaliseForSearch] — lowercased, hyphen-stripped, with Latin-1 diacritics
-/// folded to their ASCII form. [hash] is opaque to the algorithm and is used
-/// by callers to look the candidate back up after the search.
+/// [name] is the card's name with its instance hint. It and [issuerName] are
+/// expected to be pre-normalised via [normaliseForSearch] — lowercased,
+/// hyphen-stripped, with Latin-1 diacritics folded to their ASCII form. [hash]
+/// is opaque to the algorithm and is used by callers to look the candidate back
+/// up after the search.
 class SearchEntry {
   final String hash;
-  final String credentialType;
+  final String name;
   final String issuerName;
 
   const SearchEntry({
     required this.hash,
-    required this.credentialType,
+    required this.name,
     required this.issuerName,
   });
 }
@@ -47,12 +48,12 @@ List<SearchEntry> searchCredentials(
       .toList(growable: false);
 }
 
-/// Score [entry] against [query] (already normalised). Combines credential
-/// type and issuer name with 0.7 / 0.3 weighting.
+/// Score [entry] against [query] (already normalised). Combines the card's
+/// name and the issuer's name with 0.7 / 0.3 weighting.
 double _scoreSearchEntry(SearchEntry entry, String query) {
-  final credentialScore = maxTokenScore(query, entry.credentialType);
+  final nameScore = maxTokenScore(query, entry.name);
   final issuerScore = maxTokenScore(query, entry.issuerName);
-  return credentialScore * 0.7 + issuerScore * 0.3;
+  return nameScore * 0.7 + issuerScore * 0.3;
 }
 
 /// Score [query] against [target] and return the best per-token match.

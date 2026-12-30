@@ -7,6 +7,15 @@ import "package:yivi_core/yivi_core.dart";
 
 import "face_liveness_message.dart";
 
+/// Whether a navigation of the WebView to [requestUrl] stays on the capture
+/// page's own site: over https, on the host the capture page was loaded from.
+/// Anything else, such as a redirect to another site or a `file:` or `intent:`
+/// URL, is not followed.
+bool staysOnCapturePage(Uri captureUrl, String requestUrl) {
+  final uri = Uri.tryParse(requestUrl);
+  return uri != null && uri.isScheme("https") && uri.host == captureUrl.host;
+}
+
 /// Full-screen route that loads the Yivi-hosted Regula capture page in an
 /// embedded WebView and resolves with a [FaceCaptureMessage].
 ///
@@ -17,19 +26,10 @@ import "face_liveness_message.dart";
 /// looks fully in-app.
 ///
 /// The route pops with:
-/// - `FaceCaptureMessage.completed` when the page posts a `PROCESS_FINISHED`
-///   message over the `YiviFace` channel;
-/// - `FaceCaptureMessage.aborted` on user back/cancel, a page-load failure or a
-///   component error.
-/// Whether a navigation of the WebView to [requestUrl] stays on the capture
-/// page's own site: over https, on the host the capture page was loaded from.
-/// Anything else, such as a redirect to another site or a `file:` or `intent:`
-/// URL, is not followed.
-bool staysOnCapturePage(Uri captureUrl, String requestUrl) {
-  final uri = Uri.tryParse(requestUrl);
-  return uri != null && uri.isScheme("https") && uri.host == captureUrl.host;
-}
-
+/// - `FaceCaptureMessage.completed` when the page posts status `passed` or
+///   `failed` over the `YiviFace` channel;
+/// - `FaceCaptureMessage.aborted` when it posts `cancelled`, `error` or anything
+///   else, on user back/cancel, or on a page-load failure.
 class FaceCaptureWebView extends StatefulWidget {
   const FaceCaptureWebView({super.key, required this.captureUrl});
 

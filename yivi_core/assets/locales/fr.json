@@ -1,6 +1,6 @@
 {
   "accessibility": {
-    "irma_logo": "Logo Yivi",
+    "yivi_logo": "Logo Yivi",
     "close": "Fermer",
     "alert": "Alerte",
     "remove": "Supprimer",
@@ -452,7 +452,7 @@
     "technical_details": "Détails techniques",
     "copy": "Copier",
     "copied": "Copié",
-    "button_send_to_irma": "Envoyer ce message à Yivi"
+    "button_send_to_yivi": "Envoyer ce message à Yivi"
   },
   "need_help": {
     "the_organisation": "l'organisation",

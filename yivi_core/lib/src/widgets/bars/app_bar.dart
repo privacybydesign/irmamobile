@@ -56,7 +56,7 @@ class YiviBackButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return YiviIconButton(
-      key: const Key("irma_app_bar_leading"),
+      key: const Key("app_bar_leading"),
       label: context.tr("ui.go_back"),
       icon: CupertinoIcons.arrow_left,
       onTap: onTap ?? () => Navigator.of(context).pop(),
@@ -188,7 +188,7 @@ class YiviAppBar extends StatelessWidget implements PreferredSizeWidget {
         ? plainTitle
         : BarTitleFade(
             shown: visibility,
-            fadeKey: const Key("irma_app_bar_title"),
+            fadeKey: const Key("app_bar_title"),
             // The large title on the page says the same while this one is
             // hidden.
             hiddenFromSemantics: true,
@@ -288,7 +288,7 @@ class YiviAppBar extends StatelessWidget implements PreferredSizeWidget {
     // Behind the status bar and the buttons: the hard scroll edge once the
     // page's content is under the bar (see [ScrollEdgeBand]).
     return Stack(
-      key: const Key("irma_app_bar"),
+      key: const Key("app_bar"),
       children: [
         if (edge)
           Positioned.fill(

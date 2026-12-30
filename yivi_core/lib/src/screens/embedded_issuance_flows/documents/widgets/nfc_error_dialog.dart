@@ -89,7 +89,7 @@ class _NfcErrorDialogState extends State<NfcErrorDialog> {
       ),
       actions: [
         PrimaryPillButton(
-          label: context.tr("error.button_send_to_irma"),
+          label: context.tr("error.button_send_to_yivi"),
           size: PillSize.regular,
           // Can't share logs when sensitive data is enabled, so the user
           // understands they'll never send sensitive data to our Sentry logs.

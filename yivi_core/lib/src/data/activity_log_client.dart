@@ -54,7 +54,7 @@ class ActivityLogClient {
   Future<A> _ask<A extends LogAnswer>(
     LogRequest Function(String requestId) request,
   ) async {
-    if (_closed) throw StateError("the repository is closed");
+    if (_closed) throw StateError("the activity log client is closed");
     final id = "log-${_requestCount++}";
     final answer = Completer<LogAnswer>();
     _requests[id] = answer;
@@ -84,7 +84,7 @@ class ActivityLogClient {
     _closed = true;
     await _changed.close();
     for (final request in _requests.values) {
-      request.completeError(StateError("the repository closed"));
+      request.completeError(StateError("the activity log client closed"));
     }
     _requests.clear();
   }

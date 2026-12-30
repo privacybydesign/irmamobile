@@ -112,7 +112,7 @@ class SheetHeader extends StatelessWidget {
           key: ValueKey(title),
           child: Text(
             title,
-            key: const Key("glass_sheet_title"),
+            key: const Key("sheet_title"),
             textAlign: TextAlign.center,
             maxLines: sideways ? 1 : 2,
             overflow: TextOverflow.ellipsis,
@@ -143,7 +143,7 @@ class SheetHeader extends StatelessWidget {
               child: titleWidget == null
                   ? const SizedBox.shrink()
                   : KeyedSubtree(
-                      key: const ValueKey("glass_sheet_title_widget"),
+                      key: const ValueKey("sheet_title_widget"),
                       child: titleWidget,
                     ),
             ),
@@ -340,7 +340,7 @@ class SheetHeader extends StatelessWidget {
       namesRoute: true,
       child: Text(
         title,
-        key: const Key("glass_sheet_title"),
+        key: const Key("sheet_title"),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: palette.barTitle.copyWith(height: 20 / 17, color: palette.text),

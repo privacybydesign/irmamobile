@@ -387,7 +387,7 @@ void main() {
     ]) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
-    await tester.tap(find.byKey(const Key("irma_app_bar_leading")).last);
+    await tester.tap(find.byKey(const Key("app_bar_leading")).last);
     await tester.pumpAndSettle();
     expect(
       find.byKey(const Key("credential_technical_details_page")),

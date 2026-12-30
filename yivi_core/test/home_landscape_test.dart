@@ -12,9 +12,9 @@ import "package:yivi_core/src/providers/pane_selection_provider.dart";
 import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 import "package:yivi_core/src/screens/data/card_transition/card_transition.dart";
 import "package:yivi_core/src/screens/data/credential_detail/credential_detail_screen.dart";
-import "package:yivi_core/src/screens/data/empty_data_pictures.dart";
 import "package:yivi_core/src/screens/home/home_screen.dart";
 import "package:yivi_core/src/screens/home/pane_handoffs.dart";
+import "package:yivi_core/src/screens/home/widgets/empty_pictures.dart";
 import "package:yivi_core/src/screens/home/widgets/empty_tab.dart";
 import "package:yivi_core/src/screens/home/widgets/home_navigation.dart";
 import "package:yivi_core/src/screens/home/widgets/home_tab.dart";
@@ -1310,7 +1310,7 @@ void main() {
         // In the middle of the window, clear of the capsule and the bar.
         expect(words.center.dx, closeTo(view.width / 2, 2));
         expect(words.top, greaterThan(HomeCapsule.zone + 44));
-        final picture = tester.getRect(find.byType(EmptyDataPicture));
+        final picture = tester.getRect(find.byType(EmptyPicture));
         final title = tester.getRect(find.text("No data yet"));
         expect(title.top, greaterThan(picture.bottom));
       });
@@ -1340,7 +1340,7 @@ void main() {
         expect(words.center.dx, closeTo((roomLeft + right) / 2, 2));
         expect(words.top, greaterThan(52));
         // Phone sideways: the words beside the picture.
-        final picture = tester.getRect(find.byType(EmptyDataPicture));
+        final picture = tester.getRect(find.byType(EmptyPicture));
         final title = tester.getRect(find.text("No data yet"));
         if (view == iphone16ProSideways) {
           expect(title.left, greaterThan(picture.right));

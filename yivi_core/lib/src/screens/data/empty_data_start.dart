@@ -11,9 +11,9 @@ import "../../widgets/sheet/sheet_heading.dart";
 import "../../widgets/surfaces/inset_group.dart";
 import "../../widgets/surfaces/list_row.dart";
 import "../add_data/add_data_sheet.dart";
+import "../home/widgets/empty_pictures.dart";
 import "../home/widgets/empty_tab.dart";
-import "../home/widgets/open_qr_scanner.dart";
-import "empty_data_pictures.dart";
+import "../scanner/open_qr_scanner.dart";
 
 /// The empty Data tab, held upright: quiet, as most people know what to do
 /// (Scan and + are already in the bar). One picture, "No data yet", one
@@ -158,9 +158,9 @@ class _EmptyDataGuideState extends State<_EmptyDataGuide> {
         key: ghost ? null : Key("empty_guide_${answer.name}_page"),
         children: [
           if (ghost)
-            SizedBox.fromSize(size: EmptyDataPicture.sizeOf(picture))
+            SizedBox.fromSize(size: EmptyPicture.sizeOf(picture))
           else
-            EmptyDataPicture(picture),
+            EmptyPicture(picture),
           const SizedBox(height: YiviSpace.x16),
           Semantics(
             header: true,

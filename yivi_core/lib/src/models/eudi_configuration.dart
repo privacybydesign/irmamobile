@@ -45,10 +45,3 @@ class Cert {
 
   factory Cert.fromJson(Map<String, dynamic> json) => _$CertFromJson(json);
 }
-
-class NewCertificate {
-  final String type;
-  final String pemContent;
-
-  NewCertificate({required this.type, required this.pemContent});
-}

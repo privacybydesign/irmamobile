@@ -4,7 +4,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../models/credential.dart";
 import "../../../models/session_state.dart";
-import "../../../providers/session_user_choices_provider.dart";
+import "../../../providers/disclosure_selection_provider.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
@@ -74,14 +74,14 @@ class _WhichCombinationPageState extends ConsumerState<WhichCombinationPage> {
       :requestor,
       :signing,
     ) = read;
-    final sheet = combinationBlocks(
+    final content = combinationBlocks(
       widget.choice,
       plan,
       selection,
       sharesOf: sharesOf,
     );
     final inUse =
-        sheet.blocks.firstWhereOrNull((b) => b.selected)?.option ?? -1;
+        content.blocks.firstWhereOrNull((b) => b.selected)?.option ?? -1;
     final pick = _pick ?? inUse;
 
     void apply() {
@@ -96,7 +96,7 @@ class _WhichCombinationPageState extends ConsumerState<WhichCombinationPage> {
     }
 
     final blocks = <Widget>[
-      if (sheet.nothingRow)
+      if (content.nothingRow)
         SurfaceCard(
           child: PickRow(
             key: const Key("combination_nothing"),
@@ -107,7 +107,7 @@ class _WhichCombinationPageState extends ConsumerState<WhichCombinationPage> {
             child: const NotSharingLabel(),
           ),
         ),
-      for (final b in sheet.blocks)
+      for (final b in content.blocks)
         SurfaceCard(
           child: _OptionBlock(
             key: Key("combination_option_${b.option}"),
@@ -145,7 +145,7 @@ class _WhichCombinationPageState extends ConsumerState<WhichCombinationPage> {
       onBack: widget.onDone,
       // Always a button (2.1): "Kies" with two to pick from, else "Klaar",
       // which only goes back.
-      button: sheet.choose
+      button: content.choose
           ? ChoiceButton(
               key: const Key("combination_choose"),
               label: t("share.pick.choose"),

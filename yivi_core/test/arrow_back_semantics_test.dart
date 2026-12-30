@@ -32,7 +32,7 @@ void main() {
     ArrowBackType type, {
     Locale locale = const Locale("en", "US"),
   }) async {
-    final widget = testApp(ArrowBack(type: type), locale: locale);
+    final widget = testApp(ArrowBackScreen(type: type), locale: locale);
 
     // FileTranslationLoader reads the locale JSON with real IO, which the test
     // framework's fake clock does not drive: without runAsync plus a real

@@ -102,7 +102,7 @@ class IssuanceOfferContent extends StatelessWidget {
       cardKeys: fanKeys,
       arrive: arrive,
       // Cards without a design of their own show their main value.
-      values: true,
+      showValues: true,
       ring: palette.background,
       logo: issuer == null
           ? null

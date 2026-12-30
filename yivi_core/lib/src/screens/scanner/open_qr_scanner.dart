@@ -1,7 +1,7 @@
 import "package:material_ui/material_ui.dart";
 
-import "../../../widgets/sheet/sheet.dart";
-import "../../scanner/lock_scanner_sheet.dart";
+import "../../widgets/sheet/sheet.dart";
+import "lock_scanner_sheet.dart";
 
 /// Opens the QR scanner as a sheet on whichever Navigator owns [context]
 /// (on a tablet the app's sheet is a dialog in the middle): the lock

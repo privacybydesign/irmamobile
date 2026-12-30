@@ -8,7 +8,7 @@ import "../../../../util/adaptive_layout.dart";
 import "../../../../widgets/sheet/sheet_actions.dart";
 import "../../../../widgets/sheet/sheet_layout.dart";
 import "../../../../widgets/text/translated_text.dart";
-import "../document_step_in_sheet.dart";
+import "../document_step_scaffold.dart";
 import "document_flow_footer.dart";
 
 /// The one layout every state of the NFC read uses: a picture area, a title

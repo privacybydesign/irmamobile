@@ -739,7 +739,7 @@ Future<void> testRemoveDedupedAndUniqueCredentials(
   );
 
   // Back to activity list, then drill into the older removal
-  await tester.tapAndSettle(find.byKey(const Key("irma_app_bar_leading")));
+  await tester.tapAndSettle(find.byKey(const Key("app_bar_leading")));
 
   await tester.tapAndSettle(
     find.byType(ActivityCard, skipOffstage: false).at(1),

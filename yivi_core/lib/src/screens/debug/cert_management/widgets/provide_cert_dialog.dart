@@ -1,10 +1,17 @@
 import "package:material_ui/material_ui.dart";
 
-import "../../../../models/eudi_configuration.dart";
 import "../../../../theme/yivi_space.dart";
 import "../../../../util/i18n.dart";
 import "../../../../widgets/buttons/pill_buttons.dart";
 import "../../../../widgets/feedback/dialog.dart";
+
+/// What [ProvideCertDialog] returns: the certificate filled in.
+class NewCertificate {
+  final String type;
+  final String pemContent;
+
+  NewCertificate({required this.type, required this.pemContent});
+}
 
 class ProvideCertDialog extends StatefulWidget {
   const ProvideCertDialog({super.key});

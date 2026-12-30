@@ -4,16 +4,16 @@ import "package:material_ui/material_ui.dart";
 import "../../../models/credential.dart";
 import "../../../models/session_state.dart";
 import "../../../models/session_user_interaction.dart";
+import "../../../providers/disclosure_selection_provider.dart";
 import "../../../providers/last_shared_provider.dart";
 import "../../../providers/session_state_provider.dart";
-import "../../../providers/session_user_choices_provider.dart";
 import "../../../providers/wallet_cards_provider.dart";
 import "../../../theme/page_transitions.dart";
 import "../../../theme/yivi_motion.dart";
 import "../../../util/pushed_routes.dart";
 import "../models/disclosure_plan_view.dart";
 import "add_first_page.dart";
-import "add_picker_page.dart";
+import "add_sheet.dart";
 import "card_spots.dart";
 import "disclosure_change_page.dart";
 import "disclosure_overview_page.dart";
@@ -291,7 +291,7 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
     pickCard: (i) => _openChoice(
       i,
       (onDone) => WhichCardPage(
-        key: const Key("which_card_sheet"),
+        key: const Key("which_card_page"),
         sessionId: _id,
         choice: i,
         spots: _spots,
@@ -302,7 +302,7 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
     pickSlot: (i, slot) => _openChoice(
       i,
       (onDone) => WhichCardPage(
-        key: const Key("which_card_sheet"),
+        key: const Key("which_card_page"),
         sessionId: _id,
         choice: i,
         slot: slot,
@@ -315,7 +315,7 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
     pickCombination: (i) => _openChoice(
       i,
       (onDone) => WhichCombinationPage(
-        key: const Key("which_combination_sheet"),
+        key: const Key("which_combination_page"),
         sessionId: _id,
         choice: i,
         spots: _spots,

@@ -85,7 +85,7 @@ void main() {
   final dontShare = find.byKey(const Key("error_reports_dont_share"));
   final barBack = find.descendant(
     of: find.byKey(const Key("enrollment_bar")),
-    matching: find.byKey(const Key("irma_app_bar_leading")),
+    matching: find.byKey(const Key("app_bar_leading")),
   );
 
   /// The bar is there: its back button can be seen and used.

@@ -56,7 +56,7 @@ Widget _filling(BuildContext _) => SheetPage.fill(
 );
 
 Rect _sheet(WidgetTester tester) =>
-    tester.getRect(find.byKey(const Key("glass_sheet")).last);
+    tester.getRect(find.byKey(const Key("sheet_surface")).last);
 
 /// A page with a way on, without a way back.
 Widget _withAction(BuildContext _) => SheetPage.scroll(

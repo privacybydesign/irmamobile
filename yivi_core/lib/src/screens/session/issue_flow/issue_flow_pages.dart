@@ -5,6 +5,7 @@ import "../../../models/credential.dart";
 import "../../../models/credential_store.dart";
 import "../../../models/session_state.dart";
 import "../../../providers/credential_store_provider.dart";
+import "../../../providers/email_linking_provider.dart";
 import "../../../providers/session_flow_provider.dart";
 import "../../../providers/session_state_provider.dart";
 import "../../../theme/yivi_palette.dart";
@@ -29,7 +30,6 @@ import "../../../widgets/surfaces/surface_card.dart";
 import "../../../widgets/text/section_header.dart";
 import "../../add_data/add_data_details_content.dart";
 import "../../add_data/details_info.dart";
-import "../../add_data/secure_app.dart";
 import "../../embedded_issuance_flows/documents/document_sheet_step.dart";
 import "../../embedded_issuance_flows/widgets/contact_sheet_step.dart";
 import "../disclosure/disclosure_keys.dart";
@@ -71,7 +71,7 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
 
   // Where the card stands in a way of several ("Kaartje 1 van 2"), for the
   // bar of the step that proves it when the details are left out.
-  final set = !s.bare || adding == null
+  final set = !s.skipDetails || adding == null
       ? null
       : flow.host.cardOfSet?.call(adding);
   final setLine = set == null
@@ -82,11 +82,11 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
         });
 
   // The step that proves the card is the sheet's first page.
-  final first = s.bare && s.direct;
+  final first = s.skipDetails && s.openedOnCard;
 
   List<Widget> pagesOf(IssueStep step) => switch (step) {
     // Left out: the step that proves the card is the first page.
-    DetailsStep() when s.bare => const [],
+    DetailsStep() when s.skipDetails => const [],
     DetailsStep(:final d) => [
       KeyedSubtree(
         key: ValueKey(("add", d.credentialId)),
@@ -95,7 +95,7 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
           d: d,
           cardOfSet: flow.host.cardOfSet?.call(d),
           faq: _faqFor(ref, d.credentialId),
-          direct: s.direct,
+          openedOnCard: s.openedOnCard,
         ),
       ),
     ],
@@ -178,7 +178,7 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
     IssueSessionStep(:final sessionId) => _sessionPages(flow, sessionId),
     // The issuer's details, from the trust label on the question (back
     // returns to the question), and their technical details over them.
-    IssuerStep(technical: false) when issuer != null => [
+    OfferIssuerStep(technical: false) when issuer != null => [
       KeyedSubtree(
         key: ValueKey(("issuer", nested)),
         child: RequestorTrustPage(
@@ -191,7 +191,7 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
         ),
       ),
     ],
-    IssuerStep(technical: true) when issuer != null => [
+    OfferIssuerStep(technical: true) when issuer != null => [
       KeyedSubtree(
         key: ValueKey(("issuer_tech", nested)),
         child: TechnicalDetailsPage(
@@ -201,7 +201,7 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
         ),
       ),
     ],
-    IssuerStep() => const [],
+    OfferIssuerStep() => const [],
     // The PIN while irmago asks for it; it stays under "Success" once
     // shown, so "Success" comes in over it.
     PinStep(:final sessionId) => [
@@ -407,13 +407,13 @@ class _IssueDetailsPage extends StatelessWidget {
 
   /// The sheet opened on these details: they are its first page, with its
   /// close button as the way out instead of back.
-  final bool direct;
+  final bool openedOnCard;
 
   const _IssueDetailsPage({
     required this.flow,
     required this.d,
     required this.faq,
-    required this.direct,
+    required this.openedOnCard,
     this.cardOfSet,
   });
 
@@ -454,8 +454,8 @@ class _IssueDetailsPage extends StatelessWidget {
     // where back is on the pages after it. Otherwise left by back or by
     // dragging its header down.
     final exits = SheetExits(
-      onBack: direct ? null : flow.leave,
-      close: direct ? SheetClose.start : SheetClose.none,
+      onBack: openedOnCard ? null : flow.leave,
+      close: openedOnCard ? SheetClose.start : SheetClose.none,
     );
     // Inside a request, a claim it allows several values of: which.
     final requestor = flow.host.request?.requestor.name;

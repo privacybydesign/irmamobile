@@ -513,8 +513,8 @@ Future<void> testDutchAppLanguageKeepsEnglishLabels(
   await tester.pumpAndSettle();
 
   // Back out to the data tab (change-language → settings → more tab).
-  await tester.tapAndSettle(find.byKey(const Key("irma_app_bar_leading")));
-  await tester.tapAndSettle(find.byKey(const Key("irma_app_bar_leading")));
+  await tester.tapAndSettle(find.byKey(const Key("app_bar_leading")));
+  await tester.tapAndSettle(find.byKey(const Key("app_bar_leading")));
   await tester.tapAndSettle(find.byKey(const Key("nav_button_data")));
 
   // The tile and the card still carry the English text the issuer publishes

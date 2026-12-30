@@ -22,7 +22,7 @@ class SplashScreen extends StatelessWidget {
     final logo = SvgPicture.asset(
       YiviPalette.of(context).logoAsset,
       width: 168,
-      semanticsLabel: context.tr("accessibility.irma_logo"),
+      semanticsLabel: context.tr("accessibility.yivi_logo"),
     );
 
     return Scaffold(

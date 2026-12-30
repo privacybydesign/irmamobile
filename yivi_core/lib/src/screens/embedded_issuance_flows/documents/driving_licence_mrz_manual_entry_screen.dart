@@ -25,7 +25,7 @@ class DrivingLicenceMrzManualEntryScreen extends StatefulWidget {
 class _DrivingLicenceMrzManualEntryScreenState
     extends State<DrivingLicenceMrzManualEntryScreen> {
   final _manualEntryFormKey = GlobalKey<FormState>();
-  final _documentNrCtrl = TextEditingController();
+  final _mrzCtrl = TextEditingController();
 
   DrivingLicenceMrzResult? _parsed; // soft validity during typing
 
@@ -33,13 +33,13 @@ class _DrivingLicenceMrzManualEntryScreenState
 
   @override
   void dispose() {
-    _documentNrCtrl.dispose();
+    _mrzCtrl.dispose();
     super.dispose();
   }
 
   void _recomputeCanContinue() {
     final could = _canContinue;
-    _parsed = DrivingLicenceMrzParser().tryParse([_documentNrCtrl.text]);
+    _parsed = DrivingLicenceMrzParser().tryParse([_mrzCtrl.text]);
     if (_canContinue != could) {
       setState(() {});
     }
@@ -61,7 +61,7 @@ class _DrivingLicenceMrzManualEntryScreenState
       explanationKey: DocumentType.drivingLicence.manualKey("explanation"),
       tipKey: DocumentType.drivingLicence.manualTipKey,
       onContinue: _canContinue ? _onContinuePressed : null,
-      fields: [DrivingLicenceMrzInputField(controller: _documentNrCtrl)],
+      fields: [DrivingLicenceMrzInputField(controller: _mrzCtrl)],
     );
   }
 }

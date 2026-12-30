@@ -73,7 +73,7 @@ Color? parseCssColor(String? input) {
 /// stack: the fill of its first shape outside `<defs>`, or the first stop
 /// of the gradient that fill names. Null when there is none to read (an
 /// image, a pattern). Remembered per template.
-Color? svgTopColour(String svg) => _topColours.putIfAbsent(svg, () {
+Color? svgTopColor(String svg) => _topColors.putIfAbsent(svg, () {
   final body = svg.replaceAll(RegExp(r"<defs\b.*?</defs>", dotAll: true), "");
   final fill = RegExp(
     r"""<(?:rect|path)\b[^>]*?\bfill=["']([^"']+)["']""",
@@ -94,7 +94,7 @@ Color? svgTopColour(String svg) => _topColours.putIfAbsent(svg, () {
   return parseCssColor(stop?.group(1));
 });
 
-final _topColours = <String, Color?>{};
+final _topColors = <String, Color?>{};
 
 /// The shape of the template [svg] as width / height: from its `viewBox`,
 /// or else its `width` and `height`. Null when it gives neither (or only
@@ -139,7 +139,7 @@ double svgCardRatio(String svg) {
 
 /// The colours of the Yivi card ([yiviCardColors]): its gradient from [top]
 /// to [bottom], and its [text] and [accent].
-typedef YiviCardColours = ({Color top, Color bottom, Color text, Color accent});
+typedef YiviCardColors = ({Color top, Color bottom, Color text, Color accent});
 
 /// The colours of the Yivi card, the card a credential gets when it has no
 /// design of its own: a deep gradient in the hue of the issuer's logo (grey
@@ -149,7 +149,7 @@ typedef YiviCardColours = ({Color top, Color bottom, Color text, Color accent});
 /// [background] is the issuer's own card colour (SD-JWT VC `simple`
 /// rendering), which takes the place of the logo's hue; a light one gets
 /// dark text.
-YiviCardColours yiviCardColors(Color? tint, {Color? background}) {
+YiviCardColors yiviCardColors(Color? tint, {Color? background}) {
   if (background != null) {
     final hsl = HSLColor.fromColor(background);
     final light = background.computeLuminance() > 0.45;

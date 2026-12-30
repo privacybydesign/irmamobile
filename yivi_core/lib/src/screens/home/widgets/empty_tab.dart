@@ -8,7 +8,7 @@ import "../../../util/adaptive_layout.dart";
 import "../../../widgets/bars/title_scroll_edge.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/layout/tab_layout.dart";
-import "../../data/empty_data_pictures.dart";
+import "empty_pictures.dart";
 
 /// A home tab with nothing in it yet (Data, Activity, Notifications):
 /// without the tab's title, its picture, a heading and a sentence, at the
@@ -47,7 +47,7 @@ class EmptyTab extends StatelessWidget {
           (constraints.maxWidth - mediumContentMaxWidth) / 2,
         );
         final room = max(0.0, constraints.maxHeight - top - bottom);
-        final pictureHeight = EmptyDataPicture.sizeOf(picture).height;
+        final pictureHeight = EmptyPicture.sizeOf(picture).height;
         return SingleChildScrollView(
           physics: alwaysScrolls ? const AlwaysScrollableScrollPhysics() : null,
           padding: EdgeInsets.fromLTRB(
@@ -154,7 +154,7 @@ class EmptyTabWords extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: YiviSpace.x32,
         children: [
-          EmptyDataPicture(picture),
+          EmptyPicture(picture),
           Flexible(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 320),
@@ -172,11 +172,7 @@ class EmptyTabWords extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x8),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        children: [
-          EmptyDataPicture(picture),
-          const SizedBox(height: 20),
-          ...words,
-        ],
+        children: [EmptyPicture(picture), const SizedBox(height: 20), ...words],
       ),
     );
   }

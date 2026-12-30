@@ -32,7 +32,7 @@ Future<void> optionsWithSeveralCardsTest(
   expect(inValues("0611111111"), findsOneWidget);
   await openChangePage(tester);
   await tester.tapAndSettle(find.byKey(const Key("change_combination_0")));
-  expect(find.byKey(const Key("which_combination_sheet")), findsOneWidget);
+  expect(find.byKey(const Key("which_combination_page")), findsOneWidget);
   final first = tester.getTopLeft(
     find.byKey(const Key("combination_option_0")),
   );

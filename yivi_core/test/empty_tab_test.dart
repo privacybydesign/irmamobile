@@ -2,7 +2,7 @@ import "package:flutter_test/flutter_test.dart";
 import "package:go_router/go_router.dart";
 import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
-import "package:yivi_core/src/screens/data/empty_data_pictures.dart";
+import "package:yivi_core/src/screens/home/widgets/empty_pictures.dart";
 import "package:yivi_core/src/screens/home/widgets/empty_tab.dart";
 
 import "support/devices.dart";
@@ -56,7 +56,7 @@ void main() {
     );
     await tester.pump();
     return (
-      tester.getBottomLeft(find.byType(EmptyDataPicture)).dy,
+      tester.getBottomLeft(find.byType(EmptyPicture)).dy,
       tester.getTopLeft(find.text("Nothing yet")).dy,
     );
   }
@@ -72,6 +72,6 @@ void main() {
     expect(long, short);
     // The picture stands on the middle of the room between the bars.
     expect(short.$2 - short.$1, 20);
-    expect(tester.getSize(find.byType(EmptyDataPicture)), const Size(240, 180));
+    expect(tester.getSize(find.byType(EmptyPicture)), const Size(240, 180));
   });
 }

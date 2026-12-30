@@ -253,7 +253,7 @@ LogoAnalysis analyseLogo(Uint8List rgba, int width, int height) {
     for (var i = 0; i < count; i++)
       if (figure[i] > 0.5) i,
   ];
-  final groundColour = ground == null
+  final groundColor = ground == null
       ? null
       : Color.fromARGB(255, ground.$1, ground.$2, ground.$3);
   if (inside.isEmpty) {
@@ -262,7 +262,7 @@ LogoAnalysis analyseLogo(Uint8List rgba, int width, int height) {
       maskWidth: 0,
       maskHeight: 0,
       tooSmallToRead: true,
-      ground: groundColour,
+      ground: groundColor,
     );
   }
 
@@ -339,6 +339,6 @@ LogoAnalysis analyseLogo(Uint8List rgba, int width, int height) {
     maskWidth: w,
     maskHeight: h,
     tooSmallToRead: w / h > _widest || tooFine || cover > 0.88 || cover < 0.03,
-    ground: groundColour,
+    ground: groundColor,
   );
 }

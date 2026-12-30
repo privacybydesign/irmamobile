@@ -7,7 +7,7 @@ import "package:yivi_core/src/models/session_state.dart";
 import "package:yivi_core/src/providers/last_shared_provider.dart";
 import "package:yivi_core/src/providers/session_state_provider.dart";
 import "package:yivi_core/src/providers/wallet_cards_provider.dart";
-import "package:yivi_core/src/screens/session/disclosure/add_picker_page.dart";
+import "package:yivi_core/src/screens/session/disclosure/add_sheet.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_flow.dart";
 import "package:yivi_core/src/screens/session/disclosure/disclosure_keys.dart";
 import "package:yivi_core/src/screens/session/issuance/issue_website_step.dart";
@@ -447,7 +447,7 @@ void main() {
         ),
         size: const Size(390, 420),
       );
-      final title = find.byKey(const Key("irma_app_bar_title"));
+      final title = find.byKey(const Key("app_bar_title"));
       expect(tester.widget<AnimatedOpacity>(title).opacity, 0);
       await tester.drag(
         find.byKey(DisclosureKeys.scrollView),
@@ -756,8 +756,8 @@ void main() {
       await tester.tap(
         find
             .descendant(
-              of: find.byKey(const Key("glass_sheet")),
-              matching: find.byKey(const Key("irma_app_bar_leading")),
+              of: find.byKey(const Key("sheet_surface")),
+              matching: find.byKey(const Key("app_bar_leading")),
             )
             .hitTestable()
             .last,

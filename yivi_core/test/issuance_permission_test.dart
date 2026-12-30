@@ -15,7 +15,7 @@ import "package:yivi_core/src/providers/preferences_provider.dart";
 import "package:yivi_core/src/providers/session_state_provider.dart";
 import "package:yivi_core/src/screens/session/issuance/issuance_permission.dart";
 import "package:yivi_core/src/screens/session/requestor/requestor_trust_page.dart";
-import "package:yivi_core/src/screens/session/result/card_pile.dart";
+import "package:yivi_core/src/screens/session/result/received_card_pile.dart";
 import "package:yivi_core/src/screens/session/session_screen.dart";
 import "package:yivi_core/src/util/date_formatter.dart";
 import "package:yivi_core/src/widgets/buttons/pill_buttons.dart";
@@ -165,7 +165,7 @@ void main() {
     expect(find.text("This goes in your app"), findsOneWidget);
     expect(find.byKey(const Key("issuance_card_0")), findsOneWidget);
     expect(find.text("Add"), findsOneWidget);
-    expect(find.byType(CardPile), findsNothing);
+    expect(find.byType(ReceivedCardPile), findsNothing);
     // In the list, and on the card in the fan and above the list: a card
     // without a design of its own shows its main value.
     expect(find.text("me@example.com"), findsNWidgets(3));
@@ -191,7 +191,7 @@ void main() {
 
     expect(find.text("Add 3 cards from"), findsOneWidget);
     expect(find.text("Add 3 cards"), findsOneWidget);
-    expect(find.byType(CardPile), findsNothing);
+    expect(find.byType(ReceivedCardPile), findsNothing);
     // All of them fanned out, the first card in front: drawn last.
     final hero = find.byKey(const Key("issuance_hero"));
     final fan = tester
@@ -305,7 +305,7 @@ void main() {
     final band = find.byKey(const Key("scroll_edge_band"));
     final scroll = find.byKey(const Key("issuance_scroll_view"));
     double barTitle() => tester
-        .widget<AnimatedOpacity>(find.byKey(const Key("irma_app_bar_title")))
+        .widget<AnimatedOpacity>(find.byKey(const Key("app_bar_title")))
         .opacity;
     expect(band, findsNothing);
     expect(barTitle(), 0);

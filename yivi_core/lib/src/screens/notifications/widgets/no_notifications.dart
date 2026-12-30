@@ -1,7 +1,7 @@
 import "package:material_ui/material_ui.dart";
 
 import "../../../util/i18n.dart";
-import "../../data/empty_data_pictures.dart";
+import "../../home/widgets/empty_pictures.dart";
 import "../../home/widgets/empty_tab.dart";
 
 /// The Notifications tab before there is anything in it, without the

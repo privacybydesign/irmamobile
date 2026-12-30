@@ -3,9 +3,9 @@ import "dart:async";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:yivi_core/src/models/session_state.dart";
+import "package:yivi_core/src/providers/disclosure_selection_provider.dart";
 import "package:yivi_core/src/providers/last_shared_provider.dart";
 import "package:yivi_core/src/providers/session_state_provider.dart";
-import "package:yivi_core/src/providers/session_user_choices_provider.dart";
 
 import "disclosure_fixtures.dart";
 

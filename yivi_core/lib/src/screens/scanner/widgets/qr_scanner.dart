@@ -15,7 +15,7 @@ import "../../../util/test_detection.dart";
 import "../../../widgets/bars/floating_bar_placement.dart";
 import "../../../widgets/layout/entrance.dart";
 import "qr_overlay.dart";
-import "scan_status.dart";
+import "scan_pill.dart";
 import "torch_button.dart";
 
 /// Behind the camera's picture, until it shows.

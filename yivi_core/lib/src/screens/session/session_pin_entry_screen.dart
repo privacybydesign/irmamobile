@@ -21,7 +21,7 @@ import "result/done_flight.dart";
 
 /// Session PIN entry. A thin wrapper around the shared [YiviPinScreen]: it owns
 /// only the session-specific bits (close button, submitting spinner, and the
-/// wrong-PIN / blocked line driven by [SessionScreen]). The entry is cleared
+/// wrong-PIN / blocked line driven by [SessionPinPage]). The entry is cleared
 /// after a wrong attempt by bumping a [ValueKey], which remounts
 /// [YiviPinScreen] with an empty buffer. No biometrics here — sessions always
 /// require the PIN.

@@ -6,7 +6,7 @@ import "../../../data/irma_preferences.dart";
 import "../../../providers/preferences_provider.dart";
 import "../../../util/i18n.dart";
 import "../../../util/language.dart";
-import "../../more/widgets/tiles_radio.dart";
+import "../../more/widgets/radio_tiles_card.dart";
 
 class ChangeLanguageRadio extends ConsumerWidget {
   final supportedLocales = AppState.defaultSupportedLocales();

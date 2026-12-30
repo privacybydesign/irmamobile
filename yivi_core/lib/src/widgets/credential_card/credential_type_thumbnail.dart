@@ -28,9 +28,9 @@ Credential _exampleCredentialOf(
 );
 
 /// A credential type as a small card: [CredentialTypeCard] (its own card
-/// art with a dashed slot where each value will be), in place of the round
-/// logo. [owned] puts a green check on its corner (the user has one
-/// already). Excluded from semantics: the row around it says what it is.
+/// art with a dashed slot where each value will be). [owned] puts a green check
+/// on its corner (the user has one already). Excluded from semantics: the row
+/// around it says what it is.
 class CredentialTypeThumbnail extends StatelessWidget {
   final CredentialDescriptor descriptor;
 

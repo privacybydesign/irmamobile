@@ -4,6 +4,7 @@ import "package:pinput/pinput.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/screens/embedded_issuance_flows/widgets/contact_widgets.dart";
 import "package:yivi_core/src/util/i18n.dart";
+import "package:yivi_core/src/widgets/input/code_field.dart";
 import "package:yivi_core/src/widgets/layout/legacy_material_bridge.dart";
 
 import "support/onboarding_v2_harness.dart";
@@ -52,7 +53,7 @@ void main() {
       Scaffold(
         body: Column(
           children: [
-            ContactCodeField(
+            CodeField(
               fieldKey: const Key("code"),
               controller: controller,
               focusNode: focus,

@@ -20,12 +20,12 @@ import "../../../widgets/feedback/spinner.dart";
 import "../../../widgets/text/translated_text.dart";
 import "document_flow.dart";
 import "document_issuance.dart";
-import "document_step_in_sheet.dart";
+import "document_step_scaffold.dart";
 import "document_translation_keys.dart";
 import "widgets/document_flow_footer.dart";
 import "widgets/nfc_error_dialog.dart";
 import "widgets/nfc_stage_pictures.dart";
-import "widgets/nfc_stage_view.dart";
+import "widgets/nfc_stage_scaffold.dart";
 
 /// Where a chip read is, as the stage shows it (`DocumentScanHost`).
 enum NfcChipState {
@@ -315,7 +315,7 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
         break;
     }
 
-    final passportState = ref.watch(_reader);
+    final readingState = ref.watch(_reader);
 
     ref.listen(_reader, (previous, next) {
       if (next is DocumentReaderFailed) {
@@ -331,19 +331,19 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
 
     // The stage shows the wait, the read and the end; on iOS also a
     // cancelled read (the chip introduction again).
-    final onStage = nfcChipStateOf(issuance, passportState);
+    final onStage = nfcChipStateOf(issuance, readingState);
     if (onStage != NfcChipState.other &&
         (onStage != NfcChipState.cancelled || !_listensAtOnce)) {
       return const SizedBox.shrink();
     }
-    if (_stageFor(passportState) == _NfcStage.nfcOff ||
-        (passportState is DocumentReaderFailed && _nfcSwitchedOff)) {
+    if (_stageFor(readingState) == _NfcStage.nfcOff ||
+        (readingState is DocumentReaderFailed && _nfcSwitchedOff)) {
       return _buildNfcOff(context);
     }
 
-    final uiState = _passportReadingStateToUiState(passportState);
+    final uiState = _readingStateToUiState(readingState);
 
-    if (passportState case DocumentReaderFailed(
+    if (readingState case DocumentReaderFailed(
       :final error,
       :final logs,
       :final sensitiveLogs,
@@ -480,7 +480,7 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
     );
   }
 
-  _UiState _passportReadingStateToUiState(DocumentReaderState state) {
+  _UiState _readingStateToUiState(DocumentReaderState state) {
     final stateKey = _getTranslationKeyForState(state);
     final tipKey = _getTipKeyForState(state);
 

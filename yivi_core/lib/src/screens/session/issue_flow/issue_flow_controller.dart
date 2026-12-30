@@ -69,9 +69,9 @@ final class IssueSessionStep extends IssueStep {
 
 /// The issuer's details over the offer, from its trust label; [technical]:
 /// their technical details, over those.
-final class IssuerStep extends IssueStep {
+final class OfferIssuerStep extends IssueStep {
   final bool technical;
-  const IssuerStep({this.technical = false});
+  const OfferIssuerStep({this.technical = false});
 }
 
 /// The PIN for issuance [sessionId], while irmago asks for it. Once shown
@@ -98,13 +98,13 @@ final class IssueFlowState {
 
   /// The sheet opened straight on the card being added: its details are the
   /// sheet's first page, with nothing to go back to.
-  final bool direct;
+  final bool openedOnCard;
 
   /// The details of the card being added are left out: it is known what is
   /// added and why (a card obtained again, a card a request asks for), so
   /// the flow starts on the step that proves it. The [DetailsStep] stays
   /// at the bottom of [stack] to say which card, without a page.
-  final bool bare;
+  final bool skipDetails;
 
   /// The sheet takes the next session that starts, without a type picked
   /// first ([IssueFlowController.takeSession]).
@@ -132,8 +132,8 @@ final class IssueFlowState {
 
   const IssueFlowState({
     this.stack = const [],
-    this.direct = false,
-    this.bare = false,
+    this.openedOnCard = false,
+    this.skipDetails = false,
     this.standalone = false,
     this.granted = false,
     this.lastOffer,
@@ -158,7 +158,7 @@ final class IssueFlowState {
   List<Credential>? get added => _last<SuccessStep>()?.cards;
 
   /// The issuer's website was opened.
-  bool get opened => _last<WebsiteStep>()?.opened ?? false;
+  bool get websiteOpened => _last<WebsiteStep>()?.opened ?? false;
 
   ContactFlow? get contact => _last<ContactStep>()?.flow;
 
@@ -167,10 +167,10 @@ final class IssueFlowState {
   /// The issuer's pages over the offer: 1 their details, 2 also the
   /// technical details.
   @visibleForTesting
-  int get issuerDepth => stack.whereType<IssuerStep>().length;
+  int get issuerDepth => stack.whereType<OfferIssuerStep>().length;
 
   /// irmago asks for the PIN now.
-  bool get pin => stack.lastOrNull is PinStep;
+  bool get pinAsked => stack.lastOrNull is PinStep;
 
   /// The PIN page is shown: asked for now, or kept under "Success".
   bool get pinShown => stack.any((s) => s is PinStep);
@@ -199,8 +199,8 @@ final class IssueFlowState {
 
   IssueFlowState copyWith({
     List<IssueStep>? stack,
-    bool? direct,
-    bool? bare,
+    bool? openedOnCard,
+    bool? skipDetails,
     bool? standalone,
     bool? granted,
     SessionState? Function()? lastOffer,
@@ -209,8 +209,8 @@ final class IssueFlowState {
     bool? txCodeGone,
   }) => IssueFlowState(
     stack: stack ?? this.stack,
-    direct: direct ?? this.direct,
-    bare: bare ?? this.bare,
+    openedOnCard: openedOnCard ?? this.openedOnCard,
+    skipDetails: skipDetails ?? this.skipDetails,
     standalone: standalone ?? this.standalone,
     granted: granted ?? this.granted,
     lastOffer: lastOffer == null ? this.lastOffer : lastOffer(),
@@ -257,14 +257,14 @@ final class IssueFlowConfig {
   final CredentialDescriptor? start;
 
   /// The sheet opens on step 2 for [start] at once, without its details
-  /// ([IssueFlowState.bare]).
-  final bool prove;
+  /// ([IssueFlowState.skipDetails]).
+  final bool skipDetails;
 
   IssueFlowConfig({
     this.requestId,
     this.linking = false,
     this.start,
-    this.prove = false,
+    this.skipDetails = false,
   });
 }
 
@@ -345,13 +345,16 @@ class IssueFlowController extends Notifier<IssueFlowState>
     final container = ref.container;
     ref.onDispose(() => _end(container));
     final start = config.start;
-    final bare = start != null && config.prove;
+    final skipDetails = start != null && config.skipDetails;
     // The step's page is there from the first frame; what it needs is set
     // up right after ([prepare]): no provider may change while this builds.
     return _now = IssueFlowState(
-      stack: [if (start != null) DetailsStep(start), if (bare) _stepOf(start)],
-      direct: start != null,
-      bare: bare,
+      stack: [
+        if (start != null) DetailsStep(start),
+        if (skipDetails) _stepOf(start),
+      ],
+      openedOnCard: start != null,
+      skipDetails: skipDetails,
     );
   }
 
@@ -376,7 +379,7 @@ class IssueFlowController extends Notifier<IssueFlowState>
       if (s.added != null) return;
       if (s.sessionId case final id?) repo?.sessions.dismissSession(id);
       if (!closing) return;
-      if (s.opened) launcher?.clearInAppLaunches();
+      if (s.websiteOpened) launcher?.clearInAppLaunches();
       if (s.contact != null) {
         _forgetContacts(container.invalidate);
       }
@@ -430,15 +433,15 @@ class IssueFlowController extends Notifier<IssueFlowState>
 
   // ---------- the steps ----------
 
-  /// Opens the details of [d] (step 1); [bare]: the step that proves it at
-  /// once, without the details ([IssueFlowState.bare]).
-  void open(CredentialDescriptor d, {bool bare = false}) {
-    if (bare && !prepare(d)) return;
+  /// Opens the details of [d] (step 1); [skipDetails]: the step that proves
+  /// it at once, without the details ([IssueFlowState.skipDetails]).
+  void open(CredentialDescriptor d, {bool skipDetails = false}) {
+    if (skipDetails && !prepare(d)) return;
     _set(
       state.copyWith(
-        stack: [DetailsStep(d), if (bare) _stepOf(d)],
-        direct: false,
-        bare: bare,
+        stack: [DetailsStep(d), if (skipDetails) _stepOf(d)],
+        openedOnCard: false,
+        skipDetails: skipDetails,
       ),
     );
   }
@@ -483,12 +486,12 @@ class IssueFlowController extends Notifier<IssueFlowState>
   }
 
   /// Back to the details ([next]: only they are left). Without details
-  /// ([IssueFlowState.bare]) there is nothing to go back to: the root page,
-  /// or the sheet closes when it opened on the card.
+  /// ([IssueFlowState.skipDetails]) there is nothing to go back to: the
+  /// root page, or the sheet closes when it opened on the card.
   void _toDetails(IssueFlowState next) {
-    if (!next.bare) {
+    if (!next.skipDetails) {
       _set(next);
-    } else if (next.direct) {
+    } else if (next.openedOnCard) {
       _sheet?.close();
     } else {
       _set(next);
@@ -528,7 +531,7 @@ class IssueFlowController extends Notifier<IssueFlowState>
     state.copyWith(
       stack: [
         ...state.stack,
-        IssuerStep(technical: technical),
+        OfferIssuerStep(technical: technical),
       ],
     ),
   );
@@ -538,7 +541,7 @@ class IssueFlowController extends Notifier<IssueFlowState>
   void closeIssuer({bool technical = false}) {
     final stack = state.stack;
     final i = stack.indexWhere(
-      (s) => s is IssuerStep && (!technical || s.technical),
+      (s) => s is OfferIssuerStep && (!technical || s.technical),
     );
     if (i >= 0) _set(state.copyWith(stack: stack.sublist(0, i)));
   }
@@ -563,11 +566,11 @@ class IssueFlowController extends Notifier<IssueFlowState>
   /// - The website: the details; once it was opened, no longer waits.
   /// - The e-mail or phone step: from the code to the address, from the
   ///   address to the details.
-  /// Without the details ([IssueFlowState.bare]), "the details" below is
-  /// the root page, or the sheet closing when it opened on the card.
+  /// Without the details ([IssueFlowState.skipDetails]), "the details" below
+  /// is the root page, or the sheet closing when it opened on the card.
   /// - The details: the root page, ending what adding left running. Not
-  ///   when the sheet opened on them ([IssueFlowState.direct]): the sheet
-  ///   closes then, which is the host's.
+  ///   when the sheet opened on them ([IssueFlowState.openedOnCard]): the
+  ///   sheet closes then, which is the host's.
   /// - "Success": nothing; its way on is the way out.
   void back() {
     final s = state;
@@ -578,7 +581,7 @@ class IssueFlowController extends Notifier<IssueFlowState>
         closeDetailsIssuer();
       case DetailsInfoStep():
         closeDetailsInfo();
-      case IssuerStep(:final technical):
+      case OfferIssuerStep(:final technical):
         closeIssuer(technical: technical);
       case PinStep(:final sessionId):
         _repo.sessions.dismissSession(sessionId);
@@ -604,7 +607,7 @@ class IssueFlowController extends Notifier<IssueFlowState>
           leaveContact();
         }
       case DetailsStep():
-        if (!s.direct) leave();
+        if (!s.openedOnCard) leave();
     }
   }
 
@@ -621,7 +624,7 @@ class IssueFlowController extends Notifier<IssueFlowState>
     final id = s.sessionId;
     if (id != null && s.added == null) _repo.sessions.dismissSession(id);
     _hosts.unregister(this);
-    if (s.opened) _launcher.clearInAppLaunches();
+    if (s.websiteOpened) _launcher.clearInAppLaunches();
     if (s.contact != null) {
       _forgetContacts(ref.invalidate);
     }
@@ -630,8 +633,13 @@ class IssueFlowController extends Notifier<IssueFlowState>
 
   /// "Choose something else" on the website step: adding stops and the
   /// sheet's root page shows.
-  void chooseOther() =>
-      _set(_stopped().copyWith(stack: const [], direct: false, bare: false));
+  void chooseOther() => _set(
+    _stopped().copyWith(
+      stack: const [],
+      openedOnCard: false,
+      skipDetails: false,
+    ),
+  );
 
   /// Done with a finished issuance: the flow starts over on the root page.
   /// A sheet that opened straight on the card keeps that while it closes.
@@ -643,7 +651,7 @@ class IssueFlowController extends Notifier<IssueFlowState>
     // The card just added is in the list by the time the sheet goes.
     _hold?.release();
     reset();
-    _set(state.copyWith(direct: false, bare: false));
+    _set(state.copyWith(openedOnCard: false, skipDetails: false));
   }
 
   /// The sheet is closing: it stays on its page while it goes, and what was
@@ -659,7 +667,7 @@ class IssueFlowController extends Notifier<IssueFlowState>
     if (state.sessionId != null) {
       _repoRead ??= ref.read(irmaRepositoryProvider);
     }
-    if (state.opened) {
+    if (state.websiteOpened) {
       _launcherRead ??= ref.read(issuanceLauncherProvider);
     }
   }
@@ -787,9 +795,9 @@ class IssueFlowController extends Notifier<IssueFlowState>
     // The PIN is a page in the sheet, on top of the issuance, while irmago
     // asks for it.
     final pin = next is SessionPin;
-    if (pin && !s.pin) {
+    if (pin && !s.pinAsked) {
       _set(s.copyWith(stack: [...s.stack, PinStep(id)]));
-    } else if (!pin && s.pin) {
+    } else if (!pin && s.pinAsked) {
       _set(s.copyWith(stack: _below<PinStep>(s.stack)));
     }
     if (pin || _overSheet || previous.runtimeType == next.runtimeType) return;

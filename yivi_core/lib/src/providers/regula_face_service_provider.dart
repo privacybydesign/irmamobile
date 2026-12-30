@@ -41,8 +41,8 @@ abstract class RegulaFaceService {
 }
 
 /// The Regula liveness service for the current app flavor, or `null` when face
-/// verification is disabled (e.g. the FOSS build, which must not depend on the
-/// proprietary Regula native SDK). Overridden via
+/// verification is disabled. The FOSS build has one of its own, which must not
+/// depend on the proprietary Regula native SDK. Overridden via
 /// `runYiviApp(regulaFaceService: ...)`.
 final regulaFaceServiceProvider = Provider<RegulaFaceService?>((ref) => null);
 

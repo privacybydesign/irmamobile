@@ -3,24 +3,24 @@ import "dart:math";
 import "package:flutter_svg/flutter_svg.dart";
 import "package:material_ui/material_ui.dart";
 
-import "../../theme/yivi_palette.dart";
-import "../../util/test_detection.dart";
+import "../../../theme/yivi_palette.dart";
+import "../../../util/test_detection.dart";
 
 /// The pictures of the empty tabs (Data, Activity, Notifications) and of
 /// the Data tab's guide, in the card templates' language: one small scene
 /// on a pastel circle. Each is a still SVG with
 /// its moving parts as layers of their own on top, moved here; they stand
 /// still when the user asked for less motion ([motionStill]).
-class EmptyDataPicture extends StatefulWidget {
+class EmptyPicture extends StatefulWidget {
   final EmptyPictureKind kind;
 
-  const EmptyDataPicture(this.kind, {super.key});
+  const EmptyPicture(this.kind, {super.key});
 
   /// How much room [kind] takes.
   static Size sizeOf(EmptyPictureKind kind) => _pictures[kind]!.shown;
 
   @override
-  State<EmptyDataPicture> createState() => _EmptyDataPictureState();
+  State<EmptyPicture> createState() => _EmptyPictureState();
 }
 
 /// Which picture: an empty tab's (the Data tab's card over its slot, the
@@ -29,7 +29,7 @@ class EmptyDataPicture extends StatefulWidget {
 /// answers.
 enum EmptyPictureKind { slot, activity, notifications, screen, phone, self }
 
-class _EmptyDataPictureState extends State<EmptyDataPicture>
+class _EmptyPictureState extends State<EmptyPicture>
     with SingleTickerProviderStateMixin {
   // One clock for every layer; each loops on its own period within it
   // (93.6 s is a whole number of each: 1.8, 2.4, 2.6 and 3.6 s).

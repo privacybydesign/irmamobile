@@ -15,9 +15,9 @@ import "../../../widgets/credential_card/received_check.dart";
 import "../../../widgets/feedback/dialog.dart";
 import "../../../widgets/flight/flight.dart";
 import "../../data/wallet/issuance_flight.dart";
-import "card_pile.dart";
 import "done_flight.dart";
 import "issued_flight.dart";
+import "received_card_pile.dart";
 import "session_result.dart";
 
 /// "Success" after adding cards: the card with a green check, or the pile
@@ -380,14 +380,15 @@ class _ReceivedPile extends StatelessWidget {
         final width = math.min(_designWidth, constraints.maxWidth);
         // The pile tucks each card under the one before: the first card
         // last, in front.
-        final pile = CardPile(
+        final pile = ReceivedCardPile(
           cards: cards.reversed.toList(),
           cardKeys: cardKeys.reversed.toList(),
           cardWidth: 200 * width / _designWidth,
         );
         final front = cards.length - 1;
         final frontLeft =
-            (width - pile.cardWidth) / 2 + CardPile.placementOf(front).dx;
+            (width - pile.cardWidth) / 2 +
+            ReceivedCardPile.placementOf(front).dx;
         const check = 52.0;
         return Center(
           child: _Arrive(
@@ -401,8 +402,8 @@ class _ReceivedPile extends StatelessWidget {
                   Positioned(
                     left: frontLeft + pile.cardWidth + 12 - check,
                     top:
-                        CardPile.margin +
-                        front * CardPile.stepFor(cards.length) -
+                        ReceivedCardPile.margin +
+                        front * ReceivedCardPile.stepFor(cards.length) -
                         16,
                     child: _Check(size: check, after: checkAfter),
                   ),

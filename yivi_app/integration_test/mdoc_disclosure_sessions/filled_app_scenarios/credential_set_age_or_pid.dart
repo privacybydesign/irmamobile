@@ -52,9 +52,7 @@ Future<void> credentialSetAgeOrPidTest(
   // the pushed cards page over the ActivityDetailsScreen, which have no bottom
   // nav bar, so go back from both before switching to the data tab.
   while (!tester.any(find.byKey(const Key("nav_button_data")))) {
-    await tester.tapAndSettle(
-      find.byKey(const Key("irma_app_bar_leading")).last,
-    );
+    await tester.tapAndSettle(find.byKey(const Key("app_bar_leading")).last);
   }
   await tester.tapAndSettle(find.byKey(const Key("nav_button_data")));
   await issuePidMdoc(tester, irmaBinding);

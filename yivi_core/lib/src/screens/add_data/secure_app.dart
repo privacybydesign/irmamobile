@@ -1,14 +1,9 @@
-import "dart:async";
-
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../models/credential.dart";
-import "../../models/credential_types.dart";
 import "../../providers/credentials_provider.dart";
 import "../../providers/email_linking_provider.dart";
-import "../../providers/session_state_provider.dart";
-import "../../providers/session_user_choices_provider.dart";
 import "../../theme/yivi_corners.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
@@ -22,11 +17,6 @@ import "../../widgets/text/section_header.dart";
 import "../session/issue_flow/issue_sheet.dart";
 import "email_linking.dart";
 
-/// Whether [credentialId] is an e-mail card (of any scheme: pbdf, staging,
-/// the demo scheme).
-bool isEmailCard(String credentialId) =>
-    credentialId.endsWith(".$emailCardType");
-
 /// The e-mail cards in the app, oldest first.
 final _emailCardsProvider = Provider<List<Credential>>((ref) {
   final cards = ref.watch(credentialsProvider).value?.credentials ?? const [];
@@ -35,15 +25,6 @@ final _emailCardsProvider = Provider<List<Credential>>((ref) {
       if (isEmailCard(c.credentialId)) c,
   ];
 });
-
-/// Setting up is unfinished: the app has data, and no e-mail address is
-/// linked to block it with (while linking is offered at all). More shows
-/// "Finish setting up Yivi" and a dot until it is.
-final setupUnfinishedProvider = Provider<bool>(
-  (ref) =>
-      ref.watch(emailLinkAvailableProvider) &&
-      ref.watch(hasCredentialsProvider),
-);
 
 /// Which "Success" leads on to securing the app ([secureOfferFor]).
 enum SecureOfferKind {
@@ -98,44 +79,6 @@ Future<void> secureApp(BuildContext context) async {
   );
 }
 
-/// Shares e-mail card [card] with the keyshare server, which links the
-/// address to the app: the disclosure, with that card picked.
-Future<void> linkEmailCard(BuildContext context, Credential card) =>
-    shareEmailWithKeyshare(context, prefer: card.hash);
-
-/// Picks the card with [hash] in session [sessionId] as soon as the
-/// session says what it asks, so the share screen opens on it.
-void preferCardInSession(
-  ProviderContainer container,
-  int sessionId,
-  String hash,
-) {
-  late final ProviderSubscription<Object?> sub;
-  var done = false;
-  void pick() {
-    if (done) return;
-    final session = container.read(sessionStateProvider(sessionId)).value;
-    // A session that ends without asking needs nothing picked.
-    if (session != null && session.status.isTerminal) {
-      done = true;
-      scheduleMicrotask(sub.close);
-      return;
-    }
-    if (session?.disclosurePlan case final plan?) {
-      done = container
-          .read(disclosureSelectionProvider(sessionId).notifier)
-          .preferCard(plan, hash);
-    }
-    if (done) scheduleMicrotask(sub.close);
-  }
-
-  sub = container.listen(
-    sessionStateProvider(sessionId),
-    (_, _) => pick(),
-    fireImmediately: true,
-  );
-}
-
 /// "Secure your app" with the e-mail cards in the app: the one to use
 /// (the first picked), or another address.
 class _SecureAppSheet extends StatefulWidget {
@@ -156,7 +99,7 @@ class _SecureAppSheetState extends State<_SecureAppSheet> {
     final root = _root;
     final card = _chosen;
     Navigator.of(context).pop();
-    linkEmailCard(root, card);
+    shareEmailWithKeyshare(root, prefer: card.hash);
   }
 
   void _another() {

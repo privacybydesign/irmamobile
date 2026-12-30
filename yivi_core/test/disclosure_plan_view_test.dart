@@ -433,7 +433,7 @@ void main() {
 
   group("sheets", () {
     test("which card: usable rows first, the revoked one last", () {
-      final sheet = sheetRowsForChoice(0, eeningetrokken(), _none);
+      final sheet = rowsForChoice(0, eeningetrokken(), _none);
       expect(sheet.rows.map((r) => r.group.first.hash), ["e-1", "e-2", "e-3"]);
       expect(sheet.rows.last.problem, CardProblem.revoked);
       expect(sheet.rows.map((r) => r.selected), [true, false, false]);
@@ -442,19 +442,19 @@ void main() {
     });
 
     test("one card and nothing else to pick: no radios", () {
-      final sheet = sheetRowsForChoice(0, ontvangen(), _none);
+      final sheet = rowsForChoice(0, ontvangen(), _none);
       expect(sheet.radios, isFalse);
     });
 
     test("optional: a 'do not share' row, selected while off", () {
-      final sheet = sheetRowsForChoice(0, nietsnodig(), _none);
+      final sheet = rowsForChoice(0, nietsnodig(), _none);
       expect(sheet.nothingRow, isTrue);
       expect(sheet.nothingSelected, isTrue);
       expect(sheet.radios, isTrue);
     });
 
     test("several kinds in one list", () {
-      final sheet = sheetRowsForChoice(0, keuze(), _none);
+      final sheet = rowsForChoice(0, keuze(), _none);
       expect(sheet.oneKind, isFalse);
       expect(sheet.rows.map((r) => r.option), [0, 1]);
       expect(sheet.addable.map((s) => s.id), [
@@ -466,13 +466,13 @@ void main() {
     });
 
     test("a slot in two sets says it counts twice", () {
-      expect(sheetRowsForChoice(0, tweesets(), _none).linked, isTrue);
-      expect(sheetRowsForChoice(1, keuze(), _none).linked, isFalse);
+      expect(rowsForChoice(0, tweesets(), _none).linked, isTrue);
+      expect(rowsForChoice(1, keuze(), _none).linked, isFalse);
     });
 
     test("a multiple slot: ticks, all chosen", () {
       final p = meerdere();
-      final sheet = sheetRowsForSlot(0, _slot(p, 0), p, _none);
+      final sheet = rowsForSlot(0, _slot(p, 0), p, _none);
       expect(sheet.multiple, isTrue);
       expect(sheet.rows.every((r) => r.selected), isTrue);
     });

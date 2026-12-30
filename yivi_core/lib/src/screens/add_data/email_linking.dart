@@ -1,15 +1,18 @@
+import "dart:async";
+
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../data/irma_repository.dart";
 import "../../models/credential_store.dart";
 import "../../models/credential_types.dart";
+import "../../providers/disclosure_selection_provider.dart";
 import "../../providers/email_linking_provider.dart";
 import "../../providers/irma_repository_provider.dart";
 import "../../providers/session_launcher.dart";
+import "../../providers/session_state_provider.dart";
 import "../../routing/navigation.dart";
 import "add_data_sheet.dart";
-import "secure_app.dart";
 
 /// The e-mail type of the default keyshare scheme in the credential store
 /// (its issue URL names the issuer); null when the store has none.
@@ -81,6 +84,39 @@ Future<void> shareEmailWithKeyshare(
     if (!context.mounted) return;
     _linkingFailed(context, e);
   }
+}
+
+/// Picks the card with [hash] in session [sessionId] as soon as the
+/// session says what it asks, so the share screen opens on it.
+void preferCardInSession(
+  ProviderContainer container,
+  int sessionId,
+  String hash,
+) {
+  late final ProviderSubscription<Object?> sub;
+  var done = false;
+  void pick() {
+    if (done) return;
+    final session = container.read(sessionStateProvider(sessionId)).value;
+    // A session that ends without asking needs nothing picked.
+    if (session != null && session.status.isTerminal) {
+      done = true;
+      scheduleMicrotask(sub.close);
+      return;
+    }
+    if (session?.disclosurePlan case final plan?) {
+      done = container
+          .read(disclosureSelectionProvider(sessionId).notifier)
+          .preferCard(plan, hash);
+    }
+    if (done) scheduleMicrotask(sub.close);
+  }
+
+  sub = container.listen(
+    sessionStateProvider(sessionId),
+    (_, _) => pick(),
+    fireImmediately: true,
+  );
 }
 
 /// Shows the error screen for [error] while linking.

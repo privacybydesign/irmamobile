@@ -4,8 +4,8 @@ import "package:material_ui/material_ui.dart";
 import "../../../models/credential.dart";
 import "../../../models/credential_store.dart";
 import "../../../models/session_state.dart";
+import "../../../providers/disclosure_selection_provider.dart";
 import "../../../providers/session_state_provider.dart";
-import "../../../providers/session_user_choices_provider.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
@@ -96,7 +96,7 @@ class _AddSheetState extends ConsumerState<AddSheet> {
     requestId: widget.sessionId,
     start: widget.way == null ? null : _descriptors(widget.way!).firstOrNull,
     // What is asked for is known: straight to the step that proves it.
-    prove: true,
+    skipDetails: true,
   );
   final _keys = IssueSheetKeys();
   final _title = GlobalKey(debugLabel: "add_picker_title");
@@ -133,7 +133,7 @@ class _AddSheetState extends ConsumerState<AddSheet> {
   /// Starts adding [d], without its details: the request says what it is.
   void _open(CredentialDescriptor d) {
     _beforeAdd(d);
-    _flow.open(d, bare: true);
+    _flow.open(d, skipDetails: true);
   }
 
   /// How long the sheet stays when a card is carried out of it: about as
@@ -287,7 +287,7 @@ class _AddSheetState extends ConsumerState<AddSheet> {
         hasOtherChoices: _ways.length > 1,
       ),
       rootKey: "pick",
-      root: flow.direct && flow.adding != null
+      root: flow.openedOnCard && flow.adding != null
           ? const SizedBox.shrink()
           : _picker(session),
     );

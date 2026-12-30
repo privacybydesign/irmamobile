@@ -58,9 +58,9 @@ SheetPage _step({
 
 Rect _rect(WidgetTester tester, Finder finder) => tester.getRect(finder);
 Rect _sheet(WidgetTester tester) =>
-    _rect(tester, find.byKey(const Key("glass_sheet")));
+    _rect(tester, find.byKey(const Key("sheet_surface")));
 Rect _title(WidgetTester tester) =>
-    _rect(tester, find.byKey(const Key("glass_sheet_title")));
+    _rect(tester, find.byKey(const Key("sheet_title")));
 
 void main() {
   for (final (name, size) in [

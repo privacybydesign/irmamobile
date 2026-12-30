@@ -299,7 +299,7 @@ class IssueSheetFlow extends ConsumerState<IssueFlowScope>
     controller = ref.read(issueFlowProvider(config).notifier)..bind(this);
     // On step 2 at once, without the details: its page is there already,
     // what it needs follows.
-    if (config.start case final d? when config.prove) {
+    if (config.start case final d? when config.skipDetails) {
       afterFrame(() {
         if (!mounted) return;
         host.beforeAdd?.call(d);
@@ -391,7 +391,7 @@ class IssueSheetFlow extends ConsumerState<IssueFlowScope>
   /// Back from the website page to the details. Once the website was
   /// opened, adding has started: it asks first, and stopping ends the wait.
   Future<void> leaveWebsite() async {
-    if (now.opened) {
+    if (now.websiteOpened) {
       final stop = await confirmStop(closing: false);
       // Stopped, adding has ended and the details show; not asked (nothing
       // was started), only the page goes.
@@ -403,7 +403,7 @@ class IssueSheetFlow extends ConsumerState<IssueFlowScope>
   /// "Choose something else" on the website step: adding stops (after
   /// asking, once the website was opened) and the sheet's root page shows.
   Future<void> chooseOther() async {
-    if (now.opened && !await confirmStop(closing: false)) return;
+    if (now.websiteOpened && !await confirmStop(closing: false)) return;
     if (!mounted) return;
     controller.chooseOther();
   }
@@ -411,7 +411,7 @@ class IssueSheetFlow extends ConsumerState<IssueFlowScope>
   /// Back from the details to the root page, leaving nothing behind. When
   /// the details are the sheet's first page, the sheet closes instead.
   void leave() {
-    if (now.direct) {
+    if (now.openedOnCard) {
       // Asked already where it had to be (or nothing was started yet).
       close();
       return;
@@ -430,7 +430,9 @@ class IssueSheetFlow extends ConsumerState<IssueFlowScope>
   /// document's instruction was left, or the website was opened.
   bool _started({required bool watch}) {
     final s = now;
-    if (!s.started || !s.bare || s.hasSession || s.pinShown) return s.started;
+    if (!s.started || !s.skipDetails || s.hasSession || s.pinShown) {
+      return s.started;
+    }
     if (s.contact case final contact?) {
       return ContactSheetStep.atCode(ref, contact, watch: watch);
     }
@@ -439,7 +441,7 @@ class IssueSheetFlow extends ConsumerState<IssueFlowScope>
       return (watch ? ref.watch(provider) : ref.read(provider)).stack.length >
           1;
     }
-    return s.opened;
+    return s.websiteOpened;
   }
 
   /// "Stop adding {name}?" before a started adding is left. When the sheet
@@ -479,7 +481,7 @@ class IssueSheetFlow extends ConsumerState<IssueFlowScope>
       case WebsiteStep(opened: true):
         leaveWebsite();
         return;
-      case DetailsStep() when s.direct:
+      case DetailsStep() when s.openedOnCard:
         leave();
         return;
       case _:
@@ -514,7 +516,7 @@ class IssueSheetFlow extends ConsumerState<IssueFlowScope>
           pages: closing && _shownPages != null
               ? _shownPages!
               : _shownPages = [
-                  if (root != null && (!s.direct || s.adding == null))
+                  if (root != null && (!s.openedOnCard || s.adding == null))
                     KeyedSubtree(key: ValueKey(rootKey), child: root),
                   ...issueFlowPages(this),
                 ],

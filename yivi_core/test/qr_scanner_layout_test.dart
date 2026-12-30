@@ -146,7 +146,7 @@ void main() {
       await pump(tester, permission: _FakePermission(CameraAccess.granted));
       camera.torch!.report(available: true);
       await tester.pump();
-      final bar = tester.getRect(find.byKey(const Key("glass_sheet_title")));
+      final bar = tester.getRect(find.byKey(const Key("sheet_title")));
       final cam = tester.getRect(find.byKey(const Key("camera")));
       final window = QRScannerState.windowFor(cam.size).shift(cam.topLeft);
       final pill = tester.getRect(find.byKey(const Key("qr_scanner_status")));

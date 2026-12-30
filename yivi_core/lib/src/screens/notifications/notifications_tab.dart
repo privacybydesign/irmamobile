@@ -23,7 +23,7 @@ import "../data/card_transition/card_origin.dart";
 import "../data/card_transition/card_transition_layer.dart";
 import "../data/card_transition/open_card.dart";
 import "../data/credential_detail/credential_detail_screen.dart";
-import "../data/empty_data_pictures.dart";
+import "../home/widgets/empty_pictures.dart";
 import "../home/widgets/empty_tab.dart";
 import "../home/widgets/home_tab.dart";
 import "notifications_provider.dart";

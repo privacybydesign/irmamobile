@@ -9,8 +9,9 @@ import "../../sentry_dsn.dart";
 import "../data/irma_preferences.dart";
 import "stub_runtime_checker.dart";
 
-// this is a global because it needs to be available before the preferences have even initialized
-bool _reportErrorsPreferenceValue = false;
+/// Whether the user opted in to error reporting. A global: it is needed before
+/// the preferences are loaded.
+bool _optedIn = false;
 
 /// How many reports the user asked for are being sent right now. Those go out
 /// even when the user did not opt in to automatic reporting.
@@ -23,12 +24,10 @@ int _userInitiatedReports = 0;
 /// initialised, without going through [reportError]. This check is what keeps
 /// those on the device of a user who did not opt in.
 @visibleForTesting
-bool mayLeaveDevice() =>
-    _reportErrorsPreferenceValue || _userInitiatedReports > 0;
+bool mayLeaveDevice() => _optedIn || _userInitiatedReports > 0;
 
 @visibleForTesting
-void setReportErrorsForTesting(bool value) =>
-    _reportErrorsPreferenceValue = value;
+void setReportErrorsForTesting(bool value) => _optedIn = value;
 
 /// Makes [options] drop whatever [mayLeaveDevice] does not allow. Feedback
 /// passes beforeSend too, as long as no beforeSendFeedback is set.
@@ -75,7 +74,7 @@ Future<void> initSentry({required IrmaPreferences preferences}) async {
     final completer = Completer();
     // Keep listening to make sure preference changes are immediately processed.
     preferences.reportErrors.stream.listen((reportErrors) async {
-      _reportErrorsPreferenceValue = reportErrors;
+      _optedIn = reportErrors;
       if (Sentry.isEnabled) await Sentry.close();
       if (reportErrors) await _startSentry(reportErrors: true);
       if (!completer.isCompleted) completer.complete();
@@ -127,9 +126,7 @@ Future<void> sendUserInitiated(
     _userInitiatedReports--;
     // The preference is read now, not before the report: the user may have
     // opted in while it was being sent.
-    if (_userInitiatedReports == 0 &&
-        !_reportErrorsPreferenceValue &&
-        sentry.isEnabled()) {
+    if (_userInitiatedReports == 0 && !_optedIn && sentry.isEnabled()) {
       await sentry.close();
     }
   }
@@ -150,7 +147,7 @@ Future<void> reportFeedback(String message) async {
   }
 }
 
-/// Reports a the error to Sentry if the user gave permission
+/// Reports [error] to Sentry if the user gave permission.
 Future<void> reportError(
   dynamic error,
   dynamic stackTrace, {
@@ -177,7 +174,7 @@ Future<void> reportError(
       await sendUserInitiated(
         () => Sentry.captureException(error, stackTrace: stackTrace),
       );
-    } else if (_reportErrorsPreferenceValue) {
+    } else if (_optedIn) {
       Sentry.captureException(error, stackTrace: stackTrace);
     }
   }

@@ -63,8 +63,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Back out to the data tab (change-language → settings → more tab).
-      await tester.tapAndSettle(find.byKey(const Key("irma_app_bar_leading")));
-      await tester.tapAndSettle(find.byKey(const Key("irma_app_bar_leading")));
+      await tester.tapAndSettle(find.byKey(const Key("app_bar_leading")));
+      await tester.tapAndSettle(find.byKey(const Key("app_bar_leading")));
       await tester.tapAndSettle(find.byKey(const Key("nav_button_data")));
 
       // The same credential now renders with its Dutch name, re-resolved by the

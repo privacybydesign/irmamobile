@@ -3,8 +3,10 @@ import "dart:async";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../data/keyshare_email_link_api.dart";
+import "../models/credential_types.dart";
 import "../models/session.dart";
 import "contact_issuance_provider.dart";
+import "credentials_provider.dart";
 import "local_backends_provider.dart";
 import "preferences_provider.dart";
 
@@ -35,6 +37,20 @@ final emailLinkAvailableProvider = Provider<bool>((ref) {
   if (!ref.watch(emailLinkingOfferedProvider)) return false;
   return !ref.watch(emailLinkedProvider);
 });
+
+/// Setting up is unfinished: the app has data, and no e-mail address is
+/// linked to block it with (while linking is offered at all). More shows
+/// "Finish setting up Yivi" and a dot until it is.
+final setupUnfinishedProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(emailLinkAvailableProvider) &&
+      ref.watch(hasCredentialsProvider),
+);
+
+/// Whether [credentialId] is an e-mail card (of any scheme: pbdf, staging,
+/// the demo scheme).
+bool isEmailCard(String credentialId) =>
+    credentialId.endsWith(".$emailCardType");
 
 /// What the code screen does with the code from a link.
 enum EmailLinkHandling {

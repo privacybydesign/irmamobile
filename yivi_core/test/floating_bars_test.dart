@@ -67,7 +67,7 @@ void main() {
     await settle(tester);
     await tester.pump(const Duration(milliseconds: 600));
 
-    final bar = find.byKey(const Key("irma_app_bar"));
+    final bar = find.byKey(const Key("app_bar"));
     final barBottom = bar.evaluate().isEmpty ? 0.0 : tester.getRect(bar).bottom;
     final bottomBars = [
       find.byKey(const Key("bottom_bar_primary")),
@@ -176,13 +176,13 @@ void main() {
     );
     await settle(tester);
 
-    final back = tester.getRect(find.byKey(const Key("irma_app_bar_leading")));
+    final back = tester.getRect(find.byKey(const Key("app_bar_leading")));
     expect(back.left, 16);
     expect(back.size, const Size(44, 44));
     expect(back.top, YiviAppBar.buttonTop);
     expect(
       find.descendant(
-        of: find.byKey(const Key("irma_app_bar")),
+        of: find.byKey(const Key("app_bar")),
         matching: find.byType(ClipRect),
       ),
       findsNothing,
@@ -204,7 +204,7 @@ void main() {
       ),
     );
     await settle(tester);
-    final back = find.byKey(const Key("irma_app_bar_leading"));
+    final back = find.byKey(const Key("app_bar_leading"));
     final rest = tester.getRect(back);
 
     Navigator.of(tester.element(back)).push(

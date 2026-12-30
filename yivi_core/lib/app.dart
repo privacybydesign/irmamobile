@@ -2,9 +2,8 @@ import "package:flutter_i18n/flutter_i18n.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
-import "../../routing.dart";
-import "../../src/theme/theme.dart";
 import "package_name.dart";
+import "routing.dart";
 import "src/data/irma_preferences.dart";
 import "src/platform/privacy_screen.dart";
 import "src/providers/app_effects.dart";
@@ -13,6 +12,7 @@ import "src/screens/data/card_transition/card_transition.dart";
 import "src/screens/home/widgets/system_navigation_bar.dart";
 import "src/screens/pin/lock_gate.dart";
 import "src/screens/review/store_review_gate.dart";
+import "src/theme/theme.dart";
 import "src/widgets/bars/scroll_to_top.dart";
 import "src/widgets/input/idle_use_listener.dart";
 import "src/widgets/input/unfocus_on_tap_outside.dart";

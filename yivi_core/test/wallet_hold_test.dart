@@ -24,8 +24,8 @@ void main() {
     container.read(walletHoldProvider.notifier).hold();
     wallet = [fresh, old];
     container.invalidate(walletCardsProvider);
-    final held = container.read(walletHoldProvider);
-    expect(withoutHeldCards(wallet, held), [old]);
+    final shownAtHold = container.read(walletHoldProvider);
+    expect(withoutHeldCards(wallet, shownAtHold), [old]);
     // The detail pane does not open it either.
     expect(container.read(dataPaneCardProvider), "old");
 

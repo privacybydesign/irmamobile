@@ -256,15 +256,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
+  /// The window size the camera's side was last asked for.
+  Size? _askedFor;
+
   /// A phone held sideways (and a tablet on Android): a
   /// rail on the left instead of the tab bar, with the tab (a list and the
   /// picked item's details) beside it. On iOS the rail is glass, centred
   /// top to bottom, the Scan button loose in the corner below it and a line
   /// between rail and tab; on Android the rail is docked to the edge, the
   /// Scan button at its bottom.
-  /// The window size the camera's side was last asked for.
-  Size? _askedFor;
-
   Widget _withRail(BuildContext context, HomeTab tab) {
     final palette = YiviPalette.of(context);
     final padding = MediaQuery.paddingOf(context);

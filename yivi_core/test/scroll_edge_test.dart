@@ -156,10 +156,7 @@ void main() {
     expect(_band, findsOneWidget);
     expect(
       tester.getRect(_band).bottom,
-      closeTo(
-        tester.getRect(find.byKey(const Key("irma_app_bar"))).bottom,
-        0.5,
-      ),
+      closeTo(tester.getRect(find.byKey(const Key("app_bar"))).bottom, 0.5),
     );
   });
 

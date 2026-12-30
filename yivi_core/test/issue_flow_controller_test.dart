@@ -196,12 +196,12 @@ void main() {
     test("on the root page, or straight on a card's details", () async {
       final root = await _flow();
       expect(root.s.stack, isEmpty);
-      expect(root.s.direct, isFalse);
+      expect(root.s.openedOnCard, isFalse);
 
       final direct = await _flow(start: _website);
       expect(direct.steps, [DetailsStep]);
       expect(direct.s.adding, _website);
-      expect(direct.s.direct, isTrue);
+      expect(direct.s.openedOnCard, isTrue);
       expect(direct.s.started, isFalse);
     });
 
@@ -211,11 +211,11 @@ void main() {
         ..open(_website)
         ..add(_website);
       expect(f.steps, [DetailsStep, WebsiteStep]);
-      expect(f.s.opened, isFalse);
+      expect(f.s.websiteOpened, isFalse);
       // Only once the website opens does the sheet wait for a session.
       expect(f.waiting, isNull);
       f.c.websiteOpened();
-      expect(f.s.opened, isTrue);
+      expect(f.s.websiteOpened, isTrue);
       expect(f.waiting, f.c);
       expect(f.s.started, isTrue);
 
@@ -331,10 +331,10 @@ void main() {
       final f = await _withSession(5, SessionStatus.requestPermission);
       await f.emit(_issuance(5, SessionStatus.requestPin));
       expect(f.steps, [DetailsStep, WebsiteStep, IssueSessionStep, PinStep]);
-      expect(f.s.pin, isTrue);
+      expect(f.s.pinAsked, isTrue);
       f.c.back();
       expect(f.dismissed, [5]);
-      expect(f.s.pin, isTrue);
+      expect(f.s.pinAsked, isTrue);
       await f.emit(_issuance(5, SessionStatus.dismissed));
       expect(f.steps, [DetailsStep, WebsiteStep]);
     });
@@ -477,9 +477,9 @@ void main() {
 
       final direct = await _flow(start: _website);
       direct.c.reset();
-      expect(direct.s.direct, isTrue);
+      expect(direct.s.openedOnCard, isTrue);
       direct.c.showRoot();
-      expect(direct.s.direct, isFalse);
+      expect(direct.s.openedOnCard, isFalse);
     });
 
     test("stop adding: the session declined, only the details left", () async {
@@ -499,7 +499,7 @@ void main() {
         ..websiteOpened()
         ..chooseOther();
       expect(f.s.stack, isEmpty);
-      expect(f.s.direct, isFalse);
+      expect(f.s.openedOnCard, isFalse);
       expect(f.waiting, isNull);
     });
   });

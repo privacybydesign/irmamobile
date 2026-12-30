@@ -5,8 +5,8 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../models/credential.dart";
+import "../../../providers/data_search_provider.dart";
 import "../../../providers/pane_selection_provider.dart";
-import "../../../providers/search_query_provider.dart";
 import "../../../providers/wallet_cards_provider.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/adaptive_layout.dart";

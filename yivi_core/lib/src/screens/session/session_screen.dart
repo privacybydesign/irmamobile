@@ -12,12 +12,12 @@ import "../../models/return_url.dart";
 import "../../models/session.dart";
 import "../../models/session_state.dart";
 import "../../models/session_user_interaction.dart";
+import "../../providers/disclosure_selection_provider.dart";
 import "../../providers/email_linking_provider.dart";
 import "../../providers/irma_repository_provider.dart";
 import "../../providers/issuance_launcher.dart";
 import "../../providers/session_flow_provider.dart";
 import "../../providers/session_state_provider.dart";
-import "../../providers/session_user_choices_provider.dart";
 import "../../routing/navigation.dart";
 import "../../sentry/sentry.dart";
 import "../../theme/yivi_tone.dart";
@@ -119,7 +119,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
 
   /// True once the user closed an error on a session that has no way back to
   /// its caller other than the iOS status-bar back link. Replaces the session
-  /// body with [ArrowBack] until they leave the app.
+  /// body with [ArrowBackScreen] until they leave the app.
   bool _showArrowBack = false;
 
   @override
@@ -247,7 +247,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     // Takes precedence over every session state: the session is over, and the
     // only thing left for the user to do is tap the iOS back link.
     if (_showArrowBack) {
-      return const ArrowBack(type: ArrowBackType.error);
+      return const ArrowBackScreen(type: ArrowBackType.error);
     }
 
     // The transaction code, and the offer after it: one page pushed over
@@ -512,7 +512,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
       ),
       // Opening (see _runOutcome).
       OpenReturnUrl() || IssuedToBackground() => _buildLoadingScreen(session),
-      IssuedArrowBack() => const ArrowBack(type: .issuance),
+      IssuedArrowBack() => const ArrowBackScreen(type: .issuance),
     };
   }
 

@@ -452,8 +452,8 @@ Future<void> issueCredentials(
       find.byWidgetPredicate(
         (w) =>
             w.key == const Key("add_sheet") ||
-            w.key == const Key("which_card_sheet") ||
-            w.key == const Key("which_combination_sheet"),
+            w.key == const Key("which_card_page") ||
+            w.key == const Key("which_combination_page"),
         skipOffstage: false,
       ),
     );
@@ -1569,7 +1569,7 @@ Future<void> tapAddCredentialTile(
 /// asks first ("Stop adding …?").
 Future<void> dragSheetHeaderDown(WidgetTester tester) async {
   final g = await tester.startGesture(
-    tester.getCenter(find.byKey(const Key("glass_sheet_title")).last),
+    tester.getCenter(find.byKey(const Key("sheet_title")).last),
   );
   for (var i = 0; i < 10; i++) {
     await g.moveBy(const Offset(0, 50));

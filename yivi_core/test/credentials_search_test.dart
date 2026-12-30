@@ -5,7 +5,7 @@ import "package:yivi_core/src/search/credentials_search.dart";
 // Pre-normalised candidates (lowercased, hyphen-stripped) — matches what
 // _credentialsToSearchEntries produces in the provider.
 SearchEntry _entry(String name, [String issuer = "yivi"]) =>
-    SearchEntry(hash: name, credentialType: name, issuerName: issuer);
+    SearchEntry(hash: name, name: name, issuerName: issuer);
 
 List<String> _hashes(Iterable<SearchEntry> entries) =>
     entries.map((e) => e.hash).toList(growable: false);
@@ -126,7 +126,7 @@ void main() {
       final results = searchCredentials([
         SearchEntry(
           hash: "x",
-          credentialType: normaliseForSearch("café passe"),
+          name: normaliseForSearch("café passe"),
           issuerName: "yivi",
         ),
       ], "cafe");
@@ -137,7 +137,7 @@ void main() {
       final results = searchCredentials([
         SearchEntry(
           hash: "x",
-          credentialType: normaliseForSearch("straße"),
+          name: normaliseForSearch("straße"),
           issuerName: "yivi",
         ),
       ], "strasse");
@@ -209,13 +209,9 @@ void main() {
 
     test("combined match (cred + issuer) wins; weakest passing match last", () {
       final results = searchCredentials([
-        SearchEntry(hash: "a", credentialType: "licence", issuerName: "yivi"),
-        SearchEntry(
-          hash: "b",
-          credentialType: "licence",
-          issuerName: "lice corp",
-        ),
-        SearchEntry(hash: "c", credentialType: "xlicex", issuerName: "yivi"),
+        SearchEntry(hash: "a", name: "licence", issuerName: "yivi"),
+        SearchEntry(hash: "b", name: "licence", issuerName: "lice corp"),
+        SearchEntry(hash: "c", name: "xlicex", issuerName: "yivi"),
       ], "lice");
       expect(_hashes(results), ["b", "a", "c"]);
     });
@@ -277,7 +273,7 @@ void main() {
 
     test("blank issuer name doesn't crash", () {
       final results = searchCredentials([
-        SearchEntry(hash: "x", credentialType: "paspoort", issuerName: ""),
+        SearchEntry(hash: "x", name: "paspoort", issuerName: ""),
       ], "pasp");
       expect(_hashes(results), ["x"]);
     });
@@ -482,7 +478,7 @@ void main() {
       final results = searchCredentials([
         SearchEntry(
           hash: "Hash-With-Caps-And-Hyphens",
-          credentialType: "paspoort",
+          name: "paspoort",
           issuerName: "yivi",
         ),
       ], "pasp");

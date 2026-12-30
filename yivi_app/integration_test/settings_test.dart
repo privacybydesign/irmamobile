@@ -114,7 +114,7 @@ void main() {
       );
 
       // Now go back and return to settings again
-      await tester.tapAndSettle(find.byKey(const Key("irma_app_bar_leading")));
+      await tester.tapAndSettle(find.byKey(const Key("app_bar_leading")));
       await tester.tapAndSettle(
         find.byKey(const Key("open_settings_screen_button")),
       );
@@ -191,7 +191,7 @@ void main() {
       );
 
       // Go back to MoreTab
-      final backButtonFinder = find.byKey(const Key("irma_app_bar_leading"));
+      final backButtonFinder = find.byKey(const Key("app_bar_leading"));
       await tester.tapAndSettle(backButtonFinder);
 
       // Log out

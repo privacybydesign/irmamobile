@@ -58,7 +58,7 @@ void main() {
       expect(resetPinScreenFinder, findsOneWidget);
 
       // Go back with the back button
-      final backButtonFinder = find.byKey(const Key("irma_app_bar_leading"));
+      final backButtonFinder = find.byKey(const Key("app_bar_leading"));
       await tester.tapAndSettle(backButtonFinder);
 
       // Now enter correct pin

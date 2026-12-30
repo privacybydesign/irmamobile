@@ -20,7 +20,7 @@ import "src/providers/wallet_cards_provider.dart";
 import "src/routing/navigation.dart";
 import "src/sentry/sentry.dart";
 import "src/widgets/credential_card/card_art/card_font_licenses.dart";
-import "src/widgets/text/preferred_language_builder.dart";
+import "src/widgets/text/preferred_locale_builder.dart";
 
 export "routing.dart" show rootNavigatorKey;
 export "src/providers/ocr_processor_provider.dart" show OcrProcessor, OcrResult;

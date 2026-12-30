@@ -91,7 +91,7 @@ void main() {
     }
 
     Rect title(WidgetTester tester) =>
-        tester.getRect(find.byKey(const Key("glass_sheet_title")));
+        tester.getRect(find.byKey(const Key("sheet_title")));
 
     testWidgets("a phone held upright: at the bottom, with back and close", (
       tester,
@@ -115,7 +115,7 @@ void main() {
       expect(next.height, 36);
       expect(next.right, lessThan(close.left));
       // The title stays in the middle of the sheet.
-      final sheet = tester.getRect(find.byKey(const Key("glass_sheet")));
+      final sheet = tester.getRect(find.byKey(const Key("sheet_surface")));
       expect(title(tester).center.dx, closeTo(sheet.center.dx, 1));
       await tester.tap(find.byKey(const Key("next")));
       expect(tapped, 1);
@@ -128,7 +128,7 @@ void main() {
       expect(find.byType(YiviBackButton), findsOneWidget);
       expect(find.text("Previous"), findsNothing);
       final next = tester.getRect(find.byKey(const Key("next")));
-      final sheet = tester.getRect(find.byKey(const Key("glass_sheet")));
+      final sheet = tester.getRect(find.byKey(const Key("sheet_surface")));
       expect(sheet.width, 572);
       expect(next.width, 572 - 64);
       expect(sheet.bottom - next.bottom, 28);
@@ -141,7 +141,7 @@ void main() {
     ) async {
       await open(tester, ipadAir);
       final g = await tester.startGesture(
-        tester.getCenter(find.byKey(const Key("glass_sheet_title"))),
+        tester.getCenter(find.byKey(const Key("sheet_title"))),
       );
       for (var i = 0; i < 6; i++) {
         await g.moveBy(const Offset(0, 40));
@@ -892,7 +892,7 @@ void main() {
                 ),
               )
               .fold(1.0, (o, r) => o * r.shown.opacity);
-      final back = find.byKey(const Key("irma_app_bar_leading"));
+      final back = find.byKey(const Key("app_bar_leading"));
 
       setPages(() => two = true);
       await tester.pump();
@@ -1329,7 +1329,7 @@ void main() {
       await tester.pumpAndSettle();
       openWithField();
       await tester.pumpAndSettle();
-      final sheet = find.byKey(const Key("glass_sheet"));
+      final sheet = find.byKey(const Key("sheet_surface"));
       final before = tester.getRect(sheet);
 
       tester.view.viewInsets = const FakeViewPadding(bottom: 300);

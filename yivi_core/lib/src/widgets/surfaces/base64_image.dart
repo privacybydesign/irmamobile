@@ -60,7 +60,7 @@ class Base64Image extends StatefulWidget {
   final String? mimeType;
   final BoxFit? fit;
 
-  /// The size it is shown at, when known (a logo in an avatar): a bitmap is
+  /// The size it is shown at, when known (the logo on a card): a bitmap is
   /// then decoded at that size on this screen, not at its own size, which
   /// for a logo is often many times larger.
   final double? size;

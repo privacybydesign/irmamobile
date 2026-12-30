@@ -378,7 +378,7 @@ void main() {
         _log(LogType.signature, message: List.filled(600, "word").join(" ")),
       );
       double title() => tester
-          .widget<AnimatedOpacity>(find.byKey(const Key("irma_app_bar_title")))
+          .widget<AnimatedOpacity>(find.byKey(const Key("app_bar_title")))
           .opacity;
       expect(title(), 0);
       await tester.drag(find.byType(ListView), const Offset(0, -500));
@@ -571,7 +571,7 @@ void main() {
       expect(flying, findsNothing);
       expect(_cardsPage, findsOneWidget);
 
-      await tester.tap(find.byKey(const Key("irma_app_bar_leading")).last);
+      await tester.tap(find.byKey(const Key("app_bar_leading")).last);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
       expect(flying, findsNWidgets(2));

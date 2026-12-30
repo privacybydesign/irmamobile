@@ -8,7 +8,7 @@ import "../../../../widgets/sheet/sheet_layout.dart";
 import "../../../../widgets/sheet/sheet_metrics.dart";
 import "../../../../widgets/surfaces/surface_card.dart";
 import "../../../../widgets/text/translated_text.dart";
-import "../document_step_in_sheet.dart";
+import "../document_step_scaffold.dart";
 import "document_flow_footer.dart";
 
 /// A manual entry board as a step in a sheet: its [ManualEntryLayout] in a

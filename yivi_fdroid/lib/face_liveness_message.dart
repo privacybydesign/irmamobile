@@ -6,9 +6,9 @@ import "package:yivi_core/yivi_core.dart";
 /// `YiviFace` JavaScript channel (see [FaceCaptureWebView]).
 ///
 /// Exactly one of [result] / [failure] is non-null:
-/// - [result] — the page reported `PROCESS_FINISHED`; the liveness verdict and
+/// - [result] — the page reported `passed` or `failed`; the liveness verdict and
 ///   the (optional) transaction id to forward to the issuer.
-/// - [failure] — the session was cancelled or errored; a human-readable reason
+/// - [failure] — the page reported `cancelled`, `error` or something unknown; a human-readable reason
 ///   used for the thrown error and diagnostics.
 class FaceCaptureMessage {
   final RegulaLivenessResult? result;
