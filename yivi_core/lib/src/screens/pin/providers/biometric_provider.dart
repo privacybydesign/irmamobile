@@ -121,8 +121,8 @@ class BiometricService {
   }
 
   /// The translation key of the [localizedReason] when turning biometric
-  /// unlock on ([confirmAndEnable]): from the opt-in prompt and from the
-  /// enrollment's Face ID step.
+  /// unlock on ([confirmAndEnable]): from the opt-in prompt, the
+  /// enrollment's Face ID step and the settings.
   static const confirmReasonKey = "pin.biometric_confirm_reason";
 
   /// Turns biometric unlock on once the user confirmed it with a biometric

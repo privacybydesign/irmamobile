@@ -6,6 +6,7 @@ import "../../../../sentry/sentry.dart";
 import "../../../../theme/yivi_palette.dart";
 import "../../../../util/i18n.dart";
 import "../../../../widgets/buttons/pill_buttons.dart";
+import "../../../../widgets/feedback/app_toast.dart";
 import "../../../../widgets/feedback/dialog.dart";
 import "../../../../widgets/text/translated_text.dart";
 
@@ -65,9 +66,7 @@ class _NfcErrorDialogState extends State<NfcErrorDialog> {
                     ? null
                     : () {
                         Clipboard.setData(ClipboardData(text: widget.logs));
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text("Copied to clipboard!")),
-                        );
+                        showAppToast(context, context.tr("error.copied"));
                       },
               ),
             ],

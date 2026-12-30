@@ -107,16 +107,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         await prefs.biometricEnabled.set(false);
                         return;
                       }
-                      final ok = await ref
+                      await ref
                           .read(biometricServiceProvider)
-                          .authenticate(
+                          .confirmAndEnable(
                             localizedReason: context.tr(
-                              "pin.biometric_confirm_reason",
+                              BiometricService.confirmReasonKey,
                             ),
                           );
-                      if (ok) {
-                        await prefs.biometricEnabled.set(true);
-                      }
                     },
                     value: biometricEnabled,
                   ),

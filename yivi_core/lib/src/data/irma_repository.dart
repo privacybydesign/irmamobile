@@ -391,7 +391,8 @@ class IrmaRepository {
         .takeUntil(_fatalErrorSubject);
   }
 
-  /// Previews asked of irmago, by pointer URL.
+  /// Previews asked of irmago, by pointer URL. Only that of the last pointer
+  /// is kept: one request waits at a time.
   final _previews = <String, BehaviorSubject<SessionPreview>>{};
 
   /// What [pointer] would start and who it is from, worked out by irmago
@@ -400,6 +401,10 @@ class IrmaRepository {
   Stream<SessionPreview> previewSession(SessionPointer pointer) {
     final existing = _previews[pointer.u];
     if (existing != null) return existing.stream;
+    for (final earlier in _previews.values) {
+      earlier.close();
+    }
+    _previews.clear();
     final preview = BehaviorSubject.seeded(SessionPreview.ofPointer(pointer));
     _previews[pointer.u] = preview;
     if (!_closed) {

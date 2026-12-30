@@ -651,13 +651,7 @@ String? ownCardHint(Credential credential) =>
 /// card that works.
 String? cardProblemOf(BuildContext context, Credential credential) {
   if (credential.revoked) return context.tr("credential.revoked");
-  final expiry = credential.expiryDate;
-  if (expiry != null &&
-      DateTime.fromMillisecondsSinceEpoch(
-        expiry * 1000,
-      ).isBefore(DateTime.now())) {
-    return context.tr("share.problem.expired");
-  }
+  if (credential.expired) return context.tr("share.problem.expired");
   return null;
 }
 

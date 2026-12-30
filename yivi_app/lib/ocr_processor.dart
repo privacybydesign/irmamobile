@@ -19,7 +19,9 @@ class GoogleMLKitOcrProcessor implements OcrProcessor {
       image: inputImage,
       imageRotation: imageRotation,
     );
-    final recognizedText = await _textRecognizer.processImage(image!);
+    // A frame ML Kit cannot take (its format or rotation) has no MRZ to read.
+    if (image == null) return const OcrResult();
+    final recognizedText = await _textRecognizer.processImage(image);
     // Glare is measured on Android only: there the frame's first plane is its
     // brightness (NV21) and ML Kit reports boxes in the upright frame. iOS frames are
     // BGRA.

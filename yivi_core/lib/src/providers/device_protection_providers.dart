@@ -22,6 +22,11 @@ final deviceLockRequirementProvider = Provider<DeviceLockRequirement>((ref) {
   return requirement;
 });
 
+/// Whether the device is rooted or jailbroken: asked of the platform once.
+final _rootedProvider = Provider<Future<bool>>(
+  (ref) => ref.watch(rootedDeviceDetectorProvider).isDeviceRooted(),
+);
+
 /// The device risk the user still has to be warned about: a rooted device,
 /// then an untrusted environment; null when there is none left.
 final pendingDeviceRiskProvider = StreamProvider<DeviceRisk?>(
@@ -33,7 +38,7 @@ Stream<DeviceRisk?> watchPendingDeviceRisk(Ref ref) {
   final guard = ref.watch(appIntegrityGuardProvider);
   return pendingDeviceRisk(
     preferences: ref.watch(preferencesProvider),
-    rooted: ref.watch(rootedDeviceDetectorProvider).isDeviceRooted(),
+    rooted: ref.watch(_rootedProvider),
     untrustedEnvironment: guard.firstReport.then(
       (report) => report.untrustedEnvironment,
     ),

@@ -77,8 +77,9 @@ class ErrorScreen extends ConsumerStatefulWidget {
     type: ErrorType.general,
     details: error.toString(),
     reportable: reportable,
-    onReportError: () =>
-        reportError(error.exception, error.stack, userInitiated: true),
+    onReportError: reportable
+        ? () => reportError(error.exception, error.stack, userInitiated: true)
+        : null,
   );
 
   const ErrorScreen._({

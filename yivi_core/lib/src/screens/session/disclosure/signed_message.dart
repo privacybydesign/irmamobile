@@ -170,7 +170,7 @@ class _ReadAll extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 36),
+          constraints: const BoxConstraints(minHeight: YiviSpace.minTap),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             spacing: YiviSpace.x2,
