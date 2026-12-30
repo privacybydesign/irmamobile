@@ -1,3 +1,4 @@
+import "dart:async";
 import "dart:convert";
 
 import "package:flutter/services.dart";
@@ -53,6 +54,9 @@ class _FakeApi implements EmailIssuerApi {
   final sent = <String>[];
   final verified = <(String, String)>[];
 
+  /// When set, checking a code waits for this.
+  Completer<void>? gate;
+
   @override
   Future<void> sendEmail({
     required String emailAddress,
@@ -65,6 +69,7 @@ class _FakeApi implements EmailIssuerApi {
     required String verificationCode,
   }) async {
     verified.add((email, verificationCode));
+    await gate?.future;
     if (email != _email || verificationCode != validCode) {
       throw EmailIssuanceInvalidCodeError();
     }
@@ -369,6 +374,47 @@ void main() {
       tester.element(find.text("session")).pop();
       await _settle(tester);
       expect(find.byType(EnterEmailScreen), findsOneWidget);
+    });
+
+    testWidgets("is checked once when opened again during the check", (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await unlock(tester);
+      await prefs.setEmailRequest(email: _email, issuerUrl: _issuer);
+      final gate = api.gate = Completer<void>();
+
+      await openLink(tester);
+      await openLink(tester);
+      expect(api.verified, hasLength(1));
+
+      gate.complete();
+      await _settle(tester);
+      expect(find.text("session"), findsOneWidget);
+      expect(sessions(), 1);
+    });
+
+    testWidgets("leaves room for a new flow on top of its session", (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await unlock(tester);
+      await prefs.setEmailRequest(email: _email, issuerUrl: _issuer);
+      await openLink(tester);
+
+      tester.element(find.text("session")).pushEmailIssuanceScreen();
+      await _settle(tester);
+      expect(find.byType(EnterEmailScreen), findsOneWidget);
+
+      await tester.enterText(
+        find.byKey(const Key("email_input_field")),
+        _email,
+      );
+      await _settle(tester);
+      await tester.tap(find.text("Send email"));
+      await _settle(tester);
+      expect(api.sent, [_email]);
+      expect(find.byType(VerifyEmailScreen), findsOneWidget);
     });
 
     testWidgets("can be left to correct the address or get a new code", (

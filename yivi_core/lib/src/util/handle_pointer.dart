@@ -49,15 +49,19 @@ Future<void> _openEmailLink(
   EmailCodePointer pointer,
 ) async {
   final repo = IrmaRepositoryProvider.of(context);
-  final issuerUrl = ProviderScope.containerOf(
-    context,
-    listen: false,
-  ).read(emailIssuerUrlProvider.notifier);
+  final container = ProviderScope.containerOf(context, listen: false);
+  final issuerUrl = container.read(emailIssuerUrlProvider.notifier);
   final currentPath = GoRouter.of(context).state.uri.path;
   final inEmailFlow = currentPath.startsWith("/issue_email");
 
   // A pointer that stays queued is handled again after every unlock.
   repo.setPendingPointer(null);
+
+  // The code works once: checking it again would fail and drop the first check.
+  if (currentPath == "/issue_email/verify" &&
+      container.read(emailIssuanceProvider).enteredCode == pointer.code) {
+    return;
+  }
 
   final request = repo.preferences.emailRequest;
   if (request != null) {

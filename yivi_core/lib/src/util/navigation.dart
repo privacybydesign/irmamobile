@@ -1,6 +1,7 @@
 import "dart:convert";
 
 import "package:flutter/widgets.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:go_router/go_router.dart";
 import "package:material_ui/material_ui.dart";
 import "package:vcmrtd/vcmrtd.dart" show DocumentType;
@@ -9,6 +10,7 @@ import "../models/irma_configuration.dart";
 import "../models/log_entry.dart";
 import "../models/schemaless/credential_store.dart";
 import "../models/translated_value.dart";
+import "../providers/email_issuance_provider.dart";
 import "../providers/ocr_processor_provider.dart";
 
 extension RoutingHelpers on BuildContext {
@@ -37,6 +39,11 @@ extension RoutingHelpers on BuildContext {
   }
 
   void pushEmailIssuanceScreen() {
+    // An earlier flow may still be open underneath, with its own progress.
+    ProviderScope.containerOf(
+      this,
+      listen: false,
+    ).invalidate(emailIssuanceProvider);
     push("/issue_email");
   }
 
