@@ -646,7 +646,7 @@ Widget _slidePage({
 
 /// The slide of [SheetPages] for a screen of a page with a navigator of its
 /// own (adding a document): the transition of that screen's [route].
-class SheetInnerSlide extends StatelessWidget {
+class SheetInnerSlide extends StatefulWidget {
   final PageRoute<dynamic> route;
 
   /// The screen coming in or going out, and one coming in over it or going
@@ -663,22 +663,60 @@ class SheetInnerSlide extends StatelessWidget {
     required this.child,
   });
 
-  bool _linear() => BackSwipe.linear(route.navigator);
+  @override
+  State<SheetInnerSlide> createState() => _SheetInnerSlideState();
+}
+
+class _SheetInnerSlideState extends State<SheetInnerSlide> {
+  @override
+  void initState() {
+    super.initState();
+    widget.animation.addStatusListener(_statusChanged);
+    widget.secondary.addStatusListener(_statusChanged);
+  }
+
+  @override
+  void didUpdateWidget(SheetInnerSlide old) {
+    super.didUpdateWidget(old);
+    if (old.animation != widget.animation) {
+      old.animation.removeStatusListener(_statusChanged);
+      widget.animation.addStatusListener(_statusChanged);
+    }
+    if (old.secondary != widget.secondary) {
+      old.secondary.removeStatusListener(_statusChanged);
+      widget.secondary.addStatusListener(_statusChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.animation.removeStatusListener(_statusChanged);
+    widget.secondary.removeStatusListener(_statusChanged);
+    super.dispose();
+  }
+
+  // A slide that starts has not moved yet: the screen has its colour from
+  // that frame on, so the one under it never shows through.
+  void _statusChanged(AnimationStatus status) {
+    if (mounted) setState(() {});
+  }
+
+  bool _linear() => BackSwipe.linear(widget.route.navigator);
 
   @override
   Widget build(BuildContext context) {
     final reduce = MediaQuery.disableAnimationsOf(context);
     return _slidePage(
-      animation: _SheetCurve(secondary, under: true, linear: _linear),
+      animation: _SheetCurve(widget.secondary, under: true, linear: _linear),
       top: false,
-      moving: secondary.value > 0,
+      moving: widget.secondary.status != AnimationStatus.dismissed,
       reduce: reduce,
       child: _slidePage(
-        animation: _SheetCurve(animation, under: false, linear: _linear),
+        animation: _SheetCurve(widget.animation, under: false, linear: _linear),
         top: true,
-        moving: animation.value < 1,
+        moving: widget.animation.status != AnimationStatus.completed,
         reduce: reduce,
-        child: child,
+        child: widget.child,
       ),
     );
   }

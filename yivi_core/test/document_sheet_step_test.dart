@@ -301,6 +301,26 @@ void main() {
     expect(tester.getTopLeft(field).dx, rest);
   });
 
+  testWidgets("going back from typing it in, the page covers the scan from "
+      "the first frame", (tester) async {
+    await pump(tester);
+    await tester.tap(find.byKey(const Key("bottom_bar_primary")).last);
+    await frames(tester);
+    Color colour() => tester
+        .widgetList<ColoredBox>(
+          find.ancestor(of: field, matching: find.byType(ColoredBox)),
+        )
+        .first
+        .color;
+    expect(colour().a, 0);
+    Navigator.of(tester.element(field)).pop();
+    // The frame of the tap: the scan under it shows again, nothing has
+    // moved yet.
+    await tester.pump();
+    expect(colour().a, 1);
+    await frames(tester);
+  });
+
   testWidgets("the typed-in page swiped back lands on the pages' spring; "
       "before half way it stays, flung a width a second it goes", (
     tester,
