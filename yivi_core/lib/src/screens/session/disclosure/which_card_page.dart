@@ -104,7 +104,7 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
             : inUse.isEmpty
             ? const _Pick()
             : _Pick(hash: inUse.first.group.first.hash));
-    bool picked(SheetRow r) => content.multiple
+    bool picked(WhichCardRow r) => content.multiple
         ? pick.ticked.contains(r.group.first.hash)
         : pick.hash == r.group.first.hash;
     final nothingPicked =
@@ -130,7 +130,7 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
       widget.onDone();
     }
 
-    void tap(SheetRow r) => setState(() {
+    void tap(WhichCardRow r) => setState(() {
       if (content.multiple) {
         final next = {...pick.ticked};
         if (!next.remove(r.group.first.hash)) next.add(r.group.first.hash);

@@ -182,10 +182,10 @@ List<OptionalItem> optionalItems(
   return out;
 }
 
-// --- Sheets (2.5) -------------------------------------------------------------
+// --- Change pages (2.5) -------------------------------------------------------------
 
 /// One row of "Welk kaartje deel je?": a group of identical cards of a slot.
-class SheetRow {
+class WhichCardRow {
   final DisclosureSlot slot;
   final int option;
   final CandidateGroup group;
@@ -193,16 +193,21 @@ class SheetRow {
   /// Whether it is the chosen one (radio filled, or ticked).
   final bool selected;
 
-  const SheetRow(this.slot, this.option, this.group, {required this.selected});
+  const WhichCardRow(
+    this.slot,
+    this.option,
+    this.group, {
+    required this.selected,
+  });
 
   /// Why it cannot be picked; listed last, without a radio (2.10).
   CardProblem? get problem => problemOf(group.first);
 }
 
 /// The content of "Welk kaartje deel je?".
-class WhichCardSheet {
+class WhichCardRows {
   /// The rows: usable groups first, unusable last.
-  final List<SheetRow> rows;
+  final List<WhichCardRow> rows;
 
   /// One kind in the list: its head once, rows with values only.
   final bool oneKind;
@@ -211,7 +216,7 @@ class WhichCardSheet {
   final bool nothingRow;
   final bool nothingSelected;
 
-  /// Rows have a radio (or a check for a multiple slot) and the sheet a
+  /// Rows have a radio (or a check for a multiple slot) and the page a
   /// "Kies" (or "Klaar") button: at least two things to pick from.
   final bool radios;
 
@@ -226,7 +231,7 @@ class WhichCardSheet {
   /// line (2.14).
   final bool linked;
 
-  const WhichCardSheet({
+  const WhichCardRows({
     required this.rows,
     required this.oneKind,
     required this.nothingRow,
@@ -238,7 +243,7 @@ class WhichCardSheet {
   });
 }
 
-WhichCardSheet _sheet(
+WhichCardRows _rows(
   DisclosurePlan plan,
   List<(int, DisclosureSlot)> slots,
   Chosen chosen, {
@@ -246,13 +251,13 @@ WhichCardSheet _sheet(
   required bool optional,
   required bool shared,
 }) {
-  final rows = <SheetRow>[];
-  final dead = <SheetRow>[];
+  final rows = <WhichCardRow>[];
+  final dead = <WhichCardRow>[];
   for (final (o, slot) in slots) {
     final picked = {for (final c in chosen.of(slot)) c.hash};
     final inUse = shared && chosen.option[choice] == o;
     for (final g in groupsOf(slot)) {
-      final row = SheetRow(
+      final row = WhichCardRow(
         slot,
         o,
         g,
@@ -269,7 +274,7 @@ WhichCardSheet _sheet(
         e.$1 != choice &&
         e.$2.options.any((o) => o.slots.any((s) => ids.contains(s.id))),
   );
-  return WhichCardSheet(
+  return WhichCardRows(
     rows: [...rows, ...dead],
     oneKind: {for (final (_, slot) in slots) slotType(slot)}.length == 1,
     nothingRow: optional,
@@ -286,7 +291,7 @@ WhichCardSheet _sheet(
 
 /// "Welk kaartje deel je?" for small choice [i]: the cards of all its
 /// options, one selection.
-WhichCardSheet rowsForChoice(
+WhichCardRows rowsForChoice(
   int i,
   DisclosurePlan plan,
   DisclosureSelection s, {
@@ -294,7 +299,7 @@ WhichCardSheet rowsForChoice(
 }) {
   final choice = plan.choices[i];
   final chosen = resolve(plan, s, sharesOf: sharesOf);
-  return _sheet(
+  return _rows(
     plan,
     [
       for (final (o, option) in choice.options.indexed)
@@ -309,7 +314,7 @@ WhichCardSheet rowsForChoice(
 
 /// "Welk kaartje deel je?" for one slot of the option in use of choice [i]
 /// (a slot inside a big choice, or a multiple slot).
-WhichCardSheet rowsForSlot(
+WhichCardRows rowsForSlot(
   int i,
   DisclosureSlot slot,
   DisclosurePlan plan,
@@ -317,7 +322,7 @@ WhichCardSheet rowsForSlot(
   SharesOf sharesOf = _never,
 }) {
   final chosen = resolve(plan, s, sharesOf: sharesOf);
-  return _sheet(
+  return _rows(
     plan,
     [(chosen.option[i], slot)],
     chosen,
@@ -349,7 +354,7 @@ class CombinationBlock {
 }
 
 /// The content of "Welke combinatie deel je?".
-class CombinationSheet {
+class CombinationBlocks {
   final List<CombinationBlock> blocks;
   final bool nothingRow;
   final bool nothingSelected;
@@ -357,7 +362,7 @@ class CombinationSheet {
   /// A "Kies" button: at least two blocks with a radio.
   final bool choose;
 
-  const CombinationSheet(
+  const CombinationBlocks(
     this.blocks, {
     required this.nothingRow,
     required this.nothingSelected,
@@ -368,7 +373,7 @@ class CombinationSheet {
 /// The options of choice [i]: complete first, then the ones that can still
 /// be completed from Yivi; request order within each group. An option that
 /// cannot be completed from Yivi is left out (2.10).
-CombinationSheet combinationBlocks(
+CombinationBlocks combinationBlocks(
   int i,
   DisclosurePlan plan,
   DisclosureSelection s, {
@@ -400,7 +405,7 @@ CombinationSheet combinationBlocks(
     }
   }
   final pickable = done.length + (choice.optional ? 1 : 0);
-  return CombinationSheet(
+  return CombinationBlocks(
     [...done, ...todo],
     nothingRow: choice.optional,
     nothingSelected: choice.optional && !shared,

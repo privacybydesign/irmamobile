@@ -34,7 +34,6 @@ dependencies:
   flutter_face_core_basic: ^8.4.761
 
   flutter_i18n: any
-  flutter_svg: any
   google_fonts: any
   flutter_riverpod: any
   material_ui: any

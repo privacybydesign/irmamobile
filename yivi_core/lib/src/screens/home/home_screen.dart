@@ -73,10 +73,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       }
       // A card open over the tab that goes ends at once: no flight back to
       // a tab that is no longer shown.
-      if (previous != next) _openCard(context)?.dismiss();
+      if (previous != next) _cardTransition(context)?.dismiss();
     });
     // Turned sideways with a card open: it moves into the pane.
-    if (useHomePanes(context) && _openCard(context) != null) {
+    if (useHomePanes(context) && _cardTransition(context) != null) {
       afterFrame(_handCardToPane);
     }
     // Turned upright with pages open beside a pane: back on the tab, no
@@ -124,14 +124,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  CardTransition? _openCard(BuildContext context) =>
+  CardTransition? _cardTransition(BuildContext context) =>
       CardTransitionScope.currentOf(context);
 
   /// The open card, in the pane of the tab it opened from, and its
   /// transition ended: the layout has a pane now (the phone turned).
   void _handCardToPane() {
     if (!mounted || !useHomePanes(context)) return;
-    final t = _openCard(context);
+    final t = _cardTransition(context);
     if (t == null) return;
     if (t.origin == CardOrigin.notification) {
       ref.read(selectedNotificationCardProvider.notifier).select(t.hash);
