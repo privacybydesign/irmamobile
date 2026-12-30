@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reading the chip of a document takes about a second less: the app no longer waits before it starts to authenticate to the chip. This comes with the upgrade of vcmrtd to v5.4.1
 
 ### Fixed
+- The app could stop when it sent the scheme configuration to its screens at the moment that a scheme update changed it, for example when a session fetched a credential type that the app did not know yet. The app now sends a snapshot that an update leaves alone
 - When a document is taken away during the NFC read on Android and the read fails, the app asks to put the phone back on the document. In some cases it showed only a general error, because the reader did not recognise what Android reports as a lost document
 
 ## [8.6.1] - 2026-12-23

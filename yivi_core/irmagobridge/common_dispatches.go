@@ -20,13 +20,16 @@ type WrappedCredentialType struct {
 func (conf *WrappedConfiguration) MarshalJSON() ([]byte, error) {
 	var encodedData struct {
 		CredentialTypes map[irma.CredentialTypeIdentifier]*WrappedCredentialType
-		irma.Configuration
+		*irma.ConfigurationSnapshot
+		Path string
 	}
 
-	encodedData.Configuration = *(*irma.Configuration)(conf)
+	// The snapshot, not the maps of conf: a scheme update changes those while this runs
+	encodedData.ConfigurationSnapshot = (*irma.Configuration)(conf).Snapshot()
+	encodedData.Path = conf.Path
 	encodedData.CredentialTypes = make(map[irma.CredentialTypeIdentifier]*WrappedCredentialType)
 
-	for k, v := range conf.CredentialTypes {
+	for k, v := range encodedData.ConfigurationSnapshot.CredentialTypes {
 		if v == nil {
 			encodedData.CredentialTypes[k] = nil
 			continue
@@ -127,9 +130,8 @@ func (conf *WrappedEudiConfiguration) MarshalJSON() ([]byte, error) {
 }
 
 func dispatchConfigurationEvent() {
-	t := WrappedConfiguration(*yiviClient.GetIrmaConfiguration())
 	dispatchEvent(&irmaConfigurationEvent{
-		IrmaConfiguration: &t,
+		IrmaConfiguration: (*WrappedConfiguration)(yiviClient.GetIrmaConfiguration()),
 	})
 	e := WrappedEudiConfiguration(*yiviClient.GetEudiConfiguration())
 	dispatchEvent(&eudiConfigurationEvent{
