@@ -23,9 +23,12 @@ import "../../scanner/open_qr_scanner.dart";
 import "home_tab.dart";
 import "tab_bar_layout.dart";
 
+part "floating_tab_bar.dart";
 part "home_capsule.dart";
 part "home_rail.dart";
 part "home_tab_bar.dart";
+part "tab_bar_glass.dart";
+part "tab_bar_springs.dart";
 
 /// The home screen's navigation, one look on both platforms: the same tabs
 /// in the same order, the selected one marked by a short rose line on the
