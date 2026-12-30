@@ -54,14 +54,17 @@ class _FakeApi implements EmailIssuerApi {
   final sent = <String>[];
   final verified = <(String, String)>[];
 
-  /// When set, checking a code waits for this.
+  /// When set, sending an e-mail and checking a code wait for this.
   Completer<void>? gate;
 
   @override
   Future<void> sendEmail({
     required String emailAddress,
     required String language,
-  }) async => sent.add(emailAddress);
+  }) async {
+    sent.add(emailAddress);
+    await gate?.future;
+  }
 
   @override
   Future<SessionPointer> verifyCode({
@@ -414,6 +417,34 @@ void main() {
       await tester.tap(find.text("Send email"));
       await _settle(tester);
       expect(api.sent, [_email]);
+      expect(find.byType(VerifyEmailScreen), findsOneWidget);
+    });
+
+    testWidgets("keeps a session that opens while the e-mail is sent", (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await unlock(tester);
+      tester.element(find.text("home")).pushEmailIssuanceScreen();
+      await _settle(tester);
+      await tester.enterText(
+        find.byKey(const Key("email_input_field")),
+        _email,
+      );
+      await _settle(tester);
+      final gate = api.gate = Completer<void>();
+      await tester.tap(find.text("Send email"));
+      await _settle(tester);
+
+      tester.element(find.byType(EmailWaitingScreen)).push("/session");
+      await _settle(tester);
+      gate.complete();
+      await _settle(tester);
+      expect(find.text("session"), findsOneWidget);
+
+      // Back in the flow, the user can enter the code.
+      tester.element(find.text("session")).pop();
+      await _settle(tester);
       expect(find.byType(VerifyEmailScreen), findsOneWidget);
     });
 
