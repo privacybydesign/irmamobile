@@ -20,7 +20,8 @@ import "../bars/route_fixed_bar.dart";
 import "../bars/scroll_edge.dart";
 import "../buttons/close_button.dart";
 import "../buttons/pill_buttons.dart";
-import "../feedback/spinner.dart";
+import "../layout/holds_room.dart";
+import "../layout/own_heroes.dart";
 import "../surfaces/surface.dart";
 import "form_sheet_frame.dart";
 import "pull_to_dismiss_physics.dart";
@@ -1188,9 +1189,10 @@ class _SheetFloating extends InheritedWidget {
 /// at the bottom, and on a tablet's sheet on a page where you type
 /// ([SheetPage.typing]), where the keyboard would cover it. A phone held
 /// upright, and a tablet's sheet on every other page, has it at the bottom,
-/// full width.
-bool _actionInBar(BuildContext context) => _SheetFloating.of(context)
-    ? _SheetTyping.of(context)
+/// full width. [typing] stands in for the page around [context].
+bool _actionInBar(BuildContext context, {bool? typing}) =>
+    _SheetFloating.of(context)
+    ? typing ?? _SheetTyping.of(context)
     : useSheetColumns(context);
 
 /// Whether the sheet page around [context] is one where you type (a search,
@@ -1302,16 +1304,6 @@ abstract interface class SheetInnerSwipe {
 /// page's at the same spot).
 typedef SheetButtonHold =
     Widget Function(BarSpot spot, Object look, Widget child);
-
-/// [child], hidden while not [visible] but still laid out, animated and
-/// holding its state (a page's buttons under the top page's own).
-Widget _kept(bool visible, Widget child) => Visibility(
-  visible: visible,
-  maintainSize: true,
-  maintainAnimation: true,
-  maintainState: true,
-  child: child,
-);
 
 /// A hand on a sheet: whether a drag or pull of it is under way
 /// ([dragging], until the sheet has settled after it), and how far up the

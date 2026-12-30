@@ -60,19 +60,17 @@ class DisclosureFlow extends ConsumerStatefulWidget {
 
 enum _Phase { add, overview }
 
-/// A page the flow opens over another: its route, while it is open.
-class _OpenPage {
-  Route<void>? route;
-
-  bool get isOpen => route?.isActive ?? false;
-}
-
 class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
   /// "Bekijk wat je deelt" was tapped: the add step is done with.
   late bool _reviewed = widget.sent;
 
   /// "Kies wat je deelt", while it is open.
-  final _change = _OpenPage();
+  late final _change = CarriedPage(
+    spots: _spots,
+    under: SpotPage.overview,
+    over: SpotPage.change,
+    art: _artOf,
+  );
 
   final _spots = CardSpots();
 
@@ -111,7 +109,6 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
   /// pile to their places on it; back takes it away again (2.8).
   void _openChange(int? choice) {
     if (_change.isOpen) return;
-    final boxes = _spots.boxes(context, SpotPage.overview);
     final route = MaterialPageRoute<void>(
       builder: (_) => Consumer(
         builder: (context, ref, _) => DisclosureChangePage(
@@ -123,66 +120,13 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
         ),
       ),
     );
-    _openOver(
-      _change,
-      route,
-      boxes,
-      from: SpotPage.overview,
-      to: SpotPage.change,
-    );
+    _change.open(context, route, push: _push);
   }
 
   /// "Klaar" or back on "Kies wat je deelt": the page goes and its cards
   /// fly back into the pile. A swipe takes the page away under the finger,
   /// its cards with it.
-  void _closeChange() {
-    _closeOver(
-      _change,
-      () => _spots.boxes(context, SpotPage.change),
-      from: SpotPage.change,
-      to: SpotPage.overview,
-    );
-  }
-
-  /// Pushes [route] as [page], the cards at [boxes] on page [from] flying to
-  /// their places on page [to].
-  void _openOver(
-    _OpenPage page,
-    Route<void> route,
-    Map<String, Rect> boxes, {
-    required SpotPage from,
-    required SpotPage to,
-  }) {
-    page.route = route;
-    _push(route).whenComplete(() {
-      if (page.route == route) page.route = null;
-    });
-    _carryBetweenPages(boxes, from: from, to: to);
-  }
-
-  /// Takes [page] away when it is on top, the cards at [boxes] on page
-  /// [from] flying back to their places on page [to].
-  void _closeOver(
-    _OpenPage page,
-    Map<String, Rect> Function() boxes, {
-    required SpotPage from,
-    required SpotPage to,
-  }) {
-    final route = page.route;
-    if (route == null || !route.isCurrent) return;
-    final taken = boxes();
-    route.navigator?.pop();
-    _carryBetweenPages(taken, from: from, to: to);
-  }
-
-  /// The cards at [boxes] on page [from] fly to their places on page [to]
-  /// while the pages slide ([CardSpots.carryBetweenPages]).
-  void _carryBetweenPages(
-    Map<String, Rect> boxes, {
-    required SpotPage from,
-    required SpotPage to,
-  }) =>
-      _spots.carryBetweenPages(context, boxes, from: from, to: to, art: _artOf);
+  void _closeChange() => _change.close(context);
 
   @override
   void dispose() {
@@ -231,7 +175,12 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
 
   /// "Welk kaartje deel je?" or "Welke combinatie deel je?", while it is
   /// open over "Kies wat je deelt".
-  final _choice = _OpenPage();
+  late final _choice = CarriedPage(
+    spots: _spots,
+    under: SpotPage.change,
+    over: SpotPage.choice,
+    art: _artOf,
+  );
 
   /// Opens the choice page [page] for [choice] over "Kies wat je deelt": it
   /// slides in as every page does, the cards of that choice flying from
@@ -246,26 +195,16 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
     final route = MaterialPageRoute<void>(
       builder: (_) => page(() => _closeChoice(choice, slot: slot)),
     );
-    _openOver(
-      _choice,
-      route,
-      boxes,
-      from: SpotPage.change,
-      to: SpotPage.choice,
-    );
+    _choice.open(context, route, push: _push, boxes: boxes);
   }
 
   /// The button or the back arrow of a choice page: it goes, and the cards
   /// [choice] shares now fly back to their places on "Kies wat je deelt". A
   /// swipe takes the page away under the finger, its cards with it.
-  void _closeChoice(int choice, {DisclosureSlot? slot}) {
-    _closeOver(
-      _choice,
-      () => _boxesOf(choice, SpotPage.choice, slot: slot),
-      from: SpotPage.choice,
-      to: SpotPage.change,
-    );
-  }
+  void _closeChoice(int choice, {DisclosureSlot? slot}) => _choice.close(
+    context,
+    boxes: () => _boxesOf(choice, SpotPage.choice, slot: slot),
+  );
 
   /// Adds one of [ways] for [choice] in a sheet over its choice page (2.2):
   /// closed without a card, the page stays as it was; once a card is
@@ -302,32 +241,25 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
     if (added) closePage();
   }
 
+  /// "Welk kaartje deel je?" for [choice], or for its [slot].
+  void _pickCard(int choice, {DisclosureSlot? slot}) => _openChoice(
+    choice,
+    (onDone) => WhichCardPage(
+      key: const Key("which_card_page"),
+      sessionId: _id,
+      choice: choice,
+      slot: slot,
+      spots: _spots,
+      onDone: onDone,
+      onAdd: (ways) => _addFromChoice(choice, ways),
+    ),
+    slot: slot,
+  );
+
   /// The choice pages of the change page (2.1).
   late final _actions = ChangeActions(
-    pickCard: (i) => _openChoice(
-      i,
-      (onDone) => WhichCardPage(
-        key: const Key("which_card_page"),
-        sessionId: _id,
-        choice: i,
-        spots: _spots,
-        onDone: onDone,
-        onAdd: (ways) => _addFromChoice(i, ways),
-      ),
-    ),
-    pickSlot: (i, slot) => _openChoice(
-      i,
-      (onDone) => WhichCardPage(
-        key: const Key("which_card_page"),
-        sessionId: _id,
-        choice: i,
-        slot: slot,
-        spots: _spots,
-        onDone: onDone,
-        onAdd: (ways) => _addFromChoice(i, ways),
-      ),
-      slot: slot,
-    ),
+    pickCard: _pickCard,
+    pickSlot: (i, slot) => _pickCard(i, slot: slot),
     pickCombination: (i) => _openChoice(
       i,
       (onDone) => WhichCombinationPage(

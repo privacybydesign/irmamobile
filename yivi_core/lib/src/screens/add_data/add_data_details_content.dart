@@ -3,13 +3,13 @@ import "package:material_ui/material_ui.dart";
 
 import "../../models/credential_store.dart";
 import "../../providers/email_linking_provider.dart";
-import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../../util/i18n.dart";
 import "../../widgets/credential_card/add_plus_badge.dart";
 import "../../widgets/credential_card/credential_type_thumbnail.dart";
 import "../../widgets/surfaces/inset_group.dart";
 import "../../widgets/surfaces/list_row.dart";
+import "../../widgets/text/page_heading.dart";
 import "../../widgets/text/section_header.dart";
 import "../session/requestor/requestor_card.dart";
 import "add_data_row.dart";
@@ -73,7 +73,6 @@ class AddDataDetailsContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
     final faq = this.faq;
     final info = DetailsInfo.of(faq, howIntro: howIntro);
     final content = (faq?.content ?? "").replaceAll("\\n", "\n\n").trim();
@@ -113,15 +112,10 @@ class AddDataDetailsContent extends StatelessWidget {
         YiviSpace.x4,
         0,
       ),
-      child: Semantics(
-        header: true,
-        container: true,
-        child: Text(
-          context.tr("data.add.details.title_add", {"name": credential.name}),
-          key: titleKey ?? const Key("add_data_details_name"),
-          textAlign: TextAlign.center,
-          style: palette.titleStep,
-        ),
+      child: PageHeading(
+        context.tr("data.add.details.title_add", {"name": credential.name}),
+        textKey: titleKey ?? const Key("add_data_details_name"),
+        textAlign: TextAlign.center,
       ),
     );
     final secures = !securesApp

@@ -23,5 +23,7 @@ abstract final class YiviCorners {
 
   static const cardRadius = BorderRadius.all(Radius.circular(card));
 
+  static const dialogRadius = BorderRadius.all(Radius.circular(dialog));
+
   static const chipRadius = BorderRadius.all(Radius.circular(chip));
 }

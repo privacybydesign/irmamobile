@@ -7,6 +7,7 @@ import "package:yivi_core/src/models/log_entry.dart";
 import "package:yivi_core/src/providers/wallet_cards_provider.dart";
 import "package:yivi_core/src/screens/data/credential_detail/credential_detail_screen.dart";
 import "package:yivi_core/src/theme/yivi_palette.dart";
+import "package:yivi_core/src/theme/yivi_tone.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
 import "package:yivi_core/src/widgets/surfaces/card_notice.dart";
 
@@ -121,41 +122,41 @@ void main() {
   });
 
   group("the state picks the notice", () {
-    final cases = <(String, Credential Function(), CardNoticeTone, String)>[
+    final cases = <(String, Credential Function(), YiviTone, String)>[
       (
         "revoked",
         () => card(expiryDate: _inDays(300), revoked: true),
-        CardNoticeTone.danger,
+        YiviTone.danger,
         "Revoked by the issuer",
       ),
       (
         "expired",
         () => card(expiryDate: _inDays(-3)),
-        CardNoticeTone.danger,
+        YiviTone.danger,
         "Expired ",
       ),
       (
         "used up",
         () => card(expiryDate: _inDays(300), left: 0),
-        CardNoticeTone.danger,
+        YiviTone.danger,
         "No shares left",
       ),
       (
         "expiring",
         () => card(expiryDate: _inDays(5)),
-        CardNoticeTone.warning,
+        YiviTone.warning,
         "Expires ",
       ),
       (
         "expiring today",
         () => card(expiryDate: _endOfToday()),
-        CardNoticeTone.warning,
+        YiviTone.warning,
         "Expires today",
       ),
       (
         "few shares left",
         () => card(expiryDate: _inDays(300), left: 3),
-        CardNoticeTone.warning,
+        YiviTone.warning,
         "3 shares left",
       ),
     ];
@@ -171,7 +172,7 @@ void main() {
         // whole width.
         expect(
           inNotice(find.byKey(const Key("credential_detail_notice_reobtain"))),
-          tone == CardNoticeTone.danger ? findsOneWidget : findsNothing,
+          tone == YiviTone.danger ? findsOneWidget : findsNothing,
         );
         expect(find.byKey(_reobtain), findsOneWidget);
         expect(
@@ -189,7 +190,7 @@ void main() {
               ? "You can no longer share it."
               : isNull,
         );
-        if (tone == CardNoticeTone.danger) {
+        if (tone == YiviTone.danger) {
           final button = find.byKey(
             const Key("credential_detail_notice_reobtain"),
           );

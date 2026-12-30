@@ -626,7 +626,6 @@
   },
   "help": {
     "about_irma": "À propos de Yivi",
-    "contact": "support@yivi.app",
     "mail_error": "Désolé, nous ne pouvons pas ouvrir votre application de messagerie",
     "mail_error_button": "OK",
     "mail_error_title": "Désolé"

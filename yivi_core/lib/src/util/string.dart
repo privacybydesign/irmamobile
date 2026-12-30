@@ -23,3 +23,8 @@ String? hostOfUrl(String? url) {
 /// [text] with its first letter as a capital ("Twee mogelijkheden").
 String capitalised(String text) =>
     text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
+
+/// The order of [a] and [b] in a list, whatever their case; 0 when only the
+/// case differs.
+int compareIgnoringCase(String a, String b) =>
+    a.toLowerCase().compareTo(b.toLowerCase());

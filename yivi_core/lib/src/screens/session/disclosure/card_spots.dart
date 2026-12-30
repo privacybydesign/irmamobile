@@ -1,3 +1,4 @@
+import "package:collection/collection.dart";
 import "package:flutter/rendering.dart" show RenderFractionalTranslation;
 import "package:material_ui/material_ui.dart";
 
@@ -208,16 +209,59 @@ class CardSpots {
   }
 }
 
-/// The candidate of [plan] with [hash], if any.
-SelectableCredentialInstance? candidateOf(DisclosurePlan? plan, String hash) {
-  for (final choice in plan?.choices ?? const <DisclosureChoice>[]) {
-    for (final option in choice.options) {
-      for (final slot in option.slots) {
-        for (final c in slot.candidates) {
-          if (c.hash == hash) return c;
-        }
-      }
-    }
+/// A page ([over]) opened over another ([under]), the cards on both flying to
+/// their places on it as it slides in, and back as it goes.
+class CarriedPage {
+  final CardSpots spots;
+  final SpotPage under;
+  final SpotPage over;
+
+  /// The card to draw in flight, by hash.
+  final Credential? Function(String hash) art;
+
+  CarriedPage({
+    required this.spots,
+    required this.under,
+    required this.over,
+    required this.art,
+  });
+
+  /// The page's route, while it is open.
+  Route<void>? get route => _route;
+  Route<void>? _route;
+
+  bool get isOpen => _route?.isActive ?? false;
+
+  /// Opens [route] with [push]; the cards at [boxes] fly, all those on
+  /// [under] when null.
+  void open(
+    BuildContext context,
+    Route<void> route, {
+    required Future<void> Function(Route<void> route) push,
+    Map<String, Rect>? boxes,
+  }) {
+    final from = boxes ?? spots.boxes(context, under);
+    _route = route;
+    push(route).whenComplete(() {
+      if (_route == route) _route = null;
+    });
+    spots.carryBetweenPages(context, from, from: under, to: over, art: art);
   }
-  return null;
+
+  /// Takes the page away when it is on top; the cards at [boxes] fly back,
+  /// all those on [over] when null. A swipe takes the page away under the
+  /// finger instead, its cards with it.
+  void close(BuildContext context, {Map<String, Rect> Function()? boxes}) {
+    final route = _route;
+    if (route == null || !route.isCurrent) return;
+    final from = boxes?.call() ?? spots.boxes(context, over);
+    route.navigator?.pop();
+    spots.carryBetweenPages(context, from, from: over, to: under, art: art);
+  }
 }
+
+/// The candidate of [plan] with [hash], if any.
+SelectableCredentialInstance? candidateOf(DisclosurePlan? plan, String hash) =>
+    plan?.slots
+        .expand((slot) => slot.candidates)
+        .firstWhereOrNull((c) => c.hash == hash);

@@ -49,14 +49,10 @@ class CredentialTypeThumbnail extends StatelessWidget {
     this.greyedOut = false,
   });
 
-  /// The height of a card [width] wide.
-  static double heightOf(double width) =>
-      width * CredentialCardArt.designHeight / CredentialCardArt.designWidth;
-
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final height = heightOf(width);
+    final height = CredentialCardArt.heightFor(width);
     final check = height * 0.56;
     return ExcludeSemantics(
       child: SizedBox(

@@ -24,14 +24,16 @@ final class KindOption extends ActivityOption {
   final ActivityKind kind;
   const KindOption(this.kind, super.query);
   @override
-  String get key => "kind:${kind.name}";
+  String get key => keyOf(kind);
+  static String keyOf(ActivityKind kind) => "kind:${kind.name}";
 }
 
 final class CardOption extends ActivityOption {
   final ActivityCardRef card;
   const CardOption(this.card, super.query);
   @override
-  String get key => "card:${card.key}";
+  String get key => keyOf(card);
+  static String keyOf(ActivityCardRef card) => "card:${card.key}";
 }
 
 /// A field of a card. In the tab's suggestions the key names the card too
@@ -42,22 +44,26 @@ final class FieldOption extends ActivityOption {
   final bool withCard;
   const FieldOption(this.card, this.token, super.query, {this.withCard = true});
   @override
-  String get key =>
-      withCard ? "field:${card.key}:${token.key}" : "field:${token.key}";
+  String get key => withCard ? "field:${card.key}:${token.key}" : keyOf(token);
+
+  /// The key without the card.
+  static String keyOf(ClaimToken token) => "field:${token.key}";
 }
 
 final class PartyOption extends ActivityOption {
   final PartySummary party;
   const PartyOption(this.party, super.query);
   @override
-  String get key => "party:${party.key}";
+  String get key => keyOf(party);
+  static String keyOf(PartySummary party) => "party:${party.key}";
 }
 
 final class PeriodOption extends ActivityOption {
   final ActivityPeriod period;
   const PeriodOption(this.period, super.query);
   @override
-  String get key => "period:${period.name}";
+  String get key => keyOf(period);
+  static String keyOf(ActivityPeriod period) => "period:${period.name}";
 }
 
 /// The typed words, to find in the data alone.
@@ -155,14 +161,15 @@ List<List<ActivityOption>> activitySuggestions({
                       : q.copyWith(fields: {...q.fields, t}.toList()),
                 ),
     ],
-    if (value.isNotEmpty) [ValueOption(value, _withValue(q, value))],
+    if (value.isNotEmpty)
+      [ValueOption(value, q.copyWith(value: addWords(q.value, value)))],
   ];
 }
 
-/// [q] with [words] to find in the data alone.
-ActivityQuery _withValue(ActivityQuery q, String words) {
-  final value = q.value.trim();
-  return q.copyWith(value: value.isEmpty ? words : "$value $words");
+/// The words [asked] about already, with [words] after them.
+String addWords(String asked, String words) {
+  final before = asked.trim();
+  return before.isEmpty ? words : "$before $words";
 }
 
 /// The filter sheet's options, each tried in [q]: every kind, card,

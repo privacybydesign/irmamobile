@@ -19,7 +19,7 @@ class EmptyListMessage extends StatelessWidget {
       child: TranslatedText(
         textKey,
         textAlign: TextAlign.center,
-        style: palette.rowTitle.copyWith(color: palette.heading),
+        style: palette.rowTitle,
       ),
     );
   }

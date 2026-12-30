@@ -37,6 +37,12 @@ final issuerOpenerProvider =
 /// together: card [n] of [total].
 typedef CardOfSet = ({int n, int total});
 
+/// "Kaartje 1 van 2".
+String cardOfSetText(BuildContext context, CardOfSet set) => context.tr(
+  "share.sheet.card_of_set",
+  {"n": "${set.n}", "total": "${set.total}"},
+);
+
 /// A choice on "Success" besides its way on, as a link
 /// ([IssueSheetHost.successLink]).
 typedef IssueSuccessLink = ({String label, VoidCallback onTap, Key key});

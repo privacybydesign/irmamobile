@@ -39,10 +39,10 @@ class _DayHeader extends SliverPersistentHeaderDelegate {
     this.joinsBar = false,
   });
 
-  double get _height => YiviSpace.x16 + textScaler.scale(24) + _below;
-
-  /// Between the day and its first row.
-  static const double _below = 10;
+  double get _height =>
+      YiviSpace.x16 +
+      textScaler.scale(BandHeader.lineHeight) +
+      BandHeader.below;
 
   /// The hairline between the bar and a day stuck under it: black at 10 %
   /// (light) or white at 13 % (dark), as the iOS scroll edge.
@@ -63,24 +63,7 @@ class _DayHeader extends SliverPersistentHeaderDelegate {
     final under = joinsBar && (overlaps || shrinkOffset > 0);
     final header = ColoredBox(
       color: under ? ScrollEdgeBand.fill(palette) : palette.background,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          YiviSpace.x16,
-          YiviSpace.x16,
-          YiviSpace.x16,
-          _below,
-        ),
-        child: Semantics(
-          header: true,
-          container: true,
-          child: Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: palette.display(18).copyWith(height: 24 / 18),
-          ),
-        ),
-      ),
+      child: BandHeader(title, overflow: TextOverflow.ellipsis),
     );
     if (!under) return header;
     // Over the fill, one device pixel: the text does not move for it.

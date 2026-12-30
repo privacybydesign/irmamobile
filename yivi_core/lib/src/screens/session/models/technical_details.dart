@@ -36,14 +36,7 @@ List<TechGroup> technicalDetailsOf(
     TechGroup(t("share.tech.group.how"), _howRows(session, t)),
     if (shared.isNotEmpty)
       TechGroup(t("share.tech.group.what"), [
-        for (final c in shared)
-          TechRow(
-            c.name,
-            t("share.tech.card", {
-              "format": _format(c.format, t),
-              "issuer": c.issuer.name,
-            }),
-          ),
+        for (final c in shared) _cardRow(c.name, c.format, c.issuer, t),
       ]),
   ];
 }
@@ -66,15 +59,11 @@ List<TechGroup> issuanceTechnicalDetailsOf(
     if (cards.isNotEmpty)
       TechGroup(t("issuance.tech.group.what"), [
         for (final c in cards)
-          TechRow(
+          _cardRow(
             c.name,
-            t("share.tech.card", {
-              "format": _format(
-                c.credentialInstanceIds.keys.firstOrNull ?? fallback,
-                t,
-              ),
-              "issuer": c.issuer.name,
-            }),
+            c.credentialInstanceIds.keys.firstOrNull ?? fallback,
+            c.issuer,
+            t,
           ),
       ]),
   ];
@@ -95,13 +84,7 @@ List<TechGroup> loggedTechnicalDetailsOf({
   final what = [
     for (final c in cards)
       if (c.formats.firstOrNull case final format?)
-        TechRow(
-          c.name,
-          t("share.tech.card", {
-            "format": _format(format, t),
-            "issuer": c.issuer.name,
-          }),
-        ),
+        _cardRow(c.name, format, c.issuer, t),
   ];
   return [
     TechGroup(t("$words.who"), _partyRows(party, t)),
@@ -111,6 +94,17 @@ List<TechGroup> loggedTechnicalDetailsOf({
     if (what.isNotEmpty) TechGroup(t("$words.what"), what),
   ];
 }
+
+/// A card: its name, and its format and issuer.
+TechRow _cardRow(
+  String name,
+  CredentialFormat? format,
+  TrustedParty issuer,
+  Translate t,
+) => TechRow(
+  name,
+  t("share.tech.card", {"format": _format(format, t), "issuer": issuer.name}),
+);
 
 /// Who a party is and where the trust in it comes from.
 List<TechRow> _partyRows(TrustedParty party, Translate t) {

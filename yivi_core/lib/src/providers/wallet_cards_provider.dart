@@ -7,6 +7,7 @@ import "../models/clear_all_data_event.dart";
 import "../models/credential.dart";
 import "../models/credential_events.dart";
 import "../models/event.dart";
+import "../util/string.dart";
 import "../widgets/credential_card/instance_hint.dart";
 import "irma_repository_provider.dart";
 import "preferences_provider.dart";
@@ -240,16 +241,18 @@ enum CardArrangement { name, newest, issuer }
 
 /// [cards] tidied up [by] a sort. Ties keep the order they had.
 List<Credential> arrangeCards(List<Credential> cards, CardArrangement by) {
-  int text(String a, String b) => a.toLowerCase().compareTo(b.toLowerCase());
   final place = {for (final (i, c) in cards.indexed) c.hash: i};
   return [...cards]..sort((a, b) {
     final byWay = switch (by) {
-      CardArrangement.name => text(a.name, b.name),
+      CardArrangement.name => compareIgnoringCase(a.name, b.name),
       CardArrangement.newest => (b.issuanceDate ?? 0).compareTo(
         a.issuanceDate ?? 0,
       ),
-      CardArrangement.issuer => switch (text(a.issuer.name, b.issuer.name)) {
-        0 => text(a.name, b.name),
+      CardArrangement.issuer => switch (compareIgnoringCase(
+        a.issuer.name,
+        b.issuer.name,
+      )) {
+        0 => compareIgnoringCase(a.name, b.name),
         final c => c,
       },
     };

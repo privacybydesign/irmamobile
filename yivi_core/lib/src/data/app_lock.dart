@@ -8,7 +8,6 @@ import "../models/enrollment_events.dart";
 import "../models/error_event.dart";
 import "../models/event.dart";
 import "irma_preferences.dart";
-import "pin_size.dart";
 
 /// Whether the app shows the lock screen, until when wrong PINs block it,
 /// and why the next lock screen should not scan on its own.
@@ -109,7 +108,7 @@ class AppLock {
     return _authentication.where((event) {
       switch (event) {
         case AuthenticationSuccessEvent():
-          _preferences.longPin.set(pin.length != shortPinSize);
+          _preferences.rememberPinLength(pin);
           return true;
         case AuthenticationFailedEvent() || AuthenticationErrorEvent():
           return true;

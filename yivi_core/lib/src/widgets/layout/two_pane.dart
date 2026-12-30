@@ -165,9 +165,15 @@ EdgeInsets paneContentPadding(BuildContext context) {
   if (usePhoneLandscape(context)) {
     return _clear(context, const EdgeInsets.all(20));
   }
-  final width = _PaneInsets._of(context)?.width ?? 0;
-  final side = math.max(20.0, (width - columnContentMaxWidth) / 2);
+  final side = _centredSide(context, 20);
   return _clear(context, EdgeInsets.symmetric(horizontal: side, vertical: 24));
+}
+
+/// The sides of a pane's content at most [columnContentMaxWidth] wide in its
+/// middle, at least [least].
+double _centredSide(BuildContext context, double least) {
+  final width = _PaneInsets._of(context)?.width ?? 0;
+  return math.max(least, (width - columnContentMaxWidth) / 2);
 }
 
 /// [base] plus the system insets over the pane: added at the top and
@@ -202,9 +208,8 @@ class PaneTitle extends StatelessWidget {
   /// The padding of a page in a pane: on a tablet its content at most
   /// [columnContentMaxWidth] wide in the middle.
   static EdgeInsets pagePadding(BuildContext context) {
-    final width = _PaneInsets._of(context)?.width ?? 0;
     final side = isTabletWindow(context)
-        ? math.max(YiviSpace.pageSide, (width - columnContentMaxWidth) / 2)
+        ? _centredSide(context, YiviSpace.pageSide)
         : YiviSpace.pageSide;
     return _clear(
       context,

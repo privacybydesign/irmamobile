@@ -94,7 +94,7 @@ class _NoCamera extends StatelessWidget {
     final tile = IconSquare(
       icon: Icons.no_photography_outlined,
       fill: palette.text.withValues(alpha: palette.isDark ? 0.1 : 0.06),
-      ink: palette.heading,
+      ink: palette.text,
       size: 88,
       iconSize: 40,
       radius: YiviCorners.iconTile,
@@ -114,7 +114,7 @@ class _NoCamera extends StatelessWidget {
             child: Text(
               context.tr("qr_scanner.no_camera.title"),
               textAlign: textAlign,
-              style: palette.titleSmall.copyWith(color: palette.text),
+              style: palette.titleSmall,
             ),
           ),
           const SizedBox(height: YiviSpace.x12),

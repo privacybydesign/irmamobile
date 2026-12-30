@@ -25,21 +25,16 @@ class Browser {
     if (Platform.isAndroid) {
       await _iiabChannel.invokeMethod("open_browser", url);
     } else {
-      final uri = Uri.parse(url);
-      final hasOpened = await launchUrl(uri, mode: .inAppWebView);
-
-      // Sometimes launch does not throw an exception itself on failure. Therefore, we also check the return value.
-      if (!hasOpened) {
-        throw Exception("url could not be opened: $url");
-      }
+      await _launch(url, .inAppWebView);
     }
   }
 
   /// Opens [url] outside the app: on iOS in Safari rather than the Safari
   /// view controller, or in the app a universal link belongs to.
-  Future<void> openExternally(String url) async {
-    final uri = Uri.parse(url);
-    final hasOpened = await launchUrl(uri, mode: .externalApplication);
+  Future<void> openExternally(String url) => _launch(url, .externalApplication);
+
+  static Future<void> _launch(String url, LaunchMode mode) async {
+    final hasOpened = await launchUrl(Uri.parse(url), mode: mode);
 
     // Sometimes launch does not throw an exception itself on failure. Therefore, we also check the return value.
     if (!hasOpened) {

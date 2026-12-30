@@ -123,11 +123,7 @@ class _ViewMenu extends ConsumerWidget {
                 spacing: 6,
                 children: [
                   Icon(_viewIcons[view], size: 18, color: palette.text),
-                  Text(
-                    label,
-                    maxLines: 1,
-                    style: palette.display(14).copyWith(color: palette.text),
-                  ),
+                  Text(label, maxLines: 1, style: palette.display(14)),
                   Icon(
                     Icons.expand_more_rounded,
                     size: 18,

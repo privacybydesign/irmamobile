@@ -404,7 +404,7 @@ class _AgeChip extends StatelessWidget {
     // The board's neutralDark is 4.14:1 on _notOverSurface, below the 4.5:1 of
     // WCAG 1.4.3.
     final palette = YiviPalette.of(context);
-    final textColor = entry.over ? palette.successPillInk : palette.heading;
+    final textColor = entry.over ? palette.successTextInk : palette.text;
     return Semantics(
       excludeSemantics: true,
       label: context.tr(

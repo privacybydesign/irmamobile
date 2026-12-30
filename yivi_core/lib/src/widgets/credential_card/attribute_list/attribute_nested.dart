@@ -64,11 +64,11 @@ class _NestedList extends StatelessWidget {
         for (final (i, node) in nodes.indexed)
           if (isNestedNode(node))
             _Nested(
-              key: ValueKey(claimPathKey((node as GroupNode).path)),
+              key: ValueKey(Attribute.pathKey((node as GroupNode).path)),
               group: node,
               depth: 0,
               path: const [],
-              structure: structure(claimPathKey(node.path)),
+              structure: structure(Attribute.pathKey(node.path)),
               ctx: ctx,
             )
           else if (node is AttributeGroupNode)
@@ -124,7 +124,7 @@ class _Rows extends StatelessWidget {
         for (final n in nodes)
           if (isNestedNode(n))
             _Nested(
-              key: ValueKey(claimPathKey((n as GroupNode).path)),
+              key: ValueKey(Attribute.pathKey((n as GroupNode).path)),
               group: n,
               depth: depth,
               path: path,
@@ -211,7 +211,7 @@ class _NestedState extends State<_Nested> {
           else
             for (final (i, item) in items.indexed)
               Padding(
-                key: ValueKey(claimPathKey(item.path)),
+                key: ValueKey(Attribute.pathKey(item.path)),
                 // The rail is broken between items.
                 padding: EdgeInsets.only(
                   top: i == 0 ? _Item.firstGap : _Item.gap,
@@ -393,76 +393,33 @@ class _NameRow extends StatelessWidget {
     required this.bleed,
   });
 
-  /// Marks the name of an object or list, so readers of the list (and
-  /// tests) can tell it from an attribute's label.
-  static const headingKey = Key("attribute_fold_header");
-
   @override
-  Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
-    final style = attributeLabelStyle(context);
-    final name = Text.rich(
+  Widget build(BuildContext context) => _FoldRow(
+    name: Text.rich(
       TextSpan(
         text: title,
         children: [
           if (count case final count?)
             TextSpan(
               text: " ($count)",
-              style: TextStyle(color: palette.secondaryText),
+              style: TextStyle(color: YiviPalette.of(context).secondaryText),
             ),
         ],
       ),
-      style: style,
-    );
-    final row = ConstrainedBox(
-      key: headingKey,
-      constraints: const BoxConstraints(minHeight: 34),
-      child: Padding(
-        // Open, what it holds is right under it.
-        padding: summary == null
-            ? const EdgeInsets.only(top: YiviSpace.x12, bottom: YiviSpace.x2)
-            : const EdgeInsets.symmetric(vertical: YiviSpace.x8),
-        child: Row(
-          spacing: YiviSpace.x8,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                spacing: YiviSpace.x2,
-                children: [
-                  name,
-                  if (summary case final summary?)
-                    Text(
-                      summary,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: attributeValueStyle(
-                        context,
-                        AttributeColors.of(context).value,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            if (onTap != null) _Chevron(open: open, size: 22),
-          ],
-        ),
-      ),
-    );
-    if (onTap == null) {
-      return Semantics(container: true, header: true, child: row);
-    }
-    return Semantics(
-      button: true,
-      expanded: open,
-      label: [title, if (count != null) "$count", ?summary].join(", "),
-      excludeSemantics: true,
-      container: true,
-      onTap: onTap,
-      child: RowInk(onTap: onTap!, bleed: bleed, child: row),
-    );
-  }
+      style: attributeLabelStyle(context),
+    ),
+    spoken: [title, if (count != null) "$count"],
+    summary: summary,
+    open: open,
+    chevronSize: 22,
+    minHeight: 34,
+    // Open, what it holds is right under it.
+    padding: summary == null
+        ? const EdgeInsets.only(top: YiviSpace.x12, bottom: YiviSpace.x2)
+        : const EdgeInsets.symmetric(vertical: YiviSpace.x8),
+    onTap: onTap,
+    bleed: bleed,
+  );
 }
 
 /// The place of an item ("1 van 3") over, folded, one line of what it
@@ -487,39 +444,88 @@ class _PlaceRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
+    return _FoldRow(
+      name: Text(
+        place,
+        style: palette
+            .body(12, weight: FontWeight.w600)
+            .copyWith(color: palette.secondaryText),
+      ),
+      spoken: [place],
+      summary: summary,
+      open: open,
+      chevronSize: 18,
+      minHeight: onTap == null ? 0 : minHeight,
+      padding: EdgeInsets.zero,
+      onTap: onTap,
+      bleed: bleed,
+    );
+  }
+}
+
+/// [name] over, folded, one line of what it holds ([summary]), and a
+/// chevron where it folds. Without [onTap] it is a plain heading. A screen
+/// reader hears [spoken] and the summary.
+class _FoldRow extends StatelessWidget {
+  final Widget name;
+  final List<String> spoken;
+  final String? summary;
+  final bool open;
+  final double chevronSize;
+  final double minHeight;
+  final EdgeInsets padding;
+  final VoidCallback? onTap;
+  final EdgeInsets bleed;
+
+  const _FoldRow({
+    required this.name,
+    required this.spoken,
+    required this.summary,
+    required this.open,
+    required this.chevronSize,
+    required this.minHeight,
+    required this.padding,
+    required this.onTap,
+    required this.bleed,
+  });
+
+  /// Marks the name of an object, a list or an item, so readers of the list
+  /// (and tests) can tell it from an attribute's label.
+  static const headingKey = Key("attribute_fold_header");
+
+  @override
+  Widget build(BuildContext context) {
     final row = ConstrainedBox(
-      key: _NameRow.headingKey,
-      constraints: BoxConstraints(minHeight: onTap == null ? 0 : minHeight),
-      child: Row(
-        spacing: YiviSpace.x8,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              spacing: YiviSpace.x2,
-              children: [
-                Text(
-                  place,
-                  style: palette
-                      .body(12, weight: FontWeight.w600)
-                      .copyWith(color: palette.secondaryText),
-                ),
-                if (summary case final summary?)
-                  Text(
-                    summary,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: attributeValueStyle(
-                      context,
-                      AttributeColors.of(context).value,
+      key: headingKey,
+      constraints: BoxConstraints(minHeight: minHeight),
+      child: Padding(
+        padding: padding,
+        child: Row(
+          spacing: YiviSpace.x8,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                spacing: YiviSpace.x2,
+                children: [
+                  name,
+                  if (summary case final summary?)
+                    Text(
+                      summary,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: attributeValueStyle(
+                        context,
+                        AttributeColors.of(context).value,
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
-          if (onTap != null) _Chevron(open: open, size: 18),
-        ],
+            if (onTap != null) _Chevron(open: open, size: chevronSize),
+          ],
+        ),
       ),
     );
     if (onTap == null) {
@@ -528,7 +534,7 @@ class _PlaceRow extends StatelessWidget {
     return Semantics(
       button: true,
       expanded: open,
-      label: [place, ?summary].join(", "),
+      label: [...spoken, ?summary].join(", "),
       excludeSemantics: true,
       container: true,
       onTap: onTap,

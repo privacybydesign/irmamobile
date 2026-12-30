@@ -211,7 +211,7 @@ class _PinKeypadState extends State<PinKeypad> {
             Icon(
               Icons.backspace_outlined,
               // Black in light mode, as the screen's other icon buttons.
-              color: palette.isDark ? palette.heading : palette.text,
+              color: palette.text,
             ),
           ),
         ),

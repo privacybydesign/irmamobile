@@ -5,7 +5,7 @@ import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/surfaces/inset_group.dart";
 import "../widgets/enrollment_actions.dart";
-import "../widgets/enrollment_page.dart";
+import "../widgets/enrollment_layout.dart";
 import "../widgets/enrollment_pictures.dart";
 import "../widgets/enrollment_point_row.dart";
 import "../widgets/enrollment_tile_page.dart";
@@ -41,7 +41,7 @@ class EnrollmentErrorReportsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final sideways = enrollmentSideways(context);
+    final sideways = EnrollmentLayout.of(context).sideways;
     final align = sideways ? TextAlign.start : TextAlign.center;
 
     // What is sent, in short: what the reporting details sheet held.

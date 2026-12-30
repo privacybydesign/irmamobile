@@ -60,7 +60,7 @@ class CardPile extends StatelessWidget {
     if (shown.isEmpty) return SizedBox.fromSize(size: sizeFor(cardWidth));
     final fan = _fans[shown.length - 1];
     final box = sizeFor(cardWidth);
-    final card = Size(cardWidth, cardWidth / CredentialCardArt.aspectRatio);
+    final card = Size(cardWidth, CredentialCardArt.heightFor(cardWidth));
     final keyOf = this.keyOf;
     return SizedBox.fromSize(
       size: box,

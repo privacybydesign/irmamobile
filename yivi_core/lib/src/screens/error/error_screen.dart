@@ -180,10 +180,7 @@ class _ReportAsk extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            context.tr("error.ask_title"),
-            style: palette.display(17).copyWith(color: palette.text),
-          ),
+          Text(context.tr("error.ask_title"), style: palette.display(17)),
           const SizedBox(height: YiviSpace.x4),
           Text(
             context.tr("error.ask_text"),

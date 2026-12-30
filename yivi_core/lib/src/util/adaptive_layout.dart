@@ -1,3 +1,5 @@
+import "dart:math" as math;
+
 import "package:material_ui/material_ui.dart";
 
 import "../theme/yivi_palette.dart";
@@ -24,6 +26,15 @@ const double sidewaysColumnGap = 40;
 
 /// The most a sideways two-column layout is wide, centred.
 const double sidewaysMaxWidth = 2 * sidewaysColumnWidth + sidewaysColumnGap;
+
+/// Where a sideways layout's columns are in [room]: the left one's start, the
+/// right one's, and how wide each is.
+({double left, double right, double width}) sidewaysColumnsIn(double room) {
+  final both = math.min(room, sidewaysMaxWidth);
+  final left = (room - both) / 2;
+  final width = (both - sidewaysColumnGap) / 2;
+  return (left: left, right: left + width + sidewaysColumnGap, width: width);
+}
 
 /// The most two columns are wide together on a tablet held sideways (the
 /// enrollment's pages, a status screen with its disc on the left).

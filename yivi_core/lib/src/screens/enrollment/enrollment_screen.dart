@@ -9,6 +9,7 @@ import "../../theme/yivi_motion.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../../util/i18n.dart";
+import "../../widgets/layout/own_heroes.dart";
 import "../../widgets/sheet/sheet.dart";
 import "../pin/providers/biometric_provider.dart";
 import "biometric/enrollment_biometric_screen.dart";
@@ -22,6 +23,7 @@ import "terms/enrollment_terms_screen.dart";
 import "welcome/welcome_screen.dart";
 import "widgets/enrollment_actions.dart";
 import "widgets/enrollment_bar.dart";
+import "widgets/enrollment_layout.dart";
 import "widgets/enrollment_step_page.dart";
 import "widgets/wallet_deleted_confirmation.dart";
 
@@ -41,13 +43,6 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
   final _navigator = GlobalKey<NavigatorState>();
   final _welcome = GlobalKey<WelcomeScreenState>();
 
-  /// One for as long as the screen is there. Made anew on every build, a
-  /// rebuild between a page coming in and the frame after it (the account
-  /// already made during Face ID: setting up, then done at once) took the
-  /// navigator from the controller that was about to start the flight, and
-  /// nothing flew.
-  final _heroes = MaterialApp.createMaterialHeroController();
-
   /// Use Face ID waits for the system prompt.
   var _biometricBusy = false;
 
@@ -57,12 +52,6 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
     // The default for this value is intentionally
     // different for the fresh install and upgrade flows.
     ref.read(preferencesProvider).longPin.set(false);
-  }
-
-  @override
-  void dispose() {
-    _heroes.dispose();
-    super.dispose();
   }
 
   var _leaving = false;
@@ -118,10 +107,9 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
     final enrollment = ref.read(enrollmentProvider.notifier);
     switch (step) {
       case _Step.welcome:
-        return EnrollmentStepActions(
-          primary: context.tr("enrollment.welcome.start"),
-          primaryKey: const Key("enrollment_next_button"),
-          onPrimary: () => _welcome.currentState?.start(),
+        return WelcomeScreen.actions(
+          context,
+          onStart: () => _welcome.currentState?.start(),
         );
       case _Step.terms:
         return EnrollmentStepActions(
@@ -299,7 +287,8 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
     // while setting up.
     final at = _Step.of(state);
     final onStep = at != _Step.welcome && at != _Step.done;
-    final layered = EnrollmentActionsScope.fits(context);
+    final layered =
+        EnrollmentLayout.of(context) == EnrollmentLayout.uprightPhone;
 
     return WalletDeletedConfirmation(
       child: AnnotatedRegion<SystemUiOverlayStyle>(
@@ -326,8 +315,7 @@ class _EnrollmentScreenState extends ConsumerState<EnrollmentScreen> {
                   child: NavigatorPopHandler(
                     enabled: _hasBack(state),
                     onPopWithResult: (_) => _navigator.currentState?.maybePop(),
-                    child: HeroControllerScope(
-                      controller: _heroes,
+                    child: OwnHeroes(
                       // A sheet goes over the bar and the buttons too.
                       child: SheetsOverEverything(
                         child: Navigator(

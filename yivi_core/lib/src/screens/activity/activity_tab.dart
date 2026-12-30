@@ -27,7 +27,7 @@ import "../../widgets/feedback/announced.dart";
 import "../../widgets/feedback/spinner.dart";
 import "../../widgets/input/search_input.dart";
 import "../../widgets/layout/tab_layout.dart";
-import "../../widgets/surfaces/corner_badge.dart";
+import "../../widgets/surfaces/band.dart";
 import "../../widgets/surfaces/row_highlight.dart";
 import "../home/widgets/empty_pictures.dart";
 import "../home/widgets/empty_tab.dart";
@@ -42,6 +42,7 @@ import "activity_query_labels.dart";
 import "activity_search_controller.dart";
 import "widgets/activity_card.dart";
 import "widgets/activity_detail_parts.dart";
+import "widgets/activity_kind_badge.dart";
 import "widgets/activity_query_chips.dart";
 import "widgets/empty_list_message.dart";
 import "widgets/loading_more_indicator.dart";
@@ -235,15 +236,7 @@ class _ActivityTabState extends ConsumerState<ActivityTab> {
 
   _Suggestion _suggestion(ActivityOption o, ActivityWords words) {
     final (leading, title) = switch (o) {
-      KindOption(:final kind) => (
-        CornerBadge(
-          icon: kind.icon,
-          fill: kind.badge(YiviPalette.of(context)),
-          size: 20,
-          iconSize: 12,
-        ),
-        words.kind(kind),
-      ),
+      KindOption(:final kind) => (ActivityKindBadge(kind), words.kind(kind)),
       CardOption(:final card) => (
         CredentialCardArt(
           credential: card.art,
@@ -375,12 +368,7 @@ class _ActivityTabState extends ConsumerState<ActivityTab> {
             children: [
               for (final kind in ActivityKind.ordered)
                 if (q.kinds.contains(kind.logType))
-                  CornerBadge(
-                    icon: kind.icon,
-                    fill: kind.badge(YiviPalette.of(context)),
-                    size: 24,
-                    iconSize: 14,
-                  ),
+                  ActivityKindBadge(kind, size: 24, iconSize: 14),
             ],
           ),
           label: activityKindsLabel(context, q.kinds),
@@ -478,9 +466,6 @@ class _ActivityTabState extends ConsumerState<ActivityTab> {
       onPressed: _clearAll,
     );
     final count = state.counts?.total ?? logEntries.length;
-    final bandEdge = palette.isDark
-        ? BorderSide.none
-        : BorderSide(color: palette.divider);
     Widget padded(Widget child) => SliverToBoxAdapter(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
@@ -548,9 +533,7 @@ class _ActivityTabState extends ConsumerState<ActivityTab> {
                   child: Text(
                     activityResults(context, count),
                     key: const Key("activity_result_count"),
-                    style: palette.paragraphSmall.copyWith(
-                      color: palette.heading,
-                    ),
+                    style: palette.paragraphSmall,
                   ),
                 ),
                 clear,
@@ -583,10 +566,7 @@ class _ActivityTabState extends ConsumerState<ActivityTab> {
                 ),
                 RowHighlightGroup(
                   child: DecoratedSliver(
-                    decoration: BoxDecoration(
-                      color: palette.surface,
-                      border: Border(top: bandEdge, bottom: bandEdge),
-                    ),
+                    decoration: bandDecoration(palette),
                     sliver: SliverList.builder(
                       itemCount: group.length,
                       itemBuilder: (context, i) {

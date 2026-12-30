@@ -125,6 +125,10 @@ class DisclosurePlan {
 
   DisclosurePlan({required this.choices, this.wrongCredentialIssued});
 
+  /// Every slot of every option of every choice, in order.
+  Iterable<DisclosureSlot> get slots =>
+      choices.expand((c) => c.options).expand((o) => o.slots);
+
   factory DisclosurePlan.fromJson(Map<String, dynamic> json) =>
       _$DisclosurePlanFromJson(json);
 }

@@ -189,6 +189,15 @@ TabDot? tabDotOf(HomeTab tab) => switch (tab) {
   _ => null,
 };
 
+/// Whether there is something for [dot] now.
+bool _dotShown(WidgetRef ref, TabDot dot) => switch (dot) {
+  TabDot.unread => switch (ref.watch(notificationsProvider)) {
+    NotificationsLoaded(:final hasUnread) => hasUnread,
+    _ => false,
+  },
+  TabDot.setup => ref.watch(setupUnfinishedProvider),
+};
+
 /// A tab's icon, [size] pt (26, 28 in the floating tab bar); with a [dot] a
 /// small primary dot at its top right while there is something for it (see
 /// [TabDot]): with a [ring] in the surface colour round it, or plain (the
@@ -216,13 +225,7 @@ class TabIcon extends StatelessWidget {
     final palette = YiviPalette.of(context);
     return Consumer(
       builder: (context, ref, _) {
-        final unread = switch (dot) {
-          TabDot.unread => switch (ref.watch(notificationsProvider)) {
-            NotificationsLoaded(:final hasUnread) => hasUnread,
-            _ => false,
-          },
-          TabDot.setup => ref.watch(setupUnfinishedProvider),
-        };
+        final unread = _dotShown(ref, dot);
         return Stack(
           clipBehavior: Clip.none,
           children: [
@@ -249,6 +252,68 @@ class TabIcon extends StatelessWidget {
       },
     );
   }
+}
+
+/// The glass of a floating bar [thickness] thick (the tab bar, the rail, a
+/// tablet's capsule), as iOS's own bars: what is behind it blurred, under a
+/// fill that lets it through. Its shadow only round it, not under the
+/// glass, which would grey it.
+class _GlassCapsule extends StatelessWidget {
+  final Key glassKey;
+  final double thickness;
+
+  const _GlassCapsule({required this.glassKey, required this.thickness});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YiviPalette.of(context);
+    return Stack(
+      clipBehavior: Clip.none,
+      fit: StackFit.expand,
+      children: [
+        CustomPaint(
+          painter: _CapsuleShadowPainter(YiviEdges.floatingShadow(palette)),
+        ),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(thickness / 2),
+          child: BackdropFilter(
+            key: glassKey,
+            filter: _glassFilter,
+            child: CustomPaint(
+              painter: _CapsulePainter(
+                palette,
+                // Increase Contrast: no see-through.
+                solid: MediaQuery.highContrastOf(context),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The grey platter under the open tab.
+Widget _platter(YiviPalette palette) => DecoratedBox(
+  key: const Key("nav_tab_platter"),
+  decoration: ShapeDecoration(
+    color: palette.tabPlatter,
+    shape: const StadiumBorder(),
+  ),
+);
+
+/// How wide a tab's [label] is on one line, at any system text size, as
+/// iOS's tab bars.
+double _labelWidth(BuildContext context, String label, TextStyle style) {
+  final painter = TextPainter(
+    text: TextSpan(text: label, style: style),
+    textDirection: Directionality.of(context),
+    textScaler: TextScaler.noScaling,
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
 }
 
 /// A rail docked at the left: the surface with a line at its

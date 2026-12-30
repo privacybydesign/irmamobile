@@ -73,10 +73,8 @@ class DisclosureSelectionNotifier extends Notifier<DisclosureSelection> {
   }
 
   static Map<String, Set<String>> _candidatesBySlot(DisclosurePlan? plan) => {
-    for (final choice in plan?.choices ?? const <DisclosureChoice>[])
-      for (final option in choice.options)
-        for (final slot in option.slots)
-          slot.id: {for (final c in slot.candidates) c.hash},
+    for (final slot in plan?.slots ?? const <DisclosureSlot>[])
+      slot.id: {for (final c in slot.candidates) c.hash},
   };
 }
 

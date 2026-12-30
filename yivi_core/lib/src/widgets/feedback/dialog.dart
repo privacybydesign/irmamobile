@@ -6,6 +6,7 @@ import "../../theme/yivi_space.dart";
 import "../../theme/yivi_tone.dart";
 import "../../util/adaptive_layout.dart";
 import "../../util/i18n.dart";
+import "../buttons/button_row.dart";
 import "../buttons/pill_buttons.dart";
 import "../surfaces/surface.dart";
 
@@ -135,12 +136,7 @@ class YiviDialog extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: YiviSpace.x24),
             child: landscape
-                ? Row(
-                    spacing: YiviSpace.x12,
-                    children: [
-                      for (final a in actions.reversed) Expanded(child: a),
-                    ],
-                  )
+                ? ButtonRow(actions: actions, gap: YiviSpace.x12)
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: YiviSpace.x4,
@@ -184,9 +180,7 @@ class YiviDialog extends StatelessWidget {
                 child: Surface(
                   key: cardKey,
                   shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.all(
-                      Radius.circular(YiviCorners.dialog),
-                    ),
+                    borderRadius: YiviCorners.dialogRadius,
                   ),
                   fill: palette.surface,
                   padding: const EdgeInsets.all(YiviSpace.x24),

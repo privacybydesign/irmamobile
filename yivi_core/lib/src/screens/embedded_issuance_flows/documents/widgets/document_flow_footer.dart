@@ -27,11 +27,6 @@ class DocumentFlowButton {
     this.key,
   });
 
-  /// The keys of the two button positions; integration tests find the
-  /// buttons by them.
-  static const primaryKey = Key("bottom_bar_primary");
-  static const secondaryKey = Key("bottom_bar_secondary");
-
   final String labelKey;
   final VoidCallback? onPressed;
   final DocumentFlowButtonStyle style;

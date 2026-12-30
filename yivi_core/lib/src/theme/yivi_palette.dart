@@ -38,14 +38,11 @@ class YiviPalette {
   /// [tint] on a [raised] card.
   final Color raisedTint;
 
-  /// Body text.
+  /// Body text, headings and neutral icons.
   final Color text;
 
-  /// Headings and neutral icons.
-  final Color heading;
-
   /// The ink of secondary buttons (outlined, text, neutral) and content
-  /// icon buttons: a dark grey in light mode, softer than [heading]'s black.
+  /// icon buttons: a dark grey in light mode, softer than [text]'s black.
   final Color buttonInk;
 
   /// Labels and secondary text.
@@ -126,7 +123,8 @@ class YiviPalette {
   final Color tabLensRim;
 
   /// Brand red, the same in both variants.
-  final Color primary = const Color(0xFFBA3354);
+  final Color primary = _brandRed;
+  static const _brandRed = Color(0xFFBA3354);
 
   /// The mid green: [successInk] in dark mode, and the fill of the green
   /// square and of a switch that is on, the same in both themes.
@@ -151,7 +149,6 @@ class YiviPalette {
     required this.raised,
     required this.raisedTint,
     required this.text,
-    required this.heading,
     required this.buttonInk,
     required this.secondaryText,
     required this.faint,
@@ -195,7 +192,6 @@ class YiviPalette {
     raised: Color(0xFFFFFFFF),
     raisedTint: Color(0xFFEAF3F9),
     text: Color(0xFF000000),
-    heading: Color(0xFF000000),
     buttonInk: lightButtonInk,
     // #757375 is 4.18:1 on the background; this passes AA.
     secondaryText: Color(0xFF6B696B),
@@ -215,9 +211,9 @@ class YiviPalette {
     errorSurface: Color(0xFFF5DBDB),
     errorText: Color(0xFF9E1414),
     danger: lightDanger,
-    selectedTab: Color(0xFFBA3354),
+    selectedTab: _brandRed,
     glassShadow: Color(0x1A000000),
-    dangerFill: Color(0xFFBD1919),
+    dangerFill: lightDanger,
     searchMark: Color(0xFFFFE88F),
     tabBar: Color(0xB8F6F6F6),
     tabBarEdge: Color(0x14000000),
@@ -245,7 +241,6 @@ class YiviPalette {
     raised: Color(0xFF1C1C1E),
     raisedTint: Color(0xFF3A3A3C),
     text: Color(0xFFF2F2F4),
-    heading: Color(0xFFF2F2F4),
     buttonInk: Color(0xFFF2F2F4),
     secondaryText: Color(0xFFA3A0A2),
     faint: Color(0xFF6F6C6E),
@@ -286,9 +281,11 @@ class YiviPalette {
   /// sheet), so a soft fill right on the sheet doesn't vanish into it.
   static final lightOnSheet = light._with(
     background: light.sheet,
-    tint: const Color(0xFFD9E7F2),
-    raisedTint: const Color(0xFFD9E7F2),
+    tint: _lightSheetTint,
+    raisedTint: _lightSheetTint,
   );
+
+  static const _lightSheetTint = Color(0xFFD9E7F2);
 
   /// [dark] for a sheet's content: [background] is the sheet, [surface]
   /// and [tint] are the raised levels.
@@ -328,7 +325,6 @@ class YiviPalette {
     raised: raised,
     raisedTint: raisedTint ?? this.raisedTint,
     text: text,
-    heading: heading,
     buttonInk: buttonInk,
     secondaryText: secondaryText,
     faint: faint,
@@ -369,19 +365,15 @@ class YiviPalette {
   /// "received" badge, a done tick, a chosen option): [successText] in
   /// light mode, the darker green that carries a white glyph best; in dark
   /// mode [successMark], which reads as green there where [successText] is
-  /// a pale mint. For green text use [successTextInk] or [successPillInk].
+  /// a pale mint. For green text use [successTextInk].
   Color get successInk => isDark ? successMark : successText;
 
   /// Green text on a card, row or page ("Staat nu in je app", the "Known
-  /// to Yivi" line): [successText] in light mode; in dark mode the one text
+  /// to Yivi" line) or on a [successSurface] fill: [successText] in light mode; in dark mode the one text
   /// green, brighter than [successMark] but of the same family: 9.6:1 on
-  /// black, 7.8:1 on the dark surface, 6.9:1 on a raised card on a sheet.
+  /// black, 7.8:1 on the dark surface, 6.9:1 on a raised card on a sheet,
+  /// 6.3:1 on the dark green.
   Color get successTextInk => isDark ? darkTextGreen : successText;
-
-  /// Green text on a [successSurface] fill (the "Known to Yivi" pill):
-  /// [successText] in light mode; in dark mode the same text green, 6.3:1
-  /// on the dark green.
-  Color get successPillInk => isDark ? darkTextGreen : successText;
 
   /// The coloured squares of the More tab, Settings and the help pages (as
   /// iOS Settings), each with a white icon: grey (the Increase Contrast
@@ -404,8 +396,7 @@ class YiviPalette {
   /// above the page, with [secondaryText] on it (4.3:1 light, 4.4:1 dark).
   /// Solid, so it still covers the button it replaces while sheet pages
   /// change.
-  Color get disabledFill =>
-      isDark ? const Color(0xFF3A3A3C) : const Color(0xFFD9E7F2);
+  Color get disabledFill => isDark ? dark.raisedTint : _lightSheetTint;
 
   /// Fill of the row picked in a list, and of a bar button with filters on:
   /// a rose, the brand red let through.
@@ -427,11 +418,17 @@ class YiviPalette {
     isDark ? "non-free/logo_no_margin_dark.svg" : "non-free/logo_no_margin.svg",
   );
 
+  /// Fill and icon colour of a round badge that says what is wrong with a
+  /// card: amber with dark ink for a [YiviTone.warning], else red with white.
+  (Color, Color) troubleBadge(YiviTone tone) => tone == YiviTone.warning
+      ? (squareAmber, onAmber)
+      : (dangerFill, Colors.white);
+
   /// Fill and strong colour of [tone]: a dialog's icon disc, a status
   /// picture, a soft box. The strong colour colours an icon, so success's
   /// is the icon green ([successInk]).
   (Color, Color) tone(YiviTone tone) => switch (tone) {
-    YiviTone.neutral => (infoSurface, heading),
+    YiviTone.neutral => (infoSurface, text),
     YiviTone.info => (infoSurface, link),
     YiviTone.success => (successSurface, successInk),
     YiviTone.warning => (warningSurface, warningText),
@@ -459,9 +456,10 @@ class YiviPalette {
   /// The font family of the display face ([display]).
   static const displayFont = "Alexandria";
 
-  /// Alexandria, the display face used for headings in the redesign. A
-  /// big title (from 20) is in [text], pure black in light; smaller
-  /// headings in [heading].
+  /// The font family of the text face ([body]).
+  static const bodyFont = "Open Sans";
+
+  /// Alexandria, the display face used for headings in the redesign.
   TextStyle display(double size, {FontWeight weight = FontWeight.w600}) =>
       TextStyle(
         package: packageName,
@@ -469,7 +467,7 @@ class YiviPalette {
         fontSize: size,
         height: size <= 16 ? 1.4 : 1.3,
         fontWeight: weight,
-        color: size >= 20 ? text : heading,
+        color: text,
       );
 
   /// The title of a result or status screen.
@@ -549,7 +547,7 @@ class YiviPalette {
   /// Open Sans, used for body text.
   TextStyle body(double size, {FontWeight weight = FontWeight.w400}) =>
       TextStyle(
-        fontFamily: "Open Sans",
+        fontFamily: bodyFont,
         fontSize: size,
         height: size <= 12 ? 16 / 12 : 1.45,
         fontWeight: weight,

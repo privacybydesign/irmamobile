@@ -10,39 +10,7 @@ import "../../../widgets/layout/centred_max_width.dart";
 import "../../../widgets/layout/fill_scroll_view.dart";
 import "../../../widgets/text/translated_text.dart";
 import "enrollment_bar.dart";
-
-/// Whether an enrollment page lays out in two columns: whenever the screen
-/// is wider than high, on a phone and on a tablet.
-bool enrollmentSideways(BuildContext context) => isWiderThanHigh(context);
-
-/// The four ways an enrollment page lays out.
-enum EnrollmentLayout {
-  /// A phone held upright: [EnrollmentPage.about] fills the top, the action
-  /// sits low.
-  uprightPhone,
-
-  /// A tablet held upright: one centred column.
-  uprightTablet,
-
-  /// A phone held sideways: the picture and the title on the left, the rest
-  /// and the buttons on the right.
-  phoneSideways,
-
-  /// A tablet held sideways: only the picture on the left, the title, the
-  /// text, the rows and the buttons on the right.
-  tabletSideways;
-
-  static EnrollmentLayout of(BuildContext context) {
-    final tablet = isTabletWindow(context);
-    if (enrollmentSideways(context)) {
-      return tablet ? tabletSideways : phoneSideways;
-    }
-    return tablet ? uprightTablet : uprightPhone;
-  }
-
-  bool get sideways => this == phoneSideways || this == tabletSideways;
-  bool get tablet => this == uprightTablet || this == tabletSideways;
-}
+import "enrollment_layout.dart";
 
 /// On a tablet, the room between the picture, the title, the rows and the
 /// buttons: more air than on a phone.
@@ -83,31 +51,33 @@ class EnrollmentPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final sideways = enrollmentSideways(context);
-    final tablet = isTabletWindow(context);
     final barSpace = EnrollmentBarSpace.of(context);
 
-    final Widget body;
-    if (sideways && tablet) {
-      body = _TabletSideways(about: about, action: action, top: barSpace);
-    } else if (sideways) {
-      body = _PhoneSideways(
+    final body = switch (EnrollmentLayout.of(context)) {
+      EnrollmentLayout.tabletSideways => _TabletSideways(
+        about: about,
+        action: action,
+        top: barSpace,
+      ),
+      EnrollmentLayout.phoneSideways => _PhoneSideways(
         about: about,
         action: action,
         top: barSpace,
         fillAction: fillAction,
-      );
-    } else if (tablet) {
-      body = _UprightTablet(about: about, action: action, top: barSpace);
-    } else {
-      body = _UprightPhone(
+      ),
+      EnrollmentLayout.uprightTablet => _UprightTablet(
+        about: about,
+        action: action,
+        top: barSpace,
+      ),
+      EnrollmentLayout.uprightPhone => _UprightPhone(
         about: about,
         action: action,
         top: barSpace,
         // Read here: inside the Scaffold the keyboard is taken off already.
         keyboard: MediaQuery.viewInsetsOf(context).bottom > 0,
-      );
-    }
+      ),
+    };
 
     return Scaffold(
       backgroundColor: palette.background,
@@ -366,16 +336,18 @@ class EnrollmentLead extends StatelessWidget {
 
   const EnrollmentLead(this.translationKey, {super.key, this.textAlign});
 
-  @override
-  Widget build(BuildContext context) {
+  static TextStyle styleOf(BuildContext context) {
     final palette = YiviPalette.of(context);
     final tablet = isTabletWindow(context);
-    return TranslatedText(
-      translationKey,
-      textAlign: textAlign,
-      style: palette
-          .body(tablet ? 17 : 16)
-          .copyWith(height: tablet ? 26 / 17 : 24 / 16),
-    );
+    return palette
+        .body(tablet ? 17 : 16)
+        .copyWith(height: tablet ? 26 / 17 : 24 / 16);
   }
+
+  @override
+  Widget build(BuildContext context) => TranslatedText(
+    translationKey,
+    textAlign: textAlign,
+    style: styleOf(context),
+  );
 }

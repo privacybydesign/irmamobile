@@ -1,11 +1,11 @@
 import "package:material_ui/material_ui.dart";
 
 import "../../../theme/yivi_space.dart";
-import "../../../util/adaptive_layout.dart";
 import "../../../util/i18n.dart";
 import "../../../util/test_detection.dart";
 import "../../../widgets/surfaces/inset_group.dart";
 import "../widgets/enrollment_actions.dart";
+import "../widgets/enrollment_layout.dart";
 import "../widgets/enrollment_page.dart";
 import "../widgets/enrollment_point_row.dart";
 import "welcome_card_fan.dart";
@@ -20,6 +20,16 @@ class WelcomeScreen extends StatefulWidget {
   final VoidCallback onContinue;
 
   const WelcomeScreen({super.key, required this.onContinue});
+
+  /// Its button, Get started.
+  static EnrollmentStepActions actions(
+    BuildContext context, {
+    required VoidCallback onStart,
+  }) => EnrollmentStepActions(
+    primary: context.tr("enrollment.welcome.start"),
+    primaryKey: const Key("enrollment_next_button"),
+    onPrimary: onStart,
+  );
 
   @override
   State<WelcomeScreen> createState() => WelcomeScreenState();
@@ -99,18 +109,20 @@ class WelcomeScreenState extends State<WelcomeScreen>
 
   @override
   Widget build(BuildContext context) {
-    final tablet = isTabletWindow(context);
-    final sideways = enrollmentSideways(context);
+    final layout = EnrollmentLayout.of(context);
     // A phone held sideways: the values scroll, the button stays at the
     // bottom of the column.
-    final scrollValues = sideways && !tablet;
+    final scrollValues = layout == EnrollmentLayout.phoneSideways;
 
     // On a tablet a quarter larger upright and a fifth sideways, smaller
     // when the column is too narrow for it.
-    final cardWidth = tablet
-        ? (sideways ? 360.0 : 375.0)
-        : (sideways ? 180.0 : 240.0);
-    final gap = tablet ? enrollmentTabletGap : null;
+    final cardWidth = switch (layout) {
+      EnrollmentLayout.uprightPhone => 240.0,
+      EnrollmentLayout.uprightTablet => 375.0,
+      EnrollmentLayout.phoneSideways => 180.0,
+      EnrollmentLayout.tabletSideways => 360.0,
+    };
+    final gap = layout.tablet ? enrollmentTabletGap : null;
     final about = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -147,11 +159,7 @@ class WelcomeScreenState extends State<WelcomeScreen>
     // with the rest.
     final startButton = _fades(
       EnrollmentStepButtons(
-        actions: EnrollmentStepActions(
-          primary: context.tr("enrollment.welcome.start"),
-          primaryKey: const Key("enrollment_next_button"),
-          onPrimary: start,
-        ),
+        actions: WelcomeScreen.actions(context, onStart: start),
       ),
     );
 

@@ -91,6 +91,7 @@ class PartyPageFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wrapScroll = this.wrapScroll;
+    final edgeColor = unknown ? YiviPalette.of(context).errorSurface : null;
     if (FlowBar.held(context)) {
       // The right column: the close button in its bar, the content under
       // it. Who asks and the button go to the held left column; the wash
@@ -99,7 +100,7 @@ class PartyPageFrame extends StatelessWidget {
         onDismiss: onDismiss,
         scrollsUnderBars: true,
         transparent: true,
-        edgeColor: unknown ? YiviPalette.of(context).errorSurface : null,
+        edgeColor: edgeColor,
         body: Builder(
           builder: (context) {
             final insets = MediaQuery.paddingOf(context);
@@ -175,7 +176,7 @@ class PartyPageFrame extends StatelessWidget {
         onDismiss: onDismiss,
         scrollsUnderBars: true,
         wide: true,
-        edgeColor: unknown ? YiviPalette.of(context).errorSurface : null,
+        edgeColor: edgeColor,
         body: TrustWash(
           on: unknown,
           washKey: DisclosureKeys.trustWash,
@@ -205,7 +206,7 @@ class PartyPageFrame extends StatelessWidget {
       onDismiss: onDismiss,
       scrollsUnderBars: true,
       bottomNavigationBar: bar,
-      edgeColor: unknown ? YiviPalette.of(context).errorSurface : null,
+      edgeColor: edgeColor,
       barTitleVisibility: scrolledPast,
       body: TrustWash(
         on: unknown,

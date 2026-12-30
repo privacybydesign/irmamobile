@@ -1,6 +1,7 @@
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../models/credential_store.dart";
+import "../util/string.dart";
 import "irma_repository_provider.dart";
 
 // Credentials that require onboard NFC issuance (passport, ID card, driving
@@ -92,6 +93,40 @@ final groupedCredentialStoreProvider =
       yield [...sections, ...separate];
     });
 
+/// The item of the credential type [credentialId] in [store]; null when it
+/// has none.
+CredentialStoreItem? storeItemOf(
+  List<CredentialStoreCategory>? store,
+  String credentialId,
+) {
+  for (final group in store ?? const <CredentialStoreCategory>[]) {
+    for (final item in group.items) {
+      if (item.credential.credentialId == credentialId) return item;
+    }
+  }
+  return null;
+}
+
+/// As [storeItemOf], once the credential store has loaded; null too when it
+/// fails to.
+Future<CredentialStoreItem?> loadStoreItem(
+  ProviderContainer container,
+  String credentialId,
+) async {
+  // Listened to while waiting, so the store stays loaded until it is there.
+  final subscription = container.listen(
+    groupedCredentialStoreProvider.future,
+    (_, _) {},
+  );
+  try {
+    return storeItemOf(await subscription.read(), credentialId);
+  } catch (_) {
+    return null;
+  } finally {
+    subscription.close();
+  }
+}
+
 /// The environment of the scheme [credentialId] belongs to, the first part of
 /// the id. The attribute index names its staging and demo schemes
 /// `pbdf-staging` and `irma-demo`.
@@ -122,6 +157,6 @@ int _byName(CredentialStoreItem a, CredentialStoreItem b) {
 
 /// Case-insensitive, so "e-mail" and "E-mail" do not sort apart.
 int _compareText(String a, String b) {
-  final folded = a.toLowerCase().compareTo(b.toLowerCase());
+  final folded = compareIgnoringCase(a, b);
   return folded != 0 ? folded : a.compareTo(b);
 }

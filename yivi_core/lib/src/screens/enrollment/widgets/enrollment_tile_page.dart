@@ -6,6 +6,7 @@ import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/adaptive_layout.dart";
 import "../../../widgets/surfaces/icon_square.dart";
+import "enrollment_layout.dart";
 import "enrollment_page.dart";
 
 /// [enrollmentTileSize] on a phone.

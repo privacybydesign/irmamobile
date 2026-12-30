@@ -8,8 +8,6 @@ import "../../../providers/disclosure_selection_provider.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
-import "../../../widgets/credential_card/card_art/credential_card_art.dart";
-import "../../../widgets/flight/flight.dart";
 import "../../../widgets/surfaces/surface_card.dart";
 import "../models/disclosure_plan_view.dart";
 import "card_spots.dart";
@@ -199,7 +197,6 @@ class _OptionBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     final t = context.tr;
-    final names = [for (final s in option.slots) addName(s)];
     return PickRow(
       radio: radio,
       multiple: false,
@@ -210,26 +207,18 @@ class _OptionBlock extends StatelessWidget {
         spacing: 10,
         children: [
           Text(
-            names.join(" + "),
-            style: palette
-                .display(15, weight: FontWeight.w700)
-                .copyWith(color: palette.text),
+            slotNames(option.slots, toAdd: true),
+            style: palette.display(15, weight: FontWeight.w700),
           ),
           for (final s in option.slots)
             if (chosenCards(s, selection).firstOrNull case final card?)
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  CardHead(
-                    art: FlightSpot.maybe(
-                      spots?.of(SpotPage.choice, card.hash),
-                      CredentialCardArt(
-                        credential: sharedCardFor(card, wallet),
-                        width: CardHead.artWidth,
-                      ),
-                    ),
-                    name: card.name,
-                    issuer: card.issuer.name,
+                  CardHead.of(
+                    card,
+                    wallet: wallet,
+                    spot: spots?.of(SpotPage.choice, card.hash),
                   ),
                   DisclosureValueList(card: card, requestor: requestor),
                 ],

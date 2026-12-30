@@ -43,18 +43,6 @@ class ContactFieldLabel extends StatelessWidget {
   }
 }
 
-/// The error under the code boxes, centred.
-class ContactCodeError extends StatelessWidget {
-  final String _text;
-
-  /// The error saying [text], already in the user's language.
-  const ContactCodeError.text(String text, {super.key}) : _text = text;
-
-  @override
-  Widget build(BuildContext context) =>
-      FieldError(_text, align: TextAlign.center);
-}
-
 /// Where the code went, folded into one row, with "Change".
 class ContactSentTo extends StatelessWidget {
   final String label;
@@ -110,9 +98,7 @@ class ContactSentTo extends StatelessWidget {
                     target,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: palette
-                        .body(15, weight: FontWeight.w600)
-                        .copyWith(color: palette.text),
+                    style: palette.body(15, weight: FontWeight.w600),
                   ),
                 ],
               ),

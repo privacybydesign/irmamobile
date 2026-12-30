@@ -7,6 +7,7 @@ import "../data/activity_log_client.dart";
 import "../models/activity_query.dart";
 import "../models/log_entry.dart";
 import "../screens/activity/activity_entry.dart";
+import "../util/date_formatter.dart";
 import "irma_repository_provider.dart";
 import "wallet_cards_provider.dart";
 
@@ -288,7 +289,7 @@ final activityDayGroupsProvider = Provider<List<List<LogInfo>>>((ref) {
   final groups = <List<LogInfo>>[];
   for (final entry in ref.watch(activityLogProvider).entries) {
     final last = groups.lastOrNull;
-    if (last == null || !_sameDay(last.last.time, entry.time)) {
+    if (last == null || !isSameDay(last.last.time, entry.time)) {
       groups.add([entry]);
     } else {
       last.add(entry);
@@ -296,9 +297,3 @@ final activityDayGroupsProvider = Provider<List<List<LogInfo>>>((ref) {
   }
   return groups;
 });
-
-/// Whether [a] and [b] are on the same day, here.
-bool _sameDay(DateTime a, DateTime b) {
-  final x = a.toLocal(), y = b.toLocal();
-  return x.year == y.year && x.month == y.month && x.day == y.day;
-}

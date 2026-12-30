@@ -9,6 +9,7 @@ import "../../../providers/disclosure_selection_provider.dart";
 import "../../../providers/last_shared_provider.dart";
 import "../../../providers/wallet_cards_provider.dart";
 import "../../../theme/yivi_corners.dart";
+import "../../../theme/yivi_edges.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../theme/yivi_tone.dart";
@@ -438,9 +439,7 @@ class _ValueBlock extends StatelessWidget {
     final side = tablet ? 20.0 : YiviSpace.x16;
     final block = Container(
       decoration: line
-          ? BoxDecoration(
-              border: Border(top: BorderSide(color: palette.divider)),
-            )
+          ? BoxDecoration(border: YiviEdges.topLine(palette))
           : null,
       // The rows keep their own room above and below, as Details on a
       // card's own page; the chip has 12 above it.
@@ -611,24 +610,20 @@ class _ShareBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (reason case final r?) ...[
-          ButtonReason(r, textKey: DisclosureKeys.reason),
-          const SizedBox(height: YiviSpace.x8),
-        ],
-        KeyedSubtree(
-          key: DisclosureKeys.button,
-          child: ActionBar.primary(
-            key: null,
-            label: label,
-            onTap: onPressed,
-            neutral: risky,
-          ),
+    return ButtonWithReason(
+      reason: switch (reason) {
+        final r? => ButtonReason(r, textKey: DisclosureKeys.reason),
+        null => null,
+      },
+      button: KeyedSubtree(
+        key: DisclosureKeys.button,
+        child: ActionBar.primary(
+          key: null,
+          label: label,
+          onTap: onPressed,
+          neutral: risky,
         ),
-      ],
+      ),
     );
   }
 }

@@ -2,6 +2,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
+import "../text/page_heading.dart";
 
 /// The big heading at the top of a sheet's page over the share screen
 /// (Het bericht, Kies wat je toevoegt, …), with the one grey line under it
@@ -28,15 +29,7 @@ class SheetHeading extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SizedBox(height: YiviSpace.x12),
-          Semantics(
-            header: true,
-            container: true,
-            child: Text(
-              title,
-              key: titleKey,
-              style: palette.titleStep.copyWith(color: palette.text),
-            ),
-          ),
+          PageHeading(title, textKey: titleKey),
           if (lead case final lead?) ...[
             const SizedBox(height: YiviSpace.x8),
             Text(

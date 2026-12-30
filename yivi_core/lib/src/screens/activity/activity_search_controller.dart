@@ -172,8 +172,7 @@ class ActivitySearchController extends Notifier<ActivitySearch> {
     if (kinds.isNotEmpty) q = q.copyWith(kinds: {...q.kinds, ...kinds});
     final text = rest.trim();
     if (text.isEmpty) return q;
-    final asked = q.text.trim();
-    return q.copyWith(text: asked.isEmpty ? text : "$asked $text");
+    return q.copyWith(text: addWords(q.text, text));
   }
 
   void type(String text, ActivityWords words) {

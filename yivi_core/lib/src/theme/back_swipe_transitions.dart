@@ -331,6 +331,12 @@ class BackSwipe {
   /// the page is more than half gone.
   static const double _flingVelocity = 1;
 
+  /// For a page or card that follows the finger without this: whether it
+  /// goes back, let go at [velocity] (points a second, positive towards
+  /// closing). Flung it does; slower only when dragged [farEnough].
+  static bool goesBack(double velocity, {required bool farEnough}) =>
+      velocity > 500 || (velocity >= -100 && farEnough);
+
   /// The spring the page finishes on: about as quick as iOS, and damped
   /// enough that it never runs past its end.
   static final _spring = SpringDescription.withDampingRatio(

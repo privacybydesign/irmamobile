@@ -9,17 +9,18 @@ import "../../../providers/debug_schemes_provider.dart";
 import "../../../providers/irma_repository_provider.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
+import "../../../util/date_formatter.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/bars/action_bar.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/feedback/app_toast.dart";
 import "../../../widgets/feedback/spinner.dart";
-import "../../../widgets/layout/column_stack.dart";
 import "../../../widgets/surfaces/inset_group.dart";
 import "../../error/error_screen.dart";
 import "../../pin/yivi_pin_screen.dart";
 import "../widgets/active_indicator.dart";
+import "remove_scheme.dart";
 
 class SchemeManagerDetailScreen extends ConsumerWidget {
   final String schemeManagerId;
@@ -70,14 +71,7 @@ class SchemeManagerDetailScreen extends ConsumerWidget {
     final event = await repo.getEvents().whereType<AuthenticationEvent>().first;
 
     if (event is AuthenticationErrorEvent) {
-      navigator.push(
-        MaterialPageRoute(
-          builder: (context) => ErrorScreen(
-            details: event.error.toString(),
-            onTapClose: () => navigator.pop(),
-          ),
-        ),
-      );
+      _showError(navigator, event.error);
     } else {
       if (!context.mounted) return;
       showAppToast(
@@ -125,14 +119,7 @@ class SchemeManagerDetailScreen extends ConsumerWidget {
 
     final event = await repo.getEvents().whereType<EnrollmentEvent>().first;
     if (event is EnrollmentFailureEvent) {
-      navigator.push(
-        MaterialPageRoute(
-          builder: (context) => ErrorScreen(
-            details: event.error.toString(),
-            onTapClose: () => navigator.pop(),
-          ),
-        ),
-      );
+      _showError(navigator, event.error);
     } else {
       if (!context.mounted) return;
       showAppToast(
@@ -144,18 +131,14 @@ class SchemeManagerDetailScreen extends ConsumerWidget {
     }
   }
 
-  void _onDeleteScheme(BuildContext context) {
-    repositoryOf(
-      context,
-    ).bridgedDispatch(RemoveSchemeEvent(schemeId: schemeManagerId));
-    closeColumnOrPop(context);
-
-    if (!context.mounted) return;
-    showAppToast(
-      context,
-      context.tr("debug.scheme_management.remove", {"scheme": schemeManagerId}),
-    );
-  }
+  void _showError(NavigatorState navigator, Object? error) => navigator.push(
+    MaterialPageRoute(
+      builder: (context) => ErrorScreen(
+        details: error.toString(),
+        onTapClose: () => navigator.pop(),
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -207,7 +190,11 @@ class SchemeManagerDetailScreen extends ConsumerWidget {
                 icon: Icons.delete_outline_rounded,
                 danger: true,
                 label: "Delete",
-                onTap: () => _onDeleteScheme(context),
+                onTap: () => removeScheme(
+                  context,
+                  id: schemeManagerId,
+                  removal: RemoveSchemeEvent(schemeId: schemeManagerId),
+                ),
               ),
             ],
           ),
@@ -233,7 +220,7 @@ class SchemeManagerDetailScreen extends ConsumerWidget {
                   ListTile(
                     title: const Text("Latest scheme update"),
                     subtitle: Text(
-                      "${DateTime.fromMillisecondsSinceEpoch(schemeManager.timestamp * 1000)}\nTimestamp ${schemeManager.timestamp}",
+                      "${fromEpochSeconds(schemeManager.timestamp)}\nTimestamp ${schemeManager.timestamp}",
                     ),
                   ),
 

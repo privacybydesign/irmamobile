@@ -3,6 +3,7 @@ import "package:material_ui/material_ui.dart";
 import "../../theme/yivi_palette.dart";
 import "../../util/angle.dart";
 import "../../util/test_detection.dart";
+import "status_body.dart";
 
 /// The picture of an error: a red circle with a white exclamation mark. It
 /// pops in, the mark shakes once, and thin rings ripple out of it three
@@ -11,9 +12,6 @@ import "../../util/test_detection.dart";
 /// integration tests.
 class ErrorBadge extends StatefulWidget {
   const ErrorBadge({super.key});
-
-  /// The box it is drawn in, the size of a status screen's disc.
-  static const double size = 140;
 
   @override
   State<ErrorBadge> createState() => _ErrorBadgeState();
@@ -49,7 +47,7 @@ class _ErrorBadgeState extends State<ErrorBadge>
     child: RepaintBoundary(
       child: CustomPaint(
         key: const Key("error_badge"),
-        size: const Size.square(ErrorBadge.size),
+        size: const Size.square(statusPictureSize),
         painter: _ErrorBadgePainter(
           clock: _clock,
           fill: YiviPalette.of(context).dangerFill,
@@ -70,11 +68,11 @@ class _ErrorBadgePainter extends CustomPainter {
   static const double _pop = 500;
   static const double _shakeFrom = 450;
   static const double _shake = 600;
-  static const double _ripplesFrom = 1000;
-  static const double _ripple = 2400;
-  static const double _secondRing = 1200;
-  static const int _ripples = 3;
-  static const total = Duration(milliseconds: 1000 + 2400 * _ripples + 1200);
+  static const int _ripplesFrom = 1000;
+  static const int _secondRing = 1200;
+  static final total =
+      statusRipple * statusRipples +
+      const Duration(milliseconds: _ripplesFrom + _secondRing);
 
   static const _popCurve = Cubic(0.3, 1.5, 0.5, 1);
 
@@ -97,9 +95,9 @@ class _ErrorBadgePainter extends CustomPainter {
     const centre = Offset(60, 60);
     const radius = 36.0;
 
-    void ring(double startedAt) {
-      final t = (ms - startedAt) / _ripple;
-      if (t <= 0 || t >= _ripples) return;
+    void ring(int startedAt) {
+      final t = (ms - startedAt) / statusRipple.inMilliseconds;
+      if (t <= 0 || t >= statusRipples) return;
       final p = Curves.easeOut.transform(t % 1);
       canvas.drawCircle(
         centre,

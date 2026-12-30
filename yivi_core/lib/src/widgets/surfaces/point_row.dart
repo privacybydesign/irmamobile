@@ -61,9 +61,10 @@ class PointRow extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: palette
-                        .body(tablet ? 16 : 15, weight: FontWeight.w700)
-                        .copyWith(color: palette.heading),
+                    style: palette.body(
+                      tablet ? 16 : 15,
+                      weight: FontWeight.w700,
+                    ),
                   ),
                   Text(
                     text,

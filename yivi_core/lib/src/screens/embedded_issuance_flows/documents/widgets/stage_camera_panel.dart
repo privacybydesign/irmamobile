@@ -76,11 +76,7 @@ class StagePanel {
   final double cover;
 
   /// From the panel's own space (its middle at the origin) to the page.
-  Matrix4 get transform => Matrix4.identity()
-    ..translateByDouble(middle.dx, middle.dy, 0, 1)
-    ..multiply(
-      Matrix4(ex.dx, ex.dy, 0, 0, ey.dx, ey.dy, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1),
-    );
+  Matrix4 get transform => slantedPlane(middle, ex, ey);
 }
 
 /// Paints a [StagePanel]: [front] the parts that lie over the real
@@ -104,19 +100,14 @@ class StagePanelPainter extends CustomPainter {
     final shape = RRect.fromRectAndRadius(box, Radius.circular(p.radius));
     canvas.save();
     canvas.transform(p.transform.storage);
-    if (p.opacity < 1) {
-      canvas.saveLayer(
-        box,
-        Paint()..color = Color.fromRGBO(0, 0, 0, p.opacity),
-      );
-    }
-    canvas.clipRRect(shape);
-    if (front) {
-      _paintFront(canvas, p, box);
-    } else {
-      _paintBack(canvas, p, box);
-    }
-    if (p.opacity < 1) canvas.restore();
+    paintFaded(canvas, box, p.opacity, () {
+      canvas.clipRRect(shape);
+      if (front) {
+        _paintFront(canvas, p, box);
+      } else {
+        _paintBack(canvas, p, box);
+      }
+    });
     canvas.restore();
   }
 
@@ -134,14 +125,12 @@ class StagePanelPainter extends CustomPainter {
     canvas.translate(p.previewAt.dx, p.previewAt.dy);
     canvas.scale(p.previewScale);
     canvas.translate(-p.face.size.width / 2, -p.face.size.height / 2);
-    if (p.preview < 1) {
-      canvas.saveLayer(
-        Offset.zero & p.face.size,
-        Paint()..color = Color.fromRGBO(0, 0, 0, p.preview),
-      );
-    }
-    DocumentFaces.paint(canvas, p.face);
-    if (p.preview < 1) canvas.restore();
+    paintFaded(
+      canvas,
+      Offset.zero & p.face.size,
+      p.preview,
+      () => DocumentFaces.paint(canvas, p.face),
+    );
     canvas.restore();
   }
 

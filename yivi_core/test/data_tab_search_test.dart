@@ -11,7 +11,6 @@ import "package:yivi_core/src/screens/data/card_transition/card_transition.dart"
 import "package:yivi_core/src/screens/data/card_transition/card_transition_layer.dart";
 import "package:yivi_core/src/screens/data/credential_detail/credential_detail_screen.dart";
 import "package:yivi_core/src/screens/data/data_tab.dart";
-import "package:yivi_core/src/widgets/credential_card/attribute_groups/attribute_group.dart";
 import "package:yivi_core/src/widgets/credential_card/card_art/credential_card_art.dart";
 
 import "helpers/credential_factory.dart";
@@ -626,7 +625,7 @@ void main() {
     testWidgets("opens on the found field, lit in place: no chip names it", (
       tester,
     ) async {
-      await open(tester, found: claimPathKey(["Field 17"]));
+      await open(tester, found: Attribute.pathKey(["Field 17"]));
 
       expect(find.byKey(const Key("credential_detail_found")), findsNothing);
       expect(find.textContaining("Found: Field 17"), findsNothing);
@@ -651,7 +650,7 @@ void main() {
         home: host.build(),
       );
       await settle(tester);
-      host.open("long", found: claimPathKey(["Field 17"]));
+      host.open("long", found: Attribute.pathKey(["Field 17"]));
       await tester.pump();
       final transition = host.current!;
       // How far the details have scrolled (0 before they are built).

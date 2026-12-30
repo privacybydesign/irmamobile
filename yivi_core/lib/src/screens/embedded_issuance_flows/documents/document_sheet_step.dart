@@ -130,7 +130,7 @@ class _DocumentSheetStepState extends ConsumerState<DocumentSheetStep>
     _stageSwipe = null;
     if (stage != null) {
       // As the pages: back when flung right, or let go past half.
-      if (velocity > 500 || (velocity >= -100 && stage > 0.5)) _back();
+      if (BackSwipe.goesBack(velocity, farEnough: stage > 0.5)) _back();
       return;
     }
     _swiping?.dragEnd(velocity);
@@ -274,7 +274,10 @@ class _SheetScreenRoute<T> extends PageRoute<T> {
   /// As the sheet's own pages: back when flung right, or let go past half.
   void dragEnd(double velocity) {
     final controller = this.controller!;
-    final back = velocity > 500 || (velocity >= -100 && controller.value < 0.5);
+    final back = BackSwipe.goesBack(
+      velocity,
+      farEnough: controller.value < 0.5,
+    );
     if (back) {
       navigator?.pop();
     } else {

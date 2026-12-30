@@ -327,10 +327,7 @@ class CardTransition extends ChangeNotifier {
     if (_follows) {
       final card = cardKey.currentContext.laidOutBox;
       if (card != null) {
-        _detailsCard = MatrixUtils.transformRect(
-          card.getTransformTo(null),
-          Offset.zero & card.size,
-        );
+        _detailsCard = card.drawnOnScreen;
       }
     }
     return _detailsCard;
@@ -465,10 +462,7 @@ class CardTransition extends ChangeNotifier {
       _detailsCard =
           _cardOnScreen(scrolled) ?? snapshot.target.translate(0, -scrolled);
     } else if (_phase == TransitionPhase.open) {
-      _detailsCard = MatrixUtils.transformRect(
-        card!.getTransformTo(null),
-        Offset.zero & card.size,
-      );
+      _detailsCard = card!.drawnOnScreen;
       scroll = Scrollable.maybeOf(cardKey.currentContext!)?.position;
       if (scroll != null && scroll.hasPixels) {
         scrolled = scroll.pixels - scroll.minScrollExtent;

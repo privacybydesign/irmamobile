@@ -128,9 +128,6 @@ class NfcReadingScreen extends ConsumerStatefulWidget {
 /// The error pictures' size in the stage's picture area.
 const _errorPictureSize = 240.0;
 
-/// The stages this page shows itself.
-enum _NfcStage { waiting, reading, reconnecting, done, nfcOff }
-
 class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
     with WidgetsBindingObserver {
   // Android polls for the tag and starts a new read by itself, also after a
@@ -336,7 +333,7 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
         (onStage != NfcChipState.cancelled || !_listensAtOnce)) {
       return const SizedBox.shrink();
     }
-    if (_stageFor(readingState) == _NfcStage.nfcOff ||
+    if (readingState is DocumentReaderNfcUnavailable ||
         (readingState is DocumentReaderFailed && _nfcSwitchedOff)) {
       return _buildNfcOff(context);
     }
@@ -367,31 +364,6 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
     // Cancelled, or still cancelling.
     return _buildError(context, uiState, null);
   }
-
-  _NfcStage? _stageFor(DocumentReaderState state) => switch (state) {
-    DocumentReaderNfcUnavailable() => _NfcStage.nfcOff,
-    // Connecting is the wait for the tag, so the phone has not touched the
-    // document yet.
-    DocumentReaderPending() || DocumentReaderConnecting() => _NfcStage.waiting,
-    DocumentReaderAuthenticating() ||
-    DocumentReaderReadingCardAccess() ||
-    DocumentReaderReadingCOM() ||
-    DocumentReaderReadingDataGroup() ||
-    DocumentReaderReadingSOD() ||
-    DocumentReaderActiveAuthentication() => _NfcStage.reading,
-    DocumentReaderSuccess() => _NfcStage.done,
-    // Without a session (ended, or iOS still keeping NFC) no sheet shows
-    // this; a new one asks the same as the first.
-    DocumentReaderReconnecting(waitingForNfc: true) ||
-    DocumentReaderSessionEnded() => _NfcStage.waiting,
-    DocumentReaderReconnecting(:final previousState) => switch (_stageFor(
-      previousState,
-    )) {
-      _NfcStage.waiting => _NfcStage.waiting,
-      _ => _NfcStage.reconnecting,
-    },
-    _ => null,
-  };
 
   /// NFC is off: a way to the settings on Android.
   Widget _buildNfcOff(BuildContext context) {
@@ -432,7 +404,7 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
                 TranslatedText(
                   "face_verification.preparing",
                   textAlign: .center,
-                  style: palette.lead.copyWith(color: palette.heading),
+                  style: palette.lead,
                 ),
               ],
             ),
@@ -488,7 +460,7 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
   }
 
   String _getTipKeyForState(DocumentReaderState state) {
-    // The states with a stage of their own (see [_stageFor]) never get here.
+    // The states with a stage of their own (see [nfcChipStateOf]) never get here.
     return switch (state) {
       DocumentReaderFailed(:final error) => _readingErrorToHintKey(error),
       DocumentReaderCancelling() => _k("cancelled_by_user"),
@@ -498,7 +470,7 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
   }
 
   String _getTranslationKeyForState(DocumentReaderState state) {
-    // The states with a stage of their own (see [_stageFor]) never get here.
+    // The states with a stage of their own (see [nfcChipStateOf]) never get here.
     return switch (state) {
       DocumentReaderCancelled() => _k("cancelled"),
       DocumentReaderCancelling() => _k("cancelled_by_user"),
@@ -513,15 +485,21 @@ class NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
   IosNfcMessageMapper _createStageNfcMessageMapper() {
     const keys = "document_flow.stage.sheet";
 
-    return (state) => switch (_stageFor(state)) {
-      _NfcStage.waiting => context.tr("$keys.waiting"),
-      _NfcStage.reading => context.tr("$keys.reading", {
+    return (state) => switch (nfcChipStateOf(const IssuanceIdle(), state)) {
+      // Connecting is the wait for the tag, so the phone has not touched the
+      // document yet. Without a session (ended, or iOS still keeping NFC) no
+      // sheet shows this; a new one asks the same as the first.
+      NfcChipState.waiting ||
+      NfcChipState.listening ||
+      NfcChipState.waitingForNfc ||
+      NfcChipState.sessionEnded => context.tr("$keys.waiting"),
+      NfcChipState.reading => context.tr("$keys.reading", {
         "percent": "${(progressForState(state) * 100).round()}",
       }),
-      _NfcStage.reconnecting => context.tr(nfcRepositionKey, {
+      NfcChipState.reconnecting => context.tr(nfcRepositionKey, {
         "document": _documentName(context),
       }),
-      _NfcStage.done => context.tr("$keys.done"),
+      NfcChipState.done => context.tr("$keys.done"),
       _ => context.tr(_getTranslationKeyForState(state)),
     };
   }

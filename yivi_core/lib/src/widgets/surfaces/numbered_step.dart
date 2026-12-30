@@ -50,7 +50,7 @@ class NumberedStep extends StatelessWidget {
             child: DefaultTextStyle.merge(
               style: palette.paragraph.copyWith(
                 height: _line / 15,
-                color: palette.heading,
+                color: palette.text,
               ),
               child: child,
             ),

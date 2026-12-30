@@ -3,6 +3,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../models/credential.dart";
 import "../../search/credential_field_search.dart";
+import "../../search/text_fold.dart";
 import "../../theme/yivi_motion.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
@@ -82,7 +83,7 @@ class CardAttributeList extends StatelessWidget {
   final String? keptLabel;
   final AgeDisplay ageDisplay;
 
-  /// Claim paths (see [claimPathKey]) whose value does not match what is
+  /// Claim paths (see [Attribute.pathKey]) whose value does not match what is
   /// needed: they are shown in the error colour.
   final Set<String> mismatched;
 

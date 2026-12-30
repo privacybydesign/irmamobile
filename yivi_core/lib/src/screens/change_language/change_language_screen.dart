@@ -20,17 +20,7 @@ class ChangeLanguageScreen extends StatelessWidget {
         key: const Key("change_language_column"),
         title: context.tr("settings.language"),
         physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          PreferredLocaleBuilder(
-            builder: (context, preferredLocale) => Column(
-              children: [
-                UseSystemLanguageToggle(),
-                const SizedBox(height: YiviSpace.x16),
-                if (preferredLocale != null) ChangeLanguageRadio(),
-              ],
-            ),
-          ),
-        ],
+        children: [const _LanguageChoice()],
       );
     }
     return Scaffold(
@@ -42,19 +32,25 @@ class ChangeLanguageScreen extends StatelessWidget {
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(YiviSpace.pageSide),
-          child: SafeArea(
-            child: PreferredLocaleBuilder(
-              builder: (context, preferredLocale) => Column(
-                children: [
-                  UseSystemLanguageToggle(),
-                  const SizedBox(height: YiviSpace.x16),
-                  if (preferredLocale != null) ChangeLanguageRadio(),
-                ],
-              ),
-            ),
-          ),
+          child: SafeArea(child: const _LanguageChoice()),
         ),
       ),
     );
   }
+}
+
+/// The phone's language, or one of the app's own.
+class _LanguageChoice extends StatelessWidget {
+  const _LanguageChoice();
+
+  @override
+  Widget build(BuildContext context) => PreferredLocaleBuilder(
+    builder: (context, preferredLocale) => Column(
+      children: [
+        UseSystemLanguageToggle(),
+        const SizedBox(height: YiviSpace.x16),
+        if (preferredLocale != null) ChangeLanguageRadio(),
+      ],
+    ),
+  );
 }

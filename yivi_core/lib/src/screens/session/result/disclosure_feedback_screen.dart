@@ -402,6 +402,15 @@ class _CheckPop extends StatelessWidget {
   }
 }
 
+/// The place of card [i] as drawn.
+({double dx, double dy, double turn}) _drawnPlace(
+  List<(double, double, double)> places,
+  int i,
+) {
+  final (dx, dy, turn) = places[i];
+  return (dx: dx, dy: dy, turn: turn);
+}
+
 /// Where card [i] of [count] goes in a pile drawn for three ([three]: the
 /// front card, the second, the third, each as right, down and turn in
 /// degrees). Up to three, as drawn. More fit in the same room: from the
@@ -412,10 +421,7 @@ class _CheckPop extends StatelessWidget {
   int i,
   int count,
 ) {
-  if (count <= 3) {
-    final (dx, dy, turn) = three[i];
-    return (dx: dx, dy: dy, turn: turn);
-  }
+  if (count <= 3) return _drawnPlace(three, i);
   final (lastX, lastY, lastTurn) = three[2];
   final f = i / (count - 1);
   final turn = i == 0
@@ -435,14 +441,7 @@ class _CheckPop extends StatelessWidget {
   int i,
   int count,
 ) {
-  if (count <= 3) {
-    final (dx, dy, turn) = three[i];
-    return (dx: dx, dy: dy, turn: turn);
-  }
-  if (i == 0) {
-    final (dx, dy, turn) = three[0];
-    return (dx: dx, dy: dy, turn: turn);
-  }
+  if (count <= 3 || i == 0) return _drawnPlace(three, i);
   final step = math.min(5.5, 30 / (count - 1));
   final (_, _, second) = three[1];
   final (_, _, third) = three[2];
@@ -1093,11 +1092,8 @@ class _NextBox extends StatelessWidget {
               ),
             ),
           ),
-          Text(head, style: palette.titleSmall.copyWith(color: palette.text)),
-          Text(
-            text,
-            style: palette.paragraphSnug.copyWith(color: palette.heading),
-          ),
+          Text(head, style: palette.titleSmall),
+          Text(text, style: palette.paragraphSnug),
         ],
       ),
     );

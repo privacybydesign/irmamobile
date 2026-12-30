@@ -5,6 +5,8 @@ import "package:material_ui/material_ui.dart";
 import "../../../../theme/yivi_palette.dart";
 import "../../../../theme/yivi_space.dart";
 import "../../../../util/adaptive_layout.dart";
+import "../../../../widgets/bars/action_bar.dart";
+import "../../../../widgets/layout/holds_room.dart";
 import "../../../../widgets/sheet/sheet_actions.dart";
 import "../../../../widgets/sheet/sheet_layout.dart";
 import "../../../../widgets/text/translated_text.dart";
@@ -177,21 +179,13 @@ class _ActionBar extends StatelessWidget {
     if (actions.isNotEmpty) {
       return layout([for (final action in actions) _button(action)]);
     }
-    return Visibility(
-      visible: false,
-      maintainSize: true,
-      maintainAnimation: true,
-      maintainState: true,
-      child: layout([_button(null)]),
-    );
+    return HoldsRoom(child: layout([_button(null)]));
   }
 
   DocumentFlowButton _button(DocumentFlowButton? action) {
     final style = action?.style ?? DocumentFlowButtonStyle.secondary;
     return DocumentFlowButton(
-      key: style == .primary
-          ? DocumentFlowButton.primaryKey
-          : DocumentFlowButton.secondaryKey,
+      key: style == .primary ? ActionBar.primaryKey : ActionBar.secondaryKey,
       labelKey: action?.labelKey ?? "document_flow.cancel",
       onPressed: action?.onPressed,
       style: style,

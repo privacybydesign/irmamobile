@@ -5,6 +5,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../providers/preferences_provider.dart";
 import "../../util/i18n.dart";
+import "../../widgets/bars/action_bar.dart";
 import "../../widgets/buttons/pill_buttons.dart";
 import "../../widgets/feedback/dialog.dart";
 import "../../widgets/text/translated_text.dart";
@@ -78,7 +79,7 @@ class _TermsChangedDialog extends ConsumerWidget {
       actions: [
         // The keys of the bottom bar this dialog used to have.
         PrimaryPillButton(
-          key: const Key("bottom_bar_primary"),
+          key: ActionBar.primaryKey,
           label: context.tr("new_terms_and_conditions.accept"),
           size: PillSize.regular,
           onPressed: () async {
@@ -87,7 +88,7 @@ class _TermsChangedDialog extends ConsumerWidget {
           },
         ),
         PillButton(
-          key: const Key("bottom_bar_secondary"),
+          key: ActionBar.secondaryKey,
           label: context.tr("new_terms_and_conditions.dismiss"),
           style: PillStyle.text,
           size: PillSize.regular,

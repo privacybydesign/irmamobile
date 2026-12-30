@@ -7,6 +7,7 @@ import "../../util/i18n.dart";
 import "../../widgets/bars/app_bar.dart";
 import "../../widgets/feedback/app_toast.dart";
 import "../../widgets/feedback/dialog.dart";
+import "../../widgets/layout/own_heroes.dart";
 import "../error/session_error_screen.dart";
 import "../pin/pin_entry.dart";
 import "../pin/yivi_pin_screen.dart";
@@ -27,17 +28,6 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
   /// none of their own: the screen goes).
   List<Page<void>> _pages = const [];
 
-  /// One for as long as the screen is there, as enrollment's: made anew on
-  /// every build, a rebuild between a page coming in and the frame after it
-  /// would drop the flight.
-  final _heroes = MaterialApp.createMaterialHeroController();
-
-  @override
-  void dispose() {
-    _heroes.dispose();
-    super.dispose();
-  }
-
   ChangePinFlow get _flow => ref.read(changePinFlowProvider.notifier);
 
   /// Back to Settings: popped, so the screen slides out as any pushed page
@@ -56,33 +46,9 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
         child: _EnterOldPin(step: enter, onBack: _leave),
       ),
     ],
-    // The new PIN, then the same again, on one page: the chosen PIN moves
-    // up, grey, and is entered again under it.
-    ChooseNewPin(:final round, :final previous) => [
-      MaterialPage(
-        key: ValueKey("new#$round"),
-        child: _NewPin(
-          chosen: null,
-          previous: previous,
-          onBack: _leave,
-          onChosen: _flow.choose,
-          onMismatch: _flow.mismatch,
-          onConfirmed: _confirm,
-        ),
-      ),
-    ],
+    final ChooseNewPin choose => [_newPin(choose, null, onBack: _leave)],
     ConfirmNewPin(:final chosen, :final choose) => [
-      MaterialPage(
-        key: ValueKey("new#${choose.round}"),
-        child: _NewPin(
-          chosen: chosen,
-          previous: choose.previous,
-          onBack: _flow.backToChoose,
-          onChosen: _flow.choose,
-          onMismatch: _flow.mismatch,
-          onConfirmed: _confirm,
-        ),
-      ),
+      _newPin(choose, chosen, onBack: _flow.backToChoose),
     ],
     ChangePinFailed(:final error, :final back) => [
       ...?_pagesOf(back),
@@ -93,6 +59,24 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
     ],
     ChangePinBlocked() || ChangePinDone() => null,
   };
+
+  /// The new PIN, then the same again ([chosen] set), on one page: the
+  /// chosen PIN moves up, grey, and is entered again under it.
+  Page<void> _newPin(
+    ChooseNewPin choose,
+    String? chosen, {
+    required VoidCallback onBack,
+  }) => MaterialPage(
+    key: ValueKey("new#${choose.round}"),
+    child: _NewPin(
+      chosen: chosen,
+      previous: choose.previous,
+      onBack: onBack,
+      onChosen: _flow.choose,
+      onMismatch: _flow.mismatch,
+      onConfirmed: _confirm,
+    ),
+  );
 
   Future<void> _confirm(String pin) async {
     final confirmed = await showConfirmDialog(
@@ -132,8 +116,7 @@ class _ChangePinScreenState extends ConsumerState<ChangePinScreen> {
     final pages = _pagesOf(ref.watch(changePinFlowProvider));
     if (pages != null) _pages = pages;
 
-    return HeroControllerScope(
-      controller: _heroes,
+    return OwnHeroes(
       // Not clipped: while this screen is pushed or popped, its bar's back
       // button and title stay where they are on the screen, outside the
       // page as it slides (see RouteFixedBar).

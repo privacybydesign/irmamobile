@@ -9,15 +9,14 @@ import "../../../providers/pane_selection_provider.dart";
 import "../../../providers/wallet_cards_provider.dart";
 import "../../../routing/navigation.dart";
 import "../../../theme/yivi_palette.dart";
-import "../../../theme/yivi_space.dart";
 import "../../../util/adaptive_layout.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/credential_card/card_pile.dart";
-import "../../../widgets/surfaces/corner_badge.dart";
+import "../../../widgets/surfaces/party_list_row.dart";
 import "../../../widgets/surfaces/party_row.dart";
-import "../../../widgets/surfaces/row_highlight.dart";
 import "../activity_entry.dart";
 import "activity_detail_parts.dart";
+import "activity_kind_badge.dart";
 
 /// One log entry as a row, on the Activity tab and on a card's details: the
 /// other party's logo with what happened on its corner (a small badge, the
@@ -71,13 +70,6 @@ class ActivityCard extends ConsumerWidget {
 
   /// The deleted cards at the start of their row.
   static const double deletedCardWidth = 40;
-
-  /// Between the logo and the text on the Activity tab.
-  static const double _tabLeadGap = 14;
-
-  /// Where the divider starts: under the text.
-  static double dividerIndent({required bool onCard}) =>
-      YiviSpace.x16 + logoSize + (onCard ? PartyRow.gap : _tabLeadGap);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -151,47 +143,21 @@ class ActivityCard extends ConsumerWidget {
       onTap: onTap,
       child: Material(
         color: selected ? palette.pickedFill : Colors.transparent,
-        child: RowPress(
+        // The same on the Activity tab and on a card's details: the time
+        // beside the name, a chevron at the row's middle.
+        child: PartyListRow(
           onTap: onTap,
-          // The lines next to the row give way while it is lit.
-          onHighlightChanged: RowHighlight.of(context),
-          child: Stack(
-            children: [
-              // The same on the Activity tab and on a card's details: the
-              // time beside the name, a chevron at the row's middle.
-              PartyRow(
-                // Not in a tablet's list column, held beside the entry.
-                chevron: onCard || !isTabletWindow(context),
-                time: timestamp,
-                // On the tab 76 high; on a tablet, with more room, 88.
-                verticalPadding: onCard
-                    ? YiviSpace.x12
-                    : isTabletWindow(context)
-                    ? 24
-                    : 18,
-                leadGap: onCard ? PartyRow.gap : _tabLeadGap,
-                lineGap: onCard ? YiviSpace.x2 : 5,
-                // Deleted cards are the row's subject, no party was
-                // involved: they stand where the logo would.
-                lead: ExcludeSemantics(
-                  child: deleted
-                      ? _DeletedLead(entry: entry)
-                      : _LogoLead(entry: entry),
-                ),
-                title: deleted ? cardsText : entry.party.name,
-                second: line,
-              ),
-              if (divider)
-                PositionedDirectional(
-                  start: dividerIndent(onCard: onCard),
-                  end: 0,
-                  bottom: 0,
-                  child: RowLine.below(
-                    child: Divider(height: 1, color: palette.divider),
-                  ),
-                ),
-            ],
-          ),
+          roomy: !onCard,
+          // Not in a tablet's list column, held beside the entry.
+          chevron: onCard || !isTabletWindow(context),
+          divider: divider,
+          time: timestamp,
+          // Deleted cards are the row's subject, no party was involved:
+          // they stand where the logo would.
+          lead: deleted ? _DeletedLead(entry: entry) : _LogoLead(entry: entry),
+          leadWidth: logoSize,
+          title: deleted ? cardsText : entry.party.name,
+          second: line,
         ),
       ),
     );
@@ -218,14 +184,7 @@ class _LogoLead extends StatelessWidget {
           PositionedDirectional(
             end: -3,
             bottom: -3,
-            child: CornerBadge(
-              icon: kind.icon,
-              fill: kind.badge(YiviPalette.of(context)),
-              size: 20,
-              iconSize: 12,
-              ring: palette.surface,
-              ringWidth: 2,
-            ),
+            child: ActivityKindBadge(kind, ring: palette.surface, ringWidth: 2),
           ),
         ],
       ),
@@ -266,14 +225,7 @@ class _DeletedLead extends StatelessWidget {
           PositionedDirectional(
             end: -3,
             bottom: -3,
-            child: CornerBadge(
-              icon: kind.icon,
-              fill: kind.badge(palette),
-              size: 20,
-              iconSize: 12,
-              ring: palette.surface,
-              ringWidth: 2,
-            ),
+            child: ActivityKindBadge(kind, ring: palette.surface, ringWidth: 2),
           ),
         ],
       ),

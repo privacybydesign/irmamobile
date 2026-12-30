@@ -14,7 +14,7 @@ import "support/onboarding_v2_harness.dart";
 
 /// A camera that shows a grey box; the test reads codes into it and says
 /// whether it has a torch.
-class _FakeCamera implements QrScannerFactory {
+class _FakeCamera {
   void Function(String code)? read;
   ScannerTorch? torch;
   int toggles = 0;
@@ -22,7 +22,6 @@ class _FakeCamera implements QrScannerFactory {
   /// The camera does not start: the backend shows our message instead.
   bool fails = false;
 
-  @override
   Widget build({
     required void Function(String code) onCodeFound,
     required ScannerTorch torch,
@@ -110,7 +109,7 @@ void main() {
         tester,
         repo: repo,
         overrides: [
-          qrScannerFactoryProvider.overrideWithValue(camera),
+          qrScannerFactoryProvider.overrideWithValue(camera.build),
           cameraPermissionProvider.overrideWithValue(permission),
         ],
         home: LegacyMaterialBridge(

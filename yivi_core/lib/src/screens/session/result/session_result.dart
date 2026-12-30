@@ -95,7 +95,7 @@ class SessionResult extends StatelessWidget {
               text,
               key: textKey,
               textAlign: columns ? TextAlign.start : TextAlign.center,
-              style: palette.lead.copyWith(color: palette.text),
+              style: palette.lead,
             ),
           ),
           if (below != null) ...[const SizedBox(height: YiviSpace.x16), below],
@@ -108,23 +108,18 @@ class SessionResult extends StatelessWidget {
 
     final Widget screen;
     if (columns) {
-      screen = SessionScaffold(
+      screen = SessionScaffold.split(
         onDismiss: onClose,
         leading: leading,
-        wide: true,
-        scrollsUnderBars: true,
-        cornerClose: true,
-        body: SidewaysLayout(
-          panel: SessionPanel(
-            key: const Key("result_panel"),
-            top: Center(child: hero),
-            action: action,
-            fitTop: true,
-          ),
-          content: SessionPanelContent(
-            scrollKey: const Key("result_scroll"),
-            children: [shown],
-          ),
+        panel: SessionPanel(
+          key: const Key("result_panel"),
+          top: Center(child: hero),
+          action: action,
+          fitTop: true,
+        ),
+        content: SessionPanelContent(
+          scrollKey: const Key("result_scroll"),
+          children: [shown],
         ),
       );
     } else if (column) {

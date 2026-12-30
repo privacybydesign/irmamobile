@@ -2,11 +2,13 @@ import "package:collection/collection.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../../models/credential.dart";
 import "../../../models/credential_store.dart";
 import "../../../models/session_state.dart";
 import "../../../providers/disclosure_selection_provider.dart";
 import "../../../providers/last_shared_provider.dart";
 import "../../../providers/wallet_cards_provider.dart";
+import "../../../theme/yivi_edges.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/after_frame.dart";
@@ -253,9 +255,7 @@ class _ChoiceCard extends ConsumerWidget {
           margin: EdgeInsets.only(left: n == 0 ? 0 : 16),
           decoration: n == 0
               ? null
-              : BoxDecoration(
-                  border: Border(top: BorderSide(color: palette.divider)),
-                ),
+              : BoxDecoration(border: YiviEdges.topLine(palette)),
           // The list's rows keep their own room below: 4 less than under
           // a link row.
           padding: EdgeInsets.fromLTRB(
@@ -272,16 +272,10 @@ class _ChoiceCard extends ConsumerWidget {
                 SharedCardBlock(
                   card: card,
                   children: [
-                    CardHead(
-                      art: FlightSpot.maybe(
-                        spots.firstOf(SpotPage.change, card.hash, drawn),
-                        CredentialCardArt(
-                          credential: sharedCardFor(card, wallet),
-                          width: CardHead.artWidth,
-                        ),
-                      ),
-                      name: card.name,
-                      issuer: card.issuer.name,
+                    CardHead.of(
+                      card,
+                      wallet: wallet,
+                      spot: spots.firstOf(SpotPage.change, card.hash, drawn),
                     ),
                     const SizedBox(height: YiviSpace.x2),
                     DisclosureValueList(
@@ -332,9 +326,7 @@ class _ChoiceCard extends ConsumerWidget {
       children.add(
         link == ChangeLink.pickCombination
             ? DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border(top: BorderSide(color: palette.divider)),
-                ),
+                decoration: BoxDecoration(border: YiviEdges.topLine(palette)),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: YiviSpace.x16,
@@ -351,9 +343,7 @@ class _ChoiceCard extends ConsumerWidget {
     if (onStop case final stop?) {
       children.add(
         DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: palette.divider)),
-          ),
+          decoration: BoxDecoration(border: YiviEdges.topLine(palette)),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
             child: ChangeLinkRow(
@@ -417,14 +407,11 @@ class _OptionalCard extends ConsumerWidget {
               "count": countWord(context, choice.options.length),
             }),
           )
-        : [for (final s in option.slots) slotName(s)].join(" + ");
+        : slotNames(option.slots);
     final sub = !owned
         ? t("share.overview.not_in_app")
         : several
-        ? [
-            for (final o in choice.options)
-              [for (final s in o.slots) slotName(s)].join(" + "),
-          ].join(" · ")
+        ? optionNames(choice.options)
         : slotIssuer(option.slots.first)?.name ?? "";
     final link = item.link;
     return SurfaceCard(
@@ -547,6 +534,24 @@ class CardHead extends StatelessWidget {
     required this.issuer,
     this.muted = false,
   });
+
+  /// The head of [card], drawn as it is in the [wallet]; its picture is the
+  /// place at [spot], if any, that it flies from and to.
+  CardHead.of(
+    SelectableCredentialInstance card, {
+    super.key,
+    required List<Credential> wallet,
+    GlobalKey? spot,
+  }) : art = FlightSpot.maybe(
+         spot,
+         CredentialCardArt(
+           credential: sharedCardFor(card, wallet),
+           width: artWidth,
+         ),
+       ),
+       name = card.name,
+       issuer = card.issuer.name,
+       muted = false;
 
   @override
   Widget build(BuildContext context) {

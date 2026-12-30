@@ -16,6 +16,7 @@ import "../../widgets/feedback/app_toast.dart";
 import "../../widgets/feedback/spinner.dart";
 import "../../widgets/layout/tab_layout.dart";
 import "../../widgets/layout/two_pane.dart";
+import "../../widgets/surfaces/band.dart";
 import "../../widgets/surfaces/row_highlight.dart";
 import "../../widgets/text/translated_text.dart";
 import "../add_data/add_data_sheet.dart";
@@ -72,29 +73,16 @@ class _NotificationsTabState extends ConsumerState<NotificationsTab> {
   /// still offers it; else a toast says so.
   Future<void> _addAgain(String credentialTypeId) async {
     final toast = appToastFor(context, overTabBar: true);
-    // Listened to while waiting, so the store stays loaded until it is there.
-    final subscription = ref.listenManual(
-      groupedCredentialStoreProvider,
-      (_, _) {},
+    final item = await loadStoreItem(
+      ProviderScope.containerOf(context, listen: false),
+      credentialTypeId,
     );
-    List<CredentialStoreCategory> store = const [];
-    try {
-      store = await ref.read(groupedCredentialStoreProvider.future);
-    } catch (_) {
-      // Without the store there is nothing to add it from.
-    } finally {
-      subscription.close();
-    }
     if (!mounted) return;
-    final descriptor = store
-        .expand((group) => group.items)
-        .map((item) => item.credential)
-        .firstWhereOrNull((c) => c.credentialId == credentialTypeId);
-    if (descriptor == null) {
+    if (item == null) {
       toast(context.tr("notifications.card_gone"));
       return;
     }
-    showAddDataSheet(context, addNew: descriptor, flyToDataTab: false);
+    showAddDataSheet(context, addNew: item.credential, flyToDataTab: false);
   }
 
   /// The card the detail pane shows: the picked one, or that of the newest
@@ -152,39 +140,20 @@ class _NotificationsTabState extends ConsumerState<NotificationsTab> {
   List<Widget> _sections(List<Notification> notifications, String? openId) {
     final palette = YiviPalette.of(context);
     bool isNew(Notification n) => !n.read || _readHere.contains(n.id);
-    final bandEdge = palette.isDark
-        ? BorderSide.none
-        : BorderSide(color: palette.divider);
     return [
       for (final (titleKey, rows) in [
         ("notifications.new", notifications.where(isNew).toList()),
         ("notifications.earlier", notifications.whereNot(isNew).toList()),
       ])
         if (rows.isNotEmpty) ...[
-          Padding(
+          BandHeader(
+            context.tr(titleKey),
             // On a tablet, with more room, 32 above.
-            padding: EdgeInsets.fromLTRB(
-              YiviSpace.x16,
-              isTabletWindow(context) ? YiviSpace.x32 : YiviSpace.x16,
-              YiviSpace.x16,
-              10,
-            ),
-            child: Semantics(
-              header: true,
-              container: true,
-              child: TranslatedText(
-                titleKey,
-                maxLines: 1,
-                style: palette.display(18).copyWith(height: 24 / 18),
-              ),
-            ),
+            top: isTabletWindow(context) ? YiviSpace.x32 : YiviSpace.x16,
           ),
           RowHighlightGroup(
             child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: palette.surface,
-                border: Border(top: bandEdge, bottom: bandEdge),
-              ),
+              decoration: bandDecoration(palette),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

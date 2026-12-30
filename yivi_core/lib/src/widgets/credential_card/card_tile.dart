@@ -70,9 +70,7 @@ class CardTile extends StatelessWidget {
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: palette
-                            .display(15)
-                            .copyWith(color: palette.text),
+                        style: palette.display(15),
                       ),
                       Text(
                         subtitle,

@@ -1,5 +1,6 @@
 import "../../../models/session.dart";
 import "../../../models/session_state.dart";
+import "disclosure_plan_view.dart" show hostOf;
 
 /// What a session shows now. The session screen switches on it and draws
 /// each in its own frame.
@@ -71,6 +72,9 @@ final class SessionAuthCode extends SessionView {
   @override
   final SessionState state;
   final String url;
+
+  /// The website as the user is told: its address, else who issues.
+  String get host => hostOf(url) ?? state.requestor.name;
 }
 
 /// The session failed after the last transaction code was wrong.

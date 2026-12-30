@@ -5,6 +5,7 @@ import "../../theme/yivi_space.dart";
 import "../../util/adaptive_layout.dart";
 import "../../util/i18n.dart";
 import "../../widgets/buttons/pill_buttons.dart";
+import "../../widgets/layout/holds_room.dart";
 import "../../widgets/sheet/sheet.dart";
 import "../../widgets/sheet/sheet_actions.dart";
 import "../../widgets/sheet/sheet_heading.dart";
@@ -100,7 +101,7 @@ class _EmptyDataGuideState extends State<_EmptyDataGuide> {
     ListRow row(_Answer answer, IconData icon, String title, String sub) =>
         ListRow(
           key: ghost ? null : Key("empty_guide_${answer.name}"),
-          leading: Icon(icon, color: palette.heading),
+          leading: Icon(icon, color: palette.text),
           title: context.tr("data_tab.start.guide.$title"),
           subtitle: context.tr("data_tab.start.guide.$sub"),
           titleWeight: FontWeight.w600,
@@ -205,15 +206,7 @@ class _EmptyDataGuideState extends State<_EmptyDataGuide> {
         for (final a in _Answer.values) _answer(context, a, ghost: true),
       ])
         ExcludeSemantics(
-          child: IgnorePointer(
-            child: Visibility(
-              visible: false,
-              maintainSize: true,
-              maintainAnimation: true,
-              maintainState: true,
-              child: ghost,
-            ),
-          ),
+          child: IgnorePointer(child: HoldsRoom(child: ghost)),
         ),
       child,
     ],
@@ -229,11 +222,7 @@ class _EmptyDataGuideState extends State<_EmptyDataGuide> {
       // The answers' button bar, unseen: the same room under the content.
       bottom: useSheetColumns(context)
           ? null
-          : const Visibility(
-              visible: false,
-              maintainSize: true,
-              maintainAnimation: true,
-              maintainState: true,
+          : const HoldsRoom(
               child: SheetActionRow(primaryLabel: " ", onPrimary: null),
             ),
       child: _sameSize(context, _question(context)),

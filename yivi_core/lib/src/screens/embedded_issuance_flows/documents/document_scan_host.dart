@@ -18,6 +18,7 @@ import "../../../util/after_frame.dart";
 import "../../../util/angle.dart";
 import "../../../util/i18n.dart";
 import "../../../util/test_detection.dart";
+import "../../../widgets/bars/action_bar.dart";
 import "../../../widgets/sheet/sheet_actions.dart";
 import "../../../widgets/sheet/sheet_layout.dart";
 import "../../scanner/util/camera_access.dart";
@@ -689,6 +690,10 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     return page == StagePage.faceCover ? 1 : -1;
   }
 
+  /// A place in the scene's units as a place on the page.
+  static Offset _toPage(Offset units) =>
+      units / StageScene.unitsPerPoint - const Offset(0, _overTop);
+
   /// The cover now: the drawn screen carried from its place and slant on
   /// the turned device to the whole sheet. Its picture of the person fades
   /// out in the last part, so what the face service shows next is never
@@ -697,7 +702,6 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     final fk = _faceCover();
     final scene = _scene;
     if (fk < 0 || scene == null) return null;
-    double mx(double a, double b) => a + (b - a) * fk;
     const k = StageScene.unitsPerPoint;
     final p = pose();
     final c = scene.faceScreenAt(p);
@@ -712,16 +716,12 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     final move = _move;
     final u = move?.u ?? 0;
     return StageCover(
-      middle: Offset.lerp(
-        c.middle / k - const Offset(0, _overTop),
-        whole.center,
-        fk,
-      )!,
+      middle: Offset.lerp(_toPage(c.middle), whole.center, fk)!,
       size: Size(
-        mx((scene.deviceWidth - 2 * inset) * s0, whole.width),
-        mx((scene.deviceHeight - 2 * inset) * s0, whole.height),
+        mix((scene.deviceWidth - 2 * inset) * s0, whole.width, fk),
+        mix((scene.deviceHeight - 2 * inset) * s0, whole.height, fk),
       ),
-      radius: mx(scene.screenRadius * s0, 0),
+      radius: mix(scene.screenRadius * s0, 0, fk),
       ex: Offset.lerp(c.ex, const Offset(1, 0), fk)!,
       ey: Offset.lerp(c.ey, const Offset(0, 1), fk)!,
       picture: switch (move?.kind) {
@@ -730,7 +730,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
         _MoveKind.faceBack => seg(u, 0, 300),
         _ => 0,
       },
-      shift: 0.92 * clamp01((90 - p[Pose.pry]) / 76),
+      shift: selfieShift(p),
     );
   }
 
@@ -841,13 +841,11 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
   Rect _endIn(Size size) {
     final measured = _endColumn;
     if (measured != null) return measured;
-    final width = math.min(size.width, sidewaysMaxWidth);
-    final column = (width - sidewaysColumnGap) / 2;
-    final left = (size.width - width) / 2 + column + sidewaysColumnGap;
+    final columns = sidewaysColumnsIn(size.width);
     return Rect.fromLTWH(
-      left,
+      columns.right,
       YiviSpace.x12,
-      column,
+      columns.width,
       size.height - YiviSpace.x12,
     );
   }
@@ -866,7 +864,6 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     final rk = _ringOut();
     final scene = _scene;
     if (rk < 0 || scene == null) return null;
-    double mx(double a, double b) => a + (b - a) * rk;
     const k = StageScene.unitsPerPoint;
     final p = pose();
     final float = _still ? 0.0 : floatAt(_now, p[Pose.flt]);
@@ -885,19 +882,15 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     // side (Start pressed while the loop looks at the device edge-on) the
     // ring does not come out of the edge, but grows in at its place.
     final from = _move?.kind == _MoveKind.ringOut ? _facing(p) : 1.0;
-    final startMiddle = Offset.lerp(
-      rest.middle,
-      c.middle / k - const Offset(0, _overTop),
-      from,
-    )!;
+    final startMiddle = Offset.lerp(rest.middle, _toPage(c.middle), from)!;
     final startDiameter =
         rest.diameter * 0.86 + (d0 - rest.diameter * 0.86) * from;
     return StageRing(
       middle: Offset.lerp(startMiddle, rest.middle, rk)!,
       diameter: startDiameter * math.pow(rest.diameter / startDiameter, rk),
       opacity: 1 - (1 - from) * (1 - clamp01(rk / 0.6)),
-      stroke: mx(3.5, 2.5),
-      fontSize: mx(11, 8.4),
+      stroke: mix(3.5, 2.5, rk),
+      fontSize: mix(11, 8.4, rk),
       progress: clamp01(p[Pose.p]),
       done: ok,
       waves: waves,
@@ -935,7 +928,6 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     final scene = _scene;
     final rest = _panelRest;
     if (pk < 0 || scene == null || rest == null) return null;
-    double mx(double a, double b) => a + (b - a) * pk;
     final p = pose();
     final c = scene.screenAt(p);
     const k = StageScene.unitsPerPoint;
@@ -949,19 +941,15 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     final ms = 1.25 - 0.25 * framed;
     final read = _readAt >= 0;
     return StagePanel(
-      middle: Offset.lerp(
-        c.middle / k - const Offset(0, _overTop),
-        rest.rect.center,
-        pk,
-      )!,
+      middle: Offset.lerp(_toPage(c.middle), rest.rect.center, pk)!,
       size: Size(
-        mx((scene.deviceWidth - 2 * inset) * s0, rest.rect.width),
-        mx((scene.deviceHeight - 2 * inset) * s0, rest.rect.height),
+        mix((scene.deviceWidth - 2 * inset) * s0, rest.rect.width, pk),
+        mix((scene.deviceHeight - 2 * inset) * s0, rest.rect.height, pk),
       ),
-      radius: mx(scene.screenRadius * s0, _panelRadius),
+      radius: mix(scene.screenRadius * s0, _panelRadius, pk),
       ex: Offset.lerp(c.ex, const Offset(1, 0), pk)!,
       ey: Offset.lerp(c.ey, const Offset(0, 1), pk)!,
-      opacity: mx(clamp01(p[Pose.pa]), 1),
+      opacity: mix(clamp01(p[Pose.pa]), 1, pk),
       scale: s,
       // The drawn document fades out of the picture on the way: the panel
       // arrives showing only what the real camera sees.
@@ -976,8 +964,8 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
         (doc.size.width * scene.previewScale + 10) * s * ms,
         (doc.size.height * scene.previewScale + 10) * s * ms,
       ),
-      markWidth: mx(2 * s0, 4),
-      markRadius: mx(3 * s0, 14),
+      markWidth: mix(2 * s0, 4, pk),
+      markRadius: mix(3 * s0, 14, pk),
       dim: switch (move?.kind) {
         _MoveKind.outOfCamera => 1 - seg(u, 0, 250),
         null => _still ? 1 : seg(_tp, 0, 400),
@@ -1072,9 +1060,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     const k = "document_flow.stage.camera";
     // The code of a card is on its back: the words keep saying so,
     // as people hold up the front.
-    final back =
-        widget.type == DocumentType.identityCard ||
-        widget.type == DocumentType.residencePermit;
+    final back = widget.type.isIdCardFormat;
     final lines = context.tr(back ? "$k.lines_back" : "$k.lines");
     final aim = back
         ? context.tr("$k.aim_back")
@@ -1115,7 +1101,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
       top = math.max(
         top,
         _Words.titleTop +
-            tall(title, palette.titleStep.copyWith(color: palette.text), 52) +
+            tall(title, palette.titleStep, 52) +
             _Words.gap +
             tall(body, palette.lead, 60),
       );
@@ -1296,7 +1282,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     return switch (_move?.to ?? page) {
       StagePage.intro => [
         DocumentFlowButton(
-          key: DocumentFlowButton.primaryKey,
+          key: ActionBar.primaryKey,
           // Without a camera the details are typed in.
           labelKey: hasCamera
               ? "document_flow.stage.open_camera"
@@ -1311,7 +1297,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
       StagePage.chipIntro when _wayOnHeld => [],
       StagePage.camera => [
         DocumentFlowButton(
-          key: DocumentFlowButton.primaryKey,
+          key: ActionBar.primaryKey,
           labelKey: widget.type.scanManualKey,
           style: DocumentFlowButtonStyle.secondary,
           onPressed: idle(() {
@@ -1323,14 +1309,14 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
       // comes up, elsewhere the device listens.
       StagePage.chipIntro => [
         DocumentFlowButton(
-          key: DocumentFlowButton.primaryKey,
+          key: ActionBar.primaryKey,
           labelKey: "document_flow.start",
           onPressed: idle(_flow.next),
         ),
       ],
       StagePage.face => [
         DocumentFlowButton(
-          key: DocumentFlowButton.primaryKey,
+          key: ActionBar.primaryKey,
           labelKey: "face_verification.intro.start",
           onPressed: idle(_startFace),
         ),
@@ -1339,7 +1325,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
       // that: the bar's close still stops the whole flow.
       StagePage.reading when _chip == NfcChipState.sessionEnded => [
         DocumentFlowButton(
-          key: DocumentFlowButton.primaryKey,
+          key: ActionBar.primaryKey,
           labelKey: "document_flow.nfc.resume",
           onPressed: () => _onRead((read) {
             ref
@@ -1796,7 +1782,7 @@ class _Words extends StatelessWidget {
               textAlign: split ? TextAlign.start : TextAlign.center,
               style: split
                   ? documentSplitHeadingStyle(palette)
-                  : palette.titleStep.copyWith(color: palette.text),
+                  : palette.titleStep,
             ),
           ),
         if (body.isNotEmpty)

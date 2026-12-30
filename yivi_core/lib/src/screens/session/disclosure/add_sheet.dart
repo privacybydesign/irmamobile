@@ -333,11 +333,12 @@ class _AddSheetState extends ConsumerState<AddSheet> {
                   child: _WayRow(
                     key: DisclosureKeys.addPickerRow(way.option),
                     way: way,
-                    names: [
-                      for (final s
-                          in choice?.options[way.option].slots ?? way.todo)
-                        if (way.todo.contains(s)) addName(s),
-                    ],
+                    name: slotNames(
+                      (choice?.options[way.option].slots ?? way.todo).where(
+                        way.todo.contains,
+                      ),
+                      toAdd: true,
+                    ),
                     onTap: () => _pick(way),
                   ),
                 ),
@@ -354,13 +355,13 @@ class _AddSheetState extends ConsumerState<AddSheet> {
 /// the first in front), their names, who gives them, and a chevron.
 class _WayRow extends StatelessWidget {
   final AddWay way;
-  final List<String> names;
+  final String name;
   final VoidCallback onTap;
 
   const _WayRow({
     super.key,
     required this.way,
-    required this.names,
+    required this.name,
     required this.onTap,
   });
 
@@ -394,7 +395,7 @@ class _WayRow extends StatelessWidget {
     return ListRow(
       leading: SizedBox(
         width: CredentialTypeThumbnail.defaultWidth,
-        height: CredentialTypeThumbnail.heightOf(
+        height: CredentialCardArt.heightFor(
           CredentialTypeThumbnail.defaultWidth,
         ),
         child: Stack(
@@ -409,7 +410,7 @@ class _WayRow extends StatelessWidget {
           ],
         ),
       ),
-      title: names.join(" + "),
+      title: name,
       titleWeight: FontWeight.w600,
       subtitle: sub.isEmpty ? null : sub,
       subtitleMaxLines: 2,

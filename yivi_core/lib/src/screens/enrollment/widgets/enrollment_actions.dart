@@ -7,7 +7,6 @@ import "../../../theme/yivi_space.dart";
 import "../../../util/adaptive_layout.dart";
 import "../../../widgets/bars/floating_bar_placement.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
-import "enrollment_page.dart";
 import "enrollment_step_page.dart";
 
 /// A step's buttons: the way on ([primary], the red one), and on a question
@@ -50,10 +49,6 @@ class EnrollmentActionsScope extends InheritedWidget {
           .dependOnInheritedWidgetOfExactType<EnrollmentActionsScope>()
           ?.layered ??
       false;
-
-  /// Whether the layer is for [context]: a phone held upright.
-  static bool fits(BuildContext context) =>
-      !enrollmentSideways(context) && !isTabletWindow(context);
 
   @override
   bool updateShouldNotify(EnrollmentActionsScope oldWidget) =>

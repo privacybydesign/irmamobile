@@ -2,8 +2,8 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
-import "../../../util/adaptive_layout.dart";
 import "../../../widgets/bars/app_bar.dart";
+import "enrollment_layout.dart";
 
 /// The height of the enrollment's bar under the status bar: the app bar's
 /// row.
@@ -51,7 +51,8 @@ class EnrollmentBar extends StatelessWidget {
 
     // On a phone held sideways only the arrow, over the left column: the
     // right one runs to the top of the screen.
-    final onlyArrow = isWiderThanHigh(context) && !isTabletWindow(context);
+    final onlyArrow =
+        EnrollmentLayout.of(context) == EnrollmentLayout.phoneSideways;
     final bar = _Band(
       key: const Key("enrollment_bar"),
       color: onlyArrow ? null : palette.background,

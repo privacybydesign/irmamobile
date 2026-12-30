@@ -3,6 +3,17 @@ import "package:material_ui/material_ui.dart";
 import "../../../util/laid_out_box.dart";
 import "../../../widgets/flight/flight.dart";
 
+/// A card of the done screen's pile a card can land on: the key of its
+/// unturned box, its hash, how high it lies in the pile, its turn, and how it
+/// is drawn at a size.
+typedef DoneFlightCard = ({
+  GlobalKey key,
+  String hash,
+  int z,
+  double turn,
+  Widget Function(Size size) picture,
+});
+
 /// The flight from the share screen into the done screen: when the user
 /// shares, [capture] notes where each card's picture, the message and the
 /// requestor's logo are; on its first frame the done screen [land]s them:
@@ -67,16 +78,7 @@ class DoneFlight {
   /// as they land); the others are up to the caller.
   static Set<GlobalKey> land(
     BuildContext context, {
-    required List<
-      ({
-        GlobalKey key,
-        String hash,
-        int z,
-        double turn,
-        Widget Function(Size size) picture,
-      })
-    >
-    cards,
+    required List<DoneFlightCard> cards,
     GlobalKey? paper,
     Widget? paperCopy,
     GlobalKey? logo,
@@ -87,19 +89,7 @@ class DoneFlight {
     final flying = <GlobalKey>{};
     if (captured == null) return flying;
     final used = <int>{};
-    final pairs =
-        <
-          (
-            (Rect, double),
-            ({
-              GlobalKey key,
-              String hash,
-              int z,
-              double turn,
-              Widget Function(Size size) picture,
-            }),
-          )
-        >[];
+    final pairs = <((Rect, double), DoneFlightCard)>[];
     for (final c in cards) {
       final i = captured.cards.indexed
           .where((e) => !used.contains(e.$1) && e.$2.$1 == c.hash)

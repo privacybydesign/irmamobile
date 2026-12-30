@@ -2,10 +2,10 @@ import "package:material_ui/material_ui.dart";
 
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
+import "../../theme/yivi_tone.dart";
 import "../buttons/pill_buttons.dart";
+import "corner_badge.dart";
 import "surface_card.dart";
-
-enum CardNoticeTone { warning, danger }
 
 /// What is wrong with a card, under its name on its details: a white block
 /// as the others on the page, with the kind of trouble in a round disc
@@ -14,7 +14,8 @@ enum CardNoticeTone { warning, danger }
 /// ([actionLabel], "Reobtain"). Only when something is wrong; a card that
 /// is fine has none.
 class CardNotice extends StatelessWidget {
-  final CardNoticeTone tone;
+  /// [YiviTone.warning] or [YiviTone.danger].
+  final YiviTone tone;
   final IconData icon;
   final String title;
   final String? message;
@@ -37,17 +38,10 @@ class CardNotice extends StatelessWidget {
     this.actionKey,
   });
 
-  static const double _disc = 36;
-
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    // The colours of the badge on a notification's row: amber takes dark
-    // ink, red white.
-    final (fill, ink) = switch (tone) {
-      CardNoticeTone.warning => (palette.squareAmber, YiviPalette.onAmber),
-      CardNoticeTone.danger => (palette.dangerFill, Colors.white),
-    };
+    final (fill, ink) = palette.troubleBadge(tone);
     final message = this.message;
     final actionLabel = this.actionLabel;
     final actionIcon = this.actionIcon;
@@ -66,14 +60,12 @@ class CardNotice extends StatelessWidget {
             spacing: YiviSpace.x12,
             children: [
               ExcludeSemantics(
-                child: Container(
-                  width: _disc,
-                  height: _disc,
-                  decoration: BoxDecoration(
-                    color: fill,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(icon, size: 20, color: ink),
+                child: CornerBadge(
+                  icon: icon,
+                  fill: fill,
+                  ink: ink,
+                  size: 36,
+                  iconSize: 20,
                 ),
               ),
               Expanded(
@@ -106,13 +98,7 @@ class CardNotice extends StatelessWidget {
             PillButton(
               key: actionKey,
               style: PillStyle.neutral,
-              leading: actionIcon == null
-                  ? null
-                  : Icon(
-                      actionIcon,
-                      size: 20,
-                      color: YiviPalette.light.surface,
-                    ),
+              leading: actionIcon == null ? null : Icon(actionIcon, size: 20),
               label: actionLabel,
               onPressed: onAction,
             ),

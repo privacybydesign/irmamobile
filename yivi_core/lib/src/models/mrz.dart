@@ -1,6 +1,12 @@
 import "package:mrz_parser/mrz_parser.dart";
 import "package:vcmrtd/vcmrtd.dart";
 
+extension IdCardFormat on DocumentType {
+  /// Whether it is a card in ID-card format (TD1): an ID card or a residence
+  /// permit.
+  bool get isIdCardFormat => this == .identityCard || this == .residencePermit;
+}
+
 sealed class ScannedMrz {
   final String documentNumber;
   final String countryCode;
@@ -26,6 +32,19 @@ sealed class ScannedDatedMrz extends ScannedMrz {
     required this.dateOfBirth,
     required this.dateOfExpiry,
   });
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScannedDatedMrz &&
+          dateOfBirth == other.dateOfBirth &&
+          dateOfExpiry == other.dateOfExpiry &&
+          documentNumber == other.documentNumber &&
+          documentType == other.documentType;
+
+  @override
+  int get hashCode =>
+      Object.hash(dateOfBirth, dateOfExpiry, documentNumber, documentType);
 }
 
 /// The MRZ of a card in ID-card format (TD1): an ID card or, with
@@ -38,9 +57,7 @@ class ScannedIdCardMrz extends ScannedDatedMrz {
     required super.dateOfBirth,
     required super.dateOfExpiry,
     super.documentType = .identityCard,
-  }) : assert(
-         documentType == .identityCard || documentType == .residencePermit,
-       );
+  }) : assert(documentType.isIdCardFormat);
 
   factory ScannedIdCardMrz.fromMRZResult(
     PassportMrzResult mrz, {
@@ -70,19 +87,6 @@ class ScannedIdCardMrz extends ScannedDatedMrz {
       documentType: documentType,
     );
   }
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ScannedIdCardMrz &&
-          dateOfBirth == other.dateOfBirth &&
-          dateOfExpiry == other.dateOfExpiry &&
-          documentNumber == other.documentNumber &&
-          documentType == other.documentType;
-
-  @override
-  int get hashCode =>
-      Object.hash(dateOfBirth, dateOfExpiry, documentNumber, documentType);
 }
 
 class ScannedPassportMrz extends ScannedDatedMrz {
@@ -116,19 +120,6 @@ class ScannedPassportMrz extends ScannedDatedMrz {
       dateOfExpiry: dateOfExpiry,
     );
   }
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ScannedPassportMrz &&
-          dateOfBirth == other.dateOfBirth &&
-          dateOfExpiry == other.dateOfExpiry &&
-          documentNumber == other.documentNumber &&
-          documentType == other.documentType;
-
-  @override
-  int get hashCode =>
-      Object.hash(dateOfBirth, dateOfExpiry, documentNumber, documentType);
 }
 
 class ScannedDrivingLicenceMrz extends ScannedMrz {

@@ -1,3 +1,4 @@
+import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../models/log_entry.dart";
@@ -13,14 +14,34 @@ import "widgets/home_tab.dart";
 // sideways (PaneHandoff). Turned upright the home screen just shows the
 // list: a pane's pick never opens a page of its own.
 
+/// [child] as a page that moves into [tab]: [pick] says what the tab's pane
+/// then shows, [next] the page that opens as the next column, beside the
+/// pane of its owner.
+Widget _toTab(
+  HomeTab tab, {
+  void Function(ProviderContainer container)? pick,
+  (StackPage page, Object owner)? next,
+  required Widget child,
+}) => PaneHandoff(
+  paneAvailable: useHomePanes,
+  onHandoff: (container) {
+    container.read(homeTabProvider.notifier).select(tab);
+    pick?.call(container);
+    if (next case (final page, final owner)) {
+      container
+          .read(columnStacksProvider.notifier)
+          .handOver(tab, page, owner: owner);
+    }
+  },
+  child: child,
+);
+
 /// An activity entry on its own screen: in the Activity tab's pane.
 Widget activityHandoff(LogInfo log, Widget child) {
-  return PaneHandoff(
-    paneAvailable: useHomePanes,
-    onHandoff: (container) {
-      container.read(homeTabProvider.notifier).select(HomeTab.activity);
-      container.read(selectedActivityProvider.notifier).select(log);
-    },
+  return _toTab(
+    HomeTab.activity,
+    pick: (container) =>
+        container.read(selectedActivityProvider.notifier).select(log),
     // The party's page pushed from it moves beside the entry's pane.
     child: SubpageOwner(
       tab: HomeTab.activity,
@@ -47,19 +68,11 @@ Widget moreSubpageHandoff(
   required WidgetBuilder column,
   required Widget child,
 }) {
-  return PaneHandoff(
-    paneAvailable: useHomePanes,
-    onHandoff: (container) {
-      container.read(homeTabProvider.notifier).select(HomeTab.more);
-      container.read(selectedMorePageProvider.notifier).select(page);
-      container
-          .read(columnStacksProvider.notifier)
-          .handOver(
-            HomeTab.more,
-            StackPage(source: source, builder: column),
-            owner: morePaneKey(page),
-          );
-    },
+  return _toTab(
+    HomeTab.more,
+    pick: (container) =>
+        container.read(selectedMorePageProvider.notifier).select(page),
+    next: (StackPage(source: source, builder: column), morePaneKey(page)),
     child: child,
   );
 }
@@ -67,12 +80,10 @@ Widget moreSubpageHandoff(
 /// Instellingen or Veelgestelde vragen on their own screen: in the More
 /// tab's pane, on a tablet and on a phone held sideways.
 Widget morePageHandoff(MorePage page, Widget child) {
-  return PaneHandoff(
-    paneAvailable: useHomePanes,
-    onHandoff: (container) {
-      container.read(homeTabProvider.notifier).select(HomeTab.more);
-      container.read(selectedMorePageProvider.notifier).select(page);
-    },
+  return _toTab(
+    HomeTab.more,
+    pick: (container) =>
+        container.read(selectedMorePageProvider.notifier).select(page),
     child: child,
   );
 }
@@ -122,18 +133,9 @@ void openSubpage(
   push(
     (page) => owner == null
         ? page
-        : PaneHandoff(
-            paneAvailable: useHomePanes,
-            onHandoff: (container) {
-              container.read(homeTabProvider.notifier).select(owner.tab);
-              container
-                  .read(columnStacksProvider.notifier)
-                  .handOver(
-                    owner.tab,
-                    StackPage(source: source, builder: column),
-                    owner: owner.owner,
-                  );
-            },
+        : _toTab(
+            owner.tab,
+            next: (StackPage(source: source, builder: column), owner.owner),
             child: page,
           ),
   );

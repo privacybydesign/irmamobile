@@ -5,6 +5,7 @@ import "../../theme/yivi_edges.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../text/section_header.dart";
+import "band.dart";
 import "list_row.dart";
 import "row_highlight.dart";
 import "surface_card.dart";
@@ -126,14 +127,7 @@ class SliverInsetGroup extends StatelessWidget {
         RowHighlightGroup(
           child: DecoratedSliver(
             decoration: fullWidth
-                ? BoxDecoration(
-                    color: palette.surface,
-                    border: palette.isDark
-                        ? null
-                        : Border.symmetric(
-                            horizontal: BorderSide(color: palette.divider),
-                          ),
-                  )
+                ? bandDecoration(palette)
                 : ShapeDecoration(
                     color: palette.surface,
                     shape: InsetGroup._shape(context),

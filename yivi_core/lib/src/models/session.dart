@@ -34,10 +34,12 @@ sealed class Pointer {
         parsed.scheme == "https" &&
         universalLinkHosts.contains(parsed.host)) {
       openid4vciRedirectUri = authCallbackUrl(parsed.host);
-      if (parsed.path == "/-/openid4vp" || parsed.path == "/-/openid4vp/") {
+      final path = parsed.path.endsWith("/")
+          ? parsed.path.substring(0, parsed.path.length - 1)
+          : parsed.path;
+      if (path == "/-/openid4vp") {
         content = "openid4vp://?${parsed.query}";
-      } else if (parsed.path == "/-/openid-credential-offer" ||
-          parsed.path == "/-/openid-credential-offer/") {
+      } else if (path == "/-/openid-credential-offer") {
         content = "openid-credential-offer://?${parsed.query}";
       }
     }
@@ -82,12 +84,9 @@ sealed class Pointer {
       RegExp("(?<=^irma://qr/json/).*"),
       RegExp("(?<=^cardemu://qr/json/).*"),
       RegExp("(?<=^intent://qr/json/).*(?=#)"),
-      RegExp("(?<=^https://$legacyLinkHost/-/session#).*"),
-      RegExp("(?<=^https://$legacyLinkHost/-pilot/session#).*"),
-      RegExp("(?<=^https://$productionLinkHost/-/session#).*"),
-      RegExp("(?<=^https://$productionLinkHost/-pilot/session#).*"),
-      RegExp("(?<=^https://$stagingLinkHost/-/session#).*"),
-      RegExp("(?<=^https://$stagingLinkHost/-pilot/session#).*"),
+      for (final host in const [legacyLinkHost, ...universalLinkHosts])
+        for (final path in const ["-", "-pilot"])
+          RegExp("(?<=^https://$host/$path/session#).*"),
       RegExp(".*", multiLine: true, dotAll: true),
     ];
 

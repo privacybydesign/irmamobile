@@ -405,7 +405,11 @@ class PillButton extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           spacing: YiviSpace.x8,
           children: [
-            ?leading,
+            if (leading case final leading?)
+              IconTheme.merge(
+                data: IconThemeData(color: fg),
+                child: leading,
+              ),
             Flexible(
               child: Text(
                 label,

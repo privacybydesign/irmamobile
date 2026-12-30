@@ -1,5 +1,8 @@
+import "dart:convert";
+
 import "package:json_annotation/json_annotation.dart";
 
+import "../util/date_formatter.dart";
 import "../util/string.dart";
 import "event.dart";
 import "log_entry.dart";
@@ -191,9 +194,9 @@ class Attribute {
   /// A string key for a claim path, so paths can be compared and used in
   /// maps. Whole numbers (array indices, which JSON may decode as doubles)
   /// get the same key whether they arrive as int or double.
-  static String pathKey(List<dynamic> path) => path
-      .map((e) => e is num && e == e.truncate() ? "i${e.toInt()}" : "s$e")
-      .join("|");
+  static String pathKey(List<dynamic> path) => jsonEncode([
+    for (final e in path) e is num && e == e.truncate() ? e.toInt() : e,
+  ]);
 
   factory Attribute.fromJson(Map<String, dynamic> json) =>
       _$AttributeFromJson(json);
@@ -445,10 +448,16 @@ class Credential {
 
   /// When the card was issued ([issuanceDate]), if known.
   DateTime? get issuedAt => switch (issuanceDate) {
-    final s? => DateTime.fromMillisecondsSinceEpoch(s * 1000),
+    final s? => fromEpochSeconds(s),
     null => null,
   };
   final int? expiryDate;
+
+  /// When the card expires ([expiryDate]), if it does.
+  DateTime? get expiresAt => switch (expiryDate) {
+    final s? => fromEpochSeconds(s),
+    null => null,
+  };
 
   /// Past its [expiryDate], or not yet but within the last days before it.
   /// irmago decides both (it owns the line for "soon") each time it sends

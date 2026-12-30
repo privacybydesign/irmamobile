@@ -12,6 +12,7 @@ import "../../../widgets/surfaces/inset_group.dart";
 import "../../../widgets/surfaces/list_row.dart";
 import "../../../widgets/text/section_header.dart";
 import "../widgets/enrollment_actions.dart";
+import "../widgets/enrollment_layout.dart";
 import "../widgets/enrollment_page.dart";
 import "../widgets/enrollment_pictures.dart";
 import "../widgets/enrollment_point_row.dart";

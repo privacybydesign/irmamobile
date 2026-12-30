@@ -386,9 +386,7 @@ class _CountryButton extends StatelessWidget {
                 Text(
                   country.dialCode ?? "",
                   textDirection: TextDirection.ltr,
-                  style: palette
-                      .body(16, weight: FontWeight.w600)
-                      .copyWith(color: palette.text),
+                  style: palette.body(16, weight: FontWeight.w600),
                 ),
                 const SizedBox(width: YiviSpace.x2),
                 Icon(

@@ -1,22 +1,21 @@
 import "package:collection/collection.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
-import "package:intl/intl.dart";
 import "package:material_ui/material_ui.dart" hide Notification;
 
 import "../../../models/credential.dart";
 import "../../../models/notification.dart";
 import "../../../providers/wallet_cards_provider.dart";
 import "../../../theme/yivi_palette.dart";
-import "../../../theme/yivi_space.dart";
 import "../../../theme/yivi_tone.dart";
 import "../../../util/adaptive_layout.dart";
+import "../../../util/date_formatter.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/surfaces/avatar.dart";
 import "../../../widgets/surfaces/base64_image.dart";
 import "../../../widgets/surfaces/corner_badge.dart";
+import "../../../widgets/surfaces/party_list_row.dart";
 import "../../../widgets/surfaces/party_row.dart";
-import "../../../widgets/surfaces/row_highlight.dart";
 import "../../activity/widgets/activity_card.dart" show activityRowTimestamp;
 import "../../data/card_transition/card_slots.dart";
 
@@ -52,12 +51,6 @@ class NotificationCard extends ConsumerWidget {
   /// The card's picture at the start of the row.
   static const double pictureWidth = 64;
 
-  /// Between the picture and the text.
-  static const double _leadGap = 14;
-
-  /// Where the divider starts: under the text.
-  static const double dividerIndent = YiviSpace.x16 + pictureWidth + _leadGap;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final palette = YiviPalette.of(context);
@@ -67,7 +60,7 @@ class NotificationCard extends ConsumerWidget {
     final time = activityRowTimestamp(context, notification.timestamp);
     final line = _line(context, card);
     final (icon, tone) = notification.kind.look;
-    final warning = tone == YiviTone.warning;
+    final (badgeFill, badgeInk) = palette.troubleBadge(tone);
 
     final Widget picture;
     if (card != null) {
@@ -123,62 +116,38 @@ class NotificationCard extends ConsumerWidget {
           label: spoken,
           excludeSemantics: true,
           onTap: () => onTap(pictureContext),
-          child: RowPress(
+          child: PartyListRow(
             onTap: () => onTap(pictureContext),
-            // The lines next to the row give way while it is lit.
-            onHighlightChanged: RowHighlight.of(context),
-            child: Stack(
+            // Not in a tablet's list column, held beside the card.
+            chevron: !isTabletWindow(context),
+            divider: divider,
+            time: time,
+            lead: Stack(
+              clipBehavior: Clip.none,
               children: [
-                PartyRow(
-                  // Not in a tablet's list column, held beside the card.
-                  chevron: !isTabletWindow(context),
-                  time: time,
-                  // 76 high; on a tablet, with more room, 88.
-                  verticalPadding: isTabletWindow(context) ? 24 : 18,
-                  leadGap: _leadGap,
-                  lineGap: 5,
-                  lead: ExcludeSemantics(
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        picture,
-                        PositionedDirectional(
-                          end: badgeInset,
-                          bottom: -6,
-                          child: CornerBadge(
-                            icon: icon,
-                            // Amber takes dark ink, red white.
-                            fill: warning
-                                ? palette.squareAmber
-                                : palette.dangerFill,
-                            ink: warning ? YiviPalette.onAmber : Colors.white,
-                            size: 20,
-                            iconSize: 12,
-                            ring: palette.surface,
-                            ringWidth: 2,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  title: notification.credentialName,
-                  second: Text(
-                    line,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: PartyRow.secondStyle(palette),
+                picture,
+                PositionedDirectional(
+                  end: badgeInset,
+                  bottom: -6,
+                  child: CornerBadge(
+                    icon: icon,
+                    fill: badgeFill,
+                    ink: badgeInk,
+                    size: 20,
+                    iconSize: 12,
+                    ring: palette.surface,
+                    ringWidth: 2,
                   ),
                 ),
-                if (divider)
-                  PositionedDirectional(
-                    start: dividerIndent,
-                    end: 0,
-                    bottom: 0,
-                    child: RowLine.below(
-                      child: Divider(height: 1, color: palette.divider),
-                    ),
-                  ),
               ],
+            ),
+            leadWidth: pictureWidth,
+            title: notification.credentialName,
+            second: Text(
+              line,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: PartyRow.secondStyle(palette),
             ),
           ),
         ),
@@ -190,14 +159,12 @@ class NotificationCard extends ConsumerWidget {
   /// "Expired on 14 December", "Revoked by …". Without a date to go by
   /// (the card is gone and it had not expired yet) the kind's own words.
   String _line(BuildContext context, Credential? card) {
-    final expiry = switch (card?.expiryDate) {
-      final s? => DateTime.fromMillisecondsSinceEpoch(s * 1000),
-      // The moment a card expired is when its notification happened.
-      null =>
-        notification.kind == NotificationKind.expired
+    final expiry =
+        card?.expiresAt ??
+        // The moment a card expired is when its notification happened.
+        (notification.kind == NotificationKind.expired
             ? notification.timestamp
-            : null,
-    };
+            : null);
     switch (notification.kind) {
       case NotificationKind.revoked:
         return context.tr("notifications.row.revoked_by", {
@@ -205,11 +172,9 @@ class NotificationCard extends ConsumerWidget {
         });
       case NotificationKind.expired:
         if (expiry == null) break;
-        final now = DateTime.now();
-        final date = expiry.year == now.year
-            ? DateFormat.MMMMd(context.lang).format(expiry)
-            : DateFormat.yMMMMd(context.lang).format(expiry);
-        return context.tr("notifications.row.expired_on", {"date": date});
+        return context.tr("notifications.row.expired_on", {
+          "date": printableDayMonth(expiry, context.lang),
+        });
       case NotificationKind.expiringSoon:
         if (expiry == null) break;
         final now = DateTime.now();

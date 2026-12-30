@@ -13,6 +13,7 @@ import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/
 import "package:yivi_core/src/screens/embedded_issuance_flows/documents/widgets/nfc_stage_scaffold.dart";
 import "package:yivi_core/src/screens/session/issuance/issuance_permission.dart";
 import "package:yivi_core/src/util/test_detection.dart";
+import "package:yivi_core/src/widgets/bars/action_bar.dart";
 import "package:yivi_core/src/widgets/feedback/done_check.dart";
 
 import "support/devices.dart";
@@ -212,8 +213,8 @@ void main() {
     testWidgets("one button; the close button declines", (tester) async {
       await pumpPermission(tester);
 
-      expect(find.byKey(DocumentFlowButton.primaryKey), findsOneWidget);
-      expect(find.byKey(DocumentFlowButton.secondaryKey), findsNothing);
+      expect(find.byKey(ActionBar.primaryKey), findsOneWidget);
+      expect(find.byKey(ActionBar.secondaryKey), findsNothing);
       expect(find.text("Annuleer"), findsNothing);
     });
 

@@ -90,11 +90,8 @@ class ErrorStatusScreen extends StatelessWidget {
                       child: TextLink(
                         key: const Key("error_details_toggle"),
                         label: context.tr("error.button_show_error"),
-                        onPressed: () => showSheet<void>(
-                          context: context,
-                          standalone: true,
-                          builder: (_) => _ErrorDetailsSheet(details: details),
-                        ),
+                        onPressed: () =>
+                            showErrorDetailsSheet(context, details),
                       ),
                     ),
                 ],
@@ -182,7 +179,7 @@ class _ErrorDetailsSheetState extends State<_ErrorDetailsSheet> {
             fontFamilyFallback: const ["Menlo", "Courier"],
             fontSize: 12,
             height: 18 / 12,
-            color: palette.heading,
+            color: palette.text,
           ),
         ),
       ),

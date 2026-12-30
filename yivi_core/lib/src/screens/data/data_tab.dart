@@ -14,6 +14,7 @@ import "../../providers/pane_selection_provider.dart";
 import "../../providers/wallet_cards_provider.dart";
 import "../../providers/wallet_hold_provider.dart";
 import "../../search/credential_field_search.dart";
+import "../../search/text_fold.dart";
 import "../../theme/yivi_corners.dart";
 import "../../theme/yivi_motion.dart";
 import "../../theme/yivi_palette.dart";
@@ -36,6 +37,7 @@ import "../../widgets/feedback/app_toast.dart";
 import "../../widgets/feedback/spinner.dart";
 import "../../widgets/input/search_input.dart";
 import "../../widgets/layout/tab_layout.dart";
+import "../../widgets/surfaces/band.dart";
 import "../../widgets/surfaces/menu.dart";
 import "../../widgets/surfaces/row_highlight.dart";
 import "../../widgets/surfaces/status_chip.dart";
@@ -279,7 +281,7 @@ void _revealCard(
   final viewBox = scrollable?.context.findRenderObject();
   if (scrollable == null || viewBox is! RenderBox) return;
   final position = scrollable.position;
-  final view = viewBox.localToGlobal(Offset.zero) & viewBox.size;
+  final view = viewBox.placeOnScreen;
   final bottom = MediaQuery.paddingOf(context).bottom + bottomBarSpace(context);
   final visible = Rect.fromLTRB(
     view.left,
@@ -582,9 +584,7 @@ class _CardList extends ConsumerWidget {
                     child: Text(
                       context.plural("wallet.count", visible.length),
                       key: const Key("search_result_count"),
-                      style: palette
-                          .body(14, weight: FontWeight.w600)
-                          .copyWith(color: palette.heading),
+                      style: palette.body(14, weight: FontWeight.w600),
                     ),
                   ),
                 ),

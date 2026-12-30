@@ -1,11 +1,11 @@
 import "package:flutter_riverpod/flutter_riverpod.dart";
-import "package:go_router/go_router.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../routing.dart";
 import "../../providers/app_locked_provider.dart";
 import "../../providers/preferences_provider.dart";
 import "../../providers/store_review_provider.dart";
+import "../../routing/rebuild_on_navigation.dart";
 import "../../routing/route_paths.dart";
 import "../../util/after_frame.dart";
 import "../../util/rebuild_when_safe.dart";
@@ -27,23 +27,19 @@ class StoreReviewGate extends ConsumerStatefulWidget {
 }
 
 class _StoreReviewGateState extends ConsumerState<StoreReviewGate>
-    with RebuildWhenSafe {
+    with RebuildWhenSafe, RebuildOnNavigation {
   // Guards against scheduling a second attempt while one is already in flight
   // (the async availability check and the dialog span multiple frames).
   bool _asking = false;
 
-  late final GoRouter _router = ref.read(routerProvider);
-
   @override
   void initState() {
     super.initState();
-    _router.routerDelegate.addListener(rebuildWhenSafe);
     IssuanceFlight.state.addListener(rebuildWhenSafe);
   }
 
   @override
   void dispose() {
-    _router.routerDelegate.removeListener(rebuildWhenSafe);
     IssuanceFlight.state.removeListener(rebuildWhenSafe);
     super.dispose();
   }
@@ -54,7 +50,7 @@ class _StoreReviewGateState extends ConsumerState<StoreReviewGate>
   bool get _idleHome =>
       mounted &&
       !ref.read(appLockedProvider) &&
-      _router.routerDelegate.currentConfiguration.uri.path == RoutePaths.home &&
+      currentPath == RoutePaths.home &&
       IssuanceFlight.state.value == null &&
       !Flight.isFlying;
 
@@ -89,8 +85,7 @@ class _StoreReviewGateState extends ConsumerState<StoreReviewGate>
       await Future<void>.delayed(step);
       if (!mounted ||
           ref.read(appLockedProvider) ||
-          _router.routerDelegate.currentConfiguration.uri.path !=
-              RoutePaths.home) {
+          currentPath != RoutePaths.home) {
         _asking = false;
         return;
       }
@@ -126,8 +121,7 @@ class _StoreReviewGateState extends ConsumerState<StoreReviewGate>
     // screen. An exact match means nothing is stacked above the dashboard
     // (a session, the success screen, a sub-page), so the prompt never lands
     // mid-flow. A card still flying in is waited out in [_maybeAsk].
-    final path = _router.routerDelegate.currentConfiguration.uri.path;
-    if (!locked && path == RoutePaths.home) {
+    if (!locked && currentPath == RoutePaths.home) {
       afterFrame(() => _maybeAsk());
     }
 

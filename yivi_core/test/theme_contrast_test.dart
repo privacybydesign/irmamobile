@@ -71,10 +71,6 @@ void main() {
     group("YiviPalette $name", () {
       test("dialog text on the surface", () {
         expect(
-          contrast(palette.heading, palette.surface),
-          greaterThanOrEqualTo(aa),
-        );
-        expect(
           contrast(palette.text, palette.surface),
           greaterThanOrEqualTo(aa),
         );
@@ -82,7 +78,7 @@ void main() {
 
       test("status screen text on the background", () {
         expect(
-          contrast(palette.heading, palette.background),
+          contrast(palette.text, palette.background),
           greaterThanOrEqualTo(aa),
         );
         expect(
@@ -93,7 +89,7 @@ void main() {
 
       test("tone disc icons on their discs", () {
         for (final (fill, ink) in [
-          (palette.tint, palette.heading),
+          (palette.tint, palette.text),
           (palette.tint, palette.link),
           (palette.successSurface, palette.successText),
           (palette.warningSurface, palette.warningText),
@@ -124,7 +120,7 @@ void main() {
 
       test("field labels, errors and the danger button", () {
         expect(
-          contrast(palette.heading, palette.background),
+          contrast(palette.text, palette.background),
           greaterThanOrEqualTo(aa),
         );
         expect(

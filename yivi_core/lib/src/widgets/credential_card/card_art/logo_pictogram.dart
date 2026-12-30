@@ -205,23 +205,18 @@ LogoAnalysis analyseLogo(Uint8List rgba, int width, int height) {
   (int, int, int)? ground;
   if (clear) {
     final buckets = <int, int>{};
-    var visible = 0;
-    var left = width, right = -1, top = height, bottom = -1;
+    final visible = <int>[];
     for (var i = 0; i < count; i++) {
       if (a(i) < 128) continue;
-      visible++;
+      visible.add(i);
       final key = (r(i) >> 4) << 8 | (g(i) >> 4) << 4 | (b(i) >> 4);
       buckets[key] = (buckets[key] ?? 0) + 1;
-      final x = i % width, y = i ~/ width;
-      left = min(left, x);
-      right = max(right, x);
-      top = min(top, y);
-      bottom = max(bottom, y);
     }
-    if (visible > 0) {
+    if (visible.isNotEmpty) {
+      final box = _boundsOf(visible, width);
       final most = buckets.entries.reduce((p, q) => p.value >= q.value ? p : q);
-      final filled = visible / ((right - left + 1) * (bottom - top + 1));
-      if (filled > 0.9 && most.value / visible > 0.5) {
+      final filled = visible.length / (box.width * box.height);
+      if (filled > 0.9 && most.value / visible.length > 0.5) {
         clear = false;
         ground = (
           (most.key >> 8) * 16 + 8,
@@ -270,8 +265,7 @@ LogoAnalysis analyseLogo(Uint8List rgba, int width, int height) {
   }
 
   // 3. The ink.
-  double lightness(int i) =>
-      (0.2126 * r(i) + 0.7152 * g(i) + 0.0722 * b(i)) / 255;
+  double lightness(int i) => _lightness(r(i), g(i), b(i));
   final tones = inside.map(lightness).toList()..sort();
   final low = tones[(tones.length * 0.05).floor()];
   final high = tones[min(tones.length - 1, (tones.length * 0.95).floor())];
@@ -281,7 +275,7 @@ LogoAnalysis analyseLogo(Uint8List rgba, int width, int height) {
     final from = ground == null
         // A light logo is made for a dark card, and the other way round.
         ? (mean > 0.6 ? 0.0 : 1.0)
-        : (0.2126 * ground.$1 + 0.7152 * ground.$2 + 0.0722 * ground.$3) / 255;
+        : _lightness(ground.$1, ground.$2, ground.$3);
     final far = max((low - from).abs(), (high - from).abs());
     for (var i = 0; i < count; i++) {
       ink[i] =
@@ -291,15 +285,7 @@ LogoAnalysis analyseLogo(Uint8List rgba, int width, int height) {
     ink.setAll(0, figure);
   }
 
-  var left = width, right = -1, top = height, bottom = -1;
-  for (final i in inside) {
-    final x = i % width, y = i ~/ width;
-    left = min(left, x);
-    right = max(right, x);
-    top = min(top, y);
-    bottom = max(bottom, y);
-  }
-  final w = right - left + 1, h = bottom - top + 1;
+  final (:left, :top, width: w, height: h) = _boundsOf(inside, width);
   final mask = Uint8List(w * h);
   var total = 0.0;
   for (var y = 0; y < h; y++) {
@@ -343,5 +329,31 @@ LogoAnalysis analyseLogo(Uint8List rgba, int width, int height) {
     maskHeight: h,
     tooSmallToRead: w / h > _widest || tooFine || cover > 0.88 || cover < 0.03,
     ground: groundColor,
+  );
+}
+
+/// How light a colour is to the eye, from 0 to 1 (Rec. 709).
+double _lightness(int r, int g, int b) =>
+    (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+
+/// The box around [pixels] (at least one), indices in a picture [rowWidth]
+/// wide.
+({int left, int top, int width, int height}) _boundsOf(
+  List<int> pixels,
+  int rowWidth,
+) {
+  var left = rowWidth, right = -1, top = pixels.first ~/ rowWidth, bottom = -1;
+  for (final i in pixels) {
+    final x = i % rowWidth, y = i ~/ rowWidth;
+    left = min(left, x);
+    right = max(right, x);
+    top = min(top, y);
+    bottom = max(bottom, y);
+  }
+  return (
+    left: left,
+    top: top,
+    width: right - left + 1,
+    height: bottom - top + 1,
   );
 }

@@ -44,10 +44,10 @@ class _StackView extends ConsumerWidget {
             width,
             tall: TallCard.whole,
           );
-    final onMove = _reorder(ref);
     final flight = IssuanceFlight.state.value;
-    return DragToArrange(
-      keys: [for (final c in cards) c.hash],
+    return _arranged(
+      ref,
+      cards: cards,
       size: Size(width, last * _stripHeight + frontHeight),
       slotWidth: width,
       slot: (i) => Offset(0, i * _stripHeight),
@@ -62,11 +62,7 @@ class _StackView extends ConsumerWidget {
       // A received card lands as a card let go does: the others make room
       // for all of it, and close up over it once it is down.
       incoming: flight != null && flight.inserted ? flight.hash : null,
-      // The cards slide down when a received card joins the top.
-      slide: _slideForFlight(),
-      curve: IssuanceFlight.curve,
-      onMove: onMove,
-      builder: (context, i) {
+      builder: (context, i, moves) {
         final c = cards[i];
         // Measured here, outside the card's press (it gives way under the
         // finger): the card's place at rest, for the card transition.
@@ -89,14 +85,7 @@ class _StackView extends ConsumerWidget {
                 selected: c.hash == openHash,
                 hintText: hintTexts[c.hash],
                 pressDepth: 6,
-                moves: arrangeable
-                    ? moveActions(
-                        context,
-                        index: i,
-                        count: cards.length,
-                        onMove: onMove,
-                      )
-                    : null,
+                moves: moves,
                 // Sinks or falls while a card opens; the open card
                 // itself is drawn by its details.
                 child: StackCardFollow(
@@ -277,7 +266,6 @@ class _ListView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final palette = YiviPalette.of(context);
-    final onMove = _reorder(ref);
     final row = rowHeight(
       context,
       matchLine: results.values.any(_ListRow.hasMatchLine),
@@ -287,30 +275,21 @@ class _ListView extends ConsumerWidget {
     final edge = palette.isDark ? 0.0 : 1.0;
     return RowHighlightGroup(
       child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: palette.surface,
-          border: palette.isDark
-              ? null
-              : Border.symmetric(
-                  horizontal: BorderSide(color: palette.divider),
-                ),
-        ),
+        decoration: bandDecoration(palette),
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: edge),
-          child: DragToArrange(
-            keys: [for (final c in cards) c.hash],
+          child: _arranged(
+            ref,
+            cards: cards,
             size: Size(width, cards.length * row),
             slotWidth: width,
             slotHeight: row,
             slot: (i) => Offset(0, i * row),
             indexAt: (at) => (at.dy / row).round(),
             enabled: arrangeable,
-            slide: _slideForFlight(),
-            curve: IssuanceFlight.curve,
-            onMove: onMove,
             // A row lifts square, as wide as the band.
             liftRadius: BorderRadius.zero,
-            builder: (context, i) {
+            builder: (context, i, moves) {
               final c = cards[i];
               return CardSlot(
                 hash: c.hash,
@@ -329,14 +308,7 @@ class _ListView extends ConsumerWidget {
                       selected: c.hash == openHash,
                       query: query,
                       result: results[c.hash],
-                      moves: arrangeable
-                          ? moveActions(
-                              context,
-                              index: i,
-                              count: cards.length,
-                              onMove: onMove,
-                            )
-                          : null,
+                      moves: moves,
                     ),
                   ),
                 ),
@@ -393,9 +365,7 @@ class _ListRow extends StatelessWidget {
   /// The name, as the Add data sheet's rows have it.
   static TextStyle nameStyle(BuildContext context) {
     final palette = YiviPalette.of(context);
-    return palette
-        .body(16, weight: FontWeight.w600)
-        .copyWith(color: palette.text);
+    return palette.body(16, weight: FontWeight.w600);
   }
 
   /// The hint, or the issuer.
@@ -558,11 +528,11 @@ class _GridView extends ConsumerWidget {
     final cellHeight = CredentialCardArt.heightFor(cardWidth) + captionHeight;
     final rows = (cards.length + 1) ~/ 2;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final onMove = _reorder(ref);
     // The column of a place, the first one on the reading side.
     double x(int column) => (rtl ? 1 - column : column) * (cardWidth + gap);
-    return DragToArrange(
-      keys: [for (final c in cards) c.hash],
+    return _arranged(
+      ref,
+      cards: cards,
       size: Size(width, rows * cellHeight + max(0, rows - 1) * gap),
       slotWidth: cardWidth,
       slotHeight: cellHeight,
@@ -573,10 +543,7 @@ class _GridView extends ConsumerWidget {
         return row * 2 + (rtl ? 1 - column : column);
       },
       enabled: arrangeable,
-      slide: _slideForFlight(),
-      curve: IssuanceFlight.curve,
-      onMove: onMove,
-      builder: (context, i) {
+      builder: (context, i, moves) {
         final c = cards[i];
         return CardSlot(
           hash: c.hash,
@@ -590,14 +557,7 @@ class _GridView extends ConsumerWidget {
               selected: c.hash == openHash,
               hintText: hintTexts[c.hash],
               pressDepth: 4,
-              moves: arrangeable
-                  ? moveActions(
-                      context,
-                      index: i,
-                      count: cards.length,
-                      onMove: onMove,
-                    )
-                  : null,
+              moves: moves,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -636,7 +596,7 @@ class _GridView extends ConsumerWidget {
                       c.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: palette.display(14).copyWith(color: palette.text),
+                      style: palette.display(14),
                     ),
                   ),
                   Padding(
@@ -647,7 +607,7 @@ class _GridView extends ConsumerWidget {
                       hintTexts[c.hash] ?? "",
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: palette.caption.copyWith(color: palette.heading),
+                      style: palette.caption,
                     ),
                   ),
                 ],
@@ -800,7 +760,7 @@ class _MatchLine extends StatelessWidget {
 
   static TextStyle style(BuildContext context) {
     final palette = YiviPalette.of(context);
-    return palette.rowSubtitle.copyWith(color: palette.heading);
+    return palette.rowSubtitle;
   }
 
   String _more(BuildContext context) => result.hits.length > 1
@@ -855,6 +815,54 @@ class _MatchLine extends StatelessWidget {
       style: style(context),
     );
   }
+}
+
+/// [cards] in their places, held and dragged to another one: what every view
+/// of the Data tab hands to [DragToArrange]. [builder] also gets the screen
+/// reader's ways to move the card.
+DragToArrange _arranged(
+  WidgetRef ref, {
+  required List<Credential> cards,
+  required bool enabled,
+  required Size size,
+  required double slotWidth,
+  double? slotHeight,
+  required Offset Function(int index) slot,
+  required int Function(Offset at) indexAt,
+  Offset room = Offset.zero,
+  String? incoming,
+  BorderRadius liftRadius = YiviCorners.cardRadius,
+  required Widget Function(
+    BuildContext context,
+    int index,
+    Map<CustomSemanticsAction, VoidCallback>? moves,
+  )
+  builder,
+}) {
+  final onMove = _reorder(ref);
+  return DragToArrange(
+    keys: [for (final c in cards) c.hash],
+    size: size,
+    slotWidth: slotWidth,
+    slotHeight: slotHeight,
+    slot: slot,
+    indexAt: indexAt,
+    room: room,
+    enabled: enabled,
+    incoming: incoming,
+    // The cards slide down when a received card joins the top.
+    slide: _slideForFlight(),
+    curve: IssuanceFlight.curve,
+    onMove: onMove,
+    liftRadius: liftRadius,
+    builder: (context, i) => builder(
+      context,
+      i,
+      enabled
+          ? moveActions(context, index: i, count: cards.length, onMove: onMove)
+          : null,
+    ),
+  );
 }
 
 /// Moves a card in the user's order ([DragToArrange.onMove]).

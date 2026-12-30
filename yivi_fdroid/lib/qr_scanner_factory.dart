@@ -7,25 +7,21 @@ import "package:yivi_core/yivi_core.dart";
 /// `package:camera`). No ML Kit, no Play Services, no SurfaceView-based
 /// PlatformView — keeps yivi_fdroid free of non-FOSS dependencies while
 /// remaining Impeller-compatible.
-class FlutterZxingQrFactory implements QrScannerFactory {
-  @override
-  Widget build({
-    required void Function(String code) onCodeFound,
-    required ScannerTorch torch,
-  }) => _Scanner(onCodeFound: onCodeFound, torch: torch);
-}
-
-class _Scanner extends StatefulWidget {
+class ZxingScannerView extends StatefulWidget {
   final void Function(String code) onCodeFound;
   final ScannerTorch torch;
 
-  const _Scanner({required this.onCodeFound, required this.torch});
+  const ZxingScannerView({
+    super.key,
+    required this.onCodeFound,
+    required this.torch,
+  });
 
   @override
-  State<_Scanner> createState() => _ScannerState();
+  State<ZxingScannerView> createState() => _ScannerState();
 }
 
-class _ScannerState extends State<_Scanner> {
+class _ScannerState extends State<ZxingScannerView> {
   /// The camera ReaderWidget made; it makes a new one when the app comes
   /// back to the front, and disposes it itself.
   CameraController? _camera;

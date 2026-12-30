@@ -31,6 +31,7 @@ import "../../widgets/surfaces/inset_group.dart";
 import "../../widgets/surfaces/list_row.dart";
 import "../../widgets/surfaces/party_avatar.dart";
 import "../../widgets/surfaces/surface_card.dart";
+import "../../widgets/text/page_heading.dart";
 import "../more/widgets/more_subpage.dart";
 import "help_problem.dart";
 import "need_help_providers.dart";
@@ -365,15 +366,7 @@ class NeedHelpAnswerScreen extends StatelessWidget {
                 radius: 14,
               ),
               const SizedBox(height: 14),
-              Semantics(
-                header: true,
-                container: true,
-                child: Text(
-                  tr(problem.titleKey),
-                  key: titleKey,
-                  style: palette.titleStep,
-                ),
-              ),
+              PageHeading(tr(problem.titleKey), textKey: titleKey),
               if (problem.hasLead)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
@@ -963,7 +956,6 @@ class _NeedHelpPageState extends State<_NeedHelpPage> with HeaderUnderBarState {
 
   @override
   Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
     // The title can move (rotation, text size): check after this layout.
     afterFrame(checkHeader);
     return watchHeader(
@@ -987,15 +979,7 @@ class _NeedHelpPageState extends State<_NeedHelpPage> with HeaderUnderBarState {
               if (widget.title case final title?)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x4),
-                  child: Semantics(
-                    header: true,
-                    container: true,
-                    child: Text(
-                      title,
-                      key: _titleKey,
-                      style: palette.titleStep,
-                    ),
-                  ),
+                  child: PageHeading(title, textKey: _titleKey),
                 ),
               ...widget.children,
             ],

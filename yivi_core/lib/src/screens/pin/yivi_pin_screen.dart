@@ -24,6 +24,7 @@ import "../../widgets/bars/app_bar.dart";
 import "../../widgets/buttons/pill_buttons.dart";
 import "../../widgets/feedback/dialog.dart";
 import "../../widgets/feedback/spinner.dart";
+import "../../widgets/layout/holds_room.dart";
 import "../../widgets/sheet/sheet.dart";
 import "../../widgets/surfaces/surface.dart";
 import "widgets/pin_hardware_keyboard_listener.dart";
@@ -828,15 +829,12 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
 
   /// The toggle-PIN-size and forgot-PIN links are mutually exclusive across
   /// flows; render whichever is set in one always-present, same-styled
-  /// maintainSize slot so they reserve identical space — and screens with
+  /// [HoldsRoom] slot so they reserve identical space — and screens with
   /// neither keep the keypad at the same height.
   Widget _buildActionLinkSlot() {
     final isToggle = widget.onTogglePinSize != null;
-    return Visibility(
+    return HoldsRoom(
       visible: isToggle || widget.onForgotPin != null,
-      maintainSize: true,
-      maintainAnimation: true,
-      maintainState: true,
       child: TextLink(
         label: context.tr(isToggle ? _pinSizeToggleKey() : "pin.button_forgot"),
         onPressed: widget.onTogglePinSize ?? widget.onForgotPin ?? () {},
@@ -1114,7 +1112,7 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
                     .display(15, weight: FontWeight.w600)
                     .copyWith(
                       height: 21 / 15,
-                      color: YiviPalette.of(context).heading,
+                      color: YiviPalette.of(context).text,
                     )
               : YiviPalette.of(context).titleCompact,
         ),
@@ -1143,7 +1141,7 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
         shape: BoxShape.circle,
         border: Border.fromBorderSide(YiviEdges.block(context)),
       ),
-      child: Icon(Icons.lock_outline_rounded, size: 28, color: palette.heading),
+      child: Icon(Icons.lock_outline_rounded, size: 28, color: palette.text),
     );
   }
 

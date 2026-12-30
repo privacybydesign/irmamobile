@@ -255,11 +255,9 @@ class _SheetPageState extends State<SheetPage> {
     final title = widget.title.text;
     final onBack = widget.exits.onBack;
     final action = widget.action;
-    // As [Sheet.actionInBar] says for what is in the page (see _SheetTyping
-    // around it).
-    final inBar = Sheet.of(context).floating
-        ? widget.typing
-        : useSheetColumns(context);
+    // As [Sheet.actionInBar] says for what is in the page: [_SheetTyping] is
+    // around that, not here.
+    final inBar = _actionInBar(context, typing: widget.typing);
     final bottomUp =
         widget.bottomInBar &&
         useSheetColumns(context) &&
@@ -315,9 +313,10 @@ class _SheetPageState extends State<SheetPage> {
       if (role == null) return child;
       final source = chrome.sources[spot] ??= BarButtonSource();
       if (!moving) {
-        return _kept(
-          top,
-          BarButtonPaint(
+        // A page's buttons under the top page's own.
+        return HoldsRoom(
+          visible: top,
+          child: BarButtonPaint(
             motion: () => BarButtonMotion.still,
             source: source,
             child: child,
@@ -458,16 +457,7 @@ class _SheetPageState extends State<SheetPage> {
     final padding = widget.padding;
     final child = widget.child;
     final slivers = widget.slivers;
-    final button = action == null
-        ? null
-        : SheetActionRow(
-            primaryKey: action.key,
-            primaryLabel: action.label,
-            primaryShortLabel: action.shortLabel,
-            onPrimary: action.enabled ? action.onTap : null,
-            primaryLeading: action.busy ? const Spinner.onButton() : null,
-            primaryNeutral: action.neutral,
-          );
+    final button = action == null ? null : SheetActionRow.of(action);
     final given = bottomUp ? null : widget.bottom;
     final bottom = button == null
         ? given
@@ -545,6 +535,7 @@ extension on _SheetPageState {
             label: a.label,
             shortLabel: a.shortLabel,
             busy: a.busy,
+            neutral: a.neutral,
             // The latest callback (the slot takes a new one without a
             // rebuild).
             onTap: () => now()?.onTap?.call(),
@@ -567,19 +558,8 @@ extension on _SheetPageState {
           final primary = latest(_slot.action, () => _slot.action);
           final secondary = latest(_slot.secondary, () => _slot.secondary);
           final empty = primary == null && secondary == null;
-          final row = SheetActionRow(
-            primaryKey: primary?.key,
-            // A screen without buttons: the bar keeps its room, empty.
-            primaryLabel: empty ? " " : primary?.label,
-            primaryShortLabel: primary?.shortLabel,
-            onPrimary: primary?.onTap,
-            primaryLeading: primary?.busy ?? false
-                ? const Spinner.onButton()
-                : null,
-            secondaryKey: secondary?.key,
-            secondaryLabel: secondary?.label,
-            onSecondary: secondary?.onTap,
-          );
+          // A screen without buttons: the bar keeps its room, empty.
+          final row = SheetActionRow.of(primary, secondary: secondary);
           // What the page puts above the buttons (the progress) stays,
           // also while a screen has no buttons.
           final above = widget.bottom;

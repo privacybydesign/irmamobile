@@ -16,11 +16,7 @@ extension LaidOutBox on BuildContext? {
   /// between them has no size yet (a page just put back on stage).
   Rect? rectIn(RenderBox ancestor) {
     final box = laidOutBox;
-    if (box == null) return null;
-    for (RenderObject? node = box.parent; node != null; node = node.parent) {
-      if (node == ancestor) break;
-      if (node is RenderBox && !node.hasSize) return null;
-    }
+    if (box == null || !_sizedUpTo(ancestor, box)) return null;
     return box.localToGlobal(Offset.zero, ancestor: ancestor) & box.size;
   }
 
@@ -30,11 +26,7 @@ extension LaidOutBox on BuildContext? {
   /// that turn lies exactly on it. Null as for [rectIn].
   ({Rect rect, double turn})? placeIn(RenderBox ancestor) {
     final box = laidOutBox;
-    if (box == null) return null;
-    for (RenderObject? node = box.parent; node != null; node = node.parent) {
-      if (node == ancestor) break;
-      if (node is RenderBox && !node.hasSize) return null;
-    }
+    if (box == null || !_sizedUpTo(ancestor, box)) return null;
     final m = box.getTransformTo(ancestor);
     final middle = MatrixUtils.transformPoint(m, box.size.center(Offset.zero));
     final x = m.entry(0, 0), y = m.entry(1, 0);
@@ -48,4 +40,24 @@ extension LaidOutBox on BuildContext? {
       turn: math.atan2(y, x),
     );
   }
+}
+
+/// Where a laid-out box is on screen (global).
+extension BoxOnScreen on RenderBox {
+  /// Its top left corner on screen, and its own size: a page that is shrunk
+  /// or turned meanwhile moves it, but does not make it smaller.
+  Rect get placeOnScreen => localToGlobal(Offset.zero) & size;
+
+  /// What it covers on screen, as it is drawn: shrunk with its page.
+  Rect get drawnOnScreen =>
+      MatrixUtils.transformRect(getTransformTo(null), Offset.zero & size);
+}
+
+/// Whether every box between [box] and [ancestor] has its size.
+bool _sizedUpTo(RenderBox ancestor, RenderBox box) {
+  for (RenderObject? node = box.parent; node != null; node = node.parent) {
+    if (node == ancestor) break;
+    if (node is RenderBox && !node.hasSize) return false;
+  }
+  return true;
 }

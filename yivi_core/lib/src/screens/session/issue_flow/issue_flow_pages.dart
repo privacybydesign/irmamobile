@@ -27,6 +27,7 @@ import "../../../widgets/sheet/sheet_layout.dart";
 import "../../../widgets/surfaces/icon_square.dart";
 import "../../../widgets/surfaces/inset_group.dart";
 import "../../../widgets/surfaces/surface_card.dart";
+import "../../../widgets/text/page_heading.dart";
 import "../../../widgets/text/section_header.dart";
 import "../../add_data/add_data_details_content.dart";
 import "../../add_data/details_info.dart";
@@ -74,12 +75,7 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
   final set = !s.skipDetails || adding == null
       ? null
       : flow.host.cardOfSet?.call(adding);
-  final setLine = set == null
-      ? null
-      : flow.context.tr("share.sheet.card_of_set", {
-          "n": "${set.n}",
-          "total": "${set.total}",
-        });
+  final setLine = set == null ? null : cardOfSetText(flow.context, set);
 
   // The step that proves the card is the sheet's first page.
   final first = s.skipDetails && s.openedOnCard;
@@ -226,15 +222,10 @@ List<Widget> issueFlowPages(IssueSheetFlow flow) {
   return [for (final step in s.stack) ...pagesOf(step)];
 }
 
-Faq? _faqFor(WidgetRef ref, String credentialId) {
-  final store = ref.watch(groupedCredentialStoreProvider).value;
-  for (final group in store ?? const <CredentialStoreCategory>[]) {
-    for (final item in group.items) {
-      if (item.credential.credentialId == credentialId) return item.faq;
-    }
-  }
-  return null;
-}
+Faq? _faqFor(WidgetRef ref, String credentialId) => storeItemOf(
+  ref.watch(groupedCredentialStoreProvider).value,
+  credentialId,
+)?.faq;
 
 /// The pages of the issuance [sessionId]: while a transaction code is
 /// asked and checked, its page; once the code was right, the offer slides
@@ -476,10 +467,7 @@ class _IssueDetailsPage extends StatelessWidget {
         : Padding(
             padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x4),
             child: Text(
-              context.tr("share.sheet.card_of_set", {
-                "n": "${set.n}",
-                "total": "${set.total}",
-              }),
+              cardOfSetText(context, set),
               key: const Key("add_details_card_of_set"),
               style: palette
                   .body(14, weight: FontWeight.w600)
@@ -541,7 +529,6 @@ class _IssueDetailsInfoPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
     final howIntro = flow.howIntroOf(context, d);
     final info = DetailsInfo.of(faq, howIntro: howIntro);
     final title = DetailsInfo.titleOf(context, kind);
@@ -567,11 +554,7 @@ class _IssueDetailsInfoPage extends StatelessWidget {
               YiviSpace.x4,
               18,
             ),
-            child: Semantics(
-              header: true,
-              container: true,
-              child: Text(title, key: heading, style: palette.titleStep),
-            ),
+            child: PageHeading(title, textKey: heading),
           ),
           DetailsInfoContent(info: info, kind: kind),
         ],
@@ -864,13 +847,13 @@ class _IssueOpenIdPage extends ConsumerWidget {
               .grantPreAuthorizedCode,
           onDismiss: flow.controller.dismissSession,
         );
-      case SessionAuthCode(:final state, :final url):
+      case SessionAuthCode(:final state, :final url, :final host):
         // The issuer's login in the browser: the website page of adding a
         // card, as for a card from a website.
         return IssueWebsiteStep(
           key: const Key("sheet_openid4vci_authcode"),
           title: context.tr("issuance.authorization_code.pending.title"),
-          host: hostOf(url) ?? state.requestor.name,
+          host: host,
           issuer: state.requestor.name,
           opened: opened,
           onOpen: () => flow.controller.openAuthorization(sessionId, url),
@@ -985,14 +968,9 @@ class _IssueSuccessPage extends StatelessWidget {
       ),
     );
     final headingKey = keys.title("done_${cards.map((c) => c.hash).join("+")}");
-    final heading = Semantics(
-      header: true,
-      container: true,
-      child: Text(
-        context.tr("issuance.success_feedback.header"),
-        key: headingKey,
-        style: palette.titleStep.copyWith(color: palette.text),
-      ),
+    final heading = PageHeading(
+      context.tr("issuance.success_feedback.header"),
+      textKey: headingKey,
     );
     final text = Text(
       host.successText(cards),
@@ -1166,15 +1144,10 @@ class _SuccessOfferPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: YiviSpace.x16),
-          Semantics(
-            header: true,
-            container: true,
-            child: Text(
-              offer.title,
-              key: const Key("sheet_success_offer_title"),
-              textAlign: TextAlign.center,
-              style: palette.titleStep.copyWith(color: palette.text),
-            ),
+          PageHeading(
+            offer.title,
+            textKey: const Key("sheet_success_offer_title"),
+            textAlign: TextAlign.center,
           ),
           const SizedBox(height: YiviSpace.x8),
           Padding(

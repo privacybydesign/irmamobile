@@ -1,7 +1,6 @@
 import "dart:async";
 import "dart:math" as math;
 
-import "package:flutter/semantics.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
@@ -10,6 +9,7 @@ import "../../../providers/qr_scanner_factory_provider.dart";
 import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
+import "../../../util/announce.dart";
 import "../../../util/i18n.dart";
 import "../../../util/test_detection.dart";
 import "../../../widgets/bars/floating_bar_placement.dart";
@@ -116,9 +116,9 @@ class QRScannerState extends State<QRScanner>
               fit: StackFit.expand,
               children: [
                 Consumer(
-                  builder: (context, ref, _) => ref
-                      .watch(qrScannerFactoryProvider)
-                      .build(onCodeFound: _foundQR, torch: _torch),
+                  builder: (context, ref, _) => ref.watch(
+                    qrScannerFactoryProvider,
+                  )(onCodeFound: _foundQR, torch: _torch),
                 ),
                 AnimatedBuilder(
                   animation: _shake,
@@ -200,11 +200,7 @@ class QRScannerState extends State<QRScanner>
     try {
       pointer = Pointer.fromString(qr);
     } catch (e) {
-      SemanticsService.sendAnnouncement(
-        View.of(context),
-        context.tr("qr_scanner.error.semantic"),
-        TextDirection.ltr,
-      );
+      announce(context, context.tr("qr_scanner.error.semantic"));
       // The brackets shake once as the code is rejected, not again while
       // the same code stays in view.
       if (!_error && !motionStill(context)) {
@@ -224,11 +220,7 @@ class QRScannerState extends State<QRScanner>
     }
 
     // Signal success after a small timeout
-    SemanticsService.sendAnnouncement(
-      View.of(context),
-      context.tr("qr_scanner.success.semantic"),
-      TextDirection.ltr,
-    );
+    announce(context, context.tr("qr_scanner.success.semantic"));
     setState(() {
       _found = true;
       _error = false;

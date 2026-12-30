@@ -34,7 +34,6 @@ import "browser.dart" show closeInAppBrowser;
 import "irma_bridge.dart";
 import "irma_preferences.dart";
 import "pending_pointer_queue.dart";
-import "pin_size.dart";
 import "session_repository.dart";
 
 class IrmaRepository {
@@ -298,7 +297,7 @@ class IrmaRepository {
     return _enrollmentEventSubject.where((event) {
       switch (event) {
         case EnrollmentSuccessEvent():
-          preferences.longPin.set(pin.length != shortPinSize);
+          preferences.rememberPinLength(pin);
           return true;
         case EnrollmentFailureEvent():
           return true;
@@ -355,7 +354,7 @@ class IrmaRepository {
       switch (event) {
         case ChangePinSuccessEvent():
           // Change pin length
-          preferences.longPin.set(newPin.length != shortPinSize);
+          preferences.rememberPinLength(newPin);
           return true;
         case ChangePinFailedEvent() || ChangePinErrorEvent():
           return true;

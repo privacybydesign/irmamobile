@@ -61,16 +61,10 @@ final sharesOfProvider = Provider.autoDispose.family<SharesOf, int>((
           ?.hash ??
       hash;
   final known = <String, LastShared>{};
-  for (final choice in plan.choices) {
-    for (final option in choice.options) {
-      for (final slot in option.slots) {
-        for (final c in slot.candidates) {
-          final shares = ref.watch(_cardSharesProvider(cardHash(c.hash))).value;
-          if (shares != null) {
-            known[c.hash] = lastSharedOf(shares, session.requestor);
-          }
-        }
-      }
+  for (final c in plan.slots.expand((slot) => slot.candidates)) {
+    final shares = ref.watch(_cardSharesProvider(cardHash(c.hash))).value;
+    if (shares != null) {
+      known[c.hash] = lastSharedOf(shares, session.requestor);
     }
   }
   return (hash) => known[hash] ?? LastShared.never;

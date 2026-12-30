@@ -8,25 +8,21 @@ import "package:yivi_core/yivi_core.dart";
 /// QR scanner backed by `mobile_scanner` (CameraX + bundled ML Kit on
 /// Android, AVFoundation on iOS). Renders into a Flutter texture rather than
 /// a SurfaceView-based PlatformView, so Impeller can composite it.
-class MobileScannerQrFactory implements QrScannerFactory {
-  @override
-  Widget build({
-    required void Function(String code) onCodeFound,
-    required ScannerTorch torch,
-  }) => _Scanner(onCodeFound: onCodeFound, torch: torch);
-}
-
-class _Scanner extends StatefulWidget {
+class MobileScannerView extends StatefulWidget {
   final void Function(String code) onCodeFound;
   final ScannerTorch torch;
 
-  const _Scanner({required this.onCodeFound, required this.torch});
+  const MobileScannerView({
+    super.key,
+    required this.onCodeFound,
+    required this.torch,
+  });
 
   @override
-  State<_Scanner> createState() => _ScannerState();
+  State<MobileScannerView> createState() => _ScannerState();
 }
 
-class _ScannerState extends State<_Scanner> {
+class _ScannerState extends State<MobileScannerView> {
   // Owned here, so the torch can be switched and the camera is released
   // with the scanner (MobileScanner stops a controller it is given, but
   // leaves disposing it to its owner).

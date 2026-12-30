@@ -467,18 +467,7 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
       context,
     ).style.merge(_labelStyle(YiviPalette.of(context)));
     final widths = [
-      for (final label in labels)
-        () {
-          final painter = TextPainter(
-            text: TextSpan(text: label, style: style),
-            textDirection: Directionality.of(context),
-            textScaler: scaler,
-            maxLines: 1,
-          )..layout();
-          final width = painter.width;
-          painter.dispose();
-          return width;
-        }(),
+      for (final label in labels) _labelWidth(context, label, style),
     ];
     _layoutFor = key;
     return _layout = tabBarLayout(widths, rowWidth);
@@ -1001,13 +990,7 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
             child: IgnorePointer(
               child: Opacity(
                 opacity: (1 - shown / 0.15).clamp(0.0, 1.0).toDouble(),
-                child: DecoratedBox(
-                  key: const Key("nav_tab_platter"),
-                  decoration: ShapeDecoration(
-                    color: palette.tabPlatter,
-                    shape: const StadiumBorder(),
-                  ),
-                ),
+                child: _platter(palette),
               ),
             ),
           ),
@@ -1079,28 +1062,10 @@ class _FloatingTabBarState extends State<_FloatingTabBar>
     final capsule = Stack(
       clipBehavior: Clip.none,
       children: [
-        // Glass, as iOS's own bars: what is behind it blurred, under a
-        // fill that lets it through. Its shadow only round it, not under
-        // the glass, which would grey it.
         Positioned.fill(
-          child: CustomPaint(
-            painter: _CapsuleShadowPainter(YiviEdges.floatingShadow(palette)),
-          ),
-        ),
-        Positioned.fill(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(thickness / 2),
-            child: BackdropFilter(
-              key: Key(_vertical ? "nav_rail_glass" : "nav_tab_glass"),
-              filter: _glassFilter,
-              child: CustomPaint(
-                painter: _CapsulePainter(
-                  palette,
-                  // Increase Contrast: no see-through.
-                  solid: MediaQuery.highContrastOf(context),
-                ),
-              ),
-            ),
+          child: _GlassCapsule(
+            glassKey: Key(_vertical ? "nav_rail_glass" : "nav_tab_glass"),
+            thickness: thickness,
           ),
         ),
         Positioned.fromRect(
@@ -1834,7 +1799,7 @@ class _Tab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final color = selected ? palette.selectedTab : palette.heading;
+    final color = selected ? palette.selectedTab : palette.text;
     final content =
         face ??
         Column(

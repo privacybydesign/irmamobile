@@ -4,12 +4,11 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../models/session_state.dart";
 import "../../../providers/disclosure_selection_provider.dart";
+import "../../../theme/yivi_edges.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
-import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/credential_card/card_attribute_list.dart";
-import "../../../widgets/flight/flight.dart";
 import "../../../widgets/surfaces/surface_card.dart";
 import "../layout/session_layout.dart";
 import "../models/disclosure_plan_view.dart";
@@ -169,21 +168,15 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
               YiviSpace.x16,
               YiviSpace.x4,
             ),
-            child: CardHead(
+            child: CardHead.of(
+              first.group.first,
+              wallet: wallet,
               // The place of the card picked on the page: after "Kies" it
               // flies from here to its place on "Kies wat je deelt".
-              art: FlightSpot(
-                flightKey: widget.spots.of(
-                  SpotPage.choice,
-                  pick.hash ?? (inUse.firstOrNull ?? first).group.first.hash,
-                ),
-                child: CredentialCardArt(
-                  credential: sharedCardFor(first.group.first, wallet),
-                  width: CardHead.artWidth,
-                ),
+              spot: widget.spots.of(
+                SpotPage.choice,
+                pick.hash ?? (inUse.firstOrNull ?? first).group.first.hash,
               ),
-              name: first.group.first.name,
-              issuer: first.group.first.issuer.name,
             ),
           )
         : null;
@@ -215,19 +208,10 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (!content.oneKind) ...[
-                CardHead(
-                  art: FlightSpot(
-                    flightKey: widget.spots.of(
-                      SpotPage.choice,
-                      r.group.first.hash,
-                    ),
-                    child: CredentialCardArt(
-                      credential: sharedCardFor(r.group.first, wallet),
-                      width: CardHead.artWidth,
-                    ),
-                  ),
-                  name: r.group.first.name,
-                  issuer: r.group.first.issuer.name,
+                CardHead.of(
+                  r.group.first,
+                  wallet: wallet,
+                  spot: widget.spots.of(SpotPage.choice, r.group.first.hash),
                 ),
                 const SizedBox(height: YiviSpace.x2),
               ],
@@ -301,7 +285,7 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
           ? Text(
               t("share.pick.linked"),
               key: const Key("which_card_linked"),
-              style: palette.paragraphSmall.copyWith(color: palette.text),
+              style: palette.paragraphSmall,
             )
           : null,
       onBack: widget.onDone,
@@ -333,9 +317,7 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
                     ? c
                     : DecoratedBox(
                         decoration: BoxDecoration(
-                          border: Border(
-                            top: BorderSide(color: palette.divider),
-                          ),
+                          border: YiviEdges.topLine(palette),
                         ),
                         child: c,
                       ),

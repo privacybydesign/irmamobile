@@ -130,6 +130,15 @@ String slotName(DisclosureSlot slot) =>
 /// else [slotName].
 String addName(DisclosureSlot slot) => addableFor(slot)?.name ?? slotName(slot);
 
+/// The names of [slots] as one ("Paspoort + Rijbewijs"): [slotName]s, or
+/// with [toAdd] the [addName]s.
+String slotNames(Iterable<DisclosureSlot> slots, {bool toAdd = false}) =>
+    slots.map(toAdd ? addName : slotName).join(" + ");
+
+/// The [slotNames] of each of [options], in one line.
+String optionNames(Iterable<DisclosureOption> options, {bool toAdd = false}) =>
+    [for (final o in options) slotNames(o.slots, toAdd: toAdd)].join(" · ");
+
 /// The issuer of [slot]'s kind, as for [slotName].
 TrustedParty? slotIssuer(DisclosureSlot slot) =>
     slot.candidates.firstOrNull?.issuer ?? slot.obtainable.firstOrNull?.issuer;
@@ -464,13 +473,7 @@ bool canChangeAnything(DisclosurePlan plan) => plan.choices.any(
   (c) =>
       c.options.length > 1 ||
       c.optional ||
-      c.options.any(
-        (o) => o.slots.any(
-          (slot) =>
-              groupsOf(slot).where((g) => g.usable).length > 1 ||
-              canAddAnother(slot),
-        ),
-      ),
+      c.options.any((o) => o.slots.any(_slotChangeable)),
 );
 
 /// The optional choices that are not shared but could be, or could be added:

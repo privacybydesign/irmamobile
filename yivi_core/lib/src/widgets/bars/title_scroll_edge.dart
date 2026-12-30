@@ -11,6 +11,7 @@ import "../buttons/pill_buttons.dart";
 import "../layout/tab_layout.dart";
 import "../text/translated_text.dart";
 import "app_bar.dart";
+import "bar_title.dart";
 import "scroll_edge.dart";
 
 /// The top of a tab page with a large title (More, Notifications): the hard
@@ -84,7 +85,6 @@ class _TitleScrollEdgeState extends State<TitleScrollEdge> {
         child: widget.child,
       );
     }
-    final palette = YiviPalette.of(context);
     final top = MediaQuery.paddingOf(context).top;
     return NotificationListener<ScrollNotification>(
       onNotification: _onScroll,
@@ -103,14 +103,7 @@ class _TitleScrollEdgeState extends State<TitleScrollEdge> {
                 child: BarTitleFade(
                   shown: _titleShown,
                   fadeKey: const Key("title_scroll_edge_title"),
-                  child: Center(
-                    child: Text(
-                      widget.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: palette.barTitle.copyWith(color: palette.text),
-                    ),
-                  ),
+                  child: Center(child: BarTitle(widget.title)),
                 ),
               ),
             ),
@@ -234,25 +227,21 @@ class ColumnTitleBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    return SizedBox(
-      height: height,
-      child: Stack(
-        children: [
-          // Under a tablet's capsule the tab's name is in the capsule; a
-          // screen reader still gets the page's heading.
-          if (useHomeCapsule(context))
-            Positioned(
+    return ColumnBar(
+      leading: leading,
+      actions: actions,
+      // Under a tablet's capsule the tab's name is in the capsule; a
+      // screen reader still gets the page's heading.
+      title: useHomeCapsule(context)
+          ? Positioned(
               left: 0,
               top: 0,
               width: 1,
               height: 1,
               child: Semantics(header: true, container: true, label: title),
             )
-          else
-            Positioned.fill(
-              left: titleSide,
-              right: titleSide,
-              child: Center(
+          : ColumnBar.inMiddle(
+              Center(
                 child: Semantics(
                   header: true,
                   container: true,
@@ -261,21 +250,50 @@ class ColumnTitleBar extends StatelessWidget {
                     key: const Key("column_bar_title"),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: palette
-                        .display(16, weight: FontWeight.w600)
-                        .copyWith(color: palette.text),
+                    style: palette.display(16, weight: FontWeight.w600),
                   ),
                 ),
               ),
             ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: side),
-            child: Row(children: [?leading, const Spacer(), ...actions]),
-          ),
-        ],
-      ),
     );
   }
+}
+
+/// The row of a column's narrow bar: [leading] at its left, [actions] at its
+/// right and [title] under them, placed in the bar's [Stack]
+/// ([ColumnBar.inMiddle]).
+class ColumnBar extends StatelessWidget {
+  final Widget? title;
+  final Widget? leading;
+  final List<Widget> actions;
+
+  const ColumnBar({
+    super.key,
+    this.title,
+    this.leading,
+    this.actions = const [],
+  });
+
+  /// [child] in the middle of the bar, clear of its buttons.
+  static Widget inMiddle(Widget child) => Positioned.fill(
+    left: ColumnTitleBar.titleSide,
+    right: ColumnTitleBar.titleSide,
+    child: child,
+  );
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: ColumnTitleBar.height,
+    child: Stack(
+      children: [
+        ?title,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: ColumnTitleBar.side),
+          child: Row(children: [?leading, const Spacer(), ...actions]),
+        ),
+      ],
+    ),
+  );
 }
 
 /// A column ([child]) that scrolls under its narrow [bar] ([ColumnTitleBar]

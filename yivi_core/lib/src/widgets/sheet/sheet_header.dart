@@ -93,7 +93,6 @@ class SheetHeader extends StatelessWidget {
     if (sideways && this.titleWidget != null && !titleWidgetCentred) {
       return _row(context);
     }
-    final palette = YiviPalette.of(context);
     final floating = Sheet.of(context).floating;
     final titleWidget = this.titleWidget;
     final action = Sheet.actionInBar(context) ? this.action : null;
@@ -110,17 +109,7 @@ class SheetHeader extends StatelessWidget {
         duration: _switch(context),
         child: KeyedSubtree(
           key: ValueKey(title),
-          child: Text(
-            title,
-            key: const Key("sheet_title"),
-            textAlign: TextAlign.center,
-            maxLines: sideways ? 1 : 2,
-            overflow: TextOverflow.ellipsis,
-            style: palette.barTitle.copyWith(
-              height: (sideways ? 20 : 22) / 17,
-              color: palette.text,
-            ),
-          ),
+          child: _titleText(context, sideways: sideways),
         ),
       ),
     );
@@ -208,12 +197,9 @@ class SheetHeader extends StatelessWidget {
       // bar is as high, its buttons in its middle.
       padding: floating
           ? SheetMetrics.of(context).bar
-          : EdgeInsets.fromLTRB(
-              YiviSpace.x16,
-              sideways ? 12 : 16,
-              YiviSpace.x16,
-              YiviSpace.x4,
-            ),
+          : sideways
+          ? _sidewaysBar
+          : SheetMetrics.phone.bar,
       child: SizedBox(
         height: YiviIconButton.size,
         child: CustomMultiChildLayout(
@@ -238,6 +224,26 @@ class SheetHeader extends StatelessWidget {
       ),
     );
   }
+
+  /// Around the bar's buttons on a phone held sideways.
+  static const _sidewaysBar = EdgeInsets.fromLTRB(
+    YiviSpace.x16,
+    YiviSpace.x12,
+    YiviSpace.x16,
+    YiviSpace.x4,
+  );
+
+  /// The title in the bar: on one line [sideways], else on two at most.
+  Widget _titleText(BuildContext context, {required bool sideways}) => Text(
+    title,
+    key: const Key("sheet_title"),
+    textAlign: TextAlign.center,
+    maxLines: sideways ? 1 : 2,
+    overflow: TextOverflow.ellipsis,
+    style: YiviPalette.of(
+      context,
+    ).barTitle.copyWith(height: (sideways ? 20 : 22) / 17),
+  );
 
   /// [child], not a button, as [titleMotion] shows it.
   Widget _moved(Widget child) => titleMotion?.call(child) ?? child;
@@ -272,12 +278,7 @@ class SheetHeader extends StatelessWidget {
         : null;
     final titleWidget = this.titleWidget;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        YiviSpace.x16,
-        YiviSpace.x12,
-        YiviSpace.x16,
-        YiviSpace.x4,
-      ),
+      padding: _sidewaysBar,
       child: SizedBox(
         height: YiviIconButton.size,
         child: Row(
@@ -332,19 +333,12 @@ class SheetHeader extends StatelessWidget {
   /// list): one row, the back button, the title at the start, the search
   /// field next to it, and the close button.
   Widget _row(BuildContext context) {
-    final palette = YiviPalette.of(context);
     final titleWidget = this.titleWidget!;
     final text = Semantics(
       header: true,
       container: true,
       namesRoute: true,
-      child: Text(
-        title,
-        key: const Key("sheet_title"),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: palette.barTitle.copyWith(height: 20 / 17, color: palette.text),
-      ),
+      child: _titleText(context, sideways: true),
     );
     final heading = _moved(
       FadeTransition(
@@ -355,12 +349,7 @@ class SheetHeader extends StatelessWidget {
     return Padding(
       // A little room under the buttons, for the band once content scrolls
       // under the bar.
-      padding: const EdgeInsets.fromLTRB(
-        YiviSpace.x16,
-        YiviSpace.x12,
-        YiviSpace.x16,
-        YiviSpace.x4,
-      ),
+      padding: _sidewaysBar,
       child: SizedBox(
         height: YiviIconButton.size,
         child: Row(

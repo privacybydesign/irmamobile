@@ -1,5 +1,7 @@
 import "package:streaming_shared_preferences/streaming_shared_preferences.dart";
 
+import "../util/date_formatter.dart";
+import "pin_size.dart";
 import "pref.dart";
 
 /// Light or dark colours, or following the system setting.
@@ -70,8 +72,7 @@ class IrmaPreferences {
        ),
        lastSchemeUpdate = Pref.mapped<int, DateTime>(
          p.getInt("preference.last_schemeupdate", defaultValue: 0),
-         decode: (seconds) =>
-             DateTime.fromMillisecondsSinceEpoch(seconds * 1000),
+         decode: fromEpochSeconds,
          encode: (date) => (date.millisecondsSinceEpoch / 1000).round(),
        ),
        _acceptedTermsUrl = Pref.of(
@@ -173,6 +174,9 @@ class IrmaPreferences {
 
   /// Whether the PIN has more than five digits.
   final Pref<bool> longPin;
+
+  /// Stores whether [pin], the one in use from now on, is a long one.
+  void rememberPinLength(String pin) => longPin.set(pin.length != shortPinSize);
 
   /// Whether entered PIN digits are revealed (the eye toggle on the PIN
   /// screen).

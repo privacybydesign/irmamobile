@@ -14,6 +14,7 @@ import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/bars/compact_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/layout/fill_scroll_view.dart";
+import "../../../widgets/text/page_heading.dart";
 import "../layout/session_layout.dart";
 import "../layout/session_scaffold.dart";
 import "../models/disclosure_plan_view.dart";
@@ -135,15 +136,10 @@ class _ChoicePageFrameState extends State<ChoicePageFrame>
     final titleBlock = <Widget>[
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x4),
-        child: Semantics(
-          header: true,
-          container: true,
-          child: Text(
-            context.tr(widget.titleKey),
-            key: headerKey,
-            textAlign: align,
-            style: palette.titleStep,
-          ),
+        child: PageHeading(
+          context.tr(widget.titleKey),
+          textKey: headerKey,
+          textAlign: align,
         ),
       ),
       if (lead != null)
@@ -175,29 +171,29 @@ class _ChoicePageFrameState extends State<ChoicePageFrame>
     final back = YiviBackButton(key: widget.backKey, onTap: widget.onBack);
 
     if (useRequestSplit(context) && !FlowBar.held(context)) {
-      return SessionScaffold(
-        wide: true,
-        scrollsUnderBars: true,
-        cornerClose: true,
+      return SessionScaffold.split(
         leading: back,
-        body: SidewaysLayout(
-          panel: SessionPanel(
-            key: widget.panelKey,
-            top: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: titleBlock,
-            ),
-            action: FlowBar.slot(context, content: button, panel: true),
+        panel: SessionPanel(
+          key: widget.panelKey,
+          top: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: titleBlock,
           ),
-          content: SessionPanelContent(
-            key: widget.contentKey,
-            children: widget.trimPanelGap
-                ? widget.children.skipWhile((w) => w is SizedBox).toList()
-                : widget.children,
-          ),
+          action: FlowBar.slot(context, content: button, panel: true),
+        ),
+        content: SessionPanelContent(
+          key: widget.contentKey,
+          children: widget.trimPanelGap
+              ? widget.children.skipWhile((w) => w is SizedBox).toList()
+              : widget.children,
         ),
       );
     }
+    final whole = [
+      ...titleBlock,
+      if (widget.gapAfterTitle > 0) SizedBox(height: widget.gapAfterTitle),
+      ...widget.children,
+    ];
     if (centred) {
       // A tablet: one white card, as the overview is.
       return SessionScaffold(
@@ -208,12 +204,7 @@ class _ChoicePageFrameState extends State<ChoicePageFrame>
           key: widget.contentKey,
           child: SessionCard(
             button: FlowBar.slot(context, content: button),
-            children: [
-              ...titleBlock,
-              if (widget.gapAfterTitle > 0)
-                SizedBox(height: widget.gapAfterTitle),
-              ...widget.children,
-            ],
+            children: whole,
           ),
         ),
       );
@@ -239,12 +230,7 @@ class _ChoicePageFrameState extends State<ChoicePageFrame>
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ...titleBlock,
-                  if (widget.gapAfterTitle > 0)
-                    SizedBox(height: widget.gapAfterTitle),
-                  ...widget.children,
-                ],
+                children: whole,
               ),
             ),
           );

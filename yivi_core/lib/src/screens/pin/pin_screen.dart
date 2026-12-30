@@ -256,9 +256,7 @@ class _PinScreenState extends ConsumerState<PinScreen>
               // Tinted as the keypad's delete key.
               ? BiometricGlyph(
                   type: biometricType,
-                  color: YiviPalette.of(context).isDark
-                      ? YiviPalette.of(context).heading
-                      : YiviPalette.of(context).text,
+                  color: YiviPalette.of(context).text,
                 )
               : null,
         ),

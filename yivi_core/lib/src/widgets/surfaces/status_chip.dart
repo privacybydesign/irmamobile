@@ -34,9 +34,9 @@ class StatusChip extends StatelessWidget {
     // with an outline, info is the light tint, success and danger have
     // their text colours.
     final (fill, ink) = switch (tone) {
-      YiviTone.neutral => (palette.surface, palette.heading),
+      YiviTone.neutral => (palette.surface, palette.text),
       YiviTone.info => (palette.tint, palette.link),
-      YiviTone.success => (palette.successSurface, palette.successPillInk),
+      YiviTone.success => (palette.successSurface, palette.successTextInk),
       YiviTone.danger => (palette.tone(tone).$1, palette.errorText),
       _ => palette.tone(tone),
     };

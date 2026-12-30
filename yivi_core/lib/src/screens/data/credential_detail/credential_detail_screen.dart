@@ -10,6 +10,7 @@ import "../../../providers/wallet_cards_provider.dart";
 import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
+import "../../../theme/yivi_tone.dart";
 import "../../../util/adaptive_layout.dart";
 import "../../../util/after_frame.dart";
 import "../../../util/date_formatter.dart";
@@ -17,7 +18,6 @@ import "../../../util/i18n.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/bars/compact_bar.dart";
 import "../../../widgets/buttons/pill_buttons.dart";
-import "../../../widgets/credential_card/attribute_groups/attribute_group.dart";
 import "../../../widgets/credential_card/attribute_list/pinned_path.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/credential_card/card_attribute_list.dart";
@@ -147,13 +147,7 @@ class _CredentialDetailScreenState
                 bar: (t) => Opacity(
                   key: const Key("credential_compact_bar"),
                   opacity: (opacity * t).clamp(0.0, 1.0),
-                  child: SheetCardTitle(
-                    picture: CredentialCardArt(
-                      credential: credential,
-                      width: SheetCardTitle.pictureWidth,
-                    ),
-                    name: credential.name,
-                  ),
+                  child: _compactTitle(credential),
                 ),
               ),
         builder: (context, physics) {
@@ -273,13 +267,7 @@ class CredentialDetailPane extends ConsumerWidget {
     // its name, as on the details page of a phone held upright.
     return ColumnPage(
       headerPart: 0.5,
-      compactTitle: SheetCardTitle(
-        picture: CredentialCardArt(
-          credential: credential,
-          width: SheetCardTitle.pictureWidth,
-        ),
-        name: credential.name,
-      ),
+      compactTitle: _compactTitle(credential),
       builder: (context, padding, headerKey) => LayoutBuilder(
         builder: (context, constraints) {
           // The room inside the padding, which is wider at a side panel: a
@@ -466,7 +454,7 @@ class _Details extends ConsumerWidget {
     final notice = _notice(context, status, lang);
     final canDelete = credential.credentialInstanceIds.isNotEmpty;
     final foundLabel = credential.attributes
-        .firstWhereOrNull((a) => claimPathKey(a.claimPath) == found)
+        .firstWhereOrNull((a) => Attribute.pathKey(a.claimPath) == found)
         ?.effectiveDisplayName;
     // Only a found field marks the typed words: without one the details do
     // not rebuild per letter typed in the list's field.
@@ -680,11 +668,7 @@ class _Details extends ConsumerWidget {
             child: PillButton(
               key: const Key("credential_detail_delete"),
               style: PillStyle.danger,
-              leading: Icon(
-                Icons.delete_outline,
-                color: palette.danger,
-                size: 20,
-              ),
+              leading: const Icon(Icons.delete_outline, size: 20),
               label: context.tr("credential.options.delete"),
               onPressed: () => _confirmDelete(context, ref),
             ),
@@ -707,19 +691,19 @@ class _Details extends ConsumerWidget {
     final timeState = status.timeExpireState;
     final sharesState = status.instanceExpireState;
     final (
-      CardNoticeTone tone,
+      YiviTone tone,
       IconData icon,
       String title,
       bool usable,
     ) = switch (()) {
       _ when status.revoked => (
-        CardNoticeTone.danger,
+        YiviTone.danger,
         Icons.block_rounded,
         context.tr("credential.notice.revoked"),
         false,
       ),
       _ when timeState == ExpireState.expired && expiry != null => (
-        CardNoticeTone.danger,
+        YiviTone.danger,
         Icons.schedule_rounded,
         context.tr("credential.notice.expired", {
           "date": printableDayMonth(expiry, lang),
@@ -727,13 +711,13 @@ class _Details extends ConsumerWidget {
         false,
       ),
       _ when sharesState == ExpireState.expired => (
-        CardNoticeTone.danger,
+        YiviTone.danger,
         Icons.schedule_rounded,
         context.tr("credential.notice.used_up"),
         false,
       ),
       _ when timeState == ExpireState.almostExpired && expiry != null => (
-        CardNoticeTone.warning,
+        YiviTone.warning,
         Icons.schedule_rounded,
         isToday(expiry)
             ? context.tr("credential.notice.expires_today")
@@ -743,14 +727,14 @@ class _Details extends ConsumerWidget {
         true,
       ),
       _ when sharesState == ExpireState.almostExpired => (
-        CardNoticeTone.warning,
+        YiviTone.warning,
         Icons.schedule_rounded,
         context.tr("credential.notice.few_left", {
           "count": "${status.instanceCount}",
         }),
         true,
       ),
-      _ => (CardNoticeTone.warning, Icons.schedule_rounded, "", true),
+      _ => (YiviTone.warning, Icons.schedule_rounded, "", true),
     };
     if (title.isEmpty) return null;
 
@@ -941,3 +925,13 @@ class _SiblingScrollState extends State<_SiblingScroll> {
     return (start + item / 2 - width / 2).clamp(0.0, total - width);
   }
 }
+
+/// The small card and its name, for the bar once the card itself has
+/// scrolled under it.
+SheetCardTitle _compactTitle(Credential credential) => SheetCardTitle(
+  picture: CredentialCardArt(
+    credential: credential,
+    width: SheetCardTitle.pictureWidth,
+  ),
+  name: credential.name,
+);

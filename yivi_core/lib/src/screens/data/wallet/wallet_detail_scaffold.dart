@@ -3,6 +3,7 @@ import "dart:math";
 import "package:flutter/cupertino.dart" show CupertinoIcons;
 import "package:material_ui/material_ui.dart";
 
+import "../../../theme/back_swipe_transitions.dart";
 import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
@@ -155,7 +156,7 @@ class _WalletDetailScaffoldState extends State<WalletDetailScaffold>
     final velocity = (rtl ? -1 : 1) * d.velocity.pixelsPerSecond.dx;
     final width = MediaQuery.sizeOf(context).width;
     // As a page's back swipe: past a third of the way, or flicked.
-    if (velocity > 500 || (velocity >= -100 && _swipe.value > width / 3)) {
+    if (BackSwipe.goesBack(velocity, farEnough: _swipe.value > width / 3)) {
       // The card goes back from where the page was swiped to.
       _close();
     } else {

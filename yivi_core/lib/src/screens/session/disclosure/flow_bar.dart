@@ -1,5 +1,3 @@
-import "dart:math" as math;
-
 import "package:collection/collection.dart";
 import "package:flutter/rendering.dart";
 import "package:material_ui/material_ui.dart";
@@ -26,7 +24,7 @@ import "disclosure_keys.dart";
 /// screen, and the pages get its height as their bottom padding (as a
 /// scaffold's bar).
 ///
-/// Held sideways and on a tablet ([useSessionSplit]) the host holds the
+/// Held sideways and on a tablet ([useRequestSplit]) the host holds the
 /// left column: who asks (the [FlowBar.panelTop] of the flow's first page)
 /// and the button under it, which stay put while the pages change in the
 /// right column, where the flow's navigator is. Each page there is only
@@ -82,23 +80,13 @@ class _FlowBarHostState extends State<FlowBarHost> {
   /// After this frame: a page tells while it builds.
   void _rebuild() => afterFrame(() => _changes.value++);
 
-  void _add(_FlowBarSlotState slot) {
-    _slots.add(slot);
+  void _add<T extends _FlowPart>(List<T> parts, T part) {
+    parts.add(part);
     _rebuild();
   }
 
-  void _remove(_FlowBarSlotState slot) {
-    _slots.remove(slot);
-    _rebuild();
-  }
-
-  void _addTop(_FlowPanelTopState top) {
-    _tops.add(top);
-    _rebuild();
-  }
-
-  void _removeTop(_FlowPanelTopState top) {
-    _tops.remove(top);
+  void _remove<T extends _FlowPart>(List<T> parts, T part) {
+    parts.remove(part);
     _rebuild();
   }
 
@@ -186,10 +174,7 @@ class _FlowBarHostState extends State<FlowBarHost> {
       builder: (context, constraints) {
         final left = sidewaysMargin(context);
         final right = sidewaysMargin(context, end: true);
-        final room = constraints.maxWidth - left - right;
-        final width = math.min(room, sidewaysMaxWidth);
-        final start = left + (room - width) / 2;
-        final column = (width - sidewaysColumnGap) / 2;
+        final columns = sidewaysColumnsIn(constraints.maxWidth - left - right);
         return ColoredBox(
           color: YiviPalette.of(context).background,
           child: Stack(
@@ -208,8 +193,8 @@ class _FlowBarHostState extends State<FlowBarHost> {
                 ),
               ),
               Positioned(
-                left: start,
-                width: column,
+                left: left + columns.left,
+                width: columns.width,
                 top: 0,
                 bottom: 0,
                 // Laid out as under a page's bar, as the panels of the
@@ -232,8 +217,8 @@ class _FlowBarHostState extends State<FlowBarHost> {
                 ),
               ),
               Positioned(
-                left: start + column + sidewaysColumnGap - _reach,
-                width: column + 2 * _reach,
+                left: left + columns.right - _reach,
+                width: columns.width + 2 * _reach,
                 top: 0,
                 bottom: 0,
                 child: ClipRect(
@@ -343,6 +328,42 @@ abstract final class FlowBar {
   }
 }
 
+/// What a page gives the host while it is there ([add], [remove]), and the
+/// page's [route].
+mixin _FlowPart<W extends StatefulWidget> on State<W> {
+  Route<dynamic>? route;
+
+  _FlowBarHostState get host;
+
+  void add();
+  void remove();
+
+  @override
+  void initState() {
+    super.initState();
+    add();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    route = ModalRoute.of(context);
+  }
+
+  @override
+  void didUpdateWidget(W old) {
+    super.didUpdateWidget(old);
+    // New words or a new state: the host shows them.
+    host._rebuild();
+  }
+
+  @override
+  void dispose() {
+    remove();
+    super.dispose();
+  }
+}
+
 class _FlowBarSlot extends StatefulWidget {
   final _FlowBarHostState host;
   final Widget content;
@@ -353,33 +374,16 @@ class _FlowBarSlot extends StatefulWidget {
   State<_FlowBarSlot> createState() => _FlowBarSlotState();
 }
 
-class _FlowBarSlotState extends State<_FlowBarSlot> {
-  Route<dynamic>? route;
+class _FlowBarSlotState extends State<_FlowBarSlot>
+    with _FlowPart<_FlowBarSlot> {
+  @override
+  _FlowBarHostState get host => widget.host;
 
   @override
-  void initState() {
-    super.initState();
-    widget.host._add(this);
-  }
+  void add() => host._add(host._slots, this);
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    route = ModalRoute.of(context);
-  }
-
-  @override
-  void didUpdateWidget(_FlowBarSlot old) {
-    super.didUpdateWidget(old);
-    // New words or a new state of the button: the bar shows them.
-    widget.host._rebuild();
-  }
-
-  @override
-  void dispose() {
-    widget.host._remove(this);
-    super.dispose();
-  }
+  void remove() => host._remove(host._slots, this);
 
   @override
   Widget build(BuildContext context) {
@@ -413,32 +417,16 @@ class _FlowPanelTop extends StatefulWidget {
   State<_FlowPanelTop> createState() => _FlowPanelTopState();
 }
 
-class _FlowPanelTopState extends State<_FlowPanelTop> {
-  Route<dynamic>? route;
+class _FlowPanelTopState extends State<_FlowPanelTop>
+    with _FlowPart<_FlowPanelTop> {
+  @override
+  _FlowBarHostState get host => widget.host;
 
   @override
-  void initState() {
-    super.initState();
-    widget.host._addTop(this);
-  }
+  void add() => host._add(host._tops, this);
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    route = ModalRoute.of(context);
-  }
-
-  @override
-  void didUpdateWidget(_FlowPanelTop old) {
-    super.didUpdateWidget(old);
-    widget.host._rebuild();
-  }
-
-  @override
-  void dispose() {
-    widget.host._removeTop(this);
-    super.dispose();
-  }
+  void remove() => host._remove(host._tops, this);
 
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();

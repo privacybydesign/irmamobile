@@ -2,7 +2,7 @@ import "dart:math";
 
 import "package:collection/collection.dart";
 
-import "credential_field_search.dart";
+import "text_fold.dart";
 
 /// A single candidate the search algorithm scores against.
 ///
@@ -151,46 +151,3 @@ int _damerauLevenshtein(String a, String b) {
   }
   return d[m][n];
 }
-
-/// The ASCII form of one lowercased character [code], as
-/// [normaliseForSearch] folds it (`é` → `e`, `ß` → `ss`).
-String foldCharacter(int code) => _folded[code] ?? String.fromCharCode(code);
-
-// Latin-1 supplement + a few extras (œ, ß). Covers Dutch/German/French
-// diacritics typical of European credential names. Multi-byte chars (e.g.
-// curly quotes) are left alone.
-const Map<int, String> _folded = {
-  0x00e0: "a",
-  0x00e1: "a",
-  0x00e2: "a",
-  0x00e3: "a",
-  0x00e4: "a",
-  0x00e5: "a",
-  0x00e6: "ae",
-  0x00e7: "c",
-  0x00e8: "e",
-  0x00e9: "e",
-  0x00ea: "e",
-  0x00eb: "e",
-  0x00ec: "i",
-  0x00ed: "i",
-  0x00ee: "i",
-  0x00ef: "i",
-  0x00f0: "d",
-  0x00f1: "n",
-  0x00f2: "o",
-  0x00f3: "o",
-  0x00f4: "o",
-  0x00f5: "o",
-  0x00f6: "o",
-  0x00f8: "o",
-  0x00f9: "u",
-  0x00fa: "u",
-  0x00fb: "u",
-  0x00fc: "u",
-  0x00fd: "y",
-  0x00ff: "y",
-  0x00fe: "th",
-  0x00df: "ss",
-  0x0153: "oe",
-};

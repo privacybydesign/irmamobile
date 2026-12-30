@@ -3,6 +3,7 @@ import "package:material_ui/material_ui.dart";
 import "../../../../theme/yivi_palette.dart";
 import "../../../../theme/yivi_space.dart";
 import "../../../../util/adaptive_layout.dart";
+import "../../../../widgets/bars/action_bar.dart";
 import "../../../../widgets/input/pill_text_field.dart";
 import "../../../../widgets/sheet/sheet_layout.dart";
 import "../../../../widgets/sheet/sheet_metrics.dart";
@@ -37,7 +38,7 @@ class ManualEntryScaffold extends StatelessWidget {
   /// The buttons: the sheet's close button is the way out.
   List<DocumentFlowButton> get _sheetButtons => [
     DocumentFlowButton(
-      key: DocumentFlowButton.primaryKey,
+      key: ActionBar.primaryKey,
       labelKey: "ui.continue",
       onPressed: onContinue,
     ),
@@ -219,18 +220,8 @@ class DocumentField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            YiviSpace.x4,
-            0,
-            YiviSpace.x4,
-            YiviSpace.x8,
-          ),
-          // The field itself carries the name for a screen reader.
-          child: ExcludeSemantics(
-            child: Text(label, style: fieldLabelStyle(context)),
-          ),
-        ),
+        // The field itself carries the name for a screen reader.
+        ExcludeSemantics(child: FieldLabel(label)),
         Semantics(label: label, child: field),
       ],
     );
@@ -245,15 +236,8 @@ InputDecoration documentFieldDecoration(
   Widget? suffixIcon,
 }) {
   final palette = YiviPalette.of(context);
-  OutlineInputBorder border(Color color) => OutlineInputBorder(
-    borderRadius: const BorderRadius.all(Radius.circular(16)),
-    borderSide: BorderSide(color: color, width: 1.5),
-  );
-  return InputDecoration(
+  return pillInputDecoration(context, hint: hint, radius: 16).copyWith(
     isDense: true,
-    filled: true,
-    fillColor: palette.surface,
-    hintText: hint,
     hintStyle: palette
         .body(useSheetColumns(context) ? 14 : 16)
         .copyWith(color: palette.secondaryText),
@@ -268,13 +252,6 @@ InputDecoration documentFieldDecoration(
       minHeight: 48,
       minWidth: useSheetColumns(context) ? 40 : 48,
     ),
-    enabledBorder: border(palette.outline),
-    focusedBorder: border(palette.link),
-    errorBorder: border(palette.danger),
-    focusedErrorBorder: border(palette.danger),
-    errorStyle: palette
-        .body(14, weight: FontWeight.w600)
-        .copyWith(color: palette.danger),
   );
 }
 

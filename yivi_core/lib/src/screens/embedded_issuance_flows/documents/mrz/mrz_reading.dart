@@ -29,6 +29,16 @@ const _td1DocumentNumberStart = 5;
 /// How many lines an MRZ with lines of [lineLength] characters has.
 int mrzLineCount(int lineLength) => lineLength == _td1LineLength ? 3 : 2;
 
+/// [line] in upper case, with a filler for every character that cannot occur in
+/// an MRZ: OCR reads fillers as '«', '(' and the like.
+String normalizeMrzLine(String line) =>
+    line.toUpperCase().replaceAll(RegExp(r"[^A-Z0-9<]"), "<");
+
+/// Whether [firstLine] starts the MRZ of a driving licence: not an ICAO
+/// document, with a format of its own.
+bool isDrivingLicenceMrz(String firstLine) =>
+    const ["D1", "D2", "DL"].contains(firstLine.substring(0, 2));
+
 /// Fixes the lines within [_maxLengthRepair] characters of the MRZ line length
 /// these OCR lines most likely hold (30, 36 or 44, whichever is closest to the
 /// median length of the plausible lines) with [fixMrzLineLength], and drops the
@@ -99,7 +109,7 @@ const _confusable = {
 };
 
 /// Check digit positions can only hold digits, so a letter there is a misread one.
-const _checkDigitMisreads = {
+const mrzDigitMisreads = {
   "O": "0",
   "Q": "0",
   "D": "0",
@@ -150,7 +160,7 @@ List<String> correctDocumentNumber(List<String> lines) {
   final line = lines[lineIndex];
   final documentNumber = line.substring(start, start + _documentNumberLength);
   final checkChar = line[start + _documentNumberLength];
-  final expected = int.tryParse(_checkDigitMisreads[checkChar] ?? checkChar);
+  final expected = int.tryParse(mrzDigitMisreads[checkChar] ?? checkChar);
   if (expected == null || _checkDigit(documentNumber) == expected) return lines;
 
   final candidates = <String>{};

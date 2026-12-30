@@ -36,7 +36,7 @@ class LoadingMoreIndicator extends StatelessWidget {
             "ui.loading",
             textAlign: TextAlign.center,
             style: palette.caption.copyWith(
-              color: palette.heading,
+              color: palette.text,
               height: 18 / 12,
             ),
           ),

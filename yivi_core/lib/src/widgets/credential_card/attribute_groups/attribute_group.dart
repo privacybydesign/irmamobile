@@ -1,5 +1,3 @@
-import "dart:convert";
-
 import "package:material_ui/material_ui.dart";
 
 import "../../../models/credential.dart";
@@ -92,6 +90,3 @@ class AttributeGroupScope extends InheritedWidget {
   bool updateShouldNotify(AttributeGroupScope oldWidget) =>
       isDisclosure != oldWidget.isDisclosure;
 }
-
-/// Stable key for comparing claim paths.
-String claimPathKey(List<dynamic> claimPath) => jsonEncode(claimPath);

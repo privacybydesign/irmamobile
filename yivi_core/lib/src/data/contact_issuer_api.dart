@@ -68,6 +68,17 @@ abstract interface class ContactIssuerApi {
   Future<SessionPointer> verify({required String target, required String code});
 }
 
+/// Posts [body] to [url] as JSON.
+Future<http.Response> _post(
+  http.Client client,
+  String url,
+  Map<String, dynamic> body,
+) => client.post(
+  Uri.parse(url),
+  headers: {"Content-Type": "application/json"},
+  body: jsonEncode(body),
+);
+
 /// Posts the issuer's signed request to its IRMA server: the session's
 /// pointer, to be continued on this device.
 Future<SessionPointer> _startIssuerSession(
@@ -128,11 +139,10 @@ final class EmailIssuerApi implements ContactIssuerApi {
   @override
   Future<void> send({required String target, required String language}) =>
       _withClient((client) async {
-        final response = await client.post(
-          Uri.parse("$host/api/embedded/send"),
-          headers: {"Content-Type": "application/json"},
-          body: jsonEncode({"email": target, "language": language}),
-        );
+        final response = await _post(client, "$host/api/embedded/send", {
+          "email": target,
+          "language": language,
+        });
         if (response.statusCode != 200) throw _error(response);
       });
 
@@ -141,11 +151,10 @@ final class EmailIssuerApi implements ContactIssuerApi {
     required String target,
     required String code,
   }) => _withClient((client) async {
-    final response = await client.post(
-      Uri.parse("$host/api/embedded/verify"),
-      headers: {"Content-Type": "application/json"},
-      body: jsonEncode({"email": target, "token": code}),
-    );
+    final response = await _post(client, "$host/api/embedded/verify", {
+      "email": target,
+      "token": code,
+    });
     if (response.statusCode != 200) throw _error(response);
     return _sessionFrom(client, response);
   });
@@ -168,15 +177,11 @@ final class SmsIssuerApi implements ContactIssuerApi {
     // here, in which case we send without a solution.
     final altcha = await _solveChallenge();
 
-    final response = await _client.post(
-      Uri.parse("$host/api/embedded/send"),
-      headers: {"Content-Type": "application/json"},
-      body: jsonEncode({
-        "phone": target,
-        "language": language,
-        "altcha": ?altcha,
-      }),
-    );
+    final response = await _post(_client, "$host/api/embedded/send", {
+      "phone": target,
+      "language": language,
+      "altcha": ?altcha,
+    });
     if (response.statusCode != 200) {
       throw switch (response.body) {
         "error:ratelimit" => const ContactRateLimited(),
@@ -224,11 +229,10 @@ final class SmsIssuerApi implements ContactIssuerApi {
     required String target,
     required String code,
   }) async {
-    final response = await _client.post(
-      Uri.parse("$host/api/embedded/verify"),
-      headers: {"Content-Type": "application/json"},
-      body: jsonEncode({"phone": target, "token": code}),
-    );
+    final response = await _post(_client, "$host/api/embedded/verify", {
+      "phone": target,
+      "token": code,
+    });
     if (response.statusCode != 200) {
       throw switch (response.body) {
         "error:ratelimit" => const ContactRateLimited(),

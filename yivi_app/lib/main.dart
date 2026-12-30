@@ -11,7 +11,7 @@ import "store_review_service.dart";
 
 void main() {
   runYiviApp(
-    qrScannerFactory: MobileScannerQrFactory(),
+    qrScannerFactory: MobileScannerView.new,
     ocrProcessor: GoogleMLKitOcrProcessor(),
     smsRetriever: Platform.isAndroid
         ? SmartAuthSmsRetriever(SmartAuth.instance)

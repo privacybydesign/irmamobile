@@ -71,7 +71,7 @@ void main() {
     "mdoc_namespaced": CardAttributeList(mdoc, namespaced: true),
     "found": CardAttributeList(
       nested,
-      found: claimPathKey(["address", "locality"]),
+      found: Attribute.pathKey(["address", "locality"]),
       foundQuery: "nijm",
       foundKey: GlobalKey(),
     ),
@@ -82,10 +82,10 @@ void main() {
         value(["family_name"], "Surname", "Jansen"),
       ],
       mismatched: {
-        claimPathKey(["family_name"]),
+        Attribute.pathKey(["family_name"]),
       },
       matched: {
-        claimPathKey(["given_name"]),
+        Attribute.pathKey(["given_name"]),
       },
       matchedTag: "Exactly what they ask",
       mismatchedTag: "Asked: Jansen",

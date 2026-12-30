@@ -1,3 +1,4 @@
+import "package:flutter/foundation.dart";
 import "package:flutter/services.dart";
 import "package:material_ui/material_ui.dart";
 
@@ -39,8 +40,8 @@ class YiviThemeData {
   final Color link;
 
   // Fonts
-  final String primaryFontFamily = "Open Sans";
-  final String secondaryFontFamily = "Open Sans";
+  final String primaryFontFamily = YiviPalette.bodyFont;
+  final String secondaryFontFamily = YiviPalette.bodyFont;
 
   // Set in the constructor body, as they depend on each other.
 
@@ -53,19 +54,22 @@ class YiviThemeData {
 
   /// The light theme. [YiviThemeData.dark] has the same fields with the
   /// colours of the dark palette of the redesign.
-  YiviThemeData() : this._(Brightness.light);
+  YiviThemeData() : this._(YiviPalette.light);
 
-  YiviThemeData.dark() : this._(Brightness.dark);
+  YiviThemeData.dark() : this._(YiviPalette.dark);
 
-  YiviThemeData._(this.brightness)
-    : backgroundPrimary = _pick(brightness, 0xFFFFFFFF, 0xFF000000),
-      dark = _pick(brightness, 0xFF000000, 0xFFF2F2F4),
-      neutralExtraDark = _pick(brightness, 0xFF484747, 0xFFD9D6D4),
-      neutral = _pick(brightness, 0xFF9F9A9A, 0xFF6F6C6E),
-      light = _pick(brightness, 0xFFFFFFFF, 0xFF1C1C1E),
-      error = _pick(brightness, 0xFFBD1919, 0xFFFF7A7A),
-      errorSurface = _pick(brightness, 0xFFF5DBDB, 0xFF3A1A1C),
-      link = _pick(brightness, 0xFF1D4E89, 0xFF8DBBF2) {
+  YiviThemeData._(YiviPalette palette)
+    : brightness = palette.brightness,
+      backgroundPrimary = palette.isDark ? palette.background : palette.surface,
+      dark = palette.text,
+      neutralExtraDark = palette.isDark
+          ? const Color(0xFFD9D6D4)
+          : palette.buttonInk,
+      neutral = palette.faint,
+      light = palette.surface,
+      error = palette.danger,
+      errorSurface = palette.errorSurface,
+      link = palette.link {
     //Init color scheme
     final colorScheme = ColorScheme(
       brightness: brightness,
@@ -234,7 +238,7 @@ class YiviThemeData {
       // their own feedback instead (they scale or give way).
       splashFactory: NoSplash.splashFactory,
       splashColor: Colors.transparent,
-      highlightColor: YiviPalette.forBrightness(brightness).rowPress,
+      highlightColor: palette.rowPress,
       textButtonTheme: const TextButtonThemeData(style: _noInk),
       elevatedButtonTheme: const ElevatedButtonThemeData(style: _noInk),
       outlinedButtonTheme: const OutlinedButtonThemeData(style: _noInk),
@@ -248,13 +252,35 @@ class YiviThemeData {
 }
 
 class YiviTheme extends InheritedWidget {
-  final YiviThemeData data = YiviThemeData();
-  final YiviThemeData darkData = YiviThemeData.dark();
+  final YiviThemeData data;
+  final YiviThemeData darkData;
+
+  /// The two variants, built once: per platform, as [ThemeData] takes its
+  /// defaults from it.
+  static final _built =
+      <TargetPlatform, ({YiviThemeData light, YiviThemeData dark})>{};
 
   // YiviTheme provides the IRMA ThemeData to descendents. Therefore descendents
   // must be wrapped in a Builder.
-  YiviTheme({super.key, required WidgetBuilder builder})
-    : super(child: Builder(builder: builder));
+  factory YiviTheme({Key? key, required WidgetBuilder builder}) {
+    final built = _built[defaultTargetPlatform] ??= (
+      light: YiviThemeData(),
+      dark: YiviThemeData.dark(),
+    );
+    return YiviTheme._(
+      key: key,
+      data: built.light,
+      darkData: built.dark,
+      child: Builder(builder: builder),
+    );
+  }
+
+  const YiviTheme._({
+    super.key,
+    required this.data,
+    required this.darkData,
+    required super.child,
+  });
 
   @override
   bool updateShouldNotify(InheritedWidget oldWidget) {
@@ -275,9 +301,6 @@ class YiviTheme extends InheritedWidget {
   static YiviTheme variantsOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<YiviTheme>()!;
 }
-
-Color _pick(Brightness brightness, int light, int dark) =>
-    Color(brightness == Brightness.dark ? dark : light);
 
 /// A press shows no ink: no ripple and no pressed or hover wash.
 const _noInk = ButtonStyle(

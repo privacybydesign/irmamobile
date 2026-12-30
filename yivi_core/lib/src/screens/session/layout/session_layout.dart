@@ -70,14 +70,6 @@ class SidewaysLayout extends StatelessWidget {
   }
 }
 
-/// Whether a session screen is split in two columns, a [SessionPanel] at
-/// the left and the rest at the right: on every wide window
-/// ([isWideWindow]: a phone held sideways, a tablet either way up). Else
-/// one column, the button in the bar at the bottom. In a sheet it asks the
-/// sheet's width ([useSheetColumns]).
-bool useSessionSplit(BuildContext context) =>
-    _useSessionColumns(context) || useSheetColumns(context);
-
 /// Whether a request (sharing, signing) is one column in the middle of the
 /// window: on a tablet, either way up, as iPadOS shows a task that takes
 /// the whole screen. The bar's buttons stay in the window's corners (close
@@ -89,10 +81,14 @@ bool useSessionSplit(BuildContext context) =>
 bool useSessionColumn(BuildContext context) =>
     isTabletWindow(context) && SheetWidthScope.of(context) == null;
 
-/// Whether a request's pages are split in two columns ([useSessionSplit]):
-/// on a phone held sideways. A tablet has one column ([useSessionColumn]).
+/// Whether a session screen is split in two columns, a [SessionPanel] at the
+/// left and the rest at the right: on a phone held sideways, and in a sheet
+/// by the sheet's width ([useSheetColumns]). Else one column, the button in
+/// the bar at the bottom. A tablet has one column ([useSessionColumn]).
 bool useRequestSplit(BuildContext context) =>
-    useSessionSplit(context) && !useSessionColumn(context);
+    !useSessionColumn(context) &&
+    ((isTabletWindow(context) && !isWiderThanHigh(context)) ||
+        useSheetColumns(context));
 
 /// The room above and below what is in a row or a card of a request's pages.
 const double sessionRowInset = 14;
@@ -148,37 +144,30 @@ class SessionPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final above = this.above;
     final action = this.action;
+    final padding = EdgeInsets.fromLTRB(
+      0,
+      _sidewaysPanelTop(context),
+      0,
+      FloatingBarPlacement.buttonBottom(context),
+    );
+    final foot = [
+      if (action != null) ...[
+        SizedBox(height: actionUnderTop ? YiviSpace.x32 : YiviSpace.x16),
+        if (above != null) ...[above, const SizedBox(height: YiviSpace.x12)],
+        action,
+      ],
+    ];
     if (actionUnderTop) {
       return SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          0,
-          _sidewaysPanelTop(context),
-          0,
-          FloatingBarPlacement.buttonBottom(context),
-        ),
+        padding: padding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ?top,
-            if (action != null) ...[
-              const SizedBox(height: YiviSpace.x32),
-              if (above != null) ...[
-                above,
-                const SizedBox(height: YiviSpace.x12),
-              ],
-              action,
-            ],
-          ],
+          children: [?top, ...foot],
         ),
       );
     }
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        0,
-        _sidewaysPanelTop(context),
-        0,
-        FloatingBarPlacement.buttonBottom(context),
-      ),
+      padding: padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -195,14 +184,7 @@ class SessionPanel extends StatelessWidget {
                   )
                 : SingleChildScrollView(child: top),
           ),
-          if (action != null) ...[
-            const SizedBox(height: YiviSpace.x16),
-            if (above != null) ...[
-              above,
-              const SizedBox(height: YiviSpace.x12),
-            ],
-            action,
-          ],
+          ...foot,
         ],
       ),
     );
@@ -250,14 +232,6 @@ class SessionPanelContent extends StatelessWidget {
       children: children,
     ),
   );
-}
-
-/// Whether the session screens use their two-column tablet layouts: on a
-/// tablet held upright. Wider than high they use the layout of a phone held
-/// sideways instead ([useSheetColumns]): who asks and the button in a panel
-/// at the left, what is shared scrolling at the right.
-bool _useSessionColumns(BuildContext context) {
-  return isTabletWindow(context) && !isWiderThanHigh(context);
 }
 
 /// A request's page on a tablet ([useSessionColumn]): one white card,

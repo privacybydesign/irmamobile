@@ -7,6 +7,7 @@ import "package:material_ui/material_ui.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../widgets/bars/app_bar.dart";
+import "../../../widgets/bars/bar_title.dart";
 import "../../../widgets/bars/route_fixed_bar.dart";
 import "../../../widgets/bars/scroll_edge.dart";
 import "../../../widgets/bars/title_scroll_edge.dart";
@@ -284,7 +285,6 @@ class _Bar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
     return ValueListenableBuilder<double>(
       valueListenable: scrolled,
       builder: (context, px, _) {
@@ -320,13 +320,7 @@ class _Bar extends StatelessWidget {
                       opacity: title,
                       child: Transform.translate(
                         offset: Offset(0, (1 - title) * 8),
-                        child: Text(
-                          top.title,
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: palette.barTitle.copyWith(color: palette.text),
-                        ),
+                        child: BarTitle(top.title, textAlign: TextAlign.center),
                       ),
                     ),
                   ),

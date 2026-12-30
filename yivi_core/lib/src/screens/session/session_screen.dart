@@ -36,7 +36,6 @@ import "issuance/issuance_permission.dart";
 import "issuance/issue_website_step.dart";
 import "issuance/openid4vci_preauth_txcode_screen.dart";
 import "layout/session_scaffold.dart";
-import "models/disclosure_plan_view.dart";
 import "models/session_outcome.dart";
 import "models/session_view.dart";
 import "pairing_required.dart";
@@ -316,8 +315,8 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
       // The issuer's login in the browser, as the website step of adding a
       // card in a sheet. The user opens it from here: shown on first entry
       // and whenever the user returns to the app without finishing there.
-      SessionAuthCode(:final state, :final url) => IssueWebsiteScreen(
-        host: hostOf(url) ?? state.requestor.name,
+      SessionAuthCode(:final state, :final host) => IssueWebsiteScreen(
+        host: host,
         issuer: state.requestor.name,
         onOpen: _flow.openAuthorization,
         onDismiss: _dismissSession,

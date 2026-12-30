@@ -52,7 +52,7 @@ class GoogleMLKitOcrProcessor implements OcrProcessor {
     final candidates = [
       for (final (text, box) in lines)
         if (_looksLikeMrz(text.replaceAll(" ", "")))
-          (line: _normalizeMrzLine(text.replaceAll(" ", "")), box: box),
+          (line: normalizeMrzLine(text.replaceAll(" ", "")), box: box),
     ]..sort((a, b) => a.box.top.compareTo(b.box.top));
 
     // Only lines that have, or can be repaired to, the MRZ line length, and as
@@ -76,13 +76,12 @@ class GoogleMLKitOcrProcessor implements OcrProcessor {
   /// document's text mostly is not, so pick by that, repair lines with a miscounted
   /// run of fillers, and keep the bottom lines: the MRZ ends the document.
   @visibleForTesting
-  static List<String>? mrzLinesFromText(String text) {
-    final candidates = text
-        .split("\n")
-        .map((line) => line.replaceAll(" ", ""))
-        .where(_looksLikeMrz)
-        .map(_normalizeMrzLine)
-        .toList();
+  static List<String>? mrzLinesFromText(String text) =>
+      _pickMrzLines(text.split("\n").map((line) => line.replaceAll(" ", "")));
+
+  /// The MRZ among [read], the lines read in a frame from top to bottom.
+  static List<String>? _pickMrzLines(Iterable<String> read) {
+    final candidates = read.where(_looksLikeMrz).map(normalizeMrzLine).toList();
 
     final lines = fixMrzLineLengths(candidates);
     if (lines.isEmpty) return null;
@@ -141,28 +140,13 @@ class GoogleMLKitOcrProcessor implements OcrProcessor {
   @visibleForTesting
   static List<String>? mrzLinesFromPieces(
     Iterable<(String, List<Offset>)> pieces,
-  ) {
-    final candidates = joinMrzRowPieces(
-      pieces,
-    ).where(_looksLikeMrz).map(_normalizeMrzLine).toList();
-
-    final lines = fixMrzLineLengths(candidates);
-    if (lines.isEmpty) return null;
-
-    final count = mrzLineCount(lines.first.length);
-    return _getFinalListToParse(lines.sublist(max(0, lines.length - count)));
-  }
+  ) => _pickMrzLines(joinMrzRowPieces(pieces));
 
   /// Whether [line] could be MRZ: long enough, and at most a few lower case letters
   /// that ML Kit may have misread.
   static bool _looksLikeMrz(String line) =>
       line.length >= minMrzLineLength &&
       RegExp(r"[a-z]").allMatches(line).length <= line.length ~/ 10;
-
-  /// Upper-cases [line] and turns every character that cannot occur in an MRZ into a
-  /// filler; ML Kit reads fillers as '«', '(' and the like.
-  static String _normalizeMrzLine(String line) =>
-      line.toUpperCase().replaceAll(RegExp(r"[^A-Z0-9<]"), "<");
 
   InputImage? _inputImageFromCameraImage({
     required CameraImage image,
@@ -213,11 +197,7 @@ class GoogleMLKitOcrProcessor implements OcrProcessor {
       return null;
     }
 
-    // Check for driver's license (starts with D1, D2, or DL)
-    String firstLine = ableToScanTextList.first;
-    String firstTwoChars = firstLine.substring(0, 2);
-    List<String> driverLicenseTypes = ["D1", "D2", "DL"];
-    if (driverLicenseTypes.contains(firstTwoChars)) {
+    if (isDrivingLicenceMrz(ableToScanTextList.first)) {
       debugPrint("Driver's License MRZ detected");
       return [...ableToScanTextList];
     }

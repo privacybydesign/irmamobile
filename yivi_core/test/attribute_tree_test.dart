@@ -118,12 +118,12 @@ void main() {
         _value(["a"], "A", "1"),
         _value(["b"], "B", "2"),
       ],
-      found: (claimKey: claimPathKey(["b"]), key: null, query: "2"),
+      found: (claimKey: Attribute.pathKey(["b"]), key: null, query: "2"),
       compareTo: [
         _value(["a"], "A", "9"),
       ],
       mismatched: {
-        claimPathKey(["a"]),
+        Attribute.pathKey(["a"]),
       },
     );
     final a = nodes[0] as RowNode, b = nodes[1] as RowNode;

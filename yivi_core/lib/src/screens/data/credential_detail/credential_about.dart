@@ -22,6 +22,7 @@ import "../../../widgets/surfaces/inset_group.dart";
 import "../../../widgets/surfaces/list_row.dart";
 import "../../../widgets/surfaces/point_row.dart";
 import "../../../widgets/surfaces/surface_card.dart";
+import "../../../widgets/text/page_heading.dart";
 import "../../../widgets/text/section_header.dart";
 import "../../home/pane_handoffs.dart";
 
@@ -174,7 +175,6 @@ class _ShareSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
     final title = context.tr("wallet.detail.share_sheet.title");
     final issuer = {"issuer": credential.issuer.name};
     return SheetPage.scroll(
@@ -192,15 +192,10 @@ class _ShareSheet extends StatelessWidget {
           const SizedBox(height: 40),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x8),
-            child: Semantics(
-              header: true,
-              container: true,
-              child: Text(
-                title,
-                key: const Key("credential_share_sheet_heading"),
-                textAlign: TextAlign.center,
-                style: palette.titleStep.copyWith(color: palette.text),
-              ),
+            child: PageHeading(
+              title,
+              textKey: const Key("credential_share_sheet_heading"),
+              textAlign: TextAlign.center,
             ),
           ),
           const SizedBox(height: YiviSpace.x24),
@@ -288,7 +283,7 @@ class _TechnicalDetailsPage extends StatelessWidget {
     String yesNo(bool value) => tr(value ? "yes" : "no");
     // The day as everywhere else, and the time with it.
     String moment(int seconds) {
-      final at = DateTime.fromMillisecondsSinceEpoch(seconds * 1000);
+      final at = fromEpochSeconds(seconds);
       return "${printableDate(at, lang)}, ${DateFormat.Hm(lang).format(at)}";
     }
 

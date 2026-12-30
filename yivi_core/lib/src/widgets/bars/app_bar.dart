@@ -182,7 +182,7 @@ class YiviAppBar extends StatelessWidget implements PreferredSizeWidget {
             title ??
             TranslatedText(
               titleTranslationKey ?? (titleString ?? ""),
-              style: palette.barTitle.copyWith(color: palette.text),
+              style: palette.barTitle,
               textAlign: TextAlign.center,
             ),
       ),

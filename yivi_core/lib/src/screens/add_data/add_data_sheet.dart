@@ -66,38 +66,24 @@ Future<void> obtainAgain(
 }) async {
   final issueUrl = card.issueUrl;
   assert(issueUrl != null && issueUrl.isNotEmpty, "No issue URL to add from");
-  // Listened to while waiting, so the store stays loaded until it is there.
-  final subscription = ProviderScope.containerOf(
-    context,
-    listen: false,
-  ).listen(groupedCredentialStoreProvider.future, (_, _) {});
-  List<CredentialStoreCategory>? store;
-  try {
-    store = await subscription.read();
-  } catch (_) {
-    // Without the store, the card describes its type.
-  } finally {
-    subscription.close();
-  }
-  if (!context.mounted) return;
-  CredentialDescriptor? descriptor;
-  for (final group in store ?? const <CredentialStoreCategory>[]) {
-    for (final item in group.items) {
-      if (item.credential.credentialId == card.credentialId) {
-        descriptor = item.credential;
-      }
-    }
-  }
-  descriptor ??= CredentialDescriptor(
-    credentialId: card.credentialId,
-    name: card.name,
-    issuer: card.issuer,
-    category: null,
-    image: card.image,
-    attributes: const [],
-    issueURL: issueUrl,
-    isSingleton: card.isSingleton,
+  final item = await loadStoreItem(
+    ProviderScope.containerOf(context, listen: false),
+    card.credentialId,
   );
+  if (!context.mounted) return;
+  // Not in the store (or no store): the card describes its type.
+  final descriptor =
+      item?.credential ??
+      CredentialDescriptor(
+        credentialId: card.credentialId,
+        name: card.name,
+        issuer: card.issuer,
+        category: null,
+        image: card.image,
+        attributes: const [],
+        issueURL: issueUrl,
+        isSingleton: card.isSingleton,
+      );
   return showAddDataSheet(context, addNew: descriptor, flyToDataTab: false);
 }
 
@@ -188,13 +174,19 @@ class _AddDataSheetState extends ConsumerState<AddDataSheet> {
     super.dispose();
   }
 
+  /// The sheet goes, and [then] goes on from the root navigator, which
+  /// outlives it.
+  void _closeThen(void Function(BuildContext root) then) {
+    final root = Navigator.of(context, rootNavigator: true).context;
+    closeIssueSheet(context, ref, _config);
+    then(root);
+  }
+
   /// Linking: the sheet goes and the disclosure that shares the address
   /// with MijnYivi comes up, as the issuance gave way to it before.
   bool _succeeded(List<Credential> cards) {
     if (!widget.linking) return false;
-    final root = Navigator.of(context, rootNavigator: true).context;
-    closeIssueSheet(context, ref, _config);
-    shareEmailWithKeyshare(root);
+    _closeThen(shareEmailWithKeyshare);
     return true;
   }
 
@@ -233,19 +225,12 @@ class _AddDataSheetState extends ConsumerState<AddDataSheet> {
 
   /// Secure your app after the first card: the sheet goes, and securing
   /// opens (an address to type, or one of the e-mail cards in the app).
-  void _secure() {
-    final root = Navigator.of(context, rootNavigator: true).context;
-    closeIssueSheet(context, ref, _config);
-    secureApp(root);
-  }
+  void _secure() => _closeThen(secureApp);
 
   /// Secure your app with the e-mail card just added: the sheet goes and
   /// the disclosure that links that address comes up.
-  void _secureWith(Credential card) {
-    final root = Navigator.of(context, rootNavigator: true).context;
-    closeIssueSheet(context, ref, _config);
-    shareEmailWithKeyshare(root, prefer: card.hash);
-  }
+  void _secureWith(Credential card) =>
+      _closeThen((root) => shareEmailWithKeyshare(root, prefer: card.hash));
 
   IssueSuccessLink _successLink(List<Credential> cards) => (
     key: const Key("sheet_add_more"),
@@ -484,7 +469,7 @@ class _AddDataListPageState extends ConsumerState<_AddDataListPage> {
                     }),
                     key: const Key("add_data_no_results"),
                     textAlign: TextAlign.center,
-                    style: palette.rowTitle.copyWith(color: palette.heading),
+                    style: palette.rowTitle,
                   ),
                 ),
               ),
@@ -633,7 +618,7 @@ class _AddDataListPageState extends ConsumerState<_AddDataListPage> {
                           }),
                           style: palette
                               .body(14, weight: FontWeight.w600)
-                              .copyWith(color: palette.successPillInk),
+                              .copyWith(color: palette.successTextInk),
                         ),
                       ),
                     ],

@@ -126,13 +126,12 @@ class IssuanceFlight {
       shadow: Flight.shadowCarried,
       // The shadow rounded as the card, at every size on the way: a square
       // one showed round the corners as it landed.
-      shadowRadius: (size) => CredentialCardArt.radiusFor(size.width),
+      shadowRadius: _corners,
       // Gone from "Success" as it is picked up: the page (or sheet) goes
       // down without it, as the cards that fly along.
       hide: [source],
       copyKey: const Key("issuance_flight_card"),
-      copy: (context, frame) =>
-          CardArtFrame(credential: card, size: frame.size),
+      copy: _drawing(card),
       backdrop: curtain ? (elapsed) => _curtain(palette, elapsed) : null,
       onTick: (elapsed) {
         final flight = state.value;
@@ -145,6 +144,14 @@ class IssuanceFlight {
       onLanded: () => _finish(container, slots, card.hash),
     );
   }
+
+  /// The corners of a card in flight at [size].
+  static BorderRadius _corners(Size size) =>
+      CredentialCardArt.radiusFor(size.width);
+
+  /// Draws [card] in flight.
+  static Widget Function(BuildContext, FlightFrame) _drawing(Credential card) =>
+      (context, frame) => CardArtFrame(credential: card, size: frame.size);
 
   /// Flies whichever of the [received] cards (drawn at [sources], one key
   /// per card) now leads the data tab, if any; see [start].
@@ -246,7 +253,7 @@ class IssuanceFlight {
       delay: Duration(milliseconds: 70 * (n + 1)),
       lift: Flight.liftCarried,
       shadow: Flight.shadowCarried,
-      shadowRadius: (size) => CredentialCardArt.radiusFor(size.width),
+      shadowRadius: _corners,
       hide: [source],
       z: -1 - n,
       clip: (overlay) {
@@ -257,8 +264,7 @@ class IssuanceFlight {
         }
         return Rect.fromLTRB(0, 0, overlay.size.width, stack.rects[i + 1].top);
       },
-      copy: (context, frame) =>
-          CardArtFrame(credential: card, size: frame.size),
+      copy: _drawing(card),
       onLanded: () => along.value = {...along.value}..remove(card.hash),
     );
     if (!flies) along.value = {...along.value}..remove(card.hash);

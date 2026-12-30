@@ -7,6 +7,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../models/credential.dart";
 import "../../../theme/yivi_edges.dart";
+import "../../../theme/yivi_palette.dart";
 import "../../../util/i18n.dart";
 import "../../surfaces/base64_image.dart";
 import "../instance_hint.dart";
@@ -45,9 +46,9 @@ enum TallCard {
 /// 4. the Yivi card, tinted with the colour of the logo (IRMA credentials and
 ///    anything without colours).
 class CredentialCardArt extends StatelessWidget {
-  static const double designWidth = 358;
-  static const double designHeight = 226;
-  static const double aspectRatio = designWidth / designHeight;
+  static const double designWidth = bankCardWidth;
+  static const double designHeight = bankCardHeight;
+  static const double aspectRatio = bankCardRatio;
 
   /// The corner radius at the design width.
   static const double cornerRadius = 13;
@@ -490,7 +491,7 @@ class _YiviCardState extends State<_YiviCard> {
       double spacing = 0,
       double height = 1.2,
     }) => TextStyle(
-      fontFamily: "Open Sans",
+      fontFamily: YiviPalette.bodyFont,
       fontSize: size,
       height: height,
       fontWeight: weight,
@@ -627,7 +628,7 @@ class _ProblemTag extends StatelessWidget {
       label,
       maxLines: 1,
       style: const TextStyle(
-        fontFamily: "Open Sans",
+        fontFamily: YiviPalette.bodyFont,
         fontSize: 11.5,
         height: 1.2,
         fontWeight: FontWeight.w700,
@@ -732,7 +733,7 @@ class _HeaderTile extends StatelessWidget {
           : Text(
               letter,
               style: TextStyle(
-                fontFamily: "Open Sans",
+                fontFamily: YiviPalette.bodyFont,
                 fontWeight: FontWeight.w700,
                 fontSize: 17,
                 height: 1,
@@ -792,7 +793,7 @@ class _Stage extends StatelessWidget {
           : Text(
               initial ?? "?",
               style: TextStyle(
-                fontFamily: "Open Sans",
+                fontFamily: YiviPalette.bodyFont,
                 fontWeight: FontWeight.w700,
                 fontSize: 46,
                 height: 1,
@@ -814,16 +815,23 @@ class _SlotPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final box = RRect.fromRectAndRadius(
       Offset.zero & size,
-      Radius.circular(min(size.height / 2, 5)),
+      Radius.circular(valueSlotRadius(size.height)),
     );
-    canvas.drawRRect(box, Paint()..color = color.withValues(alpha: 0.08));
+    canvas.drawRRect(
+      box,
+      Paint()..color = color.withValues(alpha: valueSlotFillOpacity),
+    );
     final edge = Paint()
-      ..color = color.withValues(alpha: 0.6)
+      ..color = color.withValues(alpha: valueSlotEdgeOpacity)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1;
+      ..strokeWidth = valueSlotEdgeWidth;
     for (final metric in (Path()..addRRect(box)).computeMetrics()) {
-      for (var d = 0.0; d < metric.length; d += 3.2 + 2.6) {
-        canvas.drawPath(metric.extractPath(d, d + 3.2), edge);
+      for (
+        var d = 0.0;
+        d < metric.length;
+        d += valueSlotDash + valueSlotDashGap
+      ) {
+        canvas.drawPath(metric.extractPath(d, d + valueSlotDash), edge);
       }
     }
   }

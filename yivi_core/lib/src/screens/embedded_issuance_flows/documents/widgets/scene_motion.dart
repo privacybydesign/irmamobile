@@ -30,8 +30,19 @@ double seg(
   double Function(double) curve = easeInOut,
 ]) => curve(clamp01((t - a) / (b - a)));
 
+/// From [a] to [b], as far as [k] says.
+double mix(double a, double b, double k) => a + (b - a) * k;
+
 /// One degree, in radians.
 const double degree = math.pi / 180;
+
+/// The plane of a slanted panel: [middle] is where its own origin goes,
+/// [ex] and [ey] are its two axes.
+Matrix4 slantedPlane(Offset middle, Offset ex, Offset ey) => Matrix4.identity()
+  ..translateByDouble(middle.dx, middle.dy, 0, 1)
+  ..multiply(
+    Matrix4(ex.dx, ex.dy, 0, 0, ey.dx, ey.dy, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1),
+  );
 
 /// Starts drawing in the plane of [transform]; `canvas.restore()` ends it.
 /// The scenes have no perspective, so a plane is a plain 2D transform of the
@@ -72,10 +83,10 @@ double floatAt(double ms, double strength, [double phase = 0]) =>
 double checkPop(double k) => 0.5 + 0.5 * k + 0.15 * math.sin(math.pi * k);
 
 /// Paints with [paint] at [alpha]: on a layer over [bounds] only while it
-/// fades.
+/// fades. Without [bounds] the layer is as large as the canvas.
 void paintFaded(
   Canvas canvas,
-  Rect bounds,
+  Rect? bounds,
   double alpha,
   void Function() paint,
 ) {

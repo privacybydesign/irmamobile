@@ -407,7 +407,7 @@ class PartyBarTitle extends StatelessWidget {
             requestor.name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: palette.smallHeading.copyWith(color: palette.text),
+            style: palette.smallHeading,
           ),
         ),
       ],

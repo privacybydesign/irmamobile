@@ -2,10 +2,10 @@ import "package:flutter/widgets.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 /// Builds the camera-preview widget that detects QR codes and reports the
-/// payload string via [onCodeFound].
+/// payload string via `onCodeFound`.
 ///
 /// Contract:
-///   - [onCodeFound] MAY be called repeatedly with the same code while a QR
+///   - `onCodeFound` MAY be called repeatedly with the same code while a QR
 ///     remains in view. The caller (QRScanner) dedupes.
 ///   - The widget assumes camera permission has already been granted. The
 ///     caller (yivi_core's ScannerScreen) gates this.
@@ -13,17 +13,16 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 ///     barcode formats are valid IRMA pointers.
 ///   - A backend that reports that the camera cannot be started SHOULD show
 ///     QrCameraError instead of its own untranslated message.
-///   - Each call to [build] returns a fresh widget; controllers/streams
+///   - Each call returns a fresh widget; controllers/streams
 ///     are owned by that widget.
-///   - The widget connects [torch] to its camera ([ScannerTorch.connect])
+///   - The widget connects `torch` to its camera ([ScannerTorch.connect])
 ///     and reports whether it has one and whether it is on. The torch goes
 ///     out with the widget, which then disconnects it (`connect(null)`).
-abstract class QrScannerFactory {
-  Widget build({
-    required void Function(String code) onCodeFound,
-    required ScannerTorch torch,
-  });
-}
+typedef QrScannerFactory =
+    Widget Function({
+      required void Function(String code) onCodeFound,
+      required ScannerTorch torch,
+    });
 
 /// The camera's torch, as the scanner shows it (the Flashlight button): whether
 /// the camera has one, whether it is on, and a way to switch it.

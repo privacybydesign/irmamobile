@@ -235,9 +235,7 @@ class _ContactSheetStepState extends ConsumerState<ContactSheetStep> {
                 ? _k(widget.code ? "code_head" : "head")
                 : context.tr("email_linking.enter_email.header"),
             key: const Key("contact_sheet_heading"),
-            style: sideways
-                ? palette.titleCompact.copyWith(color: palette.text)
-                : palette.titleStep.copyWith(color: palette.text),
+            style: sideways ? palette.titleCompact : palette.titleStep,
           ),
         ),
       ),
@@ -379,7 +377,7 @@ class _ContactSheetStepState extends ConsumerState<ContactSheetStep> {
           if (errorText != null)
             KeyedSubtree(
               key: const Key("contact_sheet_error"),
-              child: ContactCodeError.text(errorText),
+              child: FieldError(errorText, align: TextAlign.center),
             )
           else
             resend,
@@ -503,7 +501,7 @@ class _SentLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final style = palette.paragraphSmallSnug.copyWith(color: palette.heading);
+    final style = palette.paragraphSmallSnug;
     return Wrap(
       key: const Key("contact_sheet_sent_to"),
       crossAxisAlignment: WrapCrossAlignment.center,

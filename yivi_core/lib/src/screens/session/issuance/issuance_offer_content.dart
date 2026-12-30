@@ -244,10 +244,7 @@ class IssuanceOfferContent extends StatelessWidget {
   static String? _validUntil(BuildContext context, Credential card) {
     final expiry = card.expiryDate ?? 0;
     if (expiry <= 0) return null;
-    return printableDate(
-      DateTime.fromMillisecondsSinceEpoch(expiry * 1000),
-      context.lang,
-    );
+    return printableDate(fromEpochSeconds(expiry), context.lang);
   }
 }
 

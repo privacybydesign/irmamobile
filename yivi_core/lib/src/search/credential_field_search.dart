@@ -1,10 +1,10 @@
-import "credentials_search.dart";
+import "text_fold.dart";
 
 /// One field of a card, as the search sees it: its label and its value as
 /// the app shows them. [value] is null for what is never searched (yes/no
 /// values and images).
 class SearchField {
-  /// The field's claim path key (`claimPathKey`), to find it back in the card.
+  /// The field's claim path key (`Attribute.pathKey`), to find it back in the card.
   final String claimKey;
   final String label;
   final String? value;
@@ -129,13 +129,13 @@ SearchMatch? findWordPrefix(
   bool ignoreHyphens = false,
 }) {
   if (query.isEmpty) return null;
-  final folded = _fold(text);
+  final folded = foldText(text);
   final t = folded.text;
   for (var i = 0; i + query.length <= t.length; i++) {
     // The cheap test first: the word-start test runs a regex.
     if (t.startsWith(query, i) &&
         (i == 0 || !_isWordChar(t.codeUnitAt(i - 1)))) {
-      return folded.original(i, i + query.length);
+      return _original(folded, i, i + query.length);
     }
   }
   if (!ignoreHyphens) return null;
@@ -149,14 +149,10 @@ SearchMatch? findWordPrefix(
 /// search also finds words from their middle.
 SearchMatch? findAnywhere(String text, String query) {
   if (query.isEmpty) return null;
-  final folded = _fold(text);
+  final folded = foldText(text);
   final i = folded.text.indexOf(query);
-  return i < 0 ? null : folded.original(i, i + query.length);
+  return i < 0 ? null : _original(folded, i, i + query.length);
 }
-
-/// [query] folded the way the field search compares it: lowercase, without
-/// diacritics, trimmed; hyphens kept.
-String foldQuery(String query) => _fold(query.trim()).text;
 
 final _nonWord = RegExp(r"[^\p{L}\p{N}]+", unicode: true);
 final _wordChar = RegExp(r"[\p{L}\p{N}]", unicode: true);
@@ -164,36 +160,6 @@ final _wordChar = RegExp(r"[\p{L}\p{N}]", unicode: true);
 bool _isWordChar(int codeUnit) =>
     _wordChar.hasMatch(String.fromCharCode(codeUnit));
 
-/// [text] folded, with for each folded code unit the original character it
-/// came from, so a match in the folded text can be marked in the original.
-class _Folded {
-  final String text;
-  final List<int> from;
-  final List<int> to;
-
-  _Folded(this.text, this.from, this.to);
-
-  SearchMatch original(int start, int end) =>
-      SearchMatch(from[start], to[end - 1]);
-}
-
-_Folded _fold(String text) {
-  final sb = StringBuffer();
-  final from = <int>[];
-  final to = <int>[];
-  var i = 0;
-  for (final rune in text.runes) {
-    final char = String.fromCharCode(rune);
-    final lower = char.toLowerCase();
-    final folded = lower.length == 1
-        ? foldCharacter(lower.codeUnitAt(0))
-        : lower;
-    sb.write(folded);
-    for (var k = 0; k < folded.length; k++) {
-      from.add(i);
-      to.add(i + char.length);
-    }
-    i += char.length;
-  }
-  return _Folded(sb.toString(), from, to);
-}
+/// The part of the original text that [start] to [end] in [folded] came from.
+SearchMatch _original(FoldedText folded, int start, int end) =>
+    SearchMatch(folded.from[start], folded.to[end - 1]);

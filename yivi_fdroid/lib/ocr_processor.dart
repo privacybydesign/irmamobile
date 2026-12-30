@@ -72,18 +72,8 @@ class TesseractOcrProcessor implements OcrProcessor {
 class MRZHelper {
   // normalize OCR line to valid MRZ chars. The length is fixed up later, in
   // [fixMrzLineLengths], once it is clear which MRZ format the frame holds.
-  static String normalizeLine(String text) {
-    final s = text.toUpperCase().replaceAll(RegExp(r"\s+"), "");
-
-    final buf = StringBuffer();
-    final mrzChars = RegExp(r"[A-Z0-9<]");
-
-    for (final code in s.codeUnits) {
-      final ch = String.fromCharCode(code);
-      buf.write(mrzChars.hasMatch(ch) ? ch : "<");
-    }
-    return buf.toString();
-  }
+  static String normalizeLine(String text) =>
+      normalizeMrzLine(text.replaceAll(RegExp(r"\s+"), ""));
 
   /// Validates and returns the MRZ lines following ICAO 9303 structure.
   /// [lines] all have one MRZ line length, as [fixMrzLineLengths] gives them.
@@ -102,8 +92,7 @@ class MRZHelper {
     final len = first.length;
 
     // Rijbewijs: not ICAO, own format
-    final pfx = first.substring(0, 2);
-    if (["D1", "D2", "DL"].contains(pfx)) {
+    if (isDrivingLicenceMrz(first)) {
       return [...lines];
     }
 
@@ -136,19 +125,7 @@ class MRZHelper {
   }
 
   // ICAO fixer
-  static const Map<String, String> _toDigit = {
-    "O": "0",
-    "Q": "0",
-    "D": "0",
-    "U": "0",
-    "I": "1",
-    "L": "1",
-    "Z": "2",
-    "S": "5",
-    "G": "6",
-    "B": "8",
-    "T": "7",
-  };
+  static const _toDigit = {...mrzDigitMisreads, "U": "0"};
 
   static const Map<String, String> _toAlpha = {
     "0": "O",

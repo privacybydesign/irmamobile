@@ -176,10 +176,9 @@ class Flight {
     FlightTarget? clip,
   }) {
     final overlay = Overlay.of(context, rootOverlay: true);
-    final overlayBox = overlay.context.findRenderObject() as RenderBox?;
+    final box = overlayBox(context);
     final start =
-        fromRect ??
-        (overlayBox == null ? null : from?.currentContext.rectIn(overlayBox));
+        fromRect ?? (box == null ? null : from?.currentContext.rectIn(box));
     // Which still wins: a card stands still when the setting says so or
     // the system asks for less motion ([CardMovement.stillIn]); anything
     // else (a logo, a message) only for the system's setting. Neither is

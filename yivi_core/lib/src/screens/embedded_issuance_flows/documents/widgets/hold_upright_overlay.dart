@@ -235,7 +235,7 @@ class _TurnUprightAnimationState extends State<_TurnUprightAnimation>
               color: YiviPalette.of(context).surface,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: YiviPalette.of(context).heading,
+                color: YiviPalette.of(context).text,
                 width: 2.5,
               ),
             ),
@@ -249,7 +249,7 @@ class _TurnUprightAnimationState extends State<_TurnUprightAnimation>
                   width: 22,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: YiviPalette.of(context).heading,
+                    color: YiviPalette.of(context).text,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),

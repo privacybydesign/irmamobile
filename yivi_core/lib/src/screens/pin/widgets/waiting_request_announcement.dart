@@ -42,7 +42,7 @@ class WaitingRequestAnnouncement extends StatelessWidget {
             textAlign: TextAlign.center,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
-            style: palette.titleSmall.copyWith(color: palette.text),
+            style: palette.titleSmall,
           ),
         ),
       ],
@@ -160,7 +160,7 @@ class _Avatar extends StatelessWidget {
                 fill: switch (badge) {
                   _Badge.share => palette.link,
                   _Badge.add => palette.successInk,
-                  _Badge.sign => palette.heading,
+                  _Badge.sign => palette.text,
                 },
                 size: badgeSize,
                 iconSize: badgeSize * 0.56,

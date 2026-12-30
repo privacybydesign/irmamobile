@@ -136,13 +136,13 @@ GroupNode _buildTree(
 }) {
   final headers = <String, Attribute>{};
   for (final e in attrs) {
-    if (e.value == null) headers[claimPathKey(e.claimPath)] = e;
+    if (e.value == null) headers[Attribute.pathKey(e.claimPath)] = e;
   }
 
   // The first value at each claim path of [compareTo].
   final compareValues = <String, AttributeValue?>{};
   for (final c in compareTo ?? const <Attribute>[]) {
-    compareValues.putIfAbsent(claimPathKey(c.claimPath), () => c.value);
+    compareValues.putIfAbsent(Attribute.pathKey(c.claimPath), () => c.value);
   }
 
   final root = GroupNode(path: const [], children: []);
@@ -207,7 +207,7 @@ GroupNode _buildTree(
 
   // The issuer's name for the object or array at [path], else its own key.
   String? labelFor(List<dynamic> path) =>
-      headers[claimPathKey(path)]?.effectiveDisplayName ?? _keyLabel(path);
+      headers[Attribute.pathKey(path)]?.effectiveDisplayName ?? _keyLabel(path);
 
   // Opens a group for an object or array the issuer gave no header, titled
   // with its key, so its fields or items stay together under it instead of
@@ -279,7 +279,7 @@ GroupNode _buildTree(
     final parentArrPath = p.length > 1
         ? p.sublist(0, p.length - 1)
         : const <dynamic>[];
-    final parentKey = claimPathKey(parentArrPath);
+    final parentKey = Attribute.pathKey(parentArrPath);
     for (final k in primCollectors.keys.toList()) {
       if (k != parentKey) flushPrim(k);
     }
@@ -314,7 +314,7 @@ GroupNode _buildTree(
     ensureFrames(p);
     popToPrefix(parentArrPath);
     final frame = stack.last;
-    final key = claimPathKey(p);
+    final key = Attribute.pathKey(p);
     frame.childrenArr.add(
       RowNode(
         attribute: e,
@@ -600,20 +600,22 @@ List<AttributeNode> buildAttributeTree(
     final group = renderer.claim(remaining, compareTo: compareTo);
     if (group == null) continue;
     final claimedKeys = {
-      for (final a in group.claimed) claimPathKey(a.claimPath),
+      for (final a in group.claimed) Attribute.pathKey(a.claimPath),
     };
     assert(() {
-      final offered = {for (final a in remaining) claimPathKey(a.claimPath)};
+      final offered = {
+        for (final a in remaining) Attribute.pathKey(a.claimPath),
+      };
       return offered.containsAll(claimedKeys);
     }(), "${renderer.runtimeType} claimed an attribute it was not offered");
     final firstIndex = attributes.indexWhere(
-      (a) => claimedKeys.contains(claimPathKey(a.claimPath)),
+      (a) => claimedKeys.contains(Attribute.pathKey(a.claimPath)),
     );
     groups.add(
       _ClaimedGroup(group, firstIndex < 0 ? attributes.length : firstIndex),
     );
     remaining = remaining
-        .where((a) => !claimedKeys.contains(claimPathKey(a.claimPath)))
+        .where((a) => !claimedKeys.contains(Attribute.pathKey(a.claimPath)))
         .toList();
   }
 

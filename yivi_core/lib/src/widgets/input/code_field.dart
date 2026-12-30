@@ -8,7 +8,7 @@ import "../../theme/yivi_space.dart";
 import "../../util/after_frame.dart";
 import "../../util/i18n.dart";
 
-/// The verification code as a row of boxes, the look of [CodeBox]: 48 by 60,
+/// The verification code as a row of boxes: 48 by 60,
 /// the outline turning link blue at the next box and red for a wrong code.
 /// Pinput stays underneath for the letters in e-mail codes and the SMS
 /// retriever on Android.
@@ -66,9 +66,7 @@ class CodeField extends StatelessWidget {
     PinTheme box(Color border, double width) => PinTheme(
       width: width,
       height: boxHeight,
-      textStyle: palette
-          .display(26, weight: FontWeight.w700)
-          .copyWith(color: palette.heading),
+      textStyle: palette.display(26, weight: FontWeight.w700),
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(16),

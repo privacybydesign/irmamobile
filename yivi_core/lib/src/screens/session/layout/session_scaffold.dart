@@ -68,6 +68,26 @@ class SessionScaffold extends StatelessWidget {
     this.transparent = false,
   });
 
+  /// A phone held sideways: [panel] at the left, [content] scrolling at the
+  /// right ([SidewaysLayout]), the close button in the corner.
+  SessionScaffold.split({
+    super.key,
+    this.onDismiss,
+    this.leading,
+    required Widget panel,
+    required Widget content,
+  }) : body = SidewaysLayout(panel: panel, content: content),
+       wide = true,
+       scrollsUnderBars = true,
+       cornerClose = true,
+       bottomNavigationBar = null,
+       appBarTitle = null,
+       barTitle = null,
+       barTitleVisibility = null,
+       edgeShown = null,
+       edgeColor = null,
+       transparent = false;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(

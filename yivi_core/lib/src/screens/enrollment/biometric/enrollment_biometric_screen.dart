@@ -9,6 +9,7 @@ import "../../pin/providers/biometric_provider.dart";
 import "../../pin/widgets/biometric_glyph.dart";
 import "../done/enrollment_done_page.dart";
 import "../widgets/enrollment_actions.dart";
+import "../widgets/enrollment_layout.dart";
 import "../widgets/enrollment_page.dart";
 import "../widgets/enrollment_tile_page.dart";
 
@@ -37,14 +38,13 @@ class EnrollmentBiometricScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final palette = YiviPalette.of(context);
-    final tablet = isTabletWindow(context);
-    final sideways = enrollmentSideways(context);
+    final layout = EnrollmentLayout.of(context);
     final type = ref.watch(biometricTypeProvider).value;
     final kind = biometricKindOf(context, type);
-    final align = sideways ? TextAlign.start : TextAlign.center;
+    final align = layout.sideways ? TextAlign.start : TextAlign.center;
 
     // Half as large again on a tablet, with its tile.
-    final glyph = tablet ? 138.0 : 72.0;
+    final glyph = layout.tablet ? 138.0 : 72.0;
     // Turns into the lock of the done page when that comes in.
     final tile = enrollmentBiometricTile(
       EnrollmentTilePage.square(

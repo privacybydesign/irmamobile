@@ -24,7 +24,7 @@ import "document_flow.dart";
 /// when the document matches, and for passports and driving licences.
 @visibleForTesting
 DocumentType? wrongDocumentType(DocumentData document, DocumentType picked) {
-  if (picked != .identityCard && picked != .residencePermit) return null;
+  if (!picked.isIdCardFormat) return null;
   if (document is! PassportData) return null;
   final national = document.mrz.nationality == document.mrz.country;
   return switch (picked) {

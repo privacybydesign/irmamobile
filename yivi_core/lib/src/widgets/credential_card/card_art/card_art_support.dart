@@ -124,8 +124,10 @@ double? svgAspectRatio(String svg) => _aspectRatios.putIfAbsent(svg, () {
 
 final _aspectRatios = <String, double?>{};
 
-/// The shape of a bank card (ID-1) as the app draws it: 358 by 226.
-const double bankCardRatio = 358 / 226;
+/// A bank card (ID-1) as the app draws it.
+const double bankCardWidth = 358;
+const double bankCardHeight = 226;
+const double bankCardRatio = bankCardWidth / bankCardHeight;
 
 /// The shape (width / height) of the card drawn from the issuer template
 /// [svg]: its own, between a bank card on its side and three times as wide
@@ -228,11 +230,7 @@ String obscureHiddenValues(String svg) {
       r"[^>]*>(\s*</image>)?",
     ),
     (m) {
-      final tag = m[0]!
-          .replaceFirst(RegExp(r"</image>$"), "")
-          .replaceAll(RegExp(r'\s(xlink:)?href="[^"]*"'), "")
-          .replaceFirst(RegExp(r"^<image"), "<rect")
-          .replaceFirst(RegExp(r"\s*/?>$"), "");
+      final tag = _imageAsRect(m[0]!);
       return '$tag rx="6" fill="#8A8F98" fill-opacity="0.35"/>';
     },
   );
@@ -242,13 +240,8 @@ String obscureHiddenValues(String svg) {
     (m) {
       final attributes = m[1]!, content = m[2]!;
       if (!_hiddenMark.hasMatch(content)) return m[0]!;
-      final fill =
-          RegExp(r'\bfill="([^"]*)"').firstMatch(attributes)?[1] ?? "#808080";
-      final size =
-          double.tryParse(
-            RegExp(r'font-size="([\d.]+)').firstMatch(attributes)?[1] ?? "",
-          ) ??
-          14;
+      final fill = _attribute(attributes, "fill") ?? "#808080";
+      final size = _number(attributes, "font-size") ?? 14;
       final smeared = content.replaceAllMapped(
         _hiddenMark,
         (h) =>
@@ -267,6 +260,23 @@ String obscureHiddenValues(String svg) {
 
 const _slotStart = "", _slotEnd = "";
 final _slotMark = RegExp("$_slotStart([A-Za-z0-9_.\\-]+)$_slotEnd");
+
+/// How an empty value slot looks, on a template ([drawValueSlots]) and on
+/// the Yivi card: a faint fill and a dashed edge, both in the text's colour.
+const double valueSlotFillOpacity = 0.08;
+const double valueSlotEdgeOpacity = 0.6;
+const double valueSlotEdgeWidth = 1.1;
+const double valueSlotDash = 3.2;
+const double valueSlotDashGap = 2.6;
+
+/// The corners of a slot [height] high.
+double valueSlotRadius(double height) => min(height / 2, 5.0);
+
+String _slotLook(String color) =>
+    'fill="$color" fill-opacity="$valueSlotFillOpacity" '
+    'stroke="$color" stroke-opacity="$valueSlotEdgeOpacity" '
+    'stroke-width="$valueSlotEdgeWidth" '
+    'stroke-dasharray="$valueSlotDash $valueSlotDashGap"';
 
 /// What a template is filled with for a value that is not there yet, as on
 /// the example card of a type the user is about to add: a mark that
@@ -313,14 +323,8 @@ String drawValueSlots(
       r"[^>]*>(\s*</image>)?",
     ),
     (m) {
-      final tag = m[0]!
-          .replaceFirst(RegExp(r"</image>$"), "")
-          .replaceAll(RegExp(r'\s(xlink:)?href="[^"]*"'), "")
-          .replaceFirst(RegExp(r"^<image"), "<rect")
-          .replaceFirst(RegExp(r"\s*/?>$"), "");
-      return '$tag rx="6" fill="#FFFFFF" fill-opacity="0.08" '
-          'stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="1.1" '
-          'stroke-dasharray="3.2 2.6"/>';
+      final tag = _imageAsRect(m[0]!);
+      return '$tag rx="6" ${_slotLook("#FFFFFF")}/>';
     },
   );
   out = out.replaceAllMapped(
@@ -336,14 +340,11 @@ String drawValueSlots(
       if (rest.isNotEmpty) {
         return "<text$attributes>${content.replaceAll(_slotMark, "")}</text>";
       }
-      final fill =
-          RegExp(r'\bfill="([^"]*)"').firstMatch(attributes)?[1] ?? "#808080";
+      final fill = _attribute(attributes, "fill") ?? "#808080";
       final size = _number(attributes, "font-size") ?? 14;
       final x = _number(attributes, "x") ?? 0;
       final y = _number(attributes, "y") ?? 0;
-      final anchor =
-          RegExp(r'\btext-anchor="([^"]*)"').firstMatch(attributes)?[1] ??
-          "start";
+      final anchor = _attribute(attributes, "text-anchor") ?? "start";
       final labelled = ids.any(labels.containsKey);
       var widths = [
         for (final id in ids)
@@ -370,15 +371,13 @@ String drawValueSlots(
         _ => x,
       };
       final height = size * 0.78;
-      final radius = min(height / 2, 5.0);
+      final radius = valueSlotRadius(height);
       final top = y - size * 0.8;
       final boxes = StringBuffer();
       for (final w in widths) {
         boxes.write(
           '<rect x="${_n(left)}" y="${_n(top)}" width="${_n(w)}" '
-          'height="${_n(height)}" rx="${_n(radius)}" fill="$fill" '
-          'fill-opacity="0.08" stroke="$fill" stroke-opacity="0.6" '
-          'stroke-width="1.1" stroke-dasharray="3.2 2.6"/>',
+          'height="${_n(height)}" rx="${_n(radius)}" ${_slotLook(fill)}/>',
         );
         left += w + gap;
       }
@@ -388,6 +387,17 @@ String drawValueSlots(
   // Anywhere else (an attribute): nothing.
   return out.replaceAll(_slotMark, "");
 }
+
+/// An `<image ...>` as the open start of a `<rect` in its place, for the
+/// caller to fill in and close.
+String _imageAsRect(String image) => image
+    .replaceFirst(RegExp(r"</image>$"), "")
+    .replaceAll(RegExp(r'\s(xlink:)?href="[^"]*"'), "")
+    .replaceFirst(RegExp(r"^<image"), "<rect")
+    .replaceFirst(RegExp(r"\s*/?>$"), "");
+
+String? _attribute(String attributes, String name) =>
+    RegExp('\\b$name="([^"]*)"').firstMatch(attributes)?[1];
 
 double? _number(String attributes, String name) => double.tryParse(
   RegExp('(?<![-\\w])$name="([\\d.]+)').firstMatch(attributes)?[1] ?? "",

@@ -32,7 +32,14 @@ export "src/providers/regula_face_service_provider.dart"
     show RegulaFaceService, RegulaLivenessResult;
 export "src/providers/store_review_provider.dart" show StoreReviewService;
 export "src/screens/embedded_issuance_flows/documents/mrz/mrz_reading.dart"
-    show fixMrzLineLength, fixMrzLineLengths, minMrzLineLength, mrzLineCount;
+    show
+        fixMrzLineLength,
+        fixMrzLineLengths,
+        isDrivingLicenceMrz,
+        minMrzLineLength,
+        mrzDigitMisreads,
+        mrzLineCount,
+        normalizeMrzLine;
 export "src/screens/embedded_issuance_flows/documents/widgets/hold_upright_overlay.dart"
     show HoldUprightOverlay;
 export "src/screens/scanner/widgets/qr_camera_error.dart" show QrCameraError;

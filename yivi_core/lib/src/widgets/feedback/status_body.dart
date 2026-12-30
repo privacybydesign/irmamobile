@@ -6,7 +6,16 @@ import "../../theme/yivi_tone.dart";
 import "../../util/adaptive_layout.dart";
 import "../../util/test_detection.dart";
 import "../bars/action_bar.dart";
+import "../buttons/button_row.dart";
 import "../layout/centred_max_width.dart";
+
+/// The box of a status screen's picture: the disc, or an error's badge.
+const double statusPictureSize = 140;
+
+/// How long one ripple out of that picture takes, and how many there are
+/// before it rests.
+const Duration statusRipple = Duration(milliseconds: 2400);
+const int statusRipples = 3;
 
 /// The middle of a status screen (an error, a warning, "update required"):
 /// a large tinted disc with an icon or picture, a heading, a message, an
@@ -152,8 +161,8 @@ class StatusBody extends StatelessWidget {
     );
   }
 
-  /// The disc and the badge on a tablet: 1.5 times the phone's 140.
-  static const double _tabletDiscSize = 210;
+  /// The disc and the badge on a tablet.
+  static const double _tabletDiscSize = 1.5 * statusPictureSize;
 
   /// The most the text is wide on a phone (or a small window).
   static const double _phoneColumnWidth = 480;
@@ -195,12 +204,7 @@ class StatusBody extends StatelessWidget {
                 if (bar.actions.length < 2)
                   bar.actions.single
                 else
-                  Row(
-                    spacing: YiviSpace.x12,
-                    children: [
-                      for (final a in bar.actions.reversed) Expanded(child: a),
-                    ],
-                  ),
+                  ButtonRow(actions: bar.actions, gap: YiviSpace.x12),
               ],
             ),
           ),
@@ -280,11 +284,9 @@ class _Disc extends StatefulWidget {
 }
 
 class _DiscState extends State<_Disc> with SingleTickerProviderStateMixin {
-  static const double _size = 140;
-
   late final AnimationController _pulse = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 2400),
+    duration: statusRipple,
   );
 
   @override
@@ -294,7 +296,7 @@ class _DiscState extends State<_Disc> with SingleTickerProviderStateMixin {
       _pulse.stop();
     } else if (!_started) {
       _started = true;
-      _pulse.repeat(count: 3);
+      _pulse.repeat(count: statusRipples);
     }
   }
 
@@ -311,7 +313,7 @@ class _DiscState extends State<_Disc> with SingleTickerProviderStateMixin {
     final fill = widget.color ?? YiviPalette.of(context).tone(widget.tone).$1;
     final still = motionStill(context);
     return SizedBox.square(
-      dimension: _size,
+      dimension: statusPictureSize,
       child: Stack(
         clipBehavior: Clip.none,
         children: [

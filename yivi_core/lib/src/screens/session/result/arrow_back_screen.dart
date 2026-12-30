@@ -152,9 +152,7 @@ class _ArrowBackScreenState extends State<ArrowBackScreen>
                                 Flexible(
                                   child: TranslatedText(
                                     infoText,
-                                    style: palette.titleResult.copyWith(
-                                      color: palette.heading,
-                                    ),
+                                    style: palette.titleResult,
                                     textAlign: TextAlign.center,
                                   ),
                                 ),

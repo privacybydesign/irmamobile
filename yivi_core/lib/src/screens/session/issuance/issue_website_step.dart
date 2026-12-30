@@ -201,35 +201,27 @@ class _IssueWebsiteScreenState extends State<IssueWebsiteScreen>
     );
     final onOpen = opening ? null : _open;
     if (columns) {
-      return SessionScaffold(
-        wide: true,
-        scrollsUnderBars: true,
-        cornerClose: true,
+      return SessionScaffold.split(
         onDismiss: widget.onDismiss,
-        // The body's own context sees the bars.
-        body: Builder(
-          builder: (context) => SidewaysLayout(
-            panel: SessionPanel(
-              key: const Key("website_panel"),
-              top: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: YiviSpace.x12,
-                children: [parts.heading, parts.lead],
-              ),
-              action: ActionBar.primary(label: parts.openLabel, onTap: onOpen),
-            ),
-            content: SessionPanelContent(
-              scrollKey: const Key("website_screen"),
-              spacing: YiviSpace.x12,
-              children: [
-                SurfaceCard(
-                  padding: const EdgeInsets.symmetric(vertical: YiviSpace.x24),
-                  child: parts.picture,
-                ),
-                ?parts.steps,
-              ],
-            ),
+        panel: SessionPanel(
+          key: const Key("website_panel"),
+          top: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: YiviSpace.x12,
+            children: [parts.heading, parts.lead],
           ),
+          action: ActionBar.primary(label: parts.openLabel, onTap: onOpen),
+        ),
+        content: SessionPanelContent(
+          scrollKey: const Key("website_screen"),
+          spacing: YiviSpace.x12,
+          children: [
+            SurfaceCard(
+              padding: const EdgeInsets.symmetric(vertical: YiviSpace.x24),
+              child: parts.picture,
+            ),
+            ?parts.steps,
+          ],
         ),
       );
     }
@@ -348,7 +340,7 @@ class _WebsiteParts {
           params,
         ),
         textAlign: align,
-        style: palette.paragraphLoose.copyWith(color: palette.heading),
+        style: palette.paragraphLoose,
       ),
       steps: opened
           ? null
@@ -443,7 +435,7 @@ class _AppAndBrowser extends StatelessWidget {
     final palette = YiviPalette.of(context);
     final label = palette
         .body(13, weight: FontWeight.w600)
-        .copyWith(color: palette.heading, height: 18 / 13);
+        .copyWith(color: palette.text, height: 18 / 13);
     Widget item(Widget picture, String text, {Key? key}) => SizedBox(
       width: 110,
       child: Column(

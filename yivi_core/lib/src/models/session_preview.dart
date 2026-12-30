@@ -1,6 +1,7 @@
 import "credential.dart";
 import "event.dart";
 import "session.dart";
+import "session_state.dart";
 
 /// What a session will be, as far as its pointer says.
 enum SessionPreviewKind { disclosure, issuance, signature, unknown }
@@ -80,6 +81,20 @@ class SessionPreview {
       SessionKind.redirect || null => SessionPreviewKind.unknown,
     },
     knowledge: SessionPreviewKnowledge.none,
+  );
+
+  /// What [state] says of a session that is already going: its real
+  /// requestor, with its trust.
+  factory SessionPreview.ofState(SessionState state) => SessionPreview(
+    kind: switch (state.type) {
+      SessionType.disclosure => SessionPreviewKind.disclosure,
+      SessionType.issuance => SessionPreviewKind.issuance,
+      SessionType.signature => SessionPreviewKind.signature,
+    },
+    knowledge: state.requestor.verified
+        ? SessionPreviewKnowledge.registered
+        : SessionPreviewKnowledge.unregistered,
+    requestor: state.requestor,
   );
 }
 

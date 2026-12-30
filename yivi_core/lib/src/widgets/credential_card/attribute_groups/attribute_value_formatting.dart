@@ -52,7 +52,7 @@ class AttributeColors {
     }
     return AttributeColors._(
       value: YiviPalette.of(context).text,
-      label: YiviPalette.of(context).heading,
+      label: YiviPalette.of(context).text,
       eyebrow: YiviPalette.of(context).secondaryText,
       muted: YiviPalette.of(context).faint,
       divider: YiviPalette.of(context).divider,

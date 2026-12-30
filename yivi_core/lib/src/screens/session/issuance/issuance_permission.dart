@@ -136,30 +136,25 @@ class _IssuancePermissionState extends State<IssuancePermission>
     // the middle ([useSessionColumn]).
     final column = useSessionColumn(context);
     if (useRequestSplit(context)) {
-      return SessionScaffold(
-        wide: true,
-        scrollsUnderBars: true,
-        cornerClose: true,
+      return SessionScaffold.split(
         onDismiss: widget.onDismiss,
-        // The body's own context sees the bars.
-        body: Builder(
-          builder: (context) => SidewaysLayout(
-            panel: SessionPanel(
-              key: const Key("issuance_panel"),
-              top: part(AddDataDetailsPart.start),
-              above: risky
-                  ? const IssuanceUnknownIssuer(textAlign: TextAlign.start)
-                  : null,
-              action: button,
-            ),
-            content: MoreCue(
+        panel: SessionPanel(
+          key: const Key("issuance_panel"),
+          top: part(AddDataDetailsPart.start),
+          above: risky
+              ? const IssuanceUnknownIssuer(textAlign: TextAlign.start)
+              : null,
+          action: button,
+        ),
+        // The content's own context sees the bars.
+        content: BarInsetsBuilder(
+          builder: (context, insets) => MoreCue(
+            controller: _scroll,
+            bottom: insets.bottom,
+            child: SessionPanelContent(
+              scrollKey: const Key("issuance_scroll_view"),
               controller: _scroll,
-              bottom: MediaQuery.paddingOf(context).bottom,
-              child: SessionPanelContent(
-                scrollKey: const Key("issuance_scroll_view"),
-                controller: _scroll,
-                children: [part(AddDataDetailsPart.end)],
-              ),
+              children: [part(AddDataDetailsPart.end)],
             ),
           ),
         ),
@@ -177,16 +172,9 @@ class _IssuancePermissionState extends State<IssuancePermission>
           controller: _scroll,
           wrapScroll: (scroll) =>
               MoreCue(controller: _scroll, bottom: 0, child: scroll),
-          button: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (risky) ...[
-                const IssuanceUnknownIssuer(),
-                const SizedBox(height: YiviSpace.x8),
-              ],
-              button,
-            ],
+          button: ButtonWithReason(
+            reason: risky ? const IssuanceUnknownIssuer() : null,
+            button: button,
           ),
           children: [part(AddDataDetailsPart.all)],
         ),
@@ -294,12 +282,7 @@ class _IssuanceMismatchNote extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: YiviSpace.x12,
       children: [
-        Expanded(
-          child: Text(
-            label,
-            style: palette.paragraphSmallSnug.copyWith(color: palette.heading),
-          ),
-        ),
+        Expanded(child: Text(label, style: palette.paragraphSmallSnug)),
         Flexible(
           child: Text(
             value,

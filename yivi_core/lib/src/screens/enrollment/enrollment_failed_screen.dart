@@ -1,7 +1,6 @@
 import "package:material_ui/material_ui.dart";
 
 import "../../models/session.dart";
-import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../../util/adaptive_layout.dart";
 import "../../util/i18n.dart";
@@ -10,6 +9,7 @@ import "../../widgets/bars/app_bar.dart";
 import "../../widgets/buttons/pill_buttons.dart";
 import "../../widgets/feedback/error_badge.dart";
 import "../../widgets/feedback/error_status_screen.dart";
+import "widgets/enrollment_layout.dart";
 import "widgets/enrollment_page.dart";
 
 /// Setting up the app failed: says why, in a sentence with the actual reason
@@ -82,8 +82,7 @@ class _TabletFailedPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = YiviPalette.of(context);
-    final sideways = enrollmentSideways(context);
+    final sideways = EnrollmentLayout.of(context).sideways;
     final align = sideways ? TextAlign.start : TextAlign.center;
     final badge = const Center(child: ErrorBadge());
     final text = Column(
@@ -94,11 +93,7 @@ class _TabletFailedPage extends StatelessWidget {
       children: [
         EnrollmentTitle(titleKey, textAlign: align),
         const SizedBox(height: YiviSpace.x8),
-        Text(
-          message,
-          textAlign: align,
-          style: palette.body(17).copyWith(height: 26 / 17),
-        ),
+        Text(message, textAlign: align, style: EnrollmentLead.styleOf(context)),
       ],
     );
     final action = Column(
@@ -114,7 +109,7 @@ class _TabletFailedPage extends StatelessWidget {
         ),
         const SizedBox(height: enrollmentTabletGap),
         PrimaryPillButton(
-          key: const Key("bottom_bar_primary"),
+          key: ActionBar.primaryKey,
           label: context.tr("ui.retry"),
           size: PillSize.large,
           onPressed: onRetry,

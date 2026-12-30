@@ -1,3 +1,4 @@
+import "../util/date_formatter.dart";
 import "credential.dart";
 import "event.dart";
 
@@ -65,9 +66,7 @@ class Notification {
       id: json["id"] as String,
       kind: kind,
       read: json["read"] as bool,
-      timestamp: DateTime.fromMillisecondsSinceEpoch(
-        (json["occurred_at"] as int) * 1000,
-      ),
+      timestamp: fromEpochSeconds(json["occurred_at"] as int),
       credentialHash: card["hash"] as String,
       credentialTypeId: card["credential_id"] as String,
       credentialName: card["name"] as String,

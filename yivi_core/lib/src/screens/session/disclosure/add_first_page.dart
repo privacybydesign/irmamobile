@@ -7,6 +7,7 @@ import "../../../models/requestor_trust.dart";
 import "../../../models/session_state.dart";
 import "../../../providers/wallet_cards_provider.dart";
 import "../../../theme/yivi_corners.dart";
+import "../../../theme/yivi_edges.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/after_frame.dart";
@@ -18,6 +19,7 @@ import "../../../widgets/bars/compact_bar.dart";
 import "../../../widgets/credential_card/add_plus_badge.dart";
 import "../../../widgets/credential_card/card_art/card_art_support.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
+import "../../../widgets/credential_card/card_fan.dart";
 import "../../../widgets/credential_card/card_tile.dart";
 import "../../../widgets/credential_card/credential_type_thumbnail.dart";
 import "../../../widgets/flight/flight.dart";
@@ -406,7 +408,7 @@ _Words _wordsOf(BuildContext context, DisclosurePlan plan, AddStepRow row) {
   switch (row.state) {
     case AddRowState.done:
       final option = choice.options[row.doneOption!];
-      title = [for (final s in option.slots) slotName(s)].join(" + ");
+      title = slotNames(option.slots);
       sub = t("share.addstep.added");
       tone = _Tone.ok;
     case AddRowState.blocked:
@@ -422,7 +424,7 @@ _Words _wordsOf(BuildContext context, DisclosurePlan plan, AddStepRow row) {
     case AddRowState.oneWay:
       final way = row.ways.single;
       final option = choice.options[way.option];
-      title = [for (final s in option.slots) addName(s)].join(" + ");
+      title = slotNames(option.slots, toAdd: true);
       if (row.otherValue case final o?) {
         inApp(o);
       } else if (row.problem case final p?) {
@@ -452,12 +454,9 @@ _Words _wordsOf(BuildContext context, DisclosurePlan plan, AddStepRow row) {
       title = t("share.addstep.ways", {
         "count": countWord(context, row.ways.length),
       });
-      sub = [
-        for (final w in row.ways)
-          [
-            for (final s in choice.options[w.option].slots) addName(s),
-          ].join(" + "),
-      ].join(" · ");
+      sub = optionNames([
+        for (final w in row.ways) choice.options[w.option],
+      ], toAdd: true);
   }
   if (row.otherValue == null) {
     for (final a in row.asked) {
@@ -565,9 +564,7 @@ class _AddRow extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 78),
       child: Container(
         decoration: line
-            ? BoxDecoration(
-                border: Border(top: BorderSide(color: palette.divider)),
-              )
+            ? BoxDecoration(border: YiviEdges.topLine(palette))
             : null,
         padding: const EdgeInsets.fromLTRB(
           YiviSpace.x16,
@@ -671,7 +668,7 @@ class _AddPicture extends StatelessWidget {
   ];
 
   /// The width of the one card, and of each card of a fan.
-  static const _single = 190.0, _fanned = 152.0;
+  static const _single = 190.0, _fanned = CardFan.cardWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -811,9 +808,7 @@ class _BlockedPicture extends StatelessWidget {
               YiviSpace.x8,
               0,
             ),
-            decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: palette.divider)),
-            ),
+            decoration: BoxDecoration(border: YiviEdges.topLine(palette)),
             child: BalancedText(reason, style: palette.paragraphSnug),
           ),
         ],
@@ -837,7 +832,7 @@ class _SingleCardPicture extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox(
     width: _AddPicture._single,
-    height: CredentialTypeThumbnail.heightOf(_AddPicture._single),
+    height: CredentialCardArt.heightFor(_AddPicture._single),
     child: Stack(
       clipBehavior: Clip.none,
       children: [

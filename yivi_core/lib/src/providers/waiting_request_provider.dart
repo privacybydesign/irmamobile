@@ -3,7 +3,6 @@ import "package:rxdart/rxdart.dart";
 
 import "../models/session.dart";
 import "../models/session_preview.dart";
-import "../models/session_state.dart";
 import "has_in_flight_session_provider.dart";
 import "irma_repository_provider.dart";
 import "pending_pointer_provider.dart";
@@ -54,17 +53,7 @@ final waitingRequestProvider = StreamProvider<WaitingRequest?>((ref) {
       .map(
         (state) => WaitingRequest(
           inFlight: true,
-          preview: SessionPreview(
-            kind: switch (state.type) {
-              SessionType.disclosure => SessionPreviewKind.disclosure,
-              SessionType.issuance => SessionPreviewKind.issuance,
-              SessionType.signature => SessionPreviewKind.signature,
-            },
-            knowledge: state.requestor.verified
-                ? SessionPreviewKnowledge.registered
-                : SessionPreviewKnowledge.unregistered,
-            requestor: state.requestor,
-          ),
+          preview: SessionPreview.ofState(state),
         ),
       )
       .startWith(

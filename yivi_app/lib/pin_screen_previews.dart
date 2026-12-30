@@ -23,12 +23,12 @@ import "package:flutter/widget_previews.dart";
 import "package:flutter_i18n/flutter_i18n.dart";
 import "package:flutter_i18n/loaders/decoders/json_decode_strategy.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
-import "package:flutter_svg/flutter_svg.dart";
 import "package:google_fonts/google_fonts.dart";
+import "package:local_auth/local_auth.dart";
 import "package:material_ui/material_ui.dart";
-import "package:yivi_core/package_name.dart";
 import "package:yivi_core/src/data/pref.dart";
 import "package:yivi_core/src/providers/preferences_provider.dart";
+import "package:yivi_core/src/screens/pin/widgets/biometric_glyph.dart";
 import "package:yivi_core/src/screens/pin/yivi_pin_screen.dart";
 import "package:yivi_core/src/theme/theme.dart";
 import "package:yivi_core/src/theme/yivi_palette.dart";
@@ -196,22 +196,16 @@ Widget previewUnlockLong() => _pin(
   forgot: true,
 );
 
-/// The production face-unlock glyphs (see `_biometricGlyph` in `pin_screen`):
-/// iOS shows the branded Face ID asset, Android the regular Material face icon.
-/// Both are tinted to the keypad colour; the keypad sizes them.
-Widget _faceIdGlyph() => Builder(
-  builder: (context) => SvgPicture.asset(
-    yiviAsset("ui/face_id.svg"),
-    colorFilter: ColorFilter.mode(
-      YiviPalette.of(context).heading,
-      BlendMode.srcIn,
+/// The app's own face-unlock glyph as it is on [platform]: Apple's Face ID
+/// glyph on iOS, the Material face icon on Android.
+Widget _faceGlyph(TargetPlatform platform) => Builder(
+  builder: (context) => Theme(
+    data: Theme.of(context).copyWith(platform: platform),
+    child: BiometricGlyph(
+      type: BiometricType.face,
+      color: YiviPalette.of(context).text,
     ),
   ),
-);
-
-Widget _faceMaterialGlyph() => Builder(
-  builder: (context) =>
-      Icon(Icons.face, color: YiviPalette.of(context).heading),
 );
 
 @Preview(
@@ -224,7 +218,7 @@ Widget previewUnlockFaceIos() => _pin(
   maxPinSize: shortPinSize,
   instructionKey: "pin.subtitle",
   biometric: true,
-  biometricGlyph: _faceIdGlyph(),
+  biometricGlyph: _faceGlyph(TargetPlatform.iOS),
   forgot: true,
 );
 
@@ -238,7 +232,7 @@ Widget previewUnlockFaceAndroid() => _pin(
   maxPinSize: shortPinSize,
   instructionKey: "pin.subtitle",
   biometric: true,
-  biometricGlyph: _faceMaterialGlyph(),
+  biometricGlyph: _faceGlyph(TargetPlatform.android),
   forgot: true,
 );
 

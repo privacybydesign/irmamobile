@@ -4,7 +4,6 @@ import "package:material_ui/material_ui.dart";
 import "../../models/credential.dart";
 import "../../search/credential_field_search.dart";
 import "../../search/credentials_search.dart";
-import "../../widgets/credential_card/attribute_groups/attribute_group.dart";
 import "../../widgets/credential_card/attribute_groups/attribute_value_formatting.dart";
 
 /// What the Data search looks in, made once for a set of cards: each card's
@@ -54,7 +53,7 @@ class WalletSearchIndex {
     for (final a in credential.attributes)
       if (a.value case final value? when value.hasConcreteValue)
         SearchField(
-          claimKey: claimPathKey(a.claimPath),
+          claimKey: Attribute.pathKey(a.claimPath),
           label: a.effectiveDisplayName,
           value: switch (value.type) {
             AttributeType.string ||

@@ -131,7 +131,7 @@ class CompactBar extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: palette.display(14).copyWith(color: palette.text),
+                  style: palette.display(14),
                 ),
                 Text.rich(
                   subtitle,

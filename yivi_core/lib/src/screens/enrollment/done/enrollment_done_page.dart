@@ -11,6 +11,7 @@ import "../../../theme/yivi_space.dart";
 import "../../../util/after_frame.dart";
 import "../../../util/haptics.dart";
 import "../widgets/enrollment_actions.dart";
+import "../widgets/enrollment_layout.dart";
 import "../widgets/enrollment_page.dart";
 import "../widgets/enrollment_tile_page.dart";
 

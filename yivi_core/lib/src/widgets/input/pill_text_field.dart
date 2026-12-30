@@ -6,14 +6,34 @@ import "../../theme/yivi_space.dart";
 /// The label above a field, here and on the document and contact screens.
 TextStyle fieldLabelStyle(BuildContext context) {
   final palette = YiviPalette.of(context);
-  return palette.paragraphSmallStrong.copyWith(color: palette.heading);
+  return palette.paragraphSmallStrong;
 }
 
-/// The outline of a pill text field in [color]: 1.5 wide, corners of 18.
-OutlineInputBorder pillFieldBorder(Color color) => OutlineInputBorder(
-  borderRadius: const BorderRadius.all(Radius.circular(18)),
-  borderSide: BorderSide(color: color, width: 1.5),
-);
+/// The label above a field: a little in from its corners, 8 above it.
+class FieldLabel extends StatelessWidget {
+  final String text;
+
+  const FieldLabel(this.text, {super.key});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      YiviSpace.x4,
+      0,
+      YiviSpace.x4,
+      YiviSpace.x8,
+    ),
+    child: Text(text, style: fieldLabelStyle(context)),
+  );
+}
+
+/// The outline of a pill text field in [color]: 1.5 wide, corners of
+/// [radius].
+OutlineInputBorder pillFieldBorder(Color color, {double radius = 18}) =>
+    OutlineInputBorder(
+      borderRadius: BorderRadius.all(Radius.circular(radius)),
+      borderSide: BorderSide(color: color, width: 1.5),
+    );
 
 /// A text field: a label above it, a rounded field on the surface colour,
 /// and an outline that turns link blue on focus.
@@ -66,16 +86,7 @@ class PillTextField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (label != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              YiviSpace.x4,
-              0,
-              YiviSpace.x4,
-              YiviSpace.x8,
-            ),
-            child: Text(label!, style: fieldLabelStyle(context)),
-          ),
+        if (label case final label?) FieldLabel(label),
         Semantics(label: label, textField: true, child: field),
       ],
     );
@@ -132,8 +143,12 @@ class FieldError extends StatelessWidget {
 
 /// The look of [PillTextField] for a [TextFormField] that keeps its own
 /// validator: a rounded field on the surface colour, link blue on focus,
-/// red with an error.
-InputDecoration pillInputDecoration(BuildContext context, {String? hint}) {
+/// red with an error, corners of [radius].
+InputDecoration pillInputDecoration(
+  BuildContext context, {
+  String? hint,
+  double radius = 18,
+}) {
   final palette = YiviPalette.of(context);
   return InputDecoration(
     filled: true,
@@ -141,10 +156,10 @@ InputDecoration pillInputDecoration(BuildContext context, {String? hint}) {
     hintText: hint,
     hintStyle: palette.rowTitle.copyWith(color: palette.secondaryText),
     contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 17),
-    enabledBorder: pillFieldBorder(palette.outline),
-    focusedBorder: pillFieldBorder(palette.link),
-    errorBorder: pillFieldBorder(palette.danger),
-    focusedErrorBorder: pillFieldBorder(palette.danger),
+    enabledBorder: pillFieldBorder(palette.outline, radius: radius),
+    focusedBorder: pillFieldBorder(palette.link, radius: radius),
+    errorBorder: pillFieldBorder(palette.danger, radius: radius),
+    focusedErrorBorder: pillFieldBorder(palette.danger, radius: radius),
     errorStyle: palette
         .body(14, weight: FontWeight.w600)
         .copyWith(color: palette.danger),

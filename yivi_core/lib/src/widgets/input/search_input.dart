@@ -24,7 +24,7 @@ class SearchInput extends StatefulWidget {
 
   /// The magnifier at the field's start.
   static Icon icon(YiviPalette palette) =>
-      Icon(Icons.search, size: 22, color: palette.heading);
+      Icon(Icons.search, size: 22, color: palette.text);
 
   /// The hint's style.
   static TextStyle hintStyle(YiviPalette palette) =>
@@ -194,12 +194,12 @@ class _SearchInputState extends State<SearchInput> {
                           height: 32,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: palette.heading.withValues(alpha: 0.14),
+                            color: palette.text.withValues(alpha: 0.14),
                           ),
                           child: Icon(
                             Icons.close,
                             size: 16,
-                            color: palette.heading,
+                            color: palette.text,
                           ),
                         ),
                       ),

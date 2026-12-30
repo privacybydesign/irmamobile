@@ -274,7 +274,7 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
             child: Text(
               activityQuerySentence(context, _q, _total),
               key: const Key("activity_filter_readback"),
-              style: palette.paragraph.copyWith(color: palette.text),
+              style: palette.paragraph,
             ),
           ),
         ),
@@ -297,7 +297,7 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
   Widget _kindTag(ActivityKind kind) {
     final type = kind.logType;
     final on = _q.kinds.contains(type);
-    final faded = !on && !_fits("kind:${kind.name}");
+    final faded = !on && !_fits(KindOption.keyOf(kind));
     return ActivityToggleTag(
       key: Key("activity_filter_kind_${kind.name}"),
       label: context.tr(kind.labelKey),
@@ -385,7 +385,7 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
           subtitle: card == null
               ? _t("sheet.pick_card", {"count": "${_cards.length}"})
               : _fitText(
-                  "card:${card.key}",
+                  CardOption.keyOf(card),
                   others: !_q.withCard(null).isEmpty,
                 ),
           selected: false,
@@ -409,7 +409,7 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
       color: palette.tint,
       borderRadius: CredentialCardArt.radiusFor(_cardArtWidth),
     ),
-    child: Icon(Icons.style_outlined, size: 18, color: palette.heading),
+    child: Icon(Icons.style_outlined, size: 18, color: palette.text),
   );
 
   /// Every card, to pick one: the one picked has a check, "Any card" on
@@ -487,7 +487,7 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
                   );
                 }
                 final c = cards[i - any];
-                final key = "card:${c.key}";
+                final key = CardOption.keyOf(c);
                 final on = _q.card == c;
                 final fit = _fitText(key, others: !_q.withCard(null).isEmpty);
                 return _pickRow(
@@ -550,7 +550,8 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
                   final allOn = all != null && _q.fields.contains(all);
                   final on = _q.fields.contains(t);
                   final included = !on && allOn && !t.isGroup;
-                  final faded = !on && !included && !_fits("field:${t.key}");
+                  final faded =
+                      !on && !included && !_fits(FieldOption.keyOf(t));
                   return ActivityToggleTag(
                     key: Key("activity_filter_field_${t.key}"),
                     label: g.title == null
@@ -560,31 +561,23 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
                     included: included,
                     faded: faded,
                     onTap: () {
+                      List<ClaimToken> without(ClaimToken? token) => [
+                        for (final x in _q.fields)
+                          if (x != token) x,
+                      ];
                       final List<ClaimToken> next;
                       if (t.isGroup) {
                         next = on
-                            ? [
-                                for (final x in _q.fields)
-                                  if (x != t) x,
-                              ]
+                            ? without(t)
                             : [
                                 for (final x in _q.fields)
                                   if (!g.tokens.contains(x)) x,
                                 t,
                               ];
                       } else if (included) {
-                        next = [
-                          for (final x in _q.fields)
-                            if (x != all) x,
-                          t,
-                        ];
+                        next = [...without(all), t];
                       } else {
-                        next = on
-                            ? [
-                                for (final x in _q.fields)
-                                  if (x != t) x,
-                              ]
-                            : [..._q.fields, t];
+                        next = on ? without(t) : [..._q.fields, t];
                       }
                       _set(_q.copyWith(fields: next));
                     },
@@ -613,7 +606,7 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
         for (final p in shown)
           Builder(
             builder: (context) {
-              final key = "party:${p.key}";
+              final key = PartyOption.keyOf(p);
               final on = picked?.key == p.key;
               return _pickRow(
                 key: Key("activity_filter_party_${p.key}"),
@@ -664,7 +657,7 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
       key: Key("activity_filter_period_${p.name}"),
       label: context.tr(p.labelKey),
       selected: on,
-      faded: !on && !_fits("period:${p.name}"),
+      faded: !on && !_fits(PeriodOption.keyOf(p)),
       onTap: () {
         if (p == ActivityPeriod.custom) {
           // The range starts as all of it: from the first
@@ -795,10 +788,7 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
                   ),
                 ),
                 const SizedBox(height: YiviSpace.x2),
-                Text(
-                  shown,
-                  style: palette.paragraph.copyWith(color: palette.text),
-                ),
+                Text(shown, style: palette.paragraph),
               ],
             ),
           ),

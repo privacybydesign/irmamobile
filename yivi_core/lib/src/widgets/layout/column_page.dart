@@ -1,9 +1,9 @@
 import "package:material_ui/material_ui.dart";
 
 import "../../theme/yivi_motion.dart";
-import "../../theme/yivi_palette.dart";
 import "../../util/after_frame.dart";
 import "../../util/laid_out_box.dart";
+import "../bars/bar_title.dart";
 import "../bars/compact_bar.dart";
 import "../bars/scroll_edge.dart";
 import "../bars/title_scroll_edge.dart";
@@ -34,7 +34,7 @@ class ColumnPage extends StatefulWidget {
   builder;
 
   /// The bar's title once the page's header is under it: a small card and
-  /// its name, a party, the page's title ([ColumnPage.title]).
+  /// its name, a party, the page's title ([BarTitle]).
   final Widget? compactTitle;
 
   /// With less than 1, that part of the header under the bar is enough (a
@@ -52,17 +52,6 @@ class ColumnPage extends StatefulWidget {
     this.leading,
     this.actions = const [],
   });
-
-  /// [text] as a bar's title, as the upright pages' bars have it.
-  static Widget title(BuildContext context, String text) {
-    final palette = YiviPalette.of(context);
-    return Text(
-      text,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: palette.barTitle.copyWith(color: palette.text),
-    );
-  }
 
   @override
   State<ColumnPage> createState() => _ColumnPageState();
@@ -135,33 +124,24 @@ class _ColumnPageState extends State<ColumnPage> {
             right: insets.right,
             top: insets.top + ColumnTitleBar.top,
             height: ColumnTitleBar.height,
-            child: Stack(
-              children: [
-                if (compact != null)
-                  Positioned.fill(
-                    left: ColumnTitleBar.titleSide,
-                    right: ColumnTitleBar.titleSide,
-                    child: ExcludeSemantics(
-                      // The page says the same under it.
-                      child: CompactBarDropIn(
-                        shown: _headerUnder,
-                        bar: (t) => Opacity(
-                          key: const Key("column_page_compact_title"),
-                          opacity: t,
-                          child: Center(child: compact),
+            child: ColumnBar(
+              leading: leading,
+              actions: widget.actions,
+              title: compact == null
+                  ? null
+                  : ColumnBar.inMiddle(
+                      ExcludeSemantics(
+                        // The page says the same under it.
+                        child: CompactBarDropIn(
+                          shown: _headerUnder,
+                          bar: (t) => Opacity(
+                            key: const Key("column_page_compact_title"),
+                            opacity: t,
+                            child: Center(child: compact),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: ColumnTitleBar.side,
-                  ),
-                  child: Row(
-                    children: [?leading, const Spacer(), ...widget.actions],
-                  ),
-                ),
-              ],
             ),
           ),
         ],
@@ -208,7 +188,7 @@ class TitledColumnPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColumnPage(
-      compactTitle: ColumnPage.title(context, title),
+      compactTitle: BarTitle(title),
       builder: (context, padding, headerKey) {
         // Lower by what the column's bar asks (a back arrow in it).
         final page = PaneTitle.pagePadding(context);

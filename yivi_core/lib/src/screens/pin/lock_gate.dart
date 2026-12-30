@@ -1,5 +1,4 @@
 import "package:flutter_riverpod/flutter_riverpod.dart";
-import "package:go_router/go_router.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../routing.dart";
@@ -7,6 +6,7 @@ import "../../platform/privacy_screen.dart";
 import "../../providers/app_locked_provider.dart";
 import "../../providers/irma_repository_provider.dart";
 import "../../providers/preferences_provider.dart";
+import "../../routing/rebuild_on_navigation.dart";
 import "../../routing/route_paths.dart";
 import "../../theme/yivi_palette.dart";
 import "../../util/after_frame.dart";
@@ -52,12 +52,11 @@ class LockGate extends ConsumerStatefulWidget {
   ConsumerState<LockGate> createState() => _LockGateState();
 }
 
-class _LockGateState extends ConsumerState<LockGate> with RebuildWhenSafe {
+class _LockGateState extends ConsumerState<LockGate>
+    with RebuildWhenSafe, RebuildOnNavigation {
   // Whether the lock overlay was showing on the previous build, so we can
   // detect the unlock transition (overlay dismissed) and offer biometric.
   bool _overlayShown = false;
-
-  late final GoRouter _router = ref.read(routerProvider);
 
   // The colour last given to the cover iOS holds over the app while it comes
   // back from the background.
@@ -77,13 +76,11 @@ class _LockGateState extends ConsumerState<LockGate> with RebuildWhenSafe {
   @override
   void initState() {
     super.initState();
-    _router.routerDelegate.addListener(rebuildWhenSafe);
     lockScannerSheetHolds.addListener(rebuildWhenSafe);
   }
 
   @override
   void dispose() {
-    _router.routerDelegate.removeListener(rebuildWhenSafe);
     lockScannerSheetHolds.removeListener(rebuildWhenSafe);
     super.dispose();
   }
@@ -111,7 +108,7 @@ class _LockGateState extends ConsumerState<LockGate> with RebuildWhenSafe {
     ref.watch(biometricAvailableProvider);
     ref.watch(biometricEnabledProvider);
     ref.watch(biometricPromptDismissedProvider);
-    final path = _router.routerDelegate.currentConfiguration.uri.path;
+    final path = currentPath;
     final isUnlockedRoute = _unlockedPathPrefixes.any(
       (prefix) => path == prefix || path.startsWith("$prefix/"),
     );

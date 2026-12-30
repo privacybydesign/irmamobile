@@ -301,7 +301,7 @@ class _OpenID4VCIPreAuthTxCodeScreenState
         cursorColor: palette.link,
         style: palette
             .display(26)
-            .copyWith(letterSpacing: 26 * 0.4, color: palette.heading),
+            .copyWith(letterSpacing: 26 * 0.4, color: palette.text),
         decoration: InputDecoration(
           filled: true,
           fillColor: palette.surface,

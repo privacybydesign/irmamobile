@@ -12,6 +12,10 @@ abstract final class YiviEdges {
     offset: const Offset(0, 8),
   );
 
+  /// A hairline at the top of a row that follows another.
+  static Border topLine(YiviPalette palette) =>
+      Border(top: BorderSide(color: palette.divider));
+
   /// The outline of a block (a card, a group, a key) on the page: none, as
   /// its colour sets it off; with Increase Contrast on, a line of at least
   /// 3:1 on the page, the sheet and the block itself.
@@ -20,7 +24,7 @@ abstract final class YiviEdges {
       ? BorderSide(
           color: YiviPalette.of(context).isDark
               ? const Color(0xFF7A7C80)
-              : const Color(0xFF7F8387),
+              : YiviPalette.light.squareGrey,
         )
       : BorderSide.none;
 }

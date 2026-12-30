@@ -121,7 +121,7 @@ class _PinIndicator extends StatelessWidget {
     // Black (white in dark mode), like the keypad's digits.
     final palette = YiviPalette.of(context);
 
-    final textColor = isPinVisible ? palette.heading : Colors.transparent;
+    final textColor = isPinVisible ? palette.text : Colors.transparent;
 
     // Fixed slots, each with a ring: the short PIN's five, or as many as the
     // chosen PIN while it is entered again (smaller from six on, to fit).

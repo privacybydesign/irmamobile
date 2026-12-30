@@ -8,6 +8,7 @@ import "../../providers/irma_repository_provider.dart";
 import "../../util/i18n.dart";
 import "../../widgets/feedback/dialog.dart";
 import "help_problem.dart";
+import "support_party.dart";
 
 /// Long stack traces make the mailto link too long for some mail apps.
 const _maxReportLength = 1500;
@@ -20,7 +21,6 @@ Future<void> mailYiviSupport(
   required String topic,
   HelpErrorReport? errorReport,
 }) async {
-  final address = context.tr("help.contact");
   final subject = context.tr("need_help.yivi.mail_subject", {"topic": topic});
   final prompt = context.tr("need_help.yivi.mail_prompt");
   final topicLabel = context.tr("need_help.yivi.mail_topic");
@@ -31,13 +31,7 @@ Future<void> mailYiviSupport(
   errorReport?.send();
 
   final report = errorReport?.details;
-  final body = [
-    prompt,
-    "",
-    "",
-    "",
-    "---",
-    "$topicLabel: $topic",
+  final body = _mailBody(prompt: prompt, topicLabel: topicLabel, topic: topic, [
     "$versionLabel: ${await _appVersion()}",
     "$deviceLabel: ${Platform.operatingSystem} "
         "${Platform.operatingSystemVersion}",
@@ -48,12 +42,12 @@ Future<void> mailYiviSupport(
           ? "${report.substring(0, _maxReportLength)}…"
           : report,
     ],
-  ].join("\n");
+  ]);
 
   if (!context.mounted) return;
   await _openMail(
     context,
-    mailtoUri(address: address, subject: subject, body: body),
+    mailtoUri(address: SupportParty.yiviEmail, subject: subject, body: body),
   );
 }
 
@@ -91,16 +85,19 @@ String organisationMailBody({
   required String errorCodeLabel,
   required String sentFrom,
   String? errorCode,
-}) => [
-  prompt,
-  "",
-  "",
-  "",
-  "---",
-  "$topicLabel: $topic",
+}) => _mailBody(prompt: prompt, topicLabel: topicLabel, topic: topic, [
   if (errorCode != null) "$errorCodeLabel: $errorCode",
   sentFrom,
-].join("\n");
+]);
+
+/// [prompt] with room to answer it, then under a line the [topic] and
+/// [details], one per line.
+String _mailBody(
+  List<String> details, {
+  required String prompt,
+  required String topicLabel,
+  required String topic,
+}) => [prompt, "", "", "", "---", "$topicLabel: $topic", ...details].join("\n");
 
 /// Uri(queryParameters:) encodes spaces as "+", which mail apps show as is.
 String mailtoUri({

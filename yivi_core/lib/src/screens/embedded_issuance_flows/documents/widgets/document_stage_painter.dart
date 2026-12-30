@@ -1,5 +1,4 @@
 import "dart:math" as math;
-import "dart:typed_data";
 import "dart:ui" as ui;
 
 import "package:material_ui/material_ui.dart";
@@ -1120,7 +1119,7 @@ class DocumentStagePainter extends CustomPainter {
     final hok = clamp01(p[Pose.hok]);
     canvas.save();
     canvas.clipRect(box);
-    canvas.translate(0.92 * screen.width * clamp01((90 - p[Pose.pry]) / 76), 0);
+    canvas.translate(selfieShift(p) * screen.width, 0);
     // The drawing filling the screen, cut to it.
     _paintSelfieFilling(canvas, screen);
     canvas.restore();
@@ -1812,51 +1811,46 @@ class StageRingPainter extends CustomPainter {
     final r = ring();
     if (r == null || r.opacity <= 0) return;
     canvas.save();
-    if (r.opacity < 1) {
-      canvas.saveLayer(
-        null,
-        Paint()..color = Color.fromRGBO(0, 0, 0, clamp01(r.opacity)),
+    paintFaded(canvas, null, clamp01(r.opacity), () {
+      canvas.translate(
+        r.middle.dx - r.diameter / 2,
+        r.middle.dy - r.diameter / 2,
       );
-    }
-    canvas.translate(
-      r.middle.dx - r.diameter / 2,
-      r.middle.dy - r.diameter / 2,
-    );
-    canvas.scale(r.diameter / 46);
-    _paintProgressRing(
-      canvas,
-      progress: r.progress,
-      done: r.done,
-      waves: r.waves,
-      percent: r.percent,
-      track: look.track,
-      ink: look.ink,
-      stroke: r.stroke,
-      spin: r.spin,
-      turn: r.turn,
-      spinner: look.spinner,
-      write: (text, opacity) {
-        final painter = TextPainter(
-          text: TextSpan(
-            text: text,
-            style: look.labelFont.copyWith(
-              fontSize: r.fontSize,
-              height: 1,
-              color: look.ink.withValues(alpha: opacity),
-              fontFeatures: const [FontFeature.tabularFigures()],
+      canvas.scale(r.diameter / 46);
+      _paintProgressRing(
+        canvas,
+        progress: r.progress,
+        done: r.done,
+        waves: r.waves,
+        percent: r.percent,
+        track: look.track,
+        ink: look.ink,
+        stroke: r.stroke,
+        spin: r.spin,
+        turn: r.turn,
+        spinner: look.spinner,
+        write: (text, opacity) {
+          final painter = TextPainter(
+            text: TextSpan(
+              text: text,
+              style: look.labelFont.copyWith(
+                fontSize: r.fontSize,
+                height: 1,
+                color: look.ink.withValues(alpha: opacity),
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
-          ),
-          textDirection: TextDirection.ltr,
-          maxLines: 1,
-        )..layout();
-        painter.paint(
-          canvas,
-          const Offset(23, 23) - painter.size.center(Offset.zero),
-        );
-        painter.dispose();
-      },
-    );
-    if (r.opacity < 1) canvas.restore();
+            textDirection: TextDirection.ltr,
+            maxLines: 1,
+          )..layout();
+          painter.paint(
+            canvas,
+            const Offset(23, 23) - painter.size.center(Offset.zero),
+          );
+          painter.dispose();
+        },
+      );
+    });
     canvas.restore();
   }
 
@@ -2187,15 +2181,7 @@ class StageCoverPainter extends CustomPainter {
       height: c.size.height,
     );
     canvas.save();
-    canvas.translate(c.middle.dx, c.middle.dy);
-    canvas.transform(
-      Float64List.fromList([
-        c.ex.dx, c.ex.dy, 0, 0, //
-        c.ey.dx, c.ey.dy, 0, 0,
-        0, 0, 1, 0,
-        0, 0, 0, 1,
-      ]),
-    );
+    canvas.transform(slantedPlane(c.middle, c.ex, c.ey).storage);
     canvas.clipRRect(RRect.fromRectAndRadius(box, Radius.circular(c.radius)));
     canvas.drawRect(
       box,

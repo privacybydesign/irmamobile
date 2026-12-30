@@ -5,7 +5,7 @@ import "regula_web_face_service.dart";
 
 void main() {
   runYiviApp(
-    qrScannerFactory: FlutterZxingQrFactory(),
+    qrScannerFactory: ZxingScannerView.new,
     ocrProcessor: TesseractOcrProcessor(),
     // FOSS liveness via Regula's web Face SDK in an embedded WebView; no
     // proprietary native binaries ship in the F-Droid APK (see #665). The

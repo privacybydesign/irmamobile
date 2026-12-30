@@ -21,7 +21,6 @@ import "../../../widgets/flight/flight.dart";
 import "../../../widgets/layout/centred_max_width.dart";
 import "../../../widgets/layout/column_page.dart";
 import "../../../widgets/layout/column_stack.dart";
-import "../../../widgets/surfaces/corner_badge.dart";
 import "../../../widgets/surfaces/list_row.dart";
 import "../../../widgets/surfaces/party_avatar.dart";
 import "../../../widgets/surfaces/status_chip.dart";
@@ -39,13 +38,14 @@ import "../../session/requestor/party_hero.dart";
 import "../../session/requestor/requestor_card.dart";
 import "../../session/requestor/requestor_trust_page.dart";
 import "../activity_entry.dart";
+import "activity_kind_badge.dart";
 
 /// The text colour of [kind] on a surface, in both themes.
 Color _activityKindInk(YiviPalette palette, ActivityKind kind) =>
     switch (kind) {
       ActivityKind.shared => palette.link,
       ActivityKind.received => palette.successTextInk,
-      ActivityKind.signed => palette.heading,
+      ActivityKind.signed => palette.text,
       ActivityKind.deleted => palette.danger,
     };
 
@@ -140,18 +140,13 @@ class ActivityBarTitle extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: YiviSpace.x8,
         children: [
-          CornerBadge(
-            icon: kind.icon,
-            fill: kind.badge(YiviPalette.of(context)),
-            size: 20,
-            iconSize: 12,
-          ),
+          ActivityKindBadge(kind),
           Flexible(
             child: Text(
               action,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: palette.smallHeading.copyWith(color: palette.text),
+              style: palette.smallHeading,
             ),
           ),
         ],
@@ -311,12 +306,7 @@ class ActivityHeroHeader extends StatelessWidget {
           cards: [for (final c in entry.cards) c.art],
           greyedOut: true,
           ring: palette.background,
-          logo: CornerBadge(
-            icon: kind.icon,
-            fill: kind.badge(YiviPalette.of(context)),
-            size: CardFan.logoSize,
-            iconSize: 18,
-          ),
+          logo: ActivityKindBadge(kind, size: CardFan.logoSize, iconSize: 18),
         ),
       );
     } else {
@@ -334,9 +324,8 @@ class ActivityHeroHeader extends StatelessWidget {
                 Positioned(
                   right: -7,
                   bottom: -7,
-                  child: CornerBadge(
-                    icon: kind.icon,
-                    fill: kind.badge(YiviPalette.of(context)),
+                  child: ActivityKindBadge(
+                    kind,
                     size: badgeSize,
                     iconSize: 18,
                     ring: palette.background,
@@ -589,7 +578,12 @@ class _ActivityValuesState extends State<_ActivityValues> {
   final _spots = CardSpots();
 
   /// The cards' page, while it is open.
-  Route<void>? _cardsRoute;
+  late final _cardsPage = CarriedPage(
+    spots: _spots,
+    under: SpotPage.overview,
+    over: SpotPage.change,
+    art: _artOf,
+  );
 
   Credential? _artOf(String hash) {
     for (final card in widget.entry.cards) {
@@ -597,15 +591,6 @@ class _ActivityValuesState extends State<_ActivityValues> {
     }
     return null;
   }
-
-  /// The cards at [boxes] on [from] fly to their places on [to] while the
-  /// pages slide.
-  void _carry(
-    Map<String, Rect> boxes, {
-    required SpotPage from,
-    required SpotPage to,
-  }) =>
-      _spots.carryBetweenPages(context, boxes, from: from, to: to, art: _artOf);
 
   /// "Bekijk": the cards' page slides in, the cards flying from the pile to
   /// their places on it.
@@ -620,8 +605,7 @@ class _ActivityValuesState extends State<_ActivityValues> {
       );
       return;
     }
-    if (_cardsRoute?.isActive ?? false) return;
-    final boxes = _spots.boxes(context, SpotPage.overview);
+    if (_cardsPage.isOpen) return;
     final route = MaterialPageRoute<void>(
       builder: (_) => _ActivityCardsPage(
         entry: widget.entry,
@@ -629,22 +613,12 @@ class _ActivityValuesState extends State<_ActivityValues> {
         onBack: _close,
       ),
     );
-    _cardsRoute = route;
-    Navigator.of(context).push(route).whenComplete(() {
-      if (_cardsRoute == route) _cardsRoute = null;
-    });
-    _carry(boxes, from: SpotPage.overview, to: SpotPage.change);
+    _cardsPage.open(context, route, push: Navigator.of(context).push);
   }
 
   /// Back on the cards' page: it goes and its cards fly back into the
   /// pile. A swipe takes the page away under the finger, its cards with it.
-  void _close() {
-    final route = _cardsRoute;
-    if (route == null || !route.isCurrent) return;
-    final boxes = _spots.boxes(context, SpotPage.change);
-    route.navigator?.pop();
-    _carry(boxes, from: SpotPage.change, to: SpotPage.overview);
-  }
+  void _close() => _cardsPage.close(context);
 
   @override
   Widget build(BuildContext context) {

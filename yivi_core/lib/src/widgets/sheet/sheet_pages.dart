@@ -70,13 +70,8 @@ class _SheetPagesState extends State<SheetPages> {
     _coming.value = widget.pages.last.key;
   }
 
-  /// Heroes between the pages, as between the app's pages: a navigator
-  /// inside a route gets no hero controller of its own.
-  final _heroes = MaterialApp.createMaterialHeroController();
-
   @override
   void dispose() {
-    _heroes.dispose();
     _top?.blocks.removeListener(_blocksChanged);
     _coming.dispose();
     super.dispose();
@@ -140,8 +135,7 @@ class _SheetPagesState extends State<SheetPages> {
           onPopInvokedWithResult: (didPop, result) {
             if (!didPop) _top?.onPopInvokedWithResult(false, null);
           },
-          child: HeroControllerScope(
-            controller: _heroes,
+          child: OwnHeroes(
             child: Navigator(
               key: _navigator,
               pages: [
@@ -855,7 +849,7 @@ class _SheetHoldState extends State<SheetHold> {
     }
     // Both pages have buttons: the top page's stand in for the other's.
     final Widget shown = otherHeld
-        ? _kept(role.top, widget.child)
+        ? HoldsRoom(visible: role.top, child: widget.child)
         : FadeTransition(opacity: role.ownOpacity, child: widget.child);
     return IgnorePointer(
       ignoring: !role.top,

@@ -71,19 +71,16 @@ class TechnicalDetailsPage extends StatelessWidget {
             appBarTitle: "share.tech.title",
             scrollsUnderBars: true,
             leading: const YiviBackButton(key: Key("technical_details_back")),
-            body: Builder(
-              builder: (context) {
-                final insets = MediaQuery.paddingOf(context);
-                return SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(
-                    YiviSpace.x16 + insets.left,
-                    YiviSpace.x8 + insets.top,
-                    YiviSpace.x16 + insets.right,
-                    YiviSpace.x24 + insets.bottom,
-                  ),
-                  child: _TechnicalDetails(groups: groups, intro: intro),
-                );
-              },
+            body: BarInsetsBuilder(
+              builder: (context, insets) => SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  YiviSpace.x16 + insets.left,
+                  YiviSpace.x8 + insets.top,
+                  YiviSpace.x16 + insets.right,
+                  YiviSpace.x24 + insets.bottom,
+                ),
+                child: _TechnicalDetails(groups: groups, intro: intro),
+              ),
             ),
           ),
   );
@@ -161,7 +158,7 @@ class _TechnicalDetails extends StatelessWidget {
             style: PillStyle.outlined,
             expand: false,
             size: PillSize.regular,
-            leading: Icon(Icons.copy_rounded, size: 18, color: palette.heading),
+            leading: Icon(Icons.copy_rounded, size: 18, color: palette.text),
             onPressed: () {
               Clipboard.setData(
                 ClipboardData(text: technicalDetailsText(groups)),

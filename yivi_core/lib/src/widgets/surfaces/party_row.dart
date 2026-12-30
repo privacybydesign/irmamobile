@@ -64,7 +64,7 @@ class PartyRow extends StatelessWidget {
   /// The line under the title, in grey unless [color] says more (who
   /// vouches, in its colour).
   static TextStyle secondStyle(YiviPalette palette, {Color? color}) =>
-      palette.paragraphSmall.copyWith(color: color ?? palette.heading);
+      palette.paragraphSmall.copyWith(color: color ?? palette.text);
 
   @override
   Widget build(BuildContext context) {
@@ -75,9 +75,7 @@ class PartyRow extends StatelessWidget {
       key: titleKey,
       maxLines: titleMaxLines,
       overflow: TextOverflow.ellipsis,
-      style: palette
-          .display(16, weight: FontWeight.w500)
-          .copyWith(color: palette.text),
+      style: palette.display(16, weight: FontWeight.w500),
     );
     return Stack(
       children: [

@@ -29,7 +29,7 @@ class CardSlots {
   Rect? rectOf(String hash, CardSlotView view) {
     final slot = _byView[view]![hash];
     final box = (slot?._picture ?? slot?.context).laidOutBox;
-    return box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+    return box?.placeOnScreen;
   }
 
   /// The stack, by place: hashes and rects. Null until all are laid out.
@@ -41,7 +41,7 @@ class CardSlots {
       final box = slot?.context.laidOutBox;
       if (slot == null || box == null) return null;
       hashes.add(slot.widget.hash);
-      rects.add(box.localToGlobal(Offset.zero) & box.size);
+      rects.add(box.placeOnScreen);
     }
     return hashes.isEmpty ? null : (hashes: hashes, rects: rects);
   }

@@ -269,7 +269,7 @@ class Tile extends StatelessWidget {
             selected
                 ? (palette.isDark ? palette.raisedTint : palette.surface)
                 : palette.tint,
-            palette.heading,
+            palette.text,
           );
 
     final row = ListRow(

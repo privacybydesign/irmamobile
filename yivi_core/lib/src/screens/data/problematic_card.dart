@@ -27,22 +27,14 @@ class _ProblematicCredentialCard extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    style: palette.display(16).copyWith(color: palette.text),
-                  ),
+                  Text(title, style: palette.display(16)),
                   const SizedBox(height: YiviSpace.x4),
                   Text(
                     context.tr("data.problematic.explanation"),
-                    style: palette.paragraphSmall.copyWith(
-                      color: palette.heading,
-                    ),
+                    style: palette.paragraphSmall,
                   ),
                   const SizedBox(height: YiviSpace.x4),
-                  Text(
-                    credential.reason,
-                    style: palette.caption.copyWith(color: palette.heading),
-                  ),
+                  Text(credential.reason, style: palette.caption),
                 ],
               ),
             ),

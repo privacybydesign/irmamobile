@@ -303,7 +303,7 @@ class _Menu<T> extends StatelessWidget {
       color: palette.secondaryText.withValues(alpha: 0.08),
     );
     const shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(YiviCorners.dialog)),
+      borderRadius: YiviCorners.dialogRadius,
     );
     return Surface(
       shape: shape,
@@ -380,12 +380,7 @@ class _Row<T> extends StatelessWidget {
                         ? Icon(Icons.check, size: 18, color: palette.primary)
                         : null,
                   ),
-                Expanded(
-                  child: Text(
-                    item.label,
-                    style: palette.rowTitle.copyWith(color: palette.text),
-                  ),
-                ),
+                Expanded(child: Text(item.label, style: palette.rowTitle)),
                 Icon(item.icon, size: 20, color: palette.text),
               ],
             ),

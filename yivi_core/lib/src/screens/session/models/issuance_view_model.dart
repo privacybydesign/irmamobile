@@ -8,8 +8,6 @@ import "../../../models/requestor_trust.dart";
 import "../../../models/session_state.dart";
 import "../../../providers/issuance_launcher.dart"
     show EmbeddedFlow, documentTypeOf;
-import "../../../widgets/credential_card/attribute_groups/attribute_group.dart"
-    show claimPathKey;
 import "disclosure_plan_view.dart"
     show allowedValues, attributeAt, missingDescriptors, sameValue;
 
@@ -41,7 +39,7 @@ enum IssuanceLink { dontAdd }
 final class OfferedCard {
   final Credential card;
 
-  /// Claim paths ([claimPathKey]) whose value does not satisfy the request.
+  /// Claim paths ([Attribute.pathKey]) whose value does not satisfy the request.
   final Set<String> mismatchedPaths;
 
   const OfferedCard(this.card, {this.mismatchedPaths = const {}});
@@ -128,7 +126,7 @@ IssuanceOfferState issuanceOfferOf(
           mismatchedPaths: {
             for (final m in mismatches)
               if (m.credentialId == card.credentialId)
-                claimPathKey(m.claimPath),
+                Attribute.pathKey(m.claimPath),
           },
         ),
     ],

@@ -17,7 +17,7 @@ final appLockedProvider = NotifierProvider<AppLockedNotifier, bool>(
 class AppLockedNotifier extends Notifier<bool> {
   @override
   bool build() {
-    final lock = ref.watch(irmaRepositoryProvider).appLock;
+    final lock = ref.watch(appLockProvider);
     void follow() => state = lock.isLocked;
     lock.lockedNow.addListener(follow);
     ref.onDispose(() => lock.lockedNow.removeListener(follow));

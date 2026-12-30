@@ -131,9 +131,7 @@ class _PairingRequiredState extends State<PairingRequired> {
                         ),
                         child: Text(
                           char,
-                          style: palette
-                              .display(34, weight: FontWeight.w700)
-                              .copyWith(color: palette.heading),
+                          style: palette.display(34, weight: FontWeight.w700),
                         ),
                       ),
                   ],

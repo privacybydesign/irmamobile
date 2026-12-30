@@ -41,13 +41,7 @@ class HomeCapsule extends StatelessWidget {
     // stays.
     var widest = 0.0;
     for (final label in labels) {
-      final painter = TextPainter(
-        text: TextSpan(text: label, style: style),
-        textDirection: Directionality.of(context),
-        maxLines: 1,
-      )..layout();
-      widest = max(widest, painter.width);
-      painter.dispose();
+      widest = max(widest, _labelWidth(context, label, style));
     }
     // Never wider than the window, 16 from its sides: a long name in a
     // narrow window is drawn smaller ([_CapsuleFace]).
@@ -64,25 +58,10 @@ class HomeCapsule extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          Positioned.fill(
-            child: CustomPaint(
-              painter: _CapsuleShadowPainter(YiviEdges.floatingShadow(palette)),
-            ),
-          ),
-          Positioned.fill(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(height / 2),
-              child: BackdropFilter(
-                key: const Key("nav_capsule_glass"),
-                filter: _glassFilter,
-                child: CustomPaint(
-                  painter: _CapsulePainter(
-                    palette,
-                    // Increase Contrast: no see-through.
-                    solid: MediaQuery.highContrastOf(context),
-                  ),
-                ),
-              ),
+          const Positioned.fill(
+            child: _GlassCapsule(
+              glassKey: Key("nav_capsule_glass"),
+              thickness: height,
             ),
           ),
           // The platter under the open tab, sliding to the one picked.
@@ -93,15 +72,7 @@ class HomeCapsule extends StatelessWidget {
             top: _inset,
             width: tabWidth,
             height: height - 2 * _inset,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                key: const Key("nav_tab_platter"),
-                decoration: ShapeDecoration(
-                  color: palette.tabPlatter,
-                  shape: const StadiumBorder(),
-                ),
-              ),
-            ),
+            child: IgnorePointer(child: _platter(palette)),
           ),
           Positioned(
             left: _inset,
@@ -177,13 +148,7 @@ class _CapsuleFace extends StatelessWidget {
     return _fitted(
       Consumer(
         builder: (context, ref, _) {
-          final shown = switch (dot) {
-            TabDot.unread => switch (ref.watch(notificationsProvider)) {
-              NotificationsLoaded(:final hasUnread) => hasUnread,
-              _ => false,
-            },
-            TabDot.setup => ref.watch(setupUnfinishedProvider),
-          };
+          final shown = _dotShown(ref, dot);
           return Stack(
             clipBehavior: Clip.none,
             children: [

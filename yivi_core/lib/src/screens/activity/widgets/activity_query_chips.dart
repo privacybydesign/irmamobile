@@ -4,8 +4,8 @@ import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/buttons/press_scale.dart";
-import "../../../widgets/surfaces/corner_badge.dart";
 import "../activity_entry.dart";
+import "activity_kind_badge.dart";
 
 /// The height of the row of tags under the activity search field, and of a
 /// tag in the filter sheet.
@@ -82,9 +82,7 @@ class ActivitySuggestionChip extends StatelessWidget {
           side: BorderSide(color: palette.divider),
         ),
       ),
-      labelStyle: palette
-          .display(13, weight: FontWeight.w500)
-          .copyWith(color: palette.text),
+      labelStyle: palette.display(13, weight: FontWeight.w500),
       icon: Icons.add_rounded,
       iconColor: palette.secondaryText,
       onTap: onTap,
@@ -196,7 +194,7 @@ class ActivityToggleTag extends StatelessWidget {
     final palette = YiviPalette.of(context);
     final kind = this.kind;
     final fill = selected
-        ? palette.heading
+        ? palette.text
         : included
         ? palette.tint
         : null;
@@ -230,12 +228,7 @@ class ActivityToggleTag extends StatelessWidget {
                   children: [
                     if (kind != null)
                       ExcludeSemantics(
-                        child: CornerBadge(
-                          icon: kind.icon,
-                          fill: kind.badge(YiviPalette.of(context)),
-                          size: 18,
-                          iconSize: 11,
-                        ),
+                        child: ActivityKindBadge(kind, size: 18, iconSize: 11),
                       ),
                     Text(
                       label,

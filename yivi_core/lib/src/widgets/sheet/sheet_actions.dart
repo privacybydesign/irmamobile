@@ -56,6 +56,21 @@ class SheetActionRow extends StatelessWidget {
          "a row needs at least one button",
        );
 
+  /// The way on [primary] and the other choice [secondary]; a row without
+  /// either keeps its room.
+  SheetActionRow.of(SheetAction? primary, {super.key, SheetAction? secondary})
+    : primaryKey = primary?.key,
+      primaryLabel = primary == null && secondary == null
+          ? " "
+          : primary?.label,
+      primaryShortLabel = primary?.shortLabel,
+      onPrimary = primary?.whenEnabled,
+      primaryLeading = primary?.busy ?? false ? const Spinner.onButton() : null,
+      primaryNeutral = primary?.neutral ?? false,
+      secondaryKey = secondary?.key,
+      secondaryLabel = secondary?.label,
+      onSecondary = secondary?.whenEnabled;
+
   /// The width of the way on in landscape, at the right of the footer.
   static const double landscapeWidth = 320;
 
@@ -210,6 +225,9 @@ class SheetAction {
 
   /// Whether it is ready to be tapped.
   bool get enabled => onTap != null && !busy;
+
+  /// [onTap] while it is [enabled].
+  VoidCallback? get whenEnabled => enabled ? onTap : null;
 
   /// Whether [other] looks the same (its callback aside).
   bool looksLike(SheetAction? other) =>

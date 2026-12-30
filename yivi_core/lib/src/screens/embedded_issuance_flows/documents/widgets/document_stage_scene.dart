@@ -21,6 +21,11 @@ import "scene_motion.dart";
 // is orthographic, y down, z towards the viewer of a standing phone's
 // screen, the floor at y = 0.
 
+/// How far the selfie camera's picture is slid aside in [pose] (a share of
+/// its width): in place once the device faces the person.
+double selfieShift(StagePose pose) =>
+    0.92 * clamp01((90 - pose[Pose.pry]) / 76);
+
 /// How a chip read starts, which decides what the drawn phone shows.
 enum ChipStart {
   /// With a tap on the app's Start button, after which the system shows its
@@ -840,7 +845,6 @@ class StageScene {
     final py = f.py - (hover - dip) * up;
     final framed = seg(t, 0.2, 0.32, easeOut);
     final ok = seg(t, 0.58, 0.66, easeOut);
-    final s = previewScale;
     return base.withView(_layCam).copyWith({
       Pose.px: f.px,
       Pose.py: py,
@@ -848,8 +852,8 @@ class StageScene {
       Pose.prx: 90,
       Pose.pa: t > 0 && t < 1 ? 1 : 0,
       Pose.cam: 1,
-      Pose.pvx: -(f.px - _hover.px) * s * 0.8,
-      Pose.pvy: -(f.pz - _hover.pz) * s * 0.8,
+      Pose.pvx: _previewShift(f.px - _hover.px),
+      Pose.pvy: _previewShift(f.pz - _hover.pz),
       Pose.framed: framed * (1 - leave),
       // The sight lines are gone by the time the device starts to leave:
       // they do not travel along with it.
@@ -1109,12 +1113,11 @@ class StageScene {
       double to, [
       double Function(double) f = easeInOut,
     ]) => seg(sw, from, to, f);
-    double m(double from, double to, double k) => from + (to - from) * k;
     final kp = tr(0, 0.75), kr = tr(0.08, 0.85);
     final changes = <Pose, double>{
-      Pose.px: m(a[Pose.px], 0, kp),
-      Pose.py: m(a[Pose.py], standY, kp),
-      Pose.pz: m(a[Pose.pz], 0, kp),
+      Pose.px: mix(a[Pose.px], 0, kp),
+      Pose.py: mix(a[Pose.py], standY, kp),
+      Pose.pz: mix(a[Pose.pz], 0, kp),
       Pose.prx: 90 * (1 - kr),
       Pose.dz: 0,
       // No sight lines on the way up; back (unseen, the device upright)
@@ -1127,23 +1130,23 @@ class StageScene {
       final mid = -(deviceWidth / 2 + document.size.width / 2 + 8),
           up = tr(0.7, 1);
       changes
-        ..[Pose.dx] = m(
+        ..[Pose.dx] = mix(
           // From rest: the stage stood still while the camera's tile went
           // back onto the device.
-          m(floorX, mid, tr(0, 0.35)),
+          mix(floorX, mid, tr(0, 0.35)),
           c0[Pose.dx],
           tr(0.5, 1),
         )
         ..[Pose.open] = 180 * (1 - tr(0.15, 0.6))
         ..[Pose.turn] = 1 - tr(0.5, 0.85)
         ..[Pose.drx] = 90 * (1 - up)
-        ..[Pose.dy] = m(a[Pose.dy], c0[Pose.dy], up);
+        ..[Pose.dy] = mix(a[Pose.dy], c0[Pose.dy], up);
     } else {
       final up = tr(0.35, 1);
       changes
-        ..[Pose.dx] = m(floorX, c0[Pose.dx], tr(0, 0.5))
+        ..[Pose.dx] = mix(floorX, c0[Pose.dx], tr(0, 0.5))
         ..[Pose.drx] = 90 * (1 - up)
-        ..[Pose.dy] = m(a[Pose.dy], c0[Pose.dy], up);
+        ..[Pose.dy] = mix(a[Pose.dy], c0[Pose.dy], up);
     }
     // The view draws back a little and looks left on the way, so the
     // document stays whole while it slides clear. It starts from rest, as

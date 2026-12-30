@@ -11,6 +11,7 @@ import "../../../util/i18n.dart";
 import "../../../util/pushed_routes.dart";
 import "../../../util/string.dart";
 import "../../../widgets/bars/app_bar.dart";
+import "../../../widgets/bars/bar_title.dart";
 import "../../../widgets/layout/column_page.dart";
 import "../../../widgets/layout/column_stack.dart";
 import "../../../widgets/layout/fill_scroll_view.dart";
@@ -20,6 +21,7 @@ import "../../../widgets/surfaces/about_row.dart";
 import "../../../widgets/surfaces/icon_square.dart";
 import "../../../widgets/surfaces/list_row.dart";
 import "../../../widgets/surfaces/surface_card.dart";
+import "../../../widgets/text/page_heading.dart";
 import "../../../widgets/text/section_header.dart";
 import "../layout/session_layout.dart";
 import "../layout/session_scaffold.dart";
@@ -171,7 +173,9 @@ class RequestorTrustPage extends StatelessWidget {
       requestor: requestor,
       issuer: issuer,
       past: past,
-      split: inSheet ? useSheetColumns(context) : column || _split(context),
+      split: inSheet
+          ? useSheetColumns(context)
+          : column || useRequestSplit(context),
       onDontShare: onDontShare,
       logoHeroTag: logoHeroTag,
       onTechnicalDetails: inSheet || groups == null
@@ -196,22 +200,17 @@ class RequestorTrustPage extends StatelessWidget {
 
   Widget _pushed(BuildContext context, List<Widget> who, List<Widget> facts) {
     const back = YiviBackButton(key: Key("trust_page_back"));
-    return _split(context)
-        ? SessionScaffold(
-            wide: true,
-            scrollsUnderBars: true,
-            cornerClose: true,
+    return useRequestSplit(context)
+        ? SessionScaffold.split(
             leading: back,
-            body: SidewaysLayout(
-              panel: SessionPanel(
-                top: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: who,
-                ),
-                action: null,
+            panel: SessionPanel(
+              top: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: who,
               ),
-              content: SessionPanelContent(children: facts),
+              action: null,
             ),
+            content: SessionPanelContent(children: facts),
           )
         : useSessionColumn(context)
         // A tablet: one white card, as the request is.
@@ -224,30 +223,22 @@ class RequestorTrustPage extends StatelessWidget {
         : SessionScaffold(
             scrollsUnderBars: true,
             leading: back,
-            body: Builder(
-              builder: (context) {
-                final insets = MediaQuery.paddingOf(context);
-                return FillScrollView(
-                  padding: EdgeInsets.fromLTRB(
-                    YiviSpace.x16 + insets.left,
-                    YiviSpace.x4 + insets.top,
-                    YiviSpace.x16 + insets.right,
-                    YiviSpace.x24 + insets.bottom,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [...who, ...facts],
-                  ),
-                );
-              },
+            body: BarInsetsBuilder(
+              builder: (context, insets) => FillScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  YiviSpace.x16 + insets.left,
+                  YiviSpace.x4 + insets.top,
+                  YiviSpace.x16 + insets.right,
+                  YiviSpace.x24 + insets.bottom,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [...who, ...facts],
+                ),
+              ),
             ),
           );
   }
-
-  /// Whether the pushed page is two columns: who it is at the left, the
-  /// facts at the right. Not on a tablet, where a request is one column.
-  bool _split(BuildContext context) =>
-      useSessionSplit(context) && !useSessionColumn(context);
 
   /// A column of a home tab ([homeColumn]).
   Widget _inColumn(BuildContext context, List<TechGroup>? groups) {
@@ -271,7 +262,7 @@ class RequestorTrustPage extends StatelessWidget {
             ),
     );
     return ColumnPage(
-      compactTitle: ColumnPage.title(context, requestor.name),
+      compactTitle: BarTitle(requestor.name),
       builder: (context, padding, headerKey) => SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         // At most 480 wide in the middle on a tablet.
@@ -294,41 +285,32 @@ class RequestorTrustPage extends StatelessWidget {
   /// The right column ([column]): its bar with the back arrow, the title,
   /// and the facts under it.
   Widget _column(BuildContext context, List<Widget> facts) {
-    final palette = YiviPalette.of(context);
     return SessionScaffold(
       scrollsUnderBars: true,
       leading: const YiviBackButton(key: Key("trust_page_back")),
-      body: Builder(
-        builder: (context) {
-          final insets = MediaQuery.paddingOf(context);
-          return SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              YiviSpace.x16,
-              YiviSpace.x4 + insets.top,
-              YiviSpace.x16,
-              YiviSpace.x24 + insets.bottom,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x4),
-                  child: Semantics(
-                    header: true,
-                    container: true,
-                    child: Text(
-                      context.tr("share.trust.sheet.name"),
-                      key: const Key("trust_page_title"),
-                      style: palette.titleStep,
-                    ),
-                  ),
+      body: BarInsetsBuilder(
+        builder: (context, insets) => SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            YiviSpace.x16,
+            YiviSpace.x4 + insets.top,
+            YiviSpace.x16,
+            YiviSpace.x24 + insets.bottom,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x4),
+                child: PageHeading(
+                  context.tr("share.trust.sheet.name"),
+                  textKey: const Key("trust_page_title"),
                 ),
-                const SizedBox(height: YiviSpace.x16),
-                ...facts,
-              ],
-            ),
-          );
-        },
+              ),
+              const SizedBox(height: YiviSpace.x16),
+              ...facts,
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -535,15 +517,10 @@ class _TrustSemantics extends StatelessWidget {
       ),
     ),
     const SizedBox(height: YiviSpace.x16),
-    Semantics(
-      header: true,
-      container: true,
-      child: Text(
-        name,
-        key: const Key("trust_sheet_head"),
-        textAlign: TextAlign.center,
-        style: palette.titleStep.copyWith(color: palette.text),
-      ),
+    PageHeading(
+      name,
+      textKey: const Key("trust_sheet_head"),
+      textAlign: TextAlign.center,
     ),
     if (label != null || host != null) ...[
       const SizedBox(height: 6),
@@ -564,7 +541,7 @@ class _TrustSemantics extends StatelessWidget {
           ],
         ),
         textAlign: TextAlign.center,
-        style: palette.paragraphTight.copyWith(color: palette.heading),
+        style: palette.paragraphTight,
       ),
     ],
   ];

@@ -3,6 +3,7 @@ import "package:material_ui/material_ui.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../../util/adaptive_layout.dart";
+import "../buttons/button_row.dart";
 import "../buttons/pill_buttons.dart";
 import "../feedback/spinner.dart";
 import "bottom_bar_base.dart";
@@ -18,6 +19,11 @@ class ActionBar extends StatelessWidget {
   final Widget? above;
 
   const ActionBar({super.key, required this.actions, this.above});
+
+  /// The keys of the main button and the one beside it, on every page and
+  /// step that has them; integration tests find the buttons by them.
+  static const primaryKey = Key("bottom_bar_primary");
+  static const secondaryKey = Key("bottom_bar_secondary");
 
   /// One main button: the red one, or a dark red one when it [danger]ously
   /// deletes something.
@@ -40,7 +46,7 @@ class ActionBar extends StatelessWidget {
     bool neutral = false,
     String? shortLabel,
     bool busy = false,
-    Key? key = const Key("bottom_bar_primary"),
+    Key? key = primaryKey,
   }) => danger || neutral
       ? PillButton(
           key: key,
@@ -62,7 +68,7 @@ class ActionBar extends StatelessWidget {
     required String label,
     required VoidCallback? onTap,
   }) => PillButton(
-    key: const Key("bottom_bar_secondary"),
+    key: secondaryKey,
     label: label,
     onPressed: onTap,
     style: PillStyle.text,
@@ -84,10 +90,7 @@ class ActionBar extends StatelessWidget {
             spacing: YiviSpace.x8,
             children: actions,
           )
-        : Row(
-            spacing: YiviSpace.x4,
-            children: [for (final a in actions.reversed) Expanded(child: a)],
-          );
+        : ButtonRow(actions: actions, gap: YiviSpace.x4);
     return BottomBarBase(
       // "Cancel" under the main button sits low, as on iOS.
       endsWithTextButton: endsWithText,
@@ -109,6 +112,32 @@ class ActionBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A page's [button] with [reason] over it (a [ButtonReason]), for a card or
+/// a bar that is not an [ActionBar].
+class ButtonWithReason extends StatelessWidget {
+  final Widget? reason;
+  final Widget button;
+
+  const ButtonWithReason({
+    super.key,
+    required this.reason,
+    required this.button,
+  });
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (reason case final reason?) ...[
+        reason,
+        const SizedBox(height: YiviSpace.x8),
+      ],
+      button,
+    ],
+  );
 }
 
 /// Why the main button below is what it is (a party Yivi does not know, a

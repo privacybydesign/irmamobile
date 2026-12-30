@@ -13,6 +13,7 @@ import "../../widgets/sheet/sheet.dart";
 import "../../widgets/sheet/sheet_actions.dart";
 import "../../widgets/surfaces/inset_group.dart";
 import "../../widgets/surfaces/row_highlight.dart";
+import "../../widgets/text/page_heading.dart";
 import "../../widgets/text/section_header.dart";
 import "../session/issue_flow/issue_sheet.dart";
 import "email_linking.dart";
@@ -125,13 +126,8 @@ class _SecureAppSheetState extends State<_SecureAppSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SizedBox(height: YiviSpace.x8),
-          Semantics(
-            header: true,
-            container: true,
-            child: Text(
-              context.tr(many ? "secure.sheet.many" : "secure.sheet.one"),
-              style: palette.titleStep.copyWith(color: palette.text),
-            ),
+          PageHeading(
+            context.tr(many ? "secure.sheet.many" : "secure.sheet.one"),
           ),
           const SizedBox(height: YiviSpace.x8),
           Text(context.tr("secure.sheet.text"), style: palette.lead),

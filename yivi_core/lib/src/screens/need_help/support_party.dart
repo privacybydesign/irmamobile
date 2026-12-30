@@ -1,6 +1,7 @@
 import "../../data/recent_session_parties.dart";
 import "../../models/credential.dart";
 import "../../models/support_directory.dart";
+import "../../util/string.dart";
 
 /// An organisation behind an issuer or verifier, and where its own support
 /// lives. Questions about what an organisation does with your data go there,
@@ -43,6 +44,7 @@ class SupportParty {
     "pbdf-requestors.sidn-pbdf",
   };
 
+  /// Yivi's own support address.
   static const yiviEmail = "support@yivi.app";
 
   /// Yivi's own domains: a server on one of these is Yivi's, scheme or not.
@@ -137,7 +139,7 @@ class SupportParty {
     }
 
     return byName.values.toList()
-      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      ..sort((a, b) => compareIgnoringCase(a.name, b.name));
   }
 
   static const _requestorsSuffix = "-requestors";
