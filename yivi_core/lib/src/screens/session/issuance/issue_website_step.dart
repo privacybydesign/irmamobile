@@ -348,10 +348,7 @@ class _WebsiteParts {
           params,
         ),
         textAlign: align,
-        style: palette.paragraph.copyWith(
-          height: 22 / 15,
-          color: palette.heading,
-        ),
+        style: palette.paragraphLoose.copyWith(color: palette.heading),
       ),
       steps: opened
           ? null

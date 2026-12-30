@@ -430,7 +430,7 @@ class _PhotoViewerState extends State<_PhotoViewer>
                                   ),
                                 ),
                                 // Room for the close button, drawn above the bar.
-                                const SizedBox(width: 52),
+                                const SizedBox(width: YiviAppBar.titleInset),
                               ],
                             ),
                           ),

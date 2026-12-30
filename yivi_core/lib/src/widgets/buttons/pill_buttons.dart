@@ -136,7 +136,9 @@ class PrimaryPillButton extends StatelessWidget {
                           decoration: BoxDecoration(
                             border: Border(
                               top: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.28),
+                                color: Colors.white.withValues(
+                                  alpha: _topEdgeAlpha,
+                                ),
                               ),
                             ),
                           ),
@@ -300,7 +302,7 @@ class _RoundEdgePainter extends CustomPainter {
           endAngle: math.pi * 1.85,
           colors: [
             Colors.white.withValues(alpha: 0),
-            Colors.white.withValues(alpha: 0.28),
+            Colors.white.withValues(alpha: _topEdgeAlpha),
             Colors.white.withValues(alpha: 0),
           ],
         ).createShader(rect),
@@ -310,6 +312,9 @@ class _RoundEdgePainter extends CustomPainter {
   @override
   bool shouldRepaint(_RoundEdgePainter old) => false;
 }
+
+/// How strong the white edge along the top of a red button is.
+const _topEdgeAlpha = 0.28;
 
 enum PillStyle { outlined, text, tinted, neutral, danger, dangerFilled }
 
@@ -572,7 +577,7 @@ enum IconButtonLook {
 /// The app's icon button, 44 across, in two looks ([IconButtonLook]). It
 /// gives way a little under the finger.
 class YiviIconButton extends StatelessWidget {
-  static const double size = 44;
+  static const double size = YiviSpace.minTap;
 
   /// The icon's box in a bar. Callers pass CupertinoIcons there: thin
   /// strokes, as SF Symbols.
@@ -622,10 +627,7 @@ class YiviIconButton extends StatelessWidget {
     final on = count > 0;
     final a = opacity.clamp(0.0, 1.0);
     final (Color fill, Color ink) = switch (look) {
-      _ when on => (
-        palette.primary.withValues(alpha: palette.isDark ? 0.22 : 0.12),
-        palette.selectedTab,
-      ),
+      _ when on => (palette.pickedFill, palette.selectedTab),
       IconButtonLook.bar => (Colors.transparent, iconColor ?? palette.text),
       IconButtonLook.content => (
         Colors.transparent,

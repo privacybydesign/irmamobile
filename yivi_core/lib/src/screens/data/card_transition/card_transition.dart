@@ -539,19 +539,26 @@ class CardTransition extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// A flick, in points per second: from here its direction decides.
+  static const double _flickVelocity = 400;
+
+  /// How far a slower pull down closes, and a push up opens.
+  static const double _closeDrag = 60;
+  static const double _openDrag = 30;
+
   /// The finger let go, going [velocity] points per second down: a flick
   /// or a pull far enough down closes, a flick up opens; otherwise it goes
   /// on the way it went.
   void letGo(double velocity) {
     if (!held) return;
     final wasClosing = _phase == TransitionPhase.closing;
-    final closes = velocity > 400
+    final closes = velocity > _flickVelocity
         ? true
-        : velocity < -400
+        : velocity < -_flickVelocity
         ? false
-        : _drag > 60
+        : _drag > _closeDrag
         ? true
-        : _drag < -30
+        : _drag < -_openDrag
         ? false
         : wasClosing;
     if (closes) return _go(TransitionPhase.closing, velocity: velocity);

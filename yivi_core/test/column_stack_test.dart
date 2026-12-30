@@ -206,16 +206,16 @@ void main() {
               builder: (context, state) =>
                   morePageHandoff(MorePage.needHelp, const NeedHelpScreen()),
               routes: [
-                for (final path in ["answer", "contact", "search"])
+                for (final kind in NeedHelpStepKind.values)
                   GoRoute(
-                    path: path,
+                    path: kind.name,
                     builder: (context, state) {
                       final step = state.extra! as NeedHelpStep;
                       return moreSubpageHandoff(
                         MorePage.needHelp,
-                        source: needHelpStepSource(path, step),
-                        column: (_) => needHelpStepPage(path, step),
-                        child: needHelpStepPage(path, step),
+                        source: needHelpStepSource(kind, step),
+                        column: (_) => needHelpStepPage(kind, step),
+                        child: needHelpStepPage(kind, step),
                       );
                     },
                   ),

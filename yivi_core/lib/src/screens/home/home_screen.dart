@@ -29,6 +29,11 @@ import "widgets/home_navigation.dart";
 import "widgets/home_tab.dart";
 import "widgets/pending_pointer_listener.dart";
 
+/// A phone held sideways: the rail this far from the edge without a notch,
+/// and the tab beside it and Scan below it this far from the rail.
+const _railEdge = 16.0;
+const _railGap = 12.0;
+
 class HomeScreen extends ConsumerStatefulWidget {
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
@@ -309,9 +314,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         if (mounted) ref.read(cameraSideProvider.notifier).ask();
       });
     }
-    final railLeft = padding.left > 0 && !cameraRight ? padding.left : 16.0;
+    final railLeft = padding.left > 0 && !cameraRight
+        ? padding.left
+        : _railEdge;
     // The tab starts 12 to the rail's right, after the line.
-    final contentLeft = railLeft + HomeRail.width + 12;
+    final contentLeft = railLeft + HomeRail.width + _railGap;
     // Scan in the corner, 16 from the bottom edge; the rail in the middle
     // of the height, or of the room above Scan (12 apart) when it would
     // come any nearer.
@@ -319,8 +326,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         size.height - HomeScanButton.cornerGap - HomeScanButton.railFreeSize;
     // The rail takes the height above Scan (12 apart), from as far under
     // the top edge as it is from the side.
-    final railTop = math.max(padding.top, 16.0);
-    final railHeight = HomeRail.heightIn(scanTop - 12 - railTop);
+    final railTop = math.max(padding.top, _railEdge);
+    final railHeight = HomeRail.heightIn(scanTop - _railGap - railTop);
     final rail = HomeRail(
       selectedTab: tab,
       onChangeTab: _changeTab,

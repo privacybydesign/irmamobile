@@ -90,6 +90,9 @@ class PartyHero extends StatelessWidget {
 
   static const double logoSize = 96;
 
+  /// From the hero to the page's content: under the line's room to touch.
+  static const double gapBelow = 18;
+
   /// Where the hero starts on a page that scrolls under the bars
   /// ([BarInsetsBuilder]): 16 under the row of the bar's buttons (the close
   /// button), so the logo is clear of them.
@@ -255,9 +258,7 @@ class PartyHeroHeading extends StatelessWidget {
             sentence,
             textKey: sentenceKey,
             maxScale: 2,
-            style: palette
-                .display(15, weight: FontWeight.w600)
-                .copyWith(height: 20 / 15, color: palette.secondaryText),
+            style: palette.smallHeading.copyWith(color: palette.secondaryText),
           ),
           const SizedBox(height: YiviSpace.x2),
           BalancedText(
@@ -406,9 +407,7 @@ class PartyBarTitle extends StatelessWidget {
             requestor.name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: palette
-                .display(15, weight: FontWeight.w600)
-                .copyWith(height: 20 / 15, color: palette.text),
+            style: palette.smallHeading.copyWith(color: palette.text),
           ),
         ),
       ],

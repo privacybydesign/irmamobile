@@ -8,8 +8,10 @@ import "../buttons/pill_buttons.dart";
 import "app_bar.dart";
 import "scroll_edge.dart";
 
-/// Where the top bar's buttons end, from the top of the safe area: 16 above
-/// the 44 pt buttons of an `YiviAppBar`, and the buttons.
+/// Where a heading goes under the top bar, from the top of the safe area: 60,
+/// which is [headerUnderBarBelowBand] (8) under the bar's band. The 16 is
+/// more than the buttons have above them (`YiviAppBar.buttonTop`), so this is
+/// lower than where they end.
 const double _barButtonsBottom = 16 + YiviIconButton.size;
 
 /// How far under the bottom of a bar's band [headerUnderBar] counts a

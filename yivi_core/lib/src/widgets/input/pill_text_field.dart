@@ -6,9 +6,7 @@ import "../../theme/yivi_space.dart";
 /// The label above a field, here and on the document and contact screens.
 TextStyle fieldLabelStyle(BuildContext context) {
   final palette = YiviPalette.of(context);
-  return palette
-      .body(14, weight: FontWeight.w600)
-      .copyWith(height: 20 / 14, color: palette.heading);
+  return palette.paragraphSmallStrong.copyWith(color: palette.heading);
 }
 
 /// The outline of a pill text field in [color]: 1.5 wide, corners of 18.

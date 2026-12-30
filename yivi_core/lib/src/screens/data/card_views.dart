@@ -401,10 +401,7 @@ class _ListRow extends StatelessWidget {
   /// The hint, or the issuer.
   static TextStyle secondStyle(BuildContext context) {
     final palette = YiviPalette.of(context);
-    return palette.paragraphSmall.copyWith(
-      height: 20 / 14,
-      color: palette.secondaryText,
-    );
+    return palette.paragraphSmallSnug.copyWith(color: palette.secondaryText);
   }
 
   /// Whether the row says why the search found it: only when its name and

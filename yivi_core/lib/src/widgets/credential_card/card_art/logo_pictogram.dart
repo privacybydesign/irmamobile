@@ -53,7 +53,10 @@ const _limit = 256;
 final _done = <String, LogoPictogram>{};
 final _pending = <String, Future<LogoPictogram?>>{};
 
-/// The longest side the logo is analysed at: enough for a tile of 21 points.
+/// How large the pictogram is drawn, in the tile on a card's header.
+const double logoPictogramSize = 21;
+
+/// The longest side the logo is analysed at: enough for [logoPictogramSize].
 const _side = 128;
 
 Future<LogoPictogram?> _make(String base64, String? mimeType) async {
@@ -175,7 +178,7 @@ const _finest = 0.5;
 ///    pixel gets more ink the more its lightness differs from the ground.
 ///
 /// The pictogram is too small to read when the figure is wider than
-/// [_widest], when more than [_finest] of its ink blurs away at 21 points,
+/// [_widest], when more than [_finest] of its ink blurs away at [logoPictogramSize],
 /// or when it is nearly empty or nearly full.
 LogoAnalysis analyseLogo(Uint8List rgba, int width, int height) {
   final count = width * height;
@@ -308,9 +311,9 @@ LogoAnalysis analyseLogo(Uint8List rgba, int width, int height) {
   }
   final cover = total / (w * h);
 
-  // How it holds up in the tile: shrunk to 21 points, the share of the inked
+  // How it holds up in the tile: shrunk to its size there, the share of the inked
   // pixels that are neither ink nor empty.
-  final scale = 21 / max(w, h);
+  final scale = logoPictogramSize / max(w, h);
   final int sw = max(1, (w * scale).round());
   final int sh = max(1, (h * scale).round());
   final sum = Float32List(sw * sh), samples = Int32List(sw * sh);

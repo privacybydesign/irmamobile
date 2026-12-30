@@ -23,6 +23,24 @@ class SearchEntry {
   });
 }
 
+/// The least score a candidate needs to be found: high enough to filter
+/// low-confidence fuzzy hits (`yvi` ↔ `yivi`, two typos), low enough that a
+/// part of the issuer's name alone ([_containsScore] × [_issuerWeight])
+/// still finds the card.
+const _relevanceFloor = 0.25;
+
+/// How much the card's name and its issuer's name count.
+const _nameWeight = 0.7;
+const _issuerWeight = 0.3;
+
+/// The score of a word with the query inside it, not at its start.
+const _containsScore = 0.9;
+
+/// The score of a word by the number of typos it is off: none, one, two.
+/// With [_issuerWeight], one typo in the issuer's name still passes
+/// [_relevanceFloor]; two do not.
+const _editScores = [1.0, 0.9, 0.7];
+
 /// Normalise text for searching: lowercase, fold common Latin-1 diacritics
 /// to ASCII (`café` → `cafe`), strip hyphens, trim. Apply to both query
 /// and target so accented credential names match unaccented user input.
@@ -30,7 +48,7 @@ class SearchEntry {
 String normaliseForSearch(String s) => foldQuery(s).replaceAll("-", "");
 
 /// Filter and sort [candidates] by relevance to [query]. Best matches first.
-/// Candidates below the 0.25 relevance floor are dropped.
+/// Candidates below [_relevanceFloor] are dropped.
 List<SearchEntry> searchCredentials(
   List<SearchEntry> candidates,
   String query,
@@ -39,21 +57,18 @@ List<SearchEntry> searchCredentials(
 
   return candidates
       .map((c) => MapEntry(c, _scoreSearchEntry(c, normalised)))
-      // Floor sits at 0.25 — high enough to filter low-confidence fuzzy hits
-      // (`yvi` ↔ `yivi` weighted to 0.21) but low enough that an issuer-only
-      // substring match (0.9 × 0.3 = 0.27) still surfaces.
-      .where((e) => e.value >= 0.25)
+      .where((e) => e.value >= _relevanceFloor)
       .sorted((a, b) => b.value.compareTo(a.value))
       .map((e) => e.key)
       .toList(growable: false);
 }
 
 /// Score [entry] against [query] (already normalised). Combines the card's
-/// name and the issuer's name with 0.7 / 0.3 weighting.
+/// name and the issuer's name ([_nameWeight], [_issuerWeight]).
 double _scoreSearchEntry(SearchEntry entry, String query) {
   final nameScore = maxTokenScore(query, entry.name);
   final issuerScore = maxTokenScore(query, entry.issuerName);
-  return nameScore * 0.7 + issuerScore * 0.3;
+  return nameScore * _nameWeight + issuerScore * _issuerWeight;
 }
 
 /// Score [query] against [target] and return the best per-token match.
@@ -63,7 +78,7 @@ double _scoreSearchEntry(SearchEntry entry, String query) {
 /// `Je Gemeente`). Joined-contains is deliberately not done — too permissive.
 ///
 /// Fuzzy fallback is Damerau-Levenshtein distance: up to 2 edits is treated
-/// as a match (1 → 0.9, 2 → 0.7), fewer for short words ([_typosAllowed]),
+/// as a match ([_editScores]), fewer for short words ([_typosAllowed]),
 /// beyond that no fuzzy contribution.
 double maxTokenScore(String query, String target) {
   if (target.replaceAll(" ", "").startsWith(query)) return 1;
@@ -73,7 +88,7 @@ double maxTokenScore(String query, String target) {
     if (token.isEmpty) continue;
     if (token.startsWith(query)) return 1;
     if (token.contains(query)) {
-      if (0.9 > best) best = 0.9;
+      if (_containsScore > best) best = _containsScore;
       continue;
     }
     final fuzzy = _fuzzyScore(query, token);
@@ -88,9 +103,7 @@ double _fuzzyScore(String query, String token) {
   if ((query.length - token.length).abs() > allowed) return 0;
   final dist = _damerauLevenshtein(query, token);
   if (dist > allowed) return 0;
-  // dist 0 → 1.0, 1 → 0.9, 2 → 0.7. Issuer-only 1-edit (weighted 0.27)
-  // still passes the 0.25 floor; issuer-only 2-edit (0.21) doesn't.
-  return [1.0, 0.9, 0.7][dist];
+  return _editScores[dist];
 }
 
 /// How many typos a word of [length] letters may have and still match: two

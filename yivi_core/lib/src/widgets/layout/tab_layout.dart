@@ -10,7 +10,9 @@ import "../bars/title_scroll_edge.dart";
 /// HomeNavigation), a plain margin where the tabs are a sidebar or a rail.
 double bottomBarSpace(BuildContext context) {
   if (useHomePanes(context)) return 24;
-  // Docked: the bar's 66 above the inset, and 12 to spare.
+  // Floating: the bar (62 high) ends 21 above the screen's bottom, so 49
+  // above a home indicator's inset, or 86 where there is none; the rest is to
+  // spare. Docked: the bar's 66 above the inset, and 12 to spare.
   return isIOSTheme(context) ? 112 : 78;
 }
 

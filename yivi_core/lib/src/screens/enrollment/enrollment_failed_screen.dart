@@ -29,7 +29,7 @@ class EnrollmentFailedScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final offline = error.errorType == "transport";
+    final offline = error.errorType == SessionError.transport;
     final appBar = YiviAppBar(
       titleTranslationKey: "ui.error",
       leading: YiviBackButton(onTap: onPrevious),

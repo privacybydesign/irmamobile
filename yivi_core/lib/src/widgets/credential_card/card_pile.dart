@@ -1,8 +1,7 @@
-import "dart:math" as math;
-
 import "package:material_ui/material_ui.dart";
 
 import "../../models/credential.dart";
+import "../../util/angle.dart";
 import "../flight/flight.dart";
 import "card_art/credential_card_art.dart";
 
@@ -75,7 +74,7 @@ class CardPile extends StatelessWidget {
               left: (box.width - card.width) / 2 + fan[i].$1.dx * scale,
               top: (box.height - card.height) / 2 + fan[i].$1.dy * scale,
               child: Transform.rotate(
-                angle: fan[i].$2 * math.pi / 180,
+                angle: radians(fan[i].$2),
                 child: FlightSpot.maybe(
                   keyOf?.call(credential.hash),
                   CredentialCardArt(

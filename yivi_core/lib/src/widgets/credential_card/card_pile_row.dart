@@ -33,17 +33,15 @@ class CardPileRow extends StatelessWidget {
     this.actionKey,
   });
 
+  /// From how many times the normal text size the action goes under the
+  /// words.
+  static const _stackedFrom = 1.6;
+
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
     final keyOf = this.keyOf;
-    final words = Text(
-      text,
-      style: palette.paragraphSmall.copyWith(
-        height: 20 / 14,
-        color: palette.text,
-      ),
-    );
+    final words = Text(text, style: palette.paragraphSmallSnug);
     final change = Row(
       key: actionKey,
       mainAxisSize: MainAxisSize.min,
@@ -78,7 +76,8 @@ class CardPileRow extends StatelessWidget {
       ],
     );
     // With large text the action goes under the words, not beside them.
-    final stacked = MediaQuery.textScalerOf(context).scale(14) / 14 > 1.6;
+    final stacked =
+        MediaQuery.textScalerOf(context).scale(14) / 14 > _stackedFrom;
     return Semantics(
       button: onTap != null,
       label: onTap == null ? text : "$text, $action",

@@ -4,6 +4,7 @@ import "../../theme/yivi_corners.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../../util/i18n.dart";
+import "../buttons/pill_buttons.dart";
 
 /// The pill-shaped search field: in the Data and Activity tabs, the add-data
 /// and filter sheets and the country picker. You can type in it straight
@@ -47,7 +48,7 @@ class SearchInput extends StatefulWidget {
   final double height;
 
   /// The field's [height] in a bar, beside the bar's 44 pt buttons.
-  static const double barHeight = 44;
+  static const double barHeight = YiviIconButton.size;
 
   const SearchInput({
     super.key,

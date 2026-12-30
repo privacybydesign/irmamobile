@@ -19,6 +19,7 @@ import "../../../widgets/credential_card/credential_type_thumbnail.dart";
 import "../../../widgets/flight/flight.dart";
 import "../../../widgets/surfaces/surface_card.dart";
 import "../../../widgets/text/section_header.dart";
+import "../layout/session_layout.dart";
 import "../models/disclosure_plan_view.dart";
 import "card_spots.dart";
 import "choice_page.dart";
@@ -259,7 +260,7 @@ class _ChoiceCard extends ConsumerWidget {
           // a link row.
           padding: EdgeInsets.fromLTRB(
             n == 0 ? 16 : 0,
-            14,
+            sessionRowInset,
             YiviSpace.x16,
             change.slotLinks[slot.id] == null ? 2 : 6,
           ),
@@ -273,7 +274,7 @@ class _ChoiceCard extends ConsumerWidget {
                   children: [
                     CardHead(
                       art: FlightSpot.maybe(
-                        spots.firstOf("change", card.hash, drawn),
+                        spots.firstOf(SpotPage.change, card.hash, drawn),
                         CredentialCardArt(
                           credential: sharedCardFor(card, wallet),
                           width: CardHead.artWidth,
@@ -431,7 +432,7 @@ class _OptionalCard extends ConsumerWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
           YiviSpace.x16,
-          14,
+          sessionRowInset,
           YiviSpace.x16,
           YiviSpace.x4,
         ),
@@ -530,10 +531,8 @@ class CardHead extends StatelessWidget {
     YiviPalette palette, {
     bool naturalHeight = false,
   }) {
-    final style = palette
-        .display(15, weight: FontWeight.w600)
-        .copyWith(color: palette.text);
-    return naturalHeight ? style : style.copyWith(height: 20 / 15);
+    final style = naturalHeight ? palette.display(15) : palette.smallHeading;
+    return style.copyWith(color: palette.text);
   }
 
   final Widget art;
@@ -569,8 +568,7 @@ class CardHead extends StatelessWidget {
               if (issuer.isNotEmpty)
                 Text(
                   issuer,
-                  style: palette.rowSubtitle.copyWith(
-                    height: 18 / 13,
+                  style: palette.rowSubtitleSnug.copyWith(
                     color: palette.secondaryText,
                   ),
                 ),

@@ -42,7 +42,7 @@ class Spinner extends StatelessWidget {
       color:
           color ??
           (_onButton
-              ? ButtonLabelColor.maybeOf(context) ?? const Color(0xFFFFFFFF)
+              ? ButtonLabelColor.maybeOf(context) ?? Colors.white
               : null),
       backgroundColor: track ? YiviPalette.of(context).outline : null,
     );

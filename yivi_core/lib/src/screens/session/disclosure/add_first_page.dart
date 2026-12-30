@@ -10,6 +10,7 @@ import "../../../theme/yivi_corners.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/after_frame.dart";
+import "../../../util/angle.dart";
 import "../../../util/i18n.dart";
 import "../../../util/pushed_routes.dart";
 import "../../../widgets/bars/action_bar.dart";
@@ -204,8 +205,7 @@ class _AddFirstPageState extends ConsumerState<AddFirstPage>
               blockedLine,
               key: DisclosureKeys.addStepLine,
               textAlign: TextAlign.center,
-              style: palette.paragraph.copyWith(
-                height: 20 / 15,
+              style: palette.paragraphTight.copyWith(
                 color: palette.secondaryText,
               ),
             ),
@@ -311,8 +311,7 @@ class _AddFirstPageState extends ConsumerState<AddFirstPage>
             child: BalancedText(
               t("share.blocked.reopen"),
               textKey: DisclosureKeys.addReopen,
-              style: palette.paragraph.copyWith(
-                height: 21 / 15,
+              style: palette.paragraphSnug.copyWith(
                 color: palette.secondaryText,
               ),
             ),
@@ -517,7 +516,10 @@ class _AddRow extends StatelessWidget {
         arts = [
           for (final s in option.slots)
             if (s.candidates.firstWhereOrNull(usable) case final c?)
-              _OwnedArt(card: c, spot: spots.firstOf("add", c.hash, drawn)),
+              _OwnedArt(
+                card: c,
+                spot: spots.firstOf(SpotPage.add, c.hash, drawn),
+              ),
         ];
       case AddRowState.blocked:
         final slot = row.blockedSlot;
@@ -545,7 +547,10 @@ class _AddRow extends StatelessWidget {
               else
                 _blank
             else if (s.candidates.firstWhereOrNull(usable) case final c?)
-              _OwnedArt(card: c, spot: spots.firstOf("add", c.hash, drawn)),
+              _OwnedArt(
+                card: c,
+                spot: spots.firstOf(SpotPage.add, c.hash, drawn),
+              ),
         ];
       case AddRowState.severalCards || AddRowState.severalThings:
         arts = [
@@ -564,7 +569,12 @@ class _AddRow extends StatelessWidget {
                 border: Border(top: BorderSide(color: palette.divider)),
               )
             : null,
-        padding: const EdgeInsets.fromLTRB(YiviSpace.x16, 14, 14, 14),
+        padding: const EdgeInsets.fromLTRB(
+          YiviSpace.x16,
+          sessionRowInset,
+          14,
+          sessionRowInset,
+        ),
         child: Row(
           spacing: 14,
           children: [
@@ -707,7 +717,7 @@ class _AddPicture extends StatelessWidget {
                 left: _fan[i].$1.dx,
                 top: _fan[i].$1.dy,
                 child: Transform.rotate(
-                  angle: _fan[i].$2 * 3.14159265 / 180,
+                  angle: radians(_fan[i].$2),
                   child: card(shown[i], front: false),
                 ),
               ),
@@ -804,13 +814,7 @@ class _BlockedPicture extends StatelessWidget {
             decoration: BoxDecoration(
               border: Border(top: BorderSide(color: palette.divider)),
             ),
-            child: BalancedText(
-              reason,
-              style: palette.paragraph.copyWith(
-                height: 21 / 15,
-                color: palette.text,
-              ),
-            ),
+            child: BalancedText(reason, style: palette.paragraphSnug),
           ),
         ],
       ),
@@ -1041,7 +1045,7 @@ class _Fan extends StatelessWidget {
               left: i * 4.0,
               top: 4 + i.toDouble(),
               child: Transform.rotate(
-                angle: turns[i] * 3.14159265 / 180,
+                angle: radians(turns[i]),
                 child: i == 0
                     ? FlightSpot(flightKey: landingKey, child: art)
                     : art,

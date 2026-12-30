@@ -294,8 +294,7 @@ class _CardHead extends StatelessWidget {
                   Text(
                     context.tr("wallet.detail.valid_until", {"date": until}),
                     key: const Key("issuance_valid_until"),
-                    style: palette.rowSubtitle.copyWith(
-                      height: 18 / 13,
+                    style: palette.rowSubtitleSnug.copyWith(
                       color: palette.secondaryText,
                     ),
                   ),

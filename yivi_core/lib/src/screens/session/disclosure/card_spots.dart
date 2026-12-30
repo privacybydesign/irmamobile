@@ -8,26 +8,29 @@ import "../../../util/laid_out_box.dart";
 import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/flight/flight.dart";
 
+/// The pages whose cards have places in [CardSpots]: "Eerst toevoegen", the
+/// overview, "Kies wat je deelt", and the choice of one card or combination.
+enum SpotPage { add, overview, change, choice }
+
 /// The places of the disclosure screens where a card's picture is drawn,
 /// per page and card hash, so one card is seen to travel between them
 /// (2.8): it is never drawn at its new place first.
 class CardSpots {
-  final _keys = <(String, String), GlobalKey>{};
+  final _keys = <(SpotPage, String), GlobalKey>{};
 
   /// How the cards lay when [boxes] last measured them (a fanned pile), by
   /// page and hash: where a flight from there starts turned.
-  final _turns = <(String, String), double>{};
+  final _turns = <(SpotPage, String), double>{};
 
-  /// Where the card with [hash] is drawn on [page] ("add", "overview",
-  /// "change", "choice").
-  GlobalKey of(String page, String hash) =>
-      _keys[(page, hash)] ??= GlobalKey(debugLabel: "spot_${page}_$hash");
+  /// Where the card with [hash] is drawn on [page].
+  GlobalKey of(SpotPage page, String hash) =>
+      _keys[(page, hash)] ??= GlobalKey(debugLabel: "spot_${page.name}_$hash");
 
   /// Where [card], a card in the wallet, may be drawn on [page]: the request
   /// knows it by one of its instances ([Credential.credentialInstanceIds]),
   /// not always by the wallet's hash. Only the one it is drawn by has a
   /// place on screen.
-  List<GlobalKey> ofCard(String page, Credential card) => [
+  List<GlobalKey> ofCard(SpotPage page, Credential card) => [
     for (final hash in {card.hash, ...card.credentialInstanceIds.values})
       of(page, hash),
   ];
@@ -35,12 +38,12 @@ class CardSpots {
   /// Where the card with [hash] is drawn on [page], the first time it is
   /// drawn while building [drawn] (the hashes drawn so far on the page);
   /// null after that: a card drawn twice on a page has one place.
-  GlobalKey? firstOf(String page, String hash, Set<String> drawn) =>
+  GlobalKey? firstOf(SpotPage page, String hash, Set<String> drawn) =>
       drawn.add(hash) ? of(page, hash) : null;
 
   /// The boxes of the cards on [page] that are on screen now, by hash: as
   /// they would lie unturned, around the same middle (see [_placeOf]).
-  Map<String, Rect> boxes(BuildContext context, String page) {
+  Map<String, Rect> boxes(BuildContext context, SpotPage page) {
     final overlay = Flight.overlayBox(context);
     if (overlay == null) return const {};
     final result = <String, Rect>{};
@@ -116,8 +119,8 @@ class CardSpots {
   bool carryBetweenPages(
     BuildContext context,
     Map<String, Rect> boxes, {
-    required String from,
-    required String to,
+    required SpotPage from,
+    required SpotPage to,
     required Credential? Function(String hash) art,
   }) => carry(
     context,
@@ -142,8 +145,8 @@ class CardSpots {
   bool carry(
     BuildContext context, {
     required Map<String, Rect> from,
-    required String page,
-    String? fromPage,
+    required SpotPage page,
+    SpotPage? fromPage,
     bool settled = false,
     required Credential? Function(String hash) art,
   }) {

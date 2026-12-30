@@ -46,7 +46,7 @@ class RedirectState {
     if (location == RoutePaths.deviceLockRequired) return RoutePaths.loading;
     if (showRootedWarning) return RoutePaths.rootedWarning;
     if (enrollment == EnrollmentStatus.unenrolled) return RoutePaths.enrollment;
-    if (showNameChanged) return "/name_changed";
+    if (showNameChanged) return RoutePaths.nameChanged;
     if (version?.updateRequired() ?? false) return RoutePaths.updateRequired;
     return null;
   }

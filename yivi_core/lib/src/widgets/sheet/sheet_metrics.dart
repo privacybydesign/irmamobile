@@ -19,6 +19,16 @@ class SheetMetrics {
   /// full screen has it (the phone's sheet ends at the screen's edge).
   final double? buttonBottom;
 
+  /// Under a sheet's content, above the room the device takes at the bottom.
+  static const double contentBottom = 20;
+
+  /// Under scrolled content that ends above the page's note or buttons.
+  static const double aboveBottom = 16;
+
+  /// On a phone held sideways: from the sheet's sides to its two columns and
+  /// the buttons under them.
+  static const double sidewaysSide = 20;
+
   const SheetMetrics._({
     required this.side,
     required this.rowExtra,

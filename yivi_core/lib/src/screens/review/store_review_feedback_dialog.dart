@@ -91,8 +91,7 @@ class _StoreReviewFeedbackDialogState
             ),
             child: Text(
               context.tr("review.feedback.privacy"),
-              style: palette.rowSubtitle.copyWith(
-                height: 18 / 13,
+              style: palette.rowSubtitleSnug.copyWith(
                 color: palette.secondaryText,
               ),
             ),

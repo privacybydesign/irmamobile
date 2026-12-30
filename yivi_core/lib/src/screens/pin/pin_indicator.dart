@@ -21,6 +21,10 @@ const _dotPop = _DotPopCurve();
 /// matches them.
 const _dotSize = 16.0, _smallDotSize = 10.0;
 const _dotGap = 16.0, _smallDotGap = 7.0;
+
+/// The long PIN's dots, without rings.
+const _longDotSize = 6.0;
+
 const _dotPopDuration = Duration(milliseconds: 420);
 
 /// A single PIN dot. Pops in with [_dotPop]'s overshoot when [filled] turns
@@ -140,7 +144,7 @@ class _PinIndicator extends StatelessWidget {
     // The design's 16 pt rings for the short PIN, small dots for the long.
     final double scaledEdgeSize = fixedSlots
         ? (small ? _smallDotSize : _dotSize)
-        : 6;
+        : _longDotSize;
 
     final circleFilledDecoration = BoxDecoration(
       color: isPinVisible ? Colors.transparent : ink ?? palette.text,

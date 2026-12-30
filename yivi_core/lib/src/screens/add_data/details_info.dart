@@ -195,10 +195,7 @@ class DetailsMarkdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final style = palette.paragraph.copyWith(
-      height: 22 / 15,
-      color: palette.heading,
-    );
+    final style = palette.paragraphLoose.copyWith(color: palette.heading);
     return YiviMarkdown(
       data,
       styleSheet: MarkdownStyleSheet(

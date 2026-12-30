@@ -779,7 +779,7 @@ class _SheetColoured extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: coloured ? YiviPalette.of(context).sheet : const Color(0x00000000),
+    color: coloured ? YiviPalette.of(context).sheet : Colors.transparent,
     child: child,
   );
 }

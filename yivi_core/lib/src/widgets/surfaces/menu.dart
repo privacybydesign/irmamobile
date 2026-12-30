@@ -149,6 +149,10 @@ class _MenuPlacement extends SingleChildLayoutDelegate {
   static const double gap = 8;
   static const double margin = 16;
 
+  /// How much narrower than [width] for each column the menu is with its
+  /// sections side by side.
+  static const double sideBySideLess = 30;
+
   final Rect anchor;
   final EdgeInsets padding;
   final bool rtl;
@@ -175,7 +179,7 @@ class _MenuPlacement extends SingleChildLayoutDelegate {
         : anchor.top - gap - padding.top - margin;
     return BoxConstraints(
       maxWidth: min(
-        width * max(1, columns) - (columns > 1 ? 30 : 0),
+        width * max(1, columns) - (columns > 1 ? sideBySideLess : 0),
         constraints.maxWidth - 2 * margin,
       ),
       maxHeight: max(0, room),
@@ -327,7 +331,6 @@ class _Menu<T> extends StatelessWidget {
                     child: Text(
                       footnote!,
                       style: palette.caption.copyWith(
-                        height: 16 / 12,
                         color: palette.secondaryText,
                       ),
                     ),

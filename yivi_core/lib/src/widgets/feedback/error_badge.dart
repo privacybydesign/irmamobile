@@ -1,8 +1,7 @@
-import "dart:math" as math;
-
 import "package:material_ui/material_ui.dart";
 
 import "../../theme/yivi_palette.dart";
+import "../../util/angle.dart";
 import "../../util/test_detection.dart";
 
 /// The picture of an error: a red circle with a white exclamation mark. It
@@ -133,7 +132,7 @@ class _ErrorBadgePainter extends CustomPainter {
     // Around the foot of the mark.
     const foot = Offset(60, 80.8);
     canvas.translate(foot.dx, foot.dy);
-    canvas.rotate(turn * math.pi / 180);
+    canvas.rotate(radians(turn));
     canvas.translate(-foot.dx, -foot.dy);
     final white = Colors.white.withValues(alpha: alpha);
     canvas.drawLine(

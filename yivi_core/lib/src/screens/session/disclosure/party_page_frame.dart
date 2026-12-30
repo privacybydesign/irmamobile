@@ -112,7 +112,7 @@ class PartyPageFrame extends StatelessWidget {
                 YiviSpace.pageSide,
                 insets.top + YiviSpace.x4,
                 YiviSpace.pageSide,
-                56 + insets.bottom,
+                SessionPanelContent.endRoom + insets.bottom,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -189,7 +189,11 @@ class PartyPageFrame extends StatelessWidget {
                   ? null
                   : (scroll) => wrapScroll(0, scroll),
               button: bar,
-              children: [header, const SizedBox(height: 18), ...content],
+              children: [
+                header,
+                const SizedBox(height: PartyHero.gapBelow),
+                ...content,
+              ],
             ),
           ),
         ),
@@ -226,8 +230,7 @@ class PartyPageFrame extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     header,
-                    // 18 under the line's room to touch, as drawn.
-                    const SizedBox(height: 18),
+                    const SizedBox(height: PartyHero.gapBelow),
                     ...content,
                   ],
                 ),

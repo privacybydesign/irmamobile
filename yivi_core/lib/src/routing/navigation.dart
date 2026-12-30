@@ -42,7 +42,7 @@ extension RoutingHelpers on BuildContext {
       final name = route.settings.name;
       // GoRouter sets the route name to the full URI (including query params),
       // so we match on the path prefix rather than an exact name.
-      return name != null && name.startsWith("/session");
+      return name != null && name.startsWith(RoutePaths.session);
     });
   }
 
@@ -63,15 +63,15 @@ extension RoutingHelpers on BuildContext {
   }
 
   void goSettingsScreen() {
-    go("/home/settings");
+    go(RoutePaths.settings);
   }
 
   void goNeedHelpScreen() {
-    go("/home/need_help");
+    go(RoutePaths.needHelp);
   }
 
   void goDebugScreen() {
-    go("/home/debug");
+    go(RoutePaths.debug);
   }
 
   void goEnrollmentScreen() {
@@ -79,11 +79,11 @@ extension RoutingHelpers on BuildContext {
   }
 
   void pushLanguageSettingsScreen() {
-    push("/home/settings/change_language");
+    push(RoutePaths.changeLanguage);
   }
 
   void pushChangePinScreen() {
-    push("/change_pin");
+    push(RoutePaths.changePin);
   }
 
   void pushActivityDetailsScreen({required LogInfo logInfo}) {
@@ -124,8 +124,10 @@ class SessionRouteParams {
     );
   }
 
-  String get location =>
-      Uri(path: "/session", queryParameters: toQueryParams()).toString();
+  String get location => Uri(
+    path: RoutePaths.session,
+    queryParameters: toQueryParams(),
+  ).toString();
 
   static SessionRouteParams fromState(GoRouterState state) =>
       fromQueryParams(state.uri.queryParameters);
@@ -151,7 +153,7 @@ class ActivityRouteArgs {
 
   const ActivityRouteArgs(this.log);
 
-  String get location => "/home/activity_details";
+  String get location => RoutePaths.activityDetails;
   Object get extra => log;
 
   static ActivityRouteArgs fromState(GoRouterState state) =>

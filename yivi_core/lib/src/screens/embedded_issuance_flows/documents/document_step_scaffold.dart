@@ -70,8 +70,7 @@ TextStyle documentSplitHeadingStyle(YiviPalette palette) =>
     palette.titleSmall.copyWith(height: 28 / 20);
 
 /// The text under [documentSplitHeadingStyle].
-TextStyle documentSplitBodyStyle(YiviPalette palette) =>
-    palette.paragraph.copyWith(height: 22 / 15);
+TextStyle documentSplitBodyStyle(YiviPalette palette) => palette.paragraphLoose;
 
 /// A tip on a light blue box with a light bulb, as on the manual entry
 /// boards.
@@ -108,8 +107,7 @@ class DocumentTipBox extends StatelessWidget {
           Expanded(
             child: TranslatedText(
               textKey,
-              style: palette.paragraphSmall.copyWith(
-                height: 20 / 14,
+              style: palette.paragraphSmallSnug.copyWith(
                 color: palette.noteText,
               ),
             ),

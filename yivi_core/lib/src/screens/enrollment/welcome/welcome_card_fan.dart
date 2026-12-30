@@ -145,9 +145,17 @@ typedef _Place = ({
 
 const _navy = Color(0xFF0A1E3C);
 
-const _backShadow = [
-  BoxShadow(color: Color(0x29000000), offset: Offset(0, 3), blurRadius: 8),
-  BoxShadow(color: Color(0x380A1E3C), offset: Offset(0, 10), blurRadius: 26),
+final _backShadow = [
+  const BoxShadow(
+    color: Color(0x29000000),
+    offset: Offset(0, 3),
+    blurRadius: 8,
+  ),
+  BoxShadow(
+    color: _navy.withValues(alpha: 0x38 / 255),
+    offset: const Offset(0, 10),
+    blurRadius: 26,
+  ),
 ];
 
 final _frontShadow = [

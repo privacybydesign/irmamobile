@@ -187,8 +187,7 @@ class _ReportAsk extends StatelessWidget {
           const SizedBox(height: YiviSpace.x4),
           Text(
             context.tr("error.ask_text"),
-            style: palette.paragraphSmall.copyWith(
-              height: 20 / 14,
+            style: palette.paragraphSmallSnug.copyWith(
               color: palette.secondaryText,
             ),
           ),
@@ -282,8 +281,7 @@ class _ReportSent extends StatelessWidget {
                             ),
                             Text(
                               context.tr("error.always_text"),
-                              style: palette.rowSubtitle.copyWith(
-                                height: 19 / 13,
+                              style: palette.rowSubtitleLoose.copyWith(
                                 color: palette.secondaryText,
                               ),
                             ),

@@ -1,24 +1,29 @@
+import "dart:math" as math;
 import "dart:ui" as ui;
 
 import "package:material_ui/material_ui.dart";
 
 import "../../../../../package_name.dart";
+import "../../../../theme/yivi_palette.dart";
 import "document_colors.dart";
+
+/// What every card is drawn at.
+const _cardSize = Size(164, 104);
 
 /// The flat drawings of the documents: one side of a card, or the open
 /// passport.
 enum DocumentFaceKind {
   /// The front of an ID card or residence permit: a title line, the photo
   /// and text lines. 164 by 104.
-  idCardFront(Size(164, 104)),
+  idCardFront(_cardSize),
 
   /// Its back: text lines, the chip and the three machine readable lines at
   /// the bottom. 164 by 104.
-  idCardBack(Size(164, 104)),
+  idCardBack(_cardSize),
 
   /// The front of a driving licence: the photo, text lines and the single
   /// machine readable line at the bottom. 164 by 104.
-  drivingLicenceFront(Size(164, 104)),
+  drivingLicenceFront(_cardSize),
 
   /// The passport lying open with its spine across: a nearly empty page
   /// above, the photo page with the two machine readable lines below.
@@ -181,7 +186,7 @@ class DocumentFaces {
   static void paintPassportCoverHalf(Canvas canvas, {String word = ""}) {
     canvas.save();
     canvas.translate(140, 0);
-    canvas.rotate(1.5707963267948966);
+    canvas.rotate(math.pi / 2);
     _cover(canvas, word);
     canvas.restore();
   }
@@ -193,9 +198,9 @@ class DocumentFaces {
     );
   }
 
-  /// A card of 164 by 104: its face with a border of 1.5 inside its edge.
+  /// A card of [_cardSize]: its face with a border of 1.5 inside its edge.
   static void _card(Canvas canvas, Color fill, Color edge) {
-    const rect = Rect.fromLTWH(0, 0, 164, 104);
+    final rect = Offset.zero & _cardSize;
     _rounded(canvas, rect, 10, fill);
     canvas.drawRRect(
       RRect.fromRectAndRadius(rect.deflate(0.75), const Radius.circular(9.25)),
@@ -462,7 +467,7 @@ class DocumentFaces {
         text: word,
         style: TextStyle(
           package: packageName,
-          fontFamily: "Alexandria",
+          fontFamily: YiviPalette.displayFont,
           fontWeight: FontWeight.w700,
           fontSize: size,
           height: 1,

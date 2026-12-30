@@ -125,10 +125,7 @@ class EmptyTabWords extends StatelessWidget {
         child: Text(
           text,
           textAlign: align,
-          style: palette.paragraph.copyWith(
-            color: palette.secondaryText,
-            height: 22 / 15,
-          ),
+          style: palette.paragraphLoose.copyWith(color: palette.secondaryText),
         ),
       ),
       if (below case final below?) ...[

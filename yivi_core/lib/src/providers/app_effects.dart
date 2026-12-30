@@ -82,15 +82,17 @@ final privacyScreenProvider = Provider<void>((ref) {
   ref.onDispose(subscription.cancel);
 });
 
+/// How long the app may be left alone, in the background or open, before it
+/// locks.
+const _idleLockAfter = Duration(minutes: 5);
+
 /// How long the app may stay in the background before it locks.
 /// Integration tests make it short.
-final idleLockThresholdProvider = Provider<Duration>(
-  (ref) => const Duration(minutes: 5),
-);
+final idleLockThresholdProvider = Provider<Duration>((ref) => _idleLockAfter);
 
 /// How long the app may stay open and untouched before it locks.
 final foregroundIdleLockThresholdProvider = Provider<Duration>(
-  (ref) => const Duration(minutes: 5),
+  (ref) => _idleLockAfter,
 );
 
 /// Locks the app when it was left alone (see [IdleLock]). The lock overlay

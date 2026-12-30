@@ -30,7 +30,7 @@ class _UnsecurePinDescriptionTile extends StatelessWidget {
           Expanded(
             child: Text(
               context.tr(descriptionKey),
-              style: palette.paragraph.copyWith(height: 22 / 15),
+              style: palette.paragraphLoose,
             ),
           ),
         ],

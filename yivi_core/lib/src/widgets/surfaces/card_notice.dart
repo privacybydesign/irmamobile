@@ -45,7 +45,7 @@ class CardNotice extends StatelessWidget {
     // The colours of the badge on a notification's row: amber takes dark
     // ink, red white.
     final (fill, ink) = switch (tone) {
-      CardNoticeTone.warning => (palette.squareAmber, const Color(0xFF3D2700)),
+      CardNoticeTone.warning => (palette.squareAmber, YiviPalette.onAmber),
       CardNoticeTone.danger => (palette.dangerFill, Colors.white),
     };
     final message = this.message;

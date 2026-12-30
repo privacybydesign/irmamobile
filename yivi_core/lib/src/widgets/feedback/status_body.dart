@@ -98,7 +98,7 @@ class StatusBody extends StatelessWidget {
                 // A tablet held upright: one narrower column in the middle,
                 // the buttons under the text.
                 constraints: BoxConstraints(
-                  maxWidth: tablet ? _tabletColumnWidth : 480,
+                  maxWidth: tablet ? _tabletColumnWidth : _phoneColumnWidth,
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -154,6 +154,9 @@ class StatusBody extends StatelessWidget {
 
   /// The disc and the badge on a tablet: 1.5 times the phone's 140.
   static const double _tabletDiscSize = 210;
+
+  /// The most the text is wide on a phone (or a small window).
+  static const double _phoneColumnWidth = 480;
 
   /// The column of a tablet held upright.
   static const double _tabletColumnWidth = 440;
@@ -233,8 +236,7 @@ class StatusBody extends StatelessWidget {
         child: Text(
           note!,
           textAlign: align,
-          style: palette.paragraphSmall.copyWith(
-            height: 20 / 14,
+          style: palette.paragraphSmallSnug.copyWith(
             color: palette.secondaryText,
           ),
         ),

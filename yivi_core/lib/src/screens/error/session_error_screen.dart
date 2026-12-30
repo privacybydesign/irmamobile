@@ -31,7 +31,7 @@ class SessionErrorScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     // Handle internet errors separately
     switch (error?.errorType) {
-      case "transport":
+      case SessionError.transport:
         return NoInternetScreen(onTapClose: onTapClose, onTapRetry: onTapRetry);
       case "pairingRejected":
         return ErrorScreen(

@@ -19,13 +19,16 @@ class SectionHeader extends StatelessWidget {
   final double top;
   final double below;
 
+  /// The usual room under a header.
+  static const double defaultBelow = 6;
+
   const SectionHeader(
     this.text, {
     super.key,
     this.hint,
     this.inset = ListRow.side,
     this.top = YiviSpace.x32,
-    this.below = 6,
+    this.below = defaultBelow,
   });
 
   @override

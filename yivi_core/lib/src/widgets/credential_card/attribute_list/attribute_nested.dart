@@ -503,7 +503,7 @@ class _PlaceRow extends StatelessWidget {
                   place,
                   style: palette
                       .body(12, weight: FontWeight.w600)
-                      .copyWith(height: 16 / 12, color: palette.secondaryText),
+                      .copyWith(color: palette.secondaryText),
                 ),
                 if (summary case final summary?)
                   Text(

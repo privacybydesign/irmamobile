@@ -5,6 +5,7 @@ import "../../theme/yivi_edges.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
 import "../text/section_header.dart";
+import "list_row.dart";
 import "row_highlight.dart";
 import "surface_card.dart";
 
@@ -33,7 +34,7 @@ class InsetGroup extends StatelessWidget {
   const InsetGroup({
     super.key,
     required this.children,
-    this.dividerIndent = 16,
+    this.dividerIndent = ListRow.side,
     this.header,
     this.headerTop = YiviSpace.x32,
     this.fullWidth = false,
@@ -110,7 +111,7 @@ class SliverInsetGroup extends StatelessWidget {
     this.headerTop = YiviSpace.x32,
     required this.itemCount,
     required this.itemBuilder,
-    this.dividerIndent = 16,
+    this.dividerIndent = ListRow.side,
     this.fullWidth = false,
   });
 

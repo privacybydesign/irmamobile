@@ -15,6 +15,7 @@ import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/adaptive_layout.dart";
 import "../../../util/after_frame.dart";
+import "../../../util/angle.dart";
 import "../../../util/i18n.dart";
 import "../../../util/test_detection.dart";
 import "../../../widgets/sheet/sheet_actions.dart";
@@ -121,7 +122,32 @@ abstract final class _ScanTimes {
 
   /// The ring moving down under the words, or back up.
   static const ringLow = Duration(milliseconds: 460);
+
+  /// The stage keeps drawing this long after the camera's page came, while
+  /// its panel settles in.
+  static const double panelSettles = 450;
+
+  /// Once the document is read: the drawn one takes its done pose, and the
+  /// cover fades over the picture. The stage keeps drawing for
+  /// [readSettles], which must outlast [readCoverTo].
+  static const double readPose = 300;
+  static const double readCoverFrom = 200;
+  static const double readCoverTo = 650;
+  static const double readSettles = 700;
+
+  /// When the face introduction says where to look, in its loop.
+  static const double lookFrom = 500;
+  static const double lookTo = 3500;
+
+  /// How long a read may stand still, and the chip not be found, before
+  /// the reminder.
+  static const readStall = Duration(seconds: 4);
+  static const findStall = Duration(seconds: 6);
 }
+
+/// The corners of the camera's panel at rest: the drawn panel's and the
+/// real camera's, which takes its place.
+const double _panelRadius = 26;
 
 /// A move between two pages of the stage: [mix] gives the pose [u] ms into
 /// it, which takes [duration].
@@ -344,7 +370,9 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
   /// in and covers itself once read.
   bool get _moving => switch (page) {
     StagePage.intro || StagePage.chipIntro || StagePage.done => true,
-    StagePage.camera => _tp < 450 || (_readAt >= 0 && _tp - _readAt < 700),
+    StagePage.camera =>
+      _tp < _ScanTimes.panelSettles ||
+          (_readAt >= 0 && _tp - _readAt < _ScanTimes.readSettles),
     StagePage.face => true,
     // Held a moment while the face service puts up its own screen.
     StagePage.faceCover => _tp < _ScanTimes.faceCoverHold,
@@ -540,7 +568,9 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
             : StagePose.lerp(
                 scene.layFramed,
                 scene.layDone,
-                _still ? 1 : seg(_tp - _readAt, 0, 300, easeOut),
+                _still
+                    ? 1
+                    : seg(_tp - _readAt, 0, _ScanTimes.readPose, easeOut),
               ),
       StagePage.chipIntro => _still ? scene.chipStill : scene.chipAt(_tp),
       StagePage.reading => scene.readyAt(_progress, reading: _reads),
@@ -880,7 +910,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
   /// How much the drawn screen at [p] faces the viewer: 1 straight on, 0
   /// from 60° to the side and beyond.
   static double _facing(StagePose p) =>
-      clamp01((math.cos(p[Pose.yaw] * math.pi / 180) - 0.5) / 0.35);
+      clamp01((math.cos(radians(p[Pose.yaw])) - 0.5) / 0.35);
 
   /// How far the camera's picture is from the drawn screen (0) to its
   /// panel (1); -1 when it is not out.
@@ -928,7 +958,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
         mx((scene.deviceWidth - 2 * inset) * s0, rest.rect.width),
         mx((scene.deviceHeight - 2 * inset) * s0, rest.rect.height),
       ),
-      radius: mx(scene.screenRadius * s0, 26),
+      radius: mx(scene.screenRadius * s0, _panelRadius),
       ex: Offset.lerp(c.ex, const Offset(1, 0), pk)!,
       ey: Offset.lerp(c.ey, const Offset(0, 1), pk)!,
       opacity: mx(clamp01(p[Pose.pa]), 1),
@@ -955,7 +985,16 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
       },
       cover: switch (move?.kind) {
         _MoveKind.outOfCamera => math.min(1, pk * 2.5),
-        null => read ? (_still ? 1 : seg(_tp - _readAt, 200, 650)) : 0,
+        null =>
+          read
+              ? (_still
+                    ? 1
+                    : seg(
+                        _tp - _readAt,
+                        _ScanTimes.readCoverFrom,
+                        _ScanTimes.readCoverTo,
+                      ))
+              : 0,
         _ => 0,
       },
     );
@@ -1164,7 +1203,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
         );
       case StagePage.face:
         final ms = _move != null || _still ? 0.0 : _tp % StageScene.faceLoop;
-        if (ms >= 500 && ms < 3500) {
+        if (ms >= _ScanTimes.lookFrom && ms < _ScanTimes.lookTo) {
           return (
             context.tr("$k.face.look_title", {"device": device}),
             context.tr("$k.face.look_body"),
@@ -1180,7 +1219,8 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
   }
 
   /// Starts the wait for a stalled read: a reminder once the read has not
-  /// moved for 4 s, or the chip has not been found for 6 s.
+  /// moved for [_ScanTimes.readStall], or the chip has not been found for
+  /// [_ScanTimes.findStall].
   void _watchStall() {
     final key = switch (_chip) {
       NfcChipState.reading => (true, _progress),
@@ -1192,9 +1232,12 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
     _remindTimer?.cancel();
     _remind = false;
     if (key == null) return;
-    _remindTimer = Timer(Duration(seconds: key.$1 ? 4 : 6), () {
-      if (mounted) setState(() => _remind = true);
-    });
+    _remindTimer = Timer(
+      key.$1 ? _ScanTimes.readStall : _ScanTimes.findStall,
+      () {
+        if (mounted) setState(() => _remind = true);
+      },
+    );
   }
 
   String _reminder(String name, String device) => context.tr(
@@ -1603,7 +1646,7 @@ class DocumentScanHostState extends ConsumerState<DocumentScanHost>
                     rect: _panelRest!.rect,
                     child: ClipRRect(
                       key: const Key("document_camera_panel"),
-                      borderRadius: BorderRadius.circular(26),
+                      borderRadius: BorderRadius.circular(_panelRadius),
                       child: TweenAnimationBuilder<double>(
                         tween: Tween(begin: _still ? 1 : 0, end: 1),
                         duration: _ScanTimes.panelIn,
@@ -1874,7 +1917,7 @@ class _Reminder extends StatelessWidget {
               Text(
                 shown ? text : "",
                 textAlign: TextAlign.center,
-                style: palette.paragraph.copyWith(height: 22 / 15),
+                style: palette.paragraphLoose,
               ),
             ],
           ),

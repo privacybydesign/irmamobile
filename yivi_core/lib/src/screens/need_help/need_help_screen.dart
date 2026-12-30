@@ -16,6 +16,7 @@ import "package:go_router/go_router.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../providers/irma_repository_provider.dart";
+import "../../routing/route_paths.dart";
 import "../../sentry/sentry.dart";
 import "../../theme/yivi_palette.dart";
 import "../../theme/yivi_space.dart";
@@ -36,10 +37,6 @@ import "need_help_providers.dart";
 import "support_party.dart";
 import "yivi_support_mail.dart";
 
-/// Where "Hulp nodig?" and its steps live. Every step's route starts with
-/// it, so the whole flow can be closed at once.
-const needHelpLocation = "/home/need_help";
-
 /// Opens "Hulp nodig?" on top of what is open. With [helpContext], what the
 /// app already knows is the first option.
 ///
@@ -48,7 +45,7 @@ const needHelpLocation = "/home/need_help";
 Future<void> openNeedHelp(BuildContext context, {HelpContext? helpContext}) {
   final stack = ColumnStack.maybeOf(context);
   if (stack == null) {
-    return context.push<void>(needHelpLocation, extra: helpContext);
+    return context.push<void>(RoutePaths.needHelp, extra: helpContext);
   }
   final level = stack.level + 1;
   stack.open(
@@ -74,6 +71,10 @@ class _HelpFlow extends InheritedWidget {
   @override
   bool updateShouldNotify(_HelpFlow old) => old.level != level;
 }
+
+/// The steps after the first. Each name is the last part of its route's
+/// path, under [RoutePaths.needHelp].
+enum NeedHelpStepKind { answer, contact, search }
 
 /// What a step after the first knows: the problem, and what came with it.
 class NeedHelpStep {
@@ -119,12 +120,12 @@ class NeedHelpStep {
   }
 }
 
-/// The step [step] ("answer", "contact", "search"): beside the one before
-/// it in the More tab's columns, else pushed on its route.
-void _push(BuildContext context, String step, NeedHelpStep extra) {
+/// The step [step]: beside the one before it in the More tab's columns,
+/// else pushed on its route.
+void _push(BuildContext context, NeedHelpStepKind step, NeedHelpStep extra) {
   final stack = ColumnStack.maybeOf(context);
   if (stack == null) {
-    context.push<void>("$needHelpLocation/$step", extra: extra);
+    context.push<void>("${RoutePaths.needHelp}/${step.name}", extra: extra);
     return;
   }
   final flow = _HelpFlow.of(context);
@@ -138,29 +139,34 @@ void _push(BuildContext context, String step, NeedHelpStep extra) {
 
 /// What opens [step] about [extra] beside the step before: its row, tinted
 /// while it is open.
-Object needHelpStepSource(String step, NeedHelpStep extra) =>
+Object needHelpStepSource(NeedHelpStepKind step, NeedHelpStep extra) =>
     (step, extra.problem.id, extra.route, extra.organisation?.name);
 
 /// Whether the step [step] about [extra] is open beside this one.
-bool _stepOpen(BuildContext context, String step, NeedHelpStep extra) =>
+bool _stepOpen(
+  BuildContext context,
+  NeedHelpStepKind step,
+  NeedHelpStep extra,
+) =>
     ColumnStack.maybeOf(context)?.isOpen(needHelpStepSource(step, extra)) ??
     false;
 
-/// The page of the step [step] ("answer", "contact", "search").
-Widget needHelpStepPage(String step, NeedHelpStep extra) => switch (step) {
-  "answer" => NeedHelpAnswerScreen(step: extra),
-  "search" => NeedHelpOrganisationSearchScreen(step: extra),
-  _ => NeedHelpContactScreen(step: extra),
-};
+/// The page of the step [step].
+Widget needHelpStepPage(NeedHelpStepKind step, NeedHelpStep extra) =>
+    switch (step) {
+      NeedHelpStepKind.answer => NeedHelpAnswerScreen(step: extra),
+      NeedHelpStepKind.search => NeedHelpOrganisationSearchScreen(step: extra),
+      NeedHelpStepKind.contact => NeedHelpContactScreen(step: extra),
+    };
 
-String _answerStep(NeedHelpStep step) =>
-    step.problem.hasAnswer ? "answer" : "contact";
+NeedHelpStepKind _answerStep(NeedHelpStep step) =>
+    step.problem.hasAnswer ? NeedHelpStepKind.answer : NeedHelpStepKind.contact;
 
 void _openAnswer(BuildContext context, NeedHelpStep step) =>
     _push(context, _answerStep(step), step);
 
 void _openContact(BuildContext context, NeedHelpStep step) =>
-    _push(context, "contact", step);
+    _push(context, NeedHelpStepKind.contact, step);
 
 /// Closes the whole flow, back to where it was opened: every step on top,
 /// and its first page unless that sits in the More tab's pane.
@@ -181,7 +187,7 @@ void _closeNeedHelp(BuildContext context) {
           .matches
           .lastOrNull
           ?.matchedLocation
-          .startsWith(needHelpLocation) ??
+          .startsWith(RoutePaths.needHelp) ??
       false;
   while (router.canPop() && inFlow()) {
     router.pop();
@@ -373,8 +379,7 @@ class NeedHelpAnswerScreen extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(
                     tr(problem.leadKey),
-                    style: palette.paragraph.copyWith(
-                      height: 21 / 15,
+                    style: palette.paragraphSnug.copyWith(
                       color: palette.secondaryText,
                     ),
                   ),
@@ -435,7 +440,7 @@ class NeedHelpAnswerScreen extends StatelessWidget {
               icon: Icons.chat_bubble_outline_rounded,
               tone: HelpTone.rose,
               title: context.tr("need_help.answer.not_solved"),
-              selected: _stepOpen(context, "contact", step),
+              selected: _stepOpen(context, NeedHelpStepKind.contact, step),
               onTap: () => _openContact(context, step),
             ),
           ],
@@ -536,7 +541,8 @@ class _ContactAsk extends StatelessWidget {
       onItsOwn: step.onItsOwn,
     );
     void go(HelpRoute route) => _openContact(context, next(route));
-    bool isOpen(HelpRoute route) => _stepOpen(context, "contact", next(route));
+    bool isOpen(HelpRoute route) =>
+        _stepOpen(context, NeedHelpStepKind.contact, next(route));
 
     final problem = step.problem;
     return _NeedHelpPage(
@@ -602,7 +608,7 @@ class _ContactChooseOrganisation extends ConsumerWidget {
                       : null,
                   selected: _stepOpen(
                     context,
-                    "contact",
+                    NeedHelpStepKind.contact,
                     step.copyWith(organisation: r.organisation),
                   ),
                   onTap: () => select(r.organisation),
@@ -621,8 +627,8 @@ class _ContactChooseOrganisation extends ConsumerWidget {
                     ? "need_help.organisation.search"
                     : "need_help.organisation.search_other",
               ),
-              selected: _stepOpen(context, "search", step),
-              onTap: () => _push(context, "search", step),
+              selected: _stepOpen(context, NeedHelpStepKind.search, step),
+              onTap: () => _push(context, NeedHelpStepKind.search, step),
             ),
           ],
         ),
@@ -699,7 +705,7 @@ class _NeedHelpOrganisationSearchScreenState
                   title: org.name,
                   selected: _stepOpen(
                     context,
-                    "contact",
+                    NeedHelpStepKind.contact,
                     widget.step.copyWith(organisation: org),
                   ),
                   onTap: () => _openContact(
@@ -972,7 +978,7 @@ class _NeedHelpPageState extends State<_NeedHelpPage> with HeaderUnderBarState {
         physics: const AlwaysScrollableScrollPhysics(),
         // The whole page scrolls, not only the part with content.
         fillHeight: true,
-        top: 8,
+        top: YiviSpace.x8,
         children: [
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

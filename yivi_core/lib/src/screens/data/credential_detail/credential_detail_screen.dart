@@ -484,7 +484,7 @@ class _Details extends ConsumerWidget {
       String key, {
       Map<String, String>? params,
       double top = YiviSpace.x32,
-      double below = 6,
+      double below = SectionHeader.defaultBelow,
     }) => SectionHeader(context.tr(key, params), top: top, below: below);
 
     return Column(
@@ -510,7 +510,7 @@ class _Details extends ConsumerWidget {
             params: {"count": "${siblings.length}"},
           ),
           SizedBox(
-            height: 81 + 6 + 10 + 4 + 16,
+            height: _siblingRowHeight,
             // Opens with the card shown in view (a card picked here opens a
             // new pane): in the middle when the row has to scroll.
             child: _SiblingScroll(
@@ -520,7 +520,7 @@ class _Details extends ConsumerWidget {
                 controller: controller,
                 scrollDirection: Axis.horizontal,
                 itemCount: siblings.length,
-                separatorBuilder: (_, _) => const SizedBox(width: YiviSpace.x8),
+                separatorBuilder: (_, _) => const SizedBox(width: _siblingGap),
                 itemBuilder: (context, i) {
                   final s = siblings[i];
                   final selected = s.hash == credential.hash;
@@ -537,16 +537,18 @@ class _Details extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(3),
+                            padding: const EdgeInsets.all(_siblingRingGap),
                             decoration: ShapeDecoration(
-                              // Follows the card's corners, 5 points out (the
-                              // gap and the ring).
+                              // Follows the card's corners, the gap and
+                              // the ring further out.
                               shape: RoundedRectangleBorder(
                                 borderRadius:
-                                    CredentialCardArt.radiusFor(128) +
-                                    const BorderRadius.all(Radius.circular(5)),
+                                    CredentialCardArt.radiusFor(_siblingWidth) +
+                                    const BorderRadius.all(
+                                      Radius.circular(_siblingRing),
+                                    ),
                                 side: BorderSide(
-                                  width: 2,
+                                  width: _siblingRingWidth,
                                   color: selected
                                       ? palette.primary
                                       : Colors.transparent,
@@ -555,16 +557,15 @@ class _Details extends ConsumerWidget {
                             ),
                             child: CredentialCardArt(
                               credential: s,
-                              width: 128,
+                              width: _siblingWidth,
                               hintText: hintTexts[s.hash],
                             ),
                           ),
                           const SizedBox(height: YiviSpace.x4),
-                          // Under the card itself, not its ring (3 apart and
-                          // 2 wide).
+                          // Under the card itself, not its ring.
                           Container(
-                            width: 136,
-                            padding: const EdgeInsets.only(left: 5),
+                            width: _siblingHintWidth,
+                            padding: const EdgeInsets.only(left: _siblingRing),
                             child: Text(
                               hintTexts[s.hash] ?? "",
                               maxLines: 1,
@@ -876,6 +877,22 @@ class _FoundFieldState extends State<_FoundField> {
   Widget build(BuildContext context) => widget.builder(_key);
 }
 
+/// The row of the cards of a type: how wide a card is, the ring around it
+/// (the gap to the card, its line, and the two together), and the gap to
+/// the next card.
+const _siblingWidth = 128.0;
+const _siblingRingGap = 3.0;
+const _siblingRingWidth = 2.0;
+const _siblingRing = _siblingRingGap + _siblingRingWidth;
+const _siblingGap = YiviSpace.x8;
+
+/// The width of the hint under a card, with its indent of [_siblingRing].
+const _siblingHintWidth = 136.0;
+
+/// The row's height: the card (81 at its width), its ring above and below,
+/// the gap to the hint, the hint's line (16) and 6 to spare.
+const _siblingRowHeight = 81 + 2 * _siblingRing + YiviSpace.x4 + 16 + 6;
+
 /// The horizontal row of the cards of a type, opening with the one at
 /// [index] in view: scrolled so it is in the middle when the row is wider
 /// than its room.
@@ -889,10 +906,6 @@ class _SiblingScroll extends StatefulWidget {
     required this.count,
     required this.builder,
   });
-
-  /// One card in the row: 128, its ring (3 apart, 2 wide) on both sides.
-  static const double _item = 128 + 10;
-  static const double _gap = 8;
 
   @override
   State<_SiblingScroll> createState() => _SiblingScrollState();
@@ -918,7 +931,7 @@ class _SiblingScrollState extends State<_SiblingScroll> {
   );
 
   double _offset(double width) {
-    const item = _SiblingScroll._item, gap = _SiblingScroll._gap;
+    const item = _siblingWidth + 2 * _siblingRing, gap = _siblingGap;
     final total = widget.count * item + (widget.count - 1) * gap;
     final i = widget.index;
     if (i < 0 || total <= width) return 0;

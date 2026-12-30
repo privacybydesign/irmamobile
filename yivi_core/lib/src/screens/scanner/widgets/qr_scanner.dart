@@ -60,6 +60,12 @@ class QRScannerState extends State<QRScanner>
     super.dispose();
   }
 
+  /// How long the error stays after a code that is not a Yivi QR code.
+  static const _errorHold = Duration(milliseconds: 2000);
+
+  /// How long the tick shows before the scanned code is handled.
+  static const _successDelay = Duration(milliseconds: 500);
+
   /// The width of the sideways torch column.
   static const sideColumn = 140.0;
 
@@ -207,7 +213,7 @@ class QRScannerState extends State<QRScanner>
       setState(() {
         _error = true;
       });
-      _errorTimer = Timer(const Duration(milliseconds: 2000), () {
+      _errorTimer = Timer(_errorHold, () {
         if (mounted) {
           setState(() {
             _error = false;
@@ -228,7 +234,7 @@ class QRScannerState extends State<QRScanner>
       _error = false;
     });
 
-    Future.delayed(const Duration(milliseconds: 500), () {
+    Future.delayed(_successDelay, () {
       // Widget might have disposed during the timeout, so check for this first.
       if (mounted) {
         widget.onFound(pointer!);

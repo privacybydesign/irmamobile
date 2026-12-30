@@ -96,7 +96,7 @@ GoRouter _createRouter(Ref ref, ValueListenable<RedirectState> redirectState) {
       // Not under /home/settings: the screen has a navigator of its own.
       _adaptive(
         mode: PresentationMode.sheet,
-        path: "/change_pin",
+        path: RoutePaths.changePin,
         builder: (context, state) => ChangePinScreen(),
       ),
       // The enrollment lays itself out for every size (two columns when the
@@ -153,18 +153,18 @@ GoRouter _createRouter(Ref ref, ValueListenable<RedirectState> redirectState) {
               _ => morePageHandoff(MorePage.needHelp, const NeedHelpScreen()),
             },
             routes: [
-              for (final path in ["answer", "contact", "search"])
+              for (final kind in NeedHelpStepKind.values)
                 _adaptive(
                   mode: PresentationMode.full,
-                  path: path,
+                  path: kind.name,
                   builder: (context, state) => switch (state.extra) {
                     final NeedHelpStep step when step.onItsOwn =>
-                      needHelpStepPage(path, step),
+                      needHelpStepPage(kind, step),
                     final NeedHelpStep step => moreSubpageHandoff(
                       MorePage.needHelp,
-                      source: needHelpStepSource(path, step),
-                      column: (_) => needHelpStepPage(path, step),
-                      child: needHelpStepPage(path, step),
+                      source: needHelpStepSource(kind, step),
+                      column: (_) => needHelpStepPage(kind, step),
+                      child: needHelpStepPage(kind, step),
                     ),
                     _ => const NeedHelpScreen(),
                   },
@@ -201,7 +201,7 @@ GoRouter _createRouter(Ref ref, ValueListenable<RedirectState> redirectState) {
       _adaptive(
         mode: PresentationMode.window,
         phone: PhoneTransition.rise,
-        path: "/session",
+        path: RoutePaths.session,
         builder: (context, state) {
           final args = SessionRouteParams.fromState(state);
           return SessionScreen(
@@ -249,7 +249,7 @@ GoRouter _createRouter(Ref ref, ValueListenable<RedirectState> redirectState) {
       ),
       _adaptive(
         mode: PresentationMode.full,
-        path: "/name_changed",
+        path: RoutePaths.nameChanged,
         builder: (context, state) {
           return NameChangedScreen(
             onContinuePressed: () => ref

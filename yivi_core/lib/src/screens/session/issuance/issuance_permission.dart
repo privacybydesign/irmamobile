@@ -297,10 +297,7 @@ class _IssuanceMismatchNote extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: palette.paragraphSmall.copyWith(
-              height: 20 / 14,
-              color: palette.heading,
-            ),
+            style: palette.paragraphSmallSnug.copyWith(color: palette.heading),
           ),
         ),
         Flexible(

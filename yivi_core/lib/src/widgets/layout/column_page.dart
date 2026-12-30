@@ -138,10 +138,9 @@ class _ColumnPageState extends State<ColumnPage> {
             child: Stack(
               children: [
                 if (compact != null)
-                  // Clear of two buttons on either side.
                   Positioned.fill(
-                    left: 92,
-                    right: 92,
+                    left: ColumnTitleBar.titleSide,
+                    right: ColumnTitleBar.titleSide,
                     child: ExcludeSemantics(
                       // The page says the same under it.
                       child: CompactBarDropIn(
@@ -155,7 +154,9 @@ class _ColumnPageState extends State<ColumnPage> {
                     ),
                   ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: ColumnTitleBar.side,
+                  ),
                   child: Row(
                     children: [?leading, const Spacer(), ...widget.actions],
                   ),

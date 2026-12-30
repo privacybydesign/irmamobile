@@ -28,9 +28,9 @@ final _added = Credential(
 void main() {
   test("a card's places: by its wallet hash and by each instance", () {
     final spots = CardSpots();
-    expect(spots.ofCard("change", _added), [
-      spots.of("change", "wallet-hash"),
-      spots.of("change", "instance-hash"),
+    expect(spots.ofCard(SpotPage.change, _added), [
+      spots.of(SpotPage.change, "wallet-hash"),
+      spots.of(SpotPage.change, "instance-hash"),
     ]);
   });
 
@@ -52,7 +52,7 @@ void main() {
               height: 37,
               // The page knows the card by its instance's hash.
               child: KeyedSubtree(
-                key: spots.of("change", "instance-hash"),
+                key: spots.of(SpotPage.change, "instance-hash"),
                 child: const SizedBox.expand(),
               ),
             ),
@@ -61,9 +61,12 @@ void main() {
       ),
     );
     final box = overlay.currentContext!.findRenderObject()! as RenderBox;
-    final to = CardSpots.settledBoxOfAny(spots.ofCard("change", _added));
+    final to = CardSpots.settledBoxOfAny(spots.ofCard(SpotPage.change, _added));
     expect(to(box), const Rect.fromLTWH(20, 100, 58, 37));
     // A page that does not draw it: nowhere yet.
-    expect(CardSpots.settledBoxOfAny(spots.ofCard("add", _added))(box), isNull);
+    expect(
+      CardSpots.settledBoxOfAny(spots.ofCard(SpotPage.add, _added))(box),
+      isNull,
+    );
   });
 }

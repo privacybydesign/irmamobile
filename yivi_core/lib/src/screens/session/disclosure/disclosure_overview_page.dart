@@ -104,7 +104,7 @@ class _DisclosureOverviewPageState extends ConsumerState<DisclosureOverviewPage>
   final _logoKey = GlobalKey(debugLabel: "share_requestor_logo");
   late final _spots = widget.spots ?? CardSpots();
 
-  GlobalKey _pileKey(String hash) => _spots.of("overview", hash);
+  GlobalKey _pileKey(String hash) => _spots.of(SpotPage.overview, hash);
 
   @override
   void dispose() {
@@ -548,7 +548,10 @@ class _KeepCard extends StatelessWidget {
     return Container(
       key: DisclosureKeys.keepCard,
       margin: const EdgeInsets.only(top: 14),
-      padding: const EdgeInsets.fromLTRB(YiviSpace.x16, 14, YiviSpace.x16, 14),
+      padding: const EdgeInsets.symmetric(
+        horizontal: YiviSpace.x16,
+        vertical: sessionRowInset,
+      ),
       decoration: BoxDecoration(
         color: palette.keepSurface,
         borderRadius: YiviCorners.cardRadius,

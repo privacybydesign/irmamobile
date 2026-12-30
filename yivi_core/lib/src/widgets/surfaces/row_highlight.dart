@@ -6,6 +6,8 @@ import "package:flutter/rendering.dart";
 import "package:flutter/scheduler.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../theme/yivi_motion.dart";
+
 /// Hides the lines between rows next to a row that lights up under the
 /// finger, as in an iOS list: while a row shows its grey press highlight the
 /// lines just above and below it are gone, so the highlight reads as one
@@ -83,7 +85,7 @@ class _RowHighlightSlotState extends State<RowHighlightSlot> {
 abstract final class RowHighlight {
   /// How long a line takes to go and come back: the time the InkWell's
   /// press highlight fades in and out in.
-  static const fade = Duration(milliseconds: 200);
+  static const fade = YiviMotion.quick;
 
   /// For the `onHighlightChanged` of the InkWell of the row in the nearest
   /// [RowHighlightSlot]; null outside one. It touches the lines above and

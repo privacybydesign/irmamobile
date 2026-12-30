@@ -145,9 +145,15 @@ class IssuanceReceived extends StatefulWidget {
     this.flyIn = false,
   }) : assert(cards.length == cardKeys.length);
 
-  /// The width to give it: the added card, 298 wide, and 48 of room for
+  /// How far the received card is turned, in radians.
+  static const double tilt = -0.035;
+
+  /// The room beside the added card for its check.
+  static const double checkRoom = 48;
+
+  /// The width to give it: the added card, 298 wide, and [checkRoom] for
   /// its check. The same on the success screen and on "Success" in a sheet.
-  static const double heroWidth = 298 + 48;
+  static const double heroWidth = 298 + checkRoom;
 
   @override
   State<IssuanceReceived> createState() => _IssuanceReceivedState();
@@ -310,7 +316,10 @@ class _ReceivedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final room = (constraints.maxWidth - 48).clamp(0.0, 360.0);
+        final room = (constraints.maxWidth - IssuanceReceived.checkRoom).clamp(
+          0.0,
+          360.0,
+        );
         // All of the card, as wide as the room but never taller than wide:
         // the title and the button stay on the page.
         final width = CredentialCardArt.wholeSizeIn(
@@ -322,7 +331,7 @@ class _ReceivedCard extends StatelessWidget {
           child: _Arrive(
             still: checkAfter != null,
             child: Transform.rotate(
-              angle: -0.035,
+              angle: IssuanceReceived.tilt,
               child: Padding(
                 padding: const EdgeInsets.all(YiviSpace.x16),
                 child: Stack(

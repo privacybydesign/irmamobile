@@ -10,6 +10,13 @@ import "document_face.dart";
 import "document_stage_scene.dart";
 import "scene_motion.dart";
 
+/// Up to this opacity something on the stage is not drawn: it would not be
+/// seen.
+const double stageInvisible = 0.004;
+
+/// The same for a soft shape, by its colour's opacity.
+const double _noColor = 0.003;
+
 /// The shadows and the floor of the stage, in one place so they can be
 /// tuned in a minute. The canvas's defaults (its sliders under "The chip
 /// page, in its sheet").
@@ -48,7 +55,7 @@ void _paintSoftly(
   void Function(double grow, Paint paint) draw,
 ) {
   final a = color.a;
-  if (a <= 0.003) return;
+  if (a <= _noColor) return;
   final n = steps.length;
   final paint = Paint();
   for (var k = 1; k <= n; k++) {
@@ -80,7 +87,7 @@ void _paintSoftShape(
   RRect? Function(double grow) at,
 ) {
   final a = color.a;
-  if (a <= 0.003) return;
+  if (a <= _noColor) return;
   final n = steps.length;
   // Rings that share their edges: no edge softening, or each shared edge
   // would show as a faint line.
@@ -351,7 +358,7 @@ class DocumentStagePainter extends CustomPainter {
     Color color,
     double sigma,
   ) {
-    if (color.a <= 0.003) return;
+    if (color.a <= _noColor) return;
     final m = plane.storage;
     final su = sigma / math.max(0.05, math.sqrt(m[0] * m[0] + m[1] * m[1]));
     final sv = sigma / math.max(0.05, math.sqrt(m[4] * m[4] + m[5] * m[5]));
@@ -460,7 +467,7 @@ class DocumentStagePainter extends CustomPainter {
   /// The device's shadow: a device lying high in the air throws a wider,
   /// softer and lighter one.
   void _paintDeviceShadow(Canvas canvas, Matrix4 m, StagePose p, double share) {
-    if (p[Pose.pa] * share <= 0.004) return;
+    if (p[Pose.pa] * share <= stageInvisible) return;
     final sP = math.sin(p[Pose.prx] * degree),
         sD = math.sin(p[Pose.drx] * degree);
     const sx = _StageShadows.lightSide,
@@ -574,7 +581,7 @@ class DocumentStagePainter extends CustomPainter {
 
   void _paintDocument(Canvas canvas, Matrix4 m, StagePose p, double float) {
     final da = clamp01(p[Pose.da]);
-    if (da <= 0.004) return;
+    if (da <= stageInvisible) return;
     final d = m.clone()
       ..translateByDouble(p[Pose.dx], p[Pose.dy] + float, p[Pose.dz], 1)
       ..rotateX(p[Pose.drx] * degree);
@@ -884,7 +891,7 @@ class DocumentStagePainter extends CustomPainter {
 
   void _paintDevice(Canvas canvas, Matrix4 m, StagePose p, double float) {
     final pa = clamp01(p[Pose.pa]);
-    if (pa <= 0.004) return;
+    if (pa <= stageInvisible) return;
     final w = scene.deviceWidth, h = scene.deviceHeight;
     const t = StageScene.thickness;
     final device = _deviceAt(m, p, float);
@@ -916,7 +923,7 @@ class DocumentStagePainter extends CustomPainter {
         clamp01(p[Pose.ray]) *
         clamp01(1 - (90 - p[Pose.prx]) / 12) *
         clamp01(p[Pose.pa]);
-    if (a <= 0.004) return;
+    if (a <= stageInvisible) return;
     final at = projector(m);
     const t = StageScene.thickness;
     final lens = at(
@@ -1044,7 +1051,7 @@ class DocumentStagePainter extends CustomPainter {
     }
     if (tap) _paintStart(canvas, p, screen);
     final cam = clamp01(p[Pose.cam]);
-    if (cam > 0.004) {
+    if (cam > stageInvisible) {
       paintFaded(
         canvas,
         Offset.zero & screen,
@@ -1053,7 +1060,7 @@ class DocumentStagePainter extends CustomPainter {
       );
     }
     final sel = clamp01(p[Pose.sel]);
-    if (sel > 0.004) {
+    if (sel > stageInvisible) {
       paintFaded(
         canvas,
         Offset.zero & screen,
@@ -1062,7 +1069,7 @@ class DocumentStagePainter extends CustomPainter {
       );
     }
     final fok = clamp01(p[Pose.fok]);
-    if (fok > 0.004) {
+    if (fok > stageInvisible) {
       paintFaded(canvas, Offset.zero & screen, fok, () {
         _paintSuccess(canvas, screen);
       });
@@ -1122,7 +1129,7 @@ class DocumentStagePainter extends CustomPainter {
       canvas.save();
       canvas.translate(screen.width / 2, 0.84 * screen.height);
       canvas.scale(checkPop(hok));
-      paintCheckBadge(canvas, 13, hok);
+      paintCheckBadge(canvas, checkBadgeRadius, hok);
       canvas.restore();
     }
   }
@@ -1162,7 +1169,7 @@ class DocumentStagePainter extends CustomPainter {
     double headFloat,
   ) {
     final ha = clamp01(p[Pose.ha]);
-    if (ha <= 0.004) return;
+    if (ha <= stageInvisible) return;
     final hw = scene.headWidth, hh = scene.headHeight, sb = scene.headScale;
     final color = _faceColor(p);
     final ox = p[Pose.hx] - hw / 2, oy = scene.headY + headFloat - hh / 2;
@@ -1173,7 +1180,7 @@ class DocumentStagePainter extends CustomPainter {
     final k = clamp01(p[Pose.beam]) * (track.length - 1);
     final n = math.min(track.length - 2, k.floor());
     final band = Offset.lerp(track[n], track[n + 1], k - n)!;
-    if (bo > 0.004 || ro > 0.004) {
+    if (bo > stageInvisible || ro > stageInvisible) {
       // The selfie camera, on the leaning device.
       const t = StageScene.thickness;
       final z = p[Pose.prz] * degree;
@@ -1183,7 +1190,7 @@ class DocumentStagePainter extends CustomPainter {
         p[Pose.px] + cx0 * math.cos(z) - cy0 * math.sin(z),
         p[Pose.py] + float + cx0 * math.sin(z) + cy0 * math.cos(z),
       );
-      if (bo > 0.004) {
+      if (bo > stageInvisible) {
         final front = ox + 44 * sb;
         final y0 = oy + track.first.dy * sb, y1 = oy + track.last.dy * sb;
         enterPlane(canvas, m.clone()..translateByDouble(0, 0, 0.5, 1));
@@ -1207,7 +1214,7 @@ class DocumentStagePainter extends CustomPainter {
         );
         canvas.restore();
       }
-      if (ro > 0.004) {
+      if (ro > stageInvisible) {
         enterPlane(canvas, m.clone()..translateByDouble(0, 0, 1, 1));
         canvas.drawLine(
           camera,
@@ -1297,7 +1304,7 @@ class DocumentStagePainter extends CustomPainter {
     if (chk > 0) {
       final okc = clamp01(p[Pose.okc]);
       canvas.scale(checkPop(okc));
-      paintCheckBadge(canvas, 13, chk);
+      paintCheckBadge(canvas, checkBadgeRadius, chk);
     }
     canvas.restore();
   }
@@ -1529,13 +1536,18 @@ class DocumentStagePainter extends CustomPainter {
       old.pose != pose;
 }
 
+/// The arms of the drawn camera screen's corner marks, and the radius of
+/// its check badge, before the scale of the screen.
+const double cornerMarkArm = 11;
+const double checkBadgeRadius = 13;
+
 /// Four corner marks at the corners of a box of [size] around the origin:
-/// arms of 11, 2 wide, rounded 3 (the drawn camera screen's).
+/// arms of [cornerMarkArm], 2 wide, rounded 3 (the drawn camera screen's).
 void paintCornerMarks(
   Canvas canvas,
   Size size,
   Color color, {
-  double arm = 11,
+  double arm = cornerMarkArm,
   double width = 2,
   double radius = 3,
 }) {
@@ -1569,14 +1581,14 @@ final Path _badgeTick = Path()
   ..lineTo(4, -2.4);
 
 /// The green badge with a white check, [radius] around the origin (the tick
-/// drawn for 13 and scaled).
+/// drawn for [checkBadgeRadius] and scaled).
 void paintCheckBadge(Canvas canvas, double radius, double opacity) {
   _paintSoftCircle(
     canvas,
-    Offset(0, 2 * radius / 13),
+    Offset(0, 2 * radius / checkBadgeRadius),
     radius,
     const Color(0xFF000000).withValues(alpha: 0.3 * opacity),
-    3 * radius / 13,
+    3 * radius / checkBadgeRadius,
   );
   canvas.drawCircle(
     Offset.zero,
@@ -1584,7 +1596,7 @@ void paintCheckBadge(Canvas canvas, double radius, double opacity) {
     Paint()..color = DocumentColors.scanGreen.withValues(alpha: opacity),
   );
   canvas.save();
-  canvas.scale(radius / 13);
+  canvas.scale(radius / checkBadgeRadius);
   canvas.drawPath(
     _badgeTick,
     Paint()
@@ -1650,7 +1662,7 @@ void _paintProgressRing(
       ..color = track,
   );
   final arc = 1 - clamp01(spin);
-  if (progress > 0.004 && arc > 0) {
+  if (progress > stageInvisible && arc > 0) {
     canvas.drawArc(
       Rect.fromCircle(center: middle, radius: 19),
       -math.pi / 2,
@@ -1957,7 +1969,7 @@ void _paintFacePerson(
         ..color = DocumentColors.personMouth.withValues(alpha: mouth),
     );
   }
-  if (bandOpacity > 0.004) {
+  if (bandOpacity > stageInvisible) {
     // The soft band, 76 by 20 softened by 3, cut to the head.
     canvas.save();
     canvas.clipPath(paths.skin);
@@ -1976,7 +1988,7 @@ void _paintFacePerson(
     });
     canvas.restore();
   }
-  if (glow > 0.004) {
+  if (glow > stageInvisible) {
     final line = paths.profile;
     // The glow: the outline 3.2 wide softened by 2.5 (as a blur of it
     // falls off: at most 48% strong, on the line), then the line itself.
@@ -2194,7 +2206,7 @@ class StageCoverPainter extends CustomPainter {
           _selfieScreen,
         ),
     );
-    if (c.picture > 0.004) {
+    if (c.picture > stageInvisible) {
       canvas.saveLayer(
         box,
         Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: c.picture),

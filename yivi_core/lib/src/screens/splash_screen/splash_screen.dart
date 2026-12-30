@@ -57,14 +57,13 @@ class SplashScreen extends StatelessWidget {
               ),
             ),
             Positioned(
-              left: 24,
-              right: 24,
-              bottom: 48,
+              left: YiviSpace.x24,
+              right: YiviSpace.x24,
+              bottom: YiviSpace.x48,
               child: Text(
                 context.tr("more_tab.slogan"),
                 textAlign: TextAlign.center,
-                style: palette.paragraphSmall.copyWith(
-                  height: 20 / 14,
+                style: palette.paragraphSmallSnug.copyWith(
                   color: palette.secondaryText,
                 ),
               ),

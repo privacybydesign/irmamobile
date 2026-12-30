@@ -151,9 +151,7 @@ class ActivityBarTitle extends StatelessWidget {
               action,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: palette
-                  .display(15)
-                  .copyWith(color: palette.text, height: 20 / 15),
+              style: palette.smallHeading.copyWith(color: palette.text),
             ),
           ),
         ],
@@ -585,8 +583,8 @@ class _ActivityValues extends StatefulWidget {
 }
 
 class _ActivityValuesState extends State<_ActivityValues> {
-  /// Where the cards are drawn, in the pile ("overview") and on their page
-  /// ("change"): they fly between the two as on the share screen
+  /// Where the cards are drawn, in the pile ([SpotPage.overview]) and on their
+  /// page ([SpotPage.change]): they fly between the two as on the share screen
   /// ([CardSpots.carry]).
   final _spots = CardSpots();
 
@@ -604,8 +602,8 @@ class _ActivityValuesState extends State<_ActivityValues> {
   /// pages slide.
   void _carry(
     Map<String, Rect> boxes, {
-    required String from,
-    required String to,
+    required SpotPage from,
+    required SpotPage to,
   }) =>
       _spots.carryBetweenPages(context, boxes, from: from, to: to, art: _artOf);
 
@@ -623,7 +621,7 @@ class _ActivityValuesState extends State<_ActivityValues> {
       return;
     }
     if (_cardsRoute?.isActive ?? false) return;
-    final boxes = _spots.boxes(context, "overview");
+    final boxes = _spots.boxes(context, SpotPage.overview);
     final route = MaterialPageRoute<void>(
       builder: (_) => _ActivityCardsPage(
         entry: widget.entry,
@@ -635,7 +633,7 @@ class _ActivityValuesState extends State<_ActivityValues> {
     Navigator.of(context).push(route).whenComplete(() {
       if (_cardsRoute == route) _cardsRoute = null;
     });
-    _carry(boxes, from: "overview", to: "change");
+    _carry(boxes, from: SpotPage.overview, to: SpotPage.change);
   }
 
   /// Back on the cards' page: it goes and its cards fly back into the
@@ -643,9 +641,9 @@ class _ActivityValuesState extends State<_ActivityValues> {
   void _close() {
     final route = _cardsRoute;
     if (route == null || !route.isCurrent) return;
-    final boxes = _spots.boxes(context, "change");
+    final boxes = _spots.boxes(context, SpotPage.change);
     route.navigator?.pop();
-    _carry(boxes, from: "change", to: "overview");
+    _carry(boxes, from: SpotPage.change, to: SpotPage.overview);
   }
 
   @override
@@ -686,7 +684,7 @@ class _ActivityValuesState extends State<_ActivityValues> {
           tapKey: const Key("activity_pile"),
           actionKey: const Key("activity_view_cards"),
           cards: [for (final c in cards) c.art],
-          keyOf: (hash) => _spots.firstOf("overview", hash, drawn),
+          keyOf: (hash) => _spots.firstOf(SpotPage.overview, hash, drawn),
           text: n == 1
               ? context.tr("share.overview.from_one")
               : context.tr("share.overview.from_many", {
@@ -749,8 +747,7 @@ class _ActivityCardsPage extends StatelessWidget {
                 : "activity.cards.lead_shared",
             {"party": entry.party.name},
           ),
-          style: palette.paragraphSmall.copyWith(
-            height: 20 / 14,
+          style: palette.paragraphSmallSnug.copyWith(
             color: palette.secondaryText,
           ),
         ),
@@ -758,7 +755,7 @@ class _ActivityCardsPage extends StatelessWidget {
       for (final card in cards)
         ActivityCredentialTile(
           card: card,
-          artKey: spots?.firstOf("change", card.art.hash, drawn),
+          artKey: spots?.firstOf(SpotPage.change, card.art.hash, drawn),
         ),
     ];
     if (column) {
@@ -836,8 +833,7 @@ class _ActivityFootnote extends StatelessWidget {
           Expanded(
             child: Text(
               context.tr("activity.note.deleted"),
-              style: palette.rowSubtitle.copyWith(
-                height: 19 / 13,
+              style: palette.rowSubtitleLoose.copyWith(
                 color: palette.secondaryText,
               ),
             ),

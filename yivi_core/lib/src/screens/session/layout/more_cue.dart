@@ -52,7 +52,7 @@ class MoreCue extends StatefulWidget {
   });
 
   /// How far above [bottom] the pill sits.
-  static const double _pillGap = 12;
+  static const double _pillGap = YiviSpace.x12;
 
   /// A row whose top is less than this above the room's end is not seen
   /// yet.

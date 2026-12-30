@@ -26,6 +26,15 @@ import "done_flight.dart";
 import "session_result.dart";
 import "signature_stroke.dart";
 
+/// The corners of the small cards: by the logo, and on the signed paper.
+const double _miniRadius = 7;
+
+/// The shadows under the requestor's logo, a small card by it, and the
+/// signed paper.
+const _logoShadow = Color(0x29102846);
+const _miniShadow = Color(0x2E102846);
+const _paperShadow = Color(0x24102846);
+
 /// "Shared with {requestor}" (or "Signed for {requestor}"), after the share
 /// button: the shared cards handed to the requestor's logo, which ends with
 /// the green check ([_Handover]; a signed message instead as a sheet of
@@ -170,14 +179,13 @@ class DisclosureFeedbackScreenState
   ];
 
   /// The turn of the pile's card [i], in radians (see [_pilePlace]).
-  double _turnOf(int i) =>
-      _pilePlace(
-        _message != null ? _Paper._seal : _Handover._places,
-        i,
-        widget.shared.length,
-      ).turn *
-      3.14159265 /
-      180;
+  double _turnOf(int i) => radians(
+    _pilePlace(
+      _message != null ? _Paper._seal : _Handover._places,
+      i,
+      widget.shared.length,
+    ).turn,
+  );
 
   static const _paperPadding = EdgeInsets.fromLTRB(44, 26, 44, 34);
 
@@ -363,8 +371,8 @@ class _FadeUp extends StatelessWidget {
   }
 }
 
-/// The green check popping on: from nothing past its size and back, 360 ms
-/// from [at] (after the cards have landed).
+/// The green check popping on: from nothing past its size and back,
+/// [_Handover._check] ms from [at] (after the cards have landed).
 class _CheckPop extends StatelessWidget {
   final bool on;
   final Widget child;
@@ -377,13 +385,13 @@ class _CheckPop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!on || MediaQuery.disableAnimationsOf(context)) return child;
-    final total = at + 360;
+    final total = at + _Handover._check;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: Duration(milliseconds: total),
       child: child,
       builder: (context, t, child) {
-        final local = ((t * total - at) / 360).clamp(0.0, 1.0);
+        final local = ((t * total - at) / _Handover._check).clamp(0.0, 1.0);
         final eased = Curves.easeOut.transform(local);
         final scale = eased < 0.7
             ? 1.12 * eased / 0.7
@@ -657,7 +665,7 @@ class _HandoverState extends State<_Handover>
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                color: Color(0x29102846),
+                                color: _logoShadow,
                                 blurRadius: 30,
                                 offset: Offset(0, 10),
                               ),
@@ -812,22 +820,24 @@ class _HandoverState extends State<_Handover>
               child: DecoratedBox(
                 position: DecorationPosition.foreground,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(7),
+                  borderRadius: BorderRadius.circular(_miniRadius),
                   border: Border.all(color: palette.background, width: 2),
                 ),
                 child: DecoratedBox(
                   decoration: const BoxDecoration(
-                    borderRadius: BorderRadius.all(Radius.circular(7)),
+                    borderRadius: BorderRadius.all(
+                      Radius.circular(_miniRadius),
+                    ),
                     boxShadow: [
                       BoxShadow(
-                        color: Color(0x2E102846),
+                        color: _miniShadow,
                         blurRadius: 8,
                         offset: Offset(0, 3),
                       ),
                     ],
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(7),
+                    borderRadius: BorderRadius.circular(_miniRadius),
                     child: CredentialCardArt(
                       credential: widget.cards[i],
                       width: 58,
@@ -898,7 +908,7 @@ class _Paper extends StatelessWidget {
               child: FlightSpot(
                 flightKey: paperKey,
                 child: Transform.rotate(
-                  angle: -2 * 3.14159265 / 180,
+                  angle: radians(-2),
                   // The whole sheet however short the message, and the
                   // signature on it, turned with it.
                   child: Stack(
@@ -915,7 +925,7 @@ class _Paper extends StatelessWidget {
                           onReadAll: onReadAll,
                           shadow: const [
                             BoxShadow(
-                              color: Color(0x24102846),
+                              color: _paperShadow,
                               blurRadius: 22,
                               offset: Offset(0, 8),
                             ),
@@ -969,13 +979,12 @@ class _Paper extends StatelessWidget {
                       child: FlightSpot(
                         flightKey: cardKeys[i],
                         child: Transform.rotate(
-                          angle:
-                              _pilePlace(_seal, i, cards.length).turn *
-                              3.14159265 /
-                              180,
+                          angle: radians(
+                            _pilePlace(_seal, i, cards.length).turn,
+                          ),
                           child: Container(
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(7),
+                              borderRadius: BorderRadius.circular(_miniRadius),
                               border: Border.all(color: Colors.white, width: 2),
                               boxShadow: const [
                                 BoxShadow(
@@ -1087,10 +1096,7 @@ class _NextBox extends StatelessWidget {
           Text(head, style: palette.titleSmall.copyWith(color: palette.text)),
           Text(
             text,
-            style: palette.paragraph.copyWith(
-              height: 21 / 15,
-              color: palette.heading,
-            ),
+            style: palette.paragraphSnug.copyWith(color: palette.heading),
           ),
         ],
       ),

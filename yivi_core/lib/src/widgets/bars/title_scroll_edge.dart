@@ -4,8 +4,10 @@ import "package:material_ui/material_ui.dart";
 
 import "../../theme/yivi_motion.dart";
 import "../../theme/yivi_palette.dart";
+import "../../theme/yivi_space.dart";
 import "../../util/adaptive_layout.dart";
 import "../../util/after_frame.dart";
+import "../buttons/pill_buttons.dart";
 import "../layout/tab_layout.dart";
 import "../text/translated_text.dart";
 import "app_bar.dart";
@@ -68,6 +70,10 @@ class _TitleScrollEdgeState extends State<TitleScrollEdge> {
     return false;
   }
 
+  /// How far the small title keeps from the screen's sides, for a bar's
+  /// button there.
+  static const double _titleSide = YiviIconButton.size + YiviSpace.x12;
+
   @override
   Widget build(BuildContext context) {
     // Beside the rail (held sideways, a tablet): no large title, the small
@@ -87,8 +93,8 @@ class _TitleScrollEdgeState extends State<TitleScrollEdge> {
         band: (context, under) => HeaderEdgeBand(shown: _titleShown),
         bar: [
           Positioned(
-            left: 56,
-            right: 56,
+            left: _titleSide,
+            right: _titleSide,
             top: top,
             height: TitleScrollEdge.barHeight,
             child: IgnorePointer(
@@ -209,7 +215,14 @@ class ColumnTitleBar extends StatelessWidget {
     this.actions = const [],
   });
 
-  static const double height = 44;
+  static const double height = YiviIconButton.size;
+
+  /// Its buttons, in from the column's sides.
+  static const double side = YiviSpace.x4;
+
+  /// Its title, in from the column's sides: clear of two buttons on either
+  /// side.
+  static const double titleSide = side + 2 * YiviIconButton.size;
 
   /// Its room under the status bar.
   static const double top = 8;
@@ -236,10 +249,9 @@ class ColumnTitleBar extends StatelessWidget {
               child: Semantics(header: true, container: true, label: title),
             )
           else
-            // Clear of two buttons on either side.
             Positioned.fill(
-              left: 92,
-              right: 92,
+              left: titleSide,
+              right: titleSide,
               child: Center(
                 child: Semantics(
                   header: true,
@@ -257,7 +269,7 @@ class ColumnTitleBar extends StatelessWidget {
               ),
             ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
+            padding: const EdgeInsets.symmetric(horizontal: side),
             child: Row(children: [?leading, const Spacer(), ...actions]),
           ),
         ],

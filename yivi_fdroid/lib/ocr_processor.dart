@@ -7,6 +7,14 @@ class TesseractOcrProcessor implements OcrProcessor {
     "foundation.privacybydesign.irmamobile/tesseract",
   );
 
+  /// The part of the camera picture that is read, held upright, as shares of
+  /// its width and height: the middle half of the height, almost the full
+  /// width.
+  static const _roiLeft = 0.05;
+  static const _roiTop = 0.25;
+  static const _roiWidth = 0.90;
+  static const _roiHeight = 0.50;
+
   bool _isProcessing = false;
 
   @override
@@ -28,10 +36,10 @@ class TesseractOcrProcessor implements OcrProcessor {
             "stride": plane.bytesPerRow,
             "rotation": imageRotation,
             "lang": "ocrb",
-            "roiLeft": 0.05,
-            "roiTop": 0.25,
-            "roiWidth": 0.90,
-            "roiHeight": 0.50,
+            "roiLeft": _roiLeft,
+            "roiTop": _roiTop,
+            "roiWidth": _roiWidth,
+            "roiHeight": _roiHeight,
           });
       final rawText = reading?["text"] as String?;
       final clippedShare = (reading?["clippedShare"] as num?) ?? 0;

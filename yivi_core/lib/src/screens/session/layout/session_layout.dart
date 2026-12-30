@@ -22,9 +22,14 @@ double sidewaysMargin(BuildContext context, {bool end = false}) {
 /// under the bar, its top padding the bar's.
 double _sidewaysPanelTop(BuildContext context) => 28 + _aboveBar(context);
 
-/// Where the right column ([SidewaysLayout.content]) starts: 56 below the
-/// safe area, clear of the bar's band it scrolls under.
-double _sidewaysContentTop(BuildContext context) => 56 + _aboveBar(context);
+/// How far below the safe area the right column starts: clear of the bar's
+/// band.
+const double _contentBelowBar = 56;
+
+/// Where the right column ([SidewaysLayout.content]) starts:
+/// [_contentBelowBar] below the safe area, as it scrolls under the bar.
+double _sidewaysContentTop(BuildContext context) =>
+    _contentBelowBar + _aboveBar(context);
 
 double _aboveBar(BuildContext context) =>
     (MediaQuery.paddingOf(context).top - YiviAppBar.toolbarHeight).clamp(
@@ -88,6 +93,9 @@ bool useSessionColumn(BuildContext context) =>
 /// on a phone held sideways. A tablet has one column ([useSessionColumn]).
 bool useRequestSplit(BuildContext context) =>
     useSessionSplit(context) && !useSessionColumn(context);
+
+/// The room above and below what is in a row or a card of a request's pages.
+const double sessionRowInset = 14;
 
 /// A request's one column on a tablet, and its button.
 const double sessionColumnWidth = 520;
@@ -210,6 +218,9 @@ class SessionPanelContent extends StatelessWidget {
   /// The scroll view's own key.
   final Key? scrollKey;
 
+  /// The room under the content, clear of the home indicator.
+  static const double endRoom = 56;
+
   /// The room between the children.
   final double spacing;
 
@@ -231,7 +242,7 @@ class SessionPanelContent extends StatelessWidget {
       YiviSpace.x4,
       _sidewaysContentTop(context),
       0,
-      56 + MediaQuery.paddingOf(context).bottom,
+      endRoom + MediaQuery.paddingOf(context).bottom,
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -260,7 +271,7 @@ class SessionCard extends StatelessWidget {
   static const double width = 560;
   static const double height = 720;
   static const double _radius = 28;
-  static const double _side = 24;
+  static const double _side = YiviSpace.x24;
 
   final List<Widget> children;
 

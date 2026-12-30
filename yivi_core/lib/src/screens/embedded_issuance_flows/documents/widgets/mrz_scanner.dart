@@ -122,6 +122,12 @@ class MrzScannerState extends ConsumerState<MrzScanner>
   /// What the camera sees now, as last told.
   MrzLook? _told;
 
+  /// How long after one reading the camera is told to be held steady.
+  static const _steadyFor = Duration(seconds: 2);
+
+  /// How long the check stands before the result is passed on.
+  static const _successHold = Duration(seconds: 1);
+
   /// When the lines were last read once, without the second reading yet.
   DateTime? _seen;
 
@@ -130,7 +136,7 @@ class MrzScannerState extends ConsumerState<MrzScanner>
     final seen = _seen;
     final look = _showSuccessCheck
         ? MrzLook.found
-        : seen != null && now.difference(seen) < const Duration(seconds: 2)
+        : seen != null && now.difference(seen) < _steadyFor
         ? MrzLook.steady
         : _showGlareHint
         ? MrzLook.glare
@@ -187,12 +193,12 @@ class MrzScannerState extends ConsumerState<MrzScanner>
       if (parsed != null && result == null) _seen = DateTime.now();
 
       if (result != null && mounted) {
-        // show success checkmark for a second and then call the onSuccess callback
+        // show success checkmark for a moment and then call the onSuccess callback
         setState(() {
           _showSuccessCheck = true;
         });
         _tell();
-        await Future.delayed(Duration(seconds: 1));
+        await Future.delayed(_successHold);
         if (!mounted) return;
         setState(() {
           _showSuccessCheck = false;

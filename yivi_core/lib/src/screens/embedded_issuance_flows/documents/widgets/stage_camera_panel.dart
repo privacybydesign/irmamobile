@@ -95,7 +95,7 @@ class StagePanelPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final p = panel();
-    if (p == null || p.opacity <= 0.004) return;
+    if (p == null || p.opacity <= stageInvisible) return;
     final box = Rect.fromCenter(
       center: Offset.zero,
       width: p.size.width,
@@ -129,7 +129,7 @@ class StagePanelPainter extends CustomPainter {
           DocumentColors.phoneScreenBottom,
         ]),
     );
-    if (p.preview <= 0.004) return;
+    if (p.preview <= stageInvisible) return;
     canvas.save();
     canvas.translate(p.previewAt.dx, p.previewAt.dy);
     canvas.scale(p.previewScale);
@@ -169,7 +169,7 @@ class StagePanelPainter extends CustomPainter {
           DocumentColors.scanGreen,
           clamp01(p.read),
         )!.withValues(alpha: clamp01(p.framed)),
-        arm: 11 * p.scale,
+        arm: cornerMarkArm * p.scale,
         width: p.markWidth,
         radius: p.markRadius,
       );
@@ -177,7 +177,7 @@ class StagePanelPainter extends CustomPainter {
     if (p.check > 0) {
       canvas.save();
       canvas.scale(p.scale * checkPop(p.read));
-      paintCheckBadge(canvas, 13, clamp01(p.check));
+      paintCheckBadge(canvas, checkBadgeRadius, clamp01(p.check));
       canvas.restore();
     }
     if (p.cover > 0) {
@@ -195,13 +195,13 @@ class StagePanelPainter extends CustomPainter {
         canvas,
         p.marks,
         DocumentColors.scanGreen.withValues(alpha: cover),
-        arm: 11 * p.scale,
+        arm: cornerMarkArm * p.scale,
         width: p.markWidth,
         radius: p.markRadius,
       );
       canvas.save();
       canvas.scale(p.scale);
-      paintCheckBadge(canvas, 13, cover);
+      paintCheckBadge(canvas, checkBadgeRadius, cover);
       canvas.restore();
     }
   }

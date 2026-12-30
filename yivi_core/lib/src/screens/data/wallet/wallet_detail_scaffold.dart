@@ -5,6 +5,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../theme/yivi_motion.dart";
 import "../../../theme/yivi_palette.dart";
+import "../../../theme/yivi_space.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/bars/app_bar.dart";
 import "../../../widgets/bars/route_fixed_bar.dart";
@@ -58,7 +59,7 @@ class WalletDetailScaffold extends StatefulWidget {
   /// How far in from each side of the bar the title stays: the close
   /// button's room (its inset, the button and a gap), on both sides.
   static const double titleInset =
-      YiviAppBar.sideInset + YiviIconButton.size + 8;
+      YiviAppBar.sideInset + YiviIconButton.size + YiviSpace.x8;
 
   @override
   State<WalletDetailScaffold> createState() => _WalletDetailScaffoldState();

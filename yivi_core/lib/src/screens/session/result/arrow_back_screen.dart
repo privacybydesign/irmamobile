@@ -178,7 +178,7 @@ class _ArrowBackScreenState extends State<ArrowBackScreen>
               // The arrow to the back link in the status bar, top left. It
               // repeats the instruction, so it is decorative.
               Positioned(
-                left: 16,
+                left: YiviSpace.x16,
                 top: MediaQuery.paddingOf(context).top + 8,
                 child: ExcludeSemantics(
                   child: CustomPaint(
@@ -190,7 +190,7 @@ class _ArrowBackScreenState extends State<ArrowBackScreen>
               // Closes the screen for those who stay in the app, top right
               // where every screen has its close button.
               Positioned(
-                right: 16 + MediaQuery.paddingOf(context).right,
+                right: YiviSpace.x16 + MediaQuery.paddingOf(context).right,
                 top: MediaQuery.paddingOf(context).top + 16,
                 child: YiviCloseButton(
                   key: const Key("arrow_back_close"),

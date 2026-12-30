@@ -150,9 +150,7 @@ class ActivityCard extends ConsumerWidget {
       container: true,
       onTap: onTap,
       child: Material(
-        color: selected
-            ? palette.primary.withValues(alpha: palette.isDark ? 0.22 : 0.12)
-            : Colors.transparent,
+        color: selected ? palette.pickedFill : Colors.transparent,
         child: RowPress(
           onTap: onTap,
           // The lines next to the row give way while it is lit.

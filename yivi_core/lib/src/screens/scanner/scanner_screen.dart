@@ -121,9 +121,8 @@ class _NoCamera extends StatelessWidget {
           Text(
             context.tr("qr_scanner.no_camera.message"),
             textAlign: textAlign,
-            style: palette.paragraph.copyWith(
+            style: palette.paragraphLoose.copyWith(
               color: palette.secondaryText,
-              height: 22 / 15,
             ),
           ),
           const SizedBox(height: YiviSpace.x16),

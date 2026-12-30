@@ -223,13 +223,22 @@ class SessionError {
 
   final RemoteError? remoteError;
 
+  /// The app could not reach the server: offline.
+  static const transport = "transport";
+
   /// Set by the app, not irmago: the request asks for credentials the user
   /// neither holds nor can obtain, for instance because they are no longer
   /// issued. Only the organisation can fix that.
   static const unsatisfiableRequest = "unsatisfiableRequest";
 
-  bool get reportable =>
-      !["https", "notSupported", unsatisfiableRequest].contains(errorType);
+  /// The error types that are not offered for reporting.
+  static const _unreportableErrorTypes = [
+    "https",
+    "notSupported",
+    unsatisfiableRequest,
+  ];
+
+  bool get reportable => !_unreportableErrorTypes.contains(errorType);
 
   factory SessionError.fromJson(Map<String, dynamic> json) {
     // Handle both snake_case (from bridge sessionError wrapper) and

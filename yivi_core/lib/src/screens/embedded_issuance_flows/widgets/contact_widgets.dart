@@ -161,8 +161,7 @@ class _ContactResendRow extends StatelessWidget {
               liveRegion: true,
               child: Text(
                 hint,
-                style: palette.paragraph.copyWith(
-                  height: 20 / 15,
+                style: palette.paragraphTight.copyWith(
                   color: palette.secondaryText,
                 ),
               ),

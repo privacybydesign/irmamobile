@@ -114,9 +114,7 @@ class NotificationCard extends ConsumerWidget {
       time,
     ].where((s) => s.isNotEmpty).join(", ");
     return Material(
-      color: selected
-          ? palette.primary.withValues(alpha: palette.isDark ? 0.22 : 0.12)
-          : palette.surface,
+      color: selected ? palette.pickedFill : palette.surface,
       child: Builder(
         builder: (pictureContext) => Semantics(
           container: true,
@@ -153,9 +151,7 @@ class NotificationCard extends ConsumerWidget {
                             fill: warning
                                 ? palette.squareAmber
                                 : palette.dangerFill,
-                            ink: warning
-                                ? const Color(0xFF3D2700)
-                                : Colors.white,
+                            ink: warning ? YiviPalette.onAmber : Colors.white,
                             size: 20,
                             iconSize: 12,
                             ring: palette.surface,

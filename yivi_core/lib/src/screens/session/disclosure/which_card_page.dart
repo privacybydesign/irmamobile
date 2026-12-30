@@ -11,6 +11,7 @@ import "../../../widgets/credential_card/card_art/credential_card_art.dart";
 import "../../../widgets/credential_card/card_attribute_list.dart";
 import "../../../widgets/flight/flight.dart";
 import "../../../widgets/surfaces/surface_card.dart";
+import "../layout/session_layout.dart";
 import "../models/disclosure_plan_view.dart";
 import "card_spots.dart";
 import "choice_page.dart";
@@ -39,7 +40,8 @@ class WhichCardPage extends ConsumerStatefulWidget {
   /// or by the back arrow without applying.
   final VoidCallback onDone;
 
-  /// Where the cards are drawn: the rows' pictures are the "choice" places.
+  /// Where the cards are drawn: the rows' pictures are the
+  /// [SpotPage.choice] places.
   final CardSpots spots;
 
   const WhichCardPage({
@@ -163,7 +165,7 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
         ? Padding(
             padding: const EdgeInsets.fromLTRB(
               YiviSpace.x16,
-              14,
+              sessionRowInset,
               YiviSpace.x16,
               YiviSpace.x4,
             ),
@@ -172,7 +174,7 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
               // flies from here to its place on "Kies wat je deelt".
               art: FlightSpot(
                 flightKey: widget.spots.of(
-                  "choice",
+                  SpotPage.choice,
                   pick.hash ?? (inUse.firstOrNull ?? first).group.first.hash,
                 ),
                 child: CredentialCardArt(
@@ -206,8 +208,8 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
           muted: r.problem != null,
           // The list's rows keep their own room above and below: 4 less
           // where a row is the first or the last thing.
-          top: content.oneKind ? 10 : 14,
-          bottom: r.group.count > 1 || r.problem != null ? 14 : 10,
+          top: content.oneKind ? 10 : sessionRowInset,
+          bottom: r.group.count > 1 || r.problem != null ? sessionRowInset : 10,
           onTap: r.problem != null || !content.radios ? null : () => tap(r),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -215,7 +217,10 @@ class _WhichCardPageState extends ConsumerState<WhichCardPage> {
               if (!content.oneKind) ...[
                 CardHead(
                   art: FlightSpot(
-                    flightKey: widget.spots.of("choice", r.group.first.hash),
+                    flightKey: widget.spots.of(
+                      SpotPage.choice,
+                      r.group.first.hash,
+                    ),
                     child: CredentialCardArt(
                       credential: sharedCardFor(r.group.first, wallet),
                       width: CardHead.artWidth,
@@ -370,8 +375,8 @@ class PickRow extends StatelessWidget {
     this.centred = false,
     required this.onTap,
     required this.child,
-    this.top = 14,
-    this.bottom = 14,
+    this.top = sessionRowInset,
+    this.bottom = sessionRowInset,
   });
 
   @override

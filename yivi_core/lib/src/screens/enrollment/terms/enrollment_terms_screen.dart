@@ -73,10 +73,7 @@ class EnrollmentTermsScreen extends ConsumerWidget {
       context.tr("enrollment.terms.agree"),
       key: const Key("enrollment_terms_agree"),
       textAlign: TextAlign.center,
-      style: palette.rowSubtitle.copyWith(
-        color: palette.secondaryText,
-        height: 19 / 13,
-      ),
+      style: palette.rowSubtitleLoose.copyWith(color: palette.secondaryText),
     );
     final buttons = EnrollmentStepButtons(actions: actions);
 

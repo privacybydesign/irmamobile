@@ -12,6 +12,11 @@ import "../../../util/after_frame.dart";
 import "../../../util/haptics.dart";
 import "../widgets/enrollment_actions.dart";
 import "../widgets/enrollment_page.dart";
+import "../widgets/enrollment_tile_page.dart";
+
+/// Between the lock and the text under it, at the lock's own size: clear of
+/// the ripple.
+const _rippleRoom = 80.0;
 
 /// The lock the PIN goes into: the dots of the PIN entered again fly into it
 /// as the done page comes in ([enrollmentLockHero]).
@@ -251,7 +256,7 @@ class _EnrollmentDonePageState extends State<EnrollmentDonePage>
           mainAxisSize: MainAxisSize.min,
           children: [
             lock,
-            SizedBox(height: 80 * lockSize / EnrollmentLock.size),
+            SizedBox(height: _rippleRoom * lockSize / EnrollmentLock.size),
             text(CrossAxisAlignment.center, [
               title,
               const SizedBox(height: YiviSpace.x8),
@@ -265,7 +270,11 @@ class _EnrollmentDonePageState extends State<EnrollmentDonePage>
         // the title below the ripple, as upright.
         about = Column(
           mainAxisSize: MainAxisSize.min,
-          children: [lock, const SizedBox(height: 80), title],
+          children: [
+            lock,
+            const SizedBox(height: _rippleRoom),
+            title,
+          ],
         );
         // The button where every step has it, the lead in the middle of
         // the room above.
@@ -378,7 +387,7 @@ Widget _tileToLock(Animation<double> animation, Widget tile) => AnimatedBuilder(
         final side = box.biggest.shortestSide;
         // The tile's own corners at the size it has now, then a circle.
         final corner = lerpDouble(
-          YiviCorners.iconTile * side / 132,
+          YiviCorners.iconTile * side / enrollmentPhoneTileSize,
           side / 2,
           round,
         )!;

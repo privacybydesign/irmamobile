@@ -234,9 +234,7 @@ class YiviThemeData {
       // their own feedback instead (they scale or give way).
       splashFactory: NoSplash.splashFactory,
       splashColor: Colors.transparent,
-      highlightColor: isDark
-          ? const Color(0x21FFFFFF)
-          : const Color(0x2E000000),
+      highlightColor: YiviPalette.forBrightness(brightness).rowPress,
       textButtonTheme: const TextButtonThemeData(style: _noInk),
       elevatedButtonTheme: const ElevatedButtonThemeData(style: _noInk),
       outlinedButtonTheme: const OutlinedButtonThemeData(style: _noInk),

@@ -48,7 +48,7 @@ class _PartyInitial extends StatelessWidget {
       trimmed.isEmpty ? "?" : trimmed.characters.first.toUpperCase(),
       style: TextStyle(
         package: packageName,
-        fontFamily: "Alexandria",
+        fontFamily: YiviPalette.displayFont,
         fontWeight: FontWeight.w700,
         fontSize: size * 0.44,
         height: 1,

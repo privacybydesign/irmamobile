@@ -401,10 +401,8 @@ class _ContactSheetStepState extends ConsumerState<ContactSheetStep> {
                   ? context.tr("email_linking.enter_email.body")
                   : _k("intro"),
               style: sideways
-                  ? YiviPalette.of(
-                      context,
-                    ).paragraphSmall.copyWith(height: 20 / 14)
-                  : YiviPalette.of(context).paragraph.copyWith(height: 22 / 15),
+                  ? YiviPalette.of(context).paragraphSmallSnug
+                  : YiviPalette.of(context).paragraphLoose,
             ),
           ),
         ],
@@ -505,10 +503,7 @@ class _SentLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final style = palette.paragraphSmall.copyWith(
-      height: 20 / 14,
-      color: palette.heading,
-    );
+    final style = palette.paragraphSmallSnug.copyWith(color: palette.heading);
     return Wrap(
       key: const Key("contact_sheet_sent_to"),
       crossAxisAlignment: WrapCrossAlignment.center,

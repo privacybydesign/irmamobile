@@ -32,9 +32,9 @@ class SheetBottomBar extends StatelessWidget {
         ),
         child: Padding(
           padding: EdgeInsets.fromLTRB(
-            20,
+            SheetMetrics.sidewaysSide,
             10,
-            20,
+            SheetMetrics.sidewaysSide,
             FloatingBarPlacement.buttonBottom(context),
           ),
           child: child,
@@ -109,9 +109,14 @@ class SheetSplit extends StatelessWidget {
         : sheetStack(pageBottom, own);
     return _InSplit(
       child: Padding(
-        // 20 from the sheet's sides, as its bar, where the sheet is no
-        // wider than the columns.
-        padding: const EdgeInsets.fromLTRB(20, YiviSpace.x12, 20, 0),
+        // From the sheet's sides, where the sheet is no wider than the
+        // columns.
+        padding: const EdgeInsets.fromLTRB(
+          SheetMetrics.sidewaysSide,
+          YiviSpace.x12,
+          SheetMetrics.sidewaysSide,
+          0,
+        ),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: sidewaysMaxWidth),

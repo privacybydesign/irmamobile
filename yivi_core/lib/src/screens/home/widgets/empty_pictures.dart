@@ -4,6 +4,7 @@ import "package:flutter_svg/flutter_svg.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../theme/yivi_palette.dart";
+import "../../../util/angle.dart";
 import "../../../util/test_detection.dart";
 
 /// The pictures of the empty tabs (Data, Activity, Notifications) and of
@@ -157,7 +158,7 @@ class _EmptyPictureState extends State<EmptyPicture>
         );
       case _Motion.ring:
         return Transform.rotate(
-          angle: _swing(p) * pi / 180,
+          angle: radians(_swing(p)),
           origin: m.centre - size.center(Offset.zero),
           child: layer,
         );

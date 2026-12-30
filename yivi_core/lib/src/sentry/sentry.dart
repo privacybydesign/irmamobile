@@ -9,6 +9,9 @@ import "../../sentry_dsn.dart";
 import "../data/irma_preferences.dart";
 import "stub_runtime_checker.dart";
 
+/// Whether this build has a Sentry project to report to.
+const _sentryConfigured = dsn != "";
+
 /// Whether the user opted in to error reporting. A global: it is needed before
 /// the preferences are loaded.
 bool _optedIn = false;
@@ -70,7 +73,7 @@ Future<void> _startSentry({required bool reportErrors}) async {
 /// nothing is initialised, so nothing can be sent. A report the user asks for
 /// on an error screen starts it for that report only, see [sendUserInitiated].
 Future<void> initSentry({required IrmaPreferences preferences}) async {
-  if (dsn != "") {
+  if (_sentryConfigured) {
     final completer = Completer();
     // Keep listening to make sure preference changes are immediately processed.
     preferences.reportErrors.stream.listen((reportErrors) async {
@@ -141,7 +144,7 @@ Future<void> sendFeedback(String message) =>
 /// Sends what the user wrote to User Feedback in Sentry, also when error
 /// reporting is off: the user chose to send it.
 Future<void> reportFeedback(String message) async {
-  if (dsn != "") await sendUserInitiated(() => sendFeedback(message));
+  if (_sentryConfigured) await sendUserInitiated(() => sendFeedback(message));
   if (kDebugMode) {
     debugPrint("report feedback: $message");
   }
@@ -154,7 +157,7 @@ Future<void> reportError(
   bool userInitiated = false,
 }) async {
   // If Sentry is not configured, we report the error to Flutter such that the test framework can detect it.
-  if (dsn == "") {
+  if (!_sentryConfigured) {
     final supportsDefaultStackFilter =
         stackTrace == null || stackTrace is StackTrace;
     FlutterError.reportError(

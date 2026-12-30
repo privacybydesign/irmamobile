@@ -1,5 +1,3 @@
-import "dart:math" as math;
-
 import "package:intl/intl.dart";
 import "package:material_ui/material_ui.dart";
 
@@ -8,6 +6,7 @@ import "../../../models/log_entry.dart";
 import "../../../theme/yivi_palette.dart";
 import "../../../theme/yivi_space.dart";
 import "../../../util/adaptive_layout.dart";
+import "../../../util/angle.dart";
 import "../../../util/date_formatter.dart";
 import "../../../util/i18n.dart";
 import "../../../widgets/bars/app_bar.dart";
@@ -251,7 +250,7 @@ class _Copies extends StatelessWidget {
             left: 34 + offset.dx,
             top: 18 + offset.dy,
             child: Transform.rotate(
-              angle: turn * math.pi / 180,
+              angle: radians(turn),
               child: Opacity(
                 opacity: opacity,
                 child: CredentialCardArt(credential: credential, width: 132),
@@ -362,11 +361,7 @@ class _TechnicalDetailsPage extends StatelessWidget {
 
     final content = [
       for (final (i, (title, facts)) in groups.indexed) ...[
-        SectionHeader(
-          title,
-          top: i == 0 ? YiviSpace.x8 : YiviSpace.x32,
-          below: 6,
-        ),
+        SectionHeader(title, top: i == 0 ? YiviSpace.x8 : YiviSpace.x32),
         SurfaceCard(
           padding: const EdgeInsets.symmetric(horizontal: YiviSpace.x16),
           child: Column(

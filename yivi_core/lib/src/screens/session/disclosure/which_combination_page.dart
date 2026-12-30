@@ -38,7 +38,7 @@ class WhichCombinationPage extends ConsumerStatefulWidget {
   final VoidCallback onDone;
 
   /// Where the cards are drawn: the pictures of the picked option are the
-  /// "choice" places.
+  /// [SpotPage.choice] places.
   final CardSpots spots;
 
   const WhichCombinationPage({
@@ -222,7 +222,7 @@ class _OptionBlock extends StatelessWidget {
                 children: [
                   CardHead(
                     art: FlightSpot.maybe(
-                      spots?.of("choice", card.hash),
+                      spots?.of(SpotPage.choice, card.hash),
                       CredentialCardArt(
                         credential: sharedCardFor(card, wallet),
                         width: CardHead.artWidth,

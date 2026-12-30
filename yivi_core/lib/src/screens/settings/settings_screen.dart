@@ -12,6 +12,7 @@ import "../../providers/irma_repository_provider.dart";
 import "../../providers/preferences_provider.dart";
 import "../../routing/navigation.dart";
 import "../../theme/yivi_palette.dart";
+import "../../theme/yivi_space.dart";
 import "../../theme/yivi_tone.dart";
 import "../../util/adaptive_layout.dart";
 import "../../util/i18n.dart";
@@ -73,7 +74,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return MoreSubpage(
       embedded: widget.embedded,
       titleKey: "settings.title",
-      top: 8,
+      top: YiviSpace.x8,
       physics: const AlwaysScrollableScrollPhysics(),
       fillHeight: true,
       children: [
@@ -127,7 +128,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     labelTranslationKey: "settings.biometric_immediate",
                     subtitleTranslationKey:
                         "settings.biometric_immediate_explanation",
-                    indent: 16,
+                    indent: YiviSpace.x16,
                     enabled: biometricEnabled,
                     onChanged: prefs.biometricImmediate.set,
                     value: ref.watch(biometricImmediateProvider),

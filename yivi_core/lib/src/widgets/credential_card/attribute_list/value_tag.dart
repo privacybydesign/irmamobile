@@ -35,7 +35,7 @@ class ValueTag extends StatelessWidget {
             text,
             style: palette
                 .body(12, weight: FontWeight.w600)
-                .copyWith(color: ink, height: 16 / 12),
+                .copyWith(color: ink),
           ),
         ],
       ),

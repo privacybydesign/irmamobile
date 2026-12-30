@@ -25,7 +25,7 @@ class QrCodeBarButton extends StatelessWidget {
     final palette = YiviPalette.of(context);
     return YiviIconButton(
       icon: Icons.qr_code_scanner_rounded,
-      iconSize: 28,
+      iconSize: YiviIconButton.barIconSize,
       iconColor: palette.isDark ? null : palette.text,
       label: context.tr("home.nav_bar.scan_qr"),
       onTap: onTap ?? () {},
@@ -80,7 +80,11 @@ class YiviAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// How far in from each side of the safe area a bar's buttons and title
   /// sit.
-  static const double sideInset = 16;
+  static const double sideInset = YiviSpace.pageSide;
+
+  /// How far a bar's title keeps from [sideInset]: clear of one button on
+  /// either side.
+  static const double titleInset = YiviIconButton.size + YiviSpace.x8;
 
   /// Where a bar's buttons start, under the status bar.
   static const double buttonTop = 4;
@@ -255,9 +259,8 @@ class YiviAppBar extends StatelessWidget implements PreferredSizeWidget {
             if (edgeActions)
               const SizedBox.shrink()
             else
-              // The title keeps clear of a 44 pt button on either side.
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 52),
+                padding: const EdgeInsets.symmetric(horizontal: titleInset),
                 child: Center(child: titleWidget),
               ),
             if (leading != null)

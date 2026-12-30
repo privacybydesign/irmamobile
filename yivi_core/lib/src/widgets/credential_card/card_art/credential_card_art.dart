@@ -720,8 +720,8 @@ class _HeaderTile extends StatelessWidget {
       child: mask != null && !pictogram!.tooSmallToRead
           ? RawImage(
               image: mask,
-              width: 21,
-              height: 21,
+              width: logoPictogramSize,
+              height: logoPictogramSize,
               fit: BoxFit.contain,
               color: color,
               colorBlendMode: BlendMode.srcIn,

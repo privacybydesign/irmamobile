@@ -100,7 +100,7 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
 
   /// Changes the page with [change], carrying the cards drawn on [from] to
   /// their places on [to] (2.8).
-  void _carry(String from, String to, VoidCallback change) {
+  void _carry(SpotPage from, SpotPage to, VoidCallback change) {
     final boxes = _spots.boxes(context, from);
     setState(change);
     _spots.carry(context, from: boxes, page: to, fromPage: from, art: _artOf);
@@ -111,7 +111,7 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
   /// pile to their places on it; back takes it away again (2.8).
   void _openChange(int? choice) {
     if (_change.isOpen) return;
-    final boxes = _spots.boxes(context, "overview");
+    final boxes = _spots.boxes(context, SpotPage.overview);
     final route = MaterialPageRoute<void>(
       builder: (_) => Consumer(
         builder: (context, ref, _) => DisclosureChangePage(
@@ -123,7 +123,13 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
         ),
       ),
     );
-    _openOver(_change, route, boxes, from: "overview", to: "change");
+    _openOver(
+      _change,
+      route,
+      boxes,
+      from: SpotPage.overview,
+      to: SpotPage.change,
+    );
   }
 
   /// "Klaar" or back on "Kies wat je deelt": the page goes and its cards
@@ -132,9 +138,9 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
   void _closeChange() {
     _closeOver(
       _change,
-      () => _spots.boxes(context, "change"),
-      from: "change",
-      to: "overview",
+      () => _spots.boxes(context, SpotPage.change),
+      from: SpotPage.change,
+      to: SpotPage.overview,
     );
   }
 
@@ -144,8 +150,8 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
     _OpenPage page,
     Route<void> route,
     Map<String, Rect> boxes, {
-    required String from,
-    required String to,
+    required SpotPage from,
+    required SpotPage to,
   }) {
     page.route = route;
     _push(route).whenComplete(() {
@@ -159,8 +165,8 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
   void _closeOver(
     _OpenPage page,
     Map<String, Rect> Function() boxes, {
-    required String from,
-    required String to,
+    required SpotPage from,
+    required SpotPage to,
   }) {
     final route = page.route;
     if (route == null || !route.isCurrent) return;
@@ -173,8 +179,8 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
   /// while the pages slide ([CardSpots.carryBetweenPages]).
   void _carryBetweenPages(
     Map<String, Rect> boxes, {
-    required String from,
-    required String to,
+    required SpotPage from,
+    required SpotPage to,
   }) =>
       _spots.carryBetweenPages(context, boxes, from: from, to: to, art: _artOf);
 
@@ -211,7 +217,11 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
 
   /// The boxes of the cards of [choice] (of its [slot]) on [page]: only
   /// those fly, never a card of another choice.
-  Map<String, Rect> _boxesOf(int choice, String page, {DisclosureSlot? slot}) {
+  Map<String, Rect> _boxesOf(
+    int choice,
+    SpotPage page, {
+    DisclosureSlot? slot,
+  }) {
     final hashes = _chosenOf(choice, slot: slot);
     return {
       for (final MapEntry(:key, :value) in _spots.boxes(context, page).entries)
@@ -232,11 +242,17 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
     DisclosureSlot? slot,
   }) {
     if (_choice.isOpen) return;
-    final boxes = _boxesOf(choice, "change", slot: slot);
+    final boxes = _boxesOf(choice, SpotPage.change, slot: slot);
     final route = MaterialPageRoute<void>(
       builder: (_) => page(() => _closeChoice(choice, slot: slot)),
     );
-    _openOver(_choice, route, boxes, from: "change", to: "choice");
+    _openOver(
+      _choice,
+      route,
+      boxes,
+      from: SpotPage.change,
+      to: SpotPage.choice,
+    );
   }
 
   /// The button or the back arrow of a choice page: it goes, and the cards
@@ -245,9 +261,9 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
   void _closeChoice(int choice, {DisclosureSlot? slot}) {
     _closeOver(
       _choice,
-      () => _boxesOf(choice, "choice", slot: slot),
-      from: "choice",
-      to: "change",
+      () => _boxesOf(choice, SpotPage.choice, slot: slot),
+      from: SpotPage.choice,
+      to: SpotPage.change,
     );
   }
 
@@ -277,7 +293,7 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
       ways: ways,
       way: ways.length == 1 ? ways.single : null,
       landingOf: (card) {
-        final keys = _spots.ofCard("change", card);
+        final keys = _spots.ofCard(SpotPage.change, card);
         return (keys: keys, to: CardSpots.settledBoxOfAny(keys));
       },
       onAdded: () => added = true,
@@ -356,7 +372,10 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
       // little bigger, and the card would shrink into place once landed.
       // Until the row draws the card, its picture.
       landingOf: (card) {
-        final keys = [..._spots.ofCard("add", card), _landingKey(choice)];
+        final keys = [
+          ..._spots.ofCard(SpotPage.add, card),
+          _landingKey(choice),
+        ];
         return (keys: keys, to: CardSpots.settledBoxOfAny(keys));
       },
     );
@@ -382,7 +401,8 @@ class _DisclosureFlowState extends ConsumerState<DisclosureFlow> {
         fixed: fixed,
         onDismiss: widget.onDismiss,
         onClose: widget.onClose,
-        onReview: () => _carry("add", "overview", () => _reviewed = true),
+        onReview: () =>
+            _carry(SpotPage.add, SpotPage.overview, () => _reviewed = true),
         onAdd: _add,
         landingKey: _landingKey,
         spots: _spots,

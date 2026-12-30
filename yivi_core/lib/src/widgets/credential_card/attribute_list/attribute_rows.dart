@@ -15,7 +15,7 @@ class _FlatRow extends StatelessWidget {
   // lines here are taller than iOS's 15 and 17 pt text, so its 11 would make
   // them 69), 2 between a label and its value. What holds the list has no
   // padding of its own above and below it.
-  static const _padding = 8.0;
+  static const _padding = YiviSpace.x8;
   static const _minHeight = YiviSpace.minTap;
 
   @override
@@ -262,6 +262,7 @@ class _LeafContent extends StatelessWidget {
 /// the other rows.
 class _FoundRow extends StatelessWidget {
   static const double _bleed = 8;
+  static const double _corners = 8;
 
   final Widget child;
 
@@ -281,7 +282,7 @@ class _FoundRow extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: palette.searchMark.withValues(alpha: 0.35),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(_corners),
             ),
           ),
         ),
@@ -480,13 +481,9 @@ class _PrimArrayContent extends StatelessWidget {
                     formatAttributeValue(context, v),
                     // A value of the list, for readers of it (and tests).
                     key: const Key("attribute_array_value"),
-                    style: palette
-                        .body(14, weight: FontWeight.w600)
-                        .copyWith(
-                          color: palette.text,
-                          height: 20 / 14,
-                          leadingDistribution: TextLeadingDistribution.even,
-                        ),
+                    style: palette.paragraphSmallStrong.copyWith(
+                      leadingDistribution: TextLeadingDistribution.even,
+                    ),
                   ),
                 ),
             ],

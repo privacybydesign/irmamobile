@@ -162,8 +162,7 @@ class ListRow extends StatelessWidget {
                       key: subtitleKey,
                       maxLines: subtitleMaxLines,
                       overflow: TextOverflow.ellipsis,
-                      style: palette.paragraphSmall.copyWith(
-                        height: 20 / 14,
+                      style: palette.paragraphSmallSnug.copyWith(
                         color: palette.secondaryText,
                       ),
                     ),

@@ -336,8 +336,7 @@ class _Strip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YiviPalette.of(context);
-    final style = palette.rowSubtitle.copyWith(
-      height: 18 / 13,
+    final style = palette.rowSubtitleSnug.copyWith(
       color: palette.secondaryText,
     );
     final parts = shown(path);

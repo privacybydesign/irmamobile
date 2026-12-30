@@ -8,6 +8,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_svg/flutter_svg.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../data/pin_size.dart";
 import "../../data/pref.dart";
 import "../../providers/preferences_provider.dart";
 import "../../theme/yivi_edges.dart";
@@ -28,6 +29,7 @@ import "../../widgets/surfaces/surface.dart";
 import "widgets/pin_hardware_keyboard_listener.dart";
 import "widgets/pin_keypad.dart";
 
+export "../../data/pin_size.dart";
 export "pin_attempts.dart";
 
 part "pin_indicator.dart";
@@ -49,6 +51,11 @@ const _keypadToLink = 8.0;
 /// Width of the PIN screen's column: the field, the keypad and the link.
 const _columnWidth = 358.0;
 
+/// Width of the left half's column on a phone held sideways, and of the
+/// long PIN's field.
+const _landscapeColumnWidth = 330.0;
+const _longFieldWidth = 300.0;
+
 /// Opacity of the keypad and the field while they are off (blocked).
 const _dimmed = 0.4;
 
@@ -58,9 +65,6 @@ const _pinFieldHeight = 52.0;
 
 /// The short PIN's dots and their rings: the height of one slot.
 const _shortDotSlot = 36.0;
-
-const shortPinSize = 5;
-const longPinSize = 16;
 
 /// The fewest digits a long PIN can be submitted with.
 const _longPinMinimum = 6;
@@ -706,7 +710,7 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: SizedBox(
-                  width: 330,
+                  width: _landscapeColumnWidth,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -960,7 +964,7 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
           ? const Color(0xFFE9B65C)
           : null;
       field = SizedBox(
-        width: 300,
+        width: _longFieldWidth,
         height: _pinFieldHeight,
         child: Stack(
           fit: StackFit.expand,
@@ -1003,7 +1007,9 @@ class _YiviPinScreenState extends ConsumerState<YiviPinScreen>
       // The dots centred, the eye beside them (and the arrow, for a short PIN
       // that is possibly not secure); an equal space on the other side keeps
       // the dots in the middle.
-      final side = _shortNeedsArrow ? 88.0 : 44.0;
+      final side = _shortNeedsArrow
+          ? 2 * YiviIconButton.size
+          : YiviIconButton.size;
       field = SizedBox(
         height: _pinFieldHeight,
         child: Row(

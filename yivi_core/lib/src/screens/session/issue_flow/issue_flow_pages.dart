@@ -420,6 +420,7 @@ class _IssueDetailsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final keys = flow.keys;
+    final headingKey = keys.title("details_${d.credentialId}");
     // One way on: dragging the sheet down and back are the way out.
     final action = SheetAction(
       key: const Key("sheet_go_button"),
@@ -435,7 +436,7 @@ class _IssueDetailsPage extends StatelessWidget {
       credential: d,
       securesApp: mayOffer,
       faq: faq,
-      titleKey: keys.title("details_${d.credentialId}"),
+      titleKey: headingKey,
       howIntro: howIntro,
       part: part,
       onIssuer: flow.controller.openDetailsIssuer,
@@ -448,7 +449,7 @@ class _IssueDetailsPage extends StatelessWidget {
       context.tr("data.add.details.title_add", {"name": d.name}),
       widget: _cardTitle(d),
       centred: true,
-      reveal: SheetTitleReveal.under(keys.title("details_${d.credentialId}")),
+      reveal: SheetTitleReveal.under(headingKey),
     );
     // The sheet's first page has no back: its close button is the way out,
     // where back is on the pages after it. Otherwise left by back or by
@@ -752,10 +753,11 @@ class _IssueOfferPage extends StatelessWidget {
     // The cards fan out as the offer is first shown, not when its page
     // comes back from under another.
     final arrive = ready && keys.firstFan(sessionId);
+    final headingKey = keys.title("issuance_$sessionId");
     Widget part(AddDataDetailsPart part) => IssuanceOfferContent(
       offer: offerState,
       part: part,
-      titleKey: keys.title("issuance_$sessionId"),
+      titleKey: headingKey,
       onIssuer: flow.controller.openIssuer,
       after: dontAdd,
       fanKeys: fanKeys,
@@ -783,7 +785,7 @@ class _IssueOfferPage extends StatelessWidget {
                   : first.name,
             ),
       centred: true,
-      reveal: SheetTitleReveal.under(keys.title("issuance_$sessionId")),
+      reveal: SheetTitleReveal.under(headingKey),
     );
     // Back declines this issuance: on the details again, to try again.
     final exits = SheetExits(onBack: flow.back);
@@ -1111,7 +1113,7 @@ class _SuccessOfferPage extends StatelessWidget {
                           left: 0,
                           top: 8,
                           child: Transform.rotate(
-                            angle: -0.035,
+                            angle: IssuanceReceived.tilt,
                             child: CredentialCardArt(
                               credential: card,
                               width: 88,

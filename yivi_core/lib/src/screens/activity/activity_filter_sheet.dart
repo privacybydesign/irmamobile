@@ -41,6 +41,13 @@ Future<ActivityQuery?> showActivityFilterSheet(
   builder: (_) => _ActivityFilterSheet(initial: query),
 );
 
+/// The pictures in front of the rows: a card, and a party's logo.
+const _cardArtWidth = 46.0;
+const _partyLogoSize = 36.0;
+
+/// Where the dividers start between rows with a picture [leading] wide.
+double _dividerIndent(double leading) => 14 + leading + ListRow.gapDense;
+
 class _ActivityFilterSheet extends ConsumerStatefulWidget {
   final ActivityQuery initial;
 
@@ -363,7 +370,7 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
   Widget _cardRow(YiviPalette palette) {
     final card = _q.card;
     return InsetGroup(
-      dividerIndent: 14 + 46 + 12,
+      dividerIndent: _dividerIndent(_cardArtWidth),
       children: [
         _pickRow(
           key: const Key("activity_filter_card"),
@@ -371,7 +378,7 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
               ? _anyCard(palette)
               : CredentialCardArt(
                   credential: card.art,
-                  width: 46,
+                  width: _cardArtWidth,
                   greyedOut: card.removed,
                 ),
           title: card?.name ?? _t("sheet.any_card"),
@@ -396,11 +403,11 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
 
   /// In the place of a card picture: any card.
   Widget _anyCard(YiviPalette palette) => Container(
-    width: 46,
-    height: 46 / CredentialCardArt.aspectRatio,
+    width: _cardArtWidth,
+    height: _cardArtWidth / CredentialCardArt.aspectRatio,
     decoration: BoxDecoration(
       color: palette.tint,
-      borderRadius: CredentialCardArt.radiusFor(46),
+      borderRadius: CredentialCardArt.radiusFor(_cardArtWidth),
     ),
     child: Icon(Icons.style_outlined, size: 18, color: palette.heading),
   );
@@ -465,7 +472,7 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
               YiviSpace.x24,
             ),
             sliver: SliverInsetGroup(
-              dividerIndent: 14 + 46 + 12,
+              dividerIndent: _dividerIndent(_cardArtWidth),
               itemCount: cards.length + any,
               itemBuilder: (context, i) {
                 if (i < any) {
@@ -487,7 +494,7 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
                   key: Key("activity_filter_card_${c.key}"),
                   leading: CredentialCardArt(
                     credential: c.art,
-                    width: 46,
+                    width: _cardArtWidth,
                     greyedOut: c.removed,
                   ),
                   title: c.name,
@@ -601,7 +608,7 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
       shown.add(picked);
     }
     return InsetGroup(
-      dividerIndent: 14 + 36 + 12,
+      dividerIndent: _dividerIndent(_partyLogoSize),
       children: [
         for (final p in shown)
           Builder(
@@ -612,7 +619,7 @@ class _ActivityFilterSheetState extends ConsumerState<_ActivityFilterSheet> {
                 key: Key("activity_filter_party_${p.key}"),
                 leading: ActivityPartyLogo(
                   party: ActivityParty.of(p.party),
-                  size: 36,
+                  size: _partyLogoSize,
                 ),
                 title: p.party.name,
                 subtitle: _fitText(

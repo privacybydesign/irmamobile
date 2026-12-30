@@ -669,7 +669,9 @@ class SheetScrollView extends StatelessWidget {
     top: padding.top + _top,
     bottom:
         padding.bottom +
-        (clearBottom ? MediaQuery.paddingOf(context).bottom : 16),
+        (clearBottom
+            ? MediaQuery.paddingOf(context).bottom
+            : SheetMetrics.aboveBottom),
   );
 }
 

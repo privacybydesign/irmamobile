@@ -1030,7 +1030,7 @@ class _SheetSurfaceState extends State<_SheetSurface>
                 data: media.copyWith(
                   padding: media.padding.copyWith(
                     top: 0,
-                    bottom: 20 + bottomInset,
+                    bottom: SheetMetrics.contentBottom + bottomInset,
                     // In landscape the sheet sits between the side insets.
                     left: 0,
                     right: 0,

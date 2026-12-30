@@ -8,10 +8,13 @@ import "../../../util/adaptive_layout.dart";
 import "../../../widgets/surfaces/icon_square.dart";
 import "enrollment_page.dart";
 
+/// [enrollmentTileSize] on a phone.
+const enrollmentPhoneTileSize = 132.0;
+
 /// The side of the large tile at the top of an enrollment step: half as
 /// large again on a tablet.
 double enrollmentTileSize(BuildContext context) =>
-    isTabletWindow(context) ? 252 : 132;
+    isTabletWindow(context) ? 252 : enrollmentPhoneTileSize;
 
 /// An enrollment step with a large tile (the Face ID step, error reports):
 /// upright the tile, the title and [body] together in the middle, [buttons]

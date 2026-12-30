@@ -154,14 +154,7 @@ class _ChoicePageFrameState extends State<ChoicePageFrame>
             YiviSpace.x4,
             0,
           ),
-          child: Text(
-            lead,
-            textAlign: align,
-            style: palette.paragraph.copyWith(
-              height: 21 / 15,
-              color: palette.text,
-            ),
-          ),
+          child: Text(lead, textAlign: align, style: palette.paragraphSnug),
         ),
       if (note != null)
         Padding(

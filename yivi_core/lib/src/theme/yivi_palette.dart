@@ -132,10 +132,15 @@ class YiviPalette {
   /// square and of a switch that is on, the same in both themes.
   static const successMark = Color(0xFF00973A);
 
-  /// The light [link] and [danger] as constants, for the activity badges
-  /// (an enum, so they cannot read a palette).
+  /// The light [link], [danger] and [buttonInk] as constants, for the
+  /// activity badges, which are the same in both themes.
   static const lightLink = Color(0xFF1D4E89);
   static const lightDanger = Color(0xFFBD1919);
+  static const lightButtonInk = Color(0xFF484747);
+
+  /// Icons on the amber of a warning ([squareAmber]): dark, where the red
+  /// takes white. The same in both themes.
+  static const onAmber = Color(0xFF3D2700);
 
   const YiviPalette._({
     required this.brightness,
@@ -191,7 +196,7 @@ class YiviPalette {
     raisedTint: Color(0xFFEAF3F9),
     text: Color(0xFF000000),
     heading: Color(0xFF000000),
-    buttonInk: Color(0xFF484747),
+    buttonInk: lightButtonInk,
     // #757375 is 4.18:1 on the background; this passes AA.
     secondaryText: Color(0xFF6B696B),
     faint: Color(0xFF9F9A9A),
@@ -402,6 +407,15 @@ class YiviPalette {
   Color get disabledFill =>
       isDark ? const Color(0xFF3A3A3C) : const Color(0xFFD9E7F2);
 
+  /// Fill of the row picked in a list, and of a bar button with filters on:
+  /// a rose, the brand red let through.
+  Color get pickedFill => primary.withValues(alpha: isDark ? 0.22 : 0.12);
+
+  /// Over a row under the finger: iOS's system grey 4, as a shade of what it
+  /// lies on. The theme's highlight colour.
+  Color get rowPress =>
+      isDark ? const Color(0x21FFFFFF) : const Color(0x2E000000);
+
   /// Text and icons on a [link] fill (a filter chip, a count badge): white
   /// on the dark blue (8.4:1); on the light blue of dark mode, where white
   /// is only 2:1, a deep navy (8.1:1).
@@ -442,13 +456,16 @@ class YiviPalette {
   static YiviPalette forBrightness(Brightness brightness) =>
       brightness == Brightness.dark ? dark : light;
 
+  /// The font family of the display face ([display]).
+  static const displayFont = "Alexandria";
+
   /// Alexandria, the display face used for headings in the redesign. A
   /// big title (from 20) is in [text], pure black in light; smaller
   /// headings in [heading].
   TextStyle display(double size, {FontWeight weight = FontWeight.w600}) =>
       TextStyle(
         package: packageName,
-        fontFamily: "Alexandria",
+        fontFamily: displayFont,
         fontSize: size,
         height: size <= 16 ? 1.4 : 1.3,
         fontWeight: weight,
@@ -483,6 +500,10 @@ class YiviPalette {
   /// in the secondary grey. The one look for every section heading.
   TextStyle get sectionHeader => display(15).copyWith(color: secondaryText);
 
+  /// A small heading in line with other text: a party's name, what was done.
+  /// Lines of 20.
+  TextStyle get smallHeading => display(15).copyWith(height: 20 / 15);
+
   /// The title of a list row.
   TextStyle get rowTitle => body(16);
 
@@ -492,11 +513,35 @@ class YiviPalette {
   /// Running text. (`text` is the colour.)
   TextStyle get paragraph => body(15);
 
+  /// [paragraph] in lines of 22: a text on its own, under a picture or in a
+  /// dialog.
+  TextStyle get paragraphLoose => paragraph.copyWith(height: 22 / 15);
+
+  /// [paragraph] in lines of 21: the lead under a heading.
+  TextStyle get paragraphSnug => paragraph.copyWith(height: 21 / 15);
+
+  /// [paragraph] in lines of 20: a line or two beside or under a control.
+  TextStyle get paragraphTight => paragraph.copyWith(height: 20 / 15);
+
   /// Secondary running text.
   TextStyle get paragraphSmall => body(14);
 
+  /// [paragraphSmall] in lines of 20.
+  TextStyle get paragraphSmallSnug => paragraphSmall.copyWith(height: 20 / 14);
+
+  /// [paragraphSmallSnug] in semibold: a field's label, a toast, a value in
+  /// a pill.
+  TextStyle get paragraphSmallStrong =>
+      body(14, weight: FontWeight.w600).copyWith(height: 20 / 14);
+
   /// The subtitle of a list row, a note.
   TextStyle get rowSubtitle => body(13);
+
+  /// [rowSubtitle] in lines of 18: a line under a name.
+  TextStyle get rowSubtitleSnug => rowSubtitle.copyWith(height: 18 / 13);
+
+  /// [rowSubtitle] in lines of 19: a note of a few lines.
+  TextStyle get rowSubtitleLoose => rowSubtitle.copyWith(height: 19 / 13);
 
   /// Tags, fine print.
   TextStyle get caption => body(12);

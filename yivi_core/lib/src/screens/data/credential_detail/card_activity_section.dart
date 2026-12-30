@@ -15,6 +15,7 @@ import "../../../widgets/buttons/pill_buttons.dart";
 import "../../../widgets/layout/column_stack.dart";
 import "../../../widgets/surfaces/row_highlight.dart";
 import "../../../widgets/surfaces/surface_card.dart";
+import "../../../widgets/text/section_header.dart";
 import "../../activity/activity_detail_screen.dart";
 import "../../activity/activity_entry.dart";
 import "../../activity/widgets/activity_card.dart";
@@ -69,7 +70,7 @@ class CardActivitySection extends ConsumerWidget {
               YiviSpace.x16,
               0,
               YiviSpace.x16,
-              6,
+              SectionHeader.defaultBelow,
             ),
             child: Text(
               summary(),
@@ -80,8 +81,8 @@ class CardActivitySection extends ConsumerWidget {
             ),
           )
         else
-          // Nothing under the heading itself: a heading's usual 6.
-          const SizedBox(height: 6),
+          // Nothing under the heading itself: a heading's usual room.
+          const SizedBox(height: SectionHeader.defaultBelow),
         SurfaceCard(
           clipBehavior: Clip.antiAlias,
           child: RowHighlightGroup(

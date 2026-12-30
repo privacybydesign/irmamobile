@@ -46,7 +46,7 @@ enum ActivityKind {
   Color badge(YiviPalette palette) => switch (this) {
     shared => YiviPalette.lightLink,
     received => palette.successInk,
-    signed => const Color(0xFF484747),
+    signed => YiviPalette.lightButtonInk,
     deleted => YiviPalette.lightDanger,
   };
 

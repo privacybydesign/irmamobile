@@ -163,7 +163,7 @@ class HomeScanButton extends StatelessWidget {
   static const double cornerGap = 16;
 
   /// Beside the floating tab bar, as high as the bar.
-  static const double barSize = 62;
+  static const double barSize = HomeTabBar.floatingHeight;
 
   @override
   Widget build(BuildContext context) => PrimaryRoundButton(

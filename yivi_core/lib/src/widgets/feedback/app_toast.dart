@@ -116,9 +116,7 @@ class _Message extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = palette
-        .body(14, weight: FontWeight.w600)
-        .copyWith(height: 20 / 14);
+    final style = palette.paragraphSmallStrong;
     final text = Text(message, textAlign: TextAlign.center, style: style);
     final action = this.action;
     if (action == null) return text;

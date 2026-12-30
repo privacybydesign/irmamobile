@@ -74,7 +74,7 @@ class _NfcOffPainter extends CustomPainter {
       const Offset(44, 52),
       const Offset(176, 172),
       strike
-        ..color = const Color(0xFFBD1919)
+        ..color = YiviPalette.lightDanger
         ..strokeWidth = 10,
     );
   }

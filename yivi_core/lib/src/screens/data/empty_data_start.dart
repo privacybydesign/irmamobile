@@ -116,7 +116,7 @@ class _EmptyDataGuideState extends State<_EmptyDataGuide> {
         const SizedBox(height: 20),
         InsetGroup(
           fullWidth: true,
-          dividerIndent: YiviSpace.x16 + 24 + YiviSpace.x16,
+          dividerIndent: ListRow.side + 24 + ListRow.gap,
           children: [
             row(
               _Answer.screen,
@@ -177,9 +177,8 @@ class _EmptyDataGuideState extends State<_EmptyDataGuide> {
           Text(
             t("body"),
             textAlign: TextAlign.center,
-            style: palette.paragraph.copyWith(
+            style: palette.paragraphLoose.copyWith(
               color: palette.secondaryText,
-              height: 22 / 15,
             ),
           ),
           if (note != null) ...[
@@ -187,9 +186,8 @@ class _EmptyDataGuideState extends State<_EmptyDataGuide> {
             Text(
               note,
               textAlign: TextAlign.center,
-              style: palette.rowSubtitle.copyWith(
+              style: palette.rowSubtitleLoose.copyWith(
                 color: palette.secondaryText,
-                height: 19 / 13,
               ),
             ),
           ],

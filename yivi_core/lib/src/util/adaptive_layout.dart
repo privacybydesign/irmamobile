@@ -115,9 +115,7 @@ bool useHomePanes(BuildContext context) => isWideWindow(context);
 /// picked activity; elsewhere the tint.
 Color pickedRowFill(BuildContext context) {
   final palette = YiviPalette.of(context);
-  return isTabletWindow(context)
-      ? palette.primary.withValues(alpha: palette.isDark ? 0.22 : 0.12)
-      : palette.tint;
+  return isTabletWindow(context) ? palette.pickedFill : palette.tint;
 }
 
 /// The home tabs under a capsule of glass at the top of the window, the

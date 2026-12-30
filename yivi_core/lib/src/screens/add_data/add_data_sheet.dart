@@ -365,7 +365,7 @@ class _AddDataListPageState extends ConsumerState<_AddDataListPage> {
   late bool _inBar = _search.text.isNotEmpty;
 
   /// The gap under the list's field.
-  static const _fieldGap = 12.0;
+  static const _fieldGap = YiviSpace.x12;
 
   @override
   void initState() {
