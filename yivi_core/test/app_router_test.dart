@@ -12,7 +12,6 @@ import "package:yivi_core/src/screens/enrollment/enrollment_screen.dart";
 import "package:yivi_core/src/screens/error/error_screen.dart";
 import "package:yivi_core/src/screens/home/home_screen.dart";
 import "package:yivi_core/src/screens/loading/loading_screen.dart";
-import "package:yivi_core/src/screens/name_changed/name_changed_screen.dart";
 import "package:yivi_core/src/screens/pin/pin_screen.dart";
 import "package:yivi_core/src/screens/required_update/required_update_screen.dart";
 import "package:yivi_core/src/screens/reset_pin/reset_pin_screen.dart";
@@ -46,27 +45,25 @@ void main() {
 
   setUp(() async {
     app = await AppHarness.create();
-    // Each test that wants the notice turns it on.
-    await app.repo.preferences.showNameChangedNotification.set(false);
   });
 
   testWidgets("19. until every input is known nothing redirects", (
     tester,
   ) async {
-    await app.repo.preferences.showNameChangedNotification.set(true);
     await app.pump(tester);
     // The enrollment status alone: the loading screen goes home, and the
-    // notice waits for the version, which follows from the scheme rules.
+    // required update waits for the version, which follows from the scheme
+    // rules.
     app.enrolled();
     await app.run(tester);
 
     expect(app.location, "/home");
-    expect(find.byType(NameChangedScreen), findsNothing);
+    expect(find.byType(RequiredUpdateScreen), findsNothing);
 
-    app.schemes();
+    app.schemes(minimumBuild: 101);
     await app.run(tester);
 
-    expect(app.location, "/name_changed");
+    expect(app.location, "/update_required");
     await app.unmount(tester);
   });
 
@@ -113,7 +110,6 @@ void main() {
   group("21. redirects", () {
     testWidgets("a rooted device goes to the warning before anything "
         "else", (tester) async {
-      await app.repo.preferences.showNameChangedNotification.set(true);
       await app.pump(tester, rooted: true);
       app.unenrolled();
       app.schemes(minimumBuild: 101);
@@ -121,18 +117,6 @@ void main() {
 
       expect(app.location, "/rooted_warning");
       expect(find.byType(RootedWarningScreen), findsOneWidget);
-      await app.unmount(tester);
-    });
-
-    testWidgets("the name change notice", (tester) async {
-      await app.repo.preferences.showNameChangedNotification.set(true);
-      await app.pump(tester);
-      app.enrolled();
-      app.schemes(minimumBuild: 101);
-      await app.run(tester);
-
-      expect(app.location, "/name_changed");
-      expect(find.byType(NameChangedScreen), findsOneWidget);
       await app.unmount(tester);
     });
 

@@ -131,9 +131,6 @@ Nu1bRk5gLEwmR5+V6MSFQWyWBkwacOt8
     // Enable screenshots to make sure screen recordings can be made.
     await _preferences!.screenshotsEnabled.set(true);
 
-    // Always set ShowNameChangedNotification to false when testing
-    await _preferences!.showNameChangedNotification.set(false);
-
     // Ensure enrollment status is set as expected.
     if (!kept && enrollmentStatus == EnrollmentStatus.enrolled) {
       _bridge.dispatch(

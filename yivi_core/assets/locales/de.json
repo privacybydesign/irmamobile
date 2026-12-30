@@ -956,11 +956,6 @@
     "explanation": "Um die Yivi-App weiter zu nutzen, müssen Sie die neueste Version herunterladen.",
     "update_app": "App aktualisieren"
   },
-  "name_changed": {
-    "title": "Erinnern Sie sich an uns?",
-    "header": "IRMA hat einen neuen Namen und ein neues Aussehen: Yivi",
-    "explanation": "Unter der Haube ist alles gleich geblieben, Sie können sich mit Ihrem alten PIN-Code anmelden."
-  },
   "notifications": {
     "card_gone": "Diese Daten sind nicht mehr in deiner App und nicht mehr in Yivi.",
     "title": "Mitteilungen",

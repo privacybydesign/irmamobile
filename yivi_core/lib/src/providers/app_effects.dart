@@ -120,19 +120,3 @@ final idleLockProvider = Provider<IdleLock>((ref) {
   ref.onDispose(idle.dispose);
   return idle;
 });
-
-/// Once unenrolled, the name-changed notice is switched off for good: it is
-/// meant for those who used the app under its old name.
-final nameChangedResetProvider = Provider<void>((ref) {
-  final repo = ref.watch(irmaRepositoryProvider);
-  final prefs = ref.watch(preferencesProvider);
-  if (!prefs.showNameChangedNotification.value) return;
-  StreamSubscription<EnrollmentStatus>? subscription;
-  subscription = repo.getEnrollmentStatus().listen((status) {
-    if (status == EnrollmentStatus.unenrolled) {
-      prefs.showNameChangedNotification.set(false);
-      subscription?.cancel();
-    }
-  });
-  ref.onDispose(() => subscription?.cancel());
-});

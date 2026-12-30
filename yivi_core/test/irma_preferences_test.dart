@@ -73,12 +73,6 @@ void main() {
           "nl",
         ),
         (
-          "show name changed notification",
-          (p) => p.showNameChangedNotification.set(true),
-          "preference.show_name_changed_notification",
-          true,
-        ),
-        (
           "last scheme update, in seconds",
           (p) => p.lastSchemeUpdate.set(
             DateTime.fromMillisecondsSinceEpoch(1700000000000),
@@ -251,11 +245,9 @@ void main() {
     expect(await _raw("preference.notifications"), isNull);
   });
 
-  test("clearAll empties the store but keeps the name notice off", () async {
+  test("clearAll empties the store", () async {
     await prefs.longPin.set(false);
-    await prefs.showNameChangedNotification.set(true);
     await prefs.clearAll();
     expect(await _raw("preference.long_pin"), isNull);
-    expect(await prefs.showNameChangedNotification.stream.first, isFalse);
   });
 }

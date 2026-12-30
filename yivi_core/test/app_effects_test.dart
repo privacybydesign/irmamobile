@@ -1,5 +1,5 @@
 // What the app does by itself, outside any screen: the privacy screen, the
-// scheme update, the idle lock and the name change notice.
+// scheme update and the idle lock.
 import "package:flutter/widgets.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:yivi_core/src/models/delete_keyshare_tokens_event.dart";
@@ -13,7 +13,6 @@ void main() {
 
   setUp(() async {
     app = await AppHarness.create();
-    await app.repo.preferences.showNameChangedNotification.set(false);
     // Recent, so the start does not update the schemes (test 26 sets it).
     await app.repo.preferences.lastSchemeUpdate.set(DateTime.now());
   });
@@ -184,17 +183,5 @@ void main() {
       );
       await app.unmount(tester);
     });
-  });
-
-  testWidgets("28. once unenrolled, the name change notice is off for "
-      "good", (tester) async {
-    await app.repo.preferences.showNameChangedNotification.set(true);
-    await app.pump(tester);
-    app.unenrolled();
-    app.schemes();
-    await app.run(tester);
-
-    expect(app.repo.preferences.showNameChangedNotification.value, isFalse);
-    await app.unmount(tester);
   });
 }

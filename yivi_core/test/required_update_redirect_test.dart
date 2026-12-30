@@ -85,8 +85,6 @@ void main() {
       client: bridge,
       preferences: await freshPreferences(),
     );
-    // Not part of these tests: the redirect to the name change comes first.
-    await repo.preferences.showNameChangedNotification.set(false);
   });
   tearDown(() => repo.close());
 

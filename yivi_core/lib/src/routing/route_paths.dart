@@ -20,7 +20,6 @@ abstract final class RoutePaths {
   static const deviceLockRequired = "/device_lock_required";
   static const appIntegrityBlocked = "/app_integrity_blocked";
   static const rootedWarning = "/rooted_warning";
-  static const nameChanged = "/name_changed";
   static const updateRequired = "/update_required";
   static const error = "/error";
 }

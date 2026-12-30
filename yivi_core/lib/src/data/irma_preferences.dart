@@ -64,12 +64,6 @@ class IrmaPreferences {
        preferredLanguageCode = Pref.of(
          p.getString("preference.preferred_language_code", defaultValue: ""),
        ),
-       showNameChangedNotification = Pref.of(
-         p.getBool(
-           "preference.show_name_changed_notification",
-           defaultValue: true,
-         ),
-       ),
        lastSchemeUpdate = Pref.mapped<int, DateTime>(
          p.getInt("preference.last_schemeupdate", defaultValue: 0),
          decode: fromEpochSeconds,
@@ -205,9 +199,6 @@ class IrmaPreferences {
   /// The language the user picked; empty follows the system language.
   final Pref<String> preferredLanguageCode;
 
-  /// Whether to show the notice that IRMA has changed to Yivi.
-  final Pref<bool> showNameChangedNotification;
-
   /// When the schemes were last updated; stored in seconds.
   final Pref<DateTime> lastSchemeUpdate;
 
@@ -303,11 +294,8 @@ class IrmaPreferences {
     await reviewLastAskEpochMs.set(nowEpochMs);
   }
 
-  /// Resets every preference to its default, except that the name-changed
-  /// notice stays off.
-  Future<void> clearAll() =>
-      StreamingSharedPreferences.instance.then((preferences) async {
-        await preferences.clear();
-        await showNameChangedNotification.set(false);
-      });
+  /// Resets every preference to its default.
+  Future<void> clearAll() => StreamingSharedPreferences.instance.then(
+    (preferences) => preferences.clear(),
+  );
 }

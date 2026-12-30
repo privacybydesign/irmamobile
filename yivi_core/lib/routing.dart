@@ -22,7 +22,6 @@ import "src/screens/error/error_screen.dart";
 import "src/screens/home/home_screen.dart";
 import "src/screens/home/pane_handoffs.dart";
 import "src/screens/loading/loading_screen.dart";
-import "src/screens/name_changed/name_changed_screen.dart";
 import "src/screens/need_help/help_problem.dart";
 import "src/screens/need_help/need_help_screen.dart";
 import "src/screens/required_update/required_update_screen.dart";
@@ -246,18 +245,6 @@ GoRouter _createRouter(Ref ref, ValueListenable<RedirectState> redirectState) {
             );
           },
         ),
-      ),
-      _adaptive(
-        mode: PresentationMode.full,
-        path: RoutePaths.nameChanged,
-        builder: (context, state) {
-          return NameChangedScreen(
-            onContinuePressed: () => ref
-                .read(preferencesProvider)
-                .showNameChangedNotification
-                .set(false),
-          );
-        },
       ),
       _adaptive(
         mode: PresentationMode.full,

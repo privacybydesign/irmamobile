@@ -3,7 +3,6 @@ import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/data/irma_repository.dart";
 import "package:yivi_core/src/screens/error/error_screen.dart";
 import "package:yivi_core/src/screens/error/no_internet_screen.dart";
-import "package:yivi_core/src/screens/name_changed/name_changed_screen.dart";
 import "package:yivi_core/src/widgets/layout/legacy_material_bridge.dart";
 
 import "support/devices.dart";
@@ -42,13 +41,6 @@ void main() {
 
   Rect rectOf(WidgetTester tester, Finder f) => tester.getRect(f.first);
 
-  /// The disc around the name-changed logo, as drawn (scaled on a tablet).
-  Rect logoDisc(WidgetTester tester) => tester.getRect(
-    find
-        .ancestor(of: find.byType(Image), matching: find.byType(DecoratedBox))
-        .first,
-  );
-
   /// Buttons under the text, at most 360 wide together, and above the
   /// bottom of the window.
   void expectUnderText(
@@ -80,63 +72,6 @@ void main() {
       expect(secondary.right, lessThan(primary.left));
     }
   }
-
-  group("name changed", () {
-    Widget screen() => NameChangedScreen(onContinuePressed: () {});
-
-    testWidgets("upright phone: the button in the bar at the bottom", (
-      tester,
-    ) async {
-      await pump(tester, iphone16Pro, screen());
-      final button = rectOf(tester, find.byKey(_primary));
-      expect(button.bottom, greaterThan(iphone16Pro.height - 60));
-      expect(button.width, greaterThan(360));
-      expect(logoDisc(tester).width, moreOrLessEquals(140));
-    });
-
-    for (final (name, size, tablet) in [
-      ("phone sideways", iphone16ProSideways, false),
-      ("tablet sideways", ipadAirSideways, true),
-    ]) {
-      testWidgets("$name: logo left, text and the button right", (
-        tester,
-      ) async {
-        await pump(tester, size, screen());
-        final title = rectOf(
-          tester,
-          find.text("IRMA has a new name and a new look: Yivi"),
-        );
-        final disc = logoDisc(tester);
-        expect(disc.right, lessThan(title.left));
-        expect(disc.width, moreOrLessEquals(tablet ? 210 : 140));
-        expectUnderText(tester, size: size, text: title, centred: false);
-        // Not in a bar at the bottom: the scroll's own margin below it.
-        expect(
-          rectOf(tester, find.byKey(_primary)).bottom,
-          lessThanOrEqualTo(size.height - 32),
-        );
-      });
-    }
-
-    testWidgets("tablet upright: one centred column of 440, the button "
-        "under the text", (tester) async {
-      await pump(tester, ipadAir, screen());
-      final title = rectOf(
-        tester,
-        find.text("IRMA has a new name and a new look: Yivi"),
-      );
-      final disc = logoDisc(tester);
-      expect(disc.width, moreOrLessEquals(210));
-      expect(disc.bottom, lessThan(title.top));
-      expect(title.width, lessThanOrEqualTo(440));
-      expect(title.center.dx, moreOrLessEquals(ipadAir.width / 2, epsilon: 1));
-      expectUnderText(tester, size: ipadAir, text: title, centred: true);
-      expect(
-        rectOf(tester, find.byKey(_primary)).bottom,
-        lessThan(ipadAir.height - 200),
-      );
-    });
-  });
 
   group("no internet", () {
     Widget screen() => NoInternetScreen(onTapClose: () {}, onTapRetry: () {});
