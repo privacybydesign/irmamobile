@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - When a document is taken away during the NFC read on Android and the read fails, the app asks to put the phone back on the document. In some cases it showed only a general error, because the reader did not recognise what Android reports as a lost document
 
+### Security
+- When it asks for an SMS code, the app proves to the SMS issuer that the request comes from the real Yivi app on a real device: with hardware key attestation on Android, also in the F-Droid app, and with App Attest on iOS. The issuer uses this to stop scripts from having SMS messages sent. A device that cannot prove it, or not within ten seconds, asks for its code without the proof ([#667](https://github.com/privacybydesign/irmamobile/issues/667))
+
 ## [8.6.1] - 2026-12-23
 ### Changed
 - When setting up the app fails because the phone has no internet, the app says so and asks to turn on Wi-Fi or mobile data. It used to say only that something went wrong. "Try again" goes on with the PIN and e-mail address that were entered, and the question "Why do I need internet?" opens an explanation.
