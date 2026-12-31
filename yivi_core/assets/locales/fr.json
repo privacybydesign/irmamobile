@@ -468,6 +468,10 @@
         "body": "Nous vous enverrons un nouvel e-mail contenant un nouveau code de vérification.",
         "confirm": "Envoyer l'e-mail",
         "cancel": "Annuler"
+      },
+      "expired": {
+        "body": "Ce code de vérification a expiré. Recommencez pour recevoir un nouveau code.",
+        "restart_button": "Recommencer"
       }
     }
   },
