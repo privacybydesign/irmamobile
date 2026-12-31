@@ -72,20 +72,22 @@ set -o pipefail
 #
 #  * 37 is our own compileSdk, 35 and 36 those of the Flutter plugins. Check with
 #    a fresh SDK after adding or upgrading plugins.
-#  * build-tools 35.0.0 is AGP 8.13's own default, next to the 36.1.0 we ask for.
+#  * build-tools 36.0.0 is AGP 9.3's own default and 35.0.0 that of AGP 8.13, next
+#    to the 36.1.0 we ask for.
 #
-# platform-tools comes along as a dependency, so it is not listed.
 # cmdline-tools is pinned to a revision rather than `latest` to avoid the SDK XML
 # skew described above; nothing reads the installed copy either way, since the
 # PATH points at the unzipped cmdline-tools/bin.
 sdkmanager --sdk_root="$ANDROID_HOME" \
   "cmdline-tools;16.0" \
+  "platform-tools" \
   "ndk;$ANDROID_NDK_VERSION" \
   "cmake;3.22.1" \
   "platforms;android-35" \
   "platforms;android-36" \
   "platforms;android-37.0" \
   "build-tools;35.0.0" \
+  "build-tools;36.0.0" \
   "build-tools;36.1.0"
 
 # Ensure that right NDK version is selected.

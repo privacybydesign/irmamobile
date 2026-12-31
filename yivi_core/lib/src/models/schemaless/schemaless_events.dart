@@ -238,6 +238,12 @@ class Credential {
   final bool revocationSupported;
   final String? issueUrl;
 
+  /// Whether the scheme no longer issues this credential type (irmago's
+  /// `deprecated`). It can still be shared, but not obtained again, so irmago
+  /// sends no [issueUrl] for it.
+  @JsonKey(defaultValue: false)
+  final bool deprecated;
+
   Credential({
     required this.credentialId,
     required this.hash,
@@ -252,6 +258,7 @@ class Credential {
     this.image,
     this.issuanceDate,
     this.expiryDate,
+    this.deprecated = false,
   });
 
   factory Credential.fromJson(Map<String, dynamic> json) =>

@@ -306,9 +306,7 @@ class MrzScannerState extends ConsumerState<MrzScanner>
         setState(() => _showGlareHint = showGlareHint);
       }
 
-      final parsed = widget.mrzParser.tryParse(
-        lines == null ? null : correctDocumentNumber(lines),
-      );
+      final parsed = widget.mrzParser.tryParse(lines);
       final result = parsed == null ? null : _confirmation.confirm(parsed);
 
       if (result != null) {
@@ -350,12 +348,15 @@ class _GlareHintBanner extends StatelessWidget {
             child: Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: theme.defaultSpacing,
-                vertical: theme.smallSpacing,
+                vertical: theme.smallSpacing + theme.tinySpacing,
               ),
               child: TranslatedText(
                 "mrz_scanner.glare_hint",
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodyLarge?.copyWith(color: Colors.white),
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: Colors.white,
+                  height: 22 / 16,
+                ),
               ),
             ),
           ),

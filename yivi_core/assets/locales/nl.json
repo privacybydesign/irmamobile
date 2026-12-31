@@ -112,6 +112,7 @@
     "expired": "Verlopen",
     "revoked": "Ingetrokken",
     "not_obtainable": "Deze gegevens zijn niet op te halen. Neem contact op met {issuerName} om deze gegevens te krijgen.",
+    "deprecated": "Deze gegevens worden niet meer uitgegeven, dus je kunt ze niet vernieuwen. Bij Gegevens toevoegen zie je welke gegevens je nu kunt ophalen.",
     "boolean_yes": "Ja",
     "boolean_no": "Nee",
     "driving_licence_categories": {
@@ -127,6 +128,17 @@
       "not_held_count-1": "{count} categorie niet in bezit",
       "not_held_count-2": "{count} categorieën niet in bezit",
       "show_less": "Toon minder"
+    },
+    "age": {
+      "label": "Leeftijd",
+      "over": "Ouder dan {age}",
+      "not_over": "Niet ouder dan {age}",
+      "over_and_not_over": "Ouder dan {over}, niet ouder dan {notOver}",
+      "show_all": "Toon alle leeftijden",
+      "hide_all": "Verberg leeftijden",
+      "over_label": "Ouder dan",
+      "chip_yes": "Ouder dan {age}: ja",
+      "chip_no": "Ouder dan {age}: nee"
     }
   },
   "data": {
@@ -292,51 +304,12 @@
   },
   "enrollment": {
     "introduction": {
-      "step_1": {
-        "title": "Yivi is een app voor jouw digitale identiteit",
-        "explanation": "Jouw officiële naam, geboortedatum, adres, BSN en meer. Veilig opgeslagen in jouw Yivi-app."
-      },
-      "step_2": {
-        "title": "Met Yivi heb je controle over jouw gegevens",
-        "explanation": "Makkelijk, veilig en snel. Jij kiest wat je deelt en met wie."
-      },
-      "step_3": {
-        "title": "Veilig op jouw mobiel",
-        "explanation": "Alleen jij hebt toegang tot de gegevens op jouw mobiel. Niemand kan meekijken, zelfs Yivi niet."
-      }
+      "title": "De meest privacyvriendelijke identity wallet"
     },
     "confirm_pin": {
       "instruction": "Vul je pincode nog een keer in"
     },
-    "email": {
-      "provide": {
-        "title": "E-mailadres toevoegen",
-        "header": "Koppel je e-mailadres aan je Yivi-app",
-        "explanation": "Met je e-mailadres kun je de Yivi-app op afstand blokkeren. Bijvoorbeeld bij verlies of diefstal van je mobiel.",
-        "input": {
-          "label": "E-mailadres",
-          "hint": "Vul in",
-          "invalid": "Incorrect e-mailadres"
-        },
-        "confirm_skip_dialog": {
-          "title": "Weet je het zeker?",
-          "explanation": "Een e-mailadres koppelen is veiliger.",
-          "decline": "Voer e-mailadres in"
-        }
-      },
-      "confirm": {
-        "title": "Bevestig onze e-mail",
-        "header": "Onze e-mail is gestuurd naar:",
-        "explanation": "Het kan even duren voordat onze e-mail verschijnt. Geen e-mail ontvangen? Controleer of hij in je spamfolder zit.",
-        "explanation_extra_markdown": "Je hebt een e-mail ontvangen van **noreply@mail.yivi.app**. Open de link in dat bericht om je e-mailadres aan de Yivi-app te koppelen."
-      }
-    },
     "terms_and_conditions": {
-      "title": "Onze waarden",
-      "explanation": "Met Yivi pak jij de controle over jouw online gegevens. Zo bescherm je jouw online privacy.",
-      "point_1": "Jij bepaalt wat je opslaat, wat je deelt en met wie.",
-      "point_2": "Jouw gegevens staan alleen op je mobiel, wel zo veilig.",
-      "point_3": "Niemand kijkt mee, ook Yivi niet!",
       "accept_markdown": "Ja, ik ga akkoord met de [algemene voorwaarden]({terms_url})",
       "privacy_policy_markdown": "Lees in onze [privacyverklaring]({privacy_url}) hoe Yivi met je gegevens omgaat."
     },
@@ -349,6 +322,15 @@
       "dialog": {
         "title": "Foutmeldingen en app status delen",
         "explanation": "Door de foutmeldingen automatisch naar ons door te sturen kunnen we problemen sneller verhelpen. Ook stuurt de app periodiek een melding of alles nog goed werkt. Natuurlijk doen we dat allemaal zonder toegang te hebben tot je persoonlijke gegevens of transacties."
+      }
+    },
+    "no_internet": {
+      "app_bar": "Geen internet",
+      "title": "Yivi kan geen verbinding maken",
+      "explanation": "Zet wifi of mobiele data aan en probeer het opnieuw. Je hoeft niets opnieuw in te vullen.",
+      "why": {
+        "question": "Waarom heb ik internet nodig?",
+        "answer": "Om de app in te stellen meldt Yivi je app aan bij de server van Yivi. Die server controleert daarna je pincode. Zo kan iemand die je mobiel in handen krijgt, je pincode niet eindeloos raden.\n\nDe gegevens die je in Yivi zet, blijven op je mobiel. De server krijgt ze niet te zien.\n\nStaat je internet aan en lukt het toch niet? Controleer of de datum en tijd van je mobiel kloppen, of probeer het later nog eens."
       }
     },
     "submit": {
@@ -388,6 +370,9 @@
       "organisation": "Het ging mis bij {org}",
       "organisation_unknown": "Het ging mis bij de organisatie",
       "organisation_body": "Je Yivi-app werkt goed. Probeer het later opnieuw.",
+      "unsatisfiable_request": "Je kunt dit verzoek niet afronden",
+      "unsatisfiable_request_body": "{org} vraagt om gegevens die je niet hebt en ook niet kunt ophalen, bijvoorbeeld omdat ze niet meer worden uitgegeven. Neem contact op met {org}.",
+      "unsatisfiable_request_body_no_organisation": "De organisatie vraagt om gegevens die je niet hebt en ook niet kunt ophalen, bijvoorbeeld omdat ze niet meer worden uitgegeven. Neem contact op met de organisatie.",
       "unknown_body": "Probeer het opnieuw. Gaat het weer mis? Dan zoekt Yivi uit of het aan de app ligt of aan {org}.",
       "unknown_body_no_organisation": "Probeer het opnieuw. Gaat het weer mis? Dan zoekt Yivi uit wat er aan de hand is."
     }
@@ -557,6 +542,7 @@
     "logged_out_toast": "Je bent uitgelogd"
   },
   "need_help": {
+    "bar_title": "Hulp",
     "the_organisation": "de organisatie",
     "start": {
       "title": "Waar loop je tegenaan?",
@@ -816,6 +802,10 @@
       "message": "Dit is geen Yivi QR-code",
       "semantic": "Sorry! Dit is geen Yivi QR-code."
     },
+    "camera_error": {
+      "title": "De camera start niet",
+      "message": "Sluit andere apps die de camera gebruiken en open de scanner opnieuw. Werkt het nog steeds niet? Ga naar ‘Hulp nodig?’ op het tabblad Meer."
+    },
     "permission_dialog": {
       "title": "Schakel camera in",
       "content": "Geef Yivi toegang tot je camera. Ga naar instellingen om toestemming te geven.",
@@ -913,11 +903,9 @@
     "step": "Stap",
     "done": "Gereed",
     "next": "Volgende",
-    "previous": "Vorige",
     "cancel": "Annuleren",
     "confirm": "Bevestigen",
     "delete": "Verwijderen",
-    "skip": "Overslaan",
     "continue": "Doorgaan",
     "retry": "Opnieuw proberen",
     "error": "Er is iets misgegaan",
@@ -973,6 +961,44 @@
     "content": "Yivi heeft toegang tot de camera nodig om je document automatisch te scannen. Geef Yivi toestemming om de camera te gebruiken via de systeeminstellingen of voer de benodigde gegevens handmatig in.",
     "open_settings": "Open instellingen"
   },
+  "document_flow": {
+    "start": "Start",
+    "cancel": "Annuleer",
+    "document": {
+      "passport": "paspoort",
+      "id_card": "identiteitskaart",
+      "residence_permit": "verblijfsvergunning",
+      "driving_licence": "rijbewijs"
+    },
+    "nfc": {
+      "waiting_title": "Leg je telefoon op je {document}",
+      "waiting_body_passport": "Je paspoort mag dicht blijven.",
+      "waiting_body_card": "Leg de achterkant van je telefoon tegen de kaart.",
+      "reading_title": "Niet bewegen",
+      "reading_body": "Je {document} wordt gelezen.",
+      "reconnecting_title": "{Document} opnieuw zoeken…",
+      "session_ended_title": "Leg je telefoon opnieuw op je {document}",
+      "session_ended_body": "Je iPhone heeft het lezen onderbroken. Je gaat verder waar je was.",
+      "resume": "Verder lezen",
+      "waiting_nfc_title": "Wachten op NFC…",
+      "waiting_nfc_body": "Je iPhone geeft NFC zo weer vrij. Houd je telefoon op je {document}.",
+      "reposition_tip": "Til je telefoon even van je {document} en leg hem terug. Houd hem dan stil.",
+      "key_rejected_title": "De gegevens passen niet bij de chip",
+      "key_rejected_tip": "Vaak is één teken verkeerd gelezen of ingevuld. Ga terug en scan je {document} opnieuw, of controleer wat je hebt ingevuld.",
+      "done_title": "Je {document} is gelezen",
+      "done_body": "Je kunt je telefoon weer oppakken.",
+      "off_title": "Zet NFC aan",
+      "off_body": "Daarmee leest je telefoon de chip in je {document}.",
+      "open_settings": "Open NFC-instellingen",
+      "waiting_image_alt": "Animatie: leg de achterkant van je telefoon op je dichte paspoort",
+      "reading_label": {
+        "passport": "Paspoort lezen",
+        "id_card": "Identiteitskaart lezen",
+        "residence_permit": "Verblijfsvergunning lezen",
+        "driving_licence": "Rijbewijs lezen"
+      }
+    }
+  },
   "mrz_scanner": {
     "glare_hint": "Reflectie op het document. Kantel het iets."
   },
@@ -1010,40 +1036,22 @@
       }
     },
     "nfc": {
-      "introduction": "Je gaat nu de gegevens uit je rijbewijs lezen.\n\nHoud de achterkant van je telefoon tegen je rijbewijs aan. Druk vervolgens op start om het uitlezen te starten.",
-      "start_scanning": "Start uitlezen",
       "title": "Lees rijbewijs",
-      "nfc_enabled": "NFC ingeschakeld",
-      "nfc_disabled": "NFC uitgeschakeld",
       "reading": "Lezen...",
       "error": "Kon rijbewijs niet lezen.\nProbeer het opnieuw.",
       "nfc_not_supported": "NFC wordt niet ondersteund op dit apparaat.",
-      "nfc_disabled_explanation": "NFC is uitgeschakeld. Schakel NFC in via de systeeminstellingen en probeer het opnieuw.",
-      "nfc_interrupted": "Lezen onderbroken. Probeer opnieuw, houd uw telefoon stil op uw paspoort.",
-      "tip_1": "Beweeg uw telefoon niet. Het lezen duurt meestal slechts 10-20 seconden.",
-      "tip_2": "Houd de achterkant van uw telefoon tegen uw rijbewijs.",
-      "tip_3": "Problemen met lezen? Probeer de hoes van uw telefoon te verwijderen. Dit helpt vaak het NFC-signaal te versterken.",
-      "success": "Succes",
-      "success_explanation": "rijbewijs succesvol uitgelezen.",
+      "nfc_interrupted": "Lezen onderbroken. Probeer opnieuw, houd je telefoon stil op je rijbewijs.",
       "idle": "Klaar om rijbewijs te lezen",
       "cancelling": "Bezig met annuleren...",
-      "hold_near_photo_page": "Houd uw telefoon bij het rijbewijs",
       "cancelled": "Geannuleerd",
-      "connecting": "Verbinden met rijbewijs...",
       "finished": "Voltooid",
-      "reading_card_security": "De toegang van de NFC-chip wordt bepaald...",
-      "authenticating": "Authenticatie met rijbewijs...",
-      "reading_passport_data": "Rijbewijsgegevens lezen...",
-      "performing_security_verification": "Bezig met veiligheidsverificatie...",
       "completed_successfully": "Rijbewijs succesvol uitgelezen.",
       "error_generic": "Er is een fout opgetreden bij het lezen van het rijbewijs.",
       "failed_initiate_session": "Kan sessie met rijbewijs niet starten. Controleer de ingevoerde gegevens.",
-      "timeout_waiting_for_tag": "Time-out tijdens het wachten op rijbewijstag",
-      "tag_lost_try_again": "Tag is verloren. Probeer het opnieuw.",
-      "cancelled_by_user": "U heeft het scannen geannuleerd.",
+      "cancelled_by_user": "Je hebt het scannen geannuleerd.",
       "cancel_dialog": {
         "title": "Rijbewijs uitlezen annuleren?",
-        "explanation": "Weet u zeker dat u het uitlezen van uw rijbewijs wilt annuleren?",
+        "explanation": "Weet je zeker dat je het uitlezen van je rijbewijs wilt annuleren?",
         "confirm": "Ja",
         "decline": "Nee"
       }
@@ -1072,40 +1080,22 @@
       }
     },
     "nfc": {
-      "introduction": "Je gaat nu de gegevens uit je identiteitskaart lezen.\n\nHoud de achterkant van je telefoon tegen je identiteitskaart aan. Druk vervolgens op start om het uitlezen te starten.",
-      "start_scanning": "Start uitlezen",
-      "title": "Identiteitskaart lezen",
-      "nfc_enabled": "NFC ingeschakeld",
-      "nfc_disabled": "NFC uitgeschakeld",
+      "title": "Lees identiteitskaart",
       "reading": "Lezen...",
       "error": "Kon identiteitskaart niet lezen.\nProbeer het opnieuw.",
       "nfc_not_supported": "NFC wordt niet ondersteund op dit apparaat.",
-      "nfc_disabled_explanation": "NFC is uitgeschakeld. Schakel NFC in via de systeeminstellingen en probeer het opnieuw.",
-      "nfc_interrupted": "Lezen onderbroken. Probeer opnieuw, houd uw telefoon stil op uw identiteitskaart.",
-      "tip_1": "Beweeg uw telefoon niet. Het lezen duurt meestal slechts 10-20 seconden.",
-      "tip_2": "Houd de achterkant van uw telefoon tegen uw identiteitskaart.",
-      "tip_3": "Problemen met lezen? Probeer de hoes van uw telefoon te verwijderen. Dit helpt vaak het NFC-signaal te versterken.",
-      "success": "Succes",
-      "success_explanation": "Identiteitskaart succesvol uitgelezen.",
+      "nfc_interrupted": "Lezen onderbroken. Probeer opnieuw, houd je telefoon stil op je identiteitskaart.",
       "idle": "Klaar om identiteitskaart te lezen",
       "cancelling": "Bezig met annuleren...",
-      "hold_near_photo_page": "Houd uw telefoon bij de identiteitskaart",
       "cancelled": "Geannuleerd",
-      "connecting": "Verbinden met identiteitskaart...",
       "finished": "Voltooid",
-      "reading_card_security": "De toegang van de NFC-chip wordt bepaald...",
-      "authenticating": "Authenticatie met identiteitskaart...",
-      "reading_passport_data": "Persoonsgegevens lezen...",
-      "performing_security_verification": "Bezig met veiligheidsverificatie...",
       "completed_successfully": "Identiteitskaart succesvol uitgelezen.",
       "error_generic": "Er is een fout opgetreden bij het lezen van de identiteitskaart.",
       "failed_initiate_session": "Kan sessie met identiteitskaart niet starten. Controleer de ingevoerde gegevens.",
-      "timeout_waiting_for_tag": "Time-out tijdens het wachten op tag",
-      "tag_lost_try_again": "Tag is verloren. Probeer het opnieuw.",
-      "cancelled_by_user": "U heeft het scannen geannuleerd.",
+      "cancelled_by_user": "Je hebt het scannen geannuleerd.",
       "cancel_dialog": {
         "title": "Uitlezen identiteitskaart annuleren?",
-        "explanation": "Weet u zeker dat u het uitlezen van uw identiteitskaart wilt annuleren?",
+        "explanation": "Weet je zeker dat je het uitlezen van je identiteitskaart wilt annuleren?",
         "confirm": "Ja",
         "decline": "Nee"
       },
@@ -1136,40 +1126,22 @@
       }
     },
     "nfc": {
-      "introduction": "Je gaat nu de gegevens uit je verblijfsvergunning lezen.\n\nHoud de achterkant van je telefoon tegen je verblijfsvergunning aan. Druk vervolgens op start om het uitlezen te starten.",
-      "start_scanning": "Start uitlezen",
-      "title": "Verblijfsvergunning lezen",
-      "nfc_enabled": "NFC ingeschakeld",
-      "nfc_disabled": "NFC uitgeschakeld",
+      "title": "Lees verblijfsvergunning",
       "reading": "Lezen...",
       "error": "Kon verblijfsvergunning niet lezen.\nProbeer het opnieuw.",
       "nfc_not_supported": "NFC wordt niet ondersteund op dit apparaat.",
-      "nfc_disabled_explanation": "NFC is uitgeschakeld. Schakel NFC in via de systeeminstellingen en probeer het opnieuw.",
-      "nfc_interrupted": "Lezen onderbroken. Probeer opnieuw, houd uw telefoon stil op uw verblijfsvergunning.",
-      "tip_1": "Beweeg uw telefoon niet. Het lezen duurt meestal slechts 10-20 seconden.",
-      "tip_2": "Houd de achterkant van uw telefoon tegen uw verblijfsvergunning.",
-      "tip_3": "Problemen met lezen? Probeer de hoes van uw telefoon te verwijderen. Dit helpt vaak het NFC-signaal te versterken.",
-      "success": "Succes",
-      "success_explanation": "Verblijfsvergunning succesvol uitgelezen.",
+      "nfc_interrupted": "Lezen onderbroken. Probeer opnieuw, houd je telefoon stil op je verblijfsvergunning.",
       "idle": "Klaar om verblijfsvergunning te lezen",
       "cancelling": "Bezig met annuleren...",
-      "hold_near_photo_page": "Houd uw telefoon bij de verblijfsvergunning",
       "cancelled": "Geannuleerd",
-      "connecting": "Verbinden met verblijfsvergunning...",
       "finished": "Voltooid",
-      "reading_card_security": "De toegang van de NFC-chip wordt bepaald...",
-      "authenticating": "Authenticatie met verblijfsvergunning...",
-      "reading_passport_data": "Persoonsgegevens lezen...",
-      "performing_security_verification": "Bezig met veiligheidsverificatie...",
       "completed_successfully": "Verblijfsvergunning succesvol uitgelezen.",
       "error_generic": "Er is een fout opgetreden bij het lezen van de verblijfsvergunning.",
       "failed_initiate_session": "Kan sessie met verblijfsvergunning niet starten. Controleer de ingevoerde gegevens.",
-      "timeout_waiting_for_tag": "Time-out tijdens het wachten op tag",
-      "tag_lost_try_again": "Tag is verloren. Probeer het opnieuw.",
-      "cancelled_by_user": "U heeft het scannen geannuleerd.",
+      "cancelled_by_user": "Je hebt het scannen geannuleerd.",
       "cancel_dialog": {
         "title": "Uitlezen verblijfsvergunning annuleren?",
-        "explanation": "Weet u zeker dat u het uitlezen van uw verblijfsvergunning wilt annuleren?",
+        "explanation": "Weet je zeker dat je het uitlezen van je verblijfsvergunning wilt annuleren?",
         "confirm": "Ja",
         "decline": "Nee"
       },
@@ -1200,40 +1172,22 @@
       }
     },
     "nfc": {
-      "introduction": "Je gaat nu de gegevens uit je paspoort lezen.\n\nHoud de achterkant van je telefoon tegen je passpoort aan. Druk vervolgens op start om het uitlezen te starten.",
-      "start_scanning": "Start uitlezen",
       "title": "Lees paspoort",
-      "nfc_enabled": "NFC ingeschakeld",
-      "nfc_disabled": "NFC uitgeschakeld",
       "reading": "Lezen...",
       "error": "Kon paspoort niet lezen.\nProbeer het opnieuw.",
       "nfc_not_supported": "NFC wordt niet ondersteund op dit apparaat.",
-      "nfc_disabled_explanation": "NFC is uitgeschakeld. Schakel NFC in via de systeeminstellingen en probeer het opnieuw.",
-      "nfc_interrupted": "Lezen onderbroken. Probeer opnieuw, houd uw telefoon stil op uw paspoort.",
-      "tip_1": "Beweeg uw telefoon niet. Het lezen duurt meestal slechts 10-20 seconden.",
-      "tip_2": "Houd de achterkant van uw telefoon tegen uw paspoort.",
-      "tip_3": "Problemen met lezen? Probeer de hoes van uw telefoon te verwijderen. Dit helpt vaak het NFC-signaal te versterken.",
-      "success": "Succes",
-      "success_explanation": "Paspoort succesvol uitgelezen.",
+      "nfc_interrupted": "Lezen onderbroken. Probeer opnieuw, houd je telefoon stil op je paspoort.",
       "idle": "Klaar om paspoort te lezen",
       "cancelling": "Bezig met annuleren...",
-      "hold_near_photo_page": "Houd uw telefoon bij het paspoort",
       "cancelled": "Geannuleerd",
-      "connecting": "Verbinden met paspoort...",
       "finished": "Voltooid",
-      "reading_card_security": "De toegang van de NFC-chip wordt bepaald...",
-      "authenticating": "Authenticatie met paspoort...",
-      "reading_passport_data": "Paspoortgegevens lezen...",
-      "performing_security_verification": "Bezig met veiligheidsverificatie...",
       "completed_successfully": "Paspoort succesvol uitgelezen.",
       "error_generic": "Er is een fout opgetreden bij het lezen van het paspoort.",
       "failed_initiate_session": "Kan sessie met paspoort niet starten. Controleer de ingevoerde gegevens.",
-      "timeout_waiting_for_tag": "Time-out tijdens het wachten op paspoorttag",
-      "tag_lost_try_again": "Tag is verloren. Probeer het opnieuw.",
-      "cancelled_by_user": "U heeft het scannen geannuleerd.",
+      "cancelled_by_user": "Je hebt het scannen geannuleerd.",
       "cancel_dialog": {
         "title": "Paspoortlezen annuleren?",
-        "explanation": "Weet u zeker dat u het paspoortlezen wilt annuleren?",
+        "explanation": "Weet je zeker dat je het paspoortlezen wilt annuleren?",
         "confirm": "Ja",
         "decline": "Nee"
       }

@@ -227,6 +227,7 @@ YiviCredentialCard _card({
   int? expiryDateUnix,
   Map<CredentialFormat, int?> batchCounts = const {},
   String? issueUrl,
+  bool deprecated = false,
   bool hideFooter = true,
 }) {
   return YiviCredentialCard(
@@ -239,6 +240,7 @@ YiviCredentialCard _card({
       batchInstanceCountsRemaining: batchCounts,
       credentialId: "irma-demo.MijnOverheid.root",
       issueUrl: issueUrl,
+      deprecated: deprecated,
     ),
     compact: false,
     style: style,
@@ -714,6 +716,22 @@ Widget previewFooterReobtainButton() => _card(
   // Adding a non-empty issueUrl flips `showReobtain` on once the credential
   // is expiring/expired/revoked.
   issueUrl: "https://example.invalid/reobtain",
+  hideFooter: false,
+);
+
+@Preview(
+  group: "Footer",
+  name: "Expired, no longer issued",
+  wrapper: yiviCardPreviewWrapper,
+  size: yiviCardPreviewSize,
+)
+Widget previewFooterExpiredDeprecated() => _card(
+  attributes: _footerAttrs(),
+  expiryDateUnix: _unixDaysFromNow(-30),
+  batchCounts: const {CredentialFormat.idemix: 42},
+  // irmago sends no issue URL for a type the scheme no longer issues; the
+  // card explains why it cannot be renewed.
+  deprecated: true,
   hideFooter: false,
 );
 

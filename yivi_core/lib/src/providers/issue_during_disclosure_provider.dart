@@ -188,6 +188,9 @@ class IssueDuringDisclosureNotifier
   ) {
     for (var i = 0; i < steps.length; i++) {
       final options = steps[i].options;
+      // Nothing to obtain, so it stays open. The session screen shows that
+      // the request cannot be completed instead of this step.
+      if (options.isEmpty) return i;
       final selectedIndex = i < selections.length ? selections[i] : 0;
       final safeIndex = (selectedIndex >= 0 && selectedIndex < options.length)
           ? selectedIndex

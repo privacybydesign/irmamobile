@@ -4,6 +4,7 @@ import "dart:math";
 
 import "package:collection/collection.dart";
 import "package:cupertino_ui/cupertino_ui.dart";
+import "package:flutter_i18n/flutter_i18n.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_riverpod/misc.dart";
 import "package:flutter_test/flutter_test.dart";
@@ -340,6 +341,24 @@ Future<void> issueCredentials(
     find.byType(YiviCredentialCardAttributeList),
   ).map((t) => t.data!).toList();
 
+  // A card folds its `overNN` attributes into one Age row, so those are checked
+  // as that row and left out of the label/value pairs below.
+  final ages = ageAttributes(attributes);
+  if (ages.isNotEmpty) {
+    final context = tester.element(issuancePageFinder);
+    String t(String key, [Map<String, String>? params]) =>
+        FlutterI18n.translate(context, key, translationParams: params);
+    final ageLabel = attributeTexts.indexOf(t("credential.age.label"));
+    expect(ageLabel, isNot(-1), reason: "the card has no Age row");
+    expect(attributeTexts[ageLabel + 1], expectedAgeSummary(ages, t));
+    attributeTexts.removeRange(ageLabel, ageLabel + 2);
+    attributeTexts.removeWhere(
+      (text) =>
+          text == t("credential.age.show_all") ||
+          text == t("credential.age.hide_all"),
+    );
+  }
+
   // Build a map of displayed attribute name -> value pairs.
   final displayedAttributes = <String, String>{};
   for (var i = 0; i < attributeTexts.length; i += 2) {
@@ -350,6 +369,7 @@ Future<void> issueCredentials(
   final expectedAttributes = <String, String>{};
   for (final entry in attributes.entries) {
     if (attributesInGroups.contains(entry.key)) continue;
+    if (ages.containsKey(entry.key)) continue;
     final attrName = irmaBinding
         .repository
         .irmaConfiguration
@@ -381,6 +401,43 @@ Future<void> issueCredentials(
   await tester.tapAndSettle(buttonFinder);
 
   await tester.waitUntilDisappeared(issuancePageFinder);
+}
+
+/// The `overNN` attributes among [attributes] that a credential card folds into
+/// its Age row, with whether the holder is over that age. Like the card, only a
+/// yes/no or true/false value folds; others ("Ja") keep their own row.
+Map<String, (int, bool)> ageAttributes(Map<String, String> attributes) {
+  final ages = <String, (int, bool)>{};
+  for (final entry in attributes.entries) {
+    final age = RegExp(r"\.over(\d+)$").firstMatch(entry.key)?.group(1);
+    final over = switch (entry.value.toLowerCase()) {
+      "yes" || "true" => true,
+      "no" || "false" => false,
+      _ => null,
+    };
+    if (age != null && over != null) ages[entry.key] = (int.parse(age), over);
+  }
+  return ages;
+}
+
+/// The text of the Age row for [ages]: the highest age the holder is over and
+/// the lowest they are not, as the card words it.
+String expectedAgeSummary(
+  Map<String, (int, bool)> ages,
+  String Function(String key, [Map<String, String>? params]) t,
+) {
+  final sorted = ages.values.toList()..sort((a, b) => a.$1.compareTo(b.$1));
+  final over = sorted.where((a) => a.$2).map((a) => a.$1).lastOrNull;
+  final notOver = sorted.where((a) => !a.$2).map((a) => a.$1).firstOrNull;
+  return switch ((over, notOver)) {
+    (final over?, final notOver?) => t("credential.age.over_and_not_over", {
+      "over": "$over",
+      "notOver": "$notOver",
+    }),
+    (final over?, null) => t("credential.age.over", {"age": "$over"}),
+    (null, final notOver?) => t("credential.age.not_over", {"age": "$notOver"}),
+    (null, null) => "",
+  };
 }
 
 /// Generates a revocation key that can be used for issueCredentials.

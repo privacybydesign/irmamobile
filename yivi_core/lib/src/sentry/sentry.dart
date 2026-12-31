@@ -30,6 +30,13 @@ bool mayLeaveDevice() =>
 void setReportErrorsForTesting(bool value) =>
     _reportErrorsPreferenceValue = value;
 
+/// Makes [options] drop whatever [mayLeaveDevice] does not allow. Feedback
+/// passes beforeSend too, as long as no beforeSendFeedback is set.
+@visibleForTesting
+void keepOnDeviceWithoutPermission(SentryOptions options) {
+  options.beforeSend = (event, hint) => mayLeaveDevice() ? event : null;
+}
+
 Future<void> _startSentry({required bool reportErrors}) async {
   await SentryFlutter.init((options) async {
     // Build number is automatically set by Sentry via the 'dist' tag.
@@ -50,7 +57,7 @@ Future<void> _startSentry({required bool reportErrors}) async {
 
     // No IP address, user or device identifiers beyond what a crash report needs.
     options.sendDefaultPii = false;
-    options.beforeSend = (event, hint) => mayLeaveDevice() ? event : null;
+    keepOnDeviceWithoutPermission(options);
 
     // As noted in the docs of enableNativeCrashHandling, platform checking does not work on iOS when
     // native crash handling is disabled. Therefore, we add a fallback implementation.
@@ -128,16 +135,22 @@ Future<void> sendUserInitiated(
   }
 }
 
-/// Reports a message to Sentry at the info log level if the user gave permission
+/// What [reportFeedback] sends: an item under User Feedback in Sentry. A plain
+/// message would end up between the errors under Issues, grouped like one.
+@visibleForTesting
+Future<void> sendFeedback(String message) =>
+    Sentry.captureFeedback(SentryFeedback(message: message));
+
+/// Sends what the user wrote to User Feedback in Sentry if the user gave permission
 Future<void> reportFeedback(
   String message, {
   bool userInitiated = false,
 }) async {
   if (dsn != "") {
     if (userInitiated) {
-      await sendUserInitiated(() => Sentry.captureMessage(message));
+      await sendUserInitiated(() => sendFeedback(message));
     } else if (_reportErrorsPreferenceValue) {
-      Sentry.captureMessage(message);
+      sendFeedback(message);
     }
   }
   if (kDebugMode) {

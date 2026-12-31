@@ -108,6 +108,12 @@ class _YiviBottomSheetState extends State<_YiviBottomSheet> {
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 controller: _controller,
+                // The sheet runs to the bottom edge of the screen, where the
+                // phone draws its navigation buttons. The content ends above
+                // them.
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.paddingOf(context).bottom,
+                ),
                 child: widget.child,
               ),
             ),

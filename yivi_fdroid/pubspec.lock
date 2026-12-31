@@ -209,14 +209,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.70"
-  email_validator:
-    dependency: transitive
-    description:
-      name: email_validator
-      sha256: b19aa5d92fdd76fbc65112060c94d45ba855105a28bb6e462de7ff03b12fa1fb
-      url: "https://pub.dev"
-    source: hosted
-    version: "3.0.0"
   equatable:
     dependency: transitive
     description:
@@ -351,11 +343,11 @@ packages:
     dependency: transitive
     description:
       path: "."
-      ref: "v3.7.0"
-      resolved-ref: "6af23fe83a65f9c8dc0ec7995ea0f5cb180e2794"
+      ref: "yivi-3.7.0-2"
+      resolved-ref: "900f41ff53584cc8bd216a6a4a4046cdb8ca6a5e"
       url: "https://github.com/privacybydesign/flutter_nfc_kit.git"
     source: git
-    version: "3.6.1"
+    version: "3.7.0"
   flutter_plugin_android_lifecycle:
     dependency: transitive
     description:
@@ -746,8 +738,8 @@ packages:
     dependency: transitive
     description:
       path: "."
-      ref: "v3.0.0"
-      resolved-ref: "60707b97560fef5015a4e53c0a07354971a01b18"
+      ref: "v4.0.0"
+      resolved-ref: "dd274c592817c54da8c63e3eec3f213216883a23"
       url: "https://github.com/privacybydesign/mrz_parser"
     source: git
     version: "2.0.1"
@@ -1394,8 +1386,8 @@ packages:
     dependency: transitive
     description:
       path: vcmrtd
-      ref: "v5.0.0"
-      resolved-ref: f690c573504a3d80d688b8cda937e6e59878f204
+      ref: "v5.4.1"
+      resolved-ref: "1e7b8344904e93fc10a0a320ace3b7bf204fb77f"
       url: "https://github.com/privacybydesign/vcmrtd.git"
     source: git
     version: "2.0.0"
@@ -1576,4 +1568,4 @@ packages:
     version: "0.0.1"
 sdks:
   dart: ">=3.12.0 <4.0.0"
-  flutter: ">=3.44.0"
+  flutter: ">=3.47.0"

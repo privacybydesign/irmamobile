@@ -112,6 +112,7 @@
     "expired": "Expiré",
     "revoked": "Révoqué",
     "not_obtainable": "Ces données ne peuvent pas être obtenues. Veuillez contacter {issuerName} pour obtenir ces données.",
+    "deprecated": "Ces données ne sont plus émises, vous ne pouvez donc pas les renouveler. Dans Ajouter des données, vous voyez quelles données vous pouvez obtenir maintenant.",
     "boolean_yes": "Oui",
     "boolean_no": "Non",
     "driving_licence_categories": {
@@ -127,6 +128,17 @@
       "not_held_count-1": "{count} catégorie non détenue",
       "not_held_count-2": "{count} catégories non détenues",
       "show_less": "Afficher moins"
+    },
+    "age": {
+      "label": "Âge",
+      "over": "Plus de {age} ans",
+      "not_over": "Pas plus de {age} ans",
+      "over_and_not_over": "Plus de {over} ans, pas plus de {notOver} ans",
+      "show_all": "Afficher tous les âges",
+      "hide_all": "Masquer les âges",
+      "over_label": "Plus de",
+      "chip_yes": "Plus de {age} ans : oui",
+      "chip_no": "Plus de {age} ans : non"
     }
   },
   "data": {
@@ -292,51 +304,12 @@
   },
   "enrollment": {
     "introduction": {
-      "step_1": {
-        "title": "Yivi est une appli pour votre identité numérique",
-        "explanation": "Votre nom officiel, votre date de naissance, votre adresse, votre numéro de sécurité sociale et plus encore. En toute sécurité dans votre appli Yivi"
-      },
-      "step_2": {
-        "title": "Avec Yivi, vous gardez le contrôle de vos données",
-        "explanation": "Simple, sûr et rapide. Vous contrôlez ce que vous partagez et avec qui."
-      },
-      "step_3": {
-        "title": "En sécurité sur votre téléphone",
-        "explanation": "Vous seul pouvez accéder aux données de votre téléphone. Personne n'a accès à vos transactions, pas même Yivi."
-      }
+      "title": "Le portefeuille d'identité le plus respectueux de la vie privée"
     },
     "confirm_pin": {
       "instruction": "Saisissez à nouveau votre code PIN"
     },
-    "email": {
-      "provide": {
-        "title": "Ajouter une adresse e-mail",
-        "header": "Associez votre adresse e-mail à votre appli Yivi",
-        "explanation": "Une adresse e-mail vous permet de désactiver votre appli Yivi à distance si votre mobile est perdu ou volé",
-        "input": {
-          "label": "Adresse e-mail",
-          "hint": "Saisissez-la",
-          "invalid": "Adresse e-mail non valide"
-        },
-        "confirm_skip_dialog": {
-          "title": "Êtes-vous sûr ?",
-          "explanation": "Ajouter une adresse e-mail renforce la sécurité",
-          "decline": "Saisir une adresse e-mail"
-        }
-      },
-      "confirm": {
-        "title": "Confirmez votre adresse e-mail",
-        "header": "Notre e-mail a été envoyé à :",
-        "explanation": "L'arrivée de l'e-mail peut prendre quelques minutes. Vous n'avez pas reçu notre e-mail ? Vérifiez votre dossier de courrier indésirable.",
-        "explanation_extra_markdown": "Vous avez reçu un e-mail de **noreply@mail.yivi.app**. Ouvrez le lien de ce message pour associer votre adresse e-mail à votre appli Yivi."
-      }
-    },
     "terms_and_conditions": {
-      "title": "Nos valeurs",
-      "explanation": "Avec Yivi, vous reprenez le contrôle de vos données en ligne et vous protégez votre vie privée en ligne.",
-      "point_1": "Vous décidez des données que vous conservez et de celles que vous partagez.",
-      "point_2": "Vos données restent uniquement sur votre téléphone, en sécurité. Nulle part ailleurs.",
-      "point_3": "Personne ne peut voir vos données ni vos transactions, pas même Yivi !",
       "accept_markdown": "Oui, j'accepte les [conditions générales]({terms_url})",
       "privacy_policy_markdown": "Lisez dans notre [politique de confidentialité]({privacy_url}) comment Yivi traite vos données."
     },
@@ -349,6 +322,15 @@
       "dialog": {
         "title": "Signalement des erreurs et de l'état de l'appli",
         "explanation": "En activant le signalement des erreurs, vous nous aidez à améliorer l'expérience utilisateur. Cette option permet aussi à votre appli de nous envoyer régulièrement un message sur son état. Nous faisons tout cela sans avoir accès à vos informations personnelles ni à vos transactions."
+      }
+    },
+    "no_internet": {
+      "app_bar": "Pas d'internet",
+      "title": "Yivi ne parvient pas à se connecter",
+      "explanation": "Activez le Wi-Fi ou les données mobiles, puis réessayez. Vous n'aurez rien à saisir de nouveau.",
+      "why": {
+        "question": "Pourquoi ai-je besoin d'internet ?",
+        "answer": "Pour configurer l'appli, Yivi l'enregistre auprès du serveur de Yivi. Ce serveur vérifie ensuite votre code PIN. Ainsi, une personne qui met la main sur votre téléphone ne peut pas essayer des codes indéfiniment.\n\nLes données que vous ajoutez à Yivi restent sur votre téléphone. Le serveur ne peut pas les voir.\n\nVotre connexion internet est activée et cela ne fonctionne toujours pas ? Vérifiez que la date et l'heure de votre téléphone sont correctes, ou réessayez plus tard."
       }
     },
     "submit": {
@@ -388,6 +370,9 @@
       "organisation": "Une erreur s'est produite chez {org}",
       "organisation_unknown": "Une erreur s'est produite chez l'organisation",
       "organisation_body": "Votre appli Yivi fonctionne correctement. Veuillez réessayer plus tard.",
+      "unsatisfiable_request": "Vous ne pouvez pas finaliser cette demande",
+      "unsatisfiable_request_body": "{org} demande des données que vous n'avez pas et que vous ne pouvez pas obtenir, par exemple parce qu'elles ne sont plus émises. Veuillez contacter {org}.",
+      "unsatisfiable_request_body_no_organisation": "L'organisation demande des données que vous n'avez pas et que vous ne pouvez pas obtenir, par exemple parce qu'elles ne sont plus émises. Veuillez contacter l'organisation.",
       "unknown_body": "Veuillez réessayer. Ça ne marche toujours pas ? Yivi cherchera si le problème vient de l'appli ou de {org}.",
       "unknown_body_no_organisation": "Veuillez réessayer. Ça ne marche toujours pas ? Yivi cherchera ce qui ne va pas."
     }
@@ -557,6 +542,7 @@
     "logged_out_toast": "Vous avez été déconnecté"
   },
   "need_help": {
+    "bar_title": "Aide",
     "the_organisation": "l'organisation",
     "start": {
       "title": "Quel est votre problème ?",
@@ -816,6 +802,10 @@
       "message": "Ceci n'est pas un code QR Yivi",
       "semantic": "Désolé ! Ceci n'est pas un code QR Yivi."
     },
+    "camera_error": {
+      "title": "L'appareil photo ne démarre pas",
+      "message": "Fermez les autres applis qui utilisent l'appareil photo et rouvrez le scanner. Cela ne fonctionne toujours pas ? Allez dans « Besoin d'aide ? » sous l'onglet Plus."
+    },
     "permission_dialog": {
       "title": "Activer l'appareil photo",
       "content": "Autorisez Yivi à utiliser votre appareil photo. Accédez aux paramètres pour donner l'autorisation.",
@@ -913,11 +903,9 @@
     "step": "Étape",
     "done": "Terminé",
     "next": "Suivant",
-    "previous": "Précédent",
     "cancel": "Annuler",
     "confirm": "Confirmer",
     "delete": "Supprimer",
-    "skip": "Passer",
     "continue": "Continuer",
     "retry": "Réessayer",
     "error": "Une erreur s'est produite",
@@ -973,6 +961,44 @@
     "content": "Yivi a besoin de l'autorisation d'utiliser l'appareil photo pour scanner automatiquement votre document. Autorisez Yivi à utiliser l'appareil photo dans les paramètres du système ou saisissez manuellement les données requises.",
     "open_settings": "Ouvrir les paramètres"
   },
+  "document_flow": {
+    "start": "Commencer",
+    "cancel": "Annuler",
+    "document": {
+      "passport": "passeport",
+      "id_card": "carte d'identité",
+      "residence_permit": "titre de séjour",
+      "driving_licence": "permis de conduire"
+    },
+    "nfc": {
+      "waiting_title": "Posez votre téléphone sur votre {document}",
+      "waiting_body_passport": "Votre passeport peut rester fermé.",
+      "waiting_body_card": "Placez le dos de votre téléphone contre la carte.",
+      "reading_title": "Ne bougez pas",
+      "reading_body": "Lecture de votre {document} en cours.",
+      "reconnecting_title": "{Document} : nouvelle recherche…",
+      "session_ended_title": "Reposez votre téléphone sur votre {document}",
+      "session_ended_body": "Votre iPhone a interrompu la lecture. Vous reprendrez là où vous en étiez.",
+      "resume": "Continuer la lecture",
+      "waiting_nfc_title": "En attente de la NFC…",
+      "waiting_nfc_body": "Votre iPhone va bientôt libérer la NFC. Gardez votre téléphone sur votre {document}.",
+      "reposition_tip": "Soulevez un instant votre téléphone, puis reposez-le sur votre {document} sans le bouger.",
+      "key_rejected_title": "Les données ne correspondent pas à la puce",
+      "key_rejected_tip": "Souvent, un caractère a été mal lu ou mal saisi. Revenez en arrière et scannez de nouveau votre {document}, ou vérifiez votre saisie.",
+      "done_title": "Lecture de votre {document} terminée",
+      "done_body": "Vous pouvez reprendre votre téléphone.",
+      "off_title": "Activez le NFC",
+      "off_body": "Votre téléphone l'utilise pour lire la puce de votre {document}.",
+      "open_settings": "Ouvrir les paramètres NFC",
+      "waiting_image_alt": "Animation : posez le dos de votre téléphone sur votre passeport fermé",
+      "reading_label": {
+        "passport": "Lecture du passeport",
+        "id_card": "Lecture de la carte d'identité",
+        "residence_permit": "Lecture du titre de séjour",
+        "driving_licence": "Lecture du permis de conduire"
+      }
+    }
+  },
   "mrz_scanner": {
     "glare_hint": "Reflet sur le document. Inclinez-le légèrement."
   },
@@ -1010,36 +1036,18 @@
       }
     },
     "nfc": {
-      "introduction": "Vous allez maintenant scanner les données contenues dans votre permis de conduire.\n\nPlacez l'arrière de votre téléphone contre votre permis de conduire. Appuyez sur démarrer pour lancer le scan.",
-      "start_scanning": "Démarrer le scan",
       "title": "Lire le permis de conduire",
-      "nfc_enabled": "NFC activé",
-      "nfc_disabled": "NFC désactivé",
       "reading": "Lecture en cours...",
       "error": "Impossible de lire le permis de conduire. Veuillez réessayer.",
       "nfc_not_supported": "Le NFC n'est pas pris en charge sur cet appareil.",
-      "nfc_disabled_explanation": "Le NFC est désactivé. Veuillez l'activer dans les paramètres du système et réessayer.",
       "nfc_interrupted": "Lecture interrompue. Réessayez en maintenant votre téléphone immobile sur votre permis de conduire.",
-      "tip_1": "Ne bougez pas votre téléphone. La lecture ne prend généralement que 10 à 20 secondes.",
-      "tip_2": "Placez l'arrière de votre téléphone contre votre permis de conduire.",
-      "tip_3": "Des difficultés de lecture ? Essayez de retirer la coque de votre téléphone. Cela améliore souvent le signal NFC.",
-      "success": "Réussi",
-      "success_explanation": "La lecture du permis de conduire s'est terminée avec succès",
       "idle": "Prêt à lire le permis de conduire",
       "cancelling": "Annulation...",
-      "hold_near_photo_page": "Approchez votre téléphone de votre permis de conduire.",
       "cancelled": "Annulé",
-      "connecting": "Connexion au permis de conduire...",
       "finished": "Terminé",
-      "reading_card_security": "Détermination de l'accès à la puce NFC...",
-      "authenticating": "Authentification auprès du permis de conduire...",
-      "reading_passport_data": "Lecture des données du permis de conduire...",
-      "performing_security_verification": "Vérification de sécurité en cours...",
       "completed_successfully": "La lecture du permis de conduire s'est terminée avec succès.",
       "error_generic": "Une erreur s'est produite lors de la lecture du permis de conduire.",
       "failed_initiate_session": "Impossible d'établir la session avec le permis de conduire.",
-      "timeout_waiting_for_tag": "Délai dépassé en attendant le tag du permis de conduire",
-      "tag_lost_try_again": "Le tag a été perdu. Veuillez réessayer.",
       "cancelled_by_user": "Vous avez annulé le scan.",
       "cancel_dialog": {
         "title": "Annuler la lecture du permis de conduire ?",
@@ -1072,36 +1080,18 @@
       }
     },
     "nfc": {
-      "introduction": "Vous allez maintenant scanner les données contenues dans votre carte d'identité.\n\nPlacez l'arrière de votre téléphone contre votre carte d'identité. Appuyez sur démarrer pour lancer le scan.",
-      "start_scanning": "Démarrer le scan",
       "title": "Lire la carte d'identité",
-      "nfc_enabled": "NFC activé",
-      "nfc_disabled": "NFC désactivé",
       "reading": "Lecture en cours...",
       "error": "Impossible de lire la carte d'identité. Veuillez réessayer.",
       "nfc_not_supported": "Le NFC n'est pas pris en charge sur cet appareil.",
-      "nfc_disabled_explanation": "Le NFC est désactivé. Veuillez l'activer dans les paramètres du système et réessayer.",
       "nfc_interrupted": "Lecture interrompue. Réessayez en maintenant votre téléphone immobile sur votre carte d'identité.",
-      "tip_1": "Ne bougez pas votre téléphone. La lecture ne prend généralement que 10 à 20 secondes.",
-      "tip_2": "Placez l'arrière de votre téléphone contre votre carte d'identité.",
-      "tip_3": "Des difficultés de lecture ? Essayez de retirer la coque de votre téléphone. Cela améliore souvent le signal NFC.",
-      "success": "Réussi",
-      "success_explanation": "La lecture de la carte d'identité s'est terminée avec succès",
       "idle": "Prêt à lire la carte d'identité",
       "cancelling": "Annulation...",
-      "hold_near_photo_page": "Approchez votre téléphone de votre carte d'identité.",
       "cancelled": "Annulé",
-      "connecting": "Connexion à la carte d'identité...",
       "finished": "Terminé",
-      "reading_card_security": "Détermination de l'accès à la puce NFC...",
-      "authenticating": "Authentification auprès de la carte d'identité...",
-      "reading_passport_data": "Lecture des données de la carte d'identité...",
-      "performing_security_verification": "Vérification de sécurité en cours...",
       "completed_successfully": "La lecture de la carte d'identité s'est terminée avec succès.",
       "error_generic": "Une erreur s'est produite lors de la lecture de la carte d'identité.",
       "failed_initiate_session": "Impossible d'établir la session avec la carte d'identité.",
-      "timeout_waiting_for_tag": "Délai dépassé en attendant le tag de la carte d'identité",
-      "tag_lost_try_again": "Le tag a été perdu. Veuillez réessayer.",
       "cancelled_by_user": "Vous avez annulé le scan.",
       "cancel_dialog": {
         "title": "Annuler la lecture de la carte d'identité ?",
@@ -1136,36 +1126,18 @@
       }
     },
     "nfc": {
-      "introduction": "Vous allez maintenant scanner les données contenues dans votre titre de séjour.\n\nPlacez l'arrière de votre téléphone contre votre titre de séjour. Appuyez sur démarrer pour lancer le scan.",
-      "start_scanning": "Démarrer le scan",
       "title": "Lire le titre de séjour",
-      "nfc_enabled": "NFC activé",
-      "nfc_disabled": "NFC désactivé",
       "reading": "Lecture en cours...",
       "error": "Impossible de lire le titre de séjour. Veuillez réessayer.",
       "nfc_not_supported": "Le NFC n'est pas pris en charge sur cet appareil.",
-      "nfc_disabled_explanation": "Le NFC est désactivé. Veuillez l'activer dans les paramètres du système et réessayer.",
       "nfc_interrupted": "Lecture interrompue. Réessayez en maintenant votre téléphone immobile sur votre titre de séjour.",
-      "tip_1": "Ne bougez pas votre téléphone. La lecture ne prend généralement que 10 à 20 secondes.",
-      "tip_2": "Placez l'arrière de votre téléphone contre votre titre de séjour.",
-      "tip_3": "Des difficultés de lecture ? Essayez de retirer la coque de votre téléphone. Cela améliore souvent le signal NFC.",
-      "success": "Réussi",
-      "success_explanation": "La lecture du titre de séjour s'est terminée avec succès",
       "idle": "Prêt à lire le titre de séjour",
       "cancelling": "Annulation...",
-      "hold_near_photo_page": "Approchez votre téléphone de votre titre de séjour.",
       "cancelled": "Annulé",
-      "connecting": "Connexion au titre de séjour...",
       "finished": "Terminé",
-      "reading_card_security": "Détermination de l'accès à la puce NFC...",
-      "authenticating": "Authentification auprès du titre de séjour...",
-      "reading_passport_data": "Lecture des données du titre de séjour...",
-      "performing_security_verification": "Vérification de sécurité en cours...",
       "completed_successfully": "La lecture du titre de séjour s'est terminée avec succès.",
       "error_generic": "Une erreur s'est produite lors de la lecture du titre de séjour.",
       "failed_initiate_session": "Impossible d'établir la session avec le titre de séjour.",
-      "timeout_waiting_for_tag": "Délai dépassé en attendant le tag du titre de séjour",
-      "tag_lost_try_again": "Le tag a été perdu. Veuillez réessayer.",
       "cancelled_by_user": "Vous avez annulé le scan.",
       "cancel_dialog": {
         "title": "Annuler la lecture du titre de séjour ?",
@@ -1200,36 +1172,18 @@
       }
     },
     "nfc": {
-      "introduction": "Vous allez maintenant scanner les données contenues dans votre passeport.\n\nPlacez l'arrière de votre téléphone contre votre passeport. Appuyez sur démarrer pour lancer le scan.",
-      "start_scanning": "Démarrer le scan",
       "title": "Lire le passeport",
-      "nfc_enabled": "NFC activé",
-      "nfc_disabled": "NFC désactivé",
       "reading": "Lecture en cours...",
       "error": "Impossible de lire le passeport. Veuillez réessayer.",
       "nfc_not_supported": "Le NFC n'est pas pris en charge sur cet appareil.",
-      "nfc_disabled_explanation": "Le NFC est désactivé. Veuillez l'activer dans les paramètres du système et réessayer.",
       "nfc_interrupted": "Lecture interrompue. Réessayez en maintenant votre téléphone immobile sur votre passeport.",
-      "tip_1": "Ne bougez pas votre téléphone. La lecture ne prend généralement que 10 à 20 secondes.",
-      "tip_2": "Placez l'arrière de votre téléphone contre votre passeport.",
-      "tip_3": "Des difficultés de lecture ? Essayez de retirer la coque de votre téléphone. Cela améliore souvent le signal NFC.",
-      "success": "Réussi",
-      "success_explanation": "La lecture du passeport s'est terminée avec succès",
       "idle": "Prêt à lire le passeport",
       "cancelling": "Annulation...",
-      "hold_near_photo_page": "Approchez votre téléphone de votre passeport.",
       "cancelled": "Annulé",
-      "connecting": "Connexion au passeport...",
       "finished": "Terminé",
-      "reading_card_security": "Détermination de l'accès à la puce NFC...",
-      "authenticating": "Authentification auprès du passeport...",
-      "reading_passport_data": "Lecture des données du passeport...",
-      "performing_security_verification": "Vérification de sécurité en cours...",
       "completed_successfully": "La lecture du passeport s'est terminée avec succès.",
       "error_generic": "Une erreur s'est produite lors de la lecture du passeport.",
       "failed_initiate_session": "Impossible d'établir la session avec le passeport.",
-      "timeout_waiting_for_tag": "Délai dépassé en attendant le tag du passeport",
-      "tag_lost_try_again": "Le tag a été perdu. Veuillez réessayer.",
       "cancelled_by_user": "Vous avez annulé le scan.",
       "cancel_dialog": {
         "title": "Annuler la lecture du passeport ?",

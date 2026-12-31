@@ -1,6 +1,7 @@
 import "package:flutter_test/flutter_test.dart";
 import "package:integration_test/integration_test.dart";
 import "package:material_ui/material_ui.dart";
+import "package:yivi_core/src/models/handle_url_event.dart";
 import "package:yivi_core/src/models/session.dart";
 import "package:yivi_core/src/screens/add_data/schemaless_add_data_details_screen.dart";
 import "package:yivi_core/src/screens/home/home_screen.dart";
@@ -195,17 +196,71 @@ void main() {
         _correctPin,
       );
 
-      // expect issuance screen to pop up
-      await tester.pumpUntilFound(find.text("Add data"));
+      await _finishIssuance(tester);
+    });
+
+    testWidgets("e-mail link goes on in the open flow", (tester) async {
+      final api = FakeEmailIssuerApi();
+      await _goToVerifyCodeScreen(tester, irmaBinding, api: api);
+
+      irmaBinding.repository.dispatch(HandleURLEvent(url: _emailLink));
+
+      await _finishIssuance(tester);
+      expect(api.enteredEmail, "test@example.com");
+      expect(api.enteredCode, _correctPin);
+    });
+
+    testWidgets("e-mail link goes on after a restart, behind the PIN", (
+      tester,
+    ) async {
+      final api = FakeEmailIssuerApi();
+      final repo = irmaBinding.repository;
+      await repo.preferences.setEmailRequest(
+        email: "test@example.com",
+        issuerUrl: "https://email-issuer.staging.yivi.app",
+      );
+      await pumpYiviApp(
+        tester,
+        repo,
+        providerOverrides: [emailIssuerApiProvider.overrideWithValue(api)],
+      );
+
+      repo.dispatch(HandleURLEvent(url: _emailLink));
       await tester.pumpAndSettle();
-      await tester.tapAndSettle(find.byKey(const Key("bottom_bar_primary")));
+      expect(api.enteredCode, isEmpty);
 
-      await tester.tapAndSettle(find.text("OK"));
+      await unlock(tester);
 
-      // expect to go to home screen after issuing the credential
-      await tester.waitFor(find.byType(HomeScreen));
+      await _finishIssuance(tester);
+      expect(api.numEmailsSent, 0);
+      expect(api.enteredCode, _correctPin);
+      expect(repo.preferences.emailRequest, isNull);
+    });
+
+    testWidgets("e-mail link without a known address asks for it", (
+      tester,
+    ) async {
+      final api = FakeEmailIssuerApi();
+      await pumpAndUnlockApp(
+        tester,
+        irmaBinding.repository,
+        providerOverrides: [emailIssuerApiProvider.overrideWithValue(api)],
+      );
+
+      irmaBinding.repository.dispatch(HandleURLEvent(url: _emailLink));
+
+      await tester.pumpUntilFound(find.byKey(const Key("email_input_field")));
+      expect(api.enteredCode, isEmpty);
     });
   });
+}
+
+Future<void> _finishIssuance(WidgetTester tester) async {
+  await tester.pumpUntilFound(find.text("Add data"));
+  await tester.pumpAndSettle();
+  await tester.tapAndSettle(find.byKey(const Key("bottom_bar_primary")));
+  await tester.tapAndSettle(find.text("OK"));
+  await tester.waitFor(find.byType(HomeScreen));
 }
 
 Future<void> _goToEnterEmailScreen(
@@ -241,12 +296,16 @@ Future<void> _goToVerifyCodeScreen(
   await tester.tapAndSettle(find.text("Add email address"));
   await tester.tap(find.byKey(const Key("bottom_bar_primary")));
   await tester.pumpUntilFound(find.text("Verify email address"));
+  // Until the transition is done, the previous screen has a cancel button too.
+  await tester.pumpUntil(() => !tester.any(find.byType(EmailIssuanceScreen)));
 }
 
 // ===========================================================================
 
 const _correctPin = "123456";
 const _incorrectPin = "654321";
+const _emailLink =
+    "https://open.staging.yivi.app/-/email#code=$_correctPin&credential=pbdf-staging.sidn-pbdf.email";
 
 class FakeEmailIssuerApi implements EmailIssuerApi {
   String enteredEmail = "";

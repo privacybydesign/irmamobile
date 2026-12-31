@@ -72,6 +72,9 @@ class DisclosureDisconStepper extends StatelessWidget {
     final result = <_VirtualStep>[];
     for (var i = 0; i < steps.length; i++) {
       final step = steps[i];
+      // Nothing to show. The session screen shows that the request cannot be
+      // completed instead of a plan like this.
+      if (step.options.isEmpty) continue;
       final isCurrent = i == currentStepIndex;
       if (step.options.length > 1 && isCurrent) {
         // Multi-option step that is current: render the choice.

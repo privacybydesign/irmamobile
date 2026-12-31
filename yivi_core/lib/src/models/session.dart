@@ -4,6 +4,7 @@ import "package:json_annotation/json_annotation.dart";
 
 import "../data/irma_repository.dart";
 import "digital_credentials.dart";
+import "email_code_pointer.dart";
 import "protocol.dart";
 import "translated_value.dart";
 
@@ -51,6 +52,8 @@ abstract class Pointer {
       } else if (parsed.path == "/-/openid-credential-offer" ||
           parsed.path == "/-/openid-credential-offer/") {
         content = "openid-credential-offer://?${parsed.query}";
+      } else if (parsed.path == "/-/email" || parsed.path == "/-/email/") {
+        return EmailCodePointer.fromUri(parsed);
       }
     }
 
@@ -374,7 +377,13 @@ class SessionError {
 
   final RemoteError? remoteError;
 
-  bool get reportable => !["https", "notSupported"].contains(errorType);
+  /// Set by the app, not irmago: the request asks for credentials the user
+  /// neither holds nor can obtain, for instance because they are no longer
+  /// issued. Only the organisation can fix that.
+  static const unsatisfiableRequest = "unsatisfiableRequest";
+
+  bool get reportable =>
+      !["https", "notSupported", unsatisfiableRequest].contains(errorType);
 
   factory SessionError.fromJson(Map<String, dynamic> json) {
     // Handle both snake_case (from bridge sessionError wrapper) and
