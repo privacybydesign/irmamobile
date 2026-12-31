@@ -2,7 +2,7 @@ name: yivi
 description: "Yivi App"
 
 # A build number cannot be reused once a build is in use on Android.
-version: 8.1.0+4194513
+version: 8.6.1+4194532
 
 publish_to: none
 
@@ -17,13 +17,27 @@ dependencies:
   sentry_flutter: ^9.4.0
   yivi_core:
     path: ../yivi_core
-  google_mlkit_text_recognition: ^0.15.0
-  google_mlkit_commons: ^0.11.0
+  google_mlkit_text_recognition: ^0.17.1
+  google_mlkit_commons: ^0.13.0
   mobile_scanner: ^7.2.0
   camera: ^0.12.0+1
   smart_auth: ^3.2.0
-  pinput: ^6.0.1
+  pinput: ^6.0.2
+  in_app_review: ^2.0.10
 
+  # Regula Face SDK for the client-side liveness session (face verification).
+  # The MIT-licensed Dart plugin plus the Regula native core; kept out of
+  # yivi_core so the FOSS yivi_fdroid build does not depend on it. The concrete
+  # RegulaFaceService implementation lives in lib/regula_face_service.dart and
+  # is injected via runYiviApp(regulaFaceService: ...).
+  flutter_face_api: ^8.4.1655
+  flutter_face_core_basic: ^8.4.761
+
+  flutter_i18n: any
+  flutter_svg: any
+  google_fonts: any
+  flutter_riverpod: any
+  material_ui: any
 dev_dependencies:
   integration_test:
     sdk: flutter
@@ -31,20 +45,20 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
 
+  # Only the integration tests reach for Cupertino widgets directly.
+  cupertino_ui: any
+
   # Used only by `lib/credential_card_previews.dart` to pre-load Alexandria /
   # Open Sans for widget previews. Loaded at runtime from Google's CDN so the
   # previews don't depend on bundled-font asset resolution, which is flaky
   # under `flutter widget-preview`.
-  google_fonts: ^8.1.0
-
-  # the following packages are required by the integration tests
   vcmrtd:
     git:
       url: https://github.com/privacybydesign/vcmrtd.git
-      ref: v3.8.0
+      ref: v5.4.1
+      path: vcmrtd
   package_info_plus: ^10.1.0
   collection: ^1.18.0
-  flutter_riverpod: ^3.2.0
   rxdart: ^0.28.0
   # Integration tests inject a fake LocalAuthentication (see
   # integration_test/helpers/fake_local_auth.dart) to drive biometric flows
@@ -53,7 +67,25 @@ dev_dependencies:
   mrz_parser:
     git:
       url: https://github.com/privacybydesign/mrz_parser
-      ref: v3.0.0
+      ref: v4.0.0
+
+  plugin_platform_interface: any
+  url_launcher_platform_interface: any
+  flutter_bloc: any
+
+# yivi_core pulls altcha_lib, which wants pointycastle from pub.dev, but vcmrtd
+# wants it from the privacybydesign/pc-dart fork; pub cannot unify a hosted and
+# a git source for the same package. Force the fork (it reports version 4.0.0,
+# satisfying altcha_lib's ^4.0.0). Must be repeated here because
+# dependency_overrides only take effect in the root (app) package.
+dependency_overrides:
+  pointycastle:
+    git:
+      url: https://github.com/privacybydesign/pc-dart.git
+      # Pinned to a commit: the fork has no tags, and following master would pick
+      # up whatever is pushed there next. 47302073 is master minus its last commit
+      # (0f361ed6), which only adds debug prints to CMac.init.
+      ref: 47302073aa8d60d71d98717ffeafc2afa9cb9389
 
 flutter:
   uses-material-design: true

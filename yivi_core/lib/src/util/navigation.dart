@@ -1,13 +1,17 @@
 import "dart:convert";
 
-import "package:flutter/material.dart";
 import "package:flutter/widgets.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:go_router/go_router.dart";
+import "package:material_ui/material_ui.dart";
+import "package:vcmrtd/vcmrtd.dart" show DocumentType;
 
 import "../models/irma_configuration.dart";
 import "../models/log_entry.dart";
 import "../models/schemaless/credential_store.dart";
 import "../models/translated_value.dart";
+import "../providers/email_issuance_provider.dart";
+import "../providers/ocr_processor_provider.dart";
 
 extension RoutingHelpers on BuildContext {
   void pushErrorScreen({required String message}) {
@@ -35,17 +39,49 @@ extension RoutingHelpers on BuildContext {
   }
 
   void pushEmailIssuanceScreen() {
+    // An earlier flow may still be open underneath, with its own progress.
+    ProviderScope.containerOf(
+      this,
+      listen: false,
+    ).invalidate(emailIssuanceProvider);
     push("/issue_email");
+  }
+
+  void pushReplacementEmailIssuanceScreen() {
+    pushReplacement("/issue_email");
+  }
+
+  void pushVerifyEmailScreen(VerifyEmailRouteParams params) {
+    push(params.toLocation());
+  }
+
+  void pushReplacementVerifyEmailScreen(VerifyEmailRouteParams params) {
+    pushReplacement(params.toLocation());
   }
 
   void popToWizardScreen() {
     Navigator.of(this).popUntil(ModalRoute.withName("/issue_wizard"));
   }
 
+  /// Pops back to the nearest session screen below the current one.
+  ///
+  /// Treats the first route as a floor, so it can never empty the navigator.
+  /// Callers decide there is an underlying session from repository state
+  /// (`hasActiveSessions`), which can disagree with the actual stack — a stale
+  /// session left in `requestPermission` is enough. Without the floor, that
+  /// mismatch pops every page and trips go_router's "you have popped the last
+  /// page off of the stack" assertion, which corrupts the widget tree for good.
+  /// Landing on the first route instead matches what
+  /// [popToUnderlyingSessionOrHome] would have done without an underlying
+  /// session.
   void popToUnderlyingSession() {
-    // we have to at least do one pop in case the current screen is already a session
-    Navigator.of(this).pop();
-    Navigator.of(this).popUntil((route) {
+    final navigator = Navigator.of(this);
+    // We have to at least do one pop in case the current screen is already a
+    // session — unless it is the only screen left.
+    if (!navigator.canPop()) return;
+    navigator.pop();
+    navigator.popUntil((route) {
+      if (route.isFirst) return true;
       final name = route.settings.name;
       // GoRouter sets the route name to the full URI (including query params),
       // so we match on the path prefix rather than an exact name.
@@ -71,10 +107,6 @@ extension RoutingHelpers on BuildContext {
 
   void goSettingsScreen() {
     go("/home/settings");
-  }
-
-  void goHelpScreen() {
-    go("/home/help");
   }
 
   void goDebugScreen() {
@@ -162,6 +194,31 @@ extension RoutingHelpers on BuildContext {
     pushReplacement(uri.toString());
   }
 
+  /// Opens the MRZ camera, or manual entry when the build has no
+  /// [ocrProcessor].
+  void pushDocumentCapture(
+    DocumentType documentType, {
+    required OcrProcessor? ocrProcessor,
+  }) {
+    final hasCamera = ocrProcessor != null;
+    switch (documentType) {
+      case .passport:
+        hasCamera
+            ? pushPassportMrzReaderScreen()
+            : pushPassportManualEntryScreen();
+      case .identityCard:
+        hasCamera ? pushIdCardMrzReaderScreen() : pushIdCardManualEntryScreen();
+      case .residencePermit:
+        hasCamera
+            ? pushResidencePermitMrzReaderScreen()
+            : pushResidencePermitManualEntryScreen();
+      case .drivingLicence:
+        hasCamera
+            ? pushDrivingLicenceMrzReaderScreen()
+            : pushDrivingLicenceManualEntryScreen();
+    }
+  }
+
   void pushPassportMrzReaderScreen() {
     final uri = Uri(path: "/mrz/reader/passport");
     push(uri.toString());
@@ -169,6 +226,11 @@ extension RoutingHelpers on BuildContext {
 
   void pushIdCardMrzReaderScreen() {
     final uri = Uri(path: "/mrz/reader/id_card");
+    push(uri.toString());
+  }
+
+  void pushResidencePermitMrzReaderScreen() {
+    final uri = Uri(path: "/mrz/reader/residence_permit");
     push(uri.toString());
   }
 
@@ -184,6 +246,11 @@ extension RoutingHelpers on BuildContext {
 
   void pushIdCardManualEntryScreen() {
     final uri = Uri(path: "/mrz/manual_entry/id_card");
+    push(uri.toString());
+  }
+
+  void pushResidencePermitManualEntryScreen() {
+    final uri = Uri(path: "/mrz/manual_entry/residence_permit");
     push(uri.toString());
   }
 
@@ -208,6 +275,21 @@ extension RoutingHelpers on BuildContext {
   void pushIdCardNfcReadingScreen(PassportNfcReadingRouteParams params) {
     final uri = Uri(
       path: "/nfc/id_card",
+      queryParameters: params.toQueryParams(),
+    ).toString();
+
+    final current = GoRouter.of(this).state.uri.toString();
+
+    if (current != uri) {
+      push(uri);
+    }
+  }
+
+  void pushResidencePermitNfcReadingScreen(
+    PassportNfcReadingRouteParams params,
+  ) {
+    final uri = Uri(
+      path: "/nfc/residence_permit",
       queryParameters: params.toQueryParams(),
     ).toString();
 
@@ -276,7 +358,7 @@ class AddDataDetailsRouteParams {
     if (faq != null) {
       faqJson = jsonEncode(faq!.toJson());
     }
-    return {"credential": credJson, if (faqJson != null) "faq": faqJson};
+    return {"credential": credJson, "faq": ?faqJson};
   }
 
   static AddDataDetailsRouteParams fromQueryParams(Map<String, String> params) {
@@ -379,7 +461,7 @@ class PassportNfcReadingRouteParams {
       "document_number": documentNumber,
       "date_of_birth": dateOfBirth.toIso8601String(),
       "date_of_expiry": dateOfExpiry.toIso8601String(),
-      if (countryCode != null) "country_code": countryCode!,
+      "country_code": ?countryCode,
     };
   }
 
@@ -391,6 +473,33 @@ class PassportNfcReadingRouteParams {
       dateOfBirth: DateTime.parse(params["date_of_birth"]!),
       dateOfExpiry: DateTime.parse(params["date_of_expiry"]!),
       countryCode: params["country_code"],
+    );
+  }
+}
+
+// =============================================================================================
+
+class VerifyEmailRouteParams {
+  final String email;
+
+  /// Filled in and submitted when the screen opens.
+  final String? code;
+
+  VerifyEmailRouteParams({required this.email, this.code});
+
+  String toLocation() => Uri(
+    path: "/issue_email/verify",
+    queryParameters: toQueryParams(),
+  ).toString();
+
+  Map<String, String> toQueryParams() {
+    return {"email": email, "code": ?code};
+  }
+
+  static VerifyEmailRouteParams fromQueryParams(Map<String, String> params) {
+    return VerifyEmailRouteParams(
+      email: params["email"]!,
+      code: params["code"],
     );
   }
 }

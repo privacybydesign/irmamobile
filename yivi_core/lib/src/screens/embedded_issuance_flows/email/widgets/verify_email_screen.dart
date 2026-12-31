@@ -1,13 +1,14 @@
-import "package:flutter/material.dart";
 import "package:flutter_i18n/flutter_i18n.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:go_router/go_router.dart";
+import "package:material_ui/material_ui.dart";
 import "package:pinput/pinput.dart";
 
 import "../../../../../routing.dart";
 import "../../../../providers/email_issuance_provider.dart";
 import "../../../../theme/theme.dart";
 import "../../../../util/handle_pointer.dart";
+import "../../../../util/navigation.dart";
 import "../../../../widgets/irma_app_bar.dart";
 import "../../../../widgets/irma_bottom_bar.dart";
 import "../../../../widgets/irma_confirmation_dialog.dart";
@@ -16,9 +17,15 @@ import "../../../../widgets/translated_text.dart";
 import "../../../../widgets/yivi_themed_button.dart";
 import "../../widgets/embedded_issuance_error_screen.dart";
 import "../../widgets/embedded_issuance_expired_screen.dart";
+import "../email_issuance_screen.dart";
 
 class VerifyEmailScreen extends ConsumerStatefulWidget {
-  const VerifyEmailScreen();
+  final String email;
+
+  /// The code from an opened e-mail link: filled in and submitted right away.
+  final String? code;
+
+  const VerifyEmailScreen({super.key, required this.email, this.code});
 
   @override
   ConsumerState<ConsumerStatefulWidget> createState() {
@@ -31,20 +38,25 @@ class _VerifyCodeScreenState extends ConsumerState<VerifyEmailScreen>
   final _focusNode = FocusNode();
   final _scrollController = ScrollController();
   final _codeFieldPositionKey = GlobalKey();
-  final _textController = TextEditingController();
+  late final _textController = TextEditingController(text: widget.code);
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _focusNode.addListener(_handleFocusChange);
+      // Pinput only reports a code that is typed, not one it starts with.
+      if (widget.code case final code?) _handleCode(code);
     });
   }
 
   @override
   void didPopNext() {
     Future.microtask(() {
+      // Also called when this screen is itself on its way out.
+      if (!mounted || !ModalRoute.of(context)!.isCurrent) return;
       ref.read(emailIssuanceProvider.notifier).reset();
+      context.pushReplacementEmailIssuanceScreen();
     });
   }
 
@@ -106,6 +118,18 @@ class _VerifyCodeScreenState extends ConsumerState<VerifyEmailScreen>
 
     final state = ref.watch(emailIssuanceProvider);
 
+    // A new code is being sent
+    if (state.stage == .waiting) return const EmailWaitingScreen();
+
+    if (state.stage == .enteringEmail && state.error is! EmailIssuanceNoError) {
+      return EmbeddedIssuanceErrorScreen(
+        titleTranslationKey: "email_issuance.enter_email.title",
+        contentTranslationKey: "email_issuance.enter_email.error",
+        errorMessage: state.error.toString(),
+        onTryAgain: _sendNewCode,
+      );
+    }
+
     // The session/code expired on the server (e.g. the user left to fetch their
     // code and returned too late). Explain what happened and let them restart
     // directly, rather than showing a generic error or a code field that would
@@ -118,7 +142,10 @@ class _VerifyCodeScreenState extends ConsumerState<VerifyEmailScreen>
             "email_issuance.verify_code.expired.restart_button",
         cancelButtonTranslationKey: "email_issuance.verify_code.back_button",
         onRestart: () {
-          ref.read(emailIssuanceProvider.notifier).goBackToEnteringEmail();
+          ref
+              .read(emailIssuanceProvider.notifier)
+              .goBackToEnteringEmail(widget.email);
+          context.pushReplacementEmailIssuanceScreen();
         },
       );
     }
@@ -201,7 +228,7 @@ class _VerifyCodeScreenState extends ConsumerState<VerifyEmailScreen>
                       SizedBox(height: theme.defaultSpacing),
                       TranslatedText(
                         "email_issuance.verify_code.body",
-                        translationParams: {"email": state.email},
+                        translationParams: {"email": widget.email},
                       ),
                       SizedBox(height: theme.largeSpacing),
                       Container(
@@ -237,7 +264,7 @@ class _VerifyCodeScreenState extends ConsumerState<VerifyEmailScreen>
                             labelTranslationKey:
                                 "email_issuance.verify_code.no_email_received",
                             onTap: () {
-                              showResendSmsDialog(state.email);
+                              showResendSmsDialog();
                             },
                           ),
                         ],
@@ -261,7 +288,7 @@ class _VerifyCodeScreenState extends ConsumerState<VerifyEmailScreen>
   Future<void> _handleCode(String code) async {
     final session = await ref
         .read(emailIssuanceProvider.notifier)
-        .verifyCode(code: code.toUpperCase());
+        .verifyCode(email: widget.email, code: code.toUpperCase());
 
     if (session != null && mounted) {
       handlePointer(context, session);
@@ -280,12 +307,15 @@ class _VerifyCodeScreenState extends ConsumerState<VerifyEmailScreen>
         onConfirmPressed: () => context.pop(true),
       ),
     );
-    if (result ?? false) {
-      ref.read(emailIssuanceProvider.notifier).goBackToEnteringEmail();
+    if ((result ?? false) && mounted) {
+      ref
+          .read(emailIssuanceProvider.notifier)
+          .goBackToEnteringEmail(widget.email);
+      context.pushReplacementEmailIssuanceScreen();
     }
   }
 
-  Future<void> showResendSmsDialog(String email) async {
+  Future<void> showResendSmsDialog() async {
     final bool resend =
         await showDialog(
           context: context,
@@ -310,10 +340,16 @@ class _VerifyCodeScreenState extends ConsumerState<VerifyEmailScreen>
       return;
     }
 
+    _sendNewCode();
+  }
+
+  void _sendNewCode() {
+    // The old code no longer applies.
+    _textController.clear();
     ref
         .read(emailIssuanceProvider.notifier)
         .sendEmail(
-          email: email,
+          email: widget.email,
           language: FlutterI18n.currentLocale(context)?.languageCode ?? "en",
         );
   }

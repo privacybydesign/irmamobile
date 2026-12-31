@@ -1,15 +1,17 @@
 import "dart:async";
 
-import "package:flutter/material.dart";
 import "package:flutter/semantics.dart";
+import "package:material_ui/material_ui.dart";
 
 import "../../providers/irma_repository_provider.dart";
 import "../../theme/theme.dart";
 import "../../util/navigation.dart";
 import "../../widgets/irma_app_bar.dart";
+import "../../widgets/lock_gate.dart";
 import "../../widgets/section_header.dart";
 import "../../widgets/yivi_themed_button.dart";
 import "../home/widgets/irma_nav_bar.dart";
+import "../need_help/need_help_screen.dart";
 import "widgets/tiles.dart";
 import "widgets/tiles_card.dart";
 import "widgets/version_button.dart";
@@ -83,9 +85,10 @@ class _MoreTabState extends State<MoreTab> {
                   onTap: context.goSettingsScreen,
                 ),
                 InternalLinkTile(
-                  labelTranslationKey: "more_tab.faq",
-                  iconData: Icons.help_outline_rounded,
-                  onTap: context.goHelpScreen,
+                  key: const Key("open_need_help_button"),
+                  labelTranslationKey: "more_tab.need_help",
+                  iconData: Icons.support_outlined,
+                  onTap: () => openNeedHelp(context),
                 ),
                 if (showDebugging)
                   InternalLinkTile(
@@ -103,10 +106,6 @@ class _MoreTabState extends State<MoreTab> {
                   labelTranslationKey: "more_tab.website",
                   iconData: Icons.info_outline_rounded,
                   urlLinkKey: "more_tab.irma_website_link",
-                ),
-                ContactLinkTile(
-                  labelTranslationKey: "more_tab.contact",
-                  iconData: Icons.mail_outline_rounded,
                 ),
               ],
             ),
@@ -132,6 +131,12 @@ class _MoreTabState extends State<MoreTab> {
               style: YiviButtonStyle.filled,
               label: "more_tab.log_out",
               onPressed: () {
+                // Confirm the deliberate logout so the user understands they
+                // were logged out and the PIN screen is not asking for a PIN in
+                // order to log out. Shown by the lock overlay rather than from
+                // here: on this tab's ScaffoldMessenger the snackbar also paints
+                // in this Scaffold, which stays mounted under the overlay.
+                confirmLogoutOnNextLock = true;
                 // userInitiated: skip the "scan on launch" auto-biometric on
                 // the lock screen that follows an explicit logout.
                 IrmaRepositoryProvider.of(context).lock(userInitiated: true);

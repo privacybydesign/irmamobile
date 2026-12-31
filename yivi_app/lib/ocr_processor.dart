@@ -1,4 +1,5 @@
 import "dart:io";
+import "dart:math";
 import "dart:ui";
 
 import "package:camera/camera.dart";
@@ -10,7 +11,7 @@ class GoogleMLKitOcrProcessor implements OcrProcessor {
   final _textRecognizer = TextRecognizer();
 
   @override
-  Future<List<String>?> processImage({
+  Future<OcrResult> processImage({
     required CameraImage inputImage,
     required int imageRotation,
   }) async {
@@ -19,23 +20,147 @@ class GoogleMLKitOcrProcessor implements OcrProcessor {
       imageRotation: imageRotation,
     );
     final recognizedText = await _textRecognizer.processImage(image!);
-    String fullText = recognizedText.text;
-    // Terminate as quickly as possible.
-    if (fullText.isEmpty) {
-      return null;
-    }
-    String trimmedText = fullText.replaceAll(" ", "");
-    List allText = trimmedText.split("\n");
+    // Glare is measured on Android only: there the frame's first plane is its
+    // brightness (NV21) and ML Kit reports boxes in the upright frame. iOS frames are
+    // BGRA.
+    final hasGlare =
+        Platform.isAndroid &&
+        mrzHasGlare(
+          luminance: inputImage.planes.first.bytes,
+          width: inputImage.width,
+          height: inputImage.height,
+          bytesPerRow: inputImage.planes.first.bytesPerRow,
+          rotation: imageRotation,
+          lineBoxes: mrzLineBoxes([
+            for (final block in recognizedText.blocks)
+              for (final line in block.lines) (line.text, line.boundingBox),
+          ]),
+        );
 
-    List<String> ableToScanText = [];
-    for (var e in allText) {
-      final l = _testTextLine(e);
-      if (l.isNotEmpty) {
-        ableToScanText.add(l);
-      }
-    }
-    return _getFinalListToParse([...ableToScanText]);
+    return OcrResult(
+      lines: mrzLines(recognizedText.text, _pieces(recognizedText)),
+      reflection: hasGlare ? Reflection.present : Reflection.absent,
+    );
   }
+
+  /// The boxes of the MRZ lines among all the lines ML Kit read, top to bottom: the
+  /// lines [mrzLinesFromText] picks, so glare is measured where the MRZ is.
+  @visibleForTesting
+  static List<Rect> mrzLineBoxes(Iterable<(String, Rect)> lines) {
+    final candidates = [
+      for (final (text, box) in lines)
+        if (_looksLikeMrz(text.replaceAll(" ", "")))
+          (line: _normalizeMrzLine(text.replaceAll(" ", "")), box: box),
+    ]..sort((a, b) => a.box.top.compareTo(b.box.top));
+
+    // Only lines that have, or can be repaired to, the MRZ line length, and as
+    // many as the format has: a passport's two, not an upper case line above.
+    final repaired = fixMrzLineLengths([for (final c in candidates) c.line]);
+    if (repaired.isEmpty) return [];
+
+    final length = repaired.first.length;
+    final boxes = [
+      for (final c in candidates)
+        if (fixMrzLineLength(c.line, length).length == length) c.box,
+    ];
+    return boxes.sublist(max(0, boxes.length - mrzLineCount(length)));
+  }
+
+  /// Picks the MRZ lines out of all the text ML Kit read in a frame.
+  ///
+  /// ML Kit reads the whole document, not just the MRZ. Picking MRZ lines by length
+  /// mixed in any other line that happened to be 30, 36 or 44 characters long, and
+  /// the frame was then thrown away. MRZ text is upper case and the rest of a
+  /// document's text mostly is not, so pick by that, repair lines with a miscounted
+  /// run of fillers, and keep the bottom lines: the MRZ ends the document.
+  @visibleForTesting
+  static List<String>? mrzLinesFromText(String text) {
+    final candidates = text
+        .split("\n")
+        .map((line) => line.replaceAll(" ", ""))
+        .where(_looksLikeMrz)
+        .map(_normalizeMrzLine)
+        .toList();
+
+    final lines = fixMrzLineLengths(candidates);
+    if (lines.isEmpty) return null;
+
+    final count = mrzLineCount(lines.first.length);
+    return _getFinalListToParse(lines.sublist(max(0, lines.length - count)));
+  }
+
+  /// The MRZ lines in what ML Kit read in a frame: [text] as a whole, and [pieces],
+  /// its lines of text with the corners of the box around each.
+  ///
+  /// The lines as ML Kit read them are taken when they are a whole MRZ. When they
+  /// are not, or are too few for the format their length is of (two lines of 30
+  /// characters are no ID card), the rows are put back together from the pieces.
+  @visibleForTesting
+  static List<String>? mrzLines(
+    String text,
+    Iterable<(String, List<Offset>)> pieces,
+  ) {
+    final asRead = mrzLinesFromText(text);
+    if (asRead != null && asRead.length == mrzLineCount(asRead.first.length)) {
+      return asRead;
+    }
+    return mrzLinesFromPieces(pieces) ?? asRead;
+  }
+
+  /// Every line of text ML Kit read in a frame, with the corners of the box around
+  /// it. The corners come in the order of the text, whichever way the frame is
+  /// turned; the upright box is used when ML Kit gives no corners.
+  static List<(String, List<Offset>)> _pieces(RecognizedText recognized) => [
+    for (final block in recognized.blocks)
+      for (final line in block.lines)
+        (
+          line.text,
+          line.cornerPoints.length == 4
+              ? [
+                  for (final p in line.cornerPoints)
+                    Offset(p.x.toDouble(), p.y.toDouble()),
+                ]
+              : [
+                  line.boundingBox.topLeft,
+                  line.boundingBox.topRight,
+                  line.boundingBox.bottomRight,
+                  line.boundingBox.bottomLeft,
+                ],
+        ),
+  ];
+
+  /// Picks the MRZ lines out of all the text ML Kit read in a frame, as
+  /// [mrzLinesFromText] does, after putting the rows back together that ML Kit read
+  /// in pieces.
+  ///
+  /// ML Kit breaks a line off in a long run of fillers and returns what follows the
+  /// run as text of its own. Both lines of a passport without a personal number have
+  /// such a run, so [mrzLinesFromText] finds no MRZ in it.
+  @visibleForTesting
+  static List<String>? mrzLinesFromPieces(
+    Iterable<(String, List<Offset>)> pieces,
+  ) {
+    final candidates = joinMrzRowPieces(
+      pieces,
+    ).where(_looksLikeMrz).map(_normalizeMrzLine).toList();
+
+    final lines = fixMrzLineLengths(candidates);
+    if (lines.isEmpty) return null;
+
+    final count = mrzLineCount(lines.first.length);
+    return _getFinalListToParse(lines.sublist(max(0, lines.length - count)));
+  }
+
+  /// Whether [line] could be MRZ: long enough, and at most a few lower case letters
+  /// that ML Kit may have misread.
+  static bool _looksLikeMrz(String line) =>
+      line.length >= minMrzLineLength &&
+      RegExp(r"[a-z]").allMatches(line).length <= line.length ~/ 10;
+
+  /// Upper-cases [line] and turns every character that cannot occur in an MRZ into a
+  /// filler; ML Kit reads fillers as '«', '(' and the like.
+  static String _normalizeMrzLine(String line) =>
+      line.toUpperCase().replaceAll(RegExp(r"[^A-Z0-9<]"), "<");
 
   InputImage? _inputImageFromCameraImage({
     required CameraImage image,
@@ -81,7 +206,7 @@ class GoogleMLKitOcrProcessor implements OcrProcessor {
     );
   }
 
-  List<String>? _getFinalListToParse(List<String> ableToScanTextList) {
+  static List<String>? _getFinalListToParse(List<String> ableToScanTextList) {
     if (ableToScanTextList.isEmpty) {
       return null;
     }
@@ -121,29 +246,5 @@ class GoogleMLKitOcrProcessor implements OcrProcessor {
       return [...ableToScanTextList];
     }
     return null;
-  }
-
-  static String _testTextLine(String text) {
-    String res = text.replaceAll(" ", "");
-    List<String> list = res.split("");
-
-    // to check if the text belongs to any MRZ format or not
-    if (list.length != 44 && list.length != 30 && list.length != 36) {
-      return "";
-    }
-
-    for (int i = 0; i < list.length; i++) {
-      if (RegExp(r"^[A-Za-z0-9_.]+$").hasMatch(list[i])) {
-        list[i] = list[i].toUpperCase();
-        // to ensure that every letter is uppercase
-      }
-      if (double.tryParse(list[i]) == null &&
-          !(RegExp(r"^[A-Za-z0-9_.]+$").hasMatch(list[i]))) {
-        list[i] = "<";
-        // sometimes < sign not recognized well
-      }
-    }
-    String result = list.join("");
-    return result;
   }
 }

@@ -20,7 +20,10 @@ SessionPointer _$SessionPointerFromJson(Map<String, dynamic> json) {
     u: json['u'] as String,
     irmaqr: json['irmaqr'] as String,
     protocol: _protocolFromJsonAlwaysIrma(json['protocol'] as String?),
-    continueOnSecondDevice: json['continue_on_second_device'] as bool? ?? false,
+    continueOnSecondDevice:
+        _readContinueOnSecondDevice(json, 'continue_on_second_device')
+            as bool? ??
+        false,
     openid4vciRedirectUri: json['openid4vci_redirect_uri'] as String?,
   );
 }
@@ -87,6 +90,8 @@ RequestorInfo _$RequestorInfoFromJson(Map<String, dynamic> json) =>
       id: json['id'] as String?,
       logo: json['logo'] as String?,
       logoPath: json['logo_path'] as String?,
+      supportEmail: json['support_email'] as String?,
+      supportUrl: json['support_url'] as String?,
     );
 
 Map<String, dynamic> _$RequestorInfoToJson(RequestorInfo instance) =>
@@ -98,4 +103,6 @@ Map<String, dynamic> _$RequestorInfoToJson(RequestorInfo instance) =>
       'logo_path': instance.logoPath,
       'unverified': instance.unverified,
       'hostnames': instance.hostnames,
+      'support_email': instance.supportEmail,
+      'support_url': instance.supportUrl,
     };

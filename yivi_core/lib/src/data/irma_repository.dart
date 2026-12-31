@@ -2,12 +2,11 @@ import "dart:async";
 import "dart:convert";
 import "dart:io";
 
-import "package:flutter/material.dart";
 import "package:flutter/services.dart";
 import "package:flutter/widgets.dart";
-import "package:flutter_i18n/flutter_i18n.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_web_auth_2/flutter_web_auth_2.dart";
+import "package:material_ui/material_ui.dart";
 import "package:package_info_plus/package_info_plus.dart";
 import "package:rxdart/rxdart.dart";
 import "package:url_launcher/url_launcher.dart";
@@ -27,6 +26,7 @@ import "../models/event.dart";
 import "../models/handle_url_event.dart";
 import "../models/irma_configuration.dart";
 import "../models/issue_wizard.dart";
+import "../models/log_entry.dart";
 import "../models/native_events.dart";
 import "../models/schemaless/credential_store.dart";
 import "../models/schemaless/schemaless_events.dart" as schemaless;
@@ -34,7 +34,6 @@ import "../models/schemaless/session_state.dart";
 import "../models/schemaless/session_user_interaction.dart";
 import "../models/session.dart";
 import "../models/session_events.dart";
-import "../models/translated_value.dart";
 import "../models/version_information.dart";
 import "../providers/email_issuance_provider.dart";
 import "../providers/ocr_processor_provider.dart";
@@ -42,8 +41,10 @@ import "../providers/passport_issuer_provider.dart";
 import "../providers/sms_issuance_provider.dart";
 import "../sentry/sentry.dart";
 import "../util/navigation.dart";
+import "app_language.dart";
 import "irma_bridge.dart";
 import "irma_preferences.dart";
+import "recent_session_parties.dart";
 import "session_repository.dart";
 
 class _CredentialObtainState {
@@ -93,7 +94,16 @@ class IrmaRepository {
     _bridgeEventSubscription = _bridge.events.listen(
       (event) => _eventSubject.add(event),
     );
-    bridgedDispatch(AppReadyEvent());
+
+    // Push the effective app language to the Go client: the initial value
+    // rides on AppReadyEvent (so text and logos resolve correctly from the
+    // first pull), then a SetLocaleEvent on every change. Each change also
+    // resets the paged activity-log cache (LoadLogsEvent with no `before`).
+    bridgedDispatch(AppReadyEvent(locale: _appLanguage.current));
+    _localeSubscription = _appLanguage.changes.listen((locale) {
+      bridgedDispatch(SetLocaleEvent(locale: locale));
+      bridgedDispatch(LoadLogsEvent(max: 10));
+    });
   }
 
   final IrmaPreferences preferences;
@@ -110,7 +120,7 @@ class IrmaRepository {
   final _eudiConfigurationSubject = BehaviorSubject<EudiConfiguration>();
   final _credentialsSubject = BehaviorSubject<Credentials>();
   final _schemalessCredentialsSubject =
-      BehaviorSubject<List<schemaless.Credential>>();
+      BehaviorSubject<schemaless.SchemalessCredentials>();
   final _credentialStoreSubject = BehaviorSubject<List<CredentialStoreItem>>();
 
   final _enrollmentStatusEventSubject =
@@ -128,15 +138,39 @@ class IrmaRepository {
   final _credentialObtainState = BehaviorSubject<_CredentialObtainState>();
   final _resumedWithURLSubject = BehaviorSubject<bool>.seeded(false);
   final _resumedFromBrowserSubject = BehaviorSubject<bool>.seeded(false);
+  // Flips true once native acknowledges the launch handshake (AppReadyAckEvent),
+  // by which point any initial-URL pointer has already been queued. Seeded false
+  // so the lock screen holds off its cold-start biometric auto-scan until the
+  // launch URL (if any) is known — see the AppReadyAckEvent handler.
+  final _startupUrlResolvedSubject = BehaviorSubject<bool>.seeded(false);
   final _issueWizardSubject = BehaviorSubject<IssueWizardEvent?>.seeded(null);
   final _issueWizardActiveSubject = BehaviorSubject<bool>.seeded(false);
   final _fatalErrorSubject = BehaviorSubject<ErrorEvent>();
+  // Set by a wipe and read once by the enrollment screen it lands on, which
+  // confirms the deletion to the user.
+  bool _walletDeleted = false;
+
+  late final AppLanguage _appLanguage = AppLanguage(preferences);
 
   late StreamSubscription<Event> _bridgeEventSubscription;
+  late final StreamSubscription<String> _localeSubscription;
+
+  /// Whether [close] has been called. A closed repository accepts no further
+  /// events — see [dispatch].
+  bool get isClosed => _closed;
+  bool _closed = false;
 
   Future<void> close() async {
+    // Refuse events for the whole of teardown rather than only once the
+    // subjects are actually closed: close() is asynchronous, and a widget
+    // disposed while it is in flight would otherwise still reach a subject
+    // that is about to close.
+    _closed = true;
+
     // First we have to cancel the bridge event subscription
     await _bridgeEventSubscription.cancel();
+    await _localeSubscription.cancel();
+    await _appLanguage.close();
 
     // Then we can close all internal subjects
     await Future.wait([
@@ -158,6 +192,7 @@ class IrmaRepository {
       _credentialObtainState.close(),
       _resumedWithURLSubject.close(),
       _resumedFromBrowserSubject.close(),
+      _startupUrlResolvedSubject.close(),
       _issueWizardSubject.close(),
       _issueWizardActiveSubject.close(),
       _sessionRepository.close(),
@@ -179,7 +214,10 @@ class IrmaRepository {
     } else if (event is EudiConfigurationEvent) {
       _eudiConfigurationSubject.add(event.eudiConfiguration);
     } else if (event is schemaless.SchemalessCredentialsEvent) {
-      _schemalessCredentialsSubject.add(event.credentials);
+      _schemalessCredentialsSubject.add((
+        credentials: event.credentials,
+        problematic: event.problematic,
+      ));
     } else if (event is SchemalessCredentialStoreEvent) {
       _credentialStoreSubject.add(event.credentials);
     } else if (event is AuthenticationEvent) {
@@ -223,6 +261,14 @@ class IrmaRepository {
       } on MissingPointer catch (e, stackTrace) {
         reportError(e, stackTrace);
       }
+    } else if (event is AppReadyAckEvent) {
+      // Native's acknowledgement that the launch handshake is done. It is sent
+      // right AFTER any initial-URL `HandleURLEvent`, so on a cold start started
+      // by a universal link the pending pointer above has already been queued by
+      // the time this flips `startupUrlResolved` true. The lock screen gates its
+      // biometric auto-scan on this, so biometric can never win the race against
+      // the link and unlock the app before the session pointer is known.
+      _startupUrlResolvedSubject.add(true);
     } else if (event is NewSessionEvent) {
       _pendingPointerSubject.add(null);
     } else if (event is ClearAllDataEvent) {
@@ -230,8 +276,10 @@ class IrmaRepository {
       _enrollmentStatusSubject.add(EnrollmentStatus.unenrolled);
       _lockedSubject.add(false);
       _blockedSubject.add(null);
+      _walletDeleted = true;
       preferences.clearAll();
     } else if (event is AppLifecycleChangedEvent) {
+      preferences.clearExpiredEmailRequest();
       if (event.state == AppLifecycleState.paused) {
         _resumedWithURLSubject.add(false);
       }
@@ -244,11 +292,28 @@ class IrmaRepository {
     return _eventSubject.stream;
   }
 
+  /// Dispatches [event] to the repository's listeners.
+  ///
+  /// Silently drops the event once the repository is closed. Widgets outlive
+  /// the repository during teardown — a State.dispose that dismisses a session
+  /// runs while Flutter finalizes the tree, which is after close() — and
+  /// adding to a closed subject throws from inside that finalization, which
+  /// aborts it and corrupts the element tree.
   void dispatch(Event event) {
+    if (_closed) return;
     _eventSubject.add(event);
   }
 
+  /// Whether a wipe happened since the last call. Clears the flag, so the
+  /// confirmation is shown once.
+  bool consumeWalletDeleted() {
+    final deleted = _walletDeleted;
+    _walletDeleted = false;
+    return deleted;
+  }
+
   void bridgedDispatch(Event event) {
+    if (_closed) return;
     dispatch(event);
     _bridge.dispatch(event);
   }
@@ -307,7 +372,7 @@ class IrmaRepository {
     return _credentialsSubject.stream;
   }
 
-  Stream<List<schemaless.Credential>> getSchemalessCredentials() {
+  Stream<schemaless.SchemalessCredentials> getSchemalessCredentials() {
     return _schemalessCredentialsSubject.stream;
   }
 
@@ -317,7 +382,6 @@ class IrmaRepository {
 
   // -- Enrollment
   Future<EnrollmentEvent> enroll({
-    required String email,
     required String pin,
     required String language,
   }) {
@@ -326,7 +390,7 @@ class IrmaRepository {
 
     bridgedDispatch(
       EnrollEvent(
-        email: email,
+        email: "",
         pin: pin,
         language: language,
         schemeId: defaultKeyshareScheme,
@@ -511,6 +575,11 @@ class IrmaRepository {
     return _sessionRepository.isAwaitingInteractionNow(sessionId);
   }
 
+  /// Who recent sessions were with, including unfinished ones. In memory
+  /// only.
+  List<RecentSessionParty> get recentSessionParties =>
+      _sessionRepository.recentParties.recent;
+
   SessionState? getCurrentSessionStateByOpenID4VCIState(String sessionState) {
     return _sessionRepository.getCurrentSessionStateByOpenID4VCIState(
       sessionState,
@@ -539,10 +608,33 @@ class IrmaRepository {
     );
   }
 
+  /// Whether any session is currently in flight (started, not yet terminal).
+  /// Synchronous companion to [getHasInFlightSession] for the biometric backstop.
+  bool get hasInFlightSession => _sessionRepository.hasInFlightSession;
+
+  /// Whether any session is currently in flight. The lock screen watches this to
+  /// withhold biometric while a session is running — e.g. one a link started
+  /// just before the app idle-locked — so it stays PIN-gated (issue #654).
+  /// See [SessionRepository.hasInFlightSessionStream].
+  Stream<bool> getHasInFlightSession() =>
+      _sessionRepository.hasInFlightSessionStream;
+
   /// Dismisses all sessions that are currently in the requestPermission state.
   void dismissAllActiveSessions() {
     final activeSessionIds = _sessionRepository.getActiveSessionIds();
     for (final sessionId in activeSessionIds) {
+      bridgedDispatch(
+        SessionUserInteractionEvent.dismiss(sessionId: sessionId),
+      );
+    }
+  }
+
+  /// Dismisses every in-flight session (started, not yet terminal). Unlike
+  /// [dismissAllActiveSessions] this also covers a session that has not yet
+  /// reached `requestPermission`, so the lock-screen ✕ cancels exactly the set
+  /// that [hasInFlightSession] hides biometric for.
+  void dismissAllInFlightSessions() {
+    for (final sessionId in _sessionRepository.inFlightSessionIds) {
       bridgedDispatch(
         SessionUserInteractionEvent.dismiss(sessionId: sessionId),
       );
@@ -567,6 +659,19 @@ class IrmaRepository {
 
   Stream<Pointer?> getPendingPointer() {
     return _pendingPointerSubject.stream;
+  }
+
+  /// The currently queued session pointer, if any. Synchronous companion to
+  /// [getPendingPointer] for callers that must read the latest value without
+  /// awaiting the stream — used by the biometric backstop to refuse an unlock
+  /// when a session is pending.
+  Pointer? get pendingPointer => _pendingPointerSubject.value;
+
+  /// Whether the native launch handshake has completed, so any universal-link
+  /// pointer the app was opened with is already queued (see [getPendingPointer]).
+  /// The lock screen waits for this before auto-firing biometric on a cold start.
+  Stream<bool> getStartupUrlResolved() {
+    return _startupUrlResolvedSubject.stream;
   }
 
   /// Queue a pointer for [PendingPointerListener] to pick up. Used by
@@ -647,6 +752,14 @@ class IrmaRepository {
       cred: "irma-demo.PubHubs.account",
       oses: allOperatingSystems,
     ),
+    // The VOG issuer first asks the user to disclose their identity and only
+    // then offers to issue the VOG. Its page has to survive the trip to Yivi
+    // and back, which the in-app browser does not allow.
+    _ExternalBrowserCredtype(cred: "pbdf.pbdf.vog", oses: allOperatingSystems),
+    _ExternalBrowserCredtype(
+      cred: "pbdf-staging.pbdf.vog",
+      oses: allOperatingSystems,
+    ),
   ];
 
   // TODO Remove when disclosure sessions can be started from custom tabs
@@ -684,11 +797,10 @@ class IrmaRepository {
       // Set the url to use for the issuance session to the issuer url in the scheme
       ref.read(passportIssuerUrlProvider.notifier).set(baseUri.toString());
 
-      if (ref.read(ocrProcessorProvider) != null) {
-        context.pushPassportMrzReaderScreen();
-      } else {
-        context.pushPassportManualEntryScreen();
-      }
+      context.pushDocumentCapture(
+        .passport,
+        ocrProcessor: ref.read(ocrProcessorProvider),
+      );
     }
   }
 
@@ -705,11 +817,34 @@ class IrmaRepository {
       // Set the url to use for the issuance session to the issuer url in the scheme
       ref.read(passportIssuerUrlProvider.notifier).set(baseUri.toString());
 
-      if (ref.read(ocrProcessorProvider) != null) {
-        context.pushIdCardMrzReaderScreen();
-      } else {
-        context.pushIdCardManualEntryScreen();
-      }
+      context.pushDocumentCapture(
+        .identityCard,
+        ocrProcessor: ref.read(ocrProcessorProvider),
+      );
+    }
+  }
+
+  void _startResidencePermitIssuance(
+    BuildContext context,
+    String url,
+    WidgetRef ref,
+  ) {
+    if (url.isNotEmpty) {
+      final uri = Uri.parse(url);
+
+      final baseUri = Uri(
+        scheme: uri.scheme,
+        host: uri.host,
+        port: uri.hasPort ? uri.port : null,
+      );
+
+      // Set the url to use for the issuance session to the issuer url in the scheme
+      ref.read(passportIssuerUrlProvider.notifier).set(baseUri.toString());
+
+      context.pushDocumentCapture(
+        .residencePermit,
+        ocrProcessor: ref.read(ocrProcessorProvider),
+      );
     }
   }
 
@@ -730,11 +865,10 @@ class IrmaRepository {
       // Set the url to use for the issuance session to the issuer url in the scheme
       ref.read(passportIssuerUrlProvider.notifier).set(baseUri.toString());
 
-      if (ref.read(ocrProcessorProvider) != null) {
-        context.pushDrivingLicenceMrzReaderScreen();
-      } else {
-        context.pushDrivingLicenceManualEntryScreen();
-      }
+      context.pushDocumentCapture(
+        .drivingLicence,
+        ocrProcessor: ref.read(ocrProcessorProvider),
+      );
     }
   }
 
@@ -799,14 +933,14 @@ class IrmaRepository {
   Future<void> openIssueURL(
     BuildContext context,
     String credentialId,
-    TranslatedValue? issueURL,
+    String? issueURL,
     WidgetRef ref,
   ) async {
-    final lang = FlutterI18n.currentLocale(context)!.languageCode;
-    final url = issueURL?.translate(lang);
+    // issueURL is already resolved to the effective app language by irmago.
+    final url = issueURL;
     if (url == null || url.isEmpty) {
       throw UnsupportedError(
-        "Credential type $credentialId does not have a suitable issue url for $lang",
+        "Credential type $credentialId does not have a suitable issue url",
       );
     }
 
@@ -815,12 +949,14 @@ class IrmaRepository {
       "pbdf.pbdf.passport": _startPassportIssuance,
       "pbdf.pbdf.drivinglicence": _startDrivingLicenceIssuance,
       "pbdf.pbdf.idcard": _startIdCardIssuance,
+      "pbdf.pbdf.residencepermit": _startResidencePermitIssuance,
       "pbdf.sidn-pbdf.mobilenumber": _startMobileNumberIssuance,
       "pbdf.sidn-pbdf.email": _startEmailIssuance,
       //----------- staging
       "pbdf-staging.pbdf.passport": _startPassportIssuance,
       "pbdf-staging.pbdf.drivinglicence": _startDrivingLicenceIssuance,
       "pbdf-staging.pbdf.idcard": _startIdCardIssuance,
+      "pbdf-staging.pbdf.residencepermit": _startResidencePermitIssuance,
       "pbdf-staging.sidn-pbdf.mobilenumber": _startMobileNumberIssuance,
       "pbdf-staging.sidn-pbdf.email": _startEmailIssuance,
     };
@@ -858,6 +994,11 @@ class IrmaRepository {
   }
 
   Future<void> openURLinAppBrowser(String url) async {
+    // The in-app browser only gets https pages; anything else goes to the
+    // user's own browser or the app that handles the scheme.
+    if (!Uri.parse(url).isScheme("https")) {
+      return openURLExternally(url, suppressQrScanner: true);
+    }
     _resumedFromBrowserSubject.add(true);
     if (Platform.isAndroid) {
       await _iiabchannel.invokeMethod("open_browser", url);

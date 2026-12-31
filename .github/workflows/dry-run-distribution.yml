@@ -1,0 +1,42 @@
+# Has App Store Connect and Google Play validate a production build, without uploading
+# anything. The jobs are in privacybydesign/github-workflows
+# (irmamobile-dry-run-distribution.yml); to change them, change it there.
+#
+# Start it from master: its environments allow no other branch.
+name: Distribution dry run
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Which store upload path to try
+        type: choice
+        options: [both, ios, android]
+        default: both
+
+permissions: {}
+
+concurrency: dry-run-${{ github.ref }}
+
+jobs:
+  dry-run:
+    uses: privacybydesign/github-workflows/.github/workflows/irmamobile-dry-run-distribution.yml@v1
+    permissions:
+      contents: read
+    with:
+      platform: ${{ inputs.platform }}
+      # Keep both the same in the other workflows, see the README.
+      macos-runner: xcode-27
+      xcode-version: "27.1"
+    # Secrets of the environments app-store-beta and android-beta, see delivery.yml.
+    secrets:
+      ANDROID_SIGNING_KEYSTORE: ${{ secrets.ANDROID_SIGNING_KEYSTORE }}
+      ANDROID_SIGNING_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_SIGNING_KEYSTORE_PASSWORD }}
+      APPLE_DISTRIBUTION_CERTIFICATE: ${{ secrets.APPLE_DISTRIBUTION_CERTIFICATE }}
+      APPLE_DISTRIBUTION_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_DISTRIBUTION_CERTIFICATE_PASSWORD }}
+      APPLE_PROVISIONING_PROFILE: ${{ secrets.APPLE_PROVISIONING_PROFILE }}
+      APP_STORE_CONNECT_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
+      APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+      APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}

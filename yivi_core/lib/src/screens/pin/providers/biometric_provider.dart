@@ -1,5 +1,3 @@
-import "dart:io";
-
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:local_auth/local_auth.dart";
 
@@ -79,35 +77,23 @@ class BiometricService {
     // The OS biometric prompt makes the app resign-active. On iOS that fires
     // the privacy-screen blur, which then covers the whole screen for the full
     // duration of the Face ID scan (it's only removed once the app becomes
-    // active again) — making Face ID look slow behind a lingering blur.
-    // Suppress it around the prompt and restore the user's screenshot/privacy
-    // preference afterwards. iOS-only: Android's privacy screen is FLAG_SECURE
-    // (no visible blur), so there's nothing to suppress and clearing it would
-    // needlessly drop the flag mid-prompt.
-    final suppressPrivacyScreen = Platform.isIOS;
+    // active again) — making Face ID look slow behind a lingering blur. Hold
+    // the privacy screen back for the prompt; leaving the app while it is up
+    // still blurs. See PrivacyScreenPlugin.swift.
+    // The try wraps the suspension too, not just the prompt: suspendDuring makes
+    // its own channel calls, and a throw from those must not escape a method
+    // whose contract is to report success as a bool.
     try {
-      if (suppressPrivacyScreen) await PrivacyScreen.disablePrivacyScreen();
-      return await auth.authenticate(
-        localizedReason: localizedReason,
-        biometricOnly: true,
-        persistAcrossBackgrounding: true, // was stickyAuth in local_auth <3
+      return await PrivacyScreen.suspendDuring(
+        () => auth.authenticate(
+          localizedReason: localizedReason,
+          biometricOnly: true,
+          persistAcrossBackgrounding: true, // was stickyAuth in local_auth <3
+        ),
       );
     } catch (_) {
       return false;
-    } finally {
-      if (suppressPrivacyScreen) await _restorePrivacyScreen();
     }
-  }
-
-  /// Re-enable the privacy-screen blur unless the user has screenshots enabled.
-  /// Mirrors the app-level screenshot-pref listener so we end up in whatever
-  /// state the user configured, regardless of how the prompt resolved.
-  Future<void> _restorePrivacyScreen() async {
-    final screenshotsEnabled = await _ref
-        .read(preferencesProvider)
-        .getScreenshotsEnabled()
-        .first;
-    if (!screenshotsEnabled) await PrivacyScreen.enablePrivacyScreen();
   }
 
   /// Lock-screen biometric button: authenticate and, on success, unlock the
@@ -117,7 +103,18 @@ class BiometricService {
       localizedReason: localizedReason,
     );
     if (didAuthenticate) {
-      _ref.read(irmaRepositoryProvider).unlockAppLocally();
+      final repo = _ref.read(irmaRepositoryProvider);
+      // Backstop invariant: a biometric unlock must never dismiss a lock screen
+      // that has a session pending OR in flight. Either a pointer arrived while
+      // the OS prompt was up, or a link that opened the app while it was
+      // unlocked-in-background already started a session before the resume
+      // idle-lock re-locked. In both cases leave the app locked; only a PIN
+      // admits the session (biometric doesn't refresh the keyshare token the
+      // idle-lock cleared).
+      if (repo.pendingPointer != null || repo.hasInFlightSession) {
+        return didAuthenticate;
+      }
+      repo.unlockAppLocally();
     }
     return didAuthenticate;
   }

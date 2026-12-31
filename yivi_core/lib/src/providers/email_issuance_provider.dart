@@ -1,11 +1,11 @@
 import "dart:convert";
 
-import "package:flutter/foundation.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:http/http.dart" as http;
 
 import "../models/session.dart";
 import "./provider_helpers.dart" as helpers;
+import "preferences_provider.dart";
 
 final emailIssuerUrlProvider = NotifierProvider(
   () => helpers.ValueNotifier("https://email-issuer.staging.yivi.app"),
@@ -42,8 +42,12 @@ class DefaultEmailIssuerApi implements EmailIssuerApi {
     required String emailAddress,
     required String language,
   }) async {
-    debugPrint("Sending email for: $emailAddress");
-    final payload = jsonEncode({"email": emailAddress, "language": language});
+    final payload = jsonEncode({
+      "email": emailAddress,
+      "language": language,
+      // Asks for an e-mail with a link that opens the app.
+      "app_link": true,
+    });
     final url = "$host/api/embedded/send";
     final response = await http.post(
       Uri.parse(url),
@@ -154,32 +158,51 @@ class EmailIssuer extends Notifier<EmailIssuanceState> {
     required String email,
     required String language,
   }) async {
+    state = EmailIssuanceState(
+      stage: .waiting,
+      enteredCode: "",
+      email: email,
+      error: EmailIssuanceNoError(),
+    );
+    // Read up front: the user may have left the flow once the e-mail is sent.
+    final preferences = ref.read(preferencesProvider);
+    final issuerUrl = ref.read(emailIssuerUrlProvider);
+    await ref
+        .read(emailIssuerApiProvider)
+        .sendEmail(emailAddress: email, language: language)
+        .then((_) async {
+          await preferences.setEmailRequest(email: email, issuerUrl: issuerUrl);
+          state = state.copyWith(stage: .enteringVerificationCode);
+        })
+        .catchError((e) {
+          final err = switch (e) {
+            EmailIssuanceError() => e,
+            _ => EmailIssuanceGeneralError(message: e.toString()),
+          };
+
+          if (ref.mounted) {
+            state = state.copyWith(stage: .enteringEmail, error: err);
+          }
+        });
+  }
+
+  Future<SessionPointer?> verifyCode({
+    required String email,
+    required String code,
+  }) async {
     try {
       state = EmailIssuanceState(
-        stage: .waiting,
-        enteredCode: "",
+        stage: .enteringVerificationCode,
+        enteredCode: code,
         email: email,
         error: EmailIssuanceNoError(),
       );
-      await ref
+      final preferences = ref.read(preferencesProvider);
+      final session = await ref
           .read(emailIssuerApiProvider)
-          .sendEmail(emailAddress: email, language: language);
-      state = state.copyWith(stage: .enteringVerificationCode);
-    } catch (e) {
-      final err = switch (e) {
-        EmailIssuanceError() => e,
-        _ => EmailIssuanceGeneralError(message: e.toString()),
-      };
-      state = state.copyWith(stage: .enteringEmail, error: err);
-    }
-  }
-
-  Future<SessionPointer?> verifyCode({required String code}) async {
-    try {
-      state = state.copyWith(enteredCode: code);
-      return await ref
-          .read(emailIssuerApiProvider)
-          .verifyCode(email: state.email, verificationCode: code);
+          .verifyCode(email: email, verificationCode: code);
+      await preferences.clearEmailRequest();
+      return session;
     } catch (e) {
       final err = switch (e) {
         EmailIssuanceError() => e,
@@ -207,9 +230,9 @@ class EmailIssuer extends Notifier<EmailIssuanceState> {
     );
   }
 
-  void goBackToEnteringEmail() {
+  void goBackToEnteringEmail(String email) {
     state = EmailIssuanceState(
-      email: state.email,
+      email: email,
       enteredCode: "",
       stage: .enteringEmail,
       error: EmailIssuanceNoError(),

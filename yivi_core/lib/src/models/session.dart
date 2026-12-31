@@ -3,6 +3,7 @@ import "dart:convert";
 import "package:json_annotation/json_annotation.dart";
 
 import "../data/irma_repository.dart";
+import "email_code_pointer.dart";
 import "protocol.dart";
 import "translated_value.dart";
 
@@ -50,24 +51,19 @@ abstract class Pointer {
       } else if (parsed.path == "/-/openid-credential-offer" ||
           parsed.path == "/-/openid-credential-offer/") {
         content = "openid-credential-offer://?${parsed.query}";
+      } else if (parsed.path == "/-/email" || parsed.path == "/-/email/") {
+        return EmailCodePointer.fromUri(parsed);
       }
     }
 
     if (content.startsWith("eudi-openid4vp://") ||
         content.startsWith("openid4vp://")) {
       final uri = Uri.parse(content);
-      final requestUri = uri.queryParameters["request_uri"];
       final clientId = uri.queryParameters["client_id"];
       if (clientId == null) {
         throw MissingPointer(
           details:
               'expected "client_id" to be present in query parameters, but it wasn\'t',
-        );
-      }
-      if (requestUri == null) {
-        throw MissingPointer(
-          details:
-              'expected "request_uri" to be present in query parameters, but it wasn\'t',
         );
       }
       return SessionPointer(
@@ -199,6 +195,13 @@ Protocol _protocolFromJsonAlwaysIrma(String? protocol) {
   return Protocol.irma;
 }
 
+// Web QR payloads send camelCase `continueOnSecondDevice`; the irmago bridge
+// uses snake `continue_on_second_device` (snake wins when both are present).
+// Read-side fallback only — don't unify via @JsonKey(name:): that would flip
+// toJson to camelCase and break Go's round-trip.
+Object? _readContinueOnSecondDevice(Map<dynamic, dynamic> json, String key) =>
+    json[key] ?? json["continueOnSecondDevice"];
+
 /// A pointer that refers to a new IRMA session.
 @JsonSerializable(fieldRename: FieldRename.snake)
 class SessionPointer implements Pointer {
@@ -220,6 +223,7 @@ class SessionPointer implements Pointer {
   /// or on the device which has displayed a QR code.
   /// Field is not always specified in QRs now.
   /// To make sure we can override its value if necessary, the field is not final fow now.
+  @JsonKey(readValue: _readContinueOnSecondDevice)
   bool continueOnSecondDevice;
 
   /// OAuth `redirect_uri` for OpenID4VCI auth-code / pre-auth-code flows.
@@ -334,7 +338,13 @@ class SessionError {
 
   final RemoteError? remoteError;
 
-  bool get reportable => !["https", "notSupported"].contains(errorType);
+  /// Set by the app, not irmago: the request asks for credentials the user
+  /// neither holds nor can obtain, for instance because they are no longer
+  /// issued. Only the organisation can fix that.
+  static const unsatisfiableRequest = "unsatisfiableRequest";
+
+  bool get reportable =>
+      !["https", "notSupported", unsatisfiableRequest].contains(errorType);
 
   factory SessionError.fromJson(Map<String, dynamic> json) {
     // Handle both snake_case (from bridge sessionError wrapper) and
@@ -414,6 +424,12 @@ class RequestorInfo {
 
   final List<String> hostnames;
 
+  /// Where end users reach the requestor's own support, from the requestor
+  /// scheme. Optional: most requestors have neither.
+  final String? supportEmail;
+
+  final String? supportUrl;
+
   RequestorInfo({
     required this.name,
     this.unverified = true,
@@ -422,6 +438,8 @@ class RequestorInfo {
     this.id,
     this.logo,
     this.logoPath,
+    this.supportEmail,
+    this.supportUrl,
   });
   factory RequestorInfo.fromJson(Map<String, dynamic> json) =>
       _$RequestorInfoFromJson(json);

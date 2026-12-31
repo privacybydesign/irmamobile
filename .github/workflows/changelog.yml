@@ -1,0 +1,19 @@
+# Ensures every PR either updates CHANGELOG.md or carries the `skip-changelog` label.
+# Pull requests of Dependabot are skipped. The job is in privacybydesign/github-workflows.
+name: Changelog
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions: {}
+
+concurrency:
+  group: changelog-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  changelog:
+    uses: privacybydesign/github-workflows/.github/workflows/changelog.yml@v1
+    permissions:
+      contents: read

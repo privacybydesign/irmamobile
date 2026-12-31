@@ -1,6 +1,6 @@
-import "package:flutter/material.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:integration_test/integration_test.dart";
+import "package:material_ui/material_ui.dart";
 import "package:yivi_core/src/screens/activity/activity_detail_screen.dart";
 import "package:yivi_core/src/screens/activity/widgets/activity_detail_issuance.dart";
 import "package:yivi_core/src/screens/session/widgets/issuance_success_screen.dart";
@@ -47,10 +47,12 @@ void main() {
 
       // Expect headers: the app bar title is the activity timestamp formatted
       // as "<month> <day>, <year> at <h>:<mm> <AM/PM>", e.g.
-      // "April 10, 2026 at 1:23 PM".
+      // "April 10, 2026 at 1:23 PM". The separator before AM/PM is matched with
+      // `\s` (not a literal space): intl's en CLDR data (`jm` = 'h:mm a')
+      // emits a narrow no-break space (U+202F) there, which `\s` covers.
       expect(
         find.textContaining(
-          RegExp(r"^[A-Z][a-z]+ \d{1,2}, \d{4} at \d{1,2}:\d{2} (AM|PM)$"),
+          RegExp(r"^[A-Z][a-z]+ \d{1,2}, \d{4} at \d{1,2}:\d{2}\s(AM|PM)$"),
         ),
         findsOneWidget,
       );
@@ -72,11 +74,9 @@ void main() {
           ("Family name", "Bruijn"),
           ("Gender", "V"),
           ("Date of birth", "10-04-1965"),
-          ("Over 12", "Yes"),
-          ("Over 16", "Yes"),
-          ("Over 18", "Yes"),
-          ("Over 21", "Yes"),
-          ("Over 65", "No"),
+          // The overNN attributes are one age row, with its toggle.
+          ("Age", "Older than 21, not older than 65"),
+          ("Show all ages", <String>[]),
           ("Dutch nationality", "Yes"),
           ("City of birth", "Arnhem"),
           ("Country of birth", "Arnhem"),

@@ -1,6 +1,6 @@
-import "package:flutter/material.dart";
 import "package:flutter_i18n/flutter_i18n.dart";
 import "package:flutter_svg/svg.dart";
+import "package:material_ui/material_ui.dart";
 
 import "../theme/theme.dart";
 import "irma_dialog.dart";
@@ -13,10 +13,17 @@ class IrmaInfoScaffoldBody extends StatelessWidget {
   final String? bodyTranslationKey;
   final Map<String, String>? bodyTranslationParams;
   final String? imagePath;
+
+  /// The height of the image, for a screen that has to leave room for its
+  /// text. Without it the image has its own size.
+  final double? imageHeight;
   final IconData? icon;
   final Color? iconColor;
   final String? linkTranslationKey;
   final String? linkDialogText;
+
+  /// Shown below everything else, e.g. a second link.
+  final Widget? footer;
 
   const IrmaInfoScaffoldBody({
     super.key,
@@ -25,10 +32,12 @@ class IrmaInfoScaffoldBody extends StatelessWidget {
     this.bodyTranslationParams,
     required this.bodyTranslationKey,
     this.imagePath,
+    this.imageHeight,
     this.icon,
     this.iconColor,
     this.linkDialogText,
     this.linkTranslationKey,
+    this.footer,
   }) : assert(
          iconColor == null || icon != null,
          "Icon color can only be used when an icon is provided",
@@ -75,8 +84,8 @@ class IrmaInfoScaffoldBody extends StatelessWidget {
                 ),
               if (imagePath != null)
                 (imagePath!.endsWith("svg"))
-                    ? SvgPicture.asset(imagePath!)
-                    : Image.asset(imagePath!),
+                    ? SvgPicture.asset(imagePath!, height: imageHeight)
+                    : Image.asset(imagePath!, height: imageHeight),
               SizedBox(height: theme.mediumSpacing),
             ],
             TranslatedText(
@@ -110,6 +119,10 @@ class IrmaInfoScaffoldBody extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
               ),
+            ],
+            if (footer != null) ...[
+              SizedBox(height: theme.mediumSpacing),
+              footer!,
             ],
           ],
         ),

@@ -1,13 +1,12 @@
-import "package:flutter/material.dart";
 import "package:flutter_i18n/flutter_i18n.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
+import "package:material_ui/material_ui.dart";
 
 import "../../../models/schemaless/session_state.dart";
 import "../../../models/schemaless/session_user_interaction.dart";
 import "../../../providers/session_state_provider.dart";
 import "../../../providers/session_user_choices_provider.dart";
 import "../../../theme/theme.dart";
-import "../../../util/language.dart";
 import "../../../widgets/credential_card/yivi_credential_card.dart";
 import "../../../widgets/irma_action_card.dart";
 import "../../../widgets/irma_bottom_bar.dart";
@@ -215,11 +214,10 @@ class _DisclosureChoicesOverviewState
   @override
   Widget build(BuildContext context) {
     final theme = IrmaTheme.of(context);
-    final lang = FlutterI18n.currentLocale(context)!.languageCode;
     final session = widget.sessionState;
     final choices = session.disclosurePlan?.disclosureChoicesOverview ?? [];
     final isSignature = session.type == SessionType.signature;
-    final requestorName = session.requestor.name.translate(lang);
+    final requestorName = session.requestor.name;
 
     final confirmButtonKey = switch (session.type) {
       .issuance => "ui.next",
@@ -234,8 +232,10 @@ class _DisclosureChoicesOverviewState
     final requiredChoices = choices.indexed
         .where((e) => !e.$2.optional)
         .toList();
+    // An optional choice with nothing to share or obtain, for instance because
+    // it only asks for a type that is no longer issued, has nothing to add.
     final allOptionalChoices = choices.indexed
-        .where((e) => e.$2.optional)
+        .where((e) => e.$2.optional && e.$2.hasOptions)
         .toList();
     final addedOptionalChoices = allOptionalChoices
         .where((e) => addedOptional.contains(e.$1))
@@ -445,7 +445,7 @@ class _DisclosureChoiceEntry extends StatelessWidget {
                 Padding(
                   padding: .symmetric(vertical: theme.tinySpacing),
                   child: Text(
-                    getTranslation(context, cred.name),
+                    cred.name,
                     style: theme.themeData.textTheme.bodyLarge,
                   ),
                 ),

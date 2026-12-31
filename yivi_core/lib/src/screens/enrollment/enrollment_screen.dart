@@ -1,9 +1,9 @@
-import "package:flutter/material.dart";
 import "package:flutter/services.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
 import "package:flutter_i18n/flutter_i18n.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:go_router/go_router.dart";
+import "package:material_ui/material_ui.dart";
 
 import "../../data/irma_repository.dart";
 import "../../providers/irma_repository_provider.dart";
@@ -17,20 +17,20 @@ import "choose_pin/choose_pin_screen.dart";
 import "confirm_pin/confirm_pin_screen.dart";
 import "confirm_pin/widgets/pin_confirmation_failed_dialog.dart";
 import "enrollment_failed_screen.dart";
-import "introduction/introduction_screen.dart";
-import "provide_email/email_sent_screen.dart";
-import "provide_email/provide_email_screen.dart";
+import "widgets/wallet_deleted_confirmation.dart";
 
 class EnrollmentScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repo = IrmaRepositoryProvider.of(context);
-    return BlocProvider(
-      create: (_) => EnrollmentBloc(
-        language: FlutterI18n.currentLocale(context)!.languageCode,
-        repo: repo,
+    return WalletDeletedConfirmation(
+      child: BlocProvider(
+        create: (_) => EnrollmentBloc(
+          language: FlutterI18n.currentLocale(context)!.languageCode,
+          repo: repo,
+        ),
+        child: _ProvidedEnrollmentScreen(repo: repo),
       ),
-      child: _ProvidedEnrollmentScreen(repo: repo),
     );
   }
 }
@@ -61,6 +61,11 @@ class _ProvidedEnrollmentScreen extends StatelessWidget {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
+        // AnnotatedRegion replaces the whole style, so repeat the bar-icon
+        // brightness here or the status bar reverts to unreadable on Android 15+.
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark, // dark icons for light bg
+        statusBarBrightness: Brightness.light, // iOS: light bg
         systemNavigationBarColor: Colors.white,
         systemNavigationBarIconBrightness: Brightness.dark,
       ),
@@ -72,13 +77,6 @@ class _ProvidedEnrollmentScreen extends StatelessWidget {
         },
         builder: (context, blocState) {
           var state = blocState;
-          if (state is EnrollmentIntroduction) {
-            return IntroductionScreen(
-              currentStepIndex: state.currentStepIndex,
-              onContinue: addOnNextPressed,
-              onPrevious: addOnPreviousPressed,
-            );
-          }
           if (state is EnrollmentChoosePin) {
             return ChoosePinScreen(
               onPrevious: addOnPreviousPressed,
@@ -92,7 +90,7 @@ class _ProvidedEnrollmentScreen extends StatelessWidget {
               onPrevious: addOnPreviousPressed,
               // After the PIN is confirmed, offer biometric unlock (once, only
               // if a biometric is enrolled and the user hasn't already chosen).
-              // Then advance to the email step.
+              // Then register the app.
               submitConfirmationPin: (pin) async {
                 final container = ProviderScope.containerOf(
                   context,
@@ -126,25 +124,9 @@ class _ProvidedEnrollmentScreen extends StatelessWidget {
               },
             );
           }
-          if (state is EnrollmentProvideEmail) {
-            return ProvideEmailScreen(
-              email: state.email,
-              onPrevious: addOnPreviousPressed,
-              onEmailSkipped: () => addEvent(EnrollmentEmailSkipped()),
-              onEmailProvided: (email) =>
-                  addEvent(EnrollmentEmailProvided(email)),
-            );
-          }
-          if (state is EnrollmentEmailSent) {
-            return EmailSentScreen(
-              email: state.email,
-              onContinue: addOnNextPressed,
-            );
-          }
           if (state is EnrollmentAcceptTerms) {
             return AcceptTermsScreen(
               isAccepted: state.isAccepted,
-              onPrevious: addOnPreviousPressed,
               onContinue: addOnNextPressed,
               onToggleAccepted: (isAccepted) {
                 repo.preferences.markLatestTermsAsAccepted(isAccepted);
@@ -154,6 +136,7 @@ class _ProvidedEnrollmentScreen extends StatelessWidget {
           }
           if (state is EnrollmentFailed) {
             return EnrollmentFailedScreen(
+              error: state.error,
               onPrevious: addOnPreviousPressed,
               onRetryEnrollment: () => addEvent(EnrollmentRetried()),
             );

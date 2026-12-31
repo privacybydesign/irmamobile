@@ -1,13 +1,17 @@
 import "dart:async";
 import "dart:typed_data";
 
-import "package:flutter/cupertino.dart";
+import "package:cupertino_ui/cupertino_ui.dart";
+import "package:flutter/foundation.dart" show defaultTargetPlatform;
 import "package:flutter_riverpod/misc.dart";
 import "package:flutter_test/flutter_test.dart";
+import "package:mrz_parser/mrz_parser.dart";
 import "package:vcmrtd/extensions.dart";
 import "package:vcmrtd/vcmrtd.dart";
 import "package:yivi_core/src/providers/document_reader_providers.dart";
 import "package:yivi_core/src/providers/passport_issuer_provider.dart";
+import "package:yivi_core/src/screens/embedded_issuance_flows/documents/mrz_reader_screen.dart";
+import "package:yivi_core/src/screens/embedded_issuance_flows/documents/nfc_reading_screen.dart";
 import "package:yivi_core/src/screens/home/home_screen.dart";
 import "package:yivi_core/src/util/navigation.dart";
 import "package:yivi_core/yivi_core.dart";
@@ -98,8 +102,9 @@ Future<void> navigateToPassportNfcReadingScreen(
   WidgetTester tester,
   IntegrationTestIrmaBinding binding,
   FakePassportReader reader,
-  FakePassportIssuer issuer,
-) async {
+  FakePassportIssuer issuer, {
+  RegulaFaceService? regulaFaceService,
+}) async {
   await pumpAndUnlockApp(
     tester,
     binding.repository,
@@ -109,6 +114,8 @@ Future<void> navigateToPassportNfcReadingScreen(
         return reader;
       }),
       passportIssuerProvider.overrideWithValue(issuer),
+      if (regulaFaceService != null)
+        regulaFaceServiceProvider.overrideWithValue(regulaFaceService),
     ],
   );
 
@@ -136,12 +143,53 @@ Future<void> navigateToPassportNfcReadingScreen(
   await tester.pump(const Duration(seconds: 1));
 }
 
-Future<void> openDrivingLicenceDetailsScreen(
+/// Waits for the NFC screen and starts the read. Android starts listening as
+/// soon as the screen opens; iOS waits for a tap on Start, which opens Apple's
+/// NFC sheet. Without [settle] the tap is not followed by a settle.
+Future<void> startNfcReading(WidgetTester tester, {bool settle = true}) async {
+  await tester.waitFor(find.byType(NfcReadingScreen));
+  if (defaultTargetPlatform == TargetPlatform.iOS) {
+    final start = find.byKey(const Key("bottom_bar_primary"));
+    settle ? await tester.tapAndSettle(start) : await tester.tap(start);
+  } else if (settle) {
+    await tester.pumpAndSettle();
+  }
+}
+
+/// Taps the document in the add-data list, which opens the MRZ camera for
+/// [Parser]'s document straight away.
+Future<void> openDocumentMrzReaderScreen<Parser extends MrzParser>(
+  WidgetTester tester,
+  IntegrationTestIrmaBinding binding, {
+  required String fullCredentialId,
+  List<Override> overrides = const [],
+}) async {
+  await pumpAndUnlockApp(
+    tester,
+    binding.repository,
+    providerOverrides: overrides.isEmpty ? null : overrides,
+  );
+
+  final addDataButton = find.byIcon(CupertinoIcons.add_circled_solid);
+  await tester.tapAndSettle(addDataButton);
+
+  final addCredentialTile = find.byKey(Key("${fullCredentialId}_tile"));
+  await tester.scrollUntilVisible(
+    addCredentialTile,
+    300,
+    scrollable: find.byType(Scrollable).last,
+  );
+  await tester.tapAndSettle(addCredentialTile);
+
+  await tester.waitFor(find.byType(MrzReaderScreen<Parser>));
+}
+
+Future<void> openDrivingLicenceMrzReaderScreen(
   WidgetTester tester,
   IntegrationTestIrmaBinding binding, {
   List<Override> overrides = const [],
 }) async {
-  await openAddCredentialDetailsScreen(
+  await openDocumentMrzReaderScreen<DrivingLicenceMrzParser>(
     tester,
     binding,
     fullCredentialId: "pbdf-staging.pbdf.drivinglicence",
@@ -149,12 +197,12 @@ Future<void> openDrivingLicenceDetailsScreen(
   );
 }
 
-Future<void> openIdCardDetailsScreen(
+Future<void> openIdCardMrzReaderScreen(
   WidgetTester tester,
   IntegrationTestIrmaBinding binding, {
   List<Override> overrides = const [],
 }) async {
-  await openAddCredentialDetailsScreen(
+  await openDocumentMrzReaderScreen<IdCardMrzParser>(
     tester,
     binding,
     fullCredentialId: "pbdf-staging.pbdf.idcard",
@@ -162,12 +210,12 @@ Future<void> openIdCardDetailsScreen(
   );
 }
 
-Future<void> openPassportDetailsScreen(
+Future<void> openPassportMrzReaderScreen(
   WidgetTester tester,
   IntegrationTestIrmaBinding binding, {
   List<Override> overrides = const [],
 }) async {
-  await openAddCredentialDetailsScreen(
+  await openDocumentMrzReaderScreen<PassportMrzParser>(
     tester,
     binding,
     fullCredentialId: "pbdf-staging.pbdf.passport",
@@ -179,14 +227,34 @@ class FakePassportIssuer implements PassportIssuer {
   int startSessionCount = 0;
   final String? errorToThrowOnIssuance;
 
-  FakePassportIssuer({this.errorToThrowOnIssuance});
+  /// The face verification announcement this issuer makes at session start.
+  /// The shared NFC flow runs the face verification step only when an
+  /// announcement is present (the issuer decides, never the wallet), so it
+  /// defaults to present here to keep the face-path tests on the face path;
+  /// pass null to fake an issuer whose policy disables face verification.
+  final FaceVerificationConfig? faceVerification;
+
+  /// The [RawDocumentData] passed to the most recent
+  /// [startIrmaIssuanceSession] call, so tests can assert the liveness
+  /// transaction id (or its absence) was threaded through.
+  RawDocumentData? lastIssuedData;
+
+  FakePassportIssuer({
+    this.errorToThrowOnIssuance,
+    this.faceVerification = const FaceVerificationConfig(
+      faceApiUrl: "https://faceapi.fake.yivi.app",
+    ),
+  });
 
   @override
-  Future<NonceAndSessionId> startSessionAtPassportIssuer() async {
+  Future<StartValidationResult> startSessionAtPassportIssuer() async {
     startSessionCount += 1;
-    return NonceAndSessionId(
-      nonce: "d4e5f6a7d4e5f6a7",
-      sessionId: "4f3c2a1b5e6d7c8f9a0b1c2d3e4f5a6b",
+    return StartValidationResult(
+      nonceAndSessionId: NonceAndSessionId(
+        nonce: "d4e5f6a7d4e5f6a7",
+        sessionId: "4f3c2a1b5e6d7c8f9a0b1c2d3e4f5a6b",
+      ),
+      faceVerification: faceVerification,
     );
   }
 
@@ -195,6 +263,7 @@ class FakePassportIssuer implements PassportIssuer {
     RawDocumentData passportDataResult,
     DocumentType documentType,
   ) async {
+    lastIssuedData = passportDataResult;
     if (errorToThrowOnIssuance != null) {
       throw Exception(errorToThrowOnIssuance);
     }
@@ -217,6 +286,39 @@ class FakePassportIssuer implements PassportIssuer {
     RawDocumentData drivingLicenceDataResult,
   ) {
     throw UnimplementedError();
+  }
+
+  @override
+  Future<AgeVerificationOffer> startAgeVerification(
+    RawDocumentData documentDataResult,
+  ) {
+    throw UnimplementedError();
+  }
+}
+
+// ====================================================================================
+
+/// Fake liveness service that returns a fixed transaction id without touching
+/// the native Regula SDK, so the face-verification threading can be exercised
+/// in tests.
+class FakeRegulaFaceService implements RegulaFaceService {
+  FakeRegulaFaceService({this.transactionId = "fake-txn-id", this.error});
+
+  final String? transactionId;
+  final Object? error;
+
+  int captureCount = 0;
+  String? lastLanguageCode;
+
+  @override
+  Future<void> initialize() async {}
+
+  @override
+  Future<RegulaLivenessResult> captureLiveness({String? languageCode}) async {
+    captureCount += 1;
+    lastLanguageCode = languageCode;
+    if (error != null) throw error!;
+    return RegulaLivenessResult(isLive: true, transactionId: transactionId);
   }
 }
 
@@ -248,6 +350,13 @@ class FakeDrivingLicenceReader extends DocumentReader<DrivingLicenceData> {
 
   @override
   DocumentReaderState build() {
+    // The reading screen stops watching this provider while the face
+    // verification intro is in front, which would auto-dispose it. The real
+    // factory would just build a second reader, but riverpod refuses to
+    // re-associate an already-used Notifier instance, and these fakes are
+    // handed back by the override every time. Pin the element so the one
+    // instance the test asserts on outlives the gap.
+    ref.keepAlive();
     ref.onDispose(cancel);
     if (_initialState != null) {
       return _initialState;
@@ -364,6 +473,13 @@ class FakePassportReader extends DocumentReader<PassportData> {
 
   @override
   DocumentReaderState build() {
+    // The reading screen stops watching this provider while the face
+    // verification intro is in front, which would auto-dispose it. The real
+    // factory would just build a second reader, but riverpod refuses to
+    // re-associate an already-used Notifier instance, and these fakes are
+    // handed back by the override every time. Pin the element so the one
+    // instance the test asserts on outlives the gap.
+    ref.keepAlive();
     ref.onDispose(cancel);
     if (_initialState != null) {
       return _initialState;

@@ -1,13 +1,13 @@
-import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:go_router/go_router.dart";
+import "package:material_ui/material_ui.dart";
 
 import "../../../providers/email_issuance_provider.dart";
 import "../../../theme/theme.dart";
+import "../../../util/navigation.dart";
 import "../../../widgets/irma_app_bar.dart";
 import "../../../widgets/irma_bottom_bar.dart";
 import "widgets/enter_email_screen.dart";
-import "widgets/verify_email_screen.dart";
 
 // ==========================================================
 
@@ -16,18 +16,29 @@ class EmailIssuanceScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(emailIssuanceProvider);
+    final stage = ref.watch(emailIssuanceProvider).stage;
 
-    return switch (state.stage) {
+    // Replacing works on the top route, so wait until that is this screen: a
+    // session may have opened over it. It is built again when it is on top.
+    if (stage == .enteringVerificationCode &&
+        ModalRoute.of(context)!.isCurrent) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted || !ModalRoute.of(context)!.isCurrent) return;
+        context.pushReplacementVerifyEmailScreen(
+          VerifyEmailRouteParams(email: ref.read(emailIssuanceProvider).email),
+        );
+      });
+    }
+
+    return switch (stage) {
       .enteringEmail => EnterEmailScreen(),
-      .enteringVerificationCode => VerifyEmailScreen(),
-      .waiting => _WaitingScreen(),
+      .waiting || .enteringVerificationCode => EmailWaitingScreen(),
     };
   }
 }
 
-class _WaitingScreen extends StatelessWidget {
-  const _WaitingScreen();
+class EmailWaitingScreen extends StatelessWidget {
+  const EmailWaitingScreen();
 
   @override
   Widget build(BuildContext context) {

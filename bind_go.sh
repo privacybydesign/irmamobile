@@ -68,6 +68,12 @@ esac
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
+# Warn early when the scheme submodules are missing: the bridge builds without
+# them (CI does so), but an app built from it cannot start. The app builds
+# themselves (Gradle, pod install) stop on it.
+SCHEMES_MISSING=false
+"${SCRIPT_DIR}/check_irma_configuration.sh" || SCHEMES_MISSING=true
+
 SQLCIPHER_VERSION="4.14.0"
 PREBUILT_DIR="${SCRIPT_DIR}/build/sqlcipher-prebuilt"
 PREBUILT_BASE_URL="https://github.com/privacybydesign/yivi-sqlcipher-prebuilt/releases/download/v${SQLCIPHER_VERSION}"
@@ -163,7 +169,7 @@ download_prebuilt() {
 
   mkdir -p "${PREBUILT_DIR}"
   echo "==> Downloading prebuilt SQLCipher ${SQLCIPHER_VERSION} for ${platform}..."
-  curl -fSL -o "$tmpfile" "$url"
+  curl -fSL --retry 5 -o "$tmpfile" "$url"
 
   verify_sha256 "$tmpfile" "$expected_sha256"
 
@@ -185,6 +191,15 @@ fi
 
 cd yivi_core
 
+# Go build flags for every gomobile bind below:
+#   -trimpath  records module paths instead of this machine's file system paths, so
+#              the binaries do not reveal the build machine's directory layout and
+#              do not depend on where the repository is checked out.
+#   -s -w      leave out the Go symbol table and DWARF debug information. Go stack
+#              traces keep working: they use the runtime's own function table.
+# PIE, RELRO and BIND_NOW come from the NDK and Xcode defaults.
+GO_BUILD_FLAGS=(-trimpath -ldflags "-s -w")
+
 # --- Helper: build one Android ABI into an AAR ---
 build_android_abi() {
   local target="$1"
@@ -199,6 +214,8 @@ build_android_abi() {
   CGO_LDFLAGS="-L${android_dir}/${abi}/lib" \
   gomobile bind -target "${target}" -androidapi 26 \
     -o "${outfile}" \
+    -tags jwx_es256k \
+    "${GO_BUILD_FLAGS[@]}" \
     github.com/privacybydesign/irmamobile/irmagobridge
 }
 
@@ -212,6 +229,8 @@ ALL_PIDS=()
 if [ "$BUILD_IOS" = true ]; then
   echo "==> Building gomobile for ios..."
   gomobile bind -target ios -iosversion 15.6 -o ios/Irmagobridge.xcframework \
+    -tags jwx_es256k \
+    "${GO_BUILD_FLAGS[@]}" \
     github.com/privacybydesign/irmamobile/irmagobridge &
   ALL_PIDS+=($!)
 fi
@@ -277,4 +296,11 @@ if [ "$BUILD_ANDROID" = true ] && [ ! -e "./android/src/main/assets/irma_configu
         ln -s "../../../../../irma_configuration" "./android/src/main/assets/irma_configuration"
         ;;
     esac
+fi
+
+# Repeat the scheme warning last, where it is seen after the long build output.
+if [ "$SCHEMES_MISSING" = true ]; then
+  echo >&2
+  "${SCRIPT_DIR}/check_irma_configuration.sh" || true
+  echo "warning: the Go bridge is built, but building the app will stop until the schemes are checked out." >&2
 fi

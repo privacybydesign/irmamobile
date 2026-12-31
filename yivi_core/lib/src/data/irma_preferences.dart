@@ -1,3 +1,5 @@
+import "dart:convert";
+
 import "package:streaming_shared_preferences/streaming_shared_preferences.dart";
 
 class IrmaPreferences {
@@ -30,6 +32,10 @@ class IrmaPreferences {
        ),
        _acceptedRootedRisk = preferences.getBool(
          _acceptedRootedRiskKey,
+         defaultValue: false,
+       ),
+       _acceptedEnvironmentRisk = preferences.getBool(
+         _acceptedEnvironmentRiskKey,
          defaultValue: false,
        ),
        _biometricEnabled = preferences.getBool(
@@ -67,11 +73,33 @@ class IrmaPreferences {
        _credentialOrder = preferences.getStringList(
          _credentialOrderKey,
          defaultValue: [],
-       ) {
+       ),
+       _reviewSuccessCount = preferences.getInt(
+         _reviewSuccessCountKey,
+         defaultValue: 0,
+       ),
+       _reviewTimesAsked = preferences.getInt(
+         _reviewTimesAskedKey,
+         defaultValue: 0,
+       ),
+       _reviewLastAskEpochMs = preferences.getInt(
+         _reviewLastAskEpochMsKey,
+         defaultValue: 0,
+       ),
+       _acceptedTermsAtEpochMs = preferences.getInt(
+         _acceptedTermsAtEpochMsKey,
+         defaultValue: 0,
+       ),
+       _emailRequest = preferences.getString(
+         _emailRequestKey,
+         defaultValue: "",
+       ),
+       _reviewDone = preferences.getBool(_reviewDoneKey, defaultValue: false) {
     // Remove unused IRMA -> Yivi name change notification key
     preferences.remove(_showNameChangeNotificationKey);
     // Remove old value for displaying the dev mode toggle
     preferences.remove(_developerModePrefVisibleKey);
+    clearExpiredEmailRequest();
   }
 
   static Future<IrmaPreferences> fromInstance({
@@ -87,6 +115,10 @@ class IrmaPreferences {
 
   static const String _screenshotsEnabledKey = "preference.screenshots_enabled";
   final Preference<bool> _screenshotsEnabled;
+
+  /// The address the user last asked an e-mail code for, as JSON.
+  static const String _emailRequestKey = "preference.email_request";
+  final Preference<String> _emailRequest;
 
   static const String _longPinKey = "preference.long_pin";
   final Preference<bool> _longPin;
@@ -105,6 +137,13 @@ class IrmaPreferences {
   static const String _acceptedRootedRiskKey =
       "preference.accepted_rooted_risk";
   final Preference<bool> _acceptedRootedRisk;
+
+  /// Kept apart from [_acceptedRootedRisk]: accepting the risk of a rooted or
+  /// jailbroken device says nothing about an emulator, a cloned app or a
+  /// hooking framework.
+  static const String _acceptedEnvironmentRiskKey =
+      "preference.accepted_environment_risk";
+  final Preference<bool> _acceptedEnvironmentRisk;
 
   /// Whether the user opted in to biometric app-unlock. Default off (opt-in).
   static const String _biometricEnabledKey = "preference.biometric_enabled";
@@ -154,10 +193,40 @@ class IrmaPreferences {
   static const String _acceptedTermsUrlKey = "preference.accepted_terms_url";
   final Preference<String> _acceptedTermsUrl;
 
+  /// When the user accepted the terms in [_acceptedTermsUrl] (ms since epoch),
+  /// or 0 when unknown: no terms accepted, or accepted before this was recorded.
+  /// Together with the versioned URL this is the record of the consent.
+  static const String _acceptedTermsAtEpochMsKey =
+      "preference.accepted_terms_at_epoch_ms";
+  final Preference<int> _acceptedTermsAtEpochMs;
+
   // Used to store the prefered order of credentials in the data tab
   static const String _credentialOrderKey = "preference.credential_order";
   // list of credential ids stored as json string
   final Preference<List<String>> _credentialOrder;
+
+  // --- App-store review prompt (see privacybydesign/irmamobile#648) ---------
+  // All wiped by clearAll(), so a logout/reset restarts the whole flow.
+
+  /// Successful sessions counted so far (disclosure, issuance and signature).
+  static const String _reviewSuccessCountKey =
+      "preference.review_success_count";
+  final Preference<int> _reviewSuccessCount;
+
+  /// How many times the sentiment gate has been shown: 0, 1 or 2.
+  static const String _reviewTimesAskedKey = "preference.review_times_asked";
+  final Preference<int> _reviewTimesAsked;
+
+  /// Wall-clock timestamp (ms since epoch) of the last ask, for the re-ask
+  /// delay.
+  static const String _reviewLastAskEpochMsKey =
+      "preference.review_last_ask_epoch_ms";
+  final Preference<int> _reviewLastAskEpochMs;
+
+  /// Terminal flag: set once the user answered the gate (yes or not-really) or
+  /// the second ask was reached. Never ask again once true.
+  static const String _reviewDoneKey = "preference.review_done";
+  final Preference<bool> _reviewDone;
 
   // =============================================================================
 
@@ -188,6 +257,11 @@ class IrmaPreferences {
   Future<bool> setAcceptedRootedRisk(bool value) =>
       _acceptedRootedRisk.setValue(value);
 
+  Stream<bool> getAcceptedEnvironmentRisk() => _acceptedEnvironmentRisk;
+
+  Future<bool> setAcceptedEnvironmentRisk(bool value) =>
+      _acceptedEnvironmentRisk.setValue(value);
+
   Stream<bool> getBiometricEnabled() => _biometricEnabled;
 
   Future<bool> setBiometricEnabled(bool value) =>
@@ -210,6 +284,11 @@ class IrmaPreferences {
       _completedDisclosurePermissionIntro.setValue(value);
 
   Stream<String> getPreferredLanguageCode() => _preferredLanguageCode;
+
+  /// The current preferred-language override, read synchronously. Empty string
+  /// means "follow the system language". Used to compute the effective app
+  /// language at bridge startup, before any stream has emitted.
+  String get preferredLanguageCode => _preferredLanguageCode.getValue();
 
   Future<bool> setPreferredLanguageCode(String value) =>
       _preferredLanguageCode.setValue(value);
@@ -234,13 +313,96 @@ class IrmaPreferences {
   Stream<bool> hasAcceptedLatestTerms() =>
       _acceptedTermsUrl.map((url) => url == mostRecentTermsUrlNl);
 
-  Future<bool> markLatestTermsAsAccepted(bool accepted) => _acceptedTermsUrl
-      .setValue(accepted ? mostRecentTermsUrlNl : "no-terms-accepted");
+  Future<bool> markLatestTermsAsAccepted(bool accepted) async {
+    await _acceptedTermsAtEpochMs.setValue(
+      accepted ? DateTime.now().millisecondsSinceEpoch : 0,
+    );
+    return _acceptedTermsUrl.setValue(
+      accepted ? mostRecentTermsUrlNl : "no-terms-accepted",
+    );
+  }
+
+  /// The versioned terms URL the user accepted, or null when none was.
+  String? get acceptedTermsUrl {
+    final url = _acceptedTermsUrl.getValue();
+    return url == "no-terms-accepted" ? null : url;
+  }
+
+  /// When the user accepted [acceptedTermsUrl], or null when that is unknown.
+  DateTime? get acceptedTermsAt {
+    final epochMs = _acceptedTermsAtEpochMs.getValue();
+    return epochMs == 0 ? null : DateTime.fromMillisecondsSinceEpoch(epochMs);
+  }
 
   List<String> getCredentialOrder() => _credentialOrder.getValue();
 
   Future<bool> setCredentialOrder(List<String> order) =>
       _credentialOrder.setValue(order);
+
+  // --- Requested e-mail code -------------------------------------------------
+
+  /// The address the user asked a code for in the last 24 hours and the issuer
+  /// that sent it, or null when there is none.
+  ({String email, String issuerUrl})? get emailRequest {
+    final value = _emailRequest.getValue();
+    if (value.isEmpty) return null;
+
+    final json = jsonDecode(value) as Map<String, dynamic>;
+    final requestedAt = DateTime.fromMillisecondsSinceEpoch(
+      json["requested_at"] as int,
+    );
+    // abs(): a clock that was set back must not extend the 24 hours.
+    if (DateTime.now().difference(requestedAt).abs() >=
+        const Duration(hours: 24)) {
+      return null;
+    }
+    return (
+      email: json["email"] as String,
+      issuerUrl: json["issuer_url"] as String,
+    );
+  }
+
+  Future<bool> setEmailRequest({
+    required String email,
+    required String issuerUrl,
+    DateTime? requestedAt,
+  }) => _emailRequest.setValue(
+    jsonEncode({
+      "email": email,
+      "issuer_url": issuerUrl,
+      "requested_at": (requestedAt ?? DateTime.now()).millisecondsSinceEpoch,
+    }),
+  );
+
+  Future<bool> clearEmailRequest() => _emailRequest.clear();
+
+  void clearExpiredEmailRequest() {
+    if (_emailRequest.getValue().isNotEmpty && emailRequest == null) {
+      clearEmailRequest();
+    }
+  }
+
+  // --- App-store review prompt ----------------------------------------------
+
+  int getReviewSuccessCountNow() => _reviewSuccessCount.getValue();
+
+  int getReviewTimesAskedNow() => _reviewTimesAsked.getValue();
+
+  int getReviewLastAskEpochMsNow() => _reviewLastAskEpochMs.getValue();
+
+  bool getReviewDoneNow() => _reviewDone.getValue();
+
+  Future<bool> incrementReviewSuccessCount() =>
+      _reviewSuccessCount.setValue(_reviewSuccessCount.getValue() + 1);
+
+  Future<bool> setReviewDone(bool value) => _reviewDone.setValue(value);
+
+  /// Records that the gate was just shown: bumps the ask count and stamps the
+  /// time so the re-ask delay can be evaluated later.
+  Future<void> recordReviewAsked({required int nowEpochMs}) async {
+    await _reviewTimesAsked.setValue(_reviewTimesAsked.getValue() + 1);
+    await _reviewLastAskEpochMs.setValue(nowEpochMs);
+  }
 
   Future<void> clearAll() {
     // Reset all preferences to their default values

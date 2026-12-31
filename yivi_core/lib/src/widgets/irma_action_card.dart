@@ -1,7 +1,6 @@
-import "package:flutter/material.dart";
-
 import "package:flutter_i18n/flutter_i18n.dart";
 import "package:flutter_svg/svg.dart";
+import "package:material_ui/material_ui.dart";
 
 import "../../package_name.dart";
 import "../theme/theme.dart";
@@ -109,8 +108,7 @@ class IrmaActionCard extends StatelessWidget {
                                         CrossAxisAlignment.start,
                                     children: [
                                       flexibleTitleTextWidget,
-                                      if (flexibleSubtitleTextWidget != null)
-                                        flexibleSubtitleTextWidget,
+                                      ?flexibleSubtitleTextWidget,
                                     ],
                                   ),
                                 ),

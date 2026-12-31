@@ -3,12 +3,11 @@ import "package:flutter_test/flutter_test.dart";
 import "package:yivi_core/src/models/schemaless/credential_store.dart";
 import "package:yivi_core/src/models/schemaless/schemaless_events.dart";
 import "package:yivi_core/src/models/schemaless/session_state.dart";
-import "package:yivi_core/src/models/translated_value.dart";
 import "package:yivi_core/src/providers/issue_during_disclosure_provider.dart";
 
 TrustedParty _issuer() => TrustedParty(
   id: "issuer",
-  name: const TranslatedValue.empty(),
+  name: "",
   url: null,
   parent: null,
   verified: true,
@@ -16,7 +15,7 @@ TrustedParty _issuer() => TrustedParty(
 
 CredentialDescriptor _desc(String credentialId) => CredentialDescriptor(
   credentialId: credentialId,
-  name: const TranslatedValue.empty(),
+  name: "",
   issuer: _issuer(),
   category: null,
   attributes: const [],
@@ -71,6 +70,24 @@ void main() {
   });
 
   group("findCurrentStepIndex", () {
+    test("a step without options stays open instead of throwing", () {
+      // irmago sends this when nothing requested can be obtained (YIV-752).
+      final steps = [
+        _step([
+          _bundle(["a"]),
+        ]),
+        _step([]),
+      ];
+      expect(
+        IssueDuringDisclosureNotifier.findCurrentStepIndex(
+          steps,
+          const [0, 0],
+          {"a": "x"},
+        ),
+        1,
+      );
+    });
+
     test("returns 0 when nothing is issued", () {
       final steps = [
         _step([
@@ -210,16 +227,6 @@ void main() {
         ),
         null,
       );
-    });
-  });
-
-  group("IssuanceStep contract", () {
-    test("rejects empty options at the boundary", () {
-      // Empty options would cause a RangeError when call sites index
-      // steps[currentStepIndex].options[selectedIndex]. We catch this at
-      // the deserialization boundary instead, so a malformed backend
-      // response is surfaced clearly rather than crashing the UI.
-      expect(() => _step(const []), throwsArgumentError);
     });
   });
 }

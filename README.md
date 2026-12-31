@@ -43,20 +43,22 @@ Most commands below should be run from one of these subdirectories. The [`just`]
 
       git clone --recursive git@github.com:privacybydesign/irmamobile.git
 
-* If you forgot to include `--recursive` in your `git clone`, make sure to init and update the submodules:
+* If you forgot to include `--recursive` in your `git clone`, or work in a `git worktree` (which does not check out
+  submodules either), check out the submodules:
 
-      cd irmamobile
-      git submodule init
-      git submodule update
+      git submodule update --init
 
-* Install Java development kit. We recommend to use Java 17.
+  `just get` does this too. Without them an app would build but not start, so the Android build and `pod install`
+  stop with an error when they are missing, and `bind_go.sh` warns.
+
+* Install Java development kit. Java 21 is required (the Android Gradle Plugin needs it).
 
       # On Debian / Ubuntu
-      apt install openjdk-17-jdk
+      apt install openjdk-21-jdk
 
       # On MacOS
-      brew install openjdk@17
-      flutter config --jdk-dir /opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
+      brew install openjdk@21
+      flutter config --jdk-dir /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
 
 * Install the Android SDK tools by going to the [Android developer download page](https://developer.android.com/studio/).
   The app currently targets `compileSdk` 36 and `minSdk` 26, so make sure to install matching
@@ -109,6 +111,11 @@ Most commands below should be run from one of these subdirectories. The [`just`]
   the Play Store version of the Yivi app. Therefore, it is practical to only do this in a simulator or a dedicated
   test device. In case you run the flutter project via Android Studio, you can specify the build flavor in the
   run configuration. On iOS, no custom flavor should be specified.
+
+* Android release builds (`flutter run --release`, `flutter build apk`/`appbundle`) of `yivi_app` require the
+  release key (see the [Fastlane documentation](/fastlane/README.md)). To test a release build locally, sign it
+  with the debug key instead by setting `ORG_GRADLE_PROJECT_allowDebugSigning=true`, for example
+  `ORG_GRADLE_PROJECT_allowDebugSigning=true flutter run --flavor alpha --release`.
 
 * You can use `flutter run -t` to run different app configurations, for example run `flutter run -t lib/main_prototypes.dart` (from `yivi_app`) to start the app in the prototypes menu.
 
@@ -198,7 +205,10 @@ workflows in .github/workflows). Documentation about the Fastlane scripting can 
 
 ## Troubleshooting
 
-* Have you checked out the two submodules of this repository? If `find ./irma_configuration` is empty, this is the case.
+* "expected default keyshare scheme pbdf could not be found in configuration", or a "IRMA wordt Yivi" screen whose
+  button does nothing: the app was built without the schemes in `irma_configuration/`. Run
+  `git submodule update --init`, then `./bind_go.sh` and build again. `./check_irma_configuration.sh` tells you which
+  schemes are missing.
 * If something has changed in the `irmagobridge` or in `irmago` then rerunning `./bind_go.sh` is required.
 * In case you get the warning that the `ndk-bundle` cannot be found, please set the `ANDROID_NDK_HOME`
   environment variable to the right ndk version directory. These version directories can be found in `$ANDROID_HOME/ndk`.
@@ -209,7 +219,7 @@ workflows in .github/workflows). Documentation about the Fastlane scripting can 
 * When you get an error related to `x_cgo_inittls` while running `./bind_go.sh`, you probably use an incorrect version of the Android NDK or your Go version is too old.
 * When the flutter tool cannot find the generated apk after building for Android, the flavor is probably omitted. You need to run `flutter run --flavor alpha` or `flutter run --flavor beta`.
 * When you are working with Windows, you need to manually make a symlink between the configuration folders. You can do this by opening a terminal as administrator and use the following command: `mklink /d .\android\app\src\main\assets\irma_configuration .\irma_configuration`.
-* When Java jdk version is not compatible: set the jdk version flutter uses with `flutter config --jdk-dir <jdk_dir>`. Version 17 is recommended for this app (don't try to fiddle with gradle versions).
+* When Java jdk version is not compatible: set the jdk version flutter uses with `flutter config --jdk-dir <jdk_dir>`. Version 21 is required for this app (don't try to fiddle with gradle versions).
 * When you are building for iOS using XCode and you get `Dart Error: Can't load Kernel binary: Invalid kernel binary format version.`, then likely your Flutter cache is corrupted. You can empty and reload the Flutter cache in the following way:
 ```shell
 pushd $(which flutter)/../

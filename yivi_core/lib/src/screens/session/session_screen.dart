@@ -1,23 +1,24 @@
 import "dart:io";
 
-import "package:flutter/material.dart";
 import "package:flutter/services.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
+import "package:material_ui/material_ui.dart";
 
 import "../../data/irma_repository.dart";
 import "../../models/native_events.dart";
 import "../../models/return_url.dart";
+import "../../models/schemaless/schemaless_events.dart";
 import "../../models/schemaless/session_state.dart";
 import "../../models/schemaless/session_user_interaction.dart";
 import "../../models/session.dart";
 import "../../providers/irma_repository_provider.dart";
 import "../../providers/session_state_provider.dart";
 import "../../sentry/sentry.dart";
-import "../../util/language.dart";
 import "../../util/navigation.dart";
 import "../../widgets/loading_indicator.dart";
 import "../error/session_error_screen.dart";
 import "../error/tx_code_lockout_screen.dart";
+import "../need_help/support_party.dart";
 import "call_info_screen.dart";
 import "widgets/arrow_back_screen.dart";
 import "widgets/disclosure_choices_overview.dart";
@@ -101,6 +102,21 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
   /// rebuilds keep returning the same decision.
   bool? _inAppLaunchedSuccess;
 
+  /// True once the user closed an error on a session that has no way back to
+  /// its caller other than the iOS status-bar back link. Replaces the session
+  /// body with [ArrowBack] until they leave the app.
+  bool _showArrowBack = false;
+
+  /// True once the user closed the error for a request that cannot be
+  /// satisfied. That close dismisses the session itself before it takes the
+  /// user back, so the dismissed state that follows must not pop the screen a
+  /// second time, and dispose must not dismiss it again.
+  bool _dismissedUnsatisfiable = false;
+
+  /// The type of the last error the phone vibrated for. An error screen is
+  /// built again on every rebuild, but should vibrate only once.
+  String? _hapticErrorType;
+
   @override
   void initState() {
     super.initState();
@@ -128,7 +144,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
         status == SessionStatus.success ||
         status == SessionStatus.error ||
         status == SessionStatus.dismissed;
-    if (!isTerminal) {
+    if (!isTerminal && !_dismissedUnsatisfiable) {
       _repo.bridgedDispatch(
         SessionUserInteractionEvent.dismiss(sessionId: widget.sessionId),
       );
@@ -168,6 +184,12 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
       }
     });
 
+    // Takes precedence over every session state: the session is over, and the
+    // only thing left for the user to do is tap the iOS back link.
+    if (_showArrowBack) {
+      return const ArrowBack(type: ArrowBackType.error);
+    }
+
     // Show loading while waiting for a state update after user interaction,
     // except when on the PIN screen — it handles its own loading overlay
     // and must stay mounted so didUpdateWidget can detect wrong PIN attempts.
@@ -177,7 +199,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
 
     return asyncSession.when(
       loading: () => _buildLoadingScreen(null),
-      error: (err, __) =>
+      error: (err, _) =>
           _buildError(SessionError(errorType: "unknown", info: err.toString())),
       data: (session) {
         // Auto-pop when dismissed — pop back to the previous screen
@@ -185,6 +207,8 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
         // in-app launch doesn't leak into the next session.
         if (session.status == .dismissed) {
           _repo.clearInAppLaunches();
+          // _closeUnsatisfiableSession already takes the user back.
+          if (_dismissedUnsatisfiable) return _buildLoadingScreen(session);
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) {
               if (widget.hasUnderlyingSession) {
@@ -224,6 +248,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                 : _buildError(
                     session.error ??
                         SessionError(errorType: "unknown", info: ""),
+                    requestor: session.requestor,
                   ),
           // dismissed and success are handled above
           .dismissed || .success => _buildLoadingScreen(session),
@@ -235,6 +260,21 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
   }
 
   Widget _buildRequestPermission(SessionState session) {
+    // Nothing the user does in this session can satisfy the request, so say
+    // that rather than show choices that lead nowhere. Closing dismisses the
+    // session, which the requestor sees as cancelled.
+    final unsatisfiable = session.disclosurePlan?.isUnsatisfiable ?? false;
+    if (unsatisfiable) {
+      return _buildError(
+        SessionError(
+          errorType: SessionError.unsatisfiableRequest,
+          info: "the request asks for credentials that cannot be obtained",
+        ),
+        requestor: session.requestor,
+        onTapClose: _closeUnsatisfiableSession,
+      );
+    }
+
     // Show introduction screen for disclosure/signature sessions if not yet completed.
     if (_showIntroduction == true && session.type != SessionType.issuance) {
       return DisclosurePermissionIntroductionScreen(
@@ -447,18 +487,39 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     }
 
     final returnUrl = session.parsedClientReturnUrl;
-    if (returnUrl != null) {
-      if (returnUrl.isPhoneNumber) {
-        return CallInfoScreen(
-          otherParty: getTranslation(context, session.requestor.name),
-          onContinue: () => _openReturnUrl(
-            returnUrl,
-            alwaysExternal: true,
-            popOnSuccess: true,
-          ),
-          onCancel: _closeSession,
-        );
+
+    // A tel: return URL is device-agnostic — the phone is the device that
+    // places the call — so surface the Call-via-Yivi screen regardless of
+    // whether this is a same- or second-device session.
+    if (returnUrl != null && returnUrl.isPhoneNumber) {
+      return CallInfoScreen(
+        otherParty: session.requestor.name,
+        onContinue: () =>
+            _openReturnUrl(returnUrl, alwaysExternal: true, popOnSuccess: true),
+        onCancel: _closeSession,
+      );
+    }
+
+    // Second-device session: the result lives on the other device, whose
+    // browser started the session and honours any browser-kind return URL
+    // there. Confirm success locally and do NOT open a browser on the phone —
+    // opening it here would be a pointless redirect on the wrong device.
+    // (tel: is handled above; it stays device-agnostic.)
+    if (session.continueOnSecondDevice) {
+      if (session.type == .issuance) {
+        return IssuanceSuccessScreen(onDismiss: (_) => pop());
       }
+      return DisclosureFeedbackScreen(
+        feedbackType: .success,
+        isSignatureSession: session.type == .signature,
+        otherParty: session.requestor.name,
+        onDismiss: (_) => pop(),
+      );
+    }
+
+    // Same-device session with a browser return URL (external / in-app): hand
+    // the user back to where they started by opening it.
+    if (returnUrl != null) {
       if (_returnUrlError != null) {
         return _buildError(_returnUrlError!);
       }
@@ -485,20 +546,6 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
         });
       }
       return _buildLoadingScreen(session);
-    }
-
-    // Multi-device session: result lives on the other device, so just confirm
-    // success here.
-    if (session.continueOnSecondDevice) {
-      if (session.type == .issuance) {
-        return IssuanceSuccessScreen(onDismiss: (_) => pop());
-      }
-      return DisclosureFeedbackScreen(
-        feedbackType: .success,
-        isSignatureSession: session.type == .signature,
-        otherParty: getTranslation(context, session.requestor.name),
-        onDismiss: (_) => pop(),
-      );
     }
 
     // Same-device session: hand the user back to the calling app. iOS lacks a
@@ -532,6 +579,9 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     final shouldSilentReopen =
         returnUrl != null &&
         !returnUrl.isPhoneNumber &&
+        // On a second-device session the browser lives on the other device;
+        // reopening the return URL on the phone would be a pointless redirect.
+        session?.continueOnSecondDevice != true &&
         session?.error?.errorType != "clientReturnUrl" &&
         _returnUrlError?.errorType != "clientReturnUrl" &&
         !wasInAppLaunched;
@@ -548,6 +598,29 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     // Clear so an abandoned in-app launch doesn't leak into the next
     // session. Safe to call even when nothing was launched.
     _repo.clearInAppLaunches();
+
+    // Same-device session that set no return URL: the caller is whatever app
+    // handed the session over, typically the browser the user started in.
+    // Leaving them on the Yivi home screen strands them there — the retry
+    // lives in the caller — so hand them back the same way _buildSuccess
+    // does. Requestors that chain sessions rely on this: a failure mid-chain
+    // is recoverable, but only from the page that started it.
+    final shouldReturnToCaller =
+        session != null &&
+        returnUrl == null &&
+        !wasInAppLaunched &&
+        !widget.hasUnderlyingSession &&
+        !session.continueOnSecondDevice;
+
+    if (shouldReturnToCaller) {
+      // iOS has no programmatic way back, so point at the status-bar back
+      // link and stay put until the user leaves.
+      if (Platform.isIOS) {
+        if (mounted) setState(() => _showArrowBack = true);
+        return;
+      }
+      _repo.bridgedDispatch(AndroidSendToBackgroundEvent());
+    }
 
     if (mounted) {
       context.popToUnderlyingSessionOrHome(
@@ -589,9 +662,32 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     }
   }
 
-  Widget _buildError(SessionError error) {
-    HapticFeedback.heavyImpact();
-    return SessionErrorScreen(error: error, onTapClose: _closeSession);
+  /// Unlike the other errors, the session is still running here: the
+  /// requestor's page waits for it. Dismiss it first, so that page sees it
+  /// cancelled before [_closeSession] opens its return URL, and also when
+  /// the iOS back link keeps this screen mounted.
+  Future<void> _closeUnsatisfiableSession() {
+    if (!_dismissedUnsatisfiable) {
+      _dismissedUnsatisfiable = true;
+      _dismissSession();
+    }
+    return _closeSession();
+  }
+
+  Widget _buildError(
+    SessionError error, {
+    TrustedParty? requestor,
+    VoidCallback? onTapClose,
+  }) {
+    if (_hapticErrorType != error.errorType) {
+      _hapticErrorType = error.errorType;
+      HapticFeedback.heavyImpact();
+    }
+    return SessionErrorScreen(
+      error: error,
+      onTapClose: onTapClose ?? _closeSession,
+      organisation: SupportParty.resolveIn(_repo, requestor),
+    );
   }
 
   void _grantPreAuthorizedCode(

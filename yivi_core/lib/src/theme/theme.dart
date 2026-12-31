@@ -1,5 +1,5 @@
-import "package:flutter/material.dart";
 import "package:flutter/services.dart";
+import "package:material_ui/material_ui.dart";
 
 class IrmaThemeData {
   static const double _spaceBase = 16.0;
@@ -72,6 +72,9 @@ class IrmaThemeData {
   late final TextStyle mrzLabel;
   late final TextStyle boldBody;
   late final TextStyle highlightedTextStyle;
+
+  // A heading above body text, on screens that have no app bar title for it.
+  TextStyle? get bodyHeading => textTheme.bodyLarge?.copyWith(fontSize: 20);
 
   IrmaThemeData() {
     //Init color scheme
@@ -204,6 +207,11 @@ class IrmaThemeData {
       toolbarTextStyle: textTheme.bodyMedium,
       titleTextStyle: textTheme.titleLarge,
       systemOverlayStyle: const SystemUiOverlayStyle(
+        // Android 15+ ignores bar colors under enforced edge-to-edge;
+        // icon brightness is what stays readable. App is light-only.
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark, // dark icons for light bg
+        statusBarBrightness: Brightness.light, // iOS: light bg
         systemNavigationBarColor: Colors.white,
         systemNavigationBarIconBrightness: Brightness.dark,
       ),
@@ -257,6 +265,7 @@ class IrmaThemeData {
       textTheme: textTheme,
       appBarTheme: appBarTheme,
       inputDecorationTheme: inputDecorationTheme,
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: primary),
     );
   }
 }
