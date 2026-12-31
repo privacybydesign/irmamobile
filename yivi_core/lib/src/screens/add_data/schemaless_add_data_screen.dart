@@ -1,7 +1,10 @@
 import "package:flutter_i18n/flutter_i18n.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
+import "package:flutter_svg/flutter_svg.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../../package_name.dart";
+import "../../data/proof_of_age.dart";
 import "../../models/schemaless/credential_store.dart";
 import "../../providers/irma_repository_provider.dart";
 import "../../providers/nfc_availability_provider.dart";
@@ -14,7 +17,9 @@ import "../../widgets/credential_card/schemaless_yivi_credential_type_card.dart"
 import "../../widgets/irma_app_bar.dart";
 import "../../widgets/irma_dialog.dart";
 import "../../widgets/section_header.dart";
+import "../../widgets/yivi_bottom_sheet.dart";
 import "../../widgets/yivi_themed_button.dart";
+import "widgets/proof_of_age_document_sheet.dart";
 
 class SchemalessAddDataScreen extends ConsumerWidget {
   /// Shows an explanation that the credential cannot be loaded because the
@@ -36,10 +41,66 @@ class SchemalessAddDataScreen extends ConsumerWidget {
     );
   }
 
+  void _chooseProofOfAgeDocument(
+    BuildContext context,
+    WidgetRef ref,
+    ProofOfAgeOffering offering,
+  ) => showYiviBottomSheet(
+    context: context,
+    titleKey: "data.add.proof_of_age.choose_document",
+    child: ProofOfAgeDocumentSheet(
+      documents: offering.documents,
+      onChosen: (document) {
+        Navigator.of(context).pop();
+        startProofOfAge(context, ref, document);
+      },
+    ),
+  );
+
+  Widget _buildProofOfAge(
+    BuildContext context,
+    WidgetRef ref,
+    List<ProofOfAgeOffering> offerings, {
+    required bool nfcAvailable,
+  }) {
+    final theme = IrmaTheme.of(context);
+    return Column(
+      crossAxisAlignment: .start,
+      spacing: theme.smallSpacing,
+      children: [
+        const SectionHeader("data.add.proof_of_age.section"),
+        for (final offering in offerings)
+          SchemalessYiviCredentialTypeCard(
+            credentialImageBase64: SvgPicture.asset(yiviAsset("ui/age.svg")),
+            credentialName: FlutterI18n.translate(
+              context,
+              "data.add.proof_of_age.name",
+            ),
+            credentialId: proofOfAgeId,
+            issuerName: offering.staging
+                ? FlutterI18n.translate(context, "data.add.staging")
+                : offering.documents.map((d) => d.name).join(", "),
+            trailingIcon: Icons.add_circle_sharp,
+            disabled: !nfcAvailable,
+            disabledHint: nfcAvailable
+                ? null
+                : FlutterI18n.translate(
+                    context,
+                    "data.add.nfc_unsupported.hint",
+                  ),
+            onTap: nfcAvailable
+                ? () => _chooseProofOfAgeDocument(context, ref, offering)
+                : () => _showNfcUnsupportedDialog(context),
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = IrmaTheme.of(context);
     final storeItems = ref.watch(groupedCredentialStoreProvider);
+    final proofOfAge = ref.watch(proofOfAgeOfferingsProvider);
 
     // Treat the device as NFC-capable while the check is loading or if it
     // fails: greying out a credential the user can actually obtain is worse
@@ -148,6 +209,13 @@ class SchemalessAddDataScreen extends ConsumerWidget {
                             ],
                           ),
                         ],
+                      ),
+                    if (proofOfAge.isNotEmpty)
+                      _buildProofOfAge(
+                        context,
+                        ref,
+                        proofOfAge,
+                        nfcAvailable: nfcAvailable,
                       ),
                     SizedBox(height: 25),
                   ],

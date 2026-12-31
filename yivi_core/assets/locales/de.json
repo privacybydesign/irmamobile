@@ -131,14 +131,14 @@
     },
     "age": {
       "label": "Alter",
-      "over": "Älter als {age}",
+      "over": "{age} Jahre oder älter",
       "not_over": "Nicht älter als {age}",
-      "over_and_not_over": "Älter als {over}, nicht älter als {notOver}",
+      "over_and_not_over": "{over} Jahre oder älter, nicht älter als {notOver}",
       "show_all": "Alle Alter anzeigen",
       "hide_all": "Alter ausblenden",
-      "over_label": "Älter als",
-      "chip_yes": "Älter als {age}: ja",
-      "chip_no": "Älter als {age}: nein"
+      "over_label": "Mindestens",
+      "chip_yes": "{age} Jahre oder älter: ja",
+      "chip_no": "{age} Jahre oder älter: nein"
     }
   },
   "data": {
@@ -164,6 +164,11 @@
         "get_button": "Hinzufügen",
         "disclosure_info_markdown": "**Hinweis:** Sie rufen zwar alle verfügbaren Daten ab, teilen jedoch nur die Informationen, die für die jeweilige Anfrage erforderlich sind.",
         "obtain": "{credential} zu meiner Yivi-App hinzufügen"
+      },
+      "proof_of_age": {
+        "section": "Altersverifikation",
+        "name": "Altersnachweis",
+        "choose_document": "Welches Dokument möchtest du verwenden?"
       },
       "nfc_unsupported": {
         "title": "NFC nicht unterstützt",

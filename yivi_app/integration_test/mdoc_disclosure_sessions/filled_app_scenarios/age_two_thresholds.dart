@@ -40,7 +40,7 @@ Future<void> ageTwoThresholdsTest(
   final cardsFinder = find.byType(YiviCredentialCard, skipOffstage: false);
   expect(cardsFinder, findsOneWidget);
 
-  final rows = [(avLabel(18), booleanYes), (avLabel(65), booleanNo)];
+  final rows = avAgeRows("18 or older, not older than 65");
   await evaluateCredentialCard(
     tester,
     cardsFinder,

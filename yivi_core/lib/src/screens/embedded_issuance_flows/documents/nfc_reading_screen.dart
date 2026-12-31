@@ -11,7 +11,6 @@ import "package:vcmrtd/vcmrtd.dart";
 import "../../../../package_name.dart";
 import "../../../../routing.dart";
 import "../../../../yivi_core.dart";
-import "../../../models/session.dart";
 import "../../../providers/document_reader_providers.dart";
 import "../../../providers/nfc_availability_provider.dart";
 import "../../../providers/nfc_settings_provider.dart";
@@ -306,6 +305,7 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
     var livenessStarted = false;
     try {
       final passportIssuer = ref.read(passportIssuerProvider);
+      final issuance = ref.read(documentIssuanceProvider);
 
       final startValidation = await passportIssuer
           .startSessionAtPassportIssuer();
@@ -388,6 +388,7 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
         await _startIssuance(
           toIssue,
           passportIssuer,
+          issuance,
           // ignore: use_build_context_synchronously
           navContext,
           pushReplacement: faceVerification,
@@ -415,13 +416,14 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
   Future<void> _startIssuance(
     RawDocumentData result,
     PassportIssuer passportIssuer,
+    DocumentIssuance issuance,
     BuildContext navContext, {
     bool pushReplacement = false,
     bool faceVerification = false,
   }) async {
     try {
-      // start the issuance session at the irma server
-      final sessionPtr = await passportIssuer.startIrmaIssuanceSession(
+      final pointer = await issuance(
+        passportIssuer,
         result,
         widget.mrz.documentType,
       );
@@ -435,12 +437,7 @@ class _NfcReadingScreenState extends ConsumerState<NfcReadingScreen>
       // replace this route so the user does not return to the readout page.
       await handlePointer(
         navContext,
-        SessionPointer(
-          protocol: .irma,
-          u: sessionPtr.u,
-          irmaqr: sessionPtr.irmaqr,
-          continueOnSecondDevice: true,
-        ),
+        pointer,
         pushReplacement: pushReplacement,
       );
     } catch (e) {

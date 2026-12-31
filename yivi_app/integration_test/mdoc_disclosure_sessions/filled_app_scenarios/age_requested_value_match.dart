@@ -45,7 +45,7 @@ Future<void> ageRequestedValueMatchTest(
     cardsFinder,
     credentialName: avCredentialName,
     issuerName: eudiIssuerDisplayName,
-    attributes: [(avLabel(18), booleanYes)],
+    attributes: avSingleAgeRow("18 or older"),
   );
   expect(find.text("Change choice"), findsNothing);
 
@@ -57,7 +57,7 @@ Future<void> ageRequestedValueMatchTest(
       (
         credentialName: avCredentialName,
         issuerName: eudiIssuerDisplayName,
-        attributes: [(avLabel(18), booleanYes)],
+        attributes: avSingleAgeRow("18 or older"),
       ),
     ],
   );

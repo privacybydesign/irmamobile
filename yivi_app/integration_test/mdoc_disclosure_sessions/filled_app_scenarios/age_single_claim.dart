@@ -54,12 +54,12 @@ Future<void> ageSingleClaimTest(
     cardsFinder,
     credentialName: avCredentialName,
     issuerName: eudiIssuerDisplayName,
-    attributes: [(avLabel(18), booleanYes)],
+    attributes: avSingleAgeRow("18 or older"),
   );
 
   // Selective disclosure: the other thresholds the credential carries are not
   // on the card.
-  expect(find.text(avLabel(65)), findsNothing);
+  expect(find.textContaining("not older than"), findsNothing);
 
   await shareAndFinishEudiDisclosure(tester);
 
@@ -75,7 +75,7 @@ Future<void> ageSingleClaimTest(
       (
         credentialName: avCredentialName,
         issuerName: eudiIssuerDisplayName,
-        attributes: [(avLabel(18), booleanYes)],
+        attributes: avSingleAgeRow("18 or older"),
       ),
     ],
   );

@@ -15,7 +15,7 @@ import "attribute_groups/attribute_group_registry.dart";
 import "attribute_groups/attribute_value_formatting.dart";
 import "models/credential_card_layout.dart";
 
-/// How `overNN` age attributes are listed.
+/// How `overNN` and `age_over_NN` age attributes are listed.
 enum AgeDisplay {
   /// One row per attribute, like any other.
   perAttribute,
@@ -173,7 +173,7 @@ class _AgeEntry {
   const _AgeEntry({required this.age, required this.over});
 }
 
-/// All `overNN` attributes of one group, folded into a single row.
+/// All `overNN` and `age_over_NN` attributes of one group, folded into a single row.
 class _AgeNode extends _Node {
   final List<_AgeEntry> ages;
 
@@ -460,7 +460,7 @@ void _stampItemTotals(_Node node) {
 // Ages — `overNN` attributes fold into one row per group.
 // ─────────────────────────────────────────────────────────────────────────────
 
-final _ageClaim = RegExp(r"^over(\d+)$");
+final _ageClaim = RegExp(r"^(?:over|age_over_)(\d+)$");
 
 _AgeEntry? _ageEntry(schemaless.Attribute attribute) {
   final claim = attribute.claimPath.lastOrNull;

@@ -62,7 +62,7 @@ Future<void> optionalExtraPidTest(
     cardsFinder,
     credentialName: avCredentialName,
     issuerName: eudiIssuerDisplayName,
-    attributes: [(avLabel(18), booleanYes)],
+    attributes: avSingleAgeRow("18 or older"),
   );
 
   final addOptionalDataButton = find.text("Add optional data");
@@ -113,7 +113,7 @@ Future<void> optionalExtraPidTest(
       (
         credentialName: avCredentialName,
         issuerName: eudiIssuerDisplayName,
-        attributes: [(avLabel(18), booleanYes)],
+        attributes: avSingleAgeRow("18 or older"),
       ),
     ],
   );

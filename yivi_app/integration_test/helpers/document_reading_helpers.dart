@@ -18,6 +18,7 @@ import "package:yivi_core/yivi_core.dart";
 
 import "../irma_binding.dart";
 import "../util.dart";
+import "eudi_stack_helpers.dart";
 import "helpers.dart";
 import "issuance_helpers.dart";
 
@@ -239,6 +240,9 @@ class FakePassportIssuer implements PassportIssuer {
   /// transaction id (or its absence) was threaded through.
   RawDocumentData? lastIssuedData;
 
+  /// The same for the most recent [startAgeVerification] call.
+  RawDocumentData? lastAgeVerificationData;
+
   FakePassportIssuer({
     this.errorToThrowOnIssuance,
     this.faceVerification = const FaceVerificationConfig(
@@ -291,8 +295,17 @@ class FakePassportIssuer implements PassportIssuer {
   @override
   Future<AgeVerificationOffer> startAgeVerification(
     RawDocumentData documentDataResult,
-  ) {
-    throw UnimplementedError();
+  ) async {
+    lastAgeVerificationData = documentDataResult;
+    final offer = await startEudiIssuerOffer(
+      configId: avConfigId,
+      data: avData(),
+    );
+    return AgeVerificationOffer(
+      openIdCredentialOfferUri: offer.uri,
+      avVciUri: offer.uri.replaceFirst("openid-credential-offer", "av-vci"),
+      txCode: offer.txCode!,
+    );
   }
 }
 

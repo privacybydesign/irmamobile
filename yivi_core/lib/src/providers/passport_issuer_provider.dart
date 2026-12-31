@@ -1,11 +1,43 @@
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:vcmrtd/vcmrtd.dart";
 
+import "../models/session.dart";
 import "./provider_helpers.dart" as helpers;
 
 final passportIssuerUrlProvider = NotifierProvider(
   () => helpers.ValueNotifier("https://passport-issuer.staging.yivi.app"),
 );
+
+/// Turns a read document into the session that issues a credential from it.
+typedef DocumentIssuance =
+    Future<SessionPointer> Function(
+      PassportIssuer issuer,
+      RawDocumentData data,
+      DocumentType type,
+    );
+
+/// Issues the document's own IRMA credential.
+Future<SessionPointer> issueDocumentCredential(
+  PassportIssuer issuer,
+  RawDocumentData data,
+  DocumentType type,
+) async {
+  // start the issuance session at the irma server
+  final sessionPtr = await issuer.startIrmaIssuanceSession(data, type);
+  return SessionPointer(
+    protocol: .irma,
+    u: sessionPtr.u,
+    irmaqr: sessionPtr.irmaqr,
+    continueOnSecondDevice: true,
+  );
+}
+
+/// What the current document flow does with the document it reads; set where the
+/// flow starts.
+final documentIssuanceProvider =
+    NotifierProvider<helpers.ValueNotifier<DocumentIssuance>, DocumentIssuance>(
+      () => helpers.ValueNotifier(issueDocumentCredential),
+    );
 
 /// Hosts the passport issuer is allowed to hand the app an `irma_server_url`
 /// for.

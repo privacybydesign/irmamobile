@@ -61,7 +61,7 @@ Future<void> ageTwoCandidatesChoiceTest(
     overviewCard,
     credentialName: avCredentialName,
     issuerName: eudiIssuerDisplayName,
-    attributes: [(avLabel(18), booleanYes), (avLabel(65), booleanNo)],
+    attributes: avAgeRows("18 or older, not older than 65"),
   );
 
   await tapChangeChoicesButton(tester);
@@ -78,14 +78,14 @@ Future<void> ageTwoCandidatesChoiceTest(
   await evaluateCredentialCard(
     tester,
     choiceCardsFinder.at(0),
-    attributes: [(avLabel(18), booleanYes), (avLabel(65), booleanNo)],
+    attributes: avAgeRows("18 or older, not older than 65"),
     isSelected: true,
   );
   await tester.scrollUntilVisible(choiceCardsFinder.at(1), 100);
   await evaluateCredentialCard(
     tester,
     choiceCardsFinder.at(1),
-    attributes: [(avLabel(18), booleanYes), (avLabel(65), booleanYes)],
+    attributes: avAgeRows("65 or older"),
     isSelected: false,
   );
 
@@ -101,7 +101,7 @@ Future<void> ageTwoCandidatesChoiceTest(
   await evaluateCredentialCard(
     tester,
     overviewCard,
-    attributes: [(avLabel(18), booleanYes), (avLabel(65), booleanYes)],
+    attributes: avAgeRows("65 or older"),
   );
   await shareAndFinishEudiDisclosure(tester);
 
@@ -111,7 +111,7 @@ Future<void> ageTwoCandidatesChoiceTest(
       (
         credentialName: avCredentialName,
         issuerName: eudiIssuerDisplayName,
-        attributes: [(avLabel(18), booleanYes), (avLabel(65), booleanYes)],
+        attributes: avAgeRows("65 or older"),
       ),
     ],
   );
