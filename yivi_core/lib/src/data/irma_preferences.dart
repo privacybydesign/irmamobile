@@ -1,3 +1,5 @@
+import "dart:convert";
+
 import "package:streaming_shared_preferences/streaming_shared_preferences.dart";
 
 class IrmaPreferences {
@@ -88,11 +90,16 @@ class IrmaPreferences {
          _acceptedTermsAtEpochMsKey,
          defaultValue: 0,
        ),
+       _emailRequest = preferences.getString(
+         _emailRequestKey,
+         defaultValue: "",
+       ),
        _reviewDone = preferences.getBool(_reviewDoneKey, defaultValue: false) {
     // Remove unused IRMA -> Yivi name change notification key
     preferences.remove(_showNameChangeNotificationKey);
     // Remove old value for displaying the dev mode toggle
     preferences.remove(_developerModePrefVisibleKey);
+    clearExpiredEmailRequest();
   }
 
   static Future<IrmaPreferences> fromInstance({
@@ -108,6 +115,10 @@ class IrmaPreferences {
 
   static const String _screenshotsEnabledKey = "preference.screenshots_enabled";
   final Preference<bool> _screenshotsEnabled;
+
+  /// The address the user last asked an e-mail code for, as JSON.
+  static const String _emailRequestKey = "preference.email_request";
+  final Preference<String> _emailRequest;
 
   static const String _longPinKey = "preference.long_pin";
   final Preference<bool> _longPin;
@@ -327,6 +338,49 @@ class IrmaPreferences {
 
   Future<bool> setCredentialOrder(List<String> order) =>
       _credentialOrder.setValue(order);
+
+  // --- Requested e-mail code -------------------------------------------------
+
+  /// The address the user asked a code for in the last 24 hours and the issuer
+  /// that sent it, or null when there is none.
+  ({String email, String issuerUrl})? get emailRequest {
+    final value = _emailRequest.getValue();
+    if (value.isEmpty) return null;
+
+    final json = jsonDecode(value) as Map<String, dynamic>;
+    final requestedAt = DateTime.fromMillisecondsSinceEpoch(
+      json["requested_at"] as int,
+    );
+    // abs(): a clock that was set back must not extend the 24 hours.
+    if (DateTime.now().difference(requestedAt).abs() >=
+        const Duration(hours: 24)) {
+      return null;
+    }
+    return (
+      email: json["email"] as String,
+      issuerUrl: json["issuer_url"] as String,
+    );
+  }
+
+  Future<bool> setEmailRequest({
+    required String email,
+    required String issuerUrl,
+    DateTime? requestedAt,
+  }) => _emailRequest.setValue(
+    jsonEncode({
+      "email": email,
+      "issuer_url": issuerUrl,
+      "requested_at": (requestedAt ?? DateTime.now()).millisecondsSinceEpoch,
+    }),
+  );
+
+  Future<bool> clearEmailRequest() => _emailRequest.clear();
+
+  void clearExpiredEmailRequest() {
+    if (_emailRequest.getValue().isNotEmpty && emailRequest == null) {
+      clearEmailRequest();
+    }
+  }
 
   // --- App-store review prompt ----------------------------------------------
 

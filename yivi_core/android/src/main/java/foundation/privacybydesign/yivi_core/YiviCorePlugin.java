@@ -8,6 +8,7 @@ import android.net.Uri;
 import androidx.annotation.NonNull;
 
 import foundation.privacybydesign.yivi_core.irma_mobile_bridge.IrmaMobileBridge;
+import foundation.privacybydesign.yivi_core.plugins.app_attestation.AppAttestationPlugin;
 import foundation.privacybydesign.yivi_core.plugins.app_integrity.AppIntegrityPlugin;
 import foundation.privacybydesign.yivi_core.plugins.device_security.DeviceSecurityPlugin;
 import foundation.privacybydesign.yivi_core.plugins.iiab.IIABPlugin;
@@ -32,6 +33,7 @@ public class YiviCorePlugin implements FlutterPlugin, ActivityAware, PluginRegis
     private RootDetectionPlugin rootDetectionPlugin;
     private DeviceSecurityPlugin deviceSecurityPlugin;
     private AppIntegrityPlugin appIntegrityPlugin;
+    private AppAttestationPlugin appAttestationPlugin;
     private NfcSettingsPlugin nfcSettingsPlugin;
 
     public YiviCorePlugin() {
@@ -102,6 +104,9 @@ public class YiviCorePlugin implements FlutterPlugin, ActivityAware, PluginRegis
         appIntegrityPlugin = new AppIntegrityPlugin();
         appIntegrityPlugin.onAttachedToEngine(binding);
 
+        appAttestationPlugin = new AppAttestationPlugin();
+        appAttestationPlugin.onAttachedToEngine(binding);
+
         nfcSettingsPlugin = new NfcSettingsPlugin();
         nfcSettingsPlugin.onAttachedToEngine(binding);
     }
@@ -119,6 +124,7 @@ public class YiviCorePlugin implements FlutterPlugin, ActivityAware, PluginRegis
         rootDetectionPlugin.onDetachedFromEngine(binding);
         deviceSecurityPlugin.onDetachedFromEngine(binding);
         appIntegrityPlugin.onDetachedFromEngine(binding);
+        appAttestationPlugin.onDetachedFromEngine(binding);
         nfcSettingsPlugin.onDetachedFromEngine(binding);
     }
 

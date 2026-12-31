@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Proof of age in the list of data to add, when the passport issuer has it on. It asks whether to read a passport or an ID card, then reads that document the usual way with the face check, and gets an age verification credential (an mdoc) from the EU issuer through the passport issuer's age verification endpoint, with the one-time code passed on without asking the user. The credential holds only `age_over_NN` statements, not the date of birth.
 - The app opens `av-vci://` links, the EU age verification profile's scheme for a credential offer, the same as `openid-credential-offer://` links
+- The e-mail with the verification code has a link that opens the app. On the phone that asked for the code, the app fills in the code and goes on with adding the e-mail address, also when it was closed in between. The code is only used for the address that was entered in the app. The app remembers that address until the code is used, for 24 hours at most. Typing in the code still works
 
 ### Changed
 - Setting up the app starts with one screen in place of four: after the opening animation it shows the picture, one line about Yivi and the terms to accept. The pages about control and security, and the texts above the terms that said the same, are gone
@@ -17,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - When a document is taken away during the NFC read on Android and the read fails, the app asks to put the phone back on the document. In some cases it showed only a general error, because the reader did not recognise what Android reports as a lost document
+
+### Security
+- When it asks for an SMS code, the app proves to the SMS issuer that the request comes from the real Yivi app on a real device: with hardware key attestation on Android, also in the F-Droid app, and with App Attest on iOS. The issuer uses this to stop scripts from having SMS messages sent. A device that cannot prove it, or not within ten seconds, asks for its code without the proof ([#667](https://github.com/privacybydesign/irmamobile/issues/667))
 
 ## [8.6.1] - 2026-12-23
 ### Changed

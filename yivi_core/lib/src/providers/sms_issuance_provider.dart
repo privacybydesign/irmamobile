@@ -6,6 +6,7 @@ import "package:pinput/pinput.dart";
 
 import "../models/session.dart";
 import "../util/altcha_solver.dart";
+import "../util/app_attestation.dart";
 import "./provider_helpers.dart" as helpers;
 
 final smsIssuerUrlProvider = NotifierProvider(
@@ -35,9 +36,14 @@ abstract class SmsIssuerApi {
 class DefaultSmsIssuerApi implements SmsIssuerApi {
   final String host;
   final http.Client _client;
+  final AppAttester _attester;
 
-  DefaultSmsIssuerApi({required this.host, http.Client? client})
-    : _client = client ?? http.Client();
+  DefaultSmsIssuerApi({
+    required this.host,
+    http.Client? client,
+    AppAttester? attester,
+  }) : _client = client ?? http.Client(),
+       _attester = attester ?? RealAppAttester();
 
   @override
   Future<void> sendSms({
@@ -48,12 +54,21 @@ class DefaultSmsIssuerApi implements SmsIssuerApi {
     // an SMS. This taxes automated bulk requests with CPU. Issuers that do not
     // hand out a challenge (ALTCHA disabled, or an older issuer) return null
     // here, in which case we send without a solution.
+    //
+    // The app attestation runs next to it: both take around a second.
+    // The limit covers both the challenge and the device, which on iOS has to
+    // reach Apple: a slow connection must not hold back the SMS.
+    final attesting = _attest(
+      phoneNumber,
+    ).timeout(const Duration(seconds: 10), onTimeout: () => null);
     final altcha = await _solveChallenge();
+    final attestation = await attesting;
 
     final payload = jsonEncode({
       "phone": phoneNumber,
       "language": language,
       "altcha": ?altcha,
+      "attestation": ?attestation,
     });
     final url = "$host/api/embedded/send";
     final response = await _client.post(
@@ -69,6 +84,30 @@ class DefaultSmsIssuerApi implements SmsIssuerApi {
           SmsIssuanceDestinationNotAllowedError(),
         _ => SmsIssuanceInternalServerError(message: response.body),
       };
+    }
+  }
+
+  /// Fetches a one-time challenge from the issuer and has the device attest to
+  /// it and the phone number, which proves that the request comes from the real
+  /// app on a real device.
+  ///
+  /// Returns null when the issuer hands out no challenge or the device cannot
+  /// attest: the issuer decides what a request without attestation may do.
+  Future<Map<String, Object?>?> _attest(String phoneNumber) async {
+    try {
+      final response = await _client.get(
+        Uri.parse("$host/api/embedded/attestation-challenge"),
+      );
+      if (response.statusCode != 200) return null;
+      final challenge = jsonDecode(response.body)["challenge"];
+      if (challenge is! String) return null;
+
+      final proof = await _attester.attest(challenge + phoneNumber);
+      return proof == null ? null : {"challenge": challenge, ...proof};
+    } catch (_) {
+      // Not a challenge either: an issuer that serves its SPA shell for
+      // unknown paths.
+      return null;
     }
   }
 
