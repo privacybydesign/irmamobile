@@ -3,6 +3,7 @@ import "dart:convert";
 import "package:json_annotation/json_annotation.dart";
 
 import "../data/irma_repository.dart";
+import "email_code_pointer.dart";
 import "protocol.dart";
 import "translated_value.dart";
 
@@ -50,6 +51,8 @@ abstract class Pointer {
       } else if (parsed.path == "/-/openid-credential-offer" ||
           parsed.path == "/-/openid-credential-offer/") {
         content = "openid-credential-offer://?${parsed.query}";
+      } else if (parsed.path == "/-/email" || parsed.path == "/-/email/") {
+        return EmailCodePointer.fromUri(parsed);
       }
     }
 
