@@ -1,0 +1,47 @@
+# Rebuilds the APK that F-Droid currently offers with F-Droid's own tools, and checks that
+# it is the same one. See yivi_fdroid/fdroid_reproduce.sh. It checks a released version, so
+# it says nothing about the changes in a pull request and is not a required check.
+name: F-Droid reproducible build
+
+on:
+  schedule:
+    # Tuesdays 04:23 UTC. F-Droid publishes a release days after its tag, so a check at the
+    # release itself would have nothing to compare with yet.
+    - cron: "23 4 * * 2"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/fdroid-reproducible.yml
+      - yivi_fdroid/fdroid_reproduce.sh
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: yivi_fdroid/fdroid_reproduce.sh
+          sparse-checkout-cone-mode: false
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          df -h /
+
+      - name: Rebuild and compare
+        run: >-
+          docker run --rm
+          -v "$PWD/yivi_fdroid/fdroid_reproduce.sh:/reproduce.sh:ro"
+          registry.gitlab.com/fdroid/fdroidserver:buildserver-trixie
+          bash /reproduce.sh
